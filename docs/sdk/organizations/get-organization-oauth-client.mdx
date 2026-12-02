@@ -6,7 +6,7 @@ description: "Read an organization OAuth client: getOrganizationOauthClient in t
 
 `GET /v1/organizations/{organizationId}/oauth/clients/{clientId}`
 
-Returns one third-party OAuth application the organization owns, without its secret. Any member can call it with account credentials. The ETag response header is the value updateOrganizationOauthClient needs in If-Match.
+Returns one third-party OAuth application the organization owns, with its secret's last characters but never the secret. Any member can call it with account credentials. The ETag response header is the value its writes take in If-Match.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -41,7 +41,7 @@ const photon = new Photon({
 const result = await photon.organizations.getOrganizationOauthClient({
   path: {
     organizationId: "organizationId",
-    clientId: "clientId",
+    clientId: "client_0",
   },
 });
 ```
@@ -57,7 +57,7 @@ result = photon.organizations.get_organization_oauth_client(
     GetOrganizationOauthClientInput.model_validate({
         "path": {
             "organizationId": "organizationId",
-            "clientId": "clientId",
+            "clientId": "client_0",
         },
     })
 )
@@ -71,7 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_organization_oauth_client("organizationId".to_owned(), "clientId".to_owned())
+    .get_organization_oauth_client("organizationId".to_owned(), "client_0".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -89,7 +89,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.GetOrganizationOauthClient(ctx, &photonapi.GetOrganizationOauthClientParams{
 	OrganizationID: "organizationId",
-	ClientID: "clientId",
+	ClientID: "client_0",
 })
 if err != nil {
 	return err
@@ -102,19 +102,18 @@ _ = result
 <ResponseExample>
 ```json 200
 {
-  "clientId": "string",
   "createdAt": "2026-01-01T00:00:00Z",
   "description": null,
+  "id": "string",
   "name": "string",
+  "previousSecret": null,
   "redirectUris": [
-    {
-      "default": true,
-      "uri": "string"
-    }
+    "string"
   ],
   "scopes": [
     "string"
   ],
+  "secretHint": null,
   "updatedAt": "2026-01-01T00:00:00Z"
 }
 ```
@@ -123,24 +122,24 @@ _ = result
 
 ## Parameters
 
-<ParamField path="organizationId" type={"string"} required>
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
 
+<ParamField path="organizationId" type={"string"} required>
+The organization's ID (pho_org_...).
 </ParamField>
 
 <ParamField path="clientId" type={"string"} required>
-
+The OAuth client's ID (client_...), as listOrganizationOauthClients returns it.
 </ParamField>
 
 
 ## Returns
 
-**`200`** Organization OAuth client metadata. GetOrganizationOauthClientResponse
+**`200`** The organization OAuth client. GetOrganizationOauthClientResponse
 
-Headers: `ETag`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
-
-<ResponseField name="clientId" type={"string"} required>
-
-</ResponseField>
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 
@@ -150,16 +149,28 @@ Headers: `ETag`. The raw response carries these headers; see [Raw responses](/ap
 
 </ResponseField>
 
+<ResponseField name="id" type={"string"} required>
+The OAuth client ID (client_...) the application authenticates with.
+</ResponseField>
+
 <ResponseField name="name" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="redirectUris" type={"array of OrganizationOauthClientRedirectUri"} required>
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="redirectUris" type={"array of string"} required>
 
 </ResponseField>
 
 <ResponseField name="scopes" type={"array of string"} required>
 
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
 </ResponseField>
 
 <ResponseField name="updatedAt" type={"string (date-time)"} required>

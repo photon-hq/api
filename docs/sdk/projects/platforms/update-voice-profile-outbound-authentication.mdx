@@ -4,7 +4,7 @@ icon: pencil
 description: "Update Voice outbound authentication: updateVoiceProfileOutboundAuthentication in the TypeScript, Python, Rust and Go clients."
 ---
 
-`PATCH /v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound`
+`PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
 
 Changes a SIP profile's outbound Digest algorithm when expectedVersion matches. The profileId may identify the default or an additional profile. This policy-only change preserves the password, username, and any previous-password grace deadline. SHA-256 is recommended; MD5 is a weaker legacy option. Returns non-secret outbound metadata and the profile version. Requires platforms:write bound to the path project.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.update_voice_profile_outbound_authentication(input: Up
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_voice_profile_outbound_authentication(id: String, profile_id: String, body: &types::UpdateVoiceProfileOutboundAuthenticationRequest).await -> Result<ResponseValue<types::UpdateVoiceProfileOutboundAuthenticationResponse>, Error<UpdateVoiceProfileOutboundAuthenticationError>>
+client.update_voice_profile_outbound_authentication(profile_id: String, project_id: String, body: &types::UpdateVoiceProfileOutboundAuthenticationRequest).await -> Result<ResponseValue<types::UpdateVoiceProfileOutboundAuthenticationResponse>, Error<UpdateVoiceProfileOutboundAuthenticationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,8 +40,8 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.updateVoiceProfileOutboundAuthentication({
   path: {
-    id: "id",
     profileId: "profileId",
+    projectId: "projectId",
   },
   body: {
     authentication: {
@@ -62,8 +62,8 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.update_voice_profile_outbound_authentication(
     UpdateVoiceProfileOutboundAuthenticationInput.model_validate({
         "path": {
-            "id": "id",
             "profileId": "profileId",
+            "projectId": "projectId",
         },
         "body": {
             "authentication": {
@@ -84,8 +84,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_voice_profile_outbound_authentication(
-        "id".to_owned(),
         "profileId".to_owned(),
+        "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "authentication": {
                 "algorithm": "sha-256",
@@ -119,8 +119,8 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.Platforms.UpdateVoiceProfileOutboundAuthentication(ctx, &photonapi.UpdateVoiceProfileOutboundAuthenticationParams{
-	ID: "id",
 	ProfileID: "profileId",
+	ProjectID: "projectId",
 	Body: body,
 })
 if err != nil {
@@ -164,23 +164,23 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="profileId" type={"string"} required>
+The Voice profile's ID, `pho_vpf_…`.
 </ParamField>
 
-<ParamField path="profileId" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="authentication" type={"SipOutboundAuthenticationPolicy"} required>
-
+The SIP Digest algorithm Photon challenges your outbound calls with: `sha-256`, which is recommended, or `md5`, a weaker legacy option. The password and username stay the same.
 </ParamField>
 
 <ParamField body="expectedVersion" type={"integer"} required>
-
+The profile's current `version`. Refused if the profile has changed since.
 </ParamField>
 
 

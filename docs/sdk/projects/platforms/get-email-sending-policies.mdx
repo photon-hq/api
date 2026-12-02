@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Get email sending policies: getEmailSendingPolicies in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/email/sending-policy`
+`GET /v1/projects/{projectId}/platforms/email/sending-policy`
 
 Reads Organization email recipient allowances shared across all its Projects, with rolling 60-second and 24-hour windows. Also returns Project and Organization review status and Photon policy pauses. Projects have no separate recipient quota. These limits are independent of subscription allowances. A policy pause blocks sending; an unpaused policy does not guarantee that every domain, suppression or account check permits a send. Requires platforms:read for the path Project.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.get_email_sending_policies(input: GetEmailSendingPolic
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_email_sending_policies(id: String).await -> Result<ResponseValue<types::EmailSendingPolicies>, Error<GetEmailSendingPoliciesError>>
+client.get_email_sending_policies(project_id: String).await -> Result<ResponseValue<types::EmailSendingPolicies>, Error<GetEmailSendingPoliciesError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.getEmailSendingPolicies({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.get_email_sending_policies(
     GetEmailSendingPoliciesInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_email_sending_policies("id".to_owned())
+    .get_email_sending_policies("projectId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.GetEmailSendingPolicies(ctx, &photonapi.GetEmailSendingPoliciesParams{
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -122,8 +122,8 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 

@@ -118,14 +118,20 @@ _ = result
 
 ## Parameters
 
-<ParamField path="organizationId" type={"string"} required>
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
 
+<ParamField path="organizationId" type={"string"} required>
+The organization's ID (pho_org_...).
 </ParamField>
 
 
 ## Returns
 
 **`200`** Organization SSO subscription and current billing terms GetSsoSubscriptionResponse
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="amount" type={"string"} required>
 
@@ -174,4 +180,8 @@ _ = result
 <ResponseField name="state" type={"GetSsoSubscriptionResponseState"} required>
 
 </ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

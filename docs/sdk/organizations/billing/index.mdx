@@ -335,7 +335,11 @@ Newest first.
 </ResponseField>
 
 <ResponseField name="nextPage" type={"integer | null"} required>
-Pass as page to read the next page. Null on the last page.
+Deprecated: read nextPageToken. Pass as page to read the next page. Null on the last page, and when the request passed pageToken or pageSize.
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass as pageToken to read the next page. Omitted on the last page.
 </ResponseField>
 
 
@@ -348,7 +352,11 @@ Pass as page to read the next page. Null on the last page.
 </ResponseField>
 
 <ResponseField name="nextCursor" type={"string | null"} required>
-Pass as cursor to read the next page. Null on the last page.
+Deprecated: read nextPageToken, which holds the same token. Pass as cursor to read the next page. Null on the last page.
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass as pageToken to read the next page. Omitted on the last page.
 </ResponseField>
 
 

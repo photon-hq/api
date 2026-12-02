@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.9.0 (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* update the public API from production (breaking)
+* update the public API from production (breaking)
+* **sdk:** return responses that fail their schema unless validation is strict (ENG-6502)
+* **sdk:** build the multipart/related upload body in every SDK (ENG-6349)
+
+### Features
+
+* **naming:** share the contract naming rules with service CI (ENG-3562)
+* **public:** publish shareSpaceProfile in the public SDKs (ENG-4920)
+* **sdk:** name each SDK and its version in the User-Agent (ENG-6437)
+* **sdk:** pin the staging SDKs to API date 2026-07-01 (ENG-4926)
+* **sdk:** return responses that fail their schema unless validation is strict (ENG-6502)
+* update the public API from production (breaking)
+* update the public API from production (breaking)
+
+
+### Bug Fixes
+
+* **deps:** update cross-spawn in the TypeScript generator for GHSA-ghv9-86vm-4v8m
+* **docs:** document an empty schema as any in the SDK reference (ENG-6718)
+* **docs:** explain the SDK fallback branch and narrow composed fields in the SDK reference (ENG-6596)
+* **docs:** render union responses per branch in the SDK reference (ENG-6596)
+* **rust:** keep M2M as one word in the Rust client's names (ENG-3984)
+* **sdk:** build the multipart/related upload body in every SDK (ENG-6349)
+
+
+### Documentation
+
+* **openapi:** give the SDK code samples values the contract accepts (ENG-6424)
+
 ## 0.8.0 (2026-11-23)
 
 

@@ -11,6 +11,70 @@
     }
   ],
   "paths": {
+    "/v1/fixture/projects/{projectId}": {
+      "get": {
+        "operationId": "getProject",
+        "summary": "Get a project",
+        "description": "Returns a body whose required members a service may stop sending: a client reads it without them unless it validates responses strictly.",
+        "tags": [
+          "Projects"
+        ],
+        "security": [
+          {
+            "accountServiceKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The project.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAuthenticatedProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/fixture/widgets": {
       "post": {
         "operationId": "createWidget",
@@ -2893,10 +2957,453 @@
           }
         }
       }
+    },
+    "/v1/fixture/plans/{planId}": {
+      "get": {
+        "operationId": "getPlan",
+        "summary": "Get a plan",
+        "tags": [
+          "Plans"
+        ],
+        "security": [
+          {
+            "accountServiceKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plan.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAuthenticatedProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fixture/subscriptions": {
+      "post": {
+        "operationId": "createSubscription",
+        "summary": "Create a subscription",
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "accountServiceKey": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAuthenticatedProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listSubscriptions",
+        "summary": "List subscriptions",
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "accountServiceKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "A page of subscriptions.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAuthenticatedProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fixture/subscriptions/{subscriptionId}": {
+      "get": {
+        "operationId": "getSubscription",
+        "summary": "Get a subscription",
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "accountServiceKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The subscription.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAuthenticatedProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateSubscription",
+        "summary": "Update a subscription",
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "accountServiceKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAuthenticatedProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "replaceSubscription",
+        "summary": "Replace a subscription",
+        "tags": [
+          "Subscriptions"
+        ],
+        "security": [
+          {
+            "accountServiceKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionReplace"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replaced.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAuthenticatedProblem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Project": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Required, nullable creator members, as the production Project had them until a service stopped sending them.",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "createdByAccountId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdByActorId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdByActorKind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectCreatedByActorKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "projectId",
+          "name",
+          "createdAt",
+          "createdByAccountId",
+          "createdByActorId",
+          "createdByActorKind"
+        ]
+      },
+      "ProjectCreatedByActorKind": {
+        "type": "string",
+        "enum": [
+          "account",
+          "service_identity"
+        ]
+      },
       "WidgetId": {
         "type": "string",
         "pattern": "^wid_[0-9a-z]{8}$",
@@ -4785,6 +5292,287 @@
         },
         "required": [
           "error"
+        ]
+      },
+      "PlanId": {
+        "type": "string",
+        "pattern": "^plan_[0-9a-z]{8}$",
+        "description": "Plan identifier.",
+        "example": "plan_0a1b2c3d"
+      },
+      "SubscriptionId": {
+        "type": "string",
+        "pattern": "^sub_[0-9a-z]{8}$",
+        "description": "Subscription identifier.",
+        "example": "sub_0a1b2c3d"
+      },
+      "Plan": {
+        "description": "A canonical resource (x-photon-resource type) that Subscription embeds.",
+        "x-photon-resource": {
+          "type": "fixture.plan"
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PlanId",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "monthlyPriceCents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true,
+            "description": "When the plan was created."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "monthlyPriceCents",
+          "createdAt"
+        ]
+      },
+      "PlanSummary": {
+        "description": "A slice of Plan: what a subscription list embeds.",
+        "x-photon-resource": {
+          "role": "slice",
+          "canonical": "#/components/schemas/Plan"
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PlanId",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "SubscriptionNotifications": {
+        "description": "An owned value object: no identity and no x-photon-resource.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "boolean"
+          },
+          "webhook": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "webhook"
+        ]
+      },
+      "SubscriptionNotificationsPatch": {
+        "description": "The owned value object in a merge patch: every member optional.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "boolean"
+          },
+          "webhook": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Subscription": {
+        "description": "A canonical resource that embeds another canonical resource (plan, a clean $ref beside its flat planId) and owns a value object (notifications).",
+        "x-photon-resource": {
+          "type": "fixture.subscription"
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SubscriptionId",
+            "readOnly": true
+          },
+          "planId": {
+            "$ref": "#/components/schemas/PlanId"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "seats": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/SubscriptionNotifications"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "plan",
+          "seats",
+          "notifications",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SubscriptionSummary": {
+        "description": "A slice of Subscription that narrows the embedded plan to a slice of Plan.",
+        "x-photon-resource": {
+          "role": "slice",
+          "canonical": "#/components/schemas/Subscription"
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SubscriptionId",
+            "readOnly": true
+          },
+          "planId": {
+            "$ref": "#/components/schemas/PlanId"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanSummary"
+          },
+          "seats": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "plan",
+          "seats"
+        ]
+      },
+      "SubscriptionPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionSummary"
+            }
+          },
+          "nextPageToken": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        },
+        "required": [
+          "subscriptions",
+          "nextPageToken"
+        ]
+      },
+      "SubscriptionCreate": {
+        "description": "A create input with a creation-only member (couponCode).",
+        "x-photon-resource": {
+          "role": "create",
+          "canonical": "#/components/schemas/Subscription",
+          "nonResourceInputs": [
+            "couponCode"
+          ]
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "planId": {
+            "$ref": "#/components/schemas/PlanId"
+          },
+          "seats": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/SubscriptionNotifications"
+          },
+          "couponCode": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "planId"
+        ]
+      },
+      "SubscriptionPatch": {
+        "description": "A JSON Merge Patch input: no required members, closed.",
+        "x-photon-resource": {
+          "role": "patch",
+          "canonical": "#/components/schemas/Subscription"
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "planId": {
+            "$ref": "#/components/schemas/PlanId"
+          },
+          "seats": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/SubscriptionNotificationsPatch"
+          }
+        }
+      },
+      "SubscriptionReplace": {
+        "description": "A full-replacement PUT input.",
+        "x-photon-resource": {
+          "role": "replace",
+          "canonical": "#/components/schemas/Subscription"
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "planId": {
+            "$ref": "#/components/schemas/PlanId"
+          },
+          "seats": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/SubscriptionNotifications"
+          }
+        },
+        "required": [
+          "planId",
+          "seats",
+          "notifications"
         ]
       }
     },

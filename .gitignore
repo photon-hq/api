@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .test-dist/
+packages/typescript/src/version.generated.ts
 .venv/
 __pycache__/
 .pytest_cache/

@@ -4,7 +4,7 @@ export type ClientOptions = {
     baseUrl: 'https://api.photon.codes' | (string & {});
 };
 
-export type AcceptOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type AcceptOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type AcceptOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
 
@@ -13,6 +13,9 @@ export type AcceptOrganizationInvitationForbiddenProblem = ForbiddenProblem | In
 export type AcceptOrganizationInvitationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type AcceptOrganizationInvitationRequest = {
+    /**
+     * The invitation token from the link in the invitation email.
+     */
     token: string;
 };
 
@@ -330,11 +333,14 @@ export type AccountServiceKeyNotFoundProblem = {
 };
 
 export type AgentProfile = {
-    avatarUrl: string;
+    readonly avatarUrl: string;
     firstName: string;
     lastName: string | null;
 };
 
+/**
+ * Media type of the image you will upload: image/jpeg, image/png or image/webp.
+ */
 export type AgentProfileAvatarContentType = 'image/jpeg' | 'image/png' | 'image/webp' | (string & {});
 
 export type AgentProfileAvatarUpload = {
@@ -348,18 +354,25 @@ export type AgentProfileAvatarUploadFormFields = {
     [key: string]: string;
 };
 
+export type AllOAuthGrantProjectScope = {
+    /**
+     * all: every current and future project of the organization.
+     */
+    mode: 'all';
+};
+
 export type AllWebhookEvents = Array<unknown>;
 
 export type ApiKey = {
-    apiKeyId: string;
-    createdAt: string;
-    createdByAccountId: string;
+    readonly apiKeyId: string;
+    readonly createdAt: string;
+    readonly createdByAccountId: string;
     expiresAt: string | null;
     name: string;
     permissions: Array<string>;
-    permissionsUpdatedAt: string | null;
-    projectId: string;
-    revokedAt: string | null;
+    readonly permissionsUpdatedAt: string | null;
+    readonly projectId: string;
+    readonly revokedAt: string | null;
 };
 
 export type ApiKeyLimitReachedProblem = {
@@ -386,7 +399,7 @@ export type ApiKeyNotFoundProblem = {
     [key: string]: JsonValue | 'API_KEY_NOT_FOUND' | string | never | 404 | 'API Key Not Found' | 'https://photon.codes/docs/problems/api-key-not-found' | undefined;
 };
 
-export type ApiKeyPermission = 'calls:read' | 'events:read' | 'events:write' | 'messages:read' | 'platforms:read' | 'platforms:write' | 'project:read' | 'project:write' | (string & {});
+export type ApiKeyPermission = 'calls:read' | 'insights:read' | 'insights:write' | 'messages:read' | 'platforms:read' | 'platforms:write' | 'project:read' | 'project:read_billing' | 'project:read_usage' | 'project:write' | (string & {});
 
 export type ApiKeyRevokedProblem = {
     code: 'API_KEY_REVOKED';
@@ -422,6 +435,14 @@ export type AppInstallationAssertionReplayedProblem = {
     title: 'Installation Assertion Already Used';
     type: 'https://photon.codes/docs/problems/app-installation-assertion-replayed';
     [key: string]: JsonValue | 'APP_INSTALLATION_ASSERTION_REPLAYED' | string | never | 409 | 'Installation Assertion Already Used' | 'https://photon.codes/docs/problems/app-installation-assertion-replayed' | undefined;
+};
+
+export type AppInstallationClient = {
+    /**
+     * The installation's OAuth client ID: the client_id of its token requests, and the iss and sub of the assertions that sign them.
+     */
+    clientId: string;
+    id: string;
 };
 
 export type AppInstallationConfigChangedProblem = {
@@ -473,7 +494,13 @@ export type AssignSmsLineCampaignInternalServerErrorProblem = InternalErrorProbl
 export type AssignSmsLineCampaignNotFoundProblem = SmsCampaignNotFoundProblem | SmsLineNotFoundProblem;
 
 export type AssignSmsLineCampaignRequest = {
+    /**
+     * The campaign to attach, `pho_cmp_…`. It must be ready and belong to the project's organization.
+     */
     campaignId: string;
+    /**
+     * The line's current campaign assignment `version`, as `GET /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign` returns it. Refused if the assignment has changed since.
+     */
     expectedVersion: number;
 };
 
@@ -492,7 +519,13 @@ export type AssignVoiceLineProfileInternalServerErrorProblem = InternalErrorProb
 export type AssignVoiceLineProfileNotFoundProblem = ResourceNotFoundProblem | VoiceProfileNotFoundProblem;
 
 export type AssignVoiceLineProfileRequest = {
+    /**
+     * The line's current `resourceVersion`, as `GET /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile` returns it. Refused if the line has changed since.
+     */
     expectedVersion: number;
+    /**
+     * The additional profile to assign, `pho_vpf_…`. The project default can't be assigned explicitly; remove the override to follow it.
+     */
     profileId: string;
 };
 
@@ -599,83 +632,6 @@ export type AttachmentUploadNotReadyProblem = {
     [key: string]: JsonValue | 'ATTACHMENT_UPLOAD_NOT_READY' | string | never | 409 | 'Attachment Upload Not Ready' | 'https://photon.codes/docs/problems/attachment-upload-not-ready' | undefined;
 };
 
-export type AuthorizedApplication = {
-    application: AuthorizedOAuthApplication;
-    /**
-     * Identifier of the user's authorization grant for this application.
-     */
-    authorizationId: string;
-    /**
-     * OAuth scope slugs the user has granted to this application.
-     */
-    grantedScopes: Array<string>;
-    /**
-     * OAuth resource associated with the grant, or null when no resource is specified.
-     */
-    oauthResource: string | null;
-};
-
-/**
- * The OAuth application authorized by the authenticated user.
- */
-export type AuthorizedOAuthApplication = {
-    /**
-     * OAuth application type reported by the authorization server.
-     */
-    applicationType: string;
-    /**
-     * OAuth client identifier used by the application in authorization requests.
-     */
-    clientId: string;
-    /**
-     * UTC timestamp when the application was created, in RFC 3339 format.
-     */
-    createdAt: string;
-    /**
-     * Application description, or null when no description is set.
-     */
-    description: string | null;
-    /**
-     * Application identifier to pass as applicationId when revoking this application's grant.
-     */
-    id: string;
-    /**
-     * Whether the application is classified as first-party by the authorization server.
-     */
-    isFirstParty: boolean;
-    /**
-     * Display name of the authorized application.
-     */
-    name: string;
-    /**
-     * Registered OAuth callback URLs for the application.
-     */
-    redirectUris: Array<AuthorizedOAuthApplicationRedirectUri>;
-    /**
-     * OAuth scope slugs configured for the application; grantedScopes records what the user authorized.
-     */
-    scopes: Array<string>;
-    /**
-     * UTC timestamp when the application was last updated, in RFC 3339 format.
-     */
-    updatedAt: string;
-    /**
-     * Whether the application uses Proof Key for Code Exchange (PKCE).
-     */
-    usesPkce: boolean;
-};
-
-export type AuthorizedOAuthApplicationRedirectUri = {
-    /**
-     * Whether this is the application's default redirect URI.
-     */
-    default: boolean;
-    /**
-     * Registered OAuth callback URL for the application.
-     */
-    uri: string;
-};
-
 export type AvailableProjectSlug = {
     available: true;
     slug: string;
@@ -692,6 +648,9 @@ export type BatchUpdateVoiceLineProfileAssignmentsInternalServerErrorProblem = I
 export type BatchUpdateVoiceLineProfileAssignmentsNotFoundProblem = ResourceNotFoundProblem | VoiceProfileNotFoundProblem;
 
 export type BatchUpdateVoiceLineProfileAssignmentsRequest = {
+    /**
+     * Up to 100 line changes, applied together or not at all. Each names a line by `resourceId`, its current `resourceVersion` as `expectedVersion`, and an additional profile's `profileId`, or `null` to follow the project default.
+     */
     updates: Array<VoiceLineProfileAssignmentUpdate>;
 };
 
@@ -1093,7 +1052,7 @@ export type CancelOperationGatewayTimeoutProblem = RequestTimeoutProblem | Upstr
 
 export type CancelOperationInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type CancelSsoSubscriptionBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type CancelSsoSubscriptionBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type CancelSsoSubscriptionConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem | OrganizationSsoEnabledProblem;
 
@@ -1148,6 +1107,8 @@ export type ChargeRefusedProblem = {
     [key: string]: JsonValue | 'CHARGE_REFUSED' | string | ProblemRemediation | 402 | 'Charge Refused' | 'https://photon.codes/docs/problems/charge-refused' | undefined;
 };
 
+export type CheckOrganizationDeletionBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
 export type CheckOrganizationDeletionConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
 
 export type CheckOrganizationDeletionForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -1176,7 +1137,7 @@ export type ClickHouseSqlQueryRequest = {
     sql: string;
 };
 
-export type CloseOrganizationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type CloseOrganizationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type CloseOrganizationConflictProblem = OrganizationAuthPolicyChangedProblem | ClosureBlockedProblem | OrganizationVersionConflictProblem | AccountClosingProblem | OrganizationUnavailableProblem;
 
@@ -1185,6 +1146,9 @@ export type CloseOrganizationForbiddenProblem = ForbiddenProblem | InsufficientS
 export type CloseOrganizationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type CloseOrganizationRequest = {
+    /**
+     * The version checkOrganizationDeletion returned. A stale version returns 409.
+     */
     expectedVersion: string;
 };
 
@@ -1213,6 +1177,9 @@ export type CommitAccountProfilePictureGoneProblem = AccountDeletedProblem | Ret
 export type CommitAccountProfilePictureInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type CommitAccountProfilePictureRequest = {
+    /**
+     * The pho_upl_ id that createAccountProfilePictureUpload returned. Commit it only after the file upload to uploadUrl succeeds.
+     */
     uploadId: string;
 };
 
@@ -1227,12 +1194,15 @@ export type CommitAgentProfileAvatarGatewayTimeoutProblem = UpstreamTimeoutProbl
 export type CommitAgentProfileAvatarGoneProblem = ProjectDeletedProblem | RetiredApiVersionProblem;
 
 export type CommitAgentProfileAvatarRequest = {
+    /**
+     * uploadId from createAgentProfileAvatarUpload, after the image was uploaded to its uploadUrl. Uploads older than 24 hours are refused.
+     */
     uploadId: string;
 };
 
 export type CommitAgentProfileAvatarUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CommitOrganizationAvatarBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type CommitOrganizationAvatarBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type CommitOrganizationAvatarConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
 
@@ -1241,7 +1211,13 @@ export type CommitOrganizationAvatarForbiddenProblem = ForbiddenProblem | Insuff
 export type CommitOrganizationAvatarGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type CommitOrganizationAvatarRequest = {
+    /**
+     * The organization's current version, from getOrganization. A stale version returns 409.
+     */
     expectedVersion: string;
+    /**
+     * The uploadId from createOrganizationAvatarUpload, once the image is uploaded.
+     */
     uploadId: string;
 };
 
@@ -1268,7 +1244,13 @@ export type ConfigureVoiceProfileOutboundGatewayTimeoutProblem = RequestTimeoutP
 export type ConfigureVoiceProfileOutboundInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type ConfigureVoiceProfileOutboundRequest = {
+    /**
+     * The SIP Digest algorithm Photon challenges your outbound calls with: `sha-256`, which is recommended, or `md5`, a weaker legacy option.
+     */
     authentication: SipOutboundAuthenticationPolicy;
+    /**
+     * The profile's current `version`. Refused if the profile has changed since.
+     */
     expectedVersion: number;
 };
 
@@ -1293,7 +1275,7 @@ export type ConfirmedRecipient = {
 
 export type ConnectEmailDomainBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
-export type ConnectEmailDomainConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | EmailDomainAlreadyConnectedProblem | EmailDomainCapExceededProblem;
+export type ConnectEmailDomainConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | EmailDomainAlreadyConnectedProblem | EmailDomainCapExceededProblem | EmailOwnershipHandoffRequiredProblem;
 
 export type ConnectEmailDomainForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1302,6 +1284,9 @@ export type ConnectEmailDomainGatewayTimeoutProblem = RequestTimeoutProblem | Up
 export type ConnectEmailDomainInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type ConnectEmailDomainRequest = {
+    /**
+     * The DNS domain to send email from, such as `mail.example.com`, without a scheme, path, port or wildcard. An internationalized name is stored in its lowercase ASCII form, and a trailing dot is dropped.
+     */
     domain: string;
 };
 
@@ -1413,7 +1398,13 @@ export type CreateAccountServiceKeyGoneProblem = AccountDeletedProblem | Retired
 export type CreateAccountServiceKeyInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type CreateAccountServiceKeyRequest = {
+    /**
+     * When the key stops working, as a UTC timestamp ending in Z, such as 2030-01-01T00:00:00Z. It must be in the future and at most 3,650 days away. Omit it for a key that never expires.
+     */
     expiresAt?: string;
+    /**
+     * Label shown when you list your keys, from 1 to 128 characters after surrounding whitespace is trimmed.
+     */
     name: string;
 };
 
@@ -1441,9 +1432,21 @@ export type CreateAppInstallationRequestConflictProblem = AppInstallationAsserti
 export type CreateAppInstallationRequestGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type CreateAppInstallationRequestRequest = {
+    /**
+     * Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
+     */
     appId: string;
+    /**
+     * A new JWT signed with one of your App's registered keys (ES256 or RS256, with its kid). iss and sub are the App ID, aud is this endpoint's absolute URL, iat isn't in the future, exp is at most five minutes after iat, and jti is unique and up to 256 characters. Each assertion is accepted once.
+     */
     clientAssertion: string;
+    /**
+     * HTTPS callback that receives code and state after the customer approves. It must be one of the App's registered redirect URIs.
+     */
     redirectUri: string;
+    /**
+     * Opaque value, up to 4096 characters, returned unchanged to redirectUri. Bind it to the signed-in session in your product and check it on the callback.
+     */
     state: string;
 };
 
@@ -1451,8 +1454,8 @@ export type CreateAppInstallationRequestResponse = {
     appId: string;
     appVersion: string;
     createdAt: string;
+    id: string;
     redirectUri: string;
-    requestId: string;
     state: string;
 };
 
@@ -1465,11 +1468,17 @@ export type CreateDefaultVoiceProfileGatewayTimeoutProblem = RequestTimeoutProbl
 export type CreateDefaultVoiceProfileInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type CreateDefaultVoiceProfileRequest = {
+    /**
+     * How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Defaults to `auto`.
+     */
     mediaEncryption?: VoiceProfileMediaEncryption;
+    /**
+     * The signaling protocol. Only `sip` is supported.
+     */
     protocol: 'sip';
 };
 
-export type CreateOrGetSpaceBadRequestProblem = HttpErrorProblem | InvalidRequestProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type CreateOrGetSpaceBadRequestProblem = HttpErrorProblem | InvalidRequestProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type CreateOrGetSpaceForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1482,12 +1491,17 @@ export type CreateOrGetSpaceRequest = {
      * Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
      */
     participantIds: Array<UserId>;
+    /**
+     * Platform of the Space. Every participant must be a User on this platform.
+     */
     platform: Platform;
 };
 
 export type CreateOrGetSpaceServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateOrGetSpaceUnprocessableEntityProblem = SpaceRequiresOwnedAgentProblem | IdempotencyKeyReusedProblem | OperationUnavailableProblem | ValidationFailedProblem;
+
+export type CreateOrGetUserBadRequestProblem = HttpErrorProblem | InvalidApiVersionProblem;
 
 export type CreateOrGetUserForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1496,11 +1510,19 @@ export type CreateOrGetUserGatewayTimeoutProblem = UpstreamTimeoutProblem | Requ
 export type CreateOrGetUserInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type CreateOrGetUserRequest = {
+    /**
+     * The User's address on the platform: an E.164 phone number, such as +14155550123, for SMS and both WhatsApp platforms; a phone number or an email address for iMessage; an email address for email. Telegram Users come only from received messages, so a well-formed Telegram handle returns OPERATION_UNAVAILABLE.
+     */
     handle: string;
+    /**
+     * Platform the handle belongs to.
+     */
     platform: Platform;
 };
 
 export type CreateOrGetUserUnprocessableEntityProblem = OperationUnavailableProblem | ValidationFailedProblem;
+
+export type CreateOrganizationAvatarUploadBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type CreateOrganizationAvatarUploadConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
 
@@ -1512,6 +1534,9 @@ export type CreateOrganizationAvatarUploadRequest = {
     contentType: CreateOrganizationAvatarUploadRequestContentType;
 };
 
+/**
+ * Media type of the image to upload.
+ */
 export type CreateOrganizationAvatarUploadRequestContentType = 'image/jpeg' | 'image/png' | 'image/webp' | (string & {});
 
 export type CreateOrganizationAvatarUploadResponse = {
@@ -1523,13 +1548,13 @@ export type CreateOrganizationAvatarUploadResponse = {
     uploadUrl: string;
 };
 
-export type CreateOrganizationBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem;
+export type CreateOrganizationBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type CreateOrganizationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type CreateOrganizationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
-export type CreateOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type CreateOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type CreateOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
 
@@ -1538,7 +1563,13 @@ export type CreateOrganizationInvitationForbiddenProblem = ForbiddenProblem | In
 export type CreateOrganizationInvitationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type CreateOrganizationInvitationRequest = {
+    /**
+     * Email address to invite. Only an account whose verified email matches it can accept.
+     */
     email: string;
+    /**
+     * Role the invitee gets on accepting. The Admin and Owner roles can't be invited.
+     */
     role: OrganizationInvitationRole;
 };
 
@@ -1559,7 +1590,31 @@ export type CreateOrganizationInvitationResponse = {
 
 export type CreateOrganizationInvitationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateOrganizationOauthClientConflictProblem = OrganizationUnavailableProblem | OauthClientCreationConflictProblem;
+export type CreateOrganizationOauthClientBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+
+export type CreateOrganizationOauthClientConflictProblem = OrganizationUnavailableProblem | OauthClientCreationConflictProblem | OauthSecretCreationConflictProblem;
+
+export type CreateOrganizationOauthClientCreatedResponse = {
+    createdAt: string;
+    description: string | null;
+    /**
+     * The OAuth client ID (client_...) the application authenticates with.
+     */
+    id: string;
+    name: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
+    redirectUris: Array<string>;
+    scopes: Array<string>;
+    secret: string;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
+    updatedAt: string;
+};
 
 export type CreateOrganizationOauthClientForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1568,19 +1623,43 @@ export type CreateOrganizationOauthClientGatewayTimeoutProblem = UpstreamTimeout
 export type CreateOrganizationOauthClientInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type CreateOrganizationOauthClientRequest = {
+    /**
+     * What the application is for, up to 500 characters, or null.
+     */
     description?: string | null;
+    /**
+     * The application's name, 1 to 100 characters. Surrounding whitespace is trimmed.
+     */
     name: string;
+    /**
+     * Where the application may send users back after authorization: 1 to 10 URIs, each HTTPS or HTTP on a loopback host, matched exactly. With more than one, the authorization request names the one it uses. On update, the list replaces the current one.
+     */
     redirectUris: Array<OrganizationOauthClientRedirectUriInput>;
+    /**
+     * Scopes the application may request, up to 20, each from listOauthScopes. An empty list makes a sign-in-only application. On update, the list replaces the current one.
+     */
     scopes: Array<string>;
 };
 
 export type CreateOrganizationOauthClientResponse = {
-    clientId: string;
     createdAt: string;
     description: string | null;
+    /**
+     * The OAuth client ID (client_...) the application authenticates with.
+     */
+    id: string;
     name: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
     redirectUris: Array<OrganizationOauthClientRedirectUri>;
     scopes: Array<string>;
+    secret: null;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
     updatedAt: string;
 };
 
@@ -1604,6 +1683,9 @@ export type CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem = P
 export type CreateOrganizationPaymentMethodCheckoutUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type CreateOrganizationRequest = {
+    /**
+     * The organization's display name, 1 to 256 characters. Surrounding whitespace is trimmed.
+     */
     name: string;
 };
 
@@ -1629,10 +1711,15 @@ export type CreateOrganizationSsoPortalLinkPreconditionFailedProblem = Organizat
 
 export type CreateOrganizationSsoPortalLinkRequest = {
     intent?: CreateOrganizationSsoPortalLinkRequestIntent;
+    /**
+     * Where the portal sends the user after setup: an absolute URL on an allowed Photon origin, or a path starting with a single /. A path resolves against the request's Origin header, which must then be present and on an allowed Photon origin.
+     */
     returnTo: string;
 };
 
 /**
+ * Setup flow the portal opens: sso to configure the SSO connection, or domain_verification to verify the organization's domains. Defaults to sso.
+ *
  * @default "sso"
  */
 export type CreateOrganizationSsoPortalLinkRequestIntent = 'sso' | 'domain_verification' | (string & {});
@@ -1650,8 +1737,17 @@ export type CreateProjectApiKeyForbiddenProblem = ForbiddenProblem | Insufficien
 export type CreateProjectApiKeyGoneProblem = ProjectDeletedProblem | RetiredApiVersionProblem;
 
 export type CreateProjectApiKeyRequest = {
+    /**
+     * When the key stops working: a UTC timestamp ending in Z, such as 2026-01-01T00:00:00Z, in the future and within ten years, never a duration. Omit it for a key that never expires.
+     */
     expiresAt?: string;
+    /**
+     * Label for the key, 1 to 128 characters after trimming. It doesn't have to be unique.
+     */
     name: string;
+    /**
+     * What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
+     */
     permissions: Array<ApiKeyPermission>;
 };
 
@@ -1669,84 +1765,90 @@ export type CreateProjectForbiddenProblem = ForbiddenProblem | InsufficientScope
 export type CreateProjectGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type CreateProjectRequest = {
+    /**
+     * Display name, 1 to 256 characters after trimming.
+     */
     name: string;
+    /**
+     * Project's hostname label: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Stored exactly as sent and can't be changed later. A reserved slug returns 400 INVALID_ARGUMENT, and one held by any project, deleted ones included, returns 409 SLUG_TAKEN.
+     */
     slug: string;
 };
 
 export type CreateProjectUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateServiceIdentityApiKeyBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type CreateServiceIdentityApiKeyBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
-export type CreateServiceIdentityApiKeyConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem;
+export type CreateServiceIdentityApiKeyConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem | ServiceCredentialLimitReachedProblem;
+
+export type CreateServiceIdentityApiKeyCreatedResponse = {
+    /**
+     * The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+     */
+    clientId: string | null;
+    createdAt: string;
+    /**
+     * When an API key stops working; null when it does not.
+     */
+    expiresAt: string | null;
+    id: string;
+    kind: ServiceIdentityCredentialKind;
+    label: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
+    secret: string;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
+    serviceIdentityId: string;
+    updatedAt: string;
+};
 
 export type CreateServiceIdentityApiKeyForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type CreateServiceIdentityApiKeyGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type CreateServiceIdentityApiKeyRequest = {
+    /**
+     * The Service Identity's current version, from getServiceIdentity. A stale version returns 409.
+     */
     expectedIdentityVersion: string;
+    /**
+     * Your name for the credential, shown in listServiceIdentityCredentials, 1 to 256 characters. Surrounding whitespace is trimmed.
+     */
     label: string;
 };
 
-export type CreateServiceIdentityApiKeyResponse = CreateServiceIdentityApiKeyResponseCreated | CreateServiceIdentityApiKeyResponseUndelivered;
-
-export type CreateServiceIdentityApiKeyResponseCreated = {
-    credentialId: string;
-    status: 'created';
-    value: string;
-};
-
-export type CreateServiceIdentityApiKeyResponseUndelivered = {
-    credentialId: string;
-    status: CreateServiceIdentityApiKeyResponseUndeliveredStatus;
-};
-
-export type CreateServiceIdentityApiKeyResponseUndeliveredStatus = 'delivery_consumed' | 'recovery_required' | 'revoked' | (string & {});
-
-export type CreateServiceIdentityApiKeyUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
-
-export type CreateServiceIdentityBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
-
-export type CreateServiceIdentityClientSecretBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
-
-export type CreateServiceIdentityClientSecretConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem;
-
-export type CreateServiceIdentityClientSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type CreateServiceIdentityClientSecretGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
-
-export type CreateServiceIdentityClientSecretRequest = {
-    expectedIdentityVersion: string;
+export type CreateServiceIdentityApiKeyResponse = {
+    /**
+     * The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+     */
+    clientId: string | null;
+    createdAt: string;
+    /**
+     * When an API key stops working; null when it does not.
+     */
+    expiresAt: string | null;
+    id: string;
+    kind: ServiceIdentityCredentialKind;
     label: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
+    secret: null;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
+    serviceIdentityId: string;
+    updatedAt: string;
 };
 
-export type CreateServiceIdentityClientSecretResponse = CreateServiceIdentityClientSecretResponseCreated | CreateServiceIdentityClientSecretResponseUndelivered | CreateServiceIdentityClientSecretResponseApplicationPending;
-
-export type CreateServiceIdentityClientSecretResponseApplicationPending = {
-    operationId: string;
-    stage: 'application';
-    status: CreateServiceIdentityClientSecretResponseApplicationPendingStatus;
-};
-
-export type CreateServiceIdentityClientSecretResponseApplicationPendingStatus = 'recovery_required' | 'cleanup_required' | (string & {});
-
-export type CreateServiceIdentityClientSecretResponseCreated = {
-    clientId: string;
-    credentialId: string;
-    stage: 'credential';
-    status: 'created';
-    value: string;
-};
-
-export type CreateServiceIdentityClientSecretResponseUndelivered = {
-    credentialId: string;
-    stage: 'credential';
-    status: CreateServiceIdentityClientSecretResponseUndeliveredStatus;
-};
-
-export type CreateServiceIdentityClientSecretResponseUndeliveredStatus = 'delivery_consumed' | 'recovery_required' | 'revocation_pending' | 'revoked' | (string & {});
-
-export type CreateServiceIdentityClientSecretUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+export type CreateServiceIdentityBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type CreateServiceIdentityConflictProblem = AccountClosingProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | AppInstallationManagedProblem | ServiceIdentityVersionConflictProblem;
 
@@ -1755,7 +1857,13 @@ export type CreateServiceIdentityForbiddenProblem = ForbiddenProblem | Insuffici
 export type CreateServiceIdentityGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type CreateServiceIdentityRequest = {
+    /**
+     * The Service Identity's name, 1 to 256 characters. Surrounding whitespace is trimmed.
+     */
     name: string;
+    /**
+     * Permissions to grant, at least one, each from listServiceIdentityPermissions. On update, the list replaces the current one.
+     */
     permissions: Array<string>;
 };
 
@@ -1786,9 +1894,21 @@ export type CreateSharedLineAssignmentGatewayTimeoutProblem = RequestTimeoutProb
 export type CreateSharedLineAssignmentInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type CreateSharedLineAssignmentRequest = {
+    /**
+     * Where to send the end user an invite, stored lowercase. The invite is sent in the background, and the response never says whether it was sent. Never used as the handle.
+     */
     email?: string;
+    /**
+     * The end user's first name, 1 to 100 characters, stored with the assignment and used in the invite.
+     */
     firstName?: string;
+    /**
+     * The end user's iMessage handle: an E.164 phone number such as `+14155550100`, or an email address, which is stored lowercase. One handle has one unreleased assignment per project.
+     */
     handle: ImessageHandle;
+    /**
+     * The end user's last name, 1 to 100 characters, stored with the assignment.
+     */
     lastName?: string;
 };
 
@@ -1805,8 +1925,17 @@ export type CreateVoiceProfileGatewayTimeoutProblem = RequestTimeoutProblem | Up
 export type CreateVoiceProfileInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type CreateVoiceProfileRequest = {
+    /**
+     * How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Defaults to `auto`.
+     */
     mediaEncryption?: VoiceProfileMediaEncryption;
+    /**
+     * The profile's name, 1 to 100 characters after trimming.
+     */
     name: string;
+    /**
+     * The signaling protocol. Only `sip` is supported.
+     */
     protocol: 'sip';
 };
 
@@ -1817,16 +1946,30 @@ export type CreateWebhookDestinationForbiddenProblem = ForbiddenProblem | Insuff
 export type CreateWebhookDestinationGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
 export type CreateWebhookDestinationRequest = {
+    /**
+     * Webhook API version the deliveries follow, as a date such as `2026-07-01`. It must be selectable, and it can't be changed later: a new version needs a new destination.
+     */
     apiVersion: string;
+    /**
+     * Note about the destination, up to 1000 characters.
+     */
     description?: string;
+    /**
+     * Event types to deliver, from the API version's event types: up to 256 distinct types, or `["*"]` alone for every event in the version, including events added later.
+     */
     enabledEvents: WebhookEventSelection;
+    /**
+     * Display name of the destination, up to 256 characters.
+     */
     name: string;
     /**
+     * `enabled` delivers events from the start, and `disabled` creates the destination paused. Defaults to `enabled`.
+     *
      * @default "enabled"
      */
     status?: WebhookDestinationStatus;
     /**
-     * HTTPS URL without credentials or a fragment.
+     * HTTPS URL that receives the deliveries, without credentials or a fragment.
      */
     url: string;
 };
@@ -1842,16 +1985,28 @@ export type CreateWhatsappSharedLineAssignmentBadRequestProblem = IdempotencyKey
 
 export type CreateWhatsappSharedLineAssignmentConflictProblem = ProjectInitializingProblem | ProjectClosingProblem | WhatsappModeDedicatedProblem | SharedLineCapExceededProblem | AssignmentExistsProblem;
 
-export type CreateWhatsappSharedLineAssignmentForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+export type CreateWhatsappSharedLineAssignmentForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem | WhatsappPersonalNotAvailableProblem;
 
 export type CreateWhatsappSharedLineAssignmentGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
 export type CreateWhatsappSharedLineAssignmentInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type CreateWhatsappSharedLineAssignmentRequest = {
+    /**
+     * Where to send the end user an invite, stored lowercase. The invite is sent in the background, and the response never says whether it was sent. Never used as the handle.
+     */
     email?: string;
+    /**
+     * The end user's first name, 1 to 100 characters, stored with the assignment and used in the invite.
+     */
     firstName?: string;
+    /**
+     * The end user's WhatsApp phone number in E.164, such as `+14155550100`.
+     */
     handle: string;
+    /**
+     * The end user's last name, 1 to 100 characters, stored with the assignment.
+     */
     lastName?: string;
 };
 
@@ -1872,20 +2027,19 @@ export type CreateWhatsappVoipSenderInternalServerErrorProblem = InternalErrorPr
 export type CreateWhatsappVoipSenderNotFoundProblem = WhatsappWabaNotConnectedProblem | WhatsappVoipSourceNotEligibleProblem;
 
 export type CreateWhatsappVoipSenderRequest = {
+    /**
+     * The sender's WhatsApp display name, up to 256 characters, without control or format characters. Omit it to use the project's agent profile name.
+     */
     displayName?: string;
+    /**
+     * The Photon VoIP line to register as a sender, `pho_res_…`. It must be active and able to receive SMS.
+     */
     voipResourceId: string;
 };
 
 export type CreateWhatsappVoipSenderServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | UpstreamUnavailableProblem;
 
 export type CreateWhatsappVoipSenderUnprocessableEntityProblem = ValidationFailedProblem | WhatsappDisplayNameUnavailableProblem | IdempotencyKeyReusedProblem;
-
-export type CreatedAppInstallationDelivery = {
-    clientId: string;
-    clientSecret: string;
-    installationId: string;
-    status: 'created';
-};
 
 /**
  * One change to the organization's credit balance, on a credit note or granted.
@@ -1989,28 +2143,13 @@ export type DeleteAccountGatewayTimeoutProblem = UpstreamTimeoutProblem | Reques
 
 export type DeleteAccountInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type DeleteOrganizationOauthClientConflictProblem = OrganizationUnavailableProblem | OauthClientDeletionConflictProblem;
+export type DeleteOrganizationOauthClientBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type DeleteOrganizationOauthClientForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type DeleteOrganizationOauthClientGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type DeleteOrganizationOauthClientInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type DeleteOrganizationOauthClientResponse = {
-    operationId: string;
-    status: DeleteOrganizationOauthClientResponseStatus;
-};
-
-export type DeleteOrganizationOauthClientResponseStatus = 'cleanup_required' | 'deleted' | (string & {});
-
-export type DeleteOrganizationOauthClientSecretConflictProblem = OrganizationUnavailableProblem | OauthSecretRevocationConflictProblem;
-
-export type DeleteOrganizationOauthClientSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type DeleteOrganizationOauthClientSecretGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
-
-export type DeleteOrganizationOauthClientSecretInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type DeleteProjectBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
@@ -2421,9 +2560,14 @@ export type DisableOrganizationSsoPreconditionFailedProblem = OrganizationSsoPre
 
 export type DisableOrganizationSsoRequest = {
     /**
+     * Domains to unbind from the organization after the connection is deleted, up to 100. Each must currently be bound to it. Defaults to none.
+     *
      * @default []
      */
     domains?: Array<string>;
+    /**
+     * The configuration's version from your last read. If the configuration has changed since, the request fails with 409 ORGANIZATION_SSO_CONFLICT; read it again and retry.
+     */
     expectedVersion: string;
 };
 
@@ -2867,6 +3011,18 @@ export type EmailOrganizationSendingPolicy = {
     updatedAt: string;
 };
 
+export type EmailOwnershipHandoffRequiredProblem = {
+    code: 'EMAIL_OWNERSHIP_HANDOFF_REQUIRED';
+    detail?: string;
+    instance?: string;
+    remediation: ProblemRemediation;
+    requestId?: string;
+    status: 409;
+    title: 'Email Ownership Handoff Required';
+    type: 'https://photon.codes/docs/problems/email-ownership-handoff-required';
+    [key: string]: JsonValue | 'EMAIL_OWNERSHIP_HANDOFF_REQUIRED' | string | ProblemRemediation | 409 | 'Email Ownership Handoff Required' | 'https://photon.codes/docs/problems/email-ownership-handoff-required' | undefined;
+};
+
 export type EmailRecipientRole = 'to' | 'cc' | 'bcc' | (string & {});
 
 export type EmailRecipientSuppressedProblem = {
@@ -3099,13 +3255,6 @@ export type EntitlementRequiredProblem = {
     type: 'https://photon.codes/docs/problems/entitlement-required';
     [key: string]: JsonValue | 'ENTITLEMENT_REQUIRED' | string | EntitlementRejectionReason | never | 402 | 'Entitlement Required' | 'https://photon.codes/docs/problems/entitlement-required' | undefined;
 };
-
-export type ExistingAppInstallationDelivery = {
-    installationId: string;
-    status: ExistingAppInstallationDeliveryStatus;
-};
-
-export type ExistingAppInstallationDeliveryStatus = 'delivery_consumed' | 'recovery_required' | 'revocation_pending' | 'revoked' | (string & {});
 
 export type FailedBillingOperation = {
     failure: BillingOperationFailure;
@@ -3486,6 +3635,8 @@ export type GetBillingOverviewResponse = {
 
 export type GetBillingOverviewServiceUnavailableProblem = BillingEntitlementsPendingProblem | UpstreamUnavailableProblem;
 
+export type GetCurrentOrganizationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
 export type GetCurrentOrganizationConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
 
 export type GetCurrentOrganizationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -3549,6 +3700,8 @@ export type GetMessageGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTi
 
 export type GetMessageInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type GetMessageMetricsBackfillBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
 export type GetMessageMetricsBackfillForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type GetMessageMetricsBackfillResponse = {
@@ -3557,8 +3710,9 @@ export type GetMessageMetricsBackfillResponse = {
     processedWrites: number;
     state: MessageMetricsBackfillState;
     version: string;
-    [key: string]: unknown;
 };
+
+export type GetMessageMetricsSqlSchemaBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type GetMessageMetricsSqlSchemaForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -3571,6 +3725,16 @@ export type GetMessageMetricsSqlSchemaResponse = {
     version: string;
 };
 
+export type GetOAuthGrantBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetOAuthGrantForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
+
+export type GetOAuthGrantGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type GetOAuthGrantInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetOAuthGrantNotFoundProblem = OauthConsentNotFoundProblem | OauthGrantNotFoundProblem;
+
 export type GetOperationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type GetOperationGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
@@ -3581,6 +3745,8 @@ export type GetOperationResponse = {
     operation: Operation;
     resource?: Resource;
 };
+
+export type GetOrganizationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type GetOrganizationBillingOverviewBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
@@ -3644,6 +3810,8 @@ export type GetOrganizationForbiddenProblem = ForbiddenProblem | InsufficientSco
 
 export type GetOrganizationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
+export type GetOrganizationOauthClientBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
 export type GetOrganizationOauthClientForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type GetOrganizationOauthClientGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
@@ -3651,37 +3819,24 @@ export type GetOrganizationOauthClientGatewayTimeoutProblem = UpstreamTimeoutPro
 export type GetOrganizationOauthClientInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type GetOrganizationOauthClientResponse = {
-    clientId: string;
     createdAt: string;
     description: string | null;
+    /**
+     * The OAuth client ID (client_...) the application authenticates with.
+     */
+    id: string;
     name: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
     redirectUris: Array<OrganizationOauthClientRedirectUri>;
     scopes: Array<string>;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
     updatedAt: string;
-};
-
-export type GetOrganizationOauthClientSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type GetOrganizationOauthClientSecretGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
-
-export type GetOrganizationOauthClientSecretInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type GetOrganizationOauthClientSecretResponse = {
-    current: GetOrganizationOauthClientSecretResponseCurrent | null;
-    previous: GetOrganizationOauthClientSecretResponsePrevious | null;
-};
-
-export type GetOrganizationOauthClientSecretResponseCurrent = {
-    createdAt: string;
-    hint: string;
-    lastUsedAt: string | null;
-};
-
-export type GetOrganizationOauthClientSecretResponsePrevious = {
-    createdAt: string;
-    hint: string;
-    lastUsedAt: string | null;
-    validUntil: string | null;
 };
 
 export type GetOrganizationPaymentMethodBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
@@ -3760,7 +3915,13 @@ export type GetProjectClosureStatusGatewayTimeoutProblem = UpstreamTimeoutProble
 export type GetProjectClosureStatusResponse = {
     deletionOperationId: string | null;
     domains: Array<ProjectClosureDomainStatus>;
+    /**
+     * Organization ID, prefixed with pho_org_.
+     */
     organizationId: string;
+    /**
+     * Project ID, prefixed with pho_prj_.
+     */
     projectId: string;
     ready: boolean;
 };
@@ -3792,6 +3953,8 @@ export type GetResourceForbiddenProblem = ForbiddenProblem | InsufficientScopePr
 export type GetResourceGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
 export type GetResourceInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetServiceIdentityBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type GetServiceIdentityConflictProblem = AccountClosingProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | AppInstallationManagedProblem | ServiceIdentityVersionConflictProblem;
 
@@ -3848,6 +4011,8 @@ export type GetSpaceGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTime
 export type GetSpaceInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type GetSpaceUnprocessableEntityProblem = OperationUnavailableProblem | ValidationFailedProblem;
+
+export type GetSsoSubscriptionBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type GetSsoSubscriptionConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
 
@@ -4442,7 +4607,7 @@ export type JsonValue = string | number | boolean | null | Array<JsonValue> | {
     [key: string]: JsonValue;
 };
 
-export type LeaveOrganizationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type LeaveOrganizationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type LeaveOrganizationConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
 
@@ -4451,6 +4616,9 @@ export type LeaveOrganizationForbiddenProblem = ForbiddenProblem | InsufficientS
 export type LeaveOrganizationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type LeaveOrganizationRequest = {
+    /**
+     * The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
+     */
     expectedVersion: string;
 };
 
@@ -4487,36 +4655,6 @@ export type ListAttachmentsGatewayTimeoutProblem = UpstreamTimeoutProblem | Requ
 
 export type ListAttachmentsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type ListAuthorizedApplicationsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
-
-export type ListAuthorizedApplicationsGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
-
-export type ListAuthorizedApplicationsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type ListAuthorizedApplicationsOrder = 'normal' | 'desc' | 'asc' | (string & {});
-
-export type ListAuthorizedApplicationsResponse = {
-    /**
-     * One page of applications authorized by the authenticated user.
-     */
-    authorizedApplications: Array<AuthorizedApplication>;
-    listMetadata: ListAuthorizedApplicationsResponseListMetadata;
-};
-
-/**
- * Pagination cursors to pass as after or before in the next list request.
- */
-export type ListAuthorizedApplicationsResponseListMetadata = {
-    /**
-     * Cursor for the next page, or null when there is no next page.
-     */
-    after: string | null;
-    /**
-     * Cursor for the previous page, or null when there is no previous page.
-     */
-    before: string | null;
-};
-
 export type ListBillingPlansBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type ListBillingPlansForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -4550,9 +4688,15 @@ export type ListCreditActivityResponse = {
      */
     entries: Array<CreditActivity>;
     /**
-     * Pass as page to read the next page. Null on the last page.
+     * Deprecated: read nextPageToken. Pass as page to read the next page. Null on the last page, and when the request passed pageToken or pageSize.
+     *
+     * @deprecated
      */
     nextPage: number | null;
+    /**
+     * Pass as pageToken to read the next page. Omitted on the last page.
+     */
+    nextPageToken?: string;
 };
 
 export type ListEmailRecommendationsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -4578,14 +4722,22 @@ export type ListInvoicesInternalServerErrorProblem = InternalErrorProblem | Inva
 export type ListInvoicesResponse = {
     invoices: Array<Invoice>;
     /**
-     * Pass as cursor to read the next page. Null on the last page.
+     * Deprecated: read nextPageToken, which holds the same token. Pass as cursor to read the next page. Null on the last page.
+     *
+     * @deprecated
      */
     nextCursor: string | null;
+    /**
+     * Pass as pageToken to read the next page. Omitted on the last page.
+     */
+    nextPageToken?: string;
 };
 
 export type ListInvoicesSubjectParam = ListInvoicesSubjectParamOrganization | string;
 
 export type ListInvoicesSubjectParamOrganization = 'organization';
+
+export type ListMessagesBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListMessagesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -4614,13 +4766,34 @@ export type ListNumberCountriesResponse = {
     countries: Array<NumberCountry>;
 };
 
-export type ListOauthScopesGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+export type ListOAuthGrantsBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
 
-export type ListOauthScopesResponse = {
+export type ListOAuthGrantsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
+
+export type ListOAuthGrantsGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type ListOAuthGrantsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListOAuthGrantsNotFoundProblem = OauthConsentNotFoundProblem | OauthGrantNotFoundProblem;
+
+export type ListOAuthGrantsResponse = {
+    /**
+     * One page of the user's active grants, newest first.
+     */
+    grants: Array<OAuthGrant>;
+    /**
+     * Pass as pageToken to read the next page. Omitted on the last page.
+     */
+    nextPageToken?: string;
+};
+
+export type ListOAuthScopesGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type ListOAuthScopesResponse = {
     /**
      * Business permissions an OAuth application can be configured with. Client creation and scope updates accept only these values. OIDC protocol scopes (openid, profile, email, offline_access) are not included.
      */
-    scopes: Array<string>;
+    scopes: Array<OAuthScope>;
 };
 
 export type ListOperationsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -4628,6 +4801,8 @@ export type ListOperationsForbiddenProblem = ForbiddenProblem | InsufficientScop
 export type ListOperationsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
 export type ListOperationsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListOrganizationInvitationsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type ListOrganizationInvitationsConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
 
@@ -4653,6 +4828,8 @@ export type ListOrganizationInvitationsResponseInvitationsItem = {
     status: OrganizationInvitationStatus;
     updatedAt: string;
 };
+
+export type ListOrganizationMembersBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type ListOrganizationMembersConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
 
@@ -4686,6 +4863,8 @@ export type ListOrganizationMembersResponseMembersItemAccount = {
     pictureUrl: string;
 };
 
+export type ListOrganizationOauthClientsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
 export type ListOrganizationOauthClientsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListOrganizationOauthClientsGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
@@ -4697,12 +4876,23 @@ export type ListOrganizationOauthClientsResponse = {
 };
 
 export type ListOrganizationOauthClientsResponseOauthClientsItem = {
-    clientId: string;
     createdAt: string;
     description: string | null;
+    /**
+     * The OAuth client ID (client_...) the application authenticates with.
+     */
+    id: string;
     name: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
     redirectUris: Array<OrganizationOauthClientRedirectUri>;
     scopes: Array<string>;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
     updatedAt: string;
 };
 
@@ -4767,11 +4957,17 @@ export type ListResourceFilteredVerificationCodesGatewayTimeoutProblem = Request
 
 export type ListResourceFilteredVerificationCodesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type ListResourcesAbility = 'email' | 'imessage' | 'pstn_voice' | 'sms' | 'telegram' | 'whatsapp_business' | 'whatsapp_personal' | (string & {});
+
 export type ListResourcesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListResourcesGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
 export type ListResourcesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListResourcesType = 'cosmos_line' | 'email_domain' | 'telegram_bot' | 'voip_line' | 'whatsapp_sender' | (string & {});
+
+export type ListServiceIdentitiesBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type ListServiceIdentitiesConflictProblem = AccountClosingProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | AppInstallationManagedProblem | ServiceIdentityVersionConflictProblem;
 
@@ -4797,7 +4993,7 @@ export type ListServiceIdentitiesResponseServiceIdentitiesItem = {
     version: string;
 };
 
-export type ListServiceIdentityCredentialsBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type ListServiceIdentityCredentialsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type ListServiceIdentityCredentialsConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem;
 
@@ -4810,24 +5006,31 @@ export type ListServiceIdentityCredentialsResponse = {
 };
 
 export type ListServiceIdentityCredentialsResponseCredentialsItem = {
-    bound: boolean;
+    /**
+     * The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+     */
+    clientId: string | null;
     createdAt: string;
-    creationStartedAt: string | null;
-    credentialId: string;
-    deliveryConsumedAt: string | null;
+    /**
+     * When an API key stops working; null when it does not.
+     */
     expiresAt: string | null;
-    hint: string | null;
+    id: string;
     kind: ServiceIdentityCredentialKind;
     label: string;
-    providerCleanupCompletedAt: string | null;
-    revocationRequestedAt: string | null;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
     serviceIdentityId: string;
-    status: ServiceIdentityCredentialStatus;
     updatedAt: string;
-    version: string;
 };
 
-export type ListServiceIdentityCredentialsUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+export type ListServiceIdentityPermissionsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type ListServiceIdentityPermissionsConflictProblem = AccountClosingProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | AppInstallationManagedProblem | ServiceIdentityVersionConflictProblem;
 
@@ -4845,11 +5048,15 @@ export type ListSharedLineAssignmentsGatewayTimeoutProblem = RequestTimeoutProbl
 
 export type ListSharedLineAssignmentsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type ListSpacesBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
+
 export type ListSpacesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListSpacesGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type ListSpacesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListUsersBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListUsersForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -4916,6 +5123,8 @@ export type ListWhatsappSharedLineAssignmentsGatewayTimeoutProblem = RequestTime
 export type ListWhatsappSharedLineAssignmentsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type ManagerId = string;
+
+export type MarkMessageReadBadRequestProblem = InvalidRequestProblem | InvalidApiVersionProblem;
 
 export type MarkMessageReadConflictProblem = SenderNotSendableProblem | SpaceNotSendableProblem | MessageNotReadableProblem;
 
@@ -5340,6 +5549,78 @@ export type NumberSearchFailedProblem = {
     [key: string]: JsonValue | 'NUMBER_SEARCH_FAILED' | string | ProblemRemediation | 502 | 'Number Search Failed' | 'https://photon.codes/docs/problems/number-search-failed' | undefined;
 };
 
+export type OAuthGrant = {
+    client: OAuthGrantClient;
+    createdAt: string;
+    /**
+     * Grant identifier, prefixed with pho_grt_.
+     */
+    id: string;
+    organizationId: string;
+    projectScope: OAuthGrantProjectScope;
+    /**
+     * Scopes the user granted.
+     */
+    scopes: Array<string>;
+};
+
+export type OAuthGrantClient = {
+    /**
+     * OAuth client identifier; a URL for some clients.
+     */
+    id: string;
+    /**
+     * Host of a URL client identifier (cimd), whose metadata Photon fetched from there. Identify such a client by it first.
+     */
+    idHost: string | null;
+    /**
+     * Name the client registered under, or null when it has none.
+     */
+    name: string | null;
+    /**
+     * The client's privacy policy, when given.
+     */
+    privacyPolicyUrl: string | null;
+    /**
+     * Host the user is sent back to after authorizing.
+     */
+    redirectHost: string | null;
+    /**
+     * How the client was registered. Null when unknown.
+     */
+    source: OAuthGrantClientSource | null;
+    /**
+     * The client's terms of service, when given.
+     */
+    termsOfServiceUrl: string | null;
+    /**
+     * True for Photon's own clients only. Any other name is the client's own claim: identify it by idHost, then redirectHost.
+     */
+    verified: boolean;
+    /**
+     * The client's home page, when given.
+     */
+    websiteUrl: string | null;
+};
+
+export type OAuthGrantClientSource = 'first_party' | 'developer_app' | 'dcr' | 'cimd' | 'agent' | (string & {});
+
+/**
+ * Every current and future project of the organization (all), or only the listed projects (selected).
+ */
+export type OAuthGrantProjectScope = AllOAuthGrantProjectScope | SelectedOAuthGrantProjectScope;
+
+export type OAuthScope = {
+    /**
+     * What the scope lets an application do. Null when no text is published for it yet.
+     */
+    description: string | null;
+    /**
+     * The scope, as sent in an authorization request and stored on a client.
+     */
+    name: string;
+};
+
 export type OauthClientCreationConflictProblem = {
     code: 'OAUTH_CLIENT_CREATION_CONFLICT';
     detail?: string;
@@ -5350,18 +5631,6 @@ export type OauthClientCreationConflictProblem = {
     title: 'OAuth Client Creation Conflict';
     type: 'https://photon.codes/docs/problems/oauth-client-creation-conflict';
     [key: string]: JsonValue | 'OAUTH_CLIENT_CREATION_CONFLICT' | string | never | 409 | 'OAuth Client Creation Conflict' | 'https://photon.codes/docs/problems/oauth-client-creation-conflict' | undefined;
-};
-
-export type OauthClientDeletionConflictProblem = {
-    code: 'OAUTH_CLIENT_DELETION_CONFLICT';
-    detail?: string;
-    instance?: string;
-    remediation?: never;
-    requestId?: string;
-    status: 409;
-    title: 'OAuth Client Deletion Conflict';
-    type: 'https://photon.codes/docs/problems/oauth-client-deletion-conflict';
-    [key: string]: JsonValue | 'OAUTH_CLIENT_DELETION_CONFLICT' | string | never | 409 | 'OAuth Client Deletion Conflict' | 'https://photon.codes/docs/problems/oauth-client-deletion-conflict' | undefined;
 };
 
 export type OauthClientNotFoundProblem = {
@@ -5400,16 +5669,40 @@ export type OauthClientQuotaExceededProblem = {
     [key: string]: JsonValue | 'OAUTH_CLIENT_QUOTA_EXCEEDED' | string | never | 429 | 'OAuth Client Quota Exceeded' | 'https://photon.codes/docs/problems/oauth-client-quota-exceeded' | undefined;
 };
 
-export type OauthSecretConfiguredProblem = {
-    code: 'OAUTH_SECRET_CONFIGURED';
+export type OauthConsentNotFoundProblem = {
+    code: 'OAUTH_CONSENT_NOT_FOUND';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 404;
+    title: 'OAuth Consent Not Found';
+    type: 'https://photon.codes/docs/problems/oauth-consent-not-found';
+    [key: string]: JsonValue | 'OAUTH_CONSENT_NOT_FOUND' | string | never | 404 | 'OAuth Consent Not Found' | 'https://photon.codes/docs/problems/oauth-consent-not-found' | undefined;
+};
+
+export type OauthGrantConflictProblem = {
+    code: 'OAUTH_GRANT_CONFLICT';
     detail?: string;
     instance?: string;
     remediation?: never;
     requestId?: string;
     status: 409;
-    title: 'OAuth Secret Already Configured';
-    type: 'https://photon.codes/docs/problems/oauth-secret-configured';
-    [key: string]: JsonValue | 'OAUTH_SECRET_CONFIGURED' | string | never | 409 | 'OAuth Secret Already Configured' | 'https://photon.codes/docs/problems/oauth-secret-configured' | undefined;
+    title: 'OAuth Grant Conflict';
+    type: 'https://photon.codes/docs/problems/oauth-grant-conflict';
+    [key: string]: JsonValue | 'OAUTH_GRANT_CONFLICT' | string | never | 409 | 'OAuth Grant Conflict' | 'https://photon.codes/docs/problems/oauth-grant-conflict' | undefined;
+};
+
+export type OauthGrantNotFoundProblem = {
+    code: 'OAUTH_GRANT_NOT_FOUND';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 404;
+    title: 'OAuth Grant Not Found';
+    type: 'https://photon.codes/docs/problems/oauth-grant-not-found';
+    [key: string]: JsonValue | 'OAUTH_GRANT_NOT_FOUND' | string | never | 404 | 'OAuth Grant Not Found' | 'https://photon.codes/docs/problems/oauth-grant-not-found' | undefined;
 };
 
 export type OauthSecretCreationConflictProblem = {
@@ -5422,30 +5715,6 @@ export type OauthSecretCreationConflictProblem = {
     title: 'OAuth Secret Creation Conflict';
     type: 'https://photon.codes/docs/problems/oauth-secret-creation-conflict';
     [key: string]: JsonValue | 'OAUTH_SECRET_CREATION_CONFLICT' | string | never | 409 | 'OAuth Secret Creation Conflict' | 'https://photon.codes/docs/problems/oauth-secret-creation-conflict' | undefined;
-};
-
-export type OauthSecretNotConfiguredProblem = {
-    code: 'OAUTH_SECRET_NOT_CONFIGURED';
-    detail?: string;
-    instance?: string;
-    remediation?: never;
-    requestId?: string;
-    status: 409;
-    title: 'OAuth Secret Not Configured';
-    type: 'https://photon.codes/docs/problems/oauth-secret-not-configured';
-    [key: string]: JsonValue | 'OAUTH_SECRET_NOT_CONFIGURED' | string | never | 409 | 'OAuth Secret Not Configured' | 'https://photon.codes/docs/problems/oauth-secret-not-configured' | undefined;
-};
-
-export type OauthSecretRevocationConflictProblem = {
-    code: 'OAUTH_SECRET_REVOCATION_CONFLICT';
-    detail?: string;
-    instance?: string;
-    remediation?: never;
-    requestId?: string;
-    status: 409;
-    title: 'OAuth Secret Revocation Conflict';
-    type: 'https://photon.codes/docs/problems/oauth-secret-revocation-conflict';
-    [key: string]: JsonValue | 'OAUTH_SECRET_REVOCATION_CONFLICT' | string | never | 409 | 'OAuth Secret Revocation Conflict' | 'https://photon.codes/docs/problems/oauth-secret-revocation-conflict' | undefined;
 };
 
 export type Operation = {
@@ -5698,15 +5967,9 @@ export type OrganizationMembershipVersionConflictProblem = {
     [key: string]: JsonValue | 'ORGANIZATION_MEMBERSHIP_VERSION_CONFLICT' | string | never | 409 | 'Organization Membership Version Conflict' | 'https://photon.codes/docs/problems/organization-membership-version-conflict' | undefined;
 };
 
-export type OrganizationOauthClientRedirectUri = {
-    default: boolean;
-    uri: string;
-};
+export type OrganizationOauthClientRedirectUri = string;
 
-export type OrganizationOauthClientRedirectUriInput = {
-    default: boolean;
-    uri: string;
-};
+export type OrganizationOauthClientRedirectUriInput = string;
 
 export type OrganizationOwnerInvariantProblem = {
     code: 'ORGANIZATION_OWNER_INVARIANT';
@@ -6173,6 +6436,8 @@ export type PreviewOrganizationChangeResponse = {
     upcomingInvoices: Array<BillingUpcomingInvoice>;
 };
 
+export type PreviewOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
 export type PreviewOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
 
 export type PreviewOrganizationInvitationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | InvitationEmailMismatchProblem | InvitationInviterIneligibleProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -6180,6 +6445,9 @@ export type PreviewOrganizationInvitationForbiddenProblem = ForbiddenProblem | I
 export type PreviewOrganizationInvitationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type PreviewOrganizationInvitationRequest = {
+    /**
+     * The invitation token from the link in the invitation email.
+     */
     token: string;
 };
 
@@ -6245,6 +6513,17 @@ export type PreviewProjectChangeResponse = {
     upcomingInvoices: Array<BillingUpcomingInvoice>;
 };
 
+export type PreviousSecret = {
+    /**
+     * When the previous secret stops working.
+     */
+    expiresAt: string;
+    /**
+     * The previous secret's last characters.
+     */
+    hint: string;
+};
+
 export type ProblemDetails = {
     code: string;
     detail?: string;
@@ -6262,6 +6541,18 @@ export type ProblemRemediation = {
     documentation?: string;
 };
 
+export type ProfileNotReadyProblem = {
+    code: 'PROFILE_NOT_READY';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'Profile Not Ready';
+    type: 'https://photon.codes/docs/problems/profile-not-ready';
+    [key: string]: JsonValue | 'PROFILE_NOT_READY' | string | never | 409 | 'Profile Not Ready' | 'https://photon.codes/docs/problems/profile-not-ready' | undefined;
+};
+
 export type ProfilePictureContentType = 'image/jpeg' | 'image/png' | 'image/webp' | (string & {});
 
 export type ProfilePictureUpload = {
@@ -6276,19 +6567,34 @@ export type ProfilePictureUploadFormFields = {
 };
 
 export type ProfilePictureUploadRequest = {
+    /**
+     * Media type of the image you will upload: image/jpeg, image/png or image/webp. The returned form fields fix this type for the upload, and the commit rejects a file whose bytes are another type.
+     */
     contentType: ProfilePictureContentType;
+};
+
+export type ProfileUnavailableProblem = {
+    code: 'PROFILE_UNAVAILABLE';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'Profile Unavailable';
+    type: 'https://photon.codes/docs/problems/profile-unavailable';
+    [key: string]: JsonValue | 'PROFILE_UNAVAILABLE' | string | never | 409 | 'Profile Unavailable' | 'https://photon.codes/docs/problems/profile-unavailable' | undefined;
 };
 
 export type Project = {
     agentProfile: AgentProfile;
-    billingInitialization?: ProjectBillingInitialization;
-    createdAt: string;
-    deletedAt: string | null;
+    readonly billingInitialization?: ProjectBillingInitialization;
+    readonly createdAt: string;
+    readonly deletedAt: string | null;
     name: string;
-    organizationId: string;
-    projectId: string;
+    readonly organizationId: string;
+    readonly projectId: string;
     slug: string;
-    updatedAt: string;
+    readonly updatedAt: string;
 };
 
 export type ProjectApiKeyResponse = {
@@ -6541,7 +6847,13 @@ export type PurchaseSmsNumberGatewayTimeoutProblem = RequestTimeoutProblem | Ups
 export type PurchaseSmsNumberInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type PurchaseSmsNumberRequest = {
+    /**
+     * The three-digit area code to buy the number in, such as `415`. It must be one `GET /v1/projects/{projectId}/platforms/sms/numbers/area-codes` lists. Omit it to take a number in any area code.
+     */
     areaCode?: string;
+    /**
+     * The number's country. Only `US` is supported.
+     */
     countryCode: 'US';
     /**
      * A promotion code to redeem with this number's charge. Billing takes a fixed amount off the charge. The charge follows delivery, so a code Billing refuses hands the number back, and the release operation carries the refusal. Part of the request's identity: repeating the Idempotency-Key with a different code, or none, is refused.
@@ -6564,6 +6876,8 @@ export type QueryConcurrencyLimitProblem = {
     type: 'https://photon.codes/docs/problems/query-concurrency-limit';
     [key: string]: JsonValue | 'QUERY_CONCURRENCY_LIMIT' | string | never | 429 | 'Query Concurrency Limit' | 'https://photon.codes/docs/problems/query-concurrency-limit' | undefined;
 };
+
+export type QueryMessageMetricsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type QueryMessageMetricsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -6830,12 +7144,23 @@ export type RedeemAppInstallationDeliveryBadRequestProblem = InvalidArgumentProb
 export type RedeemAppInstallationDeliveryGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type RedeemAppInstallationDeliveryRequest = {
+    /**
+     * Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
+     */
     appId: string;
+    /**
+     * A new JWT signed with one of your App's registered keys, with the same claims as the installation request's assertion and aud set to this endpoint's absolute URL. Don't reuse that assertion.
+     */
     clientAssertion: string;
+    /**
+     * Code that Photon sent to redirectUri, with state, after the customer approved the installation. Redeeming it returns the installation's ID and client ID and nothing secret, so redeeming the same code again gives the same answer until the code expires. Each call needs a new clientAssertion.
+     */
     code: string;
+    /**
+     * PKCE code verifier (RFC 7636), 43 to 128 characters of letters, digits, period, underscore, tilde and hyphen. Send it when the installation request was opened with an S256 code challenge. Omit it when the request was opened without one, such as a request your App created with a signed assertion. A missing or wrong verifier, or one sent for a request without a challenge, returns 401 APP_INSTALLATION_ASSERTION_INVALID.
+     */
+    codeVerifier?: string;
 };
-
-export type RedeemAppInstallationDeliveryResponse = CreatedAppInstallationDelivery | ExistingAppInstallationDelivery;
 
 export type RefreshOrganizationSsoConnectionBadRequestProblem = InvalidReturnToProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
 
@@ -6890,7 +7215,7 @@ export type ReleaseWhatsappSharedLineAssignmentGatewayTimeoutProblem = RequestTi
 
 export type ReleaseWhatsappSharedLineAssignmentInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type RemoveOrganizationAvatarBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type RemoveOrganizationAvatarBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type RemoveOrganizationAvatarConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
 
@@ -6899,6 +7224,9 @@ export type RemoveOrganizationAvatarForbiddenProblem = ForbiddenProblem | Insuff
 export type RemoveOrganizationAvatarGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type RemoveOrganizationAvatarRequest = {
+    /**
+     * The organization's current version, from getOrganization. A stale version returns 409.
+     */
     expectedVersion: string;
 };
 
@@ -6914,7 +7242,7 @@ export type RemoveOrganizationAvatarResponse = {
 
 export type RemoveOrganizationAvatarUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type RemoveOrganizationMemberBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type RemoveOrganizationMemberBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type RemoveOrganizationMemberConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
 
@@ -6923,6 +7251,9 @@ export type RemoveOrganizationMemberForbiddenProblem = ForbiddenProblem | Insuff
 export type RemoveOrganizationMemberGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type RemoveOrganizationMemberRequest = {
+    /**
+     * The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
+     */
     expectedVersion: string;
 };
 
@@ -6950,8 +7281,17 @@ export type ReplaceVoiceProfileInboundGatewayTimeoutProblem = RequestTimeoutProb
 export type ReplaceVoiceProfileInboundInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type ReplaceVoiceProfileInboundRequest = {
+    /**
+     * The username and password Photon uses to authenticate to your destination, or `null` for none. The password is never returned.
+     */
     credentials: SipInboundCredentialsWithPassword | null;
+    /**
+     * The SIP URI Photon delivers inbound calls to, such as `sips:agent@sip.example.com:5061`. `sips:` means TLS. `sip:` means UDP unless it adds `;transport=tcp` or `;transport=tls`. The host must be a public DNS name or IPv4 address.
+     */
     destinationUri: string;
+    /**
+     * The profile's current `version`. Refused if the profile has changed since.
+     */
     expectedVersion: number;
 };
 
@@ -6967,7 +7307,7 @@ export type RequestTimeoutProblem = {
     [key: string]: JsonValue | 'REQUEST_TIMEOUT' | string | never | 504 | 'Request Timeout' | 'https://photon.codes/docs/problems/request-timeout' | undefined;
 };
 
-export type ResendOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type ResendOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type ResendOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
 
@@ -7023,8 +7363,8 @@ export type Resource = {
     detail: {
         [key: string]: unknown;
     };
+    id: string;
     projectId: string;
-    resourceId: string;
     retiredAt?: string;
     state: ResourceState;
     type: string;
@@ -7097,13 +7437,15 @@ export type RetryWebhookDeliveryBadRequestProblem = IdempotencyKeyRequiredProble
 export type RetryWebhookDeliveryForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type RetryWebhookDeliveryRequest = {
+    /**
+     * ID of the event whose delivery to retry.
+     */
     eventId: string;
-    eventType: string;
-    expectedAttemptCount: number;
 };
 
 export type RetryWebhookDeliveryResponse = {
-    status: 'accepted';
+    destinationId: string;
+    eventId: string;
 };
 
 export type RevokeAccountServiceKeyBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyInvalidProblem | IdempotencyKeyRequiredProblem | InvalidApiVersionProblem;
@@ -7124,13 +7466,17 @@ export type RevokeAccountServiceKeyResponse = {
 
 export type RevokeAccountServiceKeyUnprocessableEntityProblem = IdempotencyKeyReusedProblem | ValidationFailedProblem;
 
-export type RevokeAuthorizedApplicationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
+export type RevokeOAuthGrantBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
-export type RevokeAuthorizedApplicationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+export type RevokeOAuthGrantForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
 
-export type RevokeAuthorizedApplicationInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+export type RevokeOAuthGrantGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
-export type RevokeOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type RevokeOAuthGrantInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type RevokeOAuthGrantNotFoundProblem = OauthConsentNotFoundProblem | OauthGrantNotFoundProblem;
+
+export type RevokeOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type RevokeOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
 
@@ -7165,39 +7511,9 @@ export type RevokeProjectApiKeyNotFoundProblem = ProjectNotFoundProblem | ApiKey
 
 export type RevokeProjectApiKeyUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type RevokeServiceIdentityCredentialBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type RotateOrganizationOauthClientSecretBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
-export type RevokeServiceIdentityCredentialConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem;
-
-export type RevokeServiceIdentityCredentialForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type RevokeServiceIdentityCredentialGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
-
-export type RevokeServiceIdentityCredentialRequest = {
-    expectedVersion: string;
-};
-
-export type RevokeServiceIdentityCredentialResponse = {
-    bound: boolean;
-    createdAt: string;
-    creationStartedAt: string | null;
-    credentialId: string;
-    deliveryConsumedAt: string | null;
-    expiresAt: string | null;
-    hint: string | null;
-    kind: ServiceIdentityCredentialKind;
-    label: string;
-    providerCleanupCompletedAt: string | null;
-    revocationRequestedAt: string | null;
-    serviceIdentityId: string;
-    status: ServiceIdentityCredentialStatus;
-    updatedAt: string;
-    version: string;
-};
-
-export type RevokeServiceIdentityCredentialUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
-
-export type RotateOrganizationOauthClientSecretConflictProblem = OrganizationUnavailableProblem | OauthSecretNotConfiguredProblem | OauthSecretCreationConflictProblem;
+export type RotateOrganizationOauthClientSecretConflictProblem = OrganizationUnavailableProblem | OauthSecretCreationConflictProblem;
 
 export type RotateOrganizationOauthClientSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -7206,14 +7522,17 @@ export type RotateOrganizationOauthClientSecretGatewayTimeoutProblem = UpstreamT
 export type RotateOrganizationOauthClientSecretInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type RotateOrganizationOauthClientSecretRequest = {
-    mode: RotateOrganizationOauthClientSecretRequestMode;
+    /**
+     * Seconds the replaced secret goes on working, 0 to 604800 (seven days). 0 ends it with the rotation. A previous secret that still works ends at once either way.
+     */
+    expirePreviousSecretIn: number;
 };
 
-export type RotateOrganizationOauthClientSecretRequestMode = 'normal' | 'emergency' | (string & {});
-
 export type RotateOrganizationOauthClientSecretResponse = {
-    previousSecretValidUntil: string | null;
-    value: string | null;
+    /**
+     * The new secret, returned once; null on a retry under the same Idempotency-Key.
+     */
+    secret: string | null;
 };
 
 export type RotateVoiceProfileOutboundCredentialBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
@@ -7227,7 +7546,13 @@ export type RotateVoiceProfileOutboundCredentialGatewayTimeoutProblem = RequestT
 export type RotateVoiceProfileOutboundCredentialInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type RotateVoiceProfileOutboundCredentialRequest = {
+    /**
+     * The profile's current `version`. Refused if the profile has changed since.
+     */
     expectedVersion: number;
+    /**
+     * `normal` keeps the previous password valid for one hour; `emergency` stops it at once.
+     */
     mode: VoiceOutboundCredentialRotationMode;
 };
 
@@ -7249,6 +7574,8 @@ export type RotateWebhookSigningSecretGoneProblem = WebhookDestinationDeletedPro
 
 export type RotateWebhookSigningSecretRequest = {
     /**
+     * Seconds the previous signing secret stays valid beside the new one, from 0 to 604800 (7 days). Defaults to 86400 (24 hours).
+     *
      * @default 86400
      */
     overlapSeconds?: number;
@@ -7277,6 +7604,9 @@ export type SelectableWebhookApiVersion = {
     version: string;
 };
 
+/**
+ * Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
+ */
 export type SelectableWebhookApiVersionStatus = 'preview' | 'latest' | 'maintain' | (string & {});
 
 export type SelectableWebhookEventCatalog = {
@@ -7288,6 +7618,17 @@ export type SelectableWebhookEventCatalog = {
     selectable: true;
     status: SelectableWebhookApiVersionStatus;
     successor: string | null;
+};
+
+export type SelectedOAuthGrantProjectScope = {
+    /**
+     * selected: only the projects in projectIds.
+     */
+    mode: 'selected';
+    /**
+     * Projects of the organization the application may reach.
+     */
+    projectIds: Array<string>;
 };
 
 export type SelfServeBillingAgreement = {
@@ -7334,6 +7675,8 @@ export type SendGroupContent = {
     type: 'group';
 };
 
+export type SendMessageBadRequestProblem = InvalidRequestProblem | InvalidApiVersionProblem;
+
 export type SendMessageConflictProblem = AttachmentNotReadyProblem | SenderNotSendableProblem | SmsCampaignNotEligibleProblem | EmailAdmissionEndedProblem | SpaceNotSendableProblem;
 
 export type SendMessageDeleteContent = {
@@ -7355,11 +7698,29 @@ export type SendMessageReadContent = {
 };
 
 export type SendMessageRequest = {
+    /**
+     * What to send, selected by type: text, an attachment, voice, a poll or a group of parts, or an action such as a reaction, an edit or a delete of the Message in parentMessageId. Each platform accepts a different set of types.
+     */
     content: SendContent;
+    /**
+     * Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
+     */
     email?: SendEmailOptions;
+    /**
+     * An earlier Message in the same Space that this one replies to or acts on. For email, it selects the Message to reply to.
+     */
     parentMessageId?: string;
+    /**
+     * User that sends the Message: one of the Project's Agents, and a participant in the Space.
+     */
     senderId: string;
+    /**
+     * Space to send the Message in.
+     */
     spaceId: string;
+    /**
+     * Options for Spaces whose platform is telegram. A send to any other Space with this field returns INVALID_REQUEST.
+     */
     telegram?: SendTelegramOptions;
 };
 
@@ -7515,6 +7876,18 @@ export type ServiceCredentialConflictProblem = {
     [key: string]: JsonValue | 'SERVICE_CREDENTIAL_CONFLICT' | string | never | 409 | 'Service Credential Conflict' | 'https://photon.codes/docs/problems/service-credential-conflict' | undefined;
 };
 
+export type ServiceCredentialLimitReachedProblem = {
+    code: 'SERVICE_CREDENTIAL_LIMIT_REACHED';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'Service Credential Limit Reached';
+    type: 'https://photon.codes/docs/problems/service-credential-limit-reached';
+    [key: string]: JsonValue | 'SERVICE_CREDENTIAL_LIMIT_REACHED' | string | never | 409 | 'Service Credential Limit Reached' | 'https://photon.codes/docs/problems/service-credential-limit-reached' | undefined;
+};
+
 export type ServiceCredentialNotFoundProblem = {
     code: 'SERVICE_CREDENTIAL_NOT_FOUND';
     detail?: string;
@@ -7551,9 +7924,7 @@ export type ServiceFailureProblem = {
     [key: string]: JsonValue | 'SERVICE_FAILURE' | string | never | 502 | 'Service Failure' | 'https://photon.codes/docs/problems/service-failure' | undefined;
 };
 
-export type ServiceIdentityCredentialKind = 'api_key' | 'client_secret' | (string & {});
-
-export type ServiceIdentityCredentialStatus = 'active' | 'revoked' | (string & {});
+export type ServiceIdentityCredentialKind = 'api_key' | 'm2m_client' | (string & {});
 
 export type ServiceIdentityNotFoundProblem = {
     code: 'SERVICE_IDENTITY_NOT_FOUND';
@@ -7605,15 +7976,12 @@ export type ServiceUnavailableProblem = {
     [key: string]: JsonValue | 'SERVICE_UNAVAILABLE' | string | never | 503 | 'Service Temporarily Unavailable' | 'https://photon.codes/docs/problems/service-unavailable' | undefined;
 };
 
+export type SetSpaceTypingBadRequestProblem = HttpErrorProblem | InvalidApiVersionProblem;
+
 export type SetSpaceTypingConstraint = {
-    content: SetSpaceTypingContent;
+    content: SpaceTypingUpdateContent;
     status: 'dispatched';
     [key: string]: unknown;
-};
-
-export type SetSpaceTypingContent = {
-    type: 'space.typing.update';
-    typing: boolean;
 };
 
 export type SetSpaceTypingForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -7625,6 +7993,9 @@ export type SetSpaceTypingInternalServerErrorProblem = InternalErrorProblem | In
 export type SetSpaceTypingNotFoundProblem = SpaceNotFoundProblem | UserNotFoundProblem;
 
 export type SetSpaceTypingRequest = {
+    /**
+     * Agent shown as typing. It must be a participant in the Space.
+     */
     senderId: string;
     /**
      * True starts or refreshes typing; false stops it.
@@ -7636,29 +8007,42 @@ export type SetSpaceTypingResponse = Message & SetSpaceTypingConstraint;
 
 export type SetSpaceTypingUnprocessableEntityProblem = OperationUnavailableProblem | ValidationFailedProblem;
 
-export type SetupOrganizationOauthClientSecretConflictProblem = OrganizationUnavailableProblem | OauthSecretConfiguredProblem | OauthSecretCreationConflictProblem;
+export type ShareSpaceProfileBadRequestProblem = HttpErrorProblem | InvalidApiVersionProblem;
 
-export type SetupOrganizationOauthClientSecretCreatedResponse = {
-    value: string;
+export type ShareSpaceProfileConflictProblem = ProfileNotReadyProblem | ProfileUnavailableProblem;
+
+export type ShareSpaceProfileConstraint = {
+    content: SpaceProfileShareContent;
+    status: 'dispatched';
+    [key: string]: unknown;
 };
 
-export type SetupOrganizationOauthClientSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+export type ShareSpaceProfileForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
-export type SetupOrganizationOauthClientSecretGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+export type ShareSpaceProfileGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
-export type SetupOrganizationOauthClientSecretInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+export type ShareSpaceProfileInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type SetupOrganizationOauthClientSecretResponse = {
-    value: null;
+export type ShareSpaceProfileNotFoundProblem = SpaceNotFoundProblem | UserNotFoundProblem;
+
+export type ShareSpaceProfileRequest = {
+    /**
+     * Agent whose line's contact profile (name and photo) is shared. It must be a participant in the Space.
+     */
+    senderId: string;
 };
+
+export type ShareSpaceProfileResponse = Message & ShareSpaceProfileConstraint;
+
+export type ShareSpaceProfileUnprocessableEntityProblem = OperationUnavailableProblem | ValidationFailedProblem;
 
 export type SharedLineAssignment = {
     assignedPhoneNumber: string;
-    assignmentId: string;
     createdAt: string;
     email?: string;
     firstName?: string;
     handle: string;
+    id: string;
     lastName?: string;
     optIn: SharedLineAssignmentOptIn;
     platform: SharedLineAssignmentPlatform;
@@ -7774,7 +8158,13 @@ export type SipInboundCredentials = {
 };
 
 export type SipInboundCredentialsWithPassword = {
+    /**
+     * The password, at most 1,024 UTF-8 bytes. It's never returned.
+     */
     password: string;
+    /**
+     * The username, 1 to 256 characters after trimming.
+     */
     username: string;
 };
 
@@ -7786,6 +8176,9 @@ export type SipOutboundAuthentication = {
 };
 
 export type SipOutboundAuthenticationPolicy = {
+    /**
+     * `sha-256`, which is recommended, or `md5`, a weaker legacy option.
+     */
     algorithm: SipAuthenticationAlgorithm;
 };
 
@@ -8175,6 +8568,8 @@ export type SpaceParticipantsUpdateContent = {
     type: 'space.participants.update';
 };
 
+export type SpaceProfileShareCacheControl = 'no-store';
+
 export type SpaceProfileShareContent = {
     metadata?: ContentMetadata;
     type: 'space.profile.share';
@@ -8227,7 +8622,7 @@ export type SsoSubscriptionRequiredProblem = {
     [key: string]: JsonValue | 'SSO_SUBSCRIPTION_REQUIRED' | string | never | 412 | 'SSO Subscription Required' | 'https://photon.codes/docs/problems/sso-subscription-required' | undefined;
 };
 
-export type SubscribeSsoBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type SubscribeSsoBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type SubscribeSsoConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
 
@@ -8236,8 +8631,17 @@ export type SubscribeSsoForbiddenProblem = ForbiddenProblem | InsufficientScopeP
 export type SubscribeSsoGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type SubscribeSsoRequest = {
+    /**
+     * The amount getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
+     */
     expectedAmount: string;
+    /**
+     * The currency getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
+     */
     expectedCurrency: string;
+    /**
+     * The currentPeriodEnd getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
+     */
     expectedCurrentPeriodEnd: string;
 };
 
@@ -8528,7 +8932,7 @@ export type TextContent = {
 
 export type TimestampOrderBy = 'created_at' | 'updated_at' | (string & {});
 
-export type TransferOrganizationOwnershipBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type TransferOrganizationOwnershipBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type TransferOrganizationOwnershipConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
 
@@ -8537,7 +8941,13 @@ export type TransferOrganizationOwnershipForbiddenProblem = ForbiddenProblem | I
 export type TransferOrganizationOwnershipGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type TransferOrganizationOwnershipRequest = {
+    /**
+     * The organization's current version, from getOrganization. A stale version returns 409.
+     */
     expectedVersion: string;
+    /**
+     * Account ID (pho_acc_...) of the active member who becomes the Owner.
+     */
     newOwnerAccountId: string;
 };
 
@@ -8708,7 +9118,13 @@ export type UpdateAccountGoneProblem = AccountDeletedProblem | RetiredApiVersion
 export type UpdateAccountInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type UpdateAccountRequest = {
+    /**
+     * First name to set, from 1 to 256 characters after surrounding whitespace is trimmed. Omit it to keep the current first name; it can't be cleared.
+     */
     firstName?: string;
+    /**
+     * Last name to set, from 1 to 256 characters after surrounding whitespace is trimmed. Send null to clear it, or omit it to keep the current last name.
+     */
     lastName?: string | null;
 };
 
@@ -8723,7 +9139,13 @@ export type UpdateAgentProfileGatewayTimeoutProblem = UpstreamTimeoutProblem | R
 export type UpdateAgentProfileGoneProblem = ProjectDeletedProblem | RetiredApiVersionProblem;
 
 export type UpdateAgentProfileRequest = {
+    /**
+     * Agent's first name, 1 to 128 characters after trimming. It can't be empty or null. Omit it to keep the current value.
+     */
     firstName?: string;
+    /**
+     * Agent's last name, 1 to 128 characters after trimming. Send null, not an empty string, to clear it, or omit it to keep the current value.
+     */
     lastName?: string | null;
 };
 
@@ -8738,12 +9160,35 @@ export type UpdateDefaultVoiceProfileGatewayTimeoutProblem = RequestTimeoutProbl
 export type UpdateDefaultVoiceProfileInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type UpdateDefaultVoiceProfileRequest = {
+    /**
+     * The profile's current `version`. Refused if the profile has changed since.
+     */
     expectedVersion: number;
+    /**
+     * How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Omit it to keep the current value.
+     */
     mediaEncryption?: VoiceProfileMediaEncryption;
+    /**
+     * The signaling protocol. Only `sip` is supported. Omit it to keep the current value.
+     */
     protocol?: 'sip';
 };
 
-export type UpdateOrganizationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type UpdateOAuthGrantBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type UpdateOAuthGrantForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
+
+export type UpdateOAuthGrantGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type UpdateOAuthGrantInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type UpdateOAuthGrantNotFoundProblem = OauthConsentNotFoundProblem | OauthGrantNotFoundProblem;
+
+export type UpdateOAuthGrantRequest = {
+    projectScope: OAuthGrantProjectScope;
+};
+
+export type UpdateOrganizationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type UpdateOrganizationConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
 
@@ -8751,7 +9196,7 @@ export type UpdateOrganizationForbiddenProblem = ForbiddenProblem | Insufficient
 
 export type UpdateOrganizationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
-export type UpdateOrganizationMemberRoleBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type UpdateOrganizationMemberRoleBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type UpdateOrganizationMemberRoleConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
 
@@ -8760,10 +9205,16 @@ export type UpdateOrganizationMemberRoleForbiddenProblem = ForbiddenProblem | In
 export type UpdateOrganizationMemberRoleGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type UpdateOrganizationMemberRoleRequest = {
+    /**
+     * The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
+     */
     expectedVersion: string;
     role: UpdateOrganizationMemberRoleRequestRole;
 };
 
+/**
+ * The member's new role. Only the Owner can make someone an Admin.
+ */
 export type UpdateOrganizationMemberRoleRequestRole = 'admin' | 'member' | 'viewer' | (string & {});
 
 export type UpdateOrganizationMemberRoleResponse = {
@@ -8781,6 +9232,8 @@ export type UpdateOrganizationMemberRoleResponse = {
 
 export type UpdateOrganizationMemberRoleUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
+export type UpdateOrganizationOauthClientBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
 export type UpdateOrganizationOauthClientForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type UpdateOrganizationOauthClientGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
@@ -8788,24 +9241,53 @@ export type UpdateOrganizationOauthClientGatewayTimeoutProblem = UpstreamTimeout
 export type UpdateOrganizationOauthClientInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type UpdateOrganizationOauthClientRequest = {
+    /**
+     * What the application is for, up to 500 characters, or null.
+     */
     description?: string | null;
+    /**
+     * The application's name, 1 to 100 characters. Surrounding whitespace is trimmed.
+     */
     name?: string;
+    /**
+     * Where the application may send users back after authorization: 1 to 10 URIs, each HTTPS or HTTP on a loopback host, matched exactly. With more than one, the authorization request names the one it uses. On update, the list replaces the current one.
+     */
     redirectUris?: Array<OrganizationOauthClientRedirectUriInput>;
+    /**
+     * Scopes the application may request, up to 20, each from listOauthScopes. An empty list makes a sign-in-only application. On update, the list replaces the current one.
+     */
     scopes?: Array<string>;
 };
 
 export type UpdateOrganizationOauthClientResponse = {
-    clientId: string;
     createdAt: string;
     description: string | null;
+    /**
+     * The OAuth client ID (client_...) the application authenticates with.
+     */
+    id: string;
     name: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
     redirectUris: Array<OrganizationOauthClientRedirectUri>;
     scopes: Array<string>;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
     updatedAt: string;
 };
 
 export type UpdateOrganizationRequest = {
+    /**
+     * The organization's current version, from getOrganization. A stale version returns 409.
+     */
     expectedVersion: string;
+    /**
+     * The organization's display name, 1 to 256 characters. Surrounding whitespace is trimmed.
+     */
     name: string;
 };
 
@@ -8830,7 +9312,13 @@ export type UpdateOrganizationSsoPolicyInternalServerErrorProblem = InternalErro
 export type UpdateOrganizationSsoPolicyPreconditionFailedProblem = OrganizationSsoPreconditionFailedProblem | SsoSubscriptionRequiredProblem;
 
 export type UpdateOrganizationSsoPolicyRequest = {
+    /**
+     * The configuration's version from your last read. If the configuration has changed since, the request fails with 409 ORGANIZATION_SSO_CONFLICT; read it again and retry.
+     */
     expectedVersion: string;
+    /**
+     * Whether people who sign in through the organization's SSO connection and have never been members join the organization as Viewers (just-in-time provisioning). Removed members aren't re-admitted this way, and existing members keep their roles.
+     */
     ssoJitEnabled: boolean;
 };
 
@@ -8845,7 +9333,10 @@ export type UpdateProjectApiKeyGoneProblem = ProjectDeletedProblem | RetiredApiV
 export type UpdateProjectApiKeyNotFoundProblem = ProjectNotFoundProblem | ApiKeyNotFoundProblem;
 
 export type UpdateProjectApiKeyRequest = {
-    permissions: Array<ApiKeyPermission>;
+    /**
+     * What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
+     */
+    permissions?: Array<ApiKeyPermission>;
 };
 
 export type UpdateProjectApiKeyUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
@@ -8859,12 +9350,15 @@ export type UpdateProjectGatewayTimeoutProblem = UpstreamTimeoutProblem | Reques
 export type UpdateProjectGoneProblem = ProjectDeletedProblem | RetiredApiVersionProblem;
 
 export type UpdateProjectRequest = {
-    name: string;
+    /**
+     * Display name, 1 to 256 characters after trimming.
+     */
+    name?: string;
 };
 
 export type UpdateProjectUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type UpdateServiceIdentityBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem;
+export type UpdateServiceIdentityBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type UpdateServiceIdentityConflictProblem = AccountClosingProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | AppInstallationManagedProblem | ServiceIdentityVersionConflictProblem;
 
@@ -8873,9 +9367,21 @@ export type UpdateServiceIdentityForbiddenProblem = ForbiddenProblem | Insuffici
 export type UpdateServiceIdentityGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type UpdateServiceIdentityRequest = {
+    /**
+     * The Service Identity's current version, from getServiceIdentity. A stale version returns 409.
+     */
     expectedVersion: string;
+    /**
+     * The Service Identity's name, 1 to 256 characters. Surrounding whitespace is trimmed.
+     */
     name?: string;
+    /**
+     * Permissions to grant, at least one, each from listServiceIdentityPermissions. On update, the list replaces the current one.
+     */
     permissions?: Array<string>;
+    /**
+     * disabled stops the identity's API keys and M2M tokens from authorizing requests without revoking them; active lets them authorize again.
+     */
     status?: ServiceIdentityStatus;
 };
 
@@ -8910,8 +9416,17 @@ export type UpdateVoiceProfileInboundGatewayTimeoutProblem = RequestTimeoutProbl
 export type UpdateVoiceProfileInboundInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type UpdateVoiceProfileInboundRequest = {
+    /**
+     * The username and password Photon uses to authenticate to your destination, or `null` for none. The password is never returned. Omit it to keep the current credentials; `null` removes them.
+     */
     credentials?: SipInboundCredentialsWithPassword | null;
+    /**
+     * The SIP URI Photon delivers inbound calls to, such as `sips:agent@sip.example.com:5061`. `sips:` means TLS. `sip:` means UDP unless it adds `;transport=tcp` or `;transport=tls`. The host must be a public DNS name or IPv4 address. Omit it to keep the current destination.
+     */
     destinationUri?: string;
+    /**
+     * The profile's current `version`. Refused if the profile has changed since.
+     */
     expectedVersion: number;
 };
 
@@ -8926,7 +9441,13 @@ export type UpdateVoiceProfileOutboundAuthenticationGatewayTimeoutProblem = Requ
 export type UpdateVoiceProfileOutboundAuthenticationInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type UpdateVoiceProfileOutboundAuthenticationRequest = {
+    /**
+     * The SIP Digest algorithm Photon challenges your outbound calls with: `sha-256`, which is recommended, or `md5`, a weaker legacy option. The password and username stay the same.
+     */
     authentication: SipOutboundAuthenticationPolicy;
+    /**
+     * The profile's current `version`. Refused if the profile has changed since.
+     */
     expectedVersion: number;
 };
 
@@ -8936,9 +9457,21 @@ export type UpdateVoiceProfileOutboundAuthenticationResponse = {
 };
 
 export type UpdateVoiceProfileRequest = {
+    /**
+     * The profile's current `version`. Refused if the profile has changed since.
+     */
     expectedVersion: number;
+    /**
+     * How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Omit it to keep the current value.
+     */
     mediaEncryption?: VoiceProfileMediaEncryption;
+    /**
+     * The profile's new name, 1 to 100 characters after trimming. Omit it to keep the current name.
+     */
     name?: string;
+    /**
+     * The signaling protocol. Only `sip` is supported. Omit it to keep the current value.
+     */
     protocol?: 'sip';
 };
 
@@ -8951,12 +9484,24 @@ export type UpdateWebhookDestinationGatewayTimeoutProblem = RequestTimeoutProble
 export type UpdateWebhookDestinationGoneProblem = WebhookDestinationDeletedProblem | RetiredApiVersionProblem;
 
 export type UpdateWebhookDestinationRequest = {
+    /**
+     * New note about the destination, up to 1000 characters. `null` clears it.
+     */
     description?: string | null;
+    /**
+     * New event selection, replacing the current one: up to 256 distinct types from the destination's API version, or `["*"]` alone for every event. Changing the selection is refused with `409 FAILED_PRECONDITION` while the API version is deprecated.
+     */
     enabledEvents?: WebhookEventSelection;
+    /**
+     * New display name, up to 256 characters.
+     */
     name?: string;
+    /**
+     * `enabled` resumes deliveries and `disabled` pauses them.
+     */
     status?: WebhookDestinationStatus;
     /**
-     * HTTPS URL without credentials or a fragment.
+     * New HTTPS URL that receives the deliveries, without credentials or a fragment.
      */
     url?: string;
 };
@@ -9147,6 +9692,9 @@ export type VerifyTenDlcBrandOtpGatewayTimeoutProblem = RequestTimeoutProblem | 
 export type VerifyTenDlcBrandOtpInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type VerifyTenDlcBrandOtpRequest = {
+    /**
+     * The verification code sent by text message to the brand's phone.
+     */
     otpPin: string;
 };
 
@@ -9236,8 +9784,17 @@ export type VoiceLineProfileAssignment = {
 };
 
 export type VoiceLineProfileAssignmentUpdate = {
+    /**
+     * The line's current `resourceVersion`, as `GET /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile` returns it. Refused if the line has changed since.
+     */
     expectedVersion: number;
+    /**
+     * An additional profile's ID, `pho_vpf_…`, or `null` to follow the project default.
+     */
     profileId: string | null;
+    /**
+     * The line's resource ID, `pho_res_…`.
+     */
     resourceId: string;
 };
 
@@ -9297,11 +9854,11 @@ export type VoiceOutboundOperationPendingProblem = {
 export type VoiceProfile = {
     configuration: VoiceProfileConfiguration;
     createdAt: string;
+    id: string;
     isDefault: boolean;
     lineCount: number;
     mediaEncryption: VoiceProfileMediaEncryption;
     name: string;
-    profileId: string;
     projectId: string;
     protocol: 'sip';
     updatedAt: string;
@@ -9827,6 +10384,18 @@ export type WhatsappNumberLookupFailedProblem = {
 
 export type WhatsappOutboundCapacity = '50' | '250' | '1000' | '2000' | '10000' | '100000' | 'UNLIMITED' | 'UNTIERED' | 'UNKNOWN' | (string & {});
 
+export type WhatsappPersonalNotAvailableProblem = {
+    code: 'WHATSAPP_PERSONAL_NOT_AVAILABLE';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 403;
+    title: 'WhatsApp Personal Not Available';
+    type: 'https://photon.codes/docs/problems/whatsapp-personal-not-available';
+    [key: string]: JsonValue | 'WHATSAPP_PERSONAL_NOT_AVAILABLE' | string | never | 403 | 'WhatsApp Personal Not Available' | 'https://photon.codes/docs/problems/whatsapp-personal-not-available' | undefined;
+};
+
 export type WhatsappPhoneNumberOwnership = 'photon' | 'meta' | (string & {});
 
 export type WhatsappProjectWabaAlreadyConnectedProblem = {
@@ -10307,35 +10876,27 @@ export type UpdateAccountResponses = {
 
 export type UpdateAccountResult = UpdateAccountResponses[keyof UpdateAccountResponses];
 
-export type ListAuthorizedApplicationsData = {
+export type ListOAuthGrantsData = {
     body?: never;
     path?: never;
     query?: {
         /**
-         * Pagination cursor from listMetadata.after for the next page. Cannot be combined with before.
+         * @default 50
          */
-        after?: string;
+        pageSize?: number;
         /**
-         * Pagination cursor from listMetadata.before for the previous page. Cannot be combined with after.
+         * nextPageToken of the page before. Omit it for the first page. Opaque: do not build one.
          */
-        before?: string;
-        /**
-         * Maximum number of authorized applications to return, from 1 to 100. Omit to use the default page size.
-         */
-        limit?: number;
-        /**
-         * Result ordering: normal, descending (desc), or ascending (asc). Omit to use the default order.
-         */
-        order?: ListAuthorizedApplicationsOrder;
+        pageToken?: string;
     };
-    url: '/v1/account/oauth/authorized-applications';
+    url: '/v1/account/oauth/grants';
 };
 
-export type ListAuthorizedApplicationsErrors = {
+export type ListOAuthGrantsErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListOAuthGrantsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -10345,7 +10906,15 @@ export type ListAuthorizedApplicationsErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: ListAuthorizedApplicationsForbiddenProblem;
+    403: ListOAuthGrantsForbiddenProblem;
+    /**
+     * OAUTH_CONSENT_NOT_FOUND: OAuth Consent Not Found; OAUTH_GRANT_NOT_FOUND: OAuth Grant Not Found
+     */
+    404: ListOAuthGrantsNotFoundProblem;
+    /**
+     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict
+     */
+    409: OauthGrantConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -10359,7 +10928,7 @@ export type ListAuthorizedApplicationsErrors = {
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: ListAuthorizedApplicationsInternalServerErrorProblem;
+    500: ListOAuthGrantsInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
@@ -10371,37 +10940,37 @@ export type ListAuthorizedApplicationsErrors = {
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
-    504: ListAuthorizedApplicationsGatewayTimeoutProblem;
+    504: ListOAuthGrantsGatewayTimeoutProblem;
 };
 
-export type ListAuthorizedApplicationsError = ListAuthorizedApplicationsErrors[keyof ListAuthorizedApplicationsErrors];
+export type ListOAuthGrantsError = ListOAuthGrantsErrors[keyof ListOAuthGrantsErrors];
 
-export type ListAuthorizedApplicationsResponses = {
+export type ListOAuthGrantsResponses = {
     /**
-     * OAuth applications authorized by the authenticated user.
+     * One page of the user's active grants.
      */
-    200: ListAuthorizedApplicationsResponse;
+    200: ListOAuthGrantsResponse;
 };
 
-export type ListAuthorizedApplicationsResult = ListAuthorizedApplicationsResponses[keyof ListAuthorizedApplicationsResponses];
+export type ListOAuthGrantsResult = ListOAuthGrantsResponses[keyof ListOAuthGrantsResponses];
 
-export type RevokeAuthorizedApplicationData = {
+export type RevokeOAuthGrantData = {
     body?: never;
     path: {
         /**
-         * Authorized application's id, prefixed with connect_app_. Use application.id from the list response, not its clientId or authorizationId.
+         * Grant identifier from the grant list.
          */
-        applicationId: string;
+        grantId: string;
     };
     query?: never;
-    url: '/v1/account/oauth/authorized-applications/{applicationId}';
+    url: '/v1/account/oauth/grants/{grantId}';
 };
 
-export type RevokeAuthorizedApplicationErrors = {
+export type RevokeOAuthGrantErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: RevokeOAuthGrantBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -10411,7 +10980,15 @@ export type RevokeAuthorizedApplicationErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: RevokeAuthorizedApplicationForbiddenProblem;
+    403: RevokeOAuthGrantForbiddenProblem;
+    /**
+     * OAUTH_CONSENT_NOT_FOUND: OAuth Consent Not Found; OAUTH_GRANT_NOT_FOUND: OAuth Grant Not Found
+     */
+    404: RevokeOAuthGrantNotFoundProblem;
+    /**
+     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict
+     */
+    409: OauthGrantConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -10425,7 +11002,7 @@ export type RevokeAuthorizedApplicationErrors = {
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: RevokeAuthorizedApplicationInternalServerErrorProblem;
+    500: RevokeOAuthGrantInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
@@ -10437,19 +11014,167 @@ export type RevokeAuthorizedApplicationErrors = {
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
-    504: RevokeAuthorizedApplicationGatewayTimeoutProblem;
+    504: RevokeOAuthGrantGatewayTimeoutProblem;
 };
 
-export type RevokeAuthorizedApplicationError = RevokeAuthorizedApplicationErrors[keyof RevokeAuthorizedApplicationErrors];
+export type RevokeOAuthGrantError = RevokeOAuthGrantErrors[keyof RevokeOAuthGrantErrors];
 
-export type RevokeAuthorizedApplicationResponses = {
+export type RevokeOAuthGrantResponses = {
     /**
-     * OAuth application grant revoked.
+     * Grant revoked.
      */
     204: void;
 };
 
-export type RevokeAuthorizedApplicationResult = RevokeAuthorizedApplicationResponses[keyof RevokeAuthorizedApplicationResponses];
+export type RevokeOAuthGrantResult = RevokeOAuthGrantResponses[keyof RevokeOAuthGrantResponses];
+
+export type GetOAuthGrantData = {
+    body?: never;
+    path: {
+        /**
+         * Grant identifier from the grant list.
+         */
+        grantId: string;
+    };
+    query?: never;
+    url: '/v1/account/oauth/grants/{grantId}';
+};
+
+export type GetOAuthGrantErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetOAuthGrantBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetOAuthGrantForbiddenProblem;
+    /**
+     * OAUTH_CONSENT_NOT_FOUND: OAuth Consent Not Found; OAUTH_GRANT_NOT_FOUND: OAuth Grant Not Found
+     */
+    404: GetOAuthGrantNotFoundProblem;
+    /**
+     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict
+     */
+    409: OauthGrantConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetOAuthGrantInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: GetOAuthGrantGatewayTimeoutProblem;
+};
+
+export type GetOAuthGrantError = GetOAuthGrantErrors[keyof GetOAuthGrantErrors];
+
+export type GetOAuthGrantResponses = {
+    /**
+     * The grant.
+     */
+    200: OAuthGrant;
+};
+
+export type GetOAuthGrantResult = GetOAuthGrantResponses[keyof GetOAuthGrantResponses];
+
+export type UpdateOAuthGrantData = {
+    body: UpdateOAuthGrantRequest;
+    path: {
+        /**
+         * Grant identifier from the grant list.
+         */
+        grantId: string;
+    };
+    query?: never;
+    url: '/v1/account/oauth/grants/{grantId}';
+};
+
+export type UpdateOAuthGrantErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: UpdateOAuthGrantBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: UpdateOAuthGrantForbiddenProblem;
+    /**
+     * OAUTH_CONSENT_NOT_FOUND: OAuth Consent Not Found; OAUTH_GRANT_NOT_FOUND: OAuth Grant Not Found
+     */
+    404: UpdateOAuthGrantNotFoundProblem;
+    /**
+     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict
+     */
+    409: OauthGrantConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: UpdateOAuthGrantInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: UpdateOAuthGrantGatewayTimeoutProblem;
+};
+
+export type UpdateOAuthGrantError = UpdateOAuthGrantErrors[keyof UpdateOAuthGrantErrors];
+
+export type UpdateOAuthGrantResponses = {
+    /**
+     * The updated grant.
+     */
+    200: OAuthGrant;
+};
+
+export type UpdateOAuthGrantResult = UpdateOAuthGrantResponses[keyof UpdateOAuthGrantResponses];
 
 export type ResetAccountProfilePictureData = {
     body?: never;
@@ -10819,6 +11544,9 @@ export type RevokeAccountServiceKeyData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * ID of the service key to revoke, a pho_ask_ id from listAccountServiceKeys or createAccountServiceKey.
+         */
         serviceKeyId: string;
     };
     query?: never;
@@ -10956,14 +11684,14 @@ export type DeviceTokenResponses = {
 
 export type DeviceTokenResult = DeviceTokenResponses[keyof DeviceTokenResponses];
 
-export type ListOauthScopesData = {
+export type ListOAuthScopesData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/v1/auth/oauth/scopes';
 };
 
-export type ListOauthScopesErrors = {
+export type ListOAuthScopesErrors = {
     /**
      * INVALID_API_VERSION: Invalid API Version
      */
@@ -10983,27 +11711,30 @@ export type ListOauthScopesErrors = {
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
-    504: ListOauthScopesGatewayTimeoutProblem;
+    504: ListOAuthScopesGatewayTimeoutProblem;
 };
 
-export type ListOauthScopesError = ListOauthScopesErrors[keyof ListOauthScopesErrors];
+export type ListOAuthScopesError = ListOAuthScopesErrors[keyof ListOAuthScopesErrors];
 
-export type ListOauthScopesResponses = {
+export type ListOAuthScopesResponses = {
     /**
      * The configurable OAuth business permissions.
      */
-    200: ListOauthScopesResponse;
+    200: ListOAuthScopesResponse;
 };
 
-export type ListOauthScopesResult = ListOauthScopesResponses[keyof ListOauthScopesResponses];
+export type ListOAuthScopesResult = ListOAuthScopesResponses[keyof ListOAuthScopesResponses];
 
 export type GetOrganizationConnectionStatusData = {
     body?: never;
     path: {
-        orgId: string;
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
+        organizationId: string;
     };
     query?: never;
-    url: '/v1/auth/organizations/{orgId}/connection-status';
+    url: '/v1/auth/organizations/{organizationId}/connection-status';
 };
 
 export type GetOrganizationConnectionStatusErrors = {
@@ -11069,10 +11800,13 @@ export type GetOrganizationConnectionStatusResult = GetOrganizationConnectionSta
 export type RetryOrganizationConnectionSyncData = {
     body?: never;
     path: {
-        orgId: string;
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
+        organizationId: string;
     };
     query?: never;
-    url: '/v1/auth/organizations/{orgId}/connection-sync/retry';
+    url: '/v1/auth/organizations/{organizationId}/connection-sync/retry';
 };
 
 export type RetryOrganizationConnectionSyncErrors = {
@@ -11138,10 +11872,13 @@ export type RetryOrganizationConnectionSyncResult = RetryOrganizationConnectionS
 export type GetOrganizationSsoConfigurationData = {
     body?: never;
     path: {
-        orgId: string;
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
+        organizationId: string;
     };
     query?: never;
-    url: '/v1/auth/organizations/{orgId}/sso';
+    url: '/v1/auth/organizations/{organizationId}/sso';
 };
 
 export type GetOrganizationSsoConfigurationErrors = {
@@ -11211,10 +11948,13 @@ export type GetOrganizationSsoConfigurationResult = GetOrganizationSsoConfigurat
 export type UpdateOrganizationSsoPolicyData = {
     body: UpdateOrganizationSsoPolicyRequest;
     path: {
-        orgId: string;
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
+        organizationId: string;
     };
     query?: never;
-    url: '/v1/auth/organizations/{orgId}/sso';
+    url: '/v1/auth/organizations/{organizationId}/sso';
 };
 
 export type UpdateOrganizationSsoPolicyErrors = {
@@ -11290,10 +12030,13 @@ export type DisableOrganizationSsoData = {
         'Idempotency-Key': string;
     };
     path: {
-        orgId: string;
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
+        organizationId: string;
     };
     query?: never;
-    url: '/v1/auth/organizations/{orgId}/sso/disable';
+    url: '/v1/auth/organizations/{organizationId}/sso/disable';
 };
 
 export type DisableOrganizationSsoErrors = {
@@ -11363,10 +12106,13 @@ export type DisableOrganizationSsoResult = DisableOrganizationSsoResponses[keyof
 export type CreateOrganizationSsoPortalLinkData = {
     body: CreateOrganizationSsoPortalLinkRequest;
     path: {
-        orgId: string;
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
+        organizationId: string;
     };
     query?: never;
-    url: '/v1/auth/organizations/{orgId}/sso/portal';
+    url: '/v1/auth/organizations/{organizationId}/sso/portal';
 };
 
 export type CreateOrganizationSsoPortalLinkErrors = {
@@ -11436,10 +12182,13 @@ export type CreateOrganizationSsoPortalLinkResult = CreateOrganizationSsoPortalL
 export type RefreshOrganizationSsoConnectionData = {
     body?: never;
     path: {
-        orgId: string;
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
+        organizationId: string;
     };
     query?: never;
-    url: '/v1/auth/organizations/{orgId}/sso/refresh';
+    url: '/v1/auth/organizations/{organizationId}/sso/refresh';
 };
 
 export type RefreshOrganizationSsoConnectionErrors = {
@@ -11605,9 +12354,9 @@ export type RedeemAppInstallationDeliveryError = RedeemAppInstallationDeliveryEr
 
 export type RedeemAppInstallationDeliveryResponses = {
     /**
-     * First successful delivery or metadata-only operation status.
+     * The installation the code was issued for.
      */
-    200: RedeemAppInstallationDeliveryResponse;
+    200: AppInstallationClient;
 };
 
 export type RedeemAppInstallationDeliveryResult = RedeemAppInstallationDeliveryResponses[keyof RedeemAppInstallationDeliveryResponses];
@@ -11621,6 +12370,10 @@ export type ListOrganizationsData = {
 
 export type ListOrganizationsErrors = {
     /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
     401: NotAuthenticatedProblem;
@@ -11630,6 +12383,10 @@ export type ListOrganizationsErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: ListOrganizationsForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -11674,7 +12431,7 @@ export type CreateOrganizationData = {
 
 export type CreateOrganizationErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: CreateOrganizationBadRequestProblem;
     /**
@@ -11695,6 +12452,10 @@ export type CreateOrganizationErrors = {
      * ACCOUNT_CLOSING: Account Is Closing
      */
     409: AccountClosingProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
@@ -11741,9 +12502,9 @@ export type GetCurrentOrganizationData = {
 
 export type GetCurrentOrganizationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: GetCurrentOrganizationBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -11762,6 +12523,10 @@ export type GetCurrentOrganizationErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict
      */
     409: GetCurrentOrganizationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -11810,7 +12575,7 @@ export type AcceptOrganizationInvitationData = {
 
 export type AcceptOrganizationInvitationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: AcceptOrganizationInvitationBadRequestProblem;
     /**
@@ -11831,6 +12596,10 @@ export type AcceptOrganizationInvitationErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed
      */
     409: AcceptOrganizationInvitationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -11877,9 +12646,9 @@ export type PreviewOrganizationInvitationData = {
 
 export type PreviewOrganizationInvitationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: PreviewOrganizationInvitationBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -11898,6 +12667,10 @@ export type PreviewOrganizationInvitationErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed
      */
     409: PreviewOrganizationInvitationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -11944,6 +12717,9 @@ export type CloseOrganizationData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -11952,7 +12728,7 @@ export type CloseOrganizationData = {
 
 export type CloseOrganizationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: CloseOrganizationBadRequestProblem;
     /**
@@ -11973,6 +12749,10 @@ export type CloseOrganizationErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; CLOSURE_BLOCKED: Organization Closure Blocked; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
     409: CloseOrganizationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
@@ -12013,6 +12793,9 @@ export type CloseOrganizationResult = CloseOrganizationResponses[keyof CloseOrga
 export type GetOrganizationData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -12021,9 +12804,9 @@ export type GetOrganizationData = {
 
 export type GetOrganizationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: GetOrganizationBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -12042,6 +12825,10 @@ export type GetOrganizationErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict
      */
     409: GetOrganizationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -12084,6 +12871,9 @@ export type UpdateOrganizationData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -12092,7 +12882,7 @@ export type UpdateOrganizationData = {
 
 export type UpdateOrganizationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: UpdateOrganizationBadRequestProblem;
     /**
@@ -12113,6 +12903,10 @@ export type UpdateOrganizationErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict
      */
     409: UpdateOrganizationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
@@ -12159,6 +12953,9 @@ export type RemoveOrganizationAvatarData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -12167,7 +12964,7 @@ export type RemoveOrganizationAvatarData = {
 
 export type RemoveOrganizationAvatarErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: RemoveOrganizationAvatarBadRequestProblem;
     /**
@@ -12188,6 +12985,10 @@ export type RemoveOrganizationAvatarErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict
      */
     409: RemoveOrganizationAvatarConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
@@ -12234,6 +13035,9 @@ export type CommitOrganizationAvatarData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -12242,7 +13046,7 @@ export type CommitOrganizationAvatarData = {
 
 export type CommitOrganizationAvatarErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: CommitOrganizationAvatarBadRequestProblem;
     /**
@@ -12263,6 +13067,10 @@ export type CommitOrganizationAvatarErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict
      */
     409: CommitOrganizationAvatarConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
@@ -12303,6 +13111,9 @@ export type CommitOrganizationAvatarResult = CommitOrganizationAvatarResponses[k
 export type CreateOrganizationAvatarUploadData = {
     body: CreateOrganizationAvatarUploadRequest;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -12311,9 +13122,9 @@ export type CreateOrganizationAvatarUploadData = {
 
 export type CreateOrganizationAvatarUploadErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: CreateOrganizationAvatarUploadBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -12332,6 +13143,10 @@ export type CreateOrganizationAvatarUploadErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict
      */
     409: CreateOrganizationAvatarUploadConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -12368,6 +13183,9 @@ export type CreateOrganizationAvatarUploadResult = CreateOrganizationAvatarUploa
 export type GetOrganizationBillingOverviewData = {
     body?: never;
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
     };
     query?: never;
@@ -12443,6 +13261,9 @@ export type CreateOrganizationPaymentMethodCheckoutData = {
         'Idempotency-Key'?: string;
     };
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
     };
     query?: never;
@@ -12512,6 +13333,9 @@ export type CreateOrganizationPaymentMethodCheckoutResult = CreateOrganizationPa
 export type GetOrganizationCreditData = {
     body?: never;
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
     };
     query?: never;
@@ -12579,13 +13403,26 @@ export type GetOrganizationCreditResult = GetOrganizationCreditResponses[keyof G
 export type ListCreditActivityData = {
     body?: never;
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
     };
     query?: {
         /**
-         * Page to read, from 1: the nextPage of the page before.
+         * Deprecated: use pageToken. Page to read, from 1: the nextPage of the page before. Cannot be combined with pageToken or pageSize.
+         *
+         * @deprecated
          */
         page?: number;
+        /**
+         * At most this many entries, 1 to 100. 20 when omitted. Cannot be combined with page.
+         */
+        pageSize?: number;
+        /**
+         * nextPageToken of the page before; omitted for the first page. Cannot be combined with page.
+         */
+        pageToken?: string;
     };
     url: '/v1/organizations/{organizationId}/billing/credit/activity';
 };
@@ -12651,17 +13488,32 @@ export type ListCreditActivityResult = ListCreditActivityResponses[keyof ListCre
 export type ListInvoicesData = {
     body?: never;
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
     };
     query?: {
         /**
-         * nextCursor of the page before; omitted for the first page.
+         * Deprecated: use pageToken. nextCursor of the page before; omitted for the first page. Cannot be combined with pageToken.
+         *
+         * @deprecated
          */
         cursor?: string;
         /**
-         * At most this many invoices, 1 to 100. 20 when omitted.
+         * Deprecated: use pageSize. At most this many invoices, 1 to 100. 20 when omitted. Cannot be combined with pageSize.
+         *
+         * @deprecated
          */
         limit?: number;
+        /**
+         * At most this many invoices, 1 to 100. 20 when omitted. Cannot be combined with limit.
+         */
+        pageSize?: number;
+        /**
+         * nextPageToken of the page before; omitted for the first page. Cannot be combined with cursor.
+         */
+        pageToken?: string;
         /**
          * Only the invoices that charge this subject a nonzero amount: organization for the organization's own charges, such as SSO and 10DLC, or one of its projects by id. Omitted, every invoice.
          */
@@ -12731,6 +13583,9 @@ export type ListInvoicesResult = ListInvoicesResponses[keyof ListInvoicesRespons
 export type GetOrganizationPaymentMethodData = {
     body?: never;
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
     };
     query?: never;
@@ -12798,6 +13653,9 @@ export type GetOrganizationPaymentMethodResult = GetOrganizationPaymentMethodRes
 export type PreviewOrganizationChangeData = {
     body: PreviewOrganizationChangeRequest;
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
     };
     query?: never;
@@ -12865,6 +13723,9 @@ export type PreviewOrganizationChangeResult = PreviewOrganizationChangeResponses
 export type PreviewProjectChangeData = {
     body: PreviewProjectChangeRequest;
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
         /**
          * The project being billed.
@@ -12942,6 +13803,9 @@ export type ChangePlanData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
         /**
          * The project being billed.
@@ -13027,6 +13891,9 @@ export type ChangePlanResult = ChangePlanResponses[keyof ChangePlanResponses];
 export type GetEffectiveTermsData = {
     body?: never;
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
         /**
          * The project being billed.
@@ -13100,6 +13967,9 @@ export type GetEffectiveTermsResult = GetEffectiveTermsResponses[keyof GetEffect
 export type GetOrganizationTermsData = {
     body?: never;
     path: {
+        /**
+         * The organization being billed.
+         */
         organizationId: string;
     };
     query?: never;
@@ -13169,6 +14039,9 @@ export type GetOrganizationTermsResult = GetOrganizationTermsResponses[keyof Get
 export type CheckOrganizationDeletionData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -13177,9 +14050,9 @@ export type CheckOrganizationDeletionData = {
 
 export type CheckOrganizationDeletionErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: CheckOrganizationDeletionBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -13198,6 +14071,10 @@ export type CheckOrganizationDeletionErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
     409: CheckOrganizationDeletionConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -13234,6 +14111,9 @@ export type CheckOrganizationDeletionResult = CheckOrganizationDeletionResponses
 export type ListOrganizationInvitationsData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -13242,9 +14122,9 @@ export type ListOrganizationInvitationsData = {
 
 export type ListOrganizationInvitationsErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: ListOrganizationInvitationsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -13263,6 +14143,10 @@ export type ListOrganizationInvitationsErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed
      */
     409: ListOrganizationInvitationsConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -13309,6 +14193,9 @@ export type CreateOrganizationInvitationData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -13317,7 +14204,7 @@ export type CreateOrganizationInvitationData = {
 
 export type CreateOrganizationInvitationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: CreateOrganizationInvitationBadRequestProblem;
     /**
@@ -13338,6 +14225,10 @@ export type CreateOrganizationInvitationErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed
      */
     409: CreateOrganizationInvitationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -13384,7 +14275,13 @@ export type ResendOrganizationInvitationData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The invitation's ID (pho_oinv_...), as listOrganizationInvitations returns it.
+         */
         invitationId: string;
     };
     query?: never;
@@ -13393,7 +14290,7 @@ export type ResendOrganizationInvitationData = {
 
 export type ResendOrganizationInvitationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: ResendOrganizationInvitationBadRequestProblem;
     /**
@@ -13414,6 +14311,10 @@ export type ResendOrganizationInvitationErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed
      */
     409: ResendOrganizationInvitationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -13460,7 +14361,13 @@ export type RevokeOrganizationInvitationData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The invitation's ID (pho_oinv_...), as listOrganizationInvitations returns it.
+         */
         invitationId: string;
     };
     query?: never;
@@ -13469,7 +14376,7 @@ export type RevokeOrganizationInvitationData = {
 
 export type RevokeOrganizationInvitationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: RevokeOrganizationInvitationBadRequestProblem;
     /**
@@ -13490,6 +14397,10 @@ export type RevokeOrganizationInvitationErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed
      */
     409: RevokeOrganizationInvitationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -13536,6 +14447,9 @@ export type LeaveOrganizationData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -13544,7 +14458,7 @@ export type LeaveOrganizationData = {
 
 export type LeaveOrganizationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: LeaveOrganizationBadRequestProblem;
     /**
@@ -13565,6 +14479,10 @@ export type LeaveOrganizationErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_TRANSFER_TO_SELF: Choose Another Organization Owner; ORGANIZATION_OWNER_INVARIANT: Organization Ownership Requires Recovery; ORGANIZATION_OWNER_PROTECTED: Organization Owner Protected; ORGANIZATION_SELF_MANAGEMENT_FORBIDDEN: Use Leave Organization; ORGANIZATION_MEMBERSHIP_VERSION_CONFLICT: Organization Membership Version Conflict; ORGANIZATION_MEMBER_REMOVED: Organization Member Removed; ORGANIZATION_RECOVERY_REQUIRED: Organization Recovery Required; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
     409: LeaveOrganizationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -13601,6 +14519,9 @@ export type LeaveOrganizationResult = LeaveOrganizationResponses[keyof LeaveOrga
 export type ListOrganizationMembersData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -13609,9 +14530,9 @@ export type ListOrganizationMembersData = {
 
 export type ListOrganizationMembersErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: ListOrganizationMembersBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -13630,6 +14551,10 @@ export type ListOrganizationMembersErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_TRANSFER_TO_SELF: Choose Another Organization Owner; ORGANIZATION_OWNER_INVARIANT: Organization Ownership Requires Recovery; ORGANIZATION_OWNER_PROTECTED: Organization Owner Protected; ORGANIZATION_SELF_MANAGEMENT_FORBIDDEN: Use Leave Organization; ORGANIZATION_MEMBERSHIP_VERSION_CONFLICT: Organization Membership Version Conflict; ORGANIZATION_MEMBER_REMOVED: Organization Member Removed; ORGANIZATION_RECOVERY_REQUIRED: Organization Recovery Required; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
     409: ListOrganizationMembersConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -13672,7 +14597,13 @@ export type RemoveOrganizationMemberData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The member's account ID (pho_acc_...), as listOrganizationMembers returns it.
+         */
         memberAccountId: string;
     };
     query?: never;
@@ -13681,7 +14612,7 @@ export type RemoveOrganizationMemberData = {
 
 export type RemoveOrganizationMemberErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: RemoveOrganizationMemberBadRequestProblem;
     /**
@@ -13702,6 +14633,10 @@ export type RemoveOrganizationMemberErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_TRANSFER_TO_SELF: Choose Another Organization Owner; ORGANIZATION_OWNER_INVARIANT: Organization Ownership Requires Recovery; ORGANIZATION_OWNER_PROTECTED: Organization Owner Protected; ORGANIZATION_SELF_MANAGEMENT_FORBIDDEN: Use Leave Organization; ORGANIZATION_MEMBERSHIP_VERSION_CONFLICT: Organization Membership Version Conflict; ORGANIZATION_MEMBER_REMOVED: Organization Member Removed; ORGANIZATION_RECOVERY_REQUIRED: Organization Recovery Required; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
     409: RemoveOrganizationMemberConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -13744,7 +14679,13 @@ export type UpdateOrganizationMemberRoleData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The member's account ID (pho_acc_...), as listOrganizationMembers returns it.
+         */
         memberAccountId: string;
     };
     query?: never;
@@ -13753,7 +14694,7 @@ export type UpdateOrganizationMemberRoleData = {
 
 export type UpdateOrganizationMemberRoleErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: UpdateOrganizationMemberRoleBadRequestProblem;
     /**
@@ -13774,6 +14715,10 @@ export type UpdateOrganizationMemberRoleErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_TRANSFER_TO_SELF: Choose Another Organization Owner; ORGANIZATION_OWNER_INVARIANT: Organization Ownership Requires Recovery; ORGANIZATION_OWNER_PROTECTED: Organization Owner Protected; ORGANIZATION_SELF_MANAGEMENT_FORBIDDEN: Use Leave Organization; ORGANIZATION_MEMBERSHIP_VERSION_CONFLICT: Organization Membership Version Conflict; ORGANIZATION_MEMBER_REMOVED: Organization Member Removed; ORGANIZATION_RECOVERY_REQUIRED: Organization Recovery Required; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
     409: UpdateOrganizationMemberRoleConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -13810,6 +14755,9 @@ export type UpdateOrganizationMemberRoleResult = UpdateOrganizationMemberRoleRes
 export type ListOrganizationOauthClientsData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -13818,9 +14766,9 @@ export type ListOrganizationOauthClientsData = {
 
 export type ListOrganizationOauthClientsErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: ListOrganizationOauthClientsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -13839,6 +14787,10 @@ export type ListOrganizationOauthClientsErrors = {
      * ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
     409: OrganizationUnavailableProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -13876,10 +14828,16 @@ export type ListOrganizationOauthClientsResult = ListOrganizationOauthClientsRes
 
 export type CreateOrganizationOauthClientData = {
     body: CreateOrganizationOauthClientRequest;
-    headers: {
-        'idempotency-key': string;
+    headers?: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key'?: string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -13888,9 +14846,9 @@ export type CreateOrganizationOauthClientData = {
 
 export type CreateOrganizationOauthClientErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: CreateOrganizationOauthClientBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -13906,9 +14864,13 @@ export type CreateOrganizationOauthClientErrors = {
      */
     404: OauthClientNotFoundProblem;
     /**
-     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_CLIENT_CREATION_CONFLICT: OAuth Client Creation Conflict
+     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_CLIENT_CREATION_CONFLICT: OAuth Client Creation Conflict; OAUTH_SECRET_CREATION_CONFLICT: OAuth Secret Creation Conflict
      */
     409: CreateOrganizationOauthClientConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -13941,17 +14903,33 @@ export type CreateOrganizationOauthClientError = CreateOrganizationOauthClientEr
 
 export type CreateOrganizationOauthClientResponses = {
     /**
-     * Created organization OAuth client, or the same recorded creation on retry.
+     * Replay under the same Idempotency-Key: the application, and `secret: null`.
      */
-    201: CreateOrganizationOauthClientResponse;
+    200: CreateOrganizationOauthClientResponse;
+    /**
+     * The application, with its first secret returned once as `secret`.
+     */
+    201: CreateOrganizationOauthClientCreatedResponse;
 };
 
 export type CreateOrganizationOauthClientResult = CreateOrganizationOauthClientResponses[keyof CreateOrganizationOauthClientResponses];
 
 export type DeleteOrganizationOauthClientData = {
     body?: never;
+    headers?: {
+        /**
+         * The ETag from the latest response that returned this client, quotes included. Without it the request acts on the current client; a stale value returns 412.
+         */
+        'if-match'?: string;
+    };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The OAuth client's ID (client_...), as listOrganizationOauthClients returns it.
+         */
         clientId: string;
     };
     query?: never;
@@ -13960,9 +14938,9 @@ export type DeleteOrganizationOauthClientData = {
 
 export type DeleteOrganizationOauthClientErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: DeleteOrganizationOauthClientBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -13978,9 +14956,17 @@ export type DeleteOrganizationOauthClientErrors = {
      */
     404: OauthClientNotFoundProblem;
     /**
-     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_CLIENT_DELETION_CONFLICT: OAuth Client Deletion Conflict
+     * ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
-    409: DeleteOrganizationOauthClientConflictProblem;
+    409: OrganizationUnavailableProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * OAUTH_CLIENT_PRECONDITION_FAILED: OAuth Client Precondition Failed
+     */
+    412: OauthClientPreconditionFailedProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -14009,13 +14995,9 @@ export type DeleteOrganizationOauthClientError = DeleteOrganizationOauthClientEr
 
 export type DeleteOrganizationOauthClientResponses = {
     /**
-     * Provider deletion has been confirmed.
+     * The application is gone.
      */
-    200: DeleteOrganizationOauthClientResponse;
-    /**
-     * Deletion accepted; provider cleanup is pending.
-     */
-    202: DeleteOrganizationOauthClientResponse;
+    204: void;
 };
 
 export type DeleteOrganizationOauthClientResult = DeleteOrganizationOauthClientResponses[keyof DeleteOrganizationOauthClientResponses];
@@ -14023,7 +15005,13 @@ export type DeleteOrganizationOauthClientResult = DeleteOrganizationOauthClientR
 export type GetOrganizationOauthClientData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The OAuth client's ID (client_...), as listOrganizationOauthClients returns it.
+         */
         clientId: string;
     };
     query?: never;
@@ -14032,9 +15020,9 @@ export type GetOrganizationOauthClientData = {
 
 export type GetOrganizationOauthClientErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: GetOrganizationOauthClientBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -14053,6 +15041,10 @@ export type GetOrganizationOauthClientErrors = {
      * ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
     409: OrganizationUnavailableProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -14081,7 +15073,7 @@ export type GetOrganizationOauthClientError = GetOrganizationOauthClientErrors[k
 
 export type GetOrganizationOauthClientResponses = {
     /**
-     * Organization OAuth client metadata.
+     * The organization OAuth client.
      */
     200: GetOrganizationOauthClientResponse;
 };
@@ -14091,10 +15083,19 @@ export type GetOrganizationOauthClientResult = GetOrganizationOauthClientRespons
 export type UpdateOrganizationOauthClientData = {
     body: UpdateOrganizationOauthClientRequest;
     headers: {
+        /**
+         * The ETag from the latest response that returned this client, quotes included. A stale value returns 412.
+         */
         'if-match': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The OAuth client's ID (client_...), as listOrganizationOauthClients returns it.
+         */
         clientId: string;
     };
     query?: never;
@@ -14103,9 +15104,9 @@ export type UpdateOrganizationOauthClientData = {
 
 export type UpdateOrganizationOauthClientErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: UpdateOrganizationOauthClientBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -14124,6 +15125,10 @@ export type UpdateOrganizationOauthClientErrors = {
      * ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
     409: OrganizationUnavailableProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * OAUTH_CLIENT_PRECONDITION_FAILED: OAuth Client Precondition Failed
      */
@@ -14163,235 +15168,37 @@ export type UpdateOrganizationOauthClientResponses = {
 
 export type UpdateOrganizationOauthClientResult = UpdateOrganizationOauthClientResponses[keyof UpdateOrganizationOauthClientResponses];
 
-export type DeleteOrganizationOauthClientSecretData = {
-    body?: never;
-    path: {
-        organizationId: string;
-        clientId: string;
-    };
-    query?: never;
-    url: '/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret';
-};
-
-export type DeleteOrganizationOauthClientSecretErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument
-     */
-    400: InvalidArgumentProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: DeleteOrganizationOauthClientSecretForbiddenProblem;
-    /**
-     * OAUTH_CLIENT_NOT_FOUND: OAuth Client Not Found
-     */
-    404: OauthClientNotFoundProblem;
-    /**
-     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_SECRET_REVOCATION_CONFLICT: OAuth Secret Revocation Conflict
-     */
-    409: DeleteOrganizationOauthClientSecretConflictProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: DeleteOrganizationOauthClientSecretInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
-     */
-    504: DeleteOrganizationOauthClientSecretGatewayTimeoutProblem;
-};
-
-export type DeleteOrganizationOauthClientSecretError = DeleteOrganizationOauthClientSecretErrors[keyof DeleteOrganizationOauthClientSecretErrors];
-
-export type DeleteOrganizationOauthClientSecretResponses = {
-    /**
-     * The app has no secret.
-     */
-    204: void;
-};
-
-export type DeleteOrganizationOauthClientSecretResult = DeleteOrganizationOauthClientSecretResponses[keyof DeleteOrganizationOauthClientSecretResponses];
-
-export type GetOrganizationOauthClientSecretData = {
-    body?: never;
-    path: {
-        organizationId: string;
-        clientId: string;
-    };
-    query?: never;
-    url: '/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret';
-};
-
-export type GetOrganizationOauthClientSecretErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument
-     */
-    400: InvalidArgumentProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetOrganizationOauthClientSecretForbiddenProblem;
-    /**
-     * OAUTH_CLIENT_NOT_FOUND: OAuth Client Not Found
-     */
-    404: OauthClientNotFoundProblem;
-    /**
-     * ORGANIZATION_UNAVAILABLE: Organization Unavailable
-     */
-    409: OrganizationUnavailableProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetOrganizationOauthClientSecretInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
-     */
-    504: GetOrganizationOauthClientSecretGatewayTimeoutProblem;
-};
-
-export type GetOrganizationOauthClientSecretError = GetOrganizationOauthClientSecretErrors[keyof GetOrganizationOauthClientSecretErrors];
-
-export type GetOrganizationOauthClientSecretResponses = {
-    /**
-     * Secret metadata; plaintext is never returned.
-     */
-    200: GetOrganizationOauthClientSecretResponse;
-};
-
-export type GetOrganizationOauthClientSecretResult = GetOrganizationOauthClientSecretResponses[keyof GetOrganizationOauthClientSecretResponses];
-
-export type SetupOrganizationOauthClientSecretData = {
-    body?: never;
-    headers: {
-        'idempotency-key': string;
-    };
-    path: {
-        organizationId: string;
-        clientId: string;
-    };
-    query?: never;
-    url: '/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret';
-};
-
-export type SetupOrganizationOauthClientSecretErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument
-     */
-    400: InvalidArgumentProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: SetupOrganizationOauthClientSecretForbiddenProblem;
-    /**
-     * OAUTH_CLIENT_NOT_FOUND: OAuth Client Not Found
-     */
-    404: OauthClientNotFoundProblem;
-    /**
-     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_SECRET_CONFIGURED: OAuth Secret Already Configured; OAUTH_SECRET_CREATION_CONFLICT: OAuth Secret Creation Conflict
-     */
-    409: SetupOrganizationOauthClientSecretConflictProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: SetupOrganizationOauthClientSecretInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
-     */
-    504: SetupOrganizationOauthClientSecretGatewayTimeoutProblem;
-};
-
-export type SetupOrganizationOauthClientSecretError = SetupOrganizationOauthClientSecretErrors[keyof SetupOrganizationOauthClientSecretErrors];
-
-export type SetupOrganizationOauthClientSecretResponses = {
-    /**
-     * Replay: the secret exists, its plaintext is gone.
-     */
-    200: SetupOrganizationOauthClientSecretResponse;
-    /**
-     * Secret created; plaintext is returned once.
-     */
-    201: SetupOrganizationOauthClientSecretCreatedResponse;
-};
-
-export type SetupOrganizationOauthClientSecretResult = SetupOrganizationOauthClientSecretResponses[keyof SetupOrganizationOauthClientSecretResponses];
-
 export type RotateOrganizationOauthClientSecretData = {
     body: RotateOrganizationOauthClientSecretRequest;
     headers: {
-        'idempotency-key': string;
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+        /**
+         * The ETag from the latest response that returned this client, quotes included. Without it the request acts on the current client; a stale value returns 412.
+         */
+        'if-match'?: string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The OAuth client's ID (client_...), as listOrganizationOauthClients returns it.
+         */
         clientId: string;
     };
     query?: never;
-    url: '/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret/rotate';
+    url: '/v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret';
 };
 
 export type RotateOrganizationOauthClientSecretErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: RotateOrganizationOauthClientSecretBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -14407,9 +15214,17 @@ export type RotateOrganizationOauthClientSecretErrors = {
      */
     404: OauthClientNotFoundProblem;
     /**
-     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_SECRET_NOT_CONFIGURED: OAuth Secret Not Configured; OAUTH_SECRET_CREATION_CONFLICT: OAuth Secret Creation Conflict
+     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_SECRET_CREATION_CONFLICT: OAuth Secret Creation Conflict
      */
     409: RotateOrganizationOauthClientSecretConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * OAUTH_CLIENT_PRECONDITION_FAILED: OAuth Client Precondition Failed
+     */
+    412: OauthClientPreconditionFailedProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -14438,7 +15253,7 @@ export type RotateOrganizationOauthClientSecretError = RotateOrganizationOauthCl
 
 export type RotateOrganizationOauthClientSecretResponses = {
     /**
-     * Secret rotated. `previousSecretValidUntil` is when the old one stops working, null once it has.
+     * The new secret, returned once as `secret`. Read the application for its new state and ETag.
      */
     200: RotateOrganizationOauthClientSecretResponse;
 };
@@ -14448,13 +15263,31 @@ export type RotateOrganizationOauthClientSecretResult = RotateOrganizationOauthC
 export type ListProjectsData = {
     body?: never;
     path: {
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
         organizationId: string;
     };
     query?: {
+        /**
+         * Only projects created at or after this time (inclusive), as a UTC timestamp ending in Z, such as 2026-01-01T00:00:00Z. Must be earlier than createdBefore when both are sent.
+         */
         createdAfter?: string;
+        /**
+         * Only projects created before this time (exclusive), as a UTC timestamp ending in Z, such as 2026-01-01T00:00:00Z.
+         */
         createdBefore?: string;
+        /**
+         * Case-insensitive text to find in the project's name or slug, 1 to 128 characters. %, _ and \ match literally.
+         */
         query?: string;
+        /**
+         * Items per page, from 1 to 100. Defaults to 50 on the first page; with pageToken, it defaults to the first page's size. A different size than the first page's returns 400 INVALID_ARGUMENT.
+         */
         pageSize?: number;
+        /**
+         * Token from nextPageToken in the previous response. Send the same filters on every page; a different filter returns 400 INVALID_ARGUMENT.
+         */
         pageToken?: string;
     };
     url: '/v1/organizations/{organizationId}/projects';
@@ -14521,6 +15354,9 @@ export type CreateProjectData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
         organizationId: string;
     };
     query?: never;
@@ -14594,9 +15430,15 @@ export type CreateProjectResult = CreateProjectResponses[keyof CreateProjectResp
 export type GetProjectClosureStatusData = {
     body?: never;
     path: {
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
         organizationId: string;
     };
     query: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     url: '/v1/organizations/{organizationId}/projects/closure-status';
@@ -14661,11 +15503,23 @@ export type GetProjectClosureStatusResult = GetProjectClosureStatusResponses[key
 export type CountProjectsData = {
     body?: never;
     path: {
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
         organizationId: string;
     };
     query?: {
+        /**
+         * Only projects created at or after this time (inclusive), as a UTC timestamp ending in Z, such as 2026-01-01T00:00:00Z. Must be earlier than createdBefore when both are sent.
+         */
         createdAfter?: string;
+        /**
+         * Only projects created before this time (exclusive), as a UTC timestamp ending in Z, such as 2026-01-01T00:00:00Z.
+         */
         createdBefore?: string;
+        /**
+         * Case-insensitive text to find in the project's name or slug, 1 to 128 characters. %, _ and \ match literally.
+         */
         query?: string;
     };
     url: '/v1/organizations/{organizationId}/projects/count';
@@ -14726,9 +15580,15 @@ export type CountProjectsResult = CountProjectsResponses[keyof CountProjectsResp
 export type CheckProjectSlugAvailabilityData = {
     body?: never;
     path: {
+        /**
+         * Organization ID, prefixed with pho_org_.
+         */
         organizationId: string;
     };
     query: {
+        /**
+         * Slug to check, exactly as the create request would send it: 1 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. A slug shorter than 3 characters is answered as too_short, with a suggestion when one is found.
+         */
         slug: string;
     };
     url: '/v1/organizations/{organizationId}/projects/slug-availability';
@@ -14789,6 +15649,9 @@ export type CheckProjectSlugAvailabilityResult = CheckProjectSlugAvailabilityRes
 export type ListServiceIdentitiesData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -14797,9 +15660,9 @@ export type ListServiceIdentitiesData = {
 
 export type ListServiceIdentitiesErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: ListServiceIdentitiesBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -14818,6 +15681,10 @@ export type ListServiceIdentitiesErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_IDENTITY_VERSION_CONFLICT: Service Identity Version Conflict
      */
     409: ListServiceIdentitiesConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -14860,6 +15727,9 @@ export type CreateServiceIdentityData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -14868,7 +15738,7 @@ export type CreateServiceIdentityData = {
 
 export type CreateServiceIdentityErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: CreateServiceIdentityBadRequestProblem;
     /**
@@ -14889,6 +15759,10 @@ export type CreateServiceIdentityErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_IDENTITY_VERSION_CONFLICT: Service Identity Version Conflict
      */
     409: CreateServiceIdentityConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -14925,6 +15799,9 @@ export type CreateServiceIdentityResult = CreateServiceIdentityResponses[keyof C
 export type ListServiceIdentityPermissionsData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -14933,9 +15810,9 @@ export type ListServiceIdentityPermissionsData = {
 
 export type ListServiceIdentityPermissionsErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: ListServiceIdentityPermissionsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -14954,6 +15831,10 @@ export type ListServiceIdentityPermissionsErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_IDENTITY_VERSION_CONFLICT: Service Identity Version Conflict
      */
     409: ListServiceIdentityPermissionsConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -14990,7 +15871,13 @@ export type ListServiceIdentityPermissionsResult = ListServiceIdentityPermission
 export type GetServiceIdentityData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The Service Identity's ID (pho_si_...).
+         */
         serviceIdentityId: string;
     };
     query?: never;
@@ -14999,9 +15886,9 @@ export type GetServiceIdentityData = {
 
 export type GetServiceIdentityErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: GetServiceIdentityBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -15020,6 +15907,10 @@ export type GetServiceIdentityErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_IDENTITY_VERSION_CONFLICT: Service Identity Version Conflict
      */
     409: GetServiceIdentityConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -15062,7 +15953,13 @@ export type UpdateServiceIdentityData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The Service Identity's ID (pho_si_...).
+         */
         serviceIdentityId: string;
     };
     query?: never;
@@ -15071,7 +15968,7 @@ export type UpdateServiceIdentityData = {
 
 export type UpdateServiceIdentityErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: UpdateServiceIdentityBadRequestProblem;
     /**
@@ -15092,6 +15989,10 @@ export type UpdateServiceIdentityErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_IDENTITY_VERSION_CONFLICT: Service Identity Version Conflict
      */
     409: UpdateServiceIdentityConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -15128,7 +16029,13 @@ export type UpdateServiceIdentityResult = UpdateServiceIdentityResponses[keyof U
 export type ListServiceIdentityCredentialsData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The Service Identity's ID (pho_si_...).
+         */
         serviceIdentityId: string;
     };
     query?: never;
@@ -15137,7 +16044,7 @@ export type ListServiceIdentityCredentialsData = {
 
 export type ListServiceIdentityCredentialsErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: ListServiceIdentityCredentialsBadRequestProblem;
     /**
@@ -15159,13 +16066,17 @@ export type ListServiceIdentityCredentialsErrors = {
      */
     409: ListServiceIdentityCredentialsConflictProblem;
     /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
      * SERVICE_CREDENTIAL_PRECONDITION_FAILED: Service Credential Precondition Failed
      */
     412: ServiceCredentialPreconditionFailedProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: ListServiceIdentityCredentialsUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -15188,7 +16099,7 @@ export type ListServiceIdentityCredentialsError = ListServiceIdentityCredentials
 
 export type ListServiceIdentityCredentialsResponses = {
     /**
-     * Credential metadata, including pending and revoked entries; never secrets.
+     * The identity's credentials; never secrets.
      */
     200: ListServiceIdentityCredentialsResponse;
 };
@@ -15197,14 +16108,20 @@ export type ListServiceIdentityCredentialsResult = ListServiceIdentityCredential
 
 export type CreateServiceIdentityApiKeyData = {
     body: CreateServiceIdentityApiKeyRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
+        /**
+         * The Service Identity's ID (pho_si_...).
+         */
         serviceIdentityId: string;
     };
     query?: never;
@@ -15213,7 +16130,7 @@ export type CreateServiceIdentityApiKeyData = {
 
 export type CreateServiceIdentityApiKeyErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: CreateServiceIdentityApiKeyBadRequestProblem;
     /**
@@ -15231,17 +16148,21 @@ export type CreateServiceIdentityApiKeyErrors = {
      */
     404: ServiceCredentialNotFoundProblem;
     /**
-     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict
+     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict; SERVICE_CREDENTIAL_LIMIT_REACHED: Service Credential Limit Reached
      */
     409: CreateServiceIdentityApiKeyConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * SERVICE_CREDENTIAL_PRECONDITION_FAILED: Service Credential Precondition Failed
      */
     412: ServiceCredentialPreconditionFailedProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: CreateServiceIdentityApiKeyUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -15264,169 +16185,23 @@ export type CreateServiceIdentityApiKeyError = CreateServiceIdentityApiKeyErrors
 
 export type CreateServiceIdentityApiKeyResponses = {
     /**
-     * Creation state; only the first successful delivery includes value.
+     * Replay under the same Idempotency-Key: the key, and `secret: null`.
      */
     200: CreateServiceIdentityApiKeyResponse;
+    /**
+     * The key, returned once as `secret`.
+     */
+    201: CreateServiceIdentityApiKeyCreatedResponse;
 };
 
 export type CreateServiceIdentityApiKeyResult = CreateServiceIdentityApiKeyResponses[keyof CreateServiceIdentityApiKeyResponses];
 
-export type CreateServiceIdentityClientSecretData = {
-    body: CreateServiceIdentityClientSecretRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        organizationId: string;
-        serviceIdentityId: string;
-    };
-    query?: never;
-    url: '/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/client-secrets';
-};
-
-export type CreateServiceIdentityClientSecretErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
-     */
-    400: CreateServiceIdentityClientSecretBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: CreateServiceIdentityClientSecretForbiddenProblem;
-    /**
-     * SERVICE_CREDENTIAL_NOT_FOUND: Service Credential Not Found
-     */
-    404: ServiceCredentialNotFoundProblem;
-    /**
-     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict
-     */
-    409: CreateServiceIdentityClientSecretConflictProblem;
-    /**
-     * SERVICE_CREDENTIAL_PRECONDITION_FAILED: Service Credential Precondition Failed
-     */
-    412: ServiceCredentialPreconditionFailedProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: CreateServiceIdentityClientSecretUnprocessableEntityProblem;
-    /**
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: InternalErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
-     */
-    504: CreateServiceIdentityClientSecretGatewayTimeoutProblem;
-};
-
-export type CreateServiceIdentityClientSecretError = CreateServiceIdentityClientSecretErrors[keyof CreateServiceIdentityClientSecretErrors];
-
-export type CreateServiceIdentityClientSecretResponses = {
-    /**
-     * Creation stage and state; only first delivery includes value and clientId.
-     */
-    200: CreateServiceIdentityClientSecretResponse;
-};
-
-export type CreateServiceIdentityClientSecretResult = CreateServiceIdentityClientSecretResponses[keyof CreateServiceIdentityClientSecretResponses];
-
-export type RevokeServiceIdentityCredentialData = {
-    body: RevokeServiceIdentityCredentialRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        organizationId: string;
-        serviceIdentityId: string;
-        credentialId: string;
-    };
-    query?: never;
-    url: '/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke';
-};
-
-export type RevokeServiceIdentityCredentialErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
-     */
-    400: RevokeServiceIdentityCredentialBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: RevokeServiceIdentityCredentialForbiddenProblem;
-    /**
-     * SERVICE_CREDENTIAL_NOT_FOUND: Service Credential Not Found
-     */
-    404: ServiceCredentialNotFoundProblem;
-    /**
-     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict
-     */
-    409: RevokeServiceIdentityCredentialConflictProblem;
-    /**
-     * SERVICE_CREDENTIAL_PRECONDITION_FAILED: Service Credential Precondition Failed
-     */
-    412: ServiceCredentialPreconditionFailedProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: RevokeServiceIdentityCredentialUnprocessableEntityProblem;
-    /**
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: InternalErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
-     */
-    504: RevokeServiceIdentityCredentialGatewayTimeoutProblem;
-};
-
-export type RevokeServiceIdentityCredentialError = RevokeServiceIdentityCredentialErrors[keyof RevokeServiceIdentityCredentialErrors];
-
-export type RevokeServiceIdentityCredentialResponses = {
-    /**
-     * Credential revocation state; bound client secrets require provider confirmation.
-     */
-    200: RevokeServiceIdentityCredentialResponse;
-};
-
-export type RevokeServiceIdentityCredentialResult = RevokeServiceIdentityCredentialResponses[keyof RevokeServiceIdentityCredentialResponses];
-
 export type GetSsoSubscriptionData = {
     body?: never;
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -15435,9 +16210,9 @@ export type GetSsoSubscriptionData = {
 
 export type GetSsoSubscriptionErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: GetSsoSubscriptionBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -15452,6 +16227,10 @@ export type GetSsoSubscriptionErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict
      */
     409: GetSsoSubscriptionConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -15494,6 +16273,9 @@ export type SubscribeSsoData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -15502,7 +16284,7 @@ export type SubscribeSsoData = {
 
 export type SubscribeSsoErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: SubscribeSsoBadRequestProblem;
     /**
@@ -15519,6 +16301,10 @@ export type SubscribeSsoErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict
      */
     409: SubscribeSsoConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -15561,6 +16347,9 @@ export type CancelSsoSubscriptionData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -15569,7 +16358,7 @@ export type CancelSsoSubscriptionData = {
 
 export type CancelSsoSubscriptionErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: CancelSsoSubscriptionBadRequestProblem;
     /**
@@ -15586,6 +16375,10 @@ export type CancelSsoSubscriptionErrors = {
      * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_SSO_ENABLED: Organization SSO Enabled
      */
     409: CancelSsoSubscriptionConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -15628,6 +16421,9 @@ export type TransferOrganizationOwnershipData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
         organizationId: string;
     };
     query?: never;
@@ -15636,7 +16432,7 @@ export type TransferOrganizationOwnershipData = {
 
 export type TransferOrganizationOwnershipErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: TransferOrganizationOwnershipBadRequestProblem;
     /**
@@ -15657,6 +16453,10 @@ export type TransferOrganizationOwnershipErrors = {
      * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_TRANSFER_TO_SELF: Choose Another Organization Owner; ORGANIZATION_OWNER_INVARIANT: Organization Ownership Requires Recovery; ORGANIZATION_OWNER_PROTECTED: Organization Owner Protected; ORGANIZATION_SELF_MANAGEMENT_FORBIDDEN: Use Leave Organization; ORGANIZATION_MEMBERSHIP_VERSION_CONFLICT: Organization Membership Version Conflict; ORGANIZATION_MEMBER_REMOVED: Organization Member Removed; ORGANIZATION_RECOVERY_REQUIRED: Organization Recovery Required; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable
      */
     409: TransferOrganizationOwnershipConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
@@ -15693,7 +16493,13 @@ export type TransferOrganizationOwnershipResult = TransferOrganizationOwnershipR
 export type GetTenDlcBrandOtpData = {
     body?: never;
     path: {
+        /**
+         * The brand registration the request applies to.
+         */
         brandId: string;
+        /**
+         * The organization that owns the brand registration.
+         */
         organization_id: string;
     };
     query?: never;
@@ -15773,7 +16579,13 @@ export type TriggerTenDlcBrandOtpData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The brand registration the request applies to.
+         */
         brandId: string;
+        /**
+         * The organization that owns the brand registration.
+         */
         organization_id: string;
     };
     query?: never;
@@ -15861,7 +16673,13 @@ export type VerifyTenDlcBrandOtpData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The brand registration the request applies to.
+         */
         brandId: string;
+        /**
+         * The organization that owns the brand registration.
+         */
         organization_id: string;
     };
     query?: never;
@@ -15943,6 +16761,9 @@ export type VerifyTenDlcBrandOtpResult = VerifyTenDlcBrandOtpResponses[keyof Ver
 export type ListAttachmentsData = {
     body?: never;
     path: {
+        /**
+         * ID of the Project that owns the Attachments.
+         */
         id: string;
     };
     query?: {
@@ -15984,6 +16805,10 @@ export type ListAttachmentsData = {
 
 export type ListAttachmentsErrors = {
     /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
     401: NotAuthenticatedProblem;
@@ -15993,6 +16818,10 @@ export type ListAttachmentsErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: ListAttachmentsForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -16034,14 +16863,15 @@ export type UploadAttachmentData = {
      */
     body: Blob | File;
     headers: {
-        'content-length': string;
-        'content-type': string;
         /**
          * Reuse the same key and request for retries.
          */
         'idempotency-key': string;
     };
     path: {
+        /**
+         * ID of the Project that owns the Attachments.
+         */
         id: string;
     };
     query?: never;
@@ -16113,7 +16943,13 @@ export type UploadAttachmentResult = UploadAttachmentResponses[keyof UploadAttac
 export type GetAttachmentData = {
     body?: never;
     path: {
+        /**
+         * ID of an Attachment in this Project.
+         */
         attachmentId: string;
+        /**
+         * ID of the Project that owns the Attachments.
+         */
         id: string;
     };
     query?: never;
@@ -16121,6 +16957,10 @@ export type GetAttachmentData = {
 };
 
 export type GetAttachmentErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -16139,6 +16979,10 @@ export type GetAttachmentErrors = {
      * ATTACHMENT_NOT_READY: Attachment Not Ready
      */
     409: AttachmentNotReadyProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -16177,7 +17021,13 @@ export type GetAttachmentResult = GetAttachmentResponses[keyof GetAttachmentResp
 export type DownloadAttachmentData = {
     body?: never;
     path: {
+        /**
+         * ID of an Attachment in this Project.
+         */
         attachmentId: string;
+        /**
+         * ID of the Project that owns the Attachments.
+         */
         id: string;
     };
     query?: never;
@@ -16241,6 +17091,9 @@ export type DownloadAttachmentResult = DownloadAttachmentResponses[keyof Downloa
 export type ListMessagesData = {
     body?: never;
     path: {
+        /**
+         * ID of the Project that owns the Messages.
+         */
         id: string;
     };
     query?: {
@@ -16306,9 +17159,9 @@ export type ListMessagesData = {
 
 export type ListMessagesErrors = {
     /**
-     * INVALID_PAGE_TOKEN: Invalid Page Token
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidPageTokenProblem;
+    400: ListMessagesBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -16319,6 +17172,10 @@ export type ListMessagesErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: ListMessagesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -16357,9 +17214,15 @@ export type ListMessagesResult = ListMessagesResponses[keyof ListMessagesRespons
 export type SendMessageData = {
     body: SendMessageRequest;
     headers: {
+        /**
+         * 1-255 visible ASCII characters. A retry with the same key and request returns the Message the first request saved, with Idempotent-Replayed: true, and saves nothing new. Within the same Space, the same key with a different request returns IDEMPOTENCY_KEY_REUSED.
+         */
         'idempotency-key': string;
     };
     path: {
+        /**
+         * ID of the Project that owns the Messages.
+         */
         id: string;
     };
     query?: never;
@@ -16368,9 +17231,9 @@ export type SendMessageData = {
 
 export type SendMessageErrors = {
     /**
-     * INVALID_REQUEST: Invalid Request
+     * INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidRequestProblem;
+    400: SendMessageBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -16393,6 +17256,10 @@ export type SendMessageErrors = {
      * ATTACHMENT_NOT_READY: Attachment Not Ready; SENDER_NOT_SENDABLE: Sender Not Sendable; SMS_CAMPAIGN_NOT_ELIGIBLE: SMS Campaign Not Eligible; EMAIL_ADMISSION_ENDED: Email Admission Ended; SPACE_NOT_SENDABLE: Space Not Sendable
      */
     409: SendMessageConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
@@ -16435,6 +17302,9 @@ export type SendMessageResult = SendMessageResponses[keyof SendMessageResponses]
 export type CountMessagesData = {
     body?: never;
     path: {
+        /**
+         * ID of the Project that owns the Messages.
+         */
         id: string;
     };
     query?: {
@@ -16492,6 +17362,10 @@ export type CountMessagesData = {
 
 export type CountMessagesErrors = {
     /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
     401: NotAuthenticatedProblem;
@@ -16501,6 +17375,10 @@ export type CountMessagesErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: CountMessagesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -16539,10 +17417,19 @@ export type CountMessagesResult = CountMessagesResponses[keyof CountMessagesResp
 export type GetMessageData = {
     body?: never;
     headers?: {
+        /**
+         * ETag from an earlier response for the same resource. While it still matches, the response is 304 with no body.
+         */
         'if-none-match'?: string;
     };
     path: {
+        /**
+         * ID of the Project that owns the Messages.
+         */
         id: string;
+        /**
+         * ID of a Message in this Project.
+         */
         messageId: string;
     };
     query?: never;
@@ -16550,6 +17437,10 @@ export type GetMessageData = {
 };
 
 export type GetMessageErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -16564,6 +17455,10 @@ export type GetMessageErrors = {
      * MESSAGE_NOT_FOUND: Message Not Found
      */
     404: MessageNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -16602,10 +17497,19 @@ export type GetMessageResult = GetMessageResponses[keyof GetMessageResponses];
 export type MarkMessageReadData = {
     body?: never;
     headers: {
+        /**
+         * 1-255 visible ASCII characters. A retry with the same key and request returns the Message the first request saved, with Idempotent-Replayed: true, and saves nothing new. Within the same Space, the same key with a different request returns IDEMPOTENCY_KEY_REUSED.
+         */
         'idempotency-key': string;
     };
     path: {
+        /**
+         * ID of the Project that owns the Messages.
+         */
         id: string;
+        /**
+         * ID of a Message in this Project.
+         */
         messageId: string;
     };
     query?: never;
@@ -16614,9 +17518,9 @@ export type MarkMessageReadData = {
 
 export type MarkMessageReadErrors = {
     /**
-     * INVALID_REQUEST: Invalid Request
+     * INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidRequestProblem;
+    400: MarkMessageReadBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -16635,6 +17539,10 @@ export type MarkMessageReadErrors = {
      * SENDER_NOT_SENDABLE: Sender Not Sendable; SPACE_NOT_SENDABLE: Space Not Sendable; MESSAGE_NOT_READABLE: Message Not Readable
      */
     409: MarkMessageReadConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
@@ -16674,4528 +17582,12 @@ export type MarkMessageReadResponses = {
 
 export type MarkMessageReadResult = MarkMessageReadResponses[keyof MarkMessageReadResponses];
 
-export type ListProjectPlatformsData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms';
-};
-
-export type ListProjectPlatformsErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListProjectPlatformsForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListProjectPlatformsInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout
-     */
-    504: RequestTimeoutProblem;
-};
-
-export type ListProjectPlatformsError = ListProjectPlatformsErrors[keyof ListProjectPlatformsErrors];
-
-export type ListProjectPlatformsResponses = {
-    /**
-     * Every platform type available to the project.
-     */
-    200: ListProjectPlatformsResponse;
-};
-
-export type ListProjectPlatformsResult = ListProjectPlatformsResponses[keyof ListProjectPlatformsResponses];
-
-export type ConnectEmailDomainData = {
-    body: ConnectEmailDomainRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/email/domains';
-};
-
-export type ConnectEmailDomainErrors = {
-    /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: ConnectEmailDomainBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * ENTITLEMENT_REQUIRED: Entitlement Required
-     */
-    402: EntitlementRequiredProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ConnectEmailDomainForbiddenProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; EMAIL_DOMAIN_ALREADY_CONNECTED: Email Domain Already Connected; EMAIL_DOMAIN_CAP_EXCEEDED: Email Domain Cap Exceeded
-     */
-    409: ConnectEmailDomainConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: ConnectEmailDomainUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ConnectEmailDomainInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: ConnectEmailDomainServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ConnectEmailDomainGatewayTimeoutProblem;
-};
-
-export type ConnectEmailDomainError = ConnectEmailDomainErrors[keyof ConnectEmailDomainErrors];
-
-export type ConnectEmailDomainResponses = {
-    /**
-     * The domain was reserved and setup was dispatched. GET the Location after the Retry-After interval until the operation is terminal.
-     */
-    202: Operation;
-};
-
-export type ConnectEmailDomainResult = ConnectEmailDomainResponses[keyof ConnectEmailDomainResponses];
-
-export type GetEmailDeliveryMetricsData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: {
-        period?: EmailDeliveryMetricsPeriodParameter;
-    };
-    url: '/v1/projects/{id}/platforms/email/metrics';
-};
-
-export type GetEmailDeliveryMetricsErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetEmailDeliveryMetricsForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetEmailDeliveryMetricsInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetEmailDeliveryMetricsGatewayTimeoutProblem;
-};
-
-export type GetEmailDeliveryMetricsError = GetEmailDeliveryMetricsErrors[keyof GetEmailDeliveryMetricsErrors];
-
-export type GetEmailDeliveryMetricsResponses = {
-    /**
-     * Cached supplementary metrics with explicit coverage and freshness.
-     */
-    200: EmailDeliveryMetrics;
-};
-
-export type GetEmailDeliveryMetricsResult = GetEmailDeliveryMetricsResponses[keyof GetEmailDeliveryMetricsResponses];
-
-export type ListEmailRecommendationsData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: {
-        pageSize?: number;
-        pageToken?: string;
-    };
-    url: '/v1/projects/{id}/platforms/email/recommendations';
-};
-
-export type ListEmailRecommendationsErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListEmailRecommendationsForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListEmailRecommendationsInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListEmailRecommendationsGatewayTimeoutProblem;
-};
-
-export type ListEmailRecommendationsError = ListEmailRecommendationsErrors[keyof ListEmailRecommendationsErrors];
-
-export type ListEmailRecommendationsResponses = {
-    /**
-     * Scoped recommendations and explicit observation coverage.
-     */
-    200: EmailRecommendations;
-};
-
-export type ListEmailRecommendationsResult = ListEmailRecommendationsResponses[keyof ListEmailRecommendationsResponses];
-
-export type GetEmailSendingPoliciesData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/email/sending-policy';
-};
-
-export type GetEmailSendingPoliciesErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetEmailSendingPoliciesForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetEmailSendingPoliciesInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetEmailSendingPoliciesGatewayTimeoutProblem;
-};
-
-export type GetEmailSendingPoliciesError = GetEmailSendingPoliciesErrors[keyof GetEmailSendingPoliciesErrors];
-
-export type GetEmailSendingPoliciesResponses = {
-    /**
-     * The Project and Organization sending policies.
-     */
-    200: EmailSendingPolicies;
-};
-
-export type GetEmailSendingPoliciesResult = GetEmailSendingPoliciesResponses[keyof GetEmailSendingPoliciesResponses];
-
-export type ListFilteredVerificationCodesData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: {
-        platform?: FilteredVerificationCodePlatform;
-        receivedAfter?: string;
-        receivedBefore?: string;
-        pageSize?: number;
-        pageToken?: string;
-    };
-    url: '/v1/projects/{id}/platforms/filtered-otp';
-};
-
-export type ListFilteredVerificationCodesErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListFilteredVerificationCodesForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListFilteredVerificationCodesInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListFilteredVerificationCodesGatewayTimeoutProblem;
-};
-
-export type ListFilteredVerificationCodesError = ListFilteredVerificationCodesErrors[keyof ListFilteredVerificationCodesErrors];
-
-export type ListFilteredVerificationCodesResponses = {
-    /**
-     * A page of filtered verification codes, newest first.
-     */
-    200: FilteredVerificationCodePage;
-};
-
-export type ListFilteredVerificationCodesResult = ListFilteredVerificationCodesResponses[keyof ListFilteredVerificationCodesResponses];
-
-export type CountFilteredVerificationCodesData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: {
-        platform?: FilteredVerificationCodePlatform;
-        receivedAfter?: string;
-        receivedBefore?: string;
-    };
-    url: '/v1/projects/{id}/platforms/filtered-otp/count';
-};
-
-export type CountFilteredVerificationCodesErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: CountFilteredVerificationCodesForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: CountFilteredVerificationCodesInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: CountFilteredVerificationCodesGatewayTimeoutProblem;
-};
-
-export type CountFilteredVerificationCodesError = CountFilteredVerificationCodesErrors[keyof CountFilteredVerificationCodesErrors];
-
-export type CountFilteredVerificationCodesResponses = {
-    /**
-     * How many codes were filtered in the resolved window.
-     */
-    200: FilteredVerificationCodeCount;
-};
-
-export type CountFilteredVerificationCodesResult = CountFilteredVerificationCodesResponses[keyof CountFilteredVerificationCodesResponses];
-
-export type GetProjectImessagePlatformData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/imessage';
-};
-
-export type GetProjectImessagePlatformErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetProjectImessagePlatformForbiddenProblem;
-    /**
-     * PROJECT_INITIALIZING: Project Initializing
-     */
-    409: ProjectInitializingProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetProjectImessagePlatformInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: GetProjectImessagePlatformServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetProjectImessagePlatformGatewayTimeoutProblem;
-};
-
-export type GetProjectImessagePlatformError = GetProjectImessagePlatformErrors[keyof GetProjectImessagePlatformErrors];
-
-export type GetProjectImessagePlatformResponses = {
-    /**
-     * The project's iMessage line mode.
-     */
-    200: ProjectPlatformSettings;
-};
-
-export type GetProjectImessagePlatformResult = GetProjectImessagePlatformResponses[keyof GetProjectImessagePlatformResponses];
-
-export type ListSharedLineAssignmentsData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: {
-        includeReleased?: string;
-        pageSize?: number;
-        pageToken?: string;
-    };
-    url: '/v1/projects/{id}/platforms/imessage/assignments';
-};
-
-export type ListSharedLineAssignmentsErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListSharedLineAssignmentsForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListSharedLineAssignmentsInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListSharedLineAssignmentsGatewayTimeoutProblem;
-};
-
-export type ListSharedLineAssignmentsError = ListSharedLineAssignmentsErrors[keyof ListSharedLineAssignmentsErrors];
-
-export type ListSharedLineAssignmentsResponses = {
-    /**
-     * A page of shared line assignments.
-     */
-    200: SharedLineAssignmentPage;
-};
-
-export type ListSharedLineAssignmentsResult = ListSharedLineAssignmentsResponses[keyof ListSharedLineAssignmentsResponses];
-
-export type CreateSharedLineAssignmentData = {
-    body: CreateSharedLineAssignmentRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/imessage/assignments';
-};
-
-export type CreateSharedLineAssignmentErrors = {
-    /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: CreateSharedLineAssignmentBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: CreateSharedLineAssignmentForbiddenProblem;
-    /**
-     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; IMESSAGE_MODE_DEDICATED: iMessage Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; ASSIGNMENT_EXISTS: Assignment Exists
-     */
-    409: CreateSharedLineAssignmentConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: CreateSharedLineAssignmentUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: CreateSharedLineAssignmentInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; SHARED_LINE_POOL_EXHAUSTED: Shared Line Pool Exhausted
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: CreateSharedLineAssignmentServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: CreateSharedLineAssignmentGatewayTimeoutProblem;
-};
-
-export type CreateSharedLineAssignmentError = CreateSharedLineAssignmentErrors[keyof CreateSharedLineAssignmentErrors];
-
-export type CreateSharedLineAssignmentResponses = {
-    /**
-     * The created shared line assignment.
-     */
-    201: SharedLineAssignment;
-};
-
-export type CreateSharedLineAssignmentResult = CreateSharedLineAssignmentResponses[keyof CreateSharedLineAssignmentResponses];
-
-export type ReleaseSharedLineAssignmentData = {
-    body?: never;
-    path: {
-        assignmentId: string;
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/imessage/assignments/{assignmentId}';
-};
-
-export type ReleaseSharedLineAssignmentErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ReleaseSharedLineAssignmentForbiddenProblem;
-    /**
-     * ASSIGNMENT_NOT_FOUND: Assignment Not Found
-     */
-    404: AssignmentNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ReleaseSharedLineAssignmentInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ReleaseSharedLineAssignmentGatewayTimeoutProblem;
-};
-
-export type ReleaseSharedLineAssignmentError = ReleaseSharedLineAssignmentErrors[keyof ReleaseSharedLineAssignmentErrors];
-
-export type ReleaseSharedLineAssignmentResponses = {
-    /**
-     * The released shared line assignment.
-     */
-    200: SharedLineAssignment;
-};
-
-export type ReleaseSharedLineAssignmentResult = ReleaseSharedLineAssignmentResponses[keyof ReleaseSharedLineAssignmentResponses];
-
-export type GetSharedLineAssignmentData = {
-    body?: never;
-    path: {
-        assignmentId: string;
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/imessage/assignments/{assignmentId}';
-};
-
-export type GetSharedLineAssignmentErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetSharedLineAssignmentForbiddenProblem;
-    /**
-     * ASSIGNMENT_NOT_FOUND: Assignment Not Found
-     */
-    404: AssignmentNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetSharedLineAssignmentInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetSharedLineAssignmentGatewayTimeoutProblem;
-};
-
-export type GetSharedLineAssignmentError = GetSharedLineAssignmentErrors[keyof GetSharedLineAssignmentErrors];
-
-export type GetSharedLineAssignmentResponses = {
-    /**
-     * The shared line assignment.
-     */
-    200: SharedLineAssignment;
-};
-
-export type GetSharedLineAssignmentResult = GetSharedLineAssignmentResponses[keyof GetSharedLineAssignmentResponses];
-
-export type ProvisionImessageDedicatedLineData = {
-    body: ProvisionImessageDedicatedLineRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/imessage/dedicated';
-};
-
-export type ProvisionImessageDedicatedLineErrors = {
-    /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: ProvisionImessageDedicatedLineBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * ENTITLEMENT_REQUIRED: Entitlement Required; ENTERPRISE_PLAN_REQUIRED: Enterprise Plan Required
-     */
-    402: ProvisionImessageDedicatedLinePaymentRequiredProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ProvisionImessageDedicatedLineForbiddenProblem;
-    /**
-     * PROMOTION_CODE_REJECTED: Promotion Code Rejected; PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing
-     */
-    409: ProvisionImessageDedicatedLineConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: ProvisionImessageDedicatedLineUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ProvisionImessageDedicatedLineInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: ProvisionImessageDedicatedLineServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ProvisionImessageDedicatedLineGatewayTimeoutProblem;
-};
-
-export type ProvisionImessageDedicatedLineError = ProvisionImessageDedicatedLineErrors[keyof ProvisionImessageDedicatedLineErrors];
-
-export type ProvisionImessageDedicatedLineResponses = {
-    /**
-     * The provision was accepted and is running. GET the Location after the Retry-After interval until `state` is terminal; the response there carries the line once one is claimed.
-     */
-    202: Operation;
-};
-
-export type ProvisionImessageDedicatedLineResult = ProvisionImessageDedicatedLineResponses[keyof ProvisionImessageDedicatedLineResponses];
-
-export type ReleaseImessageDedicatedLineData = {
-    body?: never;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/imessage/dedicated/{resourceId}';
-};
-
-export type ReleaseImessageDedicatedLineErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ReleaseImessageDedicatedLineForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found
-     */
-    404: ResourceNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ReleaseImessageDedicatedLineInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ReleaseImessageDedicatedLineGatewayTimeoutProblem;
-};
-
-export type ReleaseImessageDedicatedLineError = ReleaseImessageDedicatedLineErrors[keyof ReleaseImessageDedicatedLineErrors];
-
-export type ReleaseImessageDedicatedLineResponses = {
-    /**
-     * The iMessage product and its charge period were removed.
-     */
-    200: Operation;
-    /**
-     * The removal is still running. GET the Location after the Retry-After interval.
-     */
-    202: Operation;
-};
-
-export type ReleaseImessageDedicatedLineResult = ReleaseImessageDedicatedLineResponses[keyof ReleaseImessageDedicatedLineResponses];
-
-export type ListOperationsData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: {
-        endedAfter?: string;
-        pageSize?: number;
-        pageToken?: string;
-        resourceId?: string;
-        state?: string;
-        type?: OperationType;
-    };
-    url: '/v1/projects/{id}/platforms/operations';
-};
-
-export type ListOperationsErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListOperationsForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListOperationsInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListOperationsGatewayTimeoutProblem;
-};
-
-export type ListOperationsError = ListOperationsErrors[keyof ListOperationsErrors];
-
-export type ListOperationsResponses = {
-    /**
-     * A page of the project's operations.
-     */
-    200: OperationPage;
-};
-
-export type ListOperationsResult = ListOperationsResponses[keyof ListOperationsResponses];
-
-export type GetOperationData = {
-    body?: never;
-    path: {
-        id: string;
-        operationId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/operations/{operationId}';
-};
-
-export type GetOperationErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetOperationForbiddenProblem;
-    /**
-     * OPERATION_NOT_FOUND: Operation Not Found
-     */
-    404: OperationNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetOperationInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetOperationGatewayTimeoutProblem;
-};
-
-export type GetOperationError = GetOperationErrors[keyof GetOperationErrors];
-
-export type GetOperationResponses = {
-    /**
-     * The operation, and the resource it produced once one exists. Retry-After is supplied for pending/running campaign and Telegram operations and omitted once terminal.
-     */
-    200: GetOperationResponse;
-};
-
-export type GetOperationResult = GetOperationResponses[keyof GetOperationResponses];
-
-export type CancelOperationData = {
-    body?: never;
-    path: {
-        id: string;
-        operationId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/operations/{operationId}/cancel';
-};
-
-export type CancelOperationErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: CancelOperationForbiddenProblem;
-    /**
-     * OPERATION_NOT_FOUND: Operation Not Found
-     */
-    404: OperationNotFoundProblem;
-    /**
-     * OPERATION_NOT_CANCELLABLE: Operation Not Cancellable
-     */
-    409: OperationNotCancellableProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: CancelOperationInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: CancelOperationGatewayTimeoutProblem;
-};
-
-export type CancelOperationError = CancelOperationErrors[keyof CancelOperationErrors];
-
-export type CancelOperationResponses = {
-    /**
-     * The cancelled operation.
-     */
-    200: Operation;
-};
-
-export type CancelOperationResult = CancelOperationResponses[keyof CancelOperationResponses];
-
-export type ListResourcesData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: {
-        ability?: string;
-        pageSize?: number;
-        pageToken?: string;
-        /**
-         * Comma-separated lifecycle states: unallocated, active or retired. active selects all owned, non-retired resources, including numbers whose detail.activationState is activating.
-         */
-        state?: string;
-        type?: string;
-    };
-    url: '/v1/projects/{id}/platforms/resources';
-};
-
-export type ListResourcesErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListResourcesForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListResourcesInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListResourcesGatewayTimeoutProblem;
-};
-
-export type ListResourcesError = ListResourcesErrors[keyof ListResourcesErrors];
-
-export type ListResourcesResponses = {
-    /**
-     * A page of the project's resources.
-     */
-    200: ResourcePage;
-};
-
-export type ListResourcesResult = ListResourcesResponses[keyof ListResourcesResponses];
-
-export type ReleaseResourceData = {
-    body?: never;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/resources/{resourceId}';
-};
-
-export type ReleaseResourceErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ReleaseResourceForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found
-     */
-    404: ResourceNotFoundProblem;
-    /**
-     * WHATSAPP_SENDER_CONNECTED: WhatsApp Sender Connected; WHATSAPP_SENDER_PROVISIONING: WhatsApp Sender Provisioning
-     */
-    409: ReleaseResourceConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ReleaseResourceInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ReleaseResourceGatewayTimeoutProblem;
-};
-
-export type ReleaseResourceError = ReleaseResourceErrors[keyof ReleaseResourceErrors];
-
-export type ReleaseResourceResponses = {
-    /**
-     * The release finished inside this request. The resource is gone.
-     */
-    200: Operation;
-    /**
-     * The release is still running at the provider. GET the Location after the Retry-After interval; a terminal answer may arrive on any read.
-     */
-    202: Operation;
-};
-
-export type ReleaseResourceResult = ReleaseResourceResponses[keyof ReleaseResourceResponses];
-
-export type GetResourceData = {
-    body?: never;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/resources/{resourceId}';
-};
-
-export type GetResourceErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetResourceForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found
-     */
-    404: ResourceNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetResourceInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetResourceGatewayTimeoutProblem;
-};
-
-export type GetResourceError = GetResourceErrors[keyof GetResourceErrors];
-
-export type GetResourceResponses = {
-    /**
-     * The resource.
-     */
-    200: Resource;
-};
-
-export type GetResourceResult = GetResourceResponses[keyof GetResourceResponses];
-
-export type ListResourceFilteredVerificationCodesData = {
-    body?: never;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query?: {
-        platform?: FilteredVerificationCodePlatform;
-        receivedAfter?: string;
-        receivedBefore?: string;
-        pageSize?: number;
-        pageToken?: string;
-    };
-    url: '/v1/projects/{id}/platforms/resources/{resourceId}/filtered-otp';
-};
-
-export type ListResourceFilteredVerificationCodesErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListResourceFilteredVerificationCodesForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found
-     */
-    404: ResourceNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListResourceFilteredVerificationCodesInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListResourceFilteredVerificationCodesGatewayTimeoutProblem;
-};
-
-export type ListResourceFilteredVerificationCodesError = ListResourceFilteredVerificationCodesErrors[keyof ListResourceFilteredVerificationCodesErrors];
-
-export type ListResourceFilteredVerificationCodesResponses = {
-    /**
-     * A page of filtered verification codes, newest first.
-     */
-    200: FilteredVerificationCodePage;
-};
-
-export type ListResourceFilteredVerificationCodesResult = ListResourceFilteredVerificationCodesResponses[keyof ListResourceFilteredVerificationCodesResponses];
-
-export type CountResourceFilteredVerificationCodesData = {
-    body?: never;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query?: {
-        platform?: FilteredVerificationCodePlatform;
-        receivedAfter?: string;
-        receivedBefore?: string;
-    };
-    url: '/v1/projects/{id}/platforms/resources/{resourceId}/filtered-otp/count';
-};
-
-export type CountResourceFilteredVerificationCodesErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: CountResourceFilteredVerificationCodesForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found
-     */
-    404: ResourceNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: CountResourceFilteredVerificationCodesInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: CountResourceFilteredVerificationCodesGatewayTimeoutProblem;
-};
-
-export type CountResourceFilteredVerificationCodesError = CountResourceFilteredVerificationCodesErrors[keyof CountResourceFilteredVerificationCodesErrors];
-
-export type CountResourceFilteredVerificationCodesResponses = {
-    /**
-     * How many codes were filtered in the resolved window.
-     */
-    200: FilteredVerificationCodeCount;
-};
-
-export type CountResourceFilteredVerificationCodesResult = CountResourceFilteredVerificationCodesResponses[keyof CountResourceFilteredVerificationCodesResponses];
-
-export type UnassignSmsLineCampaignData = {
-    body?: never;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query: {
-        expectedVersion: number;
-    };
-    url: '/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign';
-};
-
-export type UnassignSmsLineCampaignErrors = {
-    /**
-     * SMS_CAMPAIGN_INVALID_REQUEST: Invalid SMS campaign request; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: UnassignSmsLineCampaignBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch; SMS_CAMPAIGN_ORGANIZATION_MISMATCH: Campaign belongs to another organization
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: UnassignSmsLineCampaignForbiddenProblem;
-    /**
-     * SMS_CAMPAIGN_NOT_FOUND: Campaign not found; SMS_LINE_NOT_FOUND: SMS line not found
-     */
-    404: UnassignSmsLineCampaignNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; SMS_LINE_UNSUPPORTED: SMS line unsupported; SMS_CAMPAIGN_NOT_READY: Campaign not ready; SMS_CAMPAIGN_VERSION_CONFLICT: Assignment version conflict; SMS_CAMPAIGN_CAPACITY_EXCEEDED: Campaign number capacity exhausted; SMS_CAMPAIGN_RECONCILIATION_REQUIRED: Campaign reconciliation required; SMS_CAMPAIGN_MUTATION_IN_PROGRESS: Assignment mutation in progress
-     */
-    409: UnassignSmsLineCampaignConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: IdempotencyKeyReusedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: UnassignSmsLineCampaignInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; SMS_CAMPAIGN_CONTEXT_UNAVAILABLE: Campaign context unavailable
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UnassignSmsLineCampaignServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: UnassignSmsLineCampaignGatewayTimeoutProblem;
-};
-
-export type UnassignSmsLineCampaignError = UnassignSmsLineCampaignErrors[keyof UnassignSmsLineCampaignErrors];
-
-export type UnassignSmsLineCampaignResponses = {
-    /**
-     * The original terminal operation on an authorized replay. No Retry-After is emitted.
-     */
-    200: Operation;
-    /**
-     * Assignment accepted. Poll the operation Location until terminal.
-     */
-    202: Operation;
-};
-
-export type UnassignSmsLineCampaignResult = UnassignSmsLineCampaignResponses[keyof UnassignSmsLineCampaignResponses];
-
-export type GetSmsLineCampaignAssignmentData = {
-    body?: never;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign';
-};
-
-export type GetSmsLineCampaignAssignmentErrors = {
-    /**
-     * SMS_CAMPAIGN_INVALID_REQUEST: Invalid SMS campaign request; INVALID_API_VERSION: Invalid API Version
-     */
-    400: GetSmsLineCampaignAssignmentBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch; SMS_CAMPAIGN_ORGANIZATION_MISMATCH: Campaign belongs to another organization
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetSmsLineCampaignAssignmentForbiddenProblem;
-    /**
-     * SMS_CAMPAIGN_NOT_FOUND: Campaign not found; SMS_LINE_NOT_FOUND: SMS line not found
-     */
-    404: GetSmsLineCampaignAssignmentNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; SMS_LINE_UNSUPPORTED: SMS line unsupported; SMS_CAMPAIGN_NOT_READY: Campaign not ready; SMS_CAMPAIGN_VERSION_CONFLICT: Assignment version conflict; SMS_CAMPAIGN_CAPACITY_EXCEEDED: Campaign number capacity exhausted; SMS_CAMPAIGN_RECONCILIATION_REQUIRED: Campaign reconciliation required; SMS_CAMPAIGN_MUTATION_IN_PROGRESS: Assignment mutation in progress
-     */
-    409: GetSmsLineCampaignAssignmentConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetSmsLineCampaignAssignmentInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; SMS_CAMPAIGN_CONTEXT_UNAVAILABLE: Campaign context unavailable
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: GetSmsLineCampaignAssignmentServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetSmsLineCampaignAssignmentGatewayTimeoutProblem;
-};
-
-export type GetSmsLineCampaignAssignmentError = GetSmsLineCampaignAssignmentErrors[keyof GetSmsLineCampaignAssignmentErrors];
-
-export type GetSmsLineCampaignAssignmentResponses = {
-    /**
-     * Current assignment, including an untouched version of 1.
-     */
-    200: GetSmsLineCampaignAssignmentResponse;
-};
-
-export type GetSmsLineCampaignAssignmentResult = GetSmsLineCampaignAssignmentResponses[keyof GetSmsLineCampaignAssignmentResponses];
-
-export type AssignSmsLineCampaignData = {
-    body: AssignSmsLineCampaignRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign';
-};
-
-export type AssignSmsLineCampaignErrors = {
-    /**
-     * SMS_CAMPAIGN_INVALID_REQUEST: Invalid SMS campaign request; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: AssignSmsLineCampaignBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch; SMS_CAMPAIGN_ORGANIZATION_MISMATCH: Campaign belongs to another organization
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: AssignSmsLineCampaignForbiddenProblem;
-    /**
-     * SMS_CAMPAIGN_NOT_FOUND: Campaign not found; SMS_LINE_NOT_FOUND: SMS line not found
-     */
-    404: AssignSmsLineCampaignNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; SMS_LINE_UNSUPPORTED: SMS line unsupported; SMS_CAMPAIGN_NOT_READY: Campaign not ready; SMS_CAMPAIGN_VERSION_CONFLICT: Assignment version conflict; SMS_CAMPAIGN_CAPACITY_EXCEEDED: Campaign number capacity exhausted; SMS_CAMPAIGN_RECONCILIATION_REQUIRED: Campaign reconciliation required; SMS_CAMPAIGN_MUTATION_IN_PROGRESS: Assignment mutation in progress
-     */
-    409: AssignSmsLineCampaignConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; VALIDATION_FAILED: Request Validation Failed
-     */
-    422: AssignSmsLineCampaignUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: AssignSmsLineCampaignInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; SMS_CAMPAIGN_CONTEXT_UNAVAILABLE: Campaign context unavailable
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: AssignSmsLineCampaignServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: AssignSmsLineCampaignGatewayTimeoutProblem;
-};
-
-export type AssignSmsLineCampaignError = AssignSmsLineCampaignErrors[keyof AssignSmsLineCampaignErrors];
-
-export type AssignSmsLineCampaignResponses = {
-    /**
-     * The original terminal operation on an authorized replay. No Retry-After is emitted.
-     */
-    200: Operation;
-    /**
-     * Assignment accepted. Poll the operation Location until terminal.
-     */
-    202: Operation;
-};
-
-export type AssignSmsLineCampaignResult = AssignSmsLineCampaignResponses[keyof AssignSmsLineCampaignResponses];
-
-export type PurchaseSmsNumberData = {
-    body: PurchaseSmsNumberRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/sms/numbers';
-};
-
-export type PurchaseSmsNumberErrors = {
-    /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: PurchaseSmsNumberBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * ENTITLEMENT_REQUIRED: Entitlement Required
-     */
-    402: EntitlementRequiredProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: PurchaseSmsNumberForbiddenProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing
-     */
-    409: PurchaseSmsNumberConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: PurchaseSmsNumberUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: PurchaseSmsNumberInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: PurchaseSmsNumberServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: PurchaseSmsNumberGatewayTimeoutProblem;
-};
-
-export type PurchaseSmsNumberError = PurchaseSmsNumberErrors[keyof PurchaseSmsNumberErrors];
-
-export type PurchaseSmsNumberResponses = {
-    /**
-     * The purchase was accepted and is running. GET the Location after the Retry-After interval until `state` is terminal; the response there carries the number once it exists.
-     */
-    202: Operation;
-};
-
-export type PurchaseSmsNumberResult = PurchaseSmsNumberResponses[keyof PurchaseSmsNumberResponses];
-
-export type ListNumberAreaCodesData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query: {
-        countryCode: 'US';
-    };
-    url: '/v1/projects/{id}/platforms/sms/numbers/area-codes';
-};
-
-export type ListNumberAreaCodesErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListNumberAreaCodesForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListNumberAreaCodesInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListNumberAreaCodesGatewayTimeoutProblem;
-};
-
-export type ListNumberAreaCodesError = ListNumberAreaCodesErrors[keyof ListNumberAreaCodesErrors];
-
-export type ListNumberAreaCodesResponses = {
-    /**
-     * Current area-code coverage. An empty list is a successful coverage read, not an upstream failure.
-     */
-    200: ListNumberAreaCodesResponse;
-};
-
-export type ListNumberAreaCodesResult = ListNumberAreaCodesResponses[keyof ListNumberAreaCodesResponses];
-
-export type ListNumberCountriesData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/sms/numbers/countries';
-};
-
-export type ListNumberCountriesErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListNumberCountriesForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListNumberCountriesInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListNumberCountriesGatewayTimeoutProblem;
-};
-
-export type ListNumberCountriesError = ListNumberCountriesErrors[keyof ListNumberCountriesErrors];
-
-export type ListNumberCountriesResponses = {
-    /**
-     * Supported countries.
-     */
-    200: ListNumberCountriesResponse;
-};
-
-export type ListNumberCountriesResult = ListNumberCountriesResponses[keyof ListNumberCountriesResponses];
-
-export type ConnectTelegramBotData = {
-    body: ConnectTelegramBotRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/telegram/bots';
-};
-
-export type ConnectTelegramBotErrors = {
-    /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: ConnectTelegramBotBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ConnectTelegramBotForbiddenProblem;
-    /**
-     * TELEGRAM_BOT_ALREADY_CONNECTED: Telegram Bot Already Connected; TELEGRAM_PROJECT_DELETED: Telegram Project Deleted; PROJECT_CLOSING: Project Is Closing; TELEGRAM_PROVISION_IN_PROGRESS: Telegram Provision In Progress
-     */
-    409: ConnectTelegramBotConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: ConnectTelegramBotUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ConnectTelegramBotInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ConnectTelegramBotGatewayTimeoutProblem;
-};
-
-export type ConnectTelegramBotError = ConnectTelegramBotErrors[keyof ConnectTelegramBotErrors];
-
-export type ConnectTelegramBotResponses = {
-    /**
-     * Setup accepted. Open detail.setupUrl and poll the operation.
-     */
-    202: Operation;
-};
-
-export type ConnectTelegramBotResult = ConnectTelegramBotResponses[keyof ConnectTelegramBotResponses];
-
-export type BatchUpdateVoiceLineProfileAssignmentsData = {
-    body: BatchUpdateVoiceLineProfileAssignmentsRequest;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/lines/profile-assignments/batch';
-};
-
-export type BatchUpdateVoiceLineProfileAssignmentsErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: BatchUpdateVoiceLineProfileAssignmentsForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found; VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: BatchUpdateVoiceLineProfileAssignmentsNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_DEFAULT_PROFILE_ASSIGNMENT_FORBIDDEN: Voice Default Profile Assignment Forbidden; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict
-     */
-    409: BatchUpdateVoiceLineProfileAssignmentsConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: BatchUpdateVoiceLineProfileAssignmentsInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: BatchUpdateVoiceLineProfileAssignmentsGatewayTimeoutProblem;
-};
-
-export type BatchUpdateVoiceLineProfileAssignmentsError = BatchUpdateVoiceLineProfileAssignmentsErrors[keyof BatchUpdateVoiceLineProfileAssignmentsErrors];
-
-export type BatchUpdateVoiceLineProfileAssignmentsResponses = {
-    /**
-     * The updated line profile assignments.
-     */
-    200: BatchUpdateVoiceLineProfileAssignmentsResponse;
-};
-
-export type BatchUpdateVoiceLineProfileAssignmentsResult = BatchUpdateVoiceLineProfileAssignmentsResponses[keyof BatchUpdateVoiceLineProfileAssignmentsResponses];
-
-export type UnassignVoiceLineProfileData = {
-    body?: never;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query: {
-        expectedVersion: number;
-    };
-    url: '/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile';
-};
-
-export type UnassignVoiceLineProfileErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: UnassignVoiceLineProfileForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found
-     */
-    404: ResourceNotFoundProblem;
-    /**
-     * VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict
-     */
-    409: VoiceProfileVersionConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: UnassignVoiceLineProfileInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: UnassignVoiceLineProfileGatewayTimeoutProblem;
-};
-
-export type UnassignVoiceLineProfileError = UnassignVoiceLineProfileErrors[keyof UnassignVoiceLineProfileErrors];
-
-export type UnassignVoiceLineProfileResponses = {
-    /**
-     * The Voice profile was unassigned.
-     */
-    204: void;
-};
-
-export type UnassignVoiceLineProfileResult = UnassignVoiceLineProfileResponses[keyof UnassignVoiceLineProfileResponses];
-
-export type GetVoiceLineProfileAssignmentData = {
-    body?: never;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile';
-};
-
-export type GetVoiceLineProfileAssignmentErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetVoiceLineProfileAssignmentForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found
-     */
-    404: ResourceNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetVoiceLineProfileAssignmentInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetVoiceLineProfileAssignmentGatewayTimeoutProblem;
-};
-
-export type GetVoiceLineProfileAssignmentError = GetVoiceLineProfileAssignmentErrors[keyof GetVoiceLineProfileAssignmentErrors];
-
-export type GetVoiceLineProfileAssignmentResponses = {
-    /**
-     * The line profile assignment.
-     */
-    200: VoiceLineProfileAssignment;
-};
-
-export type GetVoiceLineProfileAssignmentResult = GetVoiceLineProfileAssignmentResponses[keyof GetVoiceLineProfileAssignmentResponses];
-
-export type AssignVoiceLineProfileData = {
-    body: AssignVoiceLineProfileRequest;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile';
-};
-
-export type AssignVoiceLineProfileErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: AssignVoiceLineProfileForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found; VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: AssignVoiceLineProfileNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_DEFAULT_PROFILE_ASSIGNMENT_FORBIDDEN: Voice Default Profile Assignment Forbidden; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict
-     */
-    409: AssignVoiceLineProfileConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: AssignVoiceLineProfileInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: AssignVoiceLineProfileGatewayTimeoutProblem;
-};
-
-export type AssignVoiceLineProfileError = AssignVoiceLineProfileErrors[keyof AssignVoiceLineProfileErrors];
-
-export type AssignVoiceLineProfileResponses = {
-    /**
-     * The updated Voice line profile assignment.
-     */
-    200: VoiceLineProfileAssignment;
-};
-
-export type AssignVoiceLineProfileResult = AssignVoiceLineProfileResponses[keyof AssignVoiceLineProfileResponses];
-
-export type ListVoiceProfilesData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: {
-        default?: ListVoiceProfilesDefaultInput;
-        pageSize?: number;
-        pageToken?: string;
-    };
-    url: '/v1/projects/{id}/platforms/voice/profiles';
-};
-
-export type ListVoiceProfilesErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListVoiceProfilesForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListVoiceProfilesInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListVoiceProfilesGatewayTimeoutProblem;
-};
-
-export type ListVoiceProfilesError = ListVoiceProfilesErrors[keyof ListVoiceProfilesErrors];
-
-export type ListVoiceProfilesResponses = {
-    /**
-     * A page of Voice profiles.
-     */
-    200: VoiceProfilePage;
-};
-
-export type ListVoiceProfilesResult = ListVoiceProfilesResponses[keyof ListVoiceProfilesResponses];
-
-export type CreateVoiceProfileData = {
-    body: CreateVoiceProfileRequest;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles';
-};
-
-export type CreateVoiceProfileErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: CreateVoiceProfileForbiddenProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_DEFAULT_PROFILE_REQUIRED: Voice Default Profile Required
-     */
-    409: CreateVoiceProfileConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: CreateVoiceProfileInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: CreateVoiceProfileGatewayTimeoutProblem;
-};
-
-export type CreateVoiceProfileError = CreateVoiceProfileErrors[keyof CreateVoiceProfileErrors];
-
-export type CreateVoiceProfileResponses = {
-    /**
-     * The created Voice profile.
-     */
-    201: VoiceProfile;
-};
-
-export type CreateVoiceProfileResult = CreateVoiceProfileResponses[keyof CreateVoiceProfileResponses];
-
-export type GetDefaultVoiceProfileData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles/default';
-};
-
-export type GetDefaultVoiceProfileErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetDefaultVoiceProfileForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetDefaultVoiceProfileInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetDefaultVoiceProfileGatewayTimeoutProblem;
-};
-
-export type GetDefaultVoiceProfileError = GetDefaultVoiceProfileErrors[keyof GetDefaultVoiceProfileErrors];
-
-export type GetDefaultVoiceProfileResponses = {
-    /**
-     * The current default Voice profile.
-     */
-    200: VoiceProfile;
-};
-
-export type GetDefaultVoiceProfileResult = GetDefaultVoiceProfileResponses[keyof GetDefaultVoiceProfileResponses];
-
-export type UpdateDefaultVoiceProfileData = {
-    body: UpdateDefaultVoiceProfileRequest;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles/default';
-};
-
-export type UpdateDefaultVoiceProfileErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: UpdateDefaultVoiceProfileForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_DIRECTION_CONFIGURED: Voice Profile Direction Configured; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending
-     */
-    409: UpdateDefaultVoiceProfileConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: UpdateDefaultVoiceProfileInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: UpdateDefaultVoiceProfileGatewayTimeoutProblem;
-};
-
-export type UpdateDefaultVoiceProfileError = UpdateDefaultVoiceProfileErrors[keyof UpdateDefaultVoiceProfileErrors];
-
-export type UpdateDefaultVoiceProfileResponses = {
-    /**
-     * The updated default Voice profile.
-     */
-    200: VoiceProfile;
-};
-
-export type UpdateDefaultVoiceProfileResult = UpdateDefaultVoiceProfileResponses[keyof UpdateDefaultVoiceProfileResponses];
-
-export type CreateDefaultVoiceProfileData = {
-    body: CreateDefaultVoiceProfileRequest;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles/default';
-};
-
-export type CreateDefaultVoiceProfileErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: CreateDefaultVoiceProfileForbiddenProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_DEFAULT_PROFILE_EXISTS: Voice Default Profile Exists
-     */
-    409: CreateDefaultVoiceProfileConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: CreateDefaultVoiceProfileInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: CreateDefaultVoiceProfileGatewayTimeoutProblem;
-};
-
-export type CreateDefaultVoiceProfileError = CreateDefaultVoiceProfileErrors[keyof CreateDefaultVoiceProfileErrors];
-
-export type CreateDefaultVoiceProfileResponses = {
-    /**
-     * The identically replayed default Voice profile.
-     */
-    200: VoiceProfile;
-    /**
-     * The created default Voice profile.
-     */
-    201: VoiceProfile;
-};
-
-export type CreateDefaultVoiceProfileResult = CreateDefaultVoiceProfileResponses[keyof CreateDefaultVoiceProfileResponses];
-
-export type DeleteVoiceProfileData = {
-    body?: never;
-    path: {
-        id: string;
-        profileId: string;
-    };
-    query: {
-        expectedVersion: number;
-        force?: DeleteVoiceProfileForceInput;
-    };
-    url: '/v1/projects/{id}/platforms/voice/profiles/{profileId}';
-};
-
-export type DeleteVoiceProfileErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: DeleteVoiceProfileForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * VOICE_PROFILE_IN_USE: Voice Profile In Use; VOICE_DEFAULT_PROFILE_DELETION_FORBIDDEN: Voice Default Profile Deletion Forbidden; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict
-     */
-    409: DeleteVoiceProfileConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: DeleteVoiceProfileInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: DeleteVoiceProfileGatewayTimeoutProblem;
-};
-
-export type DeleteVoiceProfileError = DeleteVoiceProfileErrors[keyof DeleteVoiceProfileErrors];
-
-export type DeleteVoiceProfileResponses = {
-    /**
-     * The Voice profile was deleted.
-     */
-    204: void;
-};
-
-export type DeleteVoiceProfileResult = DeleteVoiceProfileResponses[keyof DeleteVoiceProfileResponses];
-
-export type GetVoiceProfileData = {
-    body?: never;
-    path: {
-        id: string;
-        profileId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles/{profileId}';
-};
-
-export type GetVoiceProfileErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetVoiceProfileForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetVoiceProfileInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetVoiceProfileGatewayTimeoutProblem;
-};
-
-export type GetVoiceProfileError = GetVoiceProfileErrors[keyof GetVoiceProfileErrors];
-
-export type GetVoiceProfileResponses = {
-    /**
-     * The Voice profile.
-     */
-    200: VoiceProfile;
-};
-
-export type GetVoiceProfileResult = GetVoiceProfileResponses[keyof GetVoiceProfileResponses];
-
-export type UpdateVoiceProfileData = {
-    body: UpdateVoiceProfileRequest;
-    path: {
-        id: string;
-        profileId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles/{profileId}';
-};
-
-export type UpdateVoiceProfileErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: UpdateVoiceProfileForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_DIRECTION_CONFIGURED: Voice Profile Direction Configured; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_DEFAULT_PROFILE_METADATA_FORBIDDEN: Voice Default Profile Metadata Forbidden
-     */
-    409: UpdateVoiceProfileConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: UpdateVoiceProfileInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: UpdateVoiceProfileGatewayTimeoutProblem;
-};
-
-export type UpdateVoiceProfileError = UpdateVoiceProfileErrors[keyof UpdateVoiceProfileErrors];
-
-export type UpdateVoiceProfileResponses = {
-    /**
-     * The updated Voice profile.
-     */
-    200: VoiceProfile;
-};
-
-export type UpdateVoiceProfileResult = UpdateVoiceProfileResponses[keyof UpdateVoiceProfileResponses];
-
-export type DeleteVoiceProfileInboundData = {
-    body?: never;
-    path: {
-        id: string;
-        profileId: string;
-    };
-    query: {
-        expectedVersion: number;
-    };
-    url: '/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound';
-};
-
-export type DeleteVoiceProfileInboundErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: DeleteVoiceProfileInboundForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending
-     */
-    409: DeleteVoiceProfileInboundConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: DeleteVoiceProfileInboundInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: DeleteVoiceProfileInboundGatewayTimeoutProblem;
-};
-
-export type DeleteVoiceProfileInboundError = DeleteVoiceProfileInboundErrors[keyof DeleteVoiceProfileInboundErrors];
-
-export type DeleteVoiceProfileInboundResponses = {
-    /**
-     * The removed inbound configuration and next profile version.
-     */
-    200: VoiceProfileInboundConfiguration;
-};
-
-export type DeleteVoiceProfileInboundResult = DeleteVoiceProfileInboundResponses[keyof DeleteVoiceProfileInboundResponses];
-
-export type UpdateVoiceProfileInboundData = {
-    body: UpdateVoiceProfileInboundRequest;
-    path: {
-        id: string;
-        profileId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound';
-};
-
-export type UpdateVoiceProfileInboundErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: UpdateVoiceProfileInboundForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending
-     */
-    409: UpdateVoiceProfileInboundConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: UpdateVoiceProfileInboundInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: UpdateVoiceProfileInboundGatewayTimeoutProblem;
-};
-
-export type UpdateVoiceProfileInboundError = UpdateVoiceProfileInboundErrors[keyof UpdateVoiceProfileInboundErrors];
-
-export type UpdateVoiceProfileInboundResponses = {
-    /**
-     * The updated inbound configuration and profile version.
-     */
-    200: VoiceProfileInboundConfiguration;
-};
-
-export type UpdateVoiceProfileInboundResult = UpdateVoiceProfileInboundResponses[keyof UpdateVoiceProfileInboundResponses];
-
-export type ReplaceVoiceProfileInboundData = {
-    body: ReplaceVoiceProfileInboundRequest;
-    path: {
-        id: string;
-        profileId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound';
-};
-
-export type ReplaceVoiceProfileInboundErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ReplaceVoiceProfileInboundForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending
-     */
-    409: ReplaceVoiceProfileInboundConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ReplaceVoiceProfileInboundInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ReplaceVoiceProfileInboundGatewayTimeoutProblem;
-};
-
-export type ReplaceVoiceProfileInboundError = ReplaceVoiceProfileInboundErrors[keyof ReplaceVoiceProfileInboundErrors];
-
-export type ReplaceVoiceProfileInboundResponses = {
-    /**
-     * The replaced inbound configuration and profile version.
-     */
-    200: VoiceProfileInboundConfiguration;
-    /**
-     * The newly created inbound configuration and profile version.
-     */
-    201: VoiceProfileInboundConfiguration;
-};
-
-export type ReplaceVoiceProfileInboundResult = ReplaceVoiceProfileInboundResponses[keyof ReplaceVoiceProfileInboundResponses];
-
-export type DeleteVoiceProfileOutboundData = {
-    body?: never;
-    path: {
-        id: string;
-        profileId: string;
-    };
-    query: {
-        expectedVersion: number;
-    };
-    url: '/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound';
-};
-
-export type DeleteVoiceProfileOutboundErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: DeleteVoiceProfileOutboundForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_NOT_CONFIGURED: Voice Outbound Not Configured
-     */
-    409: DeleteVoiceProfileOutboundConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: DeleteVoiceProfileOutboundInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: DeleteVoiceProfileOutboundGatewayTimeoutProblem;
-};
-
-export type DeleteVoiceProfileOutboundError = DeleteVoiceProfileOutboundErrors[keyof DeleteVoiceProfileOutboundErrors];
-
-export type DeleteVoiceProfileOutboundResponses = {
-    /**
-     * Outbound calling was revoked.
-     */
-    200: DeleteVoiceProfileOutboundResponse;
-};
-
-export type DeleteVoiceProfileOutboundResult = DeleteVoiceProfileOutboundResponses[keyof DeleteVoiceProfileOutboundResponses];
-
-export type UpdateVoiceProfileOutboundAuthenticationData = {
-    body: UpdateVoiceProfileOutboundAuthenticationRequest;
-    path: {
-        id: string;
-        profileId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound';
-};
-
-export type UpdateVoiceProfileOutboundAuthenticationErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: UpdateVoiceProfileOutboundAuthenticationForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_OUTBOUND_NOT_CONFIGURED: Voice Outbound Not Configured
-     */
-    409: UpdateVoiceProfileOutboundAuthenticationConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: UpdateVoiceProfileOutboundAuthenticationInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: UpdateVoiceProfileOutboundAuthenticationGatewayTimeoutProblem;
-};
-
-export type UpdateVoiceProfileOutboundAuthenticationError = UpdateVoiceProfileOutboundAuthenticationErrors[keyof UpdateVoiceProfileOutboundAuthenticationErrors];
-
-export type UpdateVoiceProfileOutboundAuthenticationResponses = {
-    /**
-     * The current outbound configuration and profile version.
-     */
-    200: UpdateVoiceProfileOutboundAuthenticationResponse;
-};
-
-export type UpdateVoiceProfileOutboundAuthenticationResult = UpdateVoiceProfileOutboundAuthenticationResponses[keyof UpdateVoiceProfileOutboundAuthenticationResponses];
-
-export type ConfigureVoiceProfileOutboundData = {
-    body: ConfigureVoiceProfileOutboundRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-        profileId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound';
-};
-
-export type ConfigureVoiceProfileOutboundErrors = {
-    /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: ConfigureVoiceProfileOutboundBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * ENTITLEMENT_REQUIRED: Entitlement Required
-     */
-    402: EntitlementRequiredProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ConfigureVoiceProfileOutboundForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_OUTBOUND_CONFIGURED: Voice Outbound Already Configured
-     */
-    409: ConfigureVoiceProfileOutboundConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: ConfigureVoiceProfileOutboundUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ConfigureVoiceProfileOutboundInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ConfigureVoiceProfileOutboundGatewayTimeoutProblem;
-};
-
-export type ConfigureVoiceProfileOutboundError = ConfigureVoiceProfileOutboundErrors[keyof ConfigureVoiceProfileOutboundErrors];
-
-export type ConfigureVoiceProfileOutboundResponses = {
-    /**
-     * An idempotent replay with an explicit null password.
-     */
-    200: ConfigureVoiceProfileOutboundResponse;
-    /**
-     * The configured outbound connection and display-once password.
-     */
-    201: ConfigureVoiceProfileOutboundResponse;
-};
-
-export type ConfigureVoiceProfileOutboundResult = ConfigureVoiceProfileOutboundResponses[keyof ConfigureVoiceProfileOutboundResponses];
-
-export type RotateVoiceProfileOutboundCredentialData = {
-    body: RotateVoiceProfileOutboundCredentialRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-        profileId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound/rotate';
-};
-
-export type RotateVoiceProfileOutboundCredentialErrors = {
-    /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: RotateVoiceProfileOutboundCredentialBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: RotateVoiceProfileOutboundCredentialForbiddenProblem;
-    /**
-     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
-     */
-    404: VoiceProfileNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_OUTBOUND_NOT_CONFIGURED: Voice Outbound Not Configured
-     */
-    409: RotateVoiceProfileOutboundCredentialConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: RotateVoiceProfileOutboundCredentialUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: RotateVoiceProfileOutboundCredentialInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: RotateVoiceProfileOutboundCredentialGatewayTimeoutProblem;
-};
-
-export type RotateVoiceProfileOutboundCredentialError = RotateVoiceProfileOutboundCredentialErrors[keyof RotateVoiceProfileOutboundCredentialErrors];
-
-export type RotateVoiceProfileOutboundCredentialResponses = {
-    /**
-     * The rotated password result and next profile version.
-     */
-    200: RotateVoiceProfileOutboundCredentialResponse;
-};
-
-export type RotateVoiceProfileOutboundCredentialResult = RotateVoiceProfileOutboundCredentialResponses[keyof RotateVoiceProfileOutboundCredentialResponses];
-
-export type GetProjectWhatsappPlatformData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/whatsapp';
-};
-
-export type GetProjectWhatsappPlatformErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetProjectWhatsappPlatformForbiddenProblem;
-    /**
-     * PROJECT_INITIALIZING: Project Initializing
-     */
-    409: ProjectInitializingProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetProjectWhatsappPlatformInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: GetProjectWhatsappPlatformServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetProjectWhatsappPlatformGatewayTimeoutProblem;
-};
-
-export type GetProjectWhatsappPlatformError = GetProjectWhatsappPlatformErrors[keyof GetProjectWhatsappPlatformErrors];
-
-export type GetProjectWhatsappPlatformResponses = {
-    /**
-     * The project's WhatsApp line mode.
-     */
-    200: ProjectPlatformSettings;
-};
-
-export type GetProjectWhatsappPlatformResult = GetProjectWhatsappPlatformResponses[keyof GetProjectWhatsappPlatformResponses];
-
-export type DisconnectWhatsappBusinessAccountData = {
-    body?: never;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/whatsapp-business/account';
-};
-
-export type DisconnectWhatsappBusinessAccountErrors = {
-    /**
-     * IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; INVALID_API_VERSION: Invalid API Version
-     */
-    400: DisconnectWhatsappBusinessAccountBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: DisconnectWhatsappBusinessAccountForbiddenProblem;
-    /**
-     * WHATSAPP_WABA_NOT_CONNECTED: WhatsApp Business Account Not Connected
-     */
-    404: WhatsappWabaNotConnectedProblem;
-    /**
-     * WHATSAPP_ACCOUNT_DISCONNECTING: WhatsApp Business Account Disconnecting; WHATSAPP_ACCOUNT_PROVISIONING: WhatsApp Business Account Has Provisioning Numbers
-     */
-    409: DisconnectWhatsappBusinessAccountConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: DisconnectWhatsappBusinessAccountUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: DisconnectWhatsappBusinessAccountInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: DisconnectWhatsappBusinessAccountGatewayTimeoutProblem;
-};
-
-export type DisconnectWhatsappBusinessAccountError = DisconnectWhatsappBusinessAccountErrors[keyof DisconnectWhatsappBusinessAccountErrors];
-
-export type DisconnectWhatsappBusinessAccountResponses = {
-    /**
-     * The replayed disconnect operation is terminal.
-     */
-    200: Operation;
-    /**
-     * Account disconnect accepted. Poll Location after Retry-After.
-     */
-    202: Operation;
-};
-
-export type DisconnectWhatsappBusinessAccountResult = DisconnectWhatsappBusinessAccountResponses[keyof DisconnectWhatsappBusinessAccountResponses];
-
-export type GetWhatsappBusinessAccountData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/whatsapp-business/account';
-};
-
-export type GetWhatsappBusinessAccountErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetWhatsappBusinessAccountForbiddenProblem;
-    /**
-     * WHATSAPP_WABA_NOT_CONNECTED: WhatsApp Business Account Not Connected
-     */
-    404: WhatsappWabaNotConnectedProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetWhatsappBusinessAccountInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetWhatsappBusinessAccountGatewayTimeoutProblem;
-};
-
-export type GetWhatsappBusinessAccountError = GetWhatsappBusinessAccountErrors[keyof GetWhatsappBusinessAccountErrors];
-
-export type GetWhatsappBusinessAccountResponses = {
-    /**
-     * The project's connected account.
-     */
-    200: WhatsappBusinessAccount;
-};
-
-export type GetWhatsappBusinessAccountResult = GetWhatsappBusinessAccountResponses[keyof GetWhatsappBusinessAccountResponses];
-
-export type ListWhatsappAccountPhoneNumbersData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/whatsapp-business/account/phone-numbers';
-};
-
-export type ListWhatsappAccountPhoneNumbersErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListWhatsappAccountPhoneNumbersForbiddenProblem;
-    /**
-     * WHATSAPP_WABA_NOT_CONNECTED: WhatsApp Business Account Not Connected
-     */
-    404: WhatsappWabaNotConnectedProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListWhatsappAccountPhoneNumbersInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListWhatsappAccountPhoneNumbersGatewayTimeoutProblem;
-};
-
-export type ListWhatsappAccountPhoneNumbersError = ListWhatsappAccountPhoneNumbersErrors[keyof ListWhatsappAccountPhoneNumbersErrors];
-
-export type ListWhatsappAccountPhoneNumbersResponses = {
-    /**
-     * The current Meta number inventory for the connected WABA.
-     */
-    200: ListWhatsappAccountPhoneNumbersResponse;
-};
-
-export type ListWhatsappAccountPhoneNumbersResult = ListWhatsappAccountPhoneNumbersResponses[keyof ListWhatsappAccountPhoneNumbersResponses];
-
-export type CreateWhatsappVoipSenderData = {
-    body: CreateWhatsappVoipSenderRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/whatsapp-business/account/senders';
-};
-
-export type CreateWhatsappVoipSenderErrors = {
-    /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: CreateWhatsappVoipSenderBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * ENTITLEMENT_REQUIRED: Entitlement Required
-     */
-    402: EntitlementRequiredProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: CreateWhatsappVoipSenderForbiddenProblem;
-    /**
-     * WHATSAPP_WABA_NOT_CONNECTED: WhatsApp Business Account Not Connected; WHATSAPP_VOIP_SOURCE_NOT_ELIGIBLE: WhatsApp VoIP Source Not Eligible
-     */
-    404: CreateWhatsappVoipSenderNotFoundProblem;
-    /**
-     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; WHATSAPP_ACCOUNT_DISCONNECTING: WhatsApp Business Account Disconnecting; WHATSAPP_ACCOUNT_PROVISIONING: WhatsApp Business Account Has Provisioning Numbers; WHATSAPP_VOIP_SOURCE_ACTIVATING: WhatsApp VoIP Source Activating; WHATSAPP_SENDER_CONNECTED: WhatsApp Sender Connected; WHATSAPP_SENDER_PROVISIONING: WhatsApp Sender Provisioning; WHATSAPP_VOIP_SOURCE_RELEASING: WhatsApp VoIP Source Releasing
-     */
-    409: CreateWhatsappVoipSenderConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; WHATSAPP_DISPLAY_NAME_UNAVAILABLE: WhatsApp Display Name Unavailable; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: CreateWhatsappVoipSenderUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: CreateWhatsappVoipSenderInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: CreateWhatsappVoipSenderServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: CreateWhatsappVoipSenderGatewayTimeoutProblem;
-};
-
-export type CreateWhatsappVoipSenderError = CreateWhatsappVoipSenderErrors[keyof CreateWhatsappVoipSenderErrors];
-
-export type CreateWhatsappVoipSenderResponses = {
-    /**
-     * The sender provision was accepted. Poll the Location after Retry-After until the operation is terminal.
-     */
-    202: Operation;
-};
-
-export type CreateWhatsappVoipSenderResult = CreateWhatsappVoipSenderResponses[keyof CreateWhatsappVoipSenderResponses];
-
-export type GetWhatsappBusinessVerificationCodeData = {
-    body?: never;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query: {
-        receivedAfter: string;
-    };
-    url: '/v1/projects/{id}/platforms/whatsapp-business/numbers/{resourceId}/verification-code';
-};
-
-export type GetWhatsappBusinessVerificationCodeErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetWhatsappBusinessVerificationCodeForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found; WHATSAPP_VERIFICATION_CODE_NOT_FOUND: WhatsApp Verification Code Not Found
-     */
-    404: GetWhatsappBusinessVerificationCodeNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; WHATSAPP_VERIFICATION_WINDOW_EXPIRED: WhatsApp Verification Window Expired
-     */
-    422: GetWhatsappBusinessVerificationCodeUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetWhatsappBusinessVerificationCodeInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetWhatsappBusinessVerificationCodeGatewayTimeoutProblem;
-};
-
-export type GetWhatsappBusinessVerificationCodeError = GetWhatsappBusinessVerificationCodeErrors[keyof GetWhatsappBusinessVerificationCodeErrors];
-
-export type GetWhatsappBusinessVerificationCodeResponses = {
-    /**
-     * A verification code received strictly after receivedAfter. Treat it as an authentication secret.
-     */
-    200: GetWhatsappBusinessVerificationCodeResponse;
-};
-
-export type GetWhatsappBusinessVerificationCodeResult = GetWhatsappBusinessVerificationCodeResponses[keyof GetWhatsappBusinessVerificationCodeResponses];
-
-export type ListWhatsappSharedLineAssignmentsData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: {
-        includeReleased?: string;
-        pageSize?: number;
-        pageToken?: string;
-    };
-    url: '/v1/projects/{id}/platforms/whatsapp/assignments';
-};
-
-export type ListWhatsappSharedLineAssignmentsErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ListWhatsappSharedLineAssignmentsForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ListWhatsappSharedLineAssignmentsInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ListWhatsappSharedLineAssignmentsGatewayTimeoutProblem;
-};
-
-export type ListWhatsappSharedLineAssignmentsError = ListWhatsappSharedLineAssignmentsErrors[keyof ListWhatsappSharedLineAssignmentsErrors];
-
-export type ListWhatsappSharedLineAssignmentsResponses = {
-    /**
-     * A page of WhatsApp shared line assignments.
-     */
-    200: SharedLineAssignmentPage;
-};
-
-export type ListWhatsappSharedLineAssignmentsResult = ListWhatsappSharedLineAssignmentsResponses[keyof ListWhatsappSharedLineAssignmentsResponses];
-
-export type CreateWhatsappSharedLineAssignmentData = {
-    body: CreateWhatsappSharedLineAssignmentRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/whatsapp/assignments';
-};
-
-export type CreateWhatsappSharedLineAssignmentErrors = {
-    /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: CreateWhatsappSharedLineAssignmentBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: CreateWhatsappSharedLineAssignmentForbiddenProblem;
-    /**
-     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; WHATSAPP_MODE_DEDICATED: WhatsApp Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; ASSIGNMENT_EXISTS: Assignment Exists
-     */
-    409: CreateWhatsappSharedLineAssignmentConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: CreateWhatsappSharedLineAssignmentUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: CreateWhatsappSharedLineAssignmentInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; SHARED_LINE_POOL_EXHAUSTED: Shared Line Pool Exhausted
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: CreateWhatsappSharedLineAssignmentServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: CreateWhatsappSharedLineAssignmentGatewayTimeoutProblem;
-};
-
-export type CreateWhatsappSharedLineAssignmentError = CreateWhatsappSharedLineAssignmentErrors[keyof CreateWhatsappSharedLineAssignmentErrors];
-
-export type CreateWhatsappSharedLineAssignmentResponses = {
-    /**
-     * The created WhatsApp shared line assignment.
-     */
-    201: SharedLineAssignment;
-};
-
-export type CreateWhatsappSharedLineAssignmentResult = CreateWhatsappSharedLineAssignmentResponses[keyof CreateWhatsappSharedLineAssignmentResponses];
-
-export type ReleaseWhatsappSharedLineAssignmentData = {
-    body?: never;
-    path: {
-        assignmentId: string;
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/whatsapp/assignments/{assignmentId}';
-};
-
-export type ReleaseWhatsappSharedLineAssignmentErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ReleaseWhatsappSharedLineAssignmentForbiddenProblem;
-    /**
-     * ASSIGNMENT_NOT_FOUND: Assignment Not Found
-     */
-    404: AssignmentNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ReleaseWhatsappSharedLineAssignmentInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ReleaseWhatsappSharedLineAssignmentGatewayTimeoutProblem;
-};
-
-export type ReleaseWhatsappSharedLineAssignmentError = ReleaseWhatsappSharedLineAssignmentErrors[keyof ReleaseWhatsappSharedLineAssignmentErrors];
-
-export type ReleaseWhatsappSharedLineAssignmentResponses = {
-    /**
-     * The released WhatsApp shared line assignment.
-     */
-    200: SharedLineAssignment;
-};
-
-export type ReleaseWhatsappSharedLineAssignmentResult = ReleaseWhatsappSharedLineAssignmentResponses[keyof ReleaseWhatsappSharedLineAssignmentResponses];
-
-export type GetWhatsappSharedLineAssignmentData = {
-    body?: never;
-    path: {
-        assignmentId: string;
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/whatsapp/assignments/{assignmentId}';
-};
-
-export type GetWhatsappSharedLineAssignmentErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetWhatsappSharedLineAssignmentForbiddenProblem;
-    /**
-     * ASSIGNMENT_NOT_FOUND: Assignment Not Found
-     */
-    404: AssignmentNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetWhatsappSharedLineAssignmentInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetWhatsappSharedLineAssignmentGatewayTimeoutProblem;
-};
-
-export type GetWhatsappSharedLineAssignmentError = GetWhatsappSharedLineAssignmentErrors[keyof GetWhatsappSharedLineAssignmentErrors];
-
-export type GetWhatsappSharedLineAssignmentResponses = {
-    /**
-     * The WhatsApp shared line assignment.
-     */
-    200: SharedLineAssignment;
-};
-
-export type GetWhatsappSharedLineAssignmentResult = GetWhatsappSharedLineAssignmentResponses[keyof GetWhatsappSharedLineAssignmentResponses];
-
-export type ProvisionWhatsappDedicatedLineData = {
-    body: ProvisionWhatsappDedicatedLineRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/whatsapp/dedicated';
-};
-
-export type ProvisionWhatsappDedicatedLineErrors = {
-    /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
-     */
-    400: ProvisionWhatsappDedicatedLineBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * ENTITLEMENT_REQUIRED: Entitlement Required; ENTERPRISE_PLAN_REQUIRED: Enterprise Plan Required
-     */
-    402: ProvisionWhatsappDedicatedLinePaymentRequiredProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ProvisionWhatsappDedicatedLineForbiddenProblem;
-    /**
-     * PROMOTION_CODE_REJECTED: Promotion Code Rejected; PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing
-     */
-    409: ProvisionWhatsappDedicatedLineConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: ProvisionWhatsappDedicatedLineUnprocessableEntityProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ProvisionWhatsappDedicatedLineInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: ProvisionWhatsappDedicatedLineServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ProvisionWhatsappDedicatedLineGatewayTimeoutProblem;
-};
-
-export type ProvisionWhatsappDedicatedLineError = ProvisionWhatsappDedicatedLineErrors[keyof ProvisionWhatsappDedicatedLineErrors];
-
-export type ProvisionWhatsappDedicatedLineResponses = {
-    /**
-     * The attachment was accepted and is running. GET the Location after the Retry-After interval until `state` is terminal.
-     */
-    202: Operation;
-};
-
-export type ProvisionWhatsappDedicatedLineResult = ProvisionWhatsappDedicatedLineResponses[keyof ProvisionWhatsappDedicatedLineResponses];
-
-export type ReleaseWhatsappDedicatedLineData = {
-    body?: never;
-    path: {
-        id: string;
-        resourceId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/platforms/whatsapp/dedicated/{resourceId}';
-};
-
-export type ReleaseWhatsappDedicatedLineErrors = {
-    /**
-     * INVALID_API_VERSION: Invalid API Version
-     */
-    400: InvalidApiVersionProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: ReleaseWhatsappDedicatedLineForbiddenProblem;
-    /**
-     * RESOURCE_NOT_FOUND: Resource Not Found
-     */
-    404: ResourceNotFoundProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * RATE_LIMITED: Too Many Requests
-     */
-    429: RateLimitedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ReleaseWhatsappDedicatedLineInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ReleaseWhatsappDedicatedLineGatewayTimeoutProblem;
-};
-
-export type ReleaseWhatsappDedicatedLineError = ReleaseWhatsappDedicatedLineErrors[keyof ReleaseWhatsappDedicatedLineErrors];
-
-export type ReleaseWhatsappDedicatedLineResponses = {
-    /**
-     * The WhatsApp ability and its charge period were removed.
-     */
-    200: Operation;
-    /**
-     * The removal is still running. GET the Location after the Retry-After interval.
-     */
-    202: Operation;
-};
-
-export type ReleaseWhatsappDedicatedLineResult = ReleaseWhatsappDedicatedLineResponses[keyof ReleaseWhatsappDedicatedLineResponses];
-
 export type ListSpacesData = {
     body?: never;
     path: {
+        /**
+         * ID of the Project that owns the Spaces.
+         */
         id: string;
     };
     query?: {
@@ -21269,9 +17661,9 @@ export type ListSpacesData = {
 
 export type ListSpacesErrors = {
     /**
-     * INVALID_PAGE_TOKEN: Invalid Page Token
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidPageTokenProblem;
+    400: ListSpacesBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -21282,6 +17674,10 @@ export type ListSpacesErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: ListSpacesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -21326,6 +17722,9 @@ export type CreateOrGetSpaceData = {
         'idempotency-key': string;
     };
     path: {
+        /**
+         * ID of the Project that owns the Spaces.
+         */
         id: string;
     };
     query?: never;
@@ -21334,7 +17733,7 @@ export type CreateOrGetSpaceData = {
 
 export type CreateOrGetSpaceErrors = {
     /**
-     * HTTP_ERROR: Request Failed; INVALID_REQUEST: Invalid Request; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * HTTP_ERROR: Request Failed; INVALID_REQUEST: Invalid Request; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
      */
     400: CreateOrGetSpaceBadRequestProblem;
     /**
@@ -21355,6 +17754,10 @@ export type CreateOrGetSpaceErrors = {
      * SPACE_AMBIGUOUS: Multiple Matching Spaces
      */
     409: SpaceAmbiguousProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
@@ -21403,6 +17806,9 @@ export type CreateOrGetSpaceResult = CreateOrGetSpaceResponses[keyof CreateOrGet
 export type CountSpacesData = {
     body?: never;
     path: {
+        /**
+         * ID of the Project that owns the Spaces.
+         */
         id: string;
     };
     query?: {
@@ -21460,6 +17866,10 @@ export type CountSpacesData = {
 
 export type CountSpacesErrors = {
     /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
     401: NotAuthenticatedProblem;
@@ -21469,6 +17879,10 @@ export type CountSpacesErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: CountSpacesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -21507,10 +17921,19 @@ export type CountSpacesResult = CountSpacesResponses[keyof CountSpacesResponses]
 export type GetSpaceData = {
     body?: never;
     headers?: {
+        /**
+         * ETag from an earlier response for the same resource. While it still matches, the response is 304 with no body.
+         */
         'if-none-match'?: string;
     };
     path: {
+        /**
+         * ID of the Project that owns the Spaces.
+         */
         id: string;
+        /**
+         * ID of a Space in this Project.
+         */
         spaceId: string;
     };
     query?: never;
@@ -21518,6 +17941,10 @@ export type GetSpaceData = {
 };
 
 export type GetSpaceErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -21532,6 +17959,10 @@ export type GetSpaceErrors = {
      * SPACE_NOT_FOUND: Space Not Found
      */
     404: SpaceNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed
      */
@@ -21567,10 +17998,98 @@ export type GetSpaceResponses = {
 
 export type GetSpaceResult = GetSpaceResponses[keyof GetSpaceResponses];
 
+export type ShareSpaceProfileData = {
+    body: ShareSpaceProfileRequest;
+    path: {
+        /**
+         * ID of the Project that owns the Spaces.
+         */
+        id: string;
+        /**
+         * ID of a Space in this Project.
+         */
+        spaceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{id}/spaces/{spaceId}/profile/share';
+};
+
+export type ShareSpaceProfileErrors = {
+    /**
+     * HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ShareSpaceProfileBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ShareSpaceProfileForbiddenProblem;
+    /**
+     * SPACE_NOT_FOUND: Space Not Found; USER_NOT_FOUND: User Not Found
+     */
+    404: ShareSpaceProfileNotFoundProblem;
+    /**
+     * PROFILE_NOT_READY: Profile Not Ready; PROFILE_UNAVAILABLE: Profile Unavailable
+     */
+    409: ShareSpaceProfileConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ShareSpaceProfileUnprocessableEntityProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ShareSpaceProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ShareSpaceProfileGatewayTimeoutProblem;
+};
+
+export type ShareSpaceProfileError = ShareSpaceProfileErrors[keyof ShareSpaceProfileErrors];
+
+export type ShareSpaceProfileResponses = {
+    /**
+     * The profile share Message was dispatched.
+     */
+    202: ShareSpaceProfileResponse;
+};
+
+export type ShareSpaceProfileResult = ShareSpaceProfileResponses[keyof ShareSpaceProfileResponses];
+
 export type SetSpaceTypingData = {
     body: SetSpaceTypingRequest;
     path: {
+        /**
+         * ID of the Project that owns the Spaces.
+         */
         id: string;
+        /**
+         * ID of a Space in this Project.
+         */
         spaceId: string;
     };
     query?: never;
@@ -21579,9 +18098,9 @@ export type SetSpaceTypingData = {
 
 export type SetSpaceTypingErrors = {
     /**
-     * HTTP_ERROR: Request Failed
+     * HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
      */
-    400: HttpErrorProblem;
+    400: SetSpaceTypingBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -21596,6 +18115,10 @@ export type SetSpaceTypingErrors = {
      * SPACE_NOT_FOUND: Space Not Found; USER_NOT_FOUND: User Not Found
      */
     404: SetSpaceTypingNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
@@ -21638,6 +18161,9 @@ export type SetSpaceTypingResult = SetSpaceTypingResponses[keyof SetSpaceTypingR
 export type ListUsersData = {
     body?: never;
     path: {
+        /**
+         * ID of the Project that owns the Users.
+         */
         id: string;
     };
     query?: {
@@ -21703,9 +18229,9 @@ export type ListUsersData = {
 
 export type ListUsersErrors = {
     /**
-     * INVALID_PAGE_TOKEN: Invalid Page Token
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidPageTokenProblem;
+    400: ListUsersBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -21716,6 +18242,10 @@ export type ListUsersErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: ListUsersForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -21754,6 +18284,9 @@ export type ListUsersResult = ListUsersResponses[keyof ListUsersResponses];
 export type CreateOrGetUserData = {
     body: CreateOrGetUserRequest;
     path: {
+        /**
+         * ID of the Project that owns the Users.
+         */
         id: string;
     };
     query?: never;
@@ -21762,9 +18295,9 @@ export type CreateOrGetUserData = {
 
 export type CreateOrGetUserErrors = {
     /**
-     * HTTP_ERROR: Request Failed
+     * HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
      */
-    400: HttpErrorProblem;
+    400: CreateOrGetUserBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -21779,6 +18312,10 @@ export type CreateOrGetUserErrors = {
      * USER_IDENTITY_CONFLICT: User Identity Conflict
      */
     409: UserIdentityConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
@@ -21825,6 +18362,9 @@ export type CreateOrGetUserResult = CreateOrGetUserResponses[keyof CreateOrGetUs
 export type CountUsersData = {
     body?: never;
     path: {
+        /**
+         * ID of the Project that owns the Users.
+         */
         id: string;
     };
     query?: {
@@ -21874,6 +18414,10 @@ export type CountUsersData = {
 
 export type CountUsersErrors = {
     /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
     401: NotAuthenticatedProblem;
@@ -21883,6 +18427,10 @@ export type CountUsersErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: CountUsersForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -21921,10 +18469,19 @@ export type CountUsersResult = CountUsersResponses[keyof CountUsersResponses];
 export type GetUserData = {
     body?: never;
     headers?: {
+        /**
+         * ETag from an earlier response for the same resource. While it still matches, the response is 304 with no body.
+         */
         'if-none-match'?: string;
     };
     path: {
+        /**
+         * ID of the Project that owns the Users.
+         */
         id: string;
+        /**
+         * ID of a User in this Project.
+         */
         userId: string;
     };
     query?: never;
@@ -21932,6 +18489,10 @@ export type GetUserData = {
 };
 
 export type GetUserErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -21950,6 +18511,10 @@ export type GetUserErrors = {
      * USER_IDENTITY_CONFLICT: User Identity Conflict
      */
     409: UserIdentityConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed
      */
@@ -21994,6 +18559,9 @@ export type DeleteProjectData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22063,6 +18631,9 @@ export type DeleteProjectResult = DeleteProjectResponses[keyof DeleteProjectResp
 export type GetProjectData = {
     body?: never;
     path: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22134,6 +18705,9 @@ export type UpdateProjectData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22203,6 +18777,9 @@ export type UpdateProjectResult = UpdateProjectResponses[keyof UpdateProjectResp
 export type GetAgentProfileData = {
     body?: never;
     path: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22274,6 +18851,9 @@ export type UpdateAgentProfileData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22349,6 +18929,9 @@ export type ResetAgentProfileAvatarData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22420,6 +19003,9 @@ export type CommitAgentProfileAvatarData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22489,6 +19075,9 @@ export type CommitAgentProfileAvatarResult = CommitAgentProfileAvatarResponses[k
 export type CreateAgentProfileAvatarUploadData = {
     body: CreateAgentProfileAvatarUploadRequest;
     path: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22554,6 +19143,9 @@ export type CreateAgentProfileAvatarUploadResult = CreateAgentProfileAvatarUploa
 export type ListProjectApiKeysData = {
     body?: never;
     path: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22625,6 +19217,9 @@ export type CreateProjectApiKeyData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22704,7 +19299,13 @@ export type RevokeProjectApiKeyData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * API key ID, prefixed with pho_sk_.
+         */
         apiKeyId: string;
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -22776,7 +19377,13 @@ export type UpdateProjectApiKeyData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * API key ID, prefixed with pho_sk_.
+         */
         apiKeyId: string;
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
         projectId: string;
     };
     query?: never;
@@ -23139,12 +19746,6 @@ export type ListProjectSubscriptionsResult = ListProjectSubscriptionsResponses[k
 
 export type GetMessageMetricsBackfillData = {
     body?: never;
-    headers?: {
-        /**
-         * API schema date. Defaults to the latest served version; resolves to the latest served date on or before this value.
-         */
-        'x-photon-version'?: string;
-    };
     path: {
         projectId: string;
     };
@@ -23154,9 +19755,9 @@ export type GetMessageMetricsBackfillData = {
 
 export type GetMessageMetricsBackfillErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: GetMessageMetricsBackfillBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -23168,9 +19769,17 @@ export type GetMessageMetricsBackfillErrors = {
      */
     403: GetMessageMetricsBackfillForbiddenProblem;
     /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
      * INTERNAL_ERROR: Internal Server Error
      */
     500: InternalErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
     /**
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -23190,12 +19799,6 @@ export type GetMessageMetricsBackfillResult = GetMessageMetricsBackfillResponses
 
 export type GetMessageMetricsSqlSchemaData = {
     body?: never;
-    headers?: {
-        /**
-         * API schema date. Defaults to the latest served version; resolves to the latest served date on or before this value.
-         */
-        'x-photon-version'?: string;
-    };
     path: {
         projectId: string;
     };
@@ -23205,9 +19808,9 @@ export type GetMessageMetricsSqlSchemaData = {
 
 export type GetMessageMetricsSqlSchemaErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: GetMessageMetricsSqlSchemaBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -23219,9 +19822,17 @@ export type GetMessageMetricsSqlSchemaErrors = {
      */
     403: GetMessageMetricsSqlSchemaForbiddenProblem;
     /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
      * INTERNAL_ERROR: Internal Server Error
      */
     500: InternalErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
     /**
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -23241,12 +19852,6 @@ export type GetMessageMetricsSqlSchemaResult = GetMessageMetricsSqlSchemaRespons
 
 export type QueryMessageMetricsData = {
     body: ClickHouseSqlQueryRequest;
-    headers?: {
-        /**
-         * API schema date. Defaults to the latest served version; resolves to the latest served date on or before this value.
-         */
-        'x-photon-version'?: string;
-    };
     path: {
         projectId: string;
     };
@@ -23256,9 +19861,9 @@ export type QueryMessageMetricsData = {
 
 export type QueryMessageMetricsErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidArgumentProblem;
+    400: QueryMessageMetricsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -23269,6 +19874,10 @@ export type QueryMessageMetricsErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: QueryMessageMetricsForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
     /**
      * QUERY_RESOURCE_LIMIT: Query Resource Limit; VALIDATION_FAILED: Request Validation Failed
      */
@@ -23306,9 +19915,4952 @@ export type QueryMessageMetricsResponses = {
 
 export type QueryMessageMetricsResult = QueryMessageMetricsResponses[keyof QueryMessageMetricsResponses];
 
+export type ListProjectPlatformsData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms';
+};
+
+export type ListProjectPlatformsErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListProjectPlatformsForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListProjectPlatformsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout
+     */
+    504: RequestTimeoutProblem;
+};
+
+export type ListProjectPlatformsError = ListProjectPlatformsErrors[keyof ListProjectPlatformsErrors];
+
+export type ListProjectPlatformsResponses = {
+    /**
+     * Every platform type available to the project.
+     */
+    200: ListProjectPlatformsResponse;
+};
+
+export type ListProjectPlatformsResult = ListProjectPlatformsResponses[keyof ListProjectPlatformsResponses];
+
+export type ConnectEmailDomainData = {
+    body: ConnectEmailDomainRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/email/domains';
+};
+
+export type ConnectEmailDomainErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ConnectEmailDomainBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * ENTITLEMENT_REQUIRED: Entitlement Required
+     */
+    402: EntitlementRequiredProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ConnectEmailDomainForbiddenProblem;
+    /**
+     * PROJECT_NOT_FOUND: Project Not Found
+     */
+    404: ProjectNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; EMAIL_DOMAIN_ALREADY_CONNECTED: Email Domain Already Connected; EMAIL_DOMAIN_CAP_EXCEEDED: Email Domain Cap Exceeded; EMAIL_OWNERSHIP_HANDOFF_REQUIRED: Email Ownership Handoff Required
+     */
+    409: ConnectEmailDomainConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: ConnectEmailDomainUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ConnectEmailDomainInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: ConnectEmailDomainServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ConnectEmailDomainGatewayTimeoutProblem;
+};
+
+export type ConnectEmailDomainError = ConnectEmailDomainErrors[keyof ConnectEmailDomainErrors];
+
+export type ConnectEmailDomainResponses = {
+    /**
+     * The domain was reserved and setup was dispatched. GET the Location after the Retry-After interval until the operation is terminal.
+     */
+    202: Operation;
+};
+
+export type ConnectEmailDomainResult = ConnectEmailDomainResponses[keyof ConnectEmailDomainResponses];
+
+export type GetEmailDeliveryMetricsData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * The rolling window the series cover: `day` for the last 24 hours or `week` for the last 7 days. Defaults to `day`.
+         */
+        period?: EmailDeliveryMetricsPeriodParameter;
+    };
+    url: '/v1/projects/{projectId}/platforms/email/metrics';
+};
+
+export type GetEmailDeliveryMetricsErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetEmailDeliveryMetricsForbiddenProblem;
+    /**
+     * PROJECT_NOT_FOUND: Project Not Found
+     */
+    404: ProjectNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetEmailDeliveryMetricsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetEmailDeliveryMetricsGatewayTimeoutProblem;
+};
+
+export type GetEmailDeliveryMetricsError = GetEmailDeliveryMetricsErrors[keyof GetEmailDeliveryMetricsErrors];
+
+export type GetEmailDeliveryMetricsResponses = {
+    /**
+     * Cached supplementary metrics with explicit coverage and freshness.
+     */
+    200: EmailDeliveryMetrics;
+};
+
+export type GetEmailDeliveryMetricsResult = GetEmailDeliveryMetricsResponses[keyof GetEmailDeliveryMetricsResponses];
+
+export type ListEmailRecommendationsData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * The most domain observations to return in one page, from 1 to 200. Project and organization recommendations repeat on every page.
+         */
+        pageSize?: number;
+        /**
+         * The `domainPage.nextPageToken` from the previous page. Omit it to get the first page.
+         */
+        pageToken?: string;
+    };
+    url: '/v1/projects/{projectId}/platforms/email/recommendations';
+};
+
+export type ListEmailRecommendationsErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListEmailRecommendationsForbiddenProblem;
+    /**
+     * PROJECT_NOT_FOUND: Project Not Found
+     */
+    404: ProjectNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListEmailRecommendationsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListEmailRecommendationsGatewayTimeoutProblem;
+};
+
+export type ListEmailRecommendationsError = ListEmailRecommendationsErrors[keyof ListEmailRecommendationsErrors];
+
+export type ListEmailRecommendationsResponses = {
+    /**
+     * Scoped recommendations and explicit observation coverage.
+     */
+    200: EmailRecommendations;
+};
+
+export type ListEmailRecommendationsResult = ListEmailRecommendationsResponses[keyof ListEmailRecommendationsResponses];
+
+export type GetEmailSendingPoliciesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/email/sending-policy';
+};
+
+export type GetEmailSendingPoliciesErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetEmailSendingPoliciesForbiddenProblem;
+    /**
+     * PROJECT_NOT_FOUND: Project Not Found
+     */
+    404: ProjectNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetEmailSendingPoliciesInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetEmailSendingPoliciesGatewayTimeoutProblem;
+};
+
+export type GetEmailSendingPoliciesError = GetEmailSendingPoliciesErrors[keyof GetEmailSendingPoliciesErrors];
+
+export type GetEmailSendingPoliciesResponses = {
+    /**
+     * The Project and Organization sending policies.
+     */
+    200: EmailSendingPolicies;
+};
+
+export type GetEmailSendingPoliciesResult = GetEmailSendingPoliciesResponses[keyof GetEmailSendingPoliciesResponses];
+
+export type ListFilteredVerificationCodesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * Only codes received on this platform. Omit it for both iMessage and WhatsApp.
+         */
+        platform?: FilteredVerificationCodePlatform;
+        /**
+         * Only codes received at or after this time, an RFC 3339 timestamp with `Z` or an offset.
+         */
+        receivedAfter?: string;
+        /**
+         * Only codes received at or before this time, an RFC 3339 timestamp with `Z` or an offset.
+         */
+        receivedBefore?: string;
+        /**
+         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         */
+        pageSize?: number;
+        /**
+         * The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
+         */
+        pageToken?: string;
+    };
+    url: '/v1/projects/{projectId}/platforms/filtered-otp';
+};
+
+export type ListFilteredVerificationCodesErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListFilteredVerificationCodesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListFilteredVerificationCodesInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListFilteredVerificationCodesGatewayTimeoutProblem;
+};
+
+export type ListFilteredVerificationCodesError = ListFilteredVerificationCodesErrors[keyof ListFilteredVerificationCodesErrors];
+
+export type ListFilteredVerificationCodesResponses = {
+    /**
+     * A page of filtered verification codes, newest first.
+     */
+    200: FilteredVerificationCodePage;
+};
+
+export type ListFilteredVerificationCodesResult = ListFilteredVerificationCodesResponses[keyof ListFilteredVerificationCodesResponses];
+
+export type CountFilteredVerificationCodesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * Only codes received on this platform. Omit it for both iMessage and WhatsApp.
+         */
+        platform?: FilteredVerificationCodePlatform;
+        /**
+         * Only codes received at or after this time, an RFC 3339 timestamp with `Z` or an offset. Omit it to count the 30 days before `receivedBefore`. The window can be at most 366 days.
+         */
+        receivedAfter?: string;
+        /**
+         * Only codes received at or before this time, an RFC 3339 timestamp with `Z` or an offset. Omit it to count up to the time of the request.
+         */
+        receivedBefore?: string;
+    };
+    url: '/v1/projects/{projectId}/platforms/filtered-otp/count';
+};
+
+export type CountFilteredVerificationCodesErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CountFilteredVerificationCodesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CountFilteredVerificationCodesInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CountFilteredVerificationCodesGatewayTimeoutProblem;
+};
+
+export type CountFilteredVerificationCodesError = CountFilteredVerificationCodesErrors[keyof CountFilteredVerificationCodesErrors];
+
+export type CountFilteredVerificationCodesResponses = {
+    /**
+     * How many codes were filtered in the resolved window.
+     */
+    200: FilteredVerificationCodeCount;
+};
+
+export type CountFilteredVerificationCodesResult = CountFilteredVerificationCodesResponses[keyof CountFilteredVerificationCodesResponses];
+
+export type GetProjectImessagePlatformData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/imessage';
+};
+
+export type GetProjectImessagePlatformErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetProjectImessagePlatformForbiddenProblem;
+    /**
+     * PROJECT_INITIALIZING: Project Initializing
+     */
+    409: ProjectInitializingProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetProjectImessagePlatformInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: GetProjectImessagePlatformServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetProjectImessagePlatformGatewayTimeoutProblem;
+};
+
+export type GetProjectImessagePlatformError = GetProjectImessagePlatformErrors[keyof GetProjectImessagePlatformErrors];
+
+export type GetProjectImessagePlatformResponses = {
+    /**
+     * The project's iMessage line mode.
+     */
+    200: ProjectPlatformSettings;
+};
+
+export type GetProjectImessagePlatformResult = GetProjectImessagePlatformResponses[keyof GetProjectImessagePlatformResponses];
+
+export type ListSharedLineAssignmentsData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * `true` to include released assignments, which are left out by default.
+         */
+        includeReleased?: string;
+        /**
+         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         */
+        pageSize?: number;
+        /**
+         * The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
+         */
+        pageToken?: string;
+    };
+    url: '/v1/projects/{projectId}/platforms/imessage/assignments';
+};
+
+export type ListSharedLineAssignmentsErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListSharedLineAssignmentsForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListSharedLineAssignmentsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListSharedLineAssignmentsGatewayTimeoutProblem;
+};
+
+export type ListSharedLineAssignmentsError = ListSharedLineAssignmentsErrors[keyof ListSharedLineAssignmentsErrors];
+
+export type ListSharedLineAssignmentsResponses = {
+    /**
+     * A page of shared line assignments.
+     */
+    200: SharedLineAssignmentPage;
+};
+
+export type ListSharedLineAssignmentsResult = ListSharedLineAssignmentsResponses[keyof ListSharedLineAssignmentsResponses];
+
+export type CreateSharedLineAssignmentData = {
+    body: CreateSharedLineAssignmentRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/imessage/assignments';
+};
+
+export type CreateSharedLineAssignmentErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: CreateSharedLineAssignmentBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CreateSharedLineAssignmentForbiddenProblem;
+    /**
+     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; IMESSAGE_MODE_DEDICATED: iMessage Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; ASSIGNMENT_EXISTS: Assignment Exists
+     */
+    409: CreateSharedLineAssignmentConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: CreateSharedLineAssignmentUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CreateSharedLineAssignmentInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; SHARED_LINE_POOL_EXHAUSTED: Shared Line Pool Exhausted
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: CreateSharedLineAssignmentServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CreateSharedLineAssignmentGatewayTimeoutProblem;
+};
+
+export type CreateSharedLineAssignmentError = CreateSharedLineAssignmentErrors[keyof CreateSharedLineAssignmentErrors];
+
+export type CreateSharedLineAssignmentResponses = {
+    /**
+     * The created shared line assignment.
+     */
+    201: SharedLineAssignment;
+};
+
+export type CreateSharedLineAssignmentResult = CreateSharedLineAssignmentResponses[keyof CreateSharedLineAssignmentResponses];
+
+export type ReleaseSharedLineAssignmentData = {
+    body?: never;
+    path: {
+        /**
+         * The shared line assignment's ID, `pho_asg_…`.
+         */
+        assignmentId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}';
+};
+
+export type ReleaseSharedLineAssignmentErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ReleaseSharedLineAssignmentForbiddenProblem;
+    /**
+     * ASSIGNMENT_NOT_FOUND: Assignment Not Found
+     */
+    404: AssignmentNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ReleaseSharedLineAssignmentInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ReleaseSharedLineAssignmentGatewayTimeoutProblem;
+};
+
+export type ReleaseSharedLineAssignmentError = ReleaseSharedLineAssignmentErrors[keyof ReleaseSharedLineAssignmentErrors];
+
+export type ReleaseSharedLineAssignmentResponses = {
+    /**
+     * The released shared line assignment.
+     */
+    200: SharedLineAssignment;
+};
+
+export type ReleaseSharedLineAssignmentResult = ReleaseSharedLineAssignmentResponses[keyof ReleaseSharedLineAssignmentResponses];
+
+export type GetSharedLineAssignmentData = {
+    body?: never;
+    path: {
+        /**
+         * The shared line assignment's ID, `pho_asg_…`.
+         */
+        assignmentId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}';
+};
+
+export type GetSharedLineAssignmentErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetSharedLineAssignmentForbiddenProblem;
+    /**
+     * ASSIGNMENT_NOT_FOUND: Assignment Not Found
+     */
+    404: AssignmentNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetSharedLineAssignmentInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetSharedLineAssignmentGatewayTimeoutProblem;
+};
+
+export type GetSharedLineAssignmentError = GetSharedLineAssignmentErrors[keyof GetSharedLineAssignmentErrors];
+
+export type GetSharedLineAssignmentResponses = {
+    /**
+     * The shared line assignment.
+     */
+    200: SharedLineAssignment;
+};
+
+export type GetSharedLineAssignmentResult = GetSharedLineAssignmentResponses[keyof GetSharedLineAssignmentResponses];
+
+export type ProvisionImessageDedicatedLineData = {
+    body: ProvisionImessageDedicatedLineRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/imessage/dedicated';
+};
+
+export type ProvisionImessageDedicatedLineErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ProvisionImessageDedicatedLineBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * ENTITLEMENT_REQUIRED: Entitlement Required; ENTERPRISE_PLAN_REQUIRED: Enterprise Plan Required
+     */
+    402: ProvisionImessageDedicatedLinePaymentRequiredProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ProvisionImessageDedicatedLineForbiddenProblem;
+    /**
+     * PROMOTION_CODE_REJECTED: Promotion Code Rejected; PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing
+     */
+    409: ProvisionImessageDedicatedLineConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: ProvisionImessageDedicatedLineUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ProvisionImessageDedicatedLineInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: ProvisionImessageDedicatedLineServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ProvisionImessageDedicatedLineGatewayTimeoutProblem;
+};
+
+export type ProvisionImessageDedicatedLineError = ProvisionImessageDedicatedLineErrors[keyof ProvisionImessageDedicatedLineErrors];
+
+export type ProvisionImessageDedicatedLineResponses = {
+    /**
+     * The provision was accepted and is running. GET the Location after the Retry-After interval until `state` is terminal; the response there carries the line once one is claimed.
+     */
+    202: Operation;
+};
+
+export type ProvisionImessageDedicatedLineResult = ProvisionImessageDedicatedLineResponses[keyof ProvisionImessageDedicatedLineResponses];
+
+export type ReleaseImessageDedicatedLineData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/imessage/dedicated/{resourceId}';
+};
+
+export type ReleaseImessageDedicatedLineErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ReleaseImessageDedicatedLineForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ReleaseImessageDedicatedLineInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ReleaseImessageDedicatedLineGatewayTimeoutProblem;
+};
+
+export type ReleaseImessageDedicatedLineError = ReleaseImessageDedicatedLineErrors[keyof ReleaseImessageDedicatedLineErrors];
+
+export type ReleaseImessageDedicatedLineResponses = {
+    /**
+     * The iMessage product and its charge period were removed.
+     */
+    200: Operation;
+    /**
+     * The removal is still running. GET the Location after the Retry-After interval.
+     */
+    202: Operation;
+};
+
+export type ReleaseImessageDedicatedLineResult = ReleaseImessageDedicatedLineResponses[keyof ReleaseImessageDedicatedLineResponses];
+
+export type ListOperationsData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * Only operations that ended after this time, an RFC 3339 timestamp in UTC such as `2026-11-01T00:00:00Z`. Operations that haven't ended are left out.
+         */
+        endedAfter?: string;
+        /**
+         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         */
+        pageSize?: number;
+        /**
+         * The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
+         */
+        pageToken?: string;
+        /**
+         * Only operations that named this resource, `pho_res_…`. For a pooled line, that's every tenure this project has had on it.
+         */
+        resourceId?: string;
+        /**
+         * Comma-separated operation states: `pending`, `running`, `succeeded`, `failed` or `cancelled`. Omit it for every state.
+         */
+        state?: string;
+        /**
+         * Only operations of this type. Omit it for every type.
+         */
+        type?: OperationType;
+    };
+    url: '/v1/projects/{projectId}/platforms/operations';
+};
+
+export type ListOperationsErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListOperationsForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListOperationsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListOperationsGatewayTimeoutProblem;
+};
+
+export type ListOperationsError = ListOperationsErrors[keyof ListOperationsErrors];
+
+export type ListOperationsResponses = {
+    /**
+     * A page of the project's operations.
+     */
+    200: OperationPage;
+};
+
+export type ListOperationsResult = ListOperationsResponses[keyof ListOperationsResponses];
+
+export type GetOperationData = {
+    body?: never;
+    path: {
+        /**
+         * The operation's ID, `pho_opr_…`, as the request that started it returned it.
+         */
+        operationId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/operations/{operationId}';
+};
+
+export type GetOperationErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetOperationForbiddenProblem;
+    /**
+     * OPERATION_NOT_FOUND: Operation Not Found
+     */
+    404: OperationNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetOperationInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetOperationGatewayTimeoutProblem;
+};
+
+export type GetOperationError = GetOperationErrors[keyof GetOperationErrors];
+
+export type GetOperationResponses = {
+    /**
+     * The operation, and the resource it produced once one exists. Retry-After is supplied for pending/running campaign and Telegram operations and omitted once terminal.
+     */
+    200: GetOperationResponse;
+};
+
+export type GetOperationResult = GetOperationResponses[keyof GetOperationResponses];
+
+export type CancelOperationData = {
+    body?: never;
+    path: {
+        /**
+         * The operation's ID, `pho_opr_…`, as the request that started it returned it.
+         */
+        operationId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/operations/{operationId}/cancel';
+};
+
+export type CancelOperationErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CancelOperationForbiddenProblem;
+    /**
+     * OPERATION_NOT_FOUND: Operation Not Found
+     */
+    404: OperationNotFoundProblem;
+    /**
+     * OPERATION_NOT_CANCELLABLE: Operation Not Cancellable
+     */
+    409: OperationNotCancellableProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CancelOperationInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CancelOperationGatewayTimeoutProblem;
+};
+
+export type CancelOperationError = CancelOperationErrors[keyof CancelOperationErrors];
+
+export type CancelOperationResponses = {
+    /**
+     * The cancelled operation.
+     */
+    200: Operation;
+};
+
+export type CancelOperationResult = CancelOperationResponses[keyof CancelOperationResponses];
+
+export type ListResourcesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * Only resources with this ability enabled now. Abilities are not platform types: phone calls are pstn_voice, and WhatsApp is whatsapp_business or whatsapp_personal.
+         */
+        ability?: ListResourcesAbility;
+        /**
+         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         */
+        pageSize?: number;
+        /**
+         * The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
+         */
+        pageToken?: string;
+        /**
+         * Comma-separated lifecycle states: unallocated, active or retired. active selects all owned, non-retired resources, including numbers whose detail.activationState is activating.
+         */
+        state?: string;
+        /**
+         * Only resources of this type.
+         */
+        type?: ListResourcesType;
+    };
+    url: '/v1/projects/{projectId}/platforms/resources';
+};
+
+export type ListResourcesErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListResourcesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListResourcesInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListResourcesGatewayTimeoutProblem;
+};
+
+export type ListResourcesError = ListResourcesErrors[keyof ListResourcesErrors];
+
+export type ListResourcesResponses = {
+    /**
+     * A page of the project's resources.
+     */
+    200: ResourcePage;
+};
+
+export type ListResourcesResult = ListResourcesResponses[keyof ListResourcesResponses];
+
+export type ReleaseResourceData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/resources/{resourceId}';
+};
+
+export type ReleaseResourceErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ReleaseResourceForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * WHATSAPP_SENDER_CONNECTED: WhatsApp Sender Connected; WHATSAPP_SENDER_PROVISIONING: WhatsApp Sender Provisioning
+     */
+    409: ReleaseResourceConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ReleaseResourceInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ReleaseResourceGatewayTimeoutProblem;
+};
+
+export type ReleaseResourceError = ReleaseResourceErrors[keyof ReleaseResourceErrors];
+
+export type ReleaseResourceResponses = {
+    /**
+     * The release finished inside this request. The resource is gone.
+     */
+    200: Operation;
+    /**
+     * The release is still running at the provider. GET the Location after the Retry-After interval; a terminal answer may arrive on any read.
+     */
+    202: Operation;
+};
+
+export type ReleaseResourceResult = ReleaseResourceResponses[keyof ReleaseResourceResponses];
+
+export type GetResourceData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/resources/{resourceId}';
+};
+
+export type GetResourceErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetResourceForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetResourceInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetResourceGatewayTimeoutProblem;
+};
+
+export type GetResourceError = GetResourceErrors[keyof GetResourceErrors];
+
+export type GetResourceResponses = {
+    /**
+     * The resource.
+     */
+    200: Resource;
+};
+
+export type GetResourceResult = GetResourceResponses[keyof GetResourceResponses];
+
+export type ListResourceFilteredVerificationCodesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The dedicated line's resource ID, `pho_res_…`. The project must hold the line now.
+         */
+        resourceId: string;
+    };
+    query?: {
+        /**
+         * Only codes received on this platform. Omit it for both iMessage and WhatsApp.
+         */
+        platform?: FilteredVerificationCodePlatform;
+        /**
+         * Only codes received at or after this time, an RFC 3339 timestamp with `Z` or an offset.
+         */
+        receivedAfter?: string;
+        /**
+         * Only codes received at or before this time, an RFC 3339 timestamp with `Z` or an offset.
+         */
+        receivedBefore?: string;
+        /**
+         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         */
+        pageSize?: number;
+        /**
+         * The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
+         */
+        pageToken?: string;
+    };
+    url: '/v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp';
+};
+
+export type ListResourceFilteredVerificationCodesErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListResourceFilteredVerificationCodesForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListResourceFilteredVerificationCodesInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListResourceFilteredVerificationCodesGatewayTimeoutProblem;
+};
+
+export type ListResourceFilteredVerificationCodesError = ListResourceFilteredVerificationCodesErrors[keyof ListResourceFilteredVerificationCodesErrors];
+
+export type ListResourceFilteredVerificationCodesResponses = {
+    /**
+     * A page of filtered verification codes, newest first.
+     */
+    200: FilteredVerificationCodePage;
+};
+
+export type ListResourceFilteredVerificationCodesResult = ListResourceFilteredVerificationCodesResponses[keyof ListResourceFilteredVerificationCodesResponses];
+
+export type CountResourceFilteredVerificationCodesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The dedicated line's resource ID, `pho_res_…`. The project must hold the line now.
+         */
+        resourceId: string;
+    };
+    query?: {
+        /**
+         * Only codes received on this platform. Omit it for both iMessage and WhatsApp.
+         */
+        platform?: FilteredVerificationCodePlatform;
+        /**
+         * Only codes received at or after this time, an RFC 3339 timestamp with `Z` or an offset. Omit it to count the 30 days before `receivedBefore`. The window can be at most 366 days.
+         */
+        receivedAfter?: string;
+        /**
+         * Only codes received at or before this time, an RFC 3339 timestamp with `Z` or an offset. Omit it to count up to the time of the request.
+         */
+        receivedBefore?: string;
+    };
+    url: '/v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp/count';
+};
+
+export type CountResourceFilteredVerificationCodesErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CountResourceFilteredVerificationCodesForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CountResourceFilteredVerificationCodesInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CountResourceFilteredVerificationCodesGatewayTimeoutProblem;
+};
+
+export type CountResourceFilteredVerificationCodesError = CountResourceFilteredVerificationCodesErrors[keyof CountResourceFilteredVerificationCodesErrors];
+
+export type CountResourceFilteredVerificationCodesResponses = {
+    /**
+     * How many codes were filtered in the resolved window.
+     */
+    200: FilteredVerificationCodeCount;
+};
+
+export type CountResourceFilteredVerificationCodesResult = CountResourceFilteredVerificationCodesResponses[keyof CountResourceFilteredVerificationCodesResponses];
+
+export type UnassignSmsLineCampaignData = {
+    body?: never;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The SMS number's resource ID, `pho_res_…`.
+         */
+        resourceId: string;
+    };
+    query: {
+        /**
+         * The line's current campaign assignment `version`, as `GET /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign` returns it. Refused if the assignment has changed since.
+         */
+        expectedVersion: number;
+    };
+    url: '/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign';
+};
+
+export type UnassignSmsLineCampaignErrors = {
+    /**
+     * SMS_CAMPAIGN_INVALID_REQUEST: Invalid SMS campaign request; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: UnassignSmsLineCampaignBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch; SMS_CAMPAIGN_ORGANIZATION_MISMATCH: Campaign belongs to another organization
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: UnassignSmsLineCampaignForbiddenProblem;
+    /**
+     * SMS_CAMPAIGN_NOT_FOUND: Campaign not found; SMS_LINE_NOT_FOUND: SMS line not found
+     */
+    404: UnassignSmsLineCampaignNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; SMS_LINE_UNSUPPORTED: SMS line unsupported; SMS_CAMPAIGN_NOT_READY: Campaign not ready; SMS_CAMPAIGN_VERSION_CONFLICT: Assignment version conflict; SMS_CAMPAIGN_CAPACITY_EXCEEDED: Campaign number capacity exhausted; SMS_CAMPAIGN_RECONCILIATION_REQUIRED: Campaign reconciliation required; SMS_CAMPAIGN_MUTATION_IN_PROGRESS: Assignment mutation in progress
+     */
+    409: UnassignSmsLineCampaignConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: IdempotencyKeyReusedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: UnassignSmsLineCampaignInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; SMS_CAMPAIGN_CONTEXT_UNAVAILABLE: Campaign context unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UnassignSmsLineCampaignServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: UnassignSmsLineCampaignGatewayTimeoutProblem;
+};
+
+export type UnassignSmsLineCampaignError = UnassignSmsLineCampaignErrors[keyof UnassignSmsLineCampaignErrors];
+
+export type UnassignSmsLineCampaignResponses = {
+    /**
+     * The original terminal operation on an authorized replay. No Retry-After is emitted.
+     */
+    200: Operation;
+    /**
+     * Assignment accepted. Poll the operation Location until terminal.
+     */
+    202: Operation;
+};
+
+export type UnassignSmsLineCampaignResult = UnassignSmsLineCampaignResponses[keyof UnassignSmsLineCampaignResponses];
+
+export type GetSmsLineCampaignAssignmentData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The SMS number's resource ID, `pho_res_…`.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign';
+};
+
+export type GetSmsLineCampaignAssignmentErrors = {
+    /**
+     * SMS_CAMPAIGN_INVALID_REQUEST: Invalid SMS campaign request; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetSmsLineCampaignAssignmentBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch; SMS_CAMPAIGN_ORGANIZATION_MISMATCH: Campaign belongs to another organization
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetSmsLineCampaignAssignmentForbiddenProblem;
+    /**
+     * SMS_CAMPAIGN_NOT_FOUND: Campaign not found; SMS_LINE_NOT_FOUND: SMS line not found
+     */
+    404: GetSmsLineCampaignAssignmentNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; SMS_LINE_UNSUPPORTED: SMS line unsupported; SMS_CAMPAIGN_NOT_READY: Campaign not ready; SMS_CAMPAIGN_VERSION_CONFLICT: Assignment version conflict; SMS_CAMPAIGN_CAPACITY_EXCEEDED: Campaign number capacity exhausted; SMS_CAMPAIGN_RECONCILIATION_REQUIRED: Campaign reconciliation required; SMS_CAMPAIGN_MUTATION_IN_PROGRESS: Assignment mutation in progress
+     */
+    409: GetSmsLineCampaignAssignmentConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetSmsLineCampaignAssignmentInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; SMS_CAMPAIGN_CONTEXT_UNAVAILABLE: Campaign context unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: GetSmsLineCampaignAssignmentServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetSmsLineCampaignAssignmentGatewayTimeoutProblem;
+};
+
+export type GetSmsLineCampaignAssignmentError = GetSmsLineCampaignAssignmentErrors[keyof GetSmsLineCampaignAssignmentErrors];
+
+export type GetSmsLineCampaignAssignmentResponses = {
+    /**
+     * Current assignment, including an untouched version of 1.
+     */
+    200: GetSmsLineCampaignAssignmentResponse;
+};
+
+export type GetSmsLineCampaignAssignmentResult = GetSmsLineCampaignAssignmentResponses[keyof GetSmsLineCampaignAssignmentResponses];
+
+export type AssignSmsLineCampaignData = {
+    body: AssignSmsLineCampaignRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The SMS number's resource ID, `pho_res_…`.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign';
+};
+
+export type AssignSmsLineCampaignErrors = {
+    /**
+     * SMS_CAMPAIGN_INVALID_REQUEST: Invalid SMS campaign request; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: AssignSmsLineCampaignBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch; SMS_CAMPAIGN_ORGANIZATION_MISMATCH: Campaign belongs to another organization
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: AssignSmsLineCampaignForbiddenProblem;
+    /**
+     * SMS_CAMPAIGN_NOT_FOUND: Campaign not found; SMS_LINE_NOT_FOUND: SMS line not found
+     */
+    404: AssignSmsLineCampaignNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; SMS_LINE_UNSUPPORTED: SMS line unsupported; SMS_CAMPAIGN_NOT_READY: Campaign not ready; SMS_CAMPAIGN_VERSION_CONFLICT: Assignment version conflict; SMS_CAMPAIGN_CAPACITY_EXCEEDED: Campaign number capacity exhausted; SMS_CAMPAIGN_RECONCILIATION_REQUIRED: Campaign reconciliation required; SMS_CAMPAIGN_MUTATION_IN_PROGRESS: Assignment mutation in progress
+     */
+    409: AssignSmsLineCampaignConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; VALIDATION_FAILED: Request Validation Failed
+     */
+    422: AssignSmsLineCampaignUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: AssignSmsLineCampaignInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; SMS_CAMPAIGN_CONTEXT_UNAVAILABLE: Campaign context unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: AssignSmsLineCampaignServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: AssignSmsLineCampaignGatewayTimeoutProblem;
+};
+
+export type AssignSmsLineCampaignError = AssignSmsLineCampaignErrors[keyof AssignSmsLineCampaignErrors];
+
+export type AssignSmsLineCampaignResponses = {
+    /**
+     * The original terminal operation on an authorized replay. No Retry-After is emitted.
+     */
+    200: Operation;
+    /**
+     * Assignment accepted. Poll the operation Location until terminal.
+     */
+    202: Operation;
+};
+
+export type AssignSmsLineCampaignResult = AssignSmsLineCampaignResponses[keyof AssignSmsLineCampaignResponses];
+
+export type PurchaseSmsNumberData = {
+    body: PurchaseSmsNumberRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/sms/numbers';
+};
+
+export type PurchaseSmsNumberErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: PurchaseSmsNumberBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * ENTITLEMENT_REQUIRED: Entitlement Required
+     */
+    402: EntitlementRequiredProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: PurchaseSmsNumberForbiddenProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing
+     */
+    409: PurchaseSmsNumberConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: PurchaseSmsNumberUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: PurchaseSmsNumberInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: PurchaseSmsNumberServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: PurchaseSmsNumberGatewayTimeoutProblem;
+};
+
+export type PurchaseSmsNumberError = PurchaseSmsNumberErrors[keyof PurchaseSmsNumberErrors];
+
+export type PurchaseSmsNumberResponses = {
+    /**
+     * The purchase was accepted and is running. GET the Location after the Retry-After interval until `state` is terminal; the response there carries the number once it exists.
+     */
+    202: Operation;
+};
+
+export type PurchaseSmsNumberResult = PurchaseSmsNumberResponses[keyof PurchaseSmsNumberResponses];
+
+export type ListNumberAreaCodesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query: {
+        /**
+         * The country to list area codes for. Only `US` is supported.
+         */
+        countryCode: 'US';
+    };
+    url: '/v1/projects/{projectId}/platforms/sms/numbers/area-codes';
+};
+
+export type ListNumberAreaCodesErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListNumberAreaCodesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListNumberAreaCodesInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListNumberAreaCodesGatewayTimeoutProblem;
+};
+
+export type ListNumberAreaCodesError = ListNumberAreaCodesErrors[keyof ListNumberAreaCodesErrors];
+
+export type ListNumberAreaCodesResponses = {
+    /**
+     * Current area-code coverage. An empty list is a successful coverage read, not an upstream failure.
+     */
+    200: ListNumberAreaCodesResponse;
+};
+
+export type ListNumberAreaCodesResult = ListNumberAreaCodesResponses[keyof ListNumberAreaCodesResponses];
+
+export type ListNumberCountriesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/sms/numbers/countries';
+};
+
+export type ListNumberCountriesErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListNumberCountriesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListNumberCountriesInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListNumberCountriesGatewayTimeoutProblem;
+};
+
+export type ListNumberCountriesError = ListNumberCountriesErrors[keyof ListNumberCountriesErrors];
+
+export type ListNumberCountriesResponses = {
+    /**
+     * Supported countries.
+     */
+    200: ListNumberCountriesResponse;
+};
+
+export type ListNumberCountriesResult = ListNumberCountriesResponses[keyof ListNumberCountriesResponses];
+
+export type ConnectTelegramBotData = {
+    body: ConnectTelegramBotRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/telegram/bots';
+};
+
+export type ConnectTelegramBotErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ConnectTelegramBotBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ConnectTelegramBotForbiddenProblem;
+    /**
+     * TELEGRAM_BOT_ALREADY_CONNECTED: Telegram Bot Already Connected; TELEGRAM_PROJECT_DELETED: Telegram Project Deleted; PROJECT_CLOSING: Project Is Closing; TELEGRAM_PROVISION_IN_PROGRESS: Telegram Provision In Progress
+     */
+    409: ConnectTelegramBotConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: ConnectTelegramBotUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ConnectTelegramBotInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ConnectTelegramBotGatewayTimeoutProblem;
+};
+
+export type ConnectTelegramBotError = ConnectTelegramBotErrors[keyof ConnectTelegramBotErrors];
+
+export type ConnectTelegramBotResponses = {
+    /**
+     * Setup accepted. Open detail.setupUrl and poll the operation.
+     */
+    202: Operation;
+};
+
+export type ConnectTelegramBotResult = ConnectTelegramBotResponses[keyof ConnectTelegramBotResponses];
+
+export type BatchUpdateVoiceLineProfileAssignmentsData = {
+    body: BatchUpdateVoiceLineProfileAssignmentsRequest;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/lines/profile-assignments/batch';
+};
+
+export type BatchUpdateVoiceLineProfileAssignmentsErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: BatchUpdateVoiceLineProfileAssignmentsForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found; VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: BatchUpdateVoiceLineProfileAssignmentsNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_DEFAULT_PROFILE_ASSIGNMENT_FORBIDDEN: Voice Default Profile Assignment Forbidden; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict
+     */
+    409: BatchUpdateVoiceLineProfileAssignmentsConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: BatchUpdateVoiceLineProfileAssignmentsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: BatchUpdateVoiceLineProfileAssignmentsGatewayTimeoutProblem;
+};
+
+export type BatchUpdateVoiceLineProfileAssignmentsError = BatchUpdateVoiceLineProfileAssignmentsErrors[keyof BatchUpdateVoiceLineProfileAssignmentsErrors];
+
+export type BatchUpdateVoiceLineProfileAssignmentsResponses = {
+    /**
+     * The updated line profile assignments.
+     */
+    200: BatchUpdateVoiceLineProfileAssignmentsResponse;
+};
+
+export type BatchUpdateVoiceLineProfileAssignmentsResult = BatchUpdateVoiceLineProfileAssignmentsResponses[keyof BatchUpdateVoiceLineProfileAssignmentsResponses];
+
+export type UnassignVoiceLineProfileData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query: {
+        /**
+         * The line's current `resourceVersion`, as `GET /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile` returns it. Refused if the line has changed since.
+         */
+        expectedVersion: number;
+    };
+    url: '/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile';
+};
+
+export type UnassignVoiceLineProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: UnassignVoiceLineProfileForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict
+     */
+    409: VoiceProfileVersionConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: UnassignVoiceLineProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: UnassignVoiceLineProfileGatewayTimeoutProblem;
+};
+
+export type UnassignVoiceLineProfileError = UnassignVoiceLineProfileErrors[keyof UnassignVoiceLineProfileErrors];
+
+export type UnassignVoiceLineProfileResponses = {
+    /**
+     * The Voice profile was unassigned.
+     */
+    204: void;
+};
+
+export type UnassignVoiceLineProfileResult = UnassignVoiceLineProfileResponses[keyof UnassignVoiceLineProfileResponses];
+
+export type GetVoiceLineProfileAssignmentData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile';
+};
+
+export type GetVoiceLineProfileAssignmentErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetVoiceLineProfileAssignmentForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetVoiceLineProfileAssignmentInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetVoiceLineProfileAssignmentGatewayTimeoutProblem;
+};
+
+export type GetVoiceLineProfileAssignmentError = GetVoiceLineProfileAssignmentErrors[keyof GetVoiceLineProfileAssignmentErrors];
+
+export type GetVoiceLineProfileAssignmentResponses = {
+    /**
+     * The line profile assignment.
+     */
+    200: VoiceLineProfileAssignment;
+};
+
+export type GetVoiceLineProfileAssignmentResult = GetVoiceLineProfileAssignmentResponses[keyof GetVoiceLineProfileAssignmentResponses];
+
+export type AssignVoiceLineProfileData = {
+    body: AssignVoiceLineProfileRequest;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile';
+};
+
+export type AssignVoiceLineProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: AssignVoiceLineProfileForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found; VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: AssignVoiceLineProfileNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_DEFAULT_PROFILE_ASSIGNMENT_FORBIDDEN: Voice Default Profile Assignment Forbidden; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict
+     */
+    409: AssignVoiceLineProfileConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: AssignVoiceLineProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: AssignVoiceLineProfileGatewayTimeoutProblem;
+};
+
+export type AssignVoiceLineProfileError = AssignVoiceLineProfileErrors[keyof AssignVoiceLineProfileErrors];
+
+export type AssignVoiceLineProfileResponses = {
+    /**
+     * The updated Voice line profile assignment.
+     */
+    200: VoiceLineProfileAssignment;
+};
+
+export type AssignVoiceLineProfileResult = AssignVoiceLineProfileResponses[keyof AssignVoiceLineProfileResponses];
+
+export type ListVoiceProfilesData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * `true` for only the project default profile, `false` for only additional profiles. Omit it for both.
+         */
+        default?: ListVoiceProfilesDefaultInput;
+        /**
+         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         */
+        pageSize?: number;
+        /**
+         * The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
+         */
+        pageToken?: string;
+    };
+    url: '/v1/projects/{projectId}/platforms/voice/profiles';
+};
+
+export type ListVoiceProfilesErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListVoiceProfilesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListVoiceProfilesInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListVoiceProfilesGatewayTimeoutProblem;
+};
+
+export type ListVoiceProfilesError = ListVoiceProfilesErrors[keyof ListVoiceProfilesErrors];
+
+export type ListVoiceProfilesResponses = {
+    /**
+     * A page of Voice profiles.
+     */
+    200: VoiceProfilePage;
+};
+
+export type ListVoiceProfilesResult = ListVoiceProfilesResponses[keyof ListVoiceProfilesResponses];
+
+export type CreateVoiceProfileData = {
+    body: CreateVoiceProfileRequest;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles';
+};
+
+export type CreateVoiceProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CreateVoiceProfileForbiddenProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_DEFAULT_PROFILE_REQUIRED: Voice Default Profile Required
+     */
+    409: CreateVoiceProfileConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CreateVoiceProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CreateVoiceProfileGatewayTimeoutProblem;
+};
+
+export type CreateVoiceProfileError = CreateVoiceProfileErrors[keyof CreateVoiceProfileErrors];
+
+export type CreateVoiceProfileResponses = {
+    /**
+     * The created Voice profile.
+     */
+    201: VoiceProfile;
+};
+
+export type CreateVoiceProfileResult = CreateVoiceProfileResponses[keyof CreateVoiceProfileResponses];
+
+export type GetDefaultVoiceProfileData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/default';
+};
+
+export type GetDefaultVoiceProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetDefaultVoiceProfileForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetDefaultVoiceProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetDefaultVoiceProfileGatewayTimeoutProblem;
+};
+
+export type GetDefaultVoiceProfileError = GetDefaultVoiceProfileErrors[keyof GetDefaultVoiceProfileErrors];
+
+export type GetDefaultVoiceProfileResponses = {
+    /**
+     * The current default Voice profile.
+     */
+    200: VoiceProfile;
+};
+
+export type GetDefaultVoiceProfileResult = GetDefaultVoiceProfileResponses[keyof GetDefaultVoiceProfileResponses];
+
+export type UpdateDefaultVoiceProfileData = {
+    body: UpdateDefaultVoiceProfileRequest;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/default';
+};
+
+export type UpdateDefaultVoiceProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: UpdateDefaultVoiceProfileForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_DIRECTION_CONFIGURED: Voice Profile Direction Configured; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending
+     */
+    409: UpdateDefaultVoiceProfileConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: UpdateDefaultVoiceProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: UpdateDefaultVoiceProfileGatewayTimeoutProblem;
+};
+
+export type UpdateDefaultVoiceProfileError = UpdateDefaultVoiceProfileErrors[keyof UpdateDefaultVoiceProfileErrors];
+
+export type UpdateDefaultVoiceProfileResponses = {
+    /**
+     * The updated default Voice profile.
+     */
+    200: VoiceProfile;
+};
+
+export type UpdateDefaultVoiceProfileResult = UpdateDefaultVoiceProfileResponses[keyof UpdateDefaultVoiceProfileResponses];
+
+export type CreateDefaultVoiceProfileData = {
+    body: CreateDefaultVoiceProfileRequest;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/default';
+};
+
+export type CreateDefaultVoiceProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CreateDefaultVoiceProfileForbiddenProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_DEFAULT_PROFILE_EXISTS: Voice Default Profile Exists
+     */
+    409: CreateDefaultVoiceProfileConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CreateDefaultVoiceProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CreateDefaultVoiceProfileGatewayTimeoutProblem;
+};
+
+export type CreateDefaultVoiceProfileError = CreateDefaultVoiceProfileErrors[keyof CreateDefaultVoiceProfileErrors];
+
+export type CreateDefaultVoiceProfileResponses = {
+    /**
+     * The identically replayed default Voice profile.
+     */
+    200: VoiceProfile;
+    /**
+     * The created default Voice profile.
+     */
+    201: VoiceProfile;
+};
+
+export type CreateDefaultVoiceProfileResult = CreateDefaultVoiceProfileResponses[keyof CreateDefaultVoiceProfileResponses];
+
+export type DeleteVoiceProfileData = {
+    body?: never;
+    path: {
+        /**
+         * The Voice profile's ID, `pho_vpf_…`.
+         */
+        profileId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query: {
+        /**
+         * The profile's current `version`. Refused if the profile has changed since.
+         */
+        expectedVersion: number;
+        /**
+         * `true` deletes a profile that lines are assigned to and moves those lines back to the project default. Without it, deleting an assigned profile is refused.
+         */
+        force?: DeleteVoiceProfileForceInput;
+    };
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/{profileId}';
+};
+
+export type DeleteVoiceProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: DeleteVoiceProfileForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * VOICE_PROFILE_IN_USE: Voice Profile In Use; VOICE_DEFAULT_PROFILE_DELETION_FORBIDDEN: Voice Default Profile Deletion Forbidden; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict
+     */
+    409: DeleteVoiceProfileConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: DeleteVoiceProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: DeleteVoiceProfileGatewayTimeoutProblem;
+};
+
+export type DeleteVoiceProfileError = DeleteVoiceProfileErrors[keyof DeleteVoiceProfileErrors];
+
+export type DeleteVoiceProfileResponses = {
+    /**
+     * The Voice profile was deleted.
+     */
+    204: void;
+};
+
+export type DeleteVoiceProfileResult = DeleteVoiceProfileResponses[keyof DeleteVoiceProfileResponses];
+
+export type GetVoiceProfileData = {
+    body?: never;
+    path: {
+        /**
+         * The Voice profile's ID, `pho_vpf_…`.
+         */
+        profileId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/{profileId}';
+};
+
+export type GetVoiceProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetVoiceProfileForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetVoiceProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetVoiceProfileGatewayTimeoutProblem;
+};
+
+export type GetVoiceProfileError = GetVoiceProfileErrors[keyof GetVoiceProfileErrors];
+
+export type GetVoiceProfileResponses = {
+    /**
+     * The Voice profile.
+     */
+    200: VoiceProfile;
+};
+
+export type GetVoiceProfileResult = GetVoiceProfileResponses[keyof GetVoiceProfileResponses];
+
+export type UpdateVoiceProfileData = {
+    body: UpdateVoiceProfileRequest;
+    path: {
+        /**
+         * The Voice profile's ID, `pho_vpf_…`.
+         */
+        profileId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/{profileId}';
+};
+
+export type UpdateVoiceProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: UpdateVoiceProfileForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_DIRECTION_CONFIGURED: Voice Profile Direction Configured; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_DEFAULT_PROFILE_METADATA_FORBIDDEN: Voice Default Profile Metadata Forbidden
+     */
+    409: UpdateVoiceProfileConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: UpdateVoiceProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: UpdateVoiceProfileGatewayTimeoutProblem;
+};
+
+export type UpdateVoiceProfileError = UpdateVoiceProfileErrors[keyof UpdateVoiceProfileErrors];
+
+export type UpdateVoiceProfileResponses = {
+    /**
+     * The updated Voice profile.
+     */
+    200: VoiceProfile;
+};
+
+export type UpdateVoiceProfileResult = UpdateVoiceProfileResponses[keyof UpdateVoiceProfileResponses];
+
+export type DeleteVoiceProfileInboundData = {
+    body?: never;
+    path: {
+        /**
+         * The Voice profile's ID, `pho_vpf_…`.
+         */
+        profileId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query: {
+        /**
+         * The profile's current `version`. Refused if the profile has changed since.
+         */
+        expectedVersion: number;
+    };
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound';
+};
+
+export type DeleteVoiceProfileInboundErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: DeleteVoiceProfileInboundForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending
+     */
+    409: DeleteVoiceProfileInboundConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: DeleteVoiceProfileInboundInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: DeleteVoiceProfileInboundGatewayTimeoutProblem;
+};
+
+export type DeleteVoiceProfileInboundError = DeleteVoiceProfileInboundErrors[keyof DeleteVoiceProfileInboundErrors];
+
+export type DeleteVoiceProfileInboundResponses = {
+    /**
+     * The removed inbound configuration and next profile version.
+     */
+    200: VoiceProfileInboundConfiguration;
+};
+
+export type DeleteVoiceProfileInboundResult = DeleteVoiceProfileInboundResponses[keyof DeleteVoiceProfileInboundResponses];
+
+export type UpdateVoiceProfileInboundData = {
+    body: UpdateVoiceProfileInboundRequest;
+    path: {
+        /**
+         * The Voice profile's ID, `pho_vpf_…`.
+         */
+        profileId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound';
+};
+
+export type UpdateVoiceProfileInboundErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: UpdateVoiceProfileInboundForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending
+     */
+    409: UpdateVoiceProfileInboundConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: UpdateVoiceProfileInboundInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: UpdateVoiceProfileInboundGatewayTimeoutProblem;
+};
+
+export type UpdateVoiceProfileInboundError = UpdateVoiceProfileInboundErrors[keyof UpdateVoiceProfileInboundErrors];
+
+export type UpdateVoiceProfileInboundResponses = {
+    /**
+     * The updated inbound configuration and profile version.
+     */
+    200: VoiceProfileInboundConfiguration;
+};
+
+export type UpdateVoiceProfileInboundResult = UpdateVoiceProfileInboundResponses[keyof UpdateVoiceProfileInboundResponses];
+
+export type ReplaceVoiceProfileInboundData = {
+    body: ReplaceVoiceProfileInboundRequest;
+    path: {
+        /**
+         * The Voice profile's ID, `pho_vpf_…`.
+         */
+        profileId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound';
+};
+
+export type ReplaceVoiceProfileInboundErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ReplaceVoiceProfileInboundForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending
+     */
+    409: ReplaceVoiceProfileInboundConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ReplaceVoiceProfileInboundInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ReplaceVoiceProfileInboundGatewayTimeoutProblem;
+};
+
+export type ReplaceVoiceProfileInboundError = ReplaceVoiceProfileInboundErrors[keyof ReplaceVoiceProfileInboundErrors];
+
+export type ReplaceVoiceProfileInboundResponses = {
+    /**
+     * The replaced inbound configuration and profile version.
+     */
+    200: VoiceProfileInboundConfiguration;
+    /**
+     * The newly created inbound configuration and profile version.
+     */
+    201: VoiceProfileInboundConfiguration;
+};
+
+export type ReplaceVoiceProfileInboundResult = ReplaceVoiceProfileInboundResponses[keyof ReplaceVoiceProfileInboundResponses];
+
+export type DeleteVoiceProfileOutboundData = {
+    body?: never;
+    path: {
+        /**
+         * The Voice profile's ID, `pho_vpf_…`.
+         */
+        profileId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query: {
+        /**
+         * The profile's current `version`. Refused if the profile has changed since.
+         */
+        expectedVersion: number;
+    };
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound';
+};
+
+export type DeleteVoiceProfileOutboundErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: DeleteVoiceProfileOutboundForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_NOT_CONFIGURED: Voice Outbound Not Configured
+     */
+    409: DeleteVoiceProfileOutboundConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: DeleteVoiceProfileOutboundInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: DeleteVoiceProfileOutboundGatewayTimeoutProblem;
+};
+
+export type DeleteVoiceProfileOutboundError = DeleteVoiceProfileOutboundErrors[keyof DeleteVoiceProfileOutboundErrors];
+
+export type DeleteVoiceProfileOutboundResponses = {
+    /**
+     * Outbound calling was revoked.
+     */
+    200: DeleteVoiceProfileOutboundResponse;
+};
+
+export type DeleteVoiceProfileOutboundResult = DeleteVoiceProfileOutboundResponses[keyof DeleteVoiceProfileOutboundResponses];
+
+export type UpdateVoiceProfileOutboundAuthenticationData = {
+    body: UpdateVoiceProfileOutboundAuthenticationRequest;
+    path: {
+        /**
+         * The Voice profile's ID, `pho_vpf_…`.
+         */
+        profileId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound';
+};
+
+export type UpdateVoiceProfileOutboundAuthenticationErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: UpdateVoiceProfileOutboundAuthenticationForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_OUTBOUND_NOT_CONFIGURED: Voice Outbound Not Configured
+     */
+    409: UpdateVoiceProfileOutboundAuthenticationConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: UpdateVoiceProfileOutboundAuthenticationInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: UpdateVoiceProfileOutboundAuthenticationGatewayTimeoutProblem;
+};
+
+export type UpdateVoiceProfileOutboundAuthenticationError = UpdateVoiceProfileOutboundAuthenticationErrors[keyof UpdateVoiceProfileOutboundAuthenticationErrors];
+
+export type UpdateVoiceProfileOutboundAuthenticationResponses = {
+    /**
+     * The current outbound configuration and profile version.
+     */
+    200: UpdateVoiceProfileOutboundAuthenticationResponse;
+};
+
+export type UpdateVoiceProfileOutboundAuthenticationResult = UpdateVoiceProfileOutboundAuthenticationResponses[keyof UpdateVoiceProfileOutboundAuthenticationResponses];
+
+export type ConfigureVoiceProfileOutboundData = {
+    body: ConfigureVoiceProfileOutboundRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The Voice profile's ID, `pho_vpf_…`.
+         */
+        profileId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound';
+};
+
+export type ConfigureVoiceProfileOutboundErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ConfigureVoiceProfileOutboundBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * ENTITLEMENT_REQUIRED: Entitlement Required
+     */
+    402: EntitlementRequiredProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ConfigureVoiceProfileOutboundForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_OUTBOUND_CONFIGURED: Voice Outbound Already Configured
+     */
+    409: ConfigureVoiceProfileOutboundConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: ConfigureVoiceProfileOutboundUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ConfigureVoiceProfileOutboundInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ConfigureVoiceProfileOutboundGatewayTimeoutProblem;
+};
+
+export type ConfigureVoiceProfileOutboundError = ConfigureVoiceProfileOutboundErrors[keyof ConfigureVoiceProfileOutboundErrors];
+
+export type ConfigureVoiceProfileOutboundResponses = {
+    /**
+     * An idempotent replay with an explicit null password.
+     */
+    200: ConfigureVoiceProfileOutboundResponse;
+    /**
+     * The configured outbound connection and display-once password.
+     */
+    201: ConfigureVoiceProfileOutboundResponse;
+};
+
+export type ConfigureVoiceProfileOutboundResult = ConfigureVoiceProfileOutboundResponses[keyof ConfigureVoiceProfileOutboundResponses];
+
+export type RotateVoiceProfileOutboundCredentialData = {
+    body: RotateVoiceProfileOutboundCredentialRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The Voice profile's ID, `pho_vpf_…`.
+         */
+        profileId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate';
+};
+
+export type RotateVoiceProfileOutboundCredentialErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: RotateVoiceProfileOutboundCredentialBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: RotateVoiceProfileOutboundCredentialForbiddenProblem;
+    /**
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_OUTBOUND_NOT_CONFIGURED: Voice Outbound Not Configured
+     */
+    409: RotateVoiceProfileOutboundCredentialConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: RotateVoiceProfileOutboundCredentialUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: RotateVoiceProfileOutboundCredentialInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: RotateVoiceProfileOutboundCredentialGatewayTimeoutProblem;
+};
+
+export type RotateVoiceProfileOutboundCredentialError = RotateVoiceProfileOutboundCredentialErrors[keyof RotateVoiceProfileOutboundCredentialErrors];
+
+export type RotateVoiceProfileOutboundCredentialResponses = {
+    /**
+     * The rotated password result and next profile version.
+     */
+    200: RotateVoiceProfileOutboundCredentialResponse;
+};
+
+export type RotateVoiceProfileOutboundCredentialResult = RotateVoiceProfileOutboundCredentialResponses[keyof RotateVoiceProfileOutboundCredentialResponses];
+
+export type GetProjectWhatsappPlatformData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp';
+};
+
+export type GetProjectWhatsappPlatformErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetProjectWhatsappPlatformForbiddenProblem;
+    /**
+     * PROJECT_INITIALIZING: Project Initializing
+     */
+    409: ProjectInitializingProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetProjectWhatsappPlatformInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: GetProjectWhatsappPlatformServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetProjectWhatsappPlatformGatewayTimeoutProblem;
+};
+
+export type GetProjectWhatsappPlatformError = GetProjectWhatsappPlatformErrors[keyof GetProjectWhatsappPlatformErrors];
+
+export type GetProjectWhatsappPlatformResponses = {
+    /**
+     * The project's WhatsApp line mode.
+     */
+    200: ProjectPlatformSettings;
+};
+
+export type GetProjectWhatsappPlatformResult = GetProjectWhatsappPlatformResponses[keyof GetProjectWhatsappPlatformResponses];
+
+export type DisconnectWhatsappBusinessAccountData = {
+    body?: never;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp-business/account';
+};
+
+export type DisconnectWhatsappBusinessAccountErrors = {
+    /**
+     * IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; INVALID_API_VERSION: Invalid API Version
+     */
+    400: DisconnectWhatsappBusinessAccountBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: DisconnectWhatsappBusinessAccountForbiddenProblem;
+    /**
+     * WHATSAPP_WABA_NOT_CONNECTED: WhatsApp Business Account Not Connected
+     */
+    404: WhatsappWabaNotConnectedProblem;
+    /**
+     * WHATSAPP_ACCOUNT_DISCONNECTING: WhatsApp Business Account Disconnecting; WHATSAPP_ACCOUNT_PROVISIONING: WhatsApp Business Account Has Provisioning Numbers
+     */
+    409: DisconnectWhatsappBusinessAccountConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: DisconnectWhatsappBusinessAccountUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: DisconnectWhatsappBusinessAccountInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: DisconnectWhatsappBusinessAccountGatewayTimeoutProblem;
+};
+
+export type DisconnectWhatsappBusinessAccountError = DisconnectWhatsappBusinessAccountErrors[keyof DisconnectWhatsappBusinessAccountErrors];
+
+export type DisconnectWhatsappBusinessAccountResponses = {
+    /**
+     * The replayed disconnect operation is terminal.
+     */
+    200: Operation;
+    /**
+     * Account disconnect accepted. Poll Location after Retry-After.
+     */
+    202: Operation;
+};
+
+export type DisconnectWhatsappBusinessAccountResult = DisconnectWhatsappBusinessAccountResponses[keyof DisconnectWhatsappBusinessAccountResponses];
+
+export type GetWhatsappBusinessAccountData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp-business/account';
+};
+
+export type GetWhatsappBusinessAccountErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetWhatsappBusinessAccountForbiddenProblem;
+    /**
+     * WHATSAPP_WABA_NOT_CONNECTED: WhatsApp Business Account Not Connected
+     */
+    404: WhatsappWabaNotConnectedProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetWhatsappBusinessAccountInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetWhatsappBusinessAccountGatewayTimeoutProblem;
+};
+
+export type GetWhatsappBusinessAccountError = GetWhatsappBusinessAccountErrors[keyof GetWhatsappBusinessAccountErrors];
+
+export type GetWhatsappBusinessAccountResponses = {
+    /**
+     * The project's connected account.
+     */
+    200: WhatsappBusinessAccount;
+};
+
+export type GetWhatsappBusinessAccountResult = GetWhatsappBusinessAccountResponses[keyof GetWhatsappBusinessAccountResponses];
+
+export type ListWhatsappAccountPhoneNumbersData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp-business/account/phone-numbers';
+};
+
+export type ListWhatsappAccountPhoneNumbersErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListWhatsappAccountPhoneNumbersForbiddenProblem;
+    /**
+     * WHATSAPP_WABA_NOT_CONNECTED: WhatsApp Business Account Not Connected
+     */
+    404: WhatsappWabaNotConnectedProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListWhatsappAccountPhoneNumbersInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListWhatsappAccountPhoneNumbersGatewayTimeoutProblem;
+};
+
+export type ListWhatsappAccountPhoneNumbersError = ListWhatsappAccountPhoneNumbersErrors[keyof ListWhatsappAccountPhoneNumbersErrors];
+
+export type ListWhatsappAccountPhoneNumbersResponses = {
+    /**
+     * The current Meta number inventory for the connected WABA.
+     */
+    200: ListWhatsappAccountPhoneNumbersResponse;
+};
+
+export type ListWhatsappAccountPhoneNumbersResult = ListWhatsappAccountPhoneNumbersResponses[keyof ListWhatsappAccountPhoneNumbersResponses];
+
+export type CreateWhatsappVoipSenderData = {
+    body: CreateWhatsappVoipSenderRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp-business/account/senders';
+};
+
+export type CreateWhatsappVoipSenderErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: CreateWhatsappVoipSenderBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * ENTITLEMENT_REQUIRED: Entitlement Required
+     */
+    402: EntitlementRequiredProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CreateWhatsappVoipSenderForbiddenProblem;
+    /**
+     * WHATSAPP_WABA_NOT_CONNECTED: WhatsApp Business Account Not Connected; WHATSAPP_VOIP_SOURCE_NOT_ELIGIBLE: WhatsApp VoIP Source Not Eligible
+     */
+    404: CreateWhatsappVoipSenderNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; WHATSAPP_ACCOUNT_DISCONNECTING: WhatsApp Business Account Disconnecting; WHATSAPP_ACCOUNT_PROVISIONING: WhatsApp Business Account Has Provisioning Numbers; WHATSAPP_VOIP_SOURCE_ACTIVATING: WhatsApp VoIP Source Activating; WHATSAPP_SENDER_CONNECTED: WhatsApp Sender Connected; WHATSAPP_SENDER_PROVISIONING: WhatsApp Sender Provisioning; WHATSAPP_VOIP_SOURCE_RELEASING: WhatsApp VoIP Source Releasing
+     */
+    409: CreateWhatsappVoipSenderConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; WHATSAPP_DISPLAY_NAME_UNAVAILABLE: WhatsApp Display Name Unavailable; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: CreateWhatsappVoipSenderUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CreateWhatsappVoipSenderInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: CreateWhatsappVoipSenderServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CreateWhatsappVoipSenderGatewayTimeoutProblem;
+};
+
+export type CreateWhatsappVoipSenderError = CreateWhatsappVoipSenderErrors[keyof CreateWhatsappVoipSenderErrors];
+
+export type CreateWhatsappVoipSenderResponses = {
+    /**
+     * The sender provision was accepted. Poll the Location after Retry-After until the operation is terminal.
+     */
+    202: Operation;
+};
+
+export type CreateWhatsappVoipSenderResult = CreateWhatsappVoipSenderResponses[keyof CreateWhatsappVoipSenderResponses];
+
+export type GetWhatsappBusinessVerificationCodeData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query: {
+        /**
+         * The time you captured just before starting Meta's verification flow, as an RFC 3339 timestamp. Only a code received strictly after it is returned. It can't be later than this request or more than two minutes before it.
+         */
+        receivedAfter: string;
+    };
+    url: '/v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code';
+};
+
+export type GetWhatsappBusinessVerificationCodeErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetWhatsappBusinessVerificationCodeForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found; WHATSAPP_VERIFICATION_CODE_NOT_FOUND: WhatsApp Verification Code Not Found
+     */
+    404: GetWhatsappBusinessVerificationCodeNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; WHATSAPP_VERIFICATION_WINDOW_EXPIRED: WhatsApp Verification Window Expired
+     */
+    422: GetWhatsappBusinessVerificationCodeUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetWhatsappBusinessVerificationCodeInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetWhatsappBusinessVerificationCodeGatewayTimeoutProblem;
+};
+
+export type GetWhatsappBusinessVerificationCodeError = GetWhatsappBusinessVerificationCodeErrors[keyof GetWhatsappBusinessVerificationCodeErrors];
+
+export type GetWhatsappBusinessVerificationCodeResponses = {
+    /**
+     * A verification code received strictly after receivedAfter. Treat it as an authentication secret.
+     */
+    200: GetWhatsappBusinessVerificationCodeResponse;
+};
+
+export type GetWhatsappBusinessVerificationCodeResult = GetWhatsappBusinessVerificationCodeResponses[keyof GetWhatsappBusinessVerificationCodeResponses];
+
+export type ListWhatsappSharedLineAssignmentsData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * `true` to include released assignments, which are left out by default.
+         */
+        includeReleased?: string;
+        /**
+         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         */
+        pageSize?: number;
+        /**
+         * The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
+         */
+        pageToken?: string;
+    };
+    url: '/v1/projects/{projectId}/platforms/whatsapp/assignments';
+};
+
+export type ListWhatsappSharedLineAssignmentsErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListWhatsappSharedLineAssignmentsForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListWhatsappSharedLineAssignmentsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListWhatsappSharedLineAssignmentsGatewayTimeoutProblem;
+};
+
+export type ListWhatsappSharedLineAssignmentsError = ListWhatsappSharedLineAssignmentsErrors[keyof ListWhatsappSharedLineAssignmentsErrors];
+
+export type ListWhatsappSharedLineAssignmentsResponses = {
+    /**
+     * A page of WhatsApp shared line assignments.
+     */
+    200: SharedLineAssignmentPage;
+};
+
+export type ListWhatsappSharedLineAssignmentsResult = ListWhatsappSharedLineAssignmentsResponses[keyof ListWhatsappSharedLineAssignmentsResponses];
+
+export type CreateWhatsappSharedLineAssignmentData = {
+    body: CreateWhatsappSharedLineAssignmentRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/assignments';
+};
+
+export type CreateWhatsappSharedLineAssignmentErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: CreateWhatsappSharedLineAssignmentBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch; WHATSAPP_PERSONAL_NOT_AVAILABLE: WhatsApp Personal Not Available
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CreateWhatsappSharedLineAssignmentForbiddenProblem;
+    /**
+     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; WHATSAPP_MODE_DEDICATED: WhatsApp Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; ASSIGNMENT_EXISTS: Assignment Exists
+     */
+    409: CreateWhatsappSharedLineAssignmentConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: CreateWhatsappSharedLineAssignmentUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CreateWhatsappSharedLineAssignmentInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; SHARED_LINE_POOL_EXHAUSTED: Shared Line Pool Exhausted
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: CreateWhatsappSharedLineAssignmentServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CreateWhatsappSharedLineAssignmentGatewayTimeoutProblem;
+};
+
+export type CreateWhatsappSharedLineAssignmentError = CreateWhatsappSharedLineAssignmentErrors[keyof CreateWhatsappSharedLineAssignmentErrors];
+
+export type CreateWhatsappSharedLineAssignmentResponses = {
+    /**
+     * The created WhatsApp shared line assignment.
+     */
+    201: SharedLineAssignment;
+};
+
+export type CreateWhatsappSharedLineAssignmentResult = CreateWhatsappSharedLineAssignmentResponses[keyof CreateWhatsappSharedLineAssignmentResponses];
+
+export type ReleaseWhatsappSharedLineAssignmentData = {
+    body?: never;
+    path: {
+        /**
+         * The shared line assignment's ID, `pho_asg_…`.
+         */
+        assignmentId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}';
+};
+
+export type ReleaseWhatsappSharedLineAssignmentErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ReleaseWhatsappSharedLineAssignmentForbiddenProblem;
+    /**
+     * ASSIGNMENT_NOT_FOUND: Assignment Not Found
+     */
+    404: AssignmentNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ReleaseWhatsappSharedLineAssignmentInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ReleaseWhatsappSharedLineAssignmentGatewayTimeoutProblem;
+};
+
+export type ReleaseWhatsappSharedLineAssignmentError = ReleaseWhatsappSharedLineAssignmentErrors[keyof ReleaseWhatsappSharedLineAssignmentErrors];
+
+export type ReleaseWhatsappSharedLineAssignmentResponses = {
+    /**
+     * The released WhatsApp shared line assignment.
+     */
+    200: SharedLineAssignment;
+};
+
+export type ReleaseWhatsappSharedLineAssignmentResult = ReleaseWhatsappSharedLineAssignmentResponses[keyof ReleaseWhatsappSharedLineAssignmentResponses];
+
+export type GetWhatsappSharedLineAssignmentData = {
+    body?: never;
+    path: {
+        /**
+         * The shared line assignment's ID, `pho_asg_…`.
+         */
+        assignmentId: string;
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}';
+};
+
+export type GetWhatsappSharedLineAssignmentErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetWhatsappSharedLineAssignmentForbiddenProblem;
+    /**
+     * ASSIGNMENT_NOT_FOUND: Assignment Not Found
+     */
+    404: AssignmentNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetWhatsappSharedLineAssignmentInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetWhatsappSharedLineAssignmentGatewayTimeoutProblem;
+};
+
+export type GetWhatsappSharedLineAssignmentError = GetWhatsappSharedLineAssignmentErrors[keyof GetWhatsappSharedLineAssignmentErrors];
+
+export type GetWhatsappSharedLineAssignmentResponses = {
+    /**
+     * The WhatsApp shared line assignment.
+     */
+    200: SharedLineAssignment;
+};
+
+export type GetWhatsappSharedLineAssignmentResult = GetWhatsappSharedLineAssignmentResponses[keyof GetWhatsappSharedLineAssignmentResponses];
+
+export type ProvisionWhatsappDedicatedLineData = {
+    body: ProvisionWhatsappDedicatedLineRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/dedicated';
+};
+
+export type ProvisionWhatsappDedicatedLineErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ProvisionWhatsappDedicatedLineBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * ENTITLEMENT_REQUIRED: Entitlement Required; ENTERPRISE_PLAN_REQUIRED: Enterprise Plan Required
+     */
+    402: ProvisionWhatsappDedicatedLinePaymentRequiredProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ProvisionWhatsappDedicatedLineForbiddenProblem;
+    /**
+     * PROMOTION_CODE_REJECTED: Promotion Code Rejected; PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing
+     */
+    409: ProvisionWhatsappDedicatedLineConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: ProvisionWhatsappDedicatedLineUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ProvisionWhatsappDedicatedLineInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: ProvisionWhatsappDedicatedLineServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ProvisionWhatsappDedicatedLineGatewayTimeoutProblem;
+};
+
+export type ProvisionWhatsappDedicatedLineError = ProvisionWhatsappDedicatedLineErrors[keyof ProvisionWhatsappDedicatedLineErrors];
+
+export type ProvisionWhatsappDedicatedLineResponses = {
+    /**
+     * The attachment was accepted and is running. GET the Location after the Retry-After interval until `state` is terminal.
+     */
+    202: Operation;
+};
+
+export type ProvisionWhatsappDedicatedLineResult = ProvisionWhatsappDedicatedLineResponses[keyof ProvisionWhatsappDedicatedLineResponses];
+
+export type ReleaseWhatsappDedicatedLineData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/dedicated/{resourceId}';
+};
+
+export type ReleaseWhatsappDedicatedLineErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ReleaseWhatsappDedicatedLineForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ReleaseWhatsappDedicatedLineInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ReleaseWhatsappDedicatedLineGatewayTimeoutProblem;
+};
+
+export type ReleaseWhatsappDedicatedLineError = ReleaseWhatsappDedicatedLineErrors[keyof ReleaseWhatsappDedicatedLineErrors];
+
+export type ReleaseWhatsappDedicatedLineResponses = {
+    /**
+     * The WhatsApp ability and its charge period were removed.
+     */
+    200: Operation;
+    /**
+     * The removal is still running. GET the Location after the Retry-After interval.
+     */
+    202: Operation;
+};
+
+export type ReleaseWhatsappDedicatedLineResult = ReleaseWhatsappDedicatedLineResponses[keyof ReleaseWhatsappDedicatedLineResponses];
+
 export type ListWebhookApiVersionsData = {
     body?: never;
     path: {
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
     };
     query?: never;
@@ -23370,10 +24922,19 @@ export type ListWebhookApiVersionsResult = ListWebhookApiVersionsResponses[keyof
 export type ListWebhookDestinationsData = {
     body?: never;
     path: {
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
     };
     query?: {
+        /**
+         * Maximum number of destinations to return, from 1 to 100. Defaults to 50, or to the size the page token was issued with.
+         */
         pageSize?: number;
+        /**
+         * `nextPageToken` from the previous page. Omit it for the first page. Keep the same `pageSize`, or leave it out.
+         */
         pageToken?: string;
     };
     url: '/v1/projects/{projectId}/webhooks/destinations';
@@ -23440,6 +25001,9 @@ export type CreateWebhookDestinationData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
     };
     query?: never;
@@ -23461,6 +25025,10 @@ export type CreateWebhookDestinationErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: CreateWebhookDestinationForbiddenProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition
+     */
+    409: FailedPreconditionProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -23505,7 +25073,13 @@ export type CreateWebhookDestinationResult = CreateWebhookDestinationResponses[k
 export type DeleteWebhookDestinationData = {
     body?: never;
     path: {
+        /**
+         * ID of the webhook destination.
+         */
         destinationId: string;
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
     };
     query?: never;
@@ -23571,7 +25145,13 @@ export type DeleteWebhookDestinationResult = DeleteWebhookDestinationResponses[k
 export type GetWebhookDestinationData = {
     body?: never;
     path: {
+        /**
+         * ID of the webhook destination.
+         */
         destinationId: string;
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
     };
     query?: never;
@@ -23643,7 +25223,13 @@ export type UpdateWebhookDestinationData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * ID of the webhook destination.
+         */
         destinationId: string;
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
     };
     query?: never;
@@ -23719,7 +25305,13 @@ export type RetryWebhookDeliveryData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * ID of the webhook destination.
+         */
         destinationId: string;
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
     };
     query?: never;
@@ -23779,7 +25371,7 @@ export type RetryWebhookDeliveryError = RetryWebhookDeliveryErrors[keyof RetryWe
 
 export type RetryWebhookDeliveryResponses = {
     /**
-     * The waiting delivery was made eligible for an immediate attempt.
+     * The waiting delivery was made eligible for an immediate attempt. The body echoes its eventId and destinationId.
      */
     202: RetryWebhookDeliveryResponse;
 };
@@ -23795,7 +25387,13 @@ export type RotateWebhookSigningSecretData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * ID of the webhook destination.
+         */
         destinationId: string;
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
     };
     query?: never;
@@ -23865,6 +25463,9 @@ export type RotateWebhookSigningSecretResult = RotateWebhookSigningSecretRespons
 export type ListWebhookEgressAddressesData = {
     body?: never;
     path: {
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
     };
     query?: never;
@@ -23926,9 +25527,15 @@ export type ListWebhookEgressAddressesResult = ListWebhookEgressAddressesRespons
 export type ListWebhookEventTypesData = {
     body?: never;
     path: {
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
     };
     query: {
+        /**
+         * Webhook API version to read the catalog of, as a date such as `2026-07-01`. The API versions list names the dates.
+         */
         apiVersion: string;
     };
     url: '/v1/projects/{projectId}/webhooks/event-types';
@@ -23989,10 +25596,19 @@ export type ListWebhookEventTypesResult = ListWebhookEventTypesResponses[keyof L
 export type GetWebhookEventSchemaData = {
     body?: never;
     path: {
+        /**
+         * ID of the project the request acts on.
+         */
         projectId: string;
+        /**
+         * Event type whose payload schema to return, such as `message.received`.
+         */
         eventType: string;
     };
     query: {
+        /**
+         * Webhook API version to read the catalog of, as a date such as `2026-07-01`. The API versions list names the dates.
+         */
         apiVersion: string;
     };
     url: '/v1/projects/{projectId}/webhooks/event-types/{eventType}/schema';

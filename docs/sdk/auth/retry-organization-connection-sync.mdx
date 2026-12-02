@@ -4,7 +4,7 @@ icon: arrow-up-right
 description: "Retry organization connection sync: retryOrganizationConnectionSync in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/auth/organizations/{orgId}/connection-sync/retry`
+`POST /v1/auth/organizations/{organizationId}/connection-sync/retry`
 
 Reconciles existing local intent. Takes no body and cannot change membership, roles or authentication policy.
 
@@ -21,7 +21,7 @@ photon.auth.retry_organization_connection_sync(input: RetryOrganizationConnectio
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.retry_organization_connection_sync(org_id: String).await -> Result<ResponseValue<types::OrganizationConnectionStatus>, Error<RetryOrganizationConnectionSyncError>>
+client.retry_organization_connection_sync(organization_id: String).await -> Result<ResponseValue<types::OrganizationConnectionStatus>, Error<RetryOrganizationConnectionSyncError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.auth.retryOrganizationConnectionSync({
   path: {
-    orgId: "orgId",
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.auth.retry_organization_connection_sync(
     RetryOrganizationConnectionSyncInput.model_validate({
         "path": {
-            "orgId": "orgId",
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .retry_organization_connection_sync("orgId".to_owned())
+    .retry_organization_connection_sync("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Auth.RetryOrganizationConnectionSync(ctx, &photonapi.RetryOrganizationConnectionSyncParams{
-	OrgID: "orgId",
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
 })
 if err != nil {
 	return err
@@ -121,8 +121,8 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="orgId" type={"string"} required>
-
+<ParamField path="organizationId" type={"string"} required>
+Organization ID, prefixed with pho_org_.
 </ParamField>
 
 

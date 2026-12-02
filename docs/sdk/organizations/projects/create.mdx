@@ -177,18 +177,18 @@ Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+Organization ID, prefixed with pho_org_.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="name" type={"string"} required>
-
+Display name, 1 to 256 characters after trimming.
 </ParamField>
 
 <ParamField body="slug" type={"string"} required>
-
+Project's hostname label: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Stored exactly as sent and can't be changed later. A reserved slug returns 400 INVALID_ARGUMENT, and one held by any project, deleted ones included, returns 409 SLUG_TAKEN.
 </ParamField>
 
 

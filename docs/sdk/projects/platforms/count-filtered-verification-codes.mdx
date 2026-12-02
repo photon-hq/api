@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Count filtered verification codes: countFilteredVerificationCodes in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/filtered-otp/count`
+`GET /v1/projects/{projectId}/platforms/filtered-otp/count`
 
 Counts the verification codes Photon kept from this project's dedicated lines, optionally for one `platform`. Without `receivedAfter` and `receivedBefore` the window is the 30 days before the request; a window longer than 366 days is rejected. The response echoes the window it resolved, so the number always says which period it covers. Requires the platforms:read permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.count_filtered_verification_codes(input: CountFiltered
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.count_filtered_verification_codes(id: String, params: Option<CountFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodeCount>, Error<CountFilteredVerificationCodesError>>
+client.count_filtered_verification_codes(project_id: String, params: Option<CountFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodeCount>, Error<CountFilteredVerificationCodesError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.countFilteredVerificationCodes({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.count_filtered_verification_codes(
     CountFilteredVerificationCodesInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .count_filtered_verification_codes("id".to_owned(), None)
+    .count_filtered_verification_codes("projectId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.CountFilteredVerificationCodes(ctx, &photonapi.CountFilteredVerificationCodesParams{
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -113,20 +113,20 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField query="platform" type={"FilteredVerificationCodePlatform"}>
-
+Only codes received on this platform. Omit it for both iMessage and WhatsApp.
 </ParamField>
 
 <ParamField query="receivedAfter" type={"string (date-time)"}>
-
+Only codes received at or after this time, an RFC 3339 timestamp with `Z` or an offset. Omit it to count the 30 days before `receivedBefore`. The window can be at most 366 days.
 </ParamField>
 
 <ParamField query="receivedBefore" type={"string (date-time)"}>
-
+Only codes received at or before this time, an RFC 3339 timestamp with `Z` or an offset. Omit it to count up to the time of the request.
 </ParamField>
 
 

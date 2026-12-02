@@ -3,6 +3,7 @@
 package photonapi
 
 type AcceptOrganizationInvitationRequest struct {
+	// The invitation token from the link in the invitation email.
 	Token string `json:"token"`
 }
 
@@ -204,6 +205,7 @@ type AgentProfile struct {
 	LastName  *string `json:"lastName"`
 }
 
+// Media type of the image you will upload: image/jpeg, image/png or image/webp.
 type AgentProfileAvatarContentType string
 
 const (
@@ -220,6 +222,11 @@ type AgentProfileAvatarUpload struct {
 }
 
 type AgentProfileAvatarUploadFormFields map[string]string
+
+type AllOAuthGrantProjectScope struct {
+	// all: every current and future project of the organization.
+	Mode string `json:"mode"`
+}
 
 type AllWebhookEvents []any
 
@@ -238,24 +245,36 @@ type ApiKey struct {
 type ApiKeyPermission string
 
 const (
-	ApiKeyPermissionCallsRead      ApiKeyPermission = "calls:read"
-	ApiKeyPermissionEventsRead     ApiKeyPermission = "events:read"
-	ApiKeyPermissionEventsWrite    ApiKeyPermission = "events:write"
-	ApiKeyPermissionMessagesRead   ApiKeyPermission = "messages:read"
-	ApiKeyPermissionPlatformsRead  ApiKeyPermission = "platforms:read"
-	ApiKeyPermissionPlatformsWrite ApiKeyPermission = "platforms:write"
-	ApiKeyPermissionProjectRead    ApiKeyPermission = "project:read"
-	ApiKeyPermissionProjectWrite   ApiKeyPermission = "project:write"
+	ApiKeyPermissionCallsRead          ApiKeyPermission = "calls:read"
+	ApiKeyPermissionInsightsRead       ApiKeyPermission = "insights:read"
+	ApiKeyPermissionInsightsWrite      ApiKeyPermission = "insights:write"
+	ApiKeyPermissionMessagesRead       ApiKeyPermission = "messages:read"
+	ApiKeyPermissionPlatformsRead      ApiKeyPermission = "platforms:read"
+	ApiKeyPermissionPlatformsWrite     ApiKeyPermission = "platforms:write"
+	ApiKeyPermissionProjectRead        ApiKeyPermission = "project:read"
+	ApiKeyPermissionProjectReadBilling ApiKeyPermission = "project:read_billing"
+	ApiKeyPermissionProjectReadUsage   ApiKeyPermission = "project:read_usage"
+	ApiKeyPermissionProjectWrite       ApiKeyPermission = "project:write"
 )
 
+type AppInstallationClient struct {
+	// The installation's OAuth client ID: the client_id of its token requests, and the iss and sub of the assertions that sign them.
+	ClientID string `json:"clientId"`
+	ID       string `json:"id"`
+}
+
 type AssignSmsLineCampaignRequest struct {
-	CampaignID      string `json:"campaignId"`
-	ExpectedVersion int64  `json:"expectedVersion"`
+	// The campaign to attach, `pho_cmp_…`. It must be ready and belong to the project's organization.
+	CampaignID string `json:"campaignId"`
+	// The line's current campaign assignment `version`, as `GET /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign` returns it. Refused if the assignment has changed since.
+	ExpectedVersion int64 `json:"expectedVersion"`
 }
 
 type AssignVoiceLineProfileRequest struct {
-	ExpectedVersion int64  `json:"expectedVersion"`
-	ProfileID       string `json:"profileId"`
+	// The line's current `resourceVersion`, as `GET /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile` returns it. Refused if the line has changed since.
+	ExpectedVersion int64 `json:"expectedVersion"`
+	// The additional profile to assign, `pho_vpf_…`. The project default can't be assigned explicitly; remove the override to follow it.
+	ProfileID string `json:"profileId"`
 }
 
 type Attachment struct {
@@ -283,53 +302,13 @@ type AttachmentPage struct {
 	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
-type AuthorizedApplication struct {
-	Application AuthorizedOAuthApplication `json:"application"`
-	// Identifier of the user's authorization grant for this application.
-	AuthorizationID string `json:"authorizationId"`
-	// OAuth scope slugs the user has granted to this application.
-	GrantedScopes []string `json:"grantedScopes"`
-	OauthResource *string  `json:"oauthResource"`
-}
-
-// The OAuth application authorized by the authenticated user.
-type AuthorizedOAuthApplication struct {
-	// OAuth application type reported by the authorization server.
-	ApplicationType string `json:"applicationType"`
-	// OAuth client identifier used by the application in authorization requests.
-	ClientID string `json:"clientId"`
-	// UTC timestamp when the application was created, in RFC 3339 format.
-	CreatedAt   Timestamp `json:"createdAt"`
-	Description *string   `json:"description"`
-	// Application identifier to pass as applicationId when revoking this application's grant.
-	ID string `json:"id"`
-	// Whether the application is classified as first-party by the authorization server.
-	IsFirstParty bool `json:"isFirstParty"`
-	// Display name of the authorized application.
-	Name string `json:"name"`
-	// Registered OAuth callback URLs for the application.
-	RedirectUris []AuthorizedOAuthApplicationRedirectUri `json:"redirectUris"`
-	// OAuth scope slugs configured for the application; grantedScopes records what the user authorized.
-	Scopes []string `json:"scopes"`
-	// UTC timestamp when the application was last updated, in RFC 3339 format.
-	UpdatedAt Timestamp `json:"updatedAt"`
-	// Whether the application uses Proof Key for Code Exchange (PKCE).
-	UsesPkce bool `json:"usesPkce"`
-}
-
-type AuthorizedOAuthApplicationRedirectUri struct {
-	// Whether this is the application's default redirect URI.
-	Default bool `json:"default"`
-	// Registered OAuth callback URL for the application.
-	URI string `json:"uri"`
-}
-
 type AvailableProjectSlug struct {
 	Available bool   `json:"available"`
 	Slug      string `json:"slug"`
 }
 
 type BatchUpdateVoiceLineProfileAssignmentsRequest struct {
+	// Up to 100 line changes, applied together or not at all. Each names a line by `resourceId`, its current `resourceVersion` as `expectedVersion`, and an additional profile's `profileId`, or `null` to follow the project default.
 	Updates []VoiceLineProfileAssignmentUpdate `json:"updates"`
 }
 
@@ -712,20 +691,25 @@ type ClickHouseSqlQueryRequest struct {
 }
 
 type CloseOrganizationRequest struct {
+	// The version checkOrganizationDeletion returned. A stale version returns 409.
 	ExpectedVersion string `json:"expectedVersion"`
 }
 
 type CommitAccountProfilePictureRequest struct {
+	// The pho_upl_ id that createAccountProfilePictureUpload returned. Commit it only after the file upload to uploadUrl succeeds.
 	UploadID string `json:"uploadId"`
 }
 
 type CommitAgentProfileAvatarRequest struct {
+	// uploadId from createAgentProfileAvatarUpload, after the image was uploaded to its uploadUrl. Uploads older than 24 hours are refused.
 	UploadID string `json:"uploadId"`
 }
 
 type CommitOrganizationAvatarRequest struct {
+	// The organization's current version, from getOrganization. A stale version returns 409.
 	ExpectedVersion string `json:"expectedVersion"`
-	UploadID        string `json:"uploadId"`
+	// The uploadId from createOrganizationAvatarUpload, once the image is uploaded.
+	UploadID string `json:"uploadId"`
 }
 
 type CommitOrganizationAvatarResponse struct {
@@ -739,8 +723,10 @@ type CommitOrganizationAvatarResponse struct {
 }
 
 type ConfigureVoiceProfileOutboundRequest struct {
-	Authentication  SipOutboundAuthenticationPolicy `json:"authentication"`
-	ExpectedVersion int64                           `json:"expectedVersion"`
+	// The SIP Digest algorithm Photon challenges your outbound calls with: `sha-256`, which is recommended, or `md5`, a weaker legacy option.
+	Authentication SipOutboundAuthenticationPolicy `json:"authentication"`
+	// The profile's current `version`. Refused if the profile has changed since.
+	ExpectedVersion int64 `json:"expectedVersion"`
 }
 
 type ConfigureVoiceProfileOutboundResponse struct {
@@ -757,6 +743,7 @@ type ConfirmedRecipient struct {
 }
 
 type ConnectEmailDomainRequest struct {
+	// The DNS domain to send email from, such as `mail.example.com`, without a scheme, path, port or wildcard. An internationalized name is stored in its lowercase ASCII form, and a trailing dot is dropped.
 	Domain string `json:"domain"`
 }
 
@@ -875,8 +862,10 @@ const (
 )
 
 type CreateAccountServiceKeyRequest struct {
+	// When the key stops working, as a UTC timestamp ending in Z, such as 2030-01-01T00:00:00Z. It must be in the future and at most 3,650 days away. Omit it for a key that never expires.
 	ExpiresAt *Timestamp `json:"expiresAt,omitempty"`
-	Name      string     `json:"name"`
+	// Label shown when you list your keys, from 1 to 128 characters after surrounding whitespace is trimmed.
+	Name string `json:"name"`
 }
 
 type CreateAccountServiceKeyResponse struct {
@@ -889,34 +878,43 @@ type CreateAgentProfileAvatarUploadRequest struct {
 }
 
 type CreateAppInstallationRequestRequest struct {
-	AppID           string `json:"appId"`
+	// Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
+	AppID string `json:"appId"`
+	// A new JWT signed with one of your App's registered keys (ES256 or RS256, with its kid). iss and sub are the App ID, aud is this endpoint's absolute URL, iat isn't in the future, exp is at most five minutes after iat, and jti is unique and up to 256 characters. Each assertion is accepted once.
 	ClientAssertion string `json:"clientAssertion"`
-	RedirectURI     string `json:"redirectUri"`
-	State           string `json:"state"`
+	// HTTPS callback that receives code and state after the customer approves. It must be one of the App's registered redirect URIs.
+	RedirectURI string `json:"redirectUri"`
+	// Opaque value, up to 4096 characters, returned unchanged to redirectUri. Bind it to the signed-in session in your product and check it on the callback.
+	State string `json:"state"`
 }
 
 type CreateAppInstallationRequestResponse struct {
 	AppID       string    `json:"appId"`
 	AppVersion  string    `json:"appVersion"`
 	CreatedAt   Timestamp `json:"createdAt"`
+	ID          string    `json:"id"`
 	RedirectURI string    `json:"redirectUri"`
-	RequestID   string    `json:"requestId"`
 	State       string    `json:"state"`
 }
 
 type CreateDefaultVoiceProfileRequest struct {
+	// How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Defaults to `auto`.
 	MediaEncryption *VoiceProfileMediaEncryption `json:"mediaEncryption,omitempty"`
-	Protocol        string                       `json:"protocol"`
+	// The signaling protocol. Only `sip` is supported.
+	Protocol string `json:"protocol"`
 }
 
 type CreateOrGetSpaceRequest struct {
 	// Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
 	ParticipantIds []UserId `json:"participantIds"`
-	Platform       Platform `json:"platform"`
+	// Platform of the Space. Every participant must be a User on this platform.
+	Platform Platform `json:"platform"`
 }
 
 type CreateOrGetUserRequest struct {
-	Handle   string   `json:"handle"`
+	// The User's address on the platform: an E.164 phone number, such as +14155550123, for SMS and both WhatsApp platforms; a phone number or an email address for iMessage; an email address for email. Telegram Users come only from received messages, so a well-formed Telegram handle returns OPERATION_UNAVAILABLE.
+	Handle string `json:"handle"`
+	// Platform the handle belongs to.
 	Platform Platform `json:"platform"`
 }
 
@@ -924,6 +922,7 @@ type CreateOrganizationAvatarUploadRequest struct {
 	ContentType CreateOrganizationAvatarUploadRequestContentType `json:"contentType"`
 }
 
+// Media type of the image to upload.
 type CreateOrganizationAvatarUploadRequestContentType string
 
 const (
@@ -940,8 +939,10 @@ type CreateOrganizationAvatarUploadResponse struct {
 }
 
 type CreateOrganizationInvitationRequest struct {
-	Email string                     `json:"email"`
-	Role  OrganizationInvitationRole `json:"role"`
+	// Email address to invite. Only an account whose verified email matches it can accept.
+	Email string `json:"email"`
+	// Role the invitee gets on accepting. The Admin and Owner roles can't be invited.
+	Role OrganizationInvitationRole `json:"role"`
 }
 
 type CreateOrganizationInvitationResponse struct {
@@ -959,21 +960,44 @@ type CreateOrganizationInvitationResponse struct {
 	UpdatedAt           Timestamp                    `json:"updatedAt"`
 }
 
+type CreateOrganizationOauthClientCreatedResponse struct {
+	CreatedAt   Timestamp `json:"createdAt"`
+	Description *string   `json:"description"`
+	// The OAuth client ID (client_...) the application authenticates with.
+	ID             string          `json:"id"`
+	Name           string          `json:"name"`
+	PreviousSecret *PreviousSecret `json:"previousSecret"`
+	RedirectUris   []string        `json:"redirectUris"`
+	Scopes         []string        `json:"scopes"`
+	Secret         string          `json:"secret"`
+	// The current secret's last characters.
+	SecretHint *string   `json:"secretHint"`
+	UpdatedAt  Timestamp `json:"updatedAt"`
+}
+
 type CreateOrganizationOauthClientRequest struct {
-	Description  Nullable[string]                          `json:"description,omitzero"`
-	Name         string                                    `json:"name"`
+	Description Nullable[string] `json:"description,omitzero"`
+	// The application's name, 1 to 100 characters. Surrounding whitespace is trimmed.
+	Name string `json:"name"`
+	// Where the application may send users back after authorization: 1 to 10 URIs, each HTTPS or HTTP on a loopback host, matched exactly. With more than one, the authorization request names the one it uses. On update, the list replaces the current one.
 	RedirectUris []OrganizationOauthClientRedirectUriInput `json:"redirectUris"`
-	Scopes       []string                                  `json:"scopes"`
+	// Scopes the application may request, up to 20, each from listOauthScopes. An empty list makes a sign-in-only application. On update, the list replaces the current one.
+	Scopes []string `json:"scopes"`
 }
 
 type CreateOrganizationOauthClientResponse struct {
-	ClientID     string                               `json:"clientId"`
-	CreatedAt    Timestamp                            `json:"createdAt"`
-	Description  *string                              `json:"description"`
-	Name         string                               `json:"name"`
-	RedirectUris []OrganizationOauthClientRedirectUri `json:"redirectUris"`
-	Scopes       []string                             `json:"scopes"`
-	UpdatedAt    Timestamp                            `json:"updatedAt"`
+	CreatedAt   Timestamp `json:"createdAt"`
+	Description *string   `json:"description"`
+	// The OAuth client ID (client_...) the application authenticates with.
+	ID             string                               `json:"id"`
+	Name           string                               `json:"name"`
+	PreviousSecret *PreviousSecret                      `json:"previousSecret"`
+	RedirectUris   []OrganizationOauthClientRedirectUri `json:"redirectUris"`
+	Scopes         []string                             `json:"scopes"`
+	Secret         any                                  `json:"secret"`
+	// The current secret's last characters.
+	SecretHint *string   `json:"secretHint"`
+	UpdatedAt  Timestamp `json:"updatedAt"`
 }
 
 type CreateOrganizationPaymentMethodCheckoutResponse struct {
@@ -982,6 +1006,7 @@ type CreateOrganizationPaymentMethodCheckoutResponse struct {
 }
 
 type CreateOrganizationRequest struct {
+	// The organization's display name, 1 to 256 characters. Surrounding whitespace is trimmed.
 	Name string `json:"name"`
 }
 
@@ -996,10 +1021,12 @@ type CreateOrganizationResponse struct {
 }
 
 type CreateOrganizationSsoPortalLinkRequest struct {
-	Intent   *CreateOrganizationSsoPortalLinkRequestIntent `json:"intent,omitempty"`
-	ReturnTo string                                        `json:"returnTo"`
+	Intent *CreateOrganizationSsoPortalLinkRequestIntent `json:"intent,omitempty"`
+	// Where the portal sends the user after setup: an absolute URL on an allowed Photon origin, or a path starting with a single /. A path resolves against the request's Origin header, which must then be present and on an allowed Photon origin.
+	ReturnTo string `json:"returnTo"`
 }
 
+// Setup flow the portal opens: sso to configure the SSO connection, or domain_verification to verify the organization's domains. Defaults to sso.
 type CreateOrganizationSsoPortalLinkRequestIntent string
 
 const (
@@ -1012,8 +1039,11 @@ type CreateOrganizationSsoPortalLinkResponse struct {
 }
 
 type CreateProjectApiKeyRequest struct {
-	ExpiresAt   *Timestamp         `json:"expiresAt,omitempty"`
-	Name        string             `json:"name"`
+	// When the key stops working: a UTC timestamp ending in Z, such as 2026-01-01T00:00:00Z, in the future and within ten years, never a duration. Omit it for a key that never expires.
+	ExpiresAt *Timestamp `json:"expiresAt,omitempty"`
+	// Label for the key, 1 to 128 characters after trimming. It doesn't have to be unique.
+	Name string `json:"name"`
+	// What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
 	Permissions []ApiKeyPermission `json:"permissions"`
 }
 
@@ -1023,106 +1053,53 @@ type CreateProjectApiKeyResponse struct {
 }
 
 type CreateProjectRequest struct {
+	// Display name, 1 to 256 characters after trimming.
 	Name string `json:"name"`
+	// Project's hostname label: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Stored exactly as sent and can't be changed later. A reserved slug returns 400 INVALID_ARGUMENT, and one held by any project, deleted ones included, returns 409 SLUG_TAKEN.
 	Slug string `json:"slug"`
 }
 
+type CreateServiceIdentityApiKeyCreatedResponse struct {
+	ClientID       *string                       `json:"clientId"`
+	CreatedAt      Timestamp                     `json:"createdAt"`
+	ExpiresAt      *Timestamp                    `json:"expiresAt"`
+	ID             string                        `json:"id"`
+	Kind           ServiceIdentityCredentialKind `json:"kind"`
+	Label          string                        `json:"label"`
+	PreviousSecret *PreviousSecret               `json:"previousSecret"`
+	Secret         string                        `json:"secret"`
+	// The current secret's last characters.
+	SecretHint        *string   `json:"secretHint"`
+	ServiceIdentityID string    `json:"serviceIdentityId"`
+	UpdatedAt         Timestamp `json:"updatedAt"`
+}
+
 type CreateServiceIdentityApiKeyRequest struct {
+	// The Service Identity's current version, from getServiceIdentity. A stale version returns 409.
 	ExpectedIdentityVersion string `json:"expectedIdentityVersion"`
-	Label                   string `json:"label"`
+	// Your name for the credential, shown in listServiceIdentityCredentials, 1 to 256 characters. Surrounding whitespace is trimmed.
+	Label string `json:"label"`
 }
 
-type CreateServiceIdentityApiKeyResponse struct{ Union }
-
-// AsCreateServiceIdentityApiKeyResponseCreated decodes the value as CreateServiceIdentityApiKeyResponseCreated.
-func (u CreateServiceIdentityApiKeyResponse) AsCreateServiceIdentityApiKeyResponseCreated() (CreateServiceIdentityApiKeyResponseCreated, error) {
-	return UnionAs[CreateServiceIdentityApiKeyResponseCreated](u.Union)
+type CreateServiceIdentityApiKeyResponse struct {
+	ClientID       *string                       `json:"clientId"`
+	CreatedAt      Timestamp                     `json:"createdAt"`
+	ExpiresAt      *Timestamp                    `json:"expiresAt"`
+	ID             string                        `json:"id"`
+	Kind           ServiceIdentityCredentialKind `json:"kind"`
+	Label          string                        `json:"label"`
+	PreviousSecret *PreviousSecret               `json:"previousSecret"`
+	Secret         any                           `json:"secret"`
+	// The current secret's last characters.
+	SecretHint        *string   `json:"secretHint"`
+	ServiceIdentityID string    `json:"serviceIdentityId"`
+	UpdatedAt         Timestamp `json:"updatedAt"`
 }
-
-// AsCreateServiceIdentityApiKeyResponseUndelivered decodes the value as CreateServiceIdentityApiKeyResponseUndelivered.
-func (u CreateServiceIdentityApiKeyResponse) AsCreateServiceIdentityApiKeyResponseUndelivered() (CreateServiceIdentityApiKeyResponseUndelivered, error) {
-	return UnionAs[CreateServiceIdentityApiKeyResponseUndelivered](u.Union)
-}
-
-type CreateServiceIdentityApiKeyResponseCreated struct {
-	CredentialID string `json:"credentialId"`
-	Status       string `json:"status"`
-	Value        string `json:"value"`
-}
-
-type CreateServiceIdentityApiKeyResponseUndelivered struct {
-	CredentialID string                                               `json:"credentialId"`
-	Status       CreateServiceIdentityApiKeyResponseUndeliveredStatus `json:"status"`
-}
-
-type CreateServiceIdentityApiKeyResponseUndeliveredStatus string
-
-const (
-	CreateServiceIdentityApiKeyResponseUndeliveredStatusDeliveryConsumed CreateServiceIdentityApiKeyResponseUndeliveredStatus = "delivery_consumed"
-	CreateServiceIdentityApiKeyResponseUndeliveredStatusRecoveryRequired CreateServiceIdentityApiKeyResponseUndeliveredStatus = "recovery_required"
-	CreateServiceIdentityApiKeyResponseUndeliveredStatusRevoked          CreateServiceIdentityApiKeyResponseUndeliveredStatus = "revoked"
-)
-
-type CreateServiceIdentityClientSecretRequest struct {
-	ExpectedIdentityVersion string `json:"expectedIdentityVersion"`
-	Label                   string `json:"label"`
-}
-
-type CreateServiceIdentityClientSecretResponse struct{ Union }
-
-// AsCreateServiceIdentityClientSecretResponseCreated decodes the value as CreateServiceIdentityClientSecretResponseCreated.
-func (u CreateServiceIdentityClientSecretResponse) AsCreateServiceIdentityClientSecretResponseCreated() (CreateServiceIdentityClientSecretResponseCreated, error) {
-	return UnionAs[CreateServiceIdentityClientSecretResponseCreated](u.Union)
-}
-
-// AsCreateServiceIdentityClientSecretResponseUndelivered decodes the value as CreateServiceIdentityClientSecretResponseUndelivered.
-func (u CreateServiceIdentityClientSecretResponse) AsCreateServiceIdentityClientSecretResponseUndelivered() (CreateServiceIdentityClientSecretResponseUndelivered, error) {
-	return UnionAs[CreateServiceIdentityClientSecretResponseUndelivered](u.Union)
-}
-
-// AsCreateServiceIdentityClientSecretResponseApplicationPending decodes the value as CreateServiceIdentityClientSecretResponseApplicationPending.
-func (u CreateServiceIdentityClientSecretResponse) AsCreateServiceIdentityClientSecretResponseApplicationPending() (CreateServiceIdentityClientSecretResponseApplicationPending, error) {
-	return UnionAs[CreateServiceIdentityClientSecretResponseApplicationPending](u.Union)
-}
-
-type CreateServiceIdentityClientSecretResponseApplicationPending struct {
-	OperationID string                                                            `json:"operationId"`
-	Stage       string                                                            `json:"stage"`
-	Status      CreateServiceIdentityClientSecretResponseApplicationPendingStatus `json:"status"`
-}
-
-type CreateServiceIdentityClientSecretResponseApplicationPendingStatus string
-
-const (
-	CreateServiceIdentityClientSecretResponseApplicationPendingStatusRecoveryRequired CreateServiceIdentityClientSecretResponseApplicationPendingStatus = "recovery_required"
-	CreateServiceIdentityClientSecretResponseApplicationPendingStatusCleanupRequired  CreateServiceIdentityClientSecretResponseApplicationPendingStatus = "cleanup_required"
-)
-
-type CreateServiceIdentityClientSecretResponseCreated struct {
-	ClientID     string `json:"clientId"`
-	CredentialID string `json:"credentialId"`
-	Stage        string `json:"stage"`
-	Status       string `json:"status"`
-	Value        string `json:"value"`
-}
-
-type CreateServiceIdentityClientSecretResponseUndelivered struct {
-	CredentialID string                                                     `json:"credentialId"`
-	Stage        string                                                     `json:"stage"`
-	Status       CreateServiceIdentityClientSecretResponseUndeliveredStatus `json:"status"`
-}
-
-type CreateServiceIdentityClientSecretResponseUndeliveredStatus string
-
-const (
-	CreateServiceIdentityClientSecretResponseUndeliveredStatusDeliveryConsumed  CreateServiceIdentityClientSecretResponseUndeliveredStatus = "delivery_consumed"
-	CreateServiceIdentityClientSecretResponseUndeliveredStatusRecoveryRequired  CreateServiceIdentityClientSecretResponseUndeliveredStatus = "recovery_required"
-	CreateServiceIdentityClientSecretResponseUndeliveredStatusRevocationPending CreateServiceIdentityClientSecretResponseUndeliveredStatus = "revocation_pending"
-	CreateServiceIdentityClientSecretResponseUndeliveredStatusRevoked           CreateServiceIdentityClientSecretResponseUndeliveredStatus = "revoked"
-)
 
 type CreateServiceIdentityRequest struct {
-	Name        string   `json:"name"`
+	// The Service Identity's name, 1 to 256 characters. Surrounding whitespace is trimmed.
+	Name string `json:"name"`
+	// Permissions to grant, at least one, each from listServiceIdentityPermissions. On update, the list replaces the current one.
 	Permissions []string `json:"permissions"`
 }
 
@@ -1141,25 +1118,37 @@ type CreateServiceIdentityResponse struct {
 }
 
 type CreateSharedLineAssignmentRequest struct {
-	Email     *string        `json:"email,omitempty"`
-	FirstName *string        `json:"firstName,omitempty"`
-	Handle    ImessageHandle `json:"handle"`
-	LastName  *string        `json:"lastName,omitempty"`
+	// Where to send the end user an invite, stored lowercase. The invite is sent in the background, and the response never says whether it was sent. Never used as the handle.
+	Email *string `json:"email,omitempty"`
+	// The end user's first name, 1 to 100 characters, stored with the assignment and used in the invite.
+	FirstName *string `json:"firstName,omitempty"`
+	// The end user's iMessage handle: an E.164 phone number such as `+14155550100`, or an email address, which is stored lowercase. One handle has one unreleased assignment per project.
+	Handle ImessageHandle `json:"handle"`
+	// The end user's last name, 1 to 100 characters, stored with the assignment.
+	LastName *string `json:"lastName,omitempty"`
 }
 
 type CreateVoiceProfileRequest struct {
+	// How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Defaults to `auto`.
 	MediaEncryption *VoiceProfileMediaEncryption `json:"mediaEncryption,omitempty"`
-	Name            string                       `json:"name"`
-	Protocol        string                       `json:"protocol"`
+	// The profile's name, 1 to 100 characters after trimming.
+	Name string `json:"name"`
+	// The signaling protocol. Only `sip` is supported.
+	Protocol string `json:"protocol"`
 }
 
 type CreateWebhookDestinationRequest struct {
-	APIVersion    string                    `json:"apiVersion"`
-	Description   *string                   `json:"description,omitempty"`
-	EnabledEvents WebhookEventSelection     `json:"enabledEvents"`
-	Name          string                    `json:"name"`
-	Status        *WebhookDestinationStatus `json:"status,omitempty"`
-	// HTTPS URL without credentials or a fragment.
+	// Webhook API version the deliveries follow, as a date such as `2026-07-01`. It must be selectable, and it can't be changed later: a new version needs a new destination.
+	APIVersion string `json:"apiVersion"`
+	// Note about the destination, up to 1000 characters.
+	Description *string `json:"description,omitempty"`
+	// Event types to deliver, from the API version's event types: up to 256 distinct types, or `["*"]` alone for every event in the version, including events added later.
+	EnabledEvents WebhookEventSelection `json:"enabledEvents"`
+	// Display name of the destination, up to 256 characters.
+	Name string `json:"name"`
+	// `enabled` delivers events from the start, and `disabled` creates the destination paused. Defaults to `enabled`.
+	Status *WebhookDestinationStatus `json:"status,omitempty"`
+	// HTTPS URL that receives the deliveries, without credentials or a fragment.
 	URL string `json:"url"`
 }
 
@@ -1169,22 +1158,21 @@ type CreateWebhookDestinationResponse struct {
 }
 
 type CreateWhatsappSharedLineAssignmentRequest struct {
-	Email     *string `json:"email,omitempty"`
+	// Where to send the end user an invite, stored lowercase. The invite is sent in the background, and the response never says whether it was sent. Never used as the handle.
+	Email *string `json:"email,omitempty"`
+	// The end user's first name, 1 to 100 characters, stored with the assignment and used in the invite.
 	FirstName *string `json:"firstName,omitempty"`
-	Handle    string  `json:"handle"`
-	LastName  *string `json:"lastName,omitempty"`
+	// The end user's WhatsApp phone number in E.164, such as `+14155550100`.
+	Handle string `json:"handle"`
+	// The end user's last name, 1 to 100 characters, stored with the assignment.
+	LastName *string `json:"lastName,omitempty"`
 }
 
 type CreateWhatsappVoipSenderRequest struct {
-	DisplayName    *string `json:"displayName,omitempty"`
-	VoipResourceID string  `json:"voipResourceId"`
-}
-
-type CreatedAppInstallationDelivery struct {
-	ClientID       string `json:"clientId"`
-	ClientSecret   string `json:"clientSecret"`
-	InstallationID string `json:"installationId"`
-	Status         string `json:"status"`
+	// The sender's WhatsApp display name, up to 256 characters, without control or format characters. Omit it to use the project's agent profile name.
+	DisplayName *string `json:"displayName,omitempty"`
+	// The Photon VoIP line to register as a sender, `pho_res_…`. It must be active and able to receive SMS.
+	VoipResourceID string `json:"voipResourceId"`
 }
 
 // One change to the organization's credit balance, on a credit note or granted.
@@ -1266,18 +1254,6 @@ type DedicatedProjectPlatformSettings struct {
 	DedicatedLineAvailableNow bool   `json:"dedicatedLineAvailableNow"`
 	Mode                      string `json:"mode"`
 }
-
-type DeleteOrganizationOauthClientResponse struct {
-	OperationID string                                      `json:"operationId"`
-	Status      DeleteOrganizationOauthClientResponseStatus `json:"status"`
-}
-
-type DeleteOrganizationOauthClientResponseStatus string
-
-const (
-	DeleteOrganizationOauthClientResponseStatusCleanupRequired DeleteOrganizationOauthClientResponseStatus = "cleanup_required"
-	DeleteOrganizationOauthClientResponseStatusDeleted         DeleteOrganizationOauthClientResponseStatus = "deleted"
-)
 
 type DeleteVoiceProfileForceInput string
 
@@ -1531,8 +1507,10 @@ type DeviceTokenResponseUser struct {
 }
 
 type DisableOrganizationSsoRequest struct {
-	Domains         []string `json:"domains,omitempty"`
-	ExpectedVersion string   `json:"expectedVersion"`
+	// Domains to unbind from the organization after the connection is deleted, up to 100. Each must currently be bound to it. Defaults to none.
+	Domains []string `json:"domains,omitempty"`
+	// The configuration's version from your last read. If the configuration has changed since, the request fails with 409 ORGANIZATION_SSO_CONFLICT; read it again and retry.
+	ExpectedVersion string `json:"expectedVersion"`
 }
 
 type DispatchedEmailMessage struct {
@@ -2314,20 +2292,6 @@ type EntitlementRequiredProblem struct {
 	Type        string                     `json:"type"`
 }
 
-type ExistingAppInstallationDelivery struct {
-	InstallationID string                                `json:"installationId"`
-	Status         ExistingAppInstallationDeliveryStatus `json:"status"`
-}
-
-type ExistingAppInstallationDeliveryStatus string
-
-const (
-	ExistingAppInstallationDeliveryStatusDeliveryConsumed  ExistingAppInstallationDeliveryStatus = "delivery_consumed"
-	ExistingAppInstallationDeliveryStatusRecoveryRequired  ExistingAppInstallationDeliveryStatus = "recovery_required"
-	ExistingAppInstallationDeliveryStatusRevocationPending ExistingAppInstallationDeliveryStatus = "revocation_pending"
-	ExistingAppInstallationDeliveryStatusRevoked           ExistingAppInstallationDeliveryStatus = "revoked"
-)
-
 type FailedBillingOperation struct {
 	Failure BillingOperationFailure `json:"failure"`
 	Kind    BillingOperationKind    `json:"kind"`
@@ -2634,31 +2598,17 @@ type GetOrganizationCreditResponse struct {
 }
 
 type GetOrganizationOauthClientResponse struct {
-	ClientID     string                               `json:"clientId"`
-	CreatedAt    Timestamp                            `json:"createdAt"`
-	Description  *string                              `json:"description"`
-	Name         string                               `json:"name"`
-	RedirectUris []OrganizationOauthClientRedirectUri `json:"redirectUris"`
-	Scopes       []string                             `json:"scopes"`
-	UpdatedAt    Timestamp                            `json:"updatedAt"`
-}
-
-type GetOrganizationOauthClientSecretResponse struct {
-	Current  *GetOrganizationOauthClientSecretResponseCurrent  `json:"current"`
-	Previous *GetOrganizationOauthClientSecretResponsePrevious `json:"previous"`
-}
-
-type GetOrganizationOauthClientSecretResponseCurrent struct {
-	CreatedAt  Timestamp  `json:"createdAt"`
-	Hint       string     `json:"hint"`
-	LastUsedAt *Timestamp `json:"lastUsedAt"`
-}
-
-type GetOrganizationOauthClientSecretResponsePrevious struct {
-	CreatedAt  Timestamp  `json:"createdAt"`
-	Hint       string     `json:"hint"`
-	LastUsedAt *Timestamp `json:"lastUsedAt"`
-	ValidUntil *Timestamp `json:"validUntil"`
+	CreatedAt   Timestamp `json:"createdAt"`
+	Description *string   `json:"description"`
+	// The OAuth client ID (client_...) the application authenticates with.
+	ID             string                               `json:"id"`
+	Name           string                               `json:"name"`
+	PreviousSecret *PreviousSecret                      `json:"previousSecret"`
+	RedirectUris   []OrganizationOauthClientRedirectUri `json:"redirectUris"`
+	Scopes         []string                             `json:"scopes"`
+	// The current secret's last characters.
+	SecretHint *string   `json:"secretHint"`
+	UpdatedAt  Timestamp `json:"updatedAt"`
 }
 
 type GetOrganizationPaymentMethodResponse struct {
@@ -2688,9 +2638,11 @@ type GetOrganizationTermsResponse struct {
 type GetProjectClosureStatusResponse struct {
 	DeletionOperationID *string                      `json:"deletionOperationId"`
 	Domains             []ProjectClosureDomainStatus `json:"domains"`
-	OrganizationID      string                       `json:"organizationId"`
-	ProjectID           string                       `json:"projectId"`
-	Ready               bool                         `json:"ready"`
+	// Organization ID, prefixed with pho_org_.
+	OrganizationID string `json:"organizationId"`
+	// Project ID, prefixed with pho_prj_.
+	ProjectID string `json:"projectId"`
+	Ready     bool   `json:"ready"`
 }
 
 type GetServiceIdentityResponse struct {
@@ -3071,6 +3023,7 @@ func (u InvoiceSubject) AsOrganizationInvoiceSubject() (OrganizationInvoiceSubje
 type JsonValue = any
 
 type LeaveOrganizationRequest struct {
+	// The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
 	ExpectedVersion string `json:"expectedVersion"`
 }
 
@@ -3091,26 +3044,6 @@ type ListAccountServiceKeysResponse struct {
 	ServiceKeys []AccountServiceKey `json:"serviceKeys"`
 }
 
-type ListAuthorizedApplicationsOrder string
-
-const (
-	ListAuthorizedApplicationsOrderNormal ListAuthorizedApplicationsOrder = "normal"
-	ListAuthorizedApplicationsOrderDesc   ListAuthorizedApplicationsOrder = "desc"
-	ListAuthorizedApplicationsOrderAsc    ListAuthorizedApplicationsOrder = "asc"
-)
-
-type ListAuthorizedApplicationsResponse struct {
-	// One page of applications authorized by the authenticated user.
-	AuthorizedApplications []AuthorizedApplication                        `json:"authorizedApplications"`
-	ListMetadata           ListAuthorizedApplicationsResponseListMetadata `json:"listMetadata"`
-}
-
-// Pagination cursors to pass as after or before in the next list request.
-type ListAuthorizedApplicationsResponseListMetadata struct {
-	After  *string `json:"after"`
-	Before *string `json:"before"`
-}
-
 type ListBillingPlansResponse struct {
 	// Plans grouped by valid metadata type and explicitly published with visible="true". Each group is in display order: by tier, plans without one last, then by planCode.
 	Plans map[string][]BillingPlan `json:"plans"`
@@ -3120,11 +3053,15 @@ type ListCreditActivityResponse struct {
 	// Newest first.
 	Entries  []CreditActivity `json:"entries"`
 	NextPage *int64           `json:"nextPage"`
+	// Pass as pageToken to read the next page. Omitted on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 type ListInvoicesResponse struct {
 	Invoices   []Invoice `json:"invoices"`
 	NextCursor *string   `json:"nextCursor"`
+	// Pass as pageToken to read the next page. Omitted on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 type ListInvoicesSubjectParam string
@@ -3140,9 +3077,16 @@ type ListNumberCountriesResponse struct {
 	Countries []NumberCountry `json:"countries"`
 }
 
-type ListOauthScopesResponse struct {
+type ListOAuthGrantsResponse struct {
+	// One page of the user's active grants, newest first.
+	Grants []OAuthGrant `json:"grants"`
+	// Pass as pageToken to read the next page. Omitted on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+}
+
+type ListOAuthScopesResponse struct {
 	// Business permissions an OAuth application can be configured with. Client creation and scope updates accept only these values. OIDC protocol scopes (openid, profile, email, offline_access) are not included.
-	Scopes []string `json:"scopes"`
+	Scopes []OAuthScope `json:"scopes"`
 }
 
 type ListOrganizationInvitationsResponse struct {
@@ -3195,13 +3139,17 @@ type ListOrganizationOauthClientsResponse struct {
 }
 
 type ListOrganizationOauthClientsResponseOauthClientsItem struct {
-	ClientID     string                               `json:"clientId"`
-	CreatedAt    Timestamp                            `json:"createdAt"`
-	Description  *string                              `json:"description"`
-	Name         string                               `json:"name"`
-	RedirectUris []OrganizationOauthClientRedirectUri `json:"redirectUris"`
-	Scopes       []string                             `json:"scopes"`
-	UpdatedAt    Timestamp                            `json:"updatedAt"`
+	CreatedAt   Timestamp `json:"createdAt"`
+	Description *string   `json:"description"`
+	// The OAuth client ID (client_...) the application authenticates with.
+	ID             string                               `json:"id"`
+	Name           string                               `json:"name"`
+	PreviousSecret *PreviousSecret                      `json:"previousSecret"`
+	RedirectUris   []OrganizationOauthClientRedirectUri `json:"redirectUris"`
+	Scopes         []string                             `json:"scopes"`
+	// The current secret's last characters.
+	SecretHint *string   `json:"secretHint"`
+	UpdatedAt  Timestamp `json:"updatedAt"`
 }
 
 type ListOrganizationsResponse struct {
@@ -3224,6 +3172,28 @@ type ListProjectSubscriptionsResponse struct {
 	// One entry per category that currently holds a subscription. Empty means none do — cancelled, or never opened.
 	Subscriptions []ProjectHeldPlan `json:"subscriptions"`
 }
+
+type ListResourcesAbility string
+
+const (
+	ListResourcesAbilityEmail            ListResourcesAbility = "email"
+	ListResourcesAbilityImessage         ListResourcesAbility = "imessage"
+	ListResourcesAbilityPstnVoice        ListResourcesAbility = "pstn_voice"
+	ListResourcesAbilitySms              ListResourcesAbility = "sms"
+	ListResourcesAbilityTelegram         ListResourcesAbility = "telegram"
+	ListResourcesAbilityWhatsappBusiness ListResourcesAbility = "whatsapp_business"
+	ListResourcesAbilityWhatsappPersonal ListResourcesAbility = "whatsapp_personal"
+)
+
+type ListResourcesType string
+
+const (
+	ListResourcesTypeCosmosLine     ListResourcesType = "cosmos_line"
+	ListResourcesTypeEmailDomain    ListResourcesType = "email_domain"
+	ListResourcesTypeTelegramBot    ListResourcesType = "telegram_bot"
+	ListResourcesTypeVoipLine       ListResourcesType = "voip_line"
+	ListResourcesTypeWhatsappSender ListResourcesType = "whatsapp_sender"
+)
 
 type ListServiceIdentitiesResponse struct {
 	ServiceIdentities []ListServiceIdentitiesResponseServiceIdentitiesItem `json:"serviceIdentities"`
@@ -3248,21 +3218,17 @@ type ListServiceIdentityCredentialsResponse struct {
 }
 
 type ListServiceIdentityCredentialsResponseCredentialsItem struct {
-	Bound                      bool                            `json:"bound"`
-	CreatedAt                  Timestamp                       `json:"createdAt"`
-	CreationStartedAt          *Timestamp                      `json:"creationStartedAt"`
-	CredentialID               string                          `json:"credentialId"`
-	DeliveryConsumedAt         *Timestamp                      `json:"deliveryConsumedAt"`
-	ExpiresAt                  *Timestamp                      `json:"expiresAt"`
-	Hint                       *string                         `json:"hint"`
-	Kind                       ServiceIdentityCredentialKind   `json:"kind"`
-	Label                      string                          `json:"label"`
-	ProviderCleanupCompletedAt *Timestamp                      `json:"providerCleanupCompletedAt"`
-	RevocationRequestedAt      *Timestamp                      `json:"revocationRequestedAt"`
-	ServiceIdentityID          string                          `json:"serviceIdentityId"`
-	Status                     ServiceIdentityCredentialStatus `json:"status"`
-	UpdatedAt                  Timestamp                       `json:"updatedAt"`
-	Version                    string                          `json:"version"`
+	ClientID       *string                       `json:"clientId"`
+	CreatedAt      Timestamp                     `json:"createdAt"`
+	ExpiresAt      *Timestamp                    `json:"expiresAt"`
+	ID             string                        `json:"id"`
+	Kind           ServiceIdentityCredentialKind `json:"kind"`
+	Label          string                        `json:"label"`
+	PreviousSecret *PreviousSecret               `json:"previousSecret"`
+	// The current secret's last characters.
+	SecretHint        *string   `json:"secretHint"`
+	ServiceIdentityID string    `json:"serviceIdentityId"`
+	UpdatedAt         Timestamp `json:"updatedAt"`
 }
 
 type ListServiceIdentityPermissionsResponse struct {
@@ -3873,6 +3839,60 @@ type NumberSearchFailedProblem struct {
 	Type        string             `json:"type"`
 }
 
+type OAuthGrant struct {
+	Client    OAuthGrantClient `json:"client"`
+	CreatedAt Timestamp        `json:"createdAt"`
+	// Grant identifier, prefixed with pho_grt_.
+	ID             string                 `json:"id"`
+	OrganizationID string                 `json:"organizationId"`
+	ProjectScope   OAuthGrantProjectScope `json:"projectScope"`
+	// Scopes the user granted.
+	Scopes []string `json:"scopes"`
+}
+
+type OAuthGrantClient struct {
+	// OAuth client identifier; a URL for some clients.
+	ID                string                  `json:"id"`
+	IDHost            *string                 `json:"idHost"`
+	Name              *string                 `json:"name"`
+	PrivacyPolicyURL  *string                 `json:"privacyPolicyUrl"`
+	RedirectHost      *string                 `json:"redirectHost"`
+	Source            *OAuthGrantClientSource `json:"source"`
+	TermsOfServiceURL *string                 `json:"termsOfServiceUrl"`
+	// True for Photon's own clients only. Any other name is the client's own claim: identify it by idHost, then redirectHost.
+	Verified   bool    `json:"verified"`
+	WebsiteURL *string `json:"websiteUrl"`
+}
+
+type OAuthGrantClientSource string
+
+const (
+	OAuthGrantClientSourceFirstParty   OAuthGrantClientSource = "first_party"
+	OAuthGrantClientSourceDeveloperApp OAuthGrantClientSource = "developer_app"
+	OAuthGrantClientSourceDcr          OAuthGrantClientSource = "dcr"
+	OAuthGrantClientSourceCimd         OAuthGrantClientSource = "cimd"
+	OAuthGrantClientSourceAgent        OAuthGrantClientSource = "agent"
+)
+
+// Every current and future project of the organization (all), or only the listed projects (selected).
+type OAuthGrantProjectScope struct{ Union }
+
+// AsAllOAuthGrantProjectScope decodes the value as AllOAuthGrantProjectScope.
+func (u OAuthGrantProjectScope) AsAllOAuthGrantProjectScope() (AllOAuthGrantProjectScope, error) {
+	return UnionAs[AllOAuthGrantProjectScope](u.Union)
+}
+
+// AsSelectedOAuthGrantProjectScope decodes the value as SelectedOAuthGrantProjectScope.
+func (u OAuthGrantProjectScope) AsSelectedOAuthGrantProjectScope() (SelectedOAuthGrantProjectScope, error) {
+	return UnionAs[SelectedOAuthGrantProjectScope](u.Union)
+}
+
+type OAuthScope struct {
+	Description *string `json:"description"`
+	// The scope, as sent in an authorization request and stored on a client.
+	Name string `json:"name"`
+}
+
 type Operation struct {
 	Cancellable  bool             `json:"cancellable"`
 	CreatedAt    Timestamp        `json:"createdAt"`
@@ -4277,15 +4297,9 @@ type OrganizationMembership struct {
 	Version        string                      `json:"version"`
 }
 
-type OrganizationOauthClientRedirectUri struct {
-	Default bool   `json:"default"`
-	URI     string `json:"uri"`
-}
+type OrganizationOauthClientRedirectUri string
 
-type OrganizationOauthClientRedirectUriInput struct {
-	Default bool   `json:"default"`
-	URI     string `json:"uri"`
-}
+type OrganizationOauthClientRedirectUriInput string
 
 type OrganizationSsoConfiguration struct {
 	ConnectionChangedAt  *Timestamp                                   `json:"connectionChangedAt"`
@@ -4598,6 +4612,7 @@ type PreviewOrganizationChangeResponse struct {
 }
 
 type PreviewOrganizationInvitationRequest struct {
+	// The invitation token from the link in the invitation email.
 	Token string `json:"token"`
 }
 
@@ -4656,6 +4671,13 @@ type PreviewProjectChangeResponse struct {
 	UpcomingInvoices []BillingUpcomingInvoice `json:"upcomingInvoices"`
 }
 
+type PreviousSecret struct {
+	// When the previous secret stops working.
+	ExpiresAt Timestamp `json:"expiresAt"`
+	// The previous secret's last characters.
+	Hint string `json:"hint"`
+}
+
 type ProblemDetails struct {
 	Code        string              `json:"code"`
 	Detail      *string             `json:"detail,omitempty"`
@@ -4690,6 +4712,7 @@ type ProfilePictureUpload struct {
 type ProfilePictureUploadFormFields map[string]string
 
 type ProfilePictureUploadRequest struct {
+	// Media type of the image you will upload: image/jpeg, image/png or image/webp. The returned form fields fix this type for the upload, and the commit rejects a file whose bytes are another type.
 	ContentType ProfilePictureContentType `json:"contentType"`
 }
 
@@ -4831,8 +4854,10 @@ const (
 )
 
 type PurchaseSmsNumberRequest struct {
-	AreaCode    *string `json:"areaCode,omitempty"`
-	CountryCode string  `json:"countryCode"`
+	// The three-digit area code to buy the number in, such as `415`. It must be one `GET /v1/projects/{projectId}/platforms/sms/numbers/area-codes` lists. Omit it to take a number in any area code.
+	AreaCode *string `json:"areaCode,omitempty"`
+	// The number's country. Only `US` is supported.
+	CountryCode string `json:"countryCode"`
 	// A promotion code to redeem with this number's charge. Billing takes a fixed amount off the charge. The charge follows delivery, so a code Billing refuses hands the number back, and the release operation carries the refusal. Part of the request's identity: repeating the Idempotency-Key with a different code, or none, is refused.
 	PromotionCode *string `json:"promotionCode,omitempty"`
 }
@@ -5003,21 +5028,14 @@ type RecipientUnreachableFailure struct {
 }
 
 type RedeemAppInstallationDeliveryRequest struct {
-	AppID           string `json:"appId"`
+	// Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
+	AppID string `json:"appId"`
+	// A new JWT signed with one of your App's registered keys, with the same claims as the installation request's assertion and aud set to this endpoint's absolute URL. Don't reuse that assertion.
 	ClientAssertion string `json:"clientAssertion"`
-	Code            string `json:"code"`
-}
-
-type RedeemAppInstallationDeliveryResponse struct{ Union }
-
-// AsCreatedAppInstallationDelivery decodes the value as CreatedAppInstallationDelivery.
-func (u RedeemAppInstallationDeliveryResponse) AsCreatedAppInstallationDelivery() (CreatedAppInstallationDelivery, error) {
-	return UnionAs[CreatedAppInstallationDelivery](u.Union)
-}
-
-// AsExistingAppInstallationDelivery decodes the value as ExistingAppInstallationDelivery.
-func (u RedeemAppInstallationDeliveryResponse) AsExistingAppInstallationDelivery() (ExistingAppInstallationDelivery, error) {
-	return UnionAs[ExistingAppInstallationDelivery](u.Union)
+	// Code that Photon sent to redirectUri, with state, after the customer approved the installation. Redeeming it returns the installation's ID and client ID and nothing secret, so redeeming the same code again gives the same answer until the code expires. Each call needs a new clientAssertion.
+	Code string `json:"code"`
+	// PKCE code verifier (RFC 7636), 43 to 128 characters of letters, digits, period, underscore, tilde and hyphen. Send it when the installation request was opened with an S256 code challenge. Omit it when the request was opened without one, such as a request your App created with a signed assertion. A missing or wrong verifier, or one sent for a request without a challenge, returns 401 APP_INSTALLATION_ASSERTION_INVALID.
+	CodeVerifier *string `json:"codeVerifier,omitempty"`
 }
 
 type RefreshTokenGrantRequest struct {
@@ -5028,6 +5046,7 @@ type RefreshTokenGrantRequest struct {
 }
 
 type RemoveOrganizationAvatarRequest struct {
+	// The organization's current version, from getOrganization. A stale version returns 409.
 	ExpectedVersion string `json:"expectedVersion"`
 }
 
@@ -5042,6 +5061,7 @@ type RemoveOrganizationAvatarResponse struct {
 }
 
 type RemoveOrganizationMemberRequest struct {
+	// The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
 	ExpectedVersion string `json:"expectedVersion"`
 }
 
@@ -5059,9 +5079,11 @@ type RemoveOrganizationMemberResponse struct {
 }
 
 type ReplaceVoiceProfileInboundRequest struct {
-	Credentials     *SipInboundCredentialsWithPassword `json:"credentials"`
-	DestinationURI  string                             `json:"destinationUri"`
-	ExpectedVersion int64                              `json:"expectedVersion"`
+	Credentials *SipInboundCredentialsWithPassword `json:"credentials"`
+	// The SIP URI Photon delivers inbound calls to, such as `sips:agent@sip.example.com:5061`. `sips:` means TLS. `sip:` means UDP unless it adds `;transport=tcp` or `;transport=tls`. The host must be a public DNS name or IPv4 address.
+	DestinationURI string `json:"destinationUri"`
+	// The profile's current `version`. Refused if the profile has changed since.
+	ExpectedVersion int64 `json:"expectedVersion"`
 }
 
 type ResendOrganizationInvitationResponse struct {
@@ -5083,13 +5105,13 @@ type Resource struct {
 	Abilities []string  `json:"abilities"`
 	CreatedAt Timestamp `json:"createdAt"`
 	// Per-type public detail. Only voip_line includes activationState: activating or active. Every voip_line includes it; without an owner-matched saved record it defaults to active. This includes imported, legacy and unallocated numbers. This is not provider-confirmed readiness; elapsed time alone never changes saved activation. A retired number retains its saved activation state.
-	Detail     map[string]any `json:"detail"`
-	ProjectID  string         `json:"projectId"`
-	ResourceID string         `json:"resourceId"`
-	RetiredAt  *Timestamp     `json:"retiredAt,omitempty"`
-	State      ResourceState  `json:"state"`
-	Type       string         `json:"type"`
-	UpdatedAt  Timestamp      `json:"updatedAt"`
+	Detail    map[string]any `json:"detail"`
+	ID        string         `json:"id"`
+	ProjectID string         `json:"projectId"`
+	RetiredAt *Timestamp     `json:"retiredAt,omitempty"`
+	State     ResourceState  `json:"state"`
+	Type      string         `json:"type"`
+	UpdatedAt Timestamp      `json:"updatedAt"`
 }
 
 type ResourceId string
@@ -5124,13 +5146,13 @@ const (
 )
 
 type RetryWebhookDeliveryRequest struct {
-	EventID              string `json:"eventId"`
-	EventType            string `json:"eventType"`
-	ExpectedAttemptCount int64  `json:"expectedAttemptCount"`
+	// ID of the event whose delivery to retry.
+	EventID string `json:"eventId"`
 }
 
 type RetryWebhookDeliveryResponse struct {
-	Status string `json:"status"`
+	DestinationID string `json:"destinationId"`
+	EventID       string `json:"eventId"`
 }
 
 type RevokeAccountServiceKeyResponse struct {
@@ -5152,47 +5174,20 @@ type RevokeOrganizationInvitationResponse struct {
 	UpdatedAt           Timestamp                    `json:"updatedAt"`
 }
 
-type RevokeServiceIdentityCredentialRequest struct {
-	ExpectedVersion string `json:"expectedVersion"`
-}
-
-type RevokeServiceIdentityCredentialResponse struct {
-	Bound                      bool                            `json:"bound"`
-	CreatedAt                  Timestamp                       `json:"createdAt"`
-	CreationStartedAt          *Timestamp                      `json:"creationStartedAt"`
-	CredentialID               string                          `json:"credentialId"`
-	DeliveryConsumedAt         *Timestamp                      `json:"deliveryConsumedAt"`
-	ExpiresAt                  *Timestamp                      `json:"expiresAt"`
-	Hint                       *string                         `json:"hint"`
-	Kind                       ServiceIdentityCredentialKind   `json:"kind"`
-	Label                      string                          `json:"label"`
-	ProviderCleanupCompletedAt *Timestamp                      `json:"providerCleanupCompletedAt"`
-	RevocationRequestedAt      *Timestamp                      `json:"revocationRequestedAt"`
-	ServiceIdentityID          string                          `json:"serviceIdentityId"`
-	Status                     ServiceIdentityCredentialStatus `json:"status"`
-	UpdatedAt                  Timestamp                       `json:"updatedAt"`
-	Version                    string                          `json:"version"`
-}
-
 type RotateOrganizationOauthClientSecretRequest struct {
-	Mode RotateOrganizationOauthClientSecretRequestMode `json:"mode"`
+	// Seconds the replaced secret goes on working, 0 to 604800 (seven days). 0 ends it with the rotation. A previous secret that still works ends at once either way.
+	ExpirePreviousSecretIn int64 `json:"expirePreviousSecretIn"`
 }
-
-type RotateOrganizationOauthClientSecretRequestMode string
-
-const (
-	RotateOrganizationOauthClientSecretRequestModeNormal    RotateOrganizationOauthClientSecretRequestMode = "normal"
-	RotateOrganizationOauthClientSecretRequestModeEmergency RotateOrganizationOauthClientSecretRequestMode = "emergency"
-)
 
 type RotateOrganizationOauthClientSecretResponse struct {
-	PreviousSecretValidUntil *Timestamp `json:"previousSecretValidUntil"`
-	Value                    *string    `json:"value"`
+	Secret *string `json:"secret"`
 }
 
 type RotateVoiceProfileOutboundCredentialRequest struct {
-	ExpectedVersion int64                               `json:"expectedVersion"`
-	Mode            VoiceOutboundCredentialRotationMode `json:"mode"`
+	// The profile's current `version`. Refused if the profile has changed since.
+	ExpectedVersion int64 `json:"expectedVersion"`
+	// `normal` keeps the previous password valid for one hour; `emergency` stops it at once.
+	Mode VoiceOutboundCredentialRotationMode `json:"mode"`
 }
 
 type RotateVoiceProfileOutboundCredentialResponse struct {
@@ -5202,6 +5197,7 @@ type RotateVoiceProfileOutboundCredentialResponse struct {
 }
 
 type RotateWebhookSigningSecretRequest struct {
+	// Seconds the previous signing secret stays valid beside the new one, from 0 to 604800 (7 days). Defaults to 86400 (24 hours).
 	OverlapSeconds *int64 `json:"overlapSeconds,omitempty"`
 }
 
@@ -5224,6 +5220,7 @@ type SelectableWebhookApiVersion struct {
 	Version    string                            `json:"version"`
 }
 
+// Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
 type SelectableWebhookApiVersionStatus string
 
 const (
@@ -5241,6 +5238,13 @@ type SelectableWebhookEventCatalog struct {
 	Selectable        bool                              `json:"selectable"`
 	Status            SelectableWebhookApiVersionStatus `json:"status"`
 	Successor         *string                           `json:"successor"`
+}
+
+type SelectedOAuthGrantProjectScope struct {
+	// selected: only the projects in projectIds.
+	Mode string `json:"mode"`
+	// Projects of the organization the application may reach.
+	ProjectIds []string `json:"projectIds"`
 }
 
 type SelfServeBillingAgreement struct {
@@ -5442,12 +5446,18 @@ type SendMessageReadContent struct {
 }
 
 type SendMessageRequest struct {
-	Content         SendContent          `json:"content"`
-	Email           *SendEmailOptions    `json:"email,omitempty"`
-	ParentMessageID *string              `json:"parentMessageId,omitempty"`
-	SenderID        string               `json:"senderId"`
-	SpaceID         string               `json:"spaceId"`
-	Telegram        *SendTelegramOptions `json:"telegram,omitempty"`
+	// What to send, selected by type: text, an attachment, voice, a poll or a group of parts, or an action such as a reaction, an edit or a delete of the Message in parentMessageId. Each platform accepts a different set of types.
+	Content SendContent `json:"content"`
+	// Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
+	Email *SendEmailOptions `json:"email,omitempty"`
+	// An earlier Message in the same Space that this one replies to or acts on. For email, it selects the Message to reply to.
+	ParentMessageID *string `json:"parentMessageId,omitempty"`
+	// User that sends the Message: one of the Project's Agents, and a participant in the Space.
+	SenderID string `json:"senderId"`
+	// Space to send the Message in.
+	SpaceID string `json:"spaceId"`
+	// Options for Spaces whose platform is telegram. A send to any other Space with this field returns INVALID_REQUEST.
+	Telegram *SendTelegramOptions `json:"telegram,omitempty"`
 }
 
 type SendMessageUpdateContent struct {
@@ -5624,15 +5634,8 @@ const (
 type ServiceIdentityCredentialKind string
 
 const (
-	ServiceIdentityCredentialKindApiKey       ServiceIdentityCredentialKind = "api_key"
-	ServiceIdentityCredentialKindClientSecret ServiceIdentityCredentialKind = "client_secret"
-)
-
-type ServiceIdentityCredentialStatus string
-
-const (
-	ServiceIdentityCredentialStatusActive  ServiceIdentityCredentialStatus = "active"
-	ServiceIdentityCredentialStatusRevoked ServiceIdentityCredentialStatus = "revoked"
+	ServiceIdentityCredentialKindApiKey    ServiceIdentityCredentialKind = "api_key"
+	ServiceIdentityCredentialKindM2MClient ServiceIdentityCredentialKind = "m2m_client"
 )
 
 type ServiceIdentityStatus string
@@ -5643,16 +5646,12 @@ const (
 )
 
 type SetSpaceTypingConstraint struct {
-	Content SetSpaceTypingContent `json:"content"`
-	Status  string                `json:"status"`
-}
-
-type SetSpaceTypingContent struct {
-	Type   string `json:"type"`
-	Typing bool   `json:"typing"`
+	Content SpaceTypingUpdateContent `json:"content"`
+	Status  string                   `json:"status"`
 }
 
 type SetSpaceTypingRequest struct {
+	// Agent shown as typing. It must be a participant in the Space.
 	SenderID string `json:"senderId"`
 	// True starts or refreshes typing; false stops it.
 	Typing bool `json:"typing"`
@@ -5701,21 +5700,66 @@ func (u SetSpaceTypingResponse) AsUnknownMessage() (UnknownMessage, error) {
 	return UnionAs[UnknownMessage](u.Union)
 }
 
-type SetupOrganizationOauthClientSecretCreatedResponse struct {
-	Value string `json:"value"`
+type ShareSpaceProfileConstraint struct {
+	Content SpaceProfileShareContent `json:"content"`
+	Status  string                   `json:"status"`
 }
 
-type SetupOrganizationOauthClientSecretResponse struct {
-	Value any `json:"value"`
+type ShareSpaceProfileRequest struct {
+	// Agent whose line's contact profile (name and photo) is shared. It must be a participant in the Space.
+	SenderID string `json:"senderId"`
+}
+
+type ShareSpaceProfileResponse struct{ Union }
+
+// Kind returns the "platform" discriminator, or "" when absent.
+func (u ShareSpaceProfileResponse) Kind() string { return u.Discriminator("platform") }
+
+// Status returns the "status" member, or "" when absent.
+func (u ShareSpaceProfileResponse) Status() string { return u.Discriminator("status") }
+
+// AsSmsMessage decodes the value as SmsMessage.
+func (u ShareSpaceProfileResponse) AsSmsMessage() (SmsMessage, error) {
+	return UnionAs[SmsMessage](u.Union)
+}
+
+// AsWhatsappMessage decodes the value as WhatsappMessage.
+func (u ShareSpaceProfileResponse) AsWhatsappMessage() (WhatsappMessage, error) {
+	return UnionAs[WhatsappMessage](u.Union)
+}
+
+// AsWhatsappBusinessMessage decodes the value as WhatsappBusinessMessage.
+func (u ShareSpaceProfileResponse) AsWhatsappBusinessMessage() (WhatsappBusinessMessage, error) {
+	return UnionAs[WhatsappBusinessMessage](u.Union)
+}
+
+// AsEmailMessage decodes the value as EmailMessage.
+func (u ShareSpaceProfileResponse) AsEmailMessage() (EmailMessage, error) {
+	return UnionAs[EmailMessage](u.Union)
+}
+
+// AsImessageMessage decodes the value as ImessageMessage.
+func (u ShareSpaceProfileResponse) AsImessageMessage() (ImessageMessage, error) {
+	return UnionAs[ImessageMessage](u.Union)
+}
+
+// AsTelegramMessage decodes the value as TelegramMessage.
+func (u ShareSpaceProfileResponse) AsTelegramMessage() (TelegramMessage, error) {
+	return UnionAs[TelegramMessage](u.Union)
+}
+
+// AsUnknownMessage decodes the value as UnknownMessage.
+func (u ShareSpaceProfileResponse) AsUnknownMessage() (UnknownMessage, error) {
+	return UnionAs[UnknownMessage](u.Union)
 }
 
 type SharedLineAssignment struct {
 	AssignedPhoneNumber string                       `json:"assignedPhoneNumber"`
-	AssignmentID        string                       `json:"assignmentId"`
 	CreatedAt           Timestamp                    `json:"createdAt"`
 	Email               *string                      `json:"email,omitempty"`
 	FirstName           *string                      `json:"firstName,omitempty"`
 	Handle              string                       `json:"handle"`
+	ID                  string                       `json:"id"`
 	LastName            *string                      `json:"lastName,omitempty"`
 	OptIn               SharedLineAssignmentOptIn    `json:"optIn"`
 	Platform            SharedLineAssignmentPlatform `json:"platform"`
@@ -5780,7 +5824,9 @@ type SipInboundCredentials struct {
 }
 
 type SipInboundCredentialsWithPassword struct {
+	// The password, at most 1,024 UTF-8 bytes. It's never returned.
 	Password string `json:"password"`
+	// The username, 1 to 256 characters after trimming.
 	Username string `json:"username"`
 }
 
@@ -5792,6 +5838,7 @@ type SipOutboundAuthentication struct {
 }
 
 type SipOutboundAuthenticationPolicy struct {
+	// `sha-256`, which is recommended, or `md5`, a weaker legacy option.
 	Algorithm SipAuthenticationAlgorithm `json:"algorithm"`
 }
 
@@ -6294,8 +6341,11 @@ type SpamClassification struct {
 }
 
 type SubscribeSsoRequest struct {
-	ExpectedAmount           string    `json:"expectedAmount"`
-	ExpectedCurrency         string    `json:"expectedCurrency"`
+	// The amount getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
+	ExpectedAmount string `json:"expectedAmount"`
+	// The currency getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
+	ExpectedCurrency string `json:"expectedCurrency"`
+	// The currentPeriodEnd getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
 	ExpectedCurrentPeriodEnd Timestamp `json:"expectedCurrentPeriodEnd"`
 }
 
@@ -6619,7 +6669,9 @@ const (
 )
 
 type TransferOrganizationOwnershipRequest struct {
-	ExpectedVersion   string `json:"expectedVersion"`
+	// The organization's current version, from getOrganization. A stale version returns 409.
+	ExpectedVersion string `json:"expectedVersion"`
+	// Account ID (pho_acc_...) of the active member who becomes the Owner.
 	NewOwnerAccountID string `json:"newOwnerAccountId"`
 }
 
@@ -6723,26 +6775,37 @@ type UnknownUserSnapshot struct {
 }
 
 type UpdateAccountRequest struct {
+	// First name to set, from 1 to 256 characters after surrounding whitespace is trimmed. Omit it to keep the current first name; it can't be cleared.
 	FirstName *string          `json:"firstName,omitempty"`
 	LastName  Nullable[string] `json:"lastName,omitzero"`
 }
 
 type UpdateAgentProfileRequest struct {
+	// Agent's first name, 1 to 128 characters after trimming. It can't be empty or null. Omit it to keep the current value.
 	FirstName *string          `json:"firstName,omitempty"`
 	LastName  Nullable[string] `json:"lastName,omitzero"`
 }
 
 type UpdateDefaultVoiceProfileRequest struct {
-	ExpectedVersion int64                        `json:"expectedVersion"`
+	// The profile's current `version`. Refused if the profile has changed since.
+	ExpectedVersion int64 `json:"expectedVersion"`
+	// How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Omit it to keep the current value.
 	MediaEncryption *VoiceProfileMediaEncryption `json:"mediaEncryption,omitempty"`
-	Protocol        *string                      `json:"protocol,omitempty"`
+	// The signaling protocol. Only `sip` is supported. Omit it to keep the current value.
+	Protocol *string `json:"protocol,omitempty"`
+}
+
+type UpdateOAuthGrantRequest struct {
+	ProjectScope OAuthGrantProjectScope `json:"projectScope"`
 }
 
 type UpdateOrganizationMemberRoleRequest struct {
+	// The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
 	ExpectedVersion string                                  `json:"expectedVersion"`
 	Role            UpdateOrganizationMemberRoleRequestRole `json:"role"`
 }
 
+// The member's new role. Only the Owner can make someone an Admin.
 type UpdateOrganizationMemberRoleRequestRole string
 
 const (
@@ -6765,25 +6828,34 @@ type UpdateOrganizationMemberRoleResponse struct {
 }
 
 type UpdateOrganizationOauthClientRequest struct {
-	Description  Nullable[string]                          `json:"description,omitzero"`
-	Name         *string                                   `json:"name,omitempty"`
+	Description Nullable[string] `json:"description,omitzero"`
+	// The application's name, 1 to 100 characters. Surrounding whitespace is trimmed.
+	Name *string `json:"name,omitempty"`
+	// Where the application may send users back after authorization: 1 to 10 URIs, each HTTPS or HTTP on a loopback host, matched exactly. With more than one, the authorization request names the one it uses. On update, the list replaces the current one.
 	RedirectUris []OrganizationOauthClientRedirectUriInput `json:"redirectUris,omitempty"`
-	Scopes       []string                                  `json:"scopes,omitempty"`
+	// Scopes the application may request, up to 20, each from listOauthScopes. An empty list makes a sign-in-only application. On update, the list replaces the current one.
+	Scopes []string `json:"scopes,omitempty"`
 }
 
 type UpdateOrganizationOauthClientResponse struct {
-	ClientID     string                               `json:"clientId"`
-	CreatedAt    Timestamp                            `json:"createdAt"`
-	Description  *string                              `json:"description"`
-	Name         string                               `json:"name"`
-	RedirectUris []OrganizationOauthClientRedirectUri `json:"redirectUris"`
-	Scopes       []string                             `json:"scopes"`
-	UpdatedAt    Timestamp                            `json:"updatedAt"`
+	CreatedAt   Timestamp `json:"createdAt"`
+	Description *string   `json:"description"`
+	// The OAuth client ID (client_...) the application authenticates with.
+	ID             string                               `json:"id"`
+	Name           string                               `json:"name"`
+	PreviousSecret *PreviousSecret                      `json:"previousSecret"`
+	RedirectUris   []OrganizationOauthClientRedirectUri `json:"redirectUris"`
+	Scopes         []string                             `json:"scopes"`
+	// The current secret's last characters.
+	SecretHint *string   `json:"secretHint"`
+	UpdatedAt  Timestamp `json:"updatedAt"`
 }
 
 type UpdateOrganizationRequest struct {
+	// The organization's current version, from getOrganization. A stale version returns 409.
 	ExpectedVersion string `json:"expectedVersion"`
-	Name            string `json:"name"`
+	// The organization's display name, 1 to 256 characters. Surrounding whitespace is trimmed.
+	Name string `json:"name"`
 }
 
 type UpdateOrganizationResponse struct {
@@ -6797,23 +6869,31 @@ type UpdateOrganizationResponse struct {
 }
 
 type UpdateOrganizationSsoPolicyRequest struct {
+	// The configuration's version from your last read. If the configuration has changed since, the request fails with 409 ORGANIZATION_SSO_CONFLICT; read it again and retry.
 	ExpectedVersion string `json:"expectedVersion"`
-	SSOJitEnabled   bool   `json:"ssoJitEnabled"`
+	// Whether people who sign in through the organization's SSO connection and have never been members join the organization as Viewers (just-in-time provisioning). Removed members aren't re-admitted this way, and existing members keep their roles.
+	SSOJitEnabled bool `json:"ssoJitEnabled"`
 }
 
 type UpdateProjectApiKeyRequest struct {
-	Permissions []ApiKeyPermission `json:"permissions"`
+	// What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
+	Permissions []ApiKeyPermission `json:"permissions,omitempty"`
 }
 
 type UpdateProjectRequest struct {
-	Name string `json:"name"`
+	// Display name, 1 to 256 characters after trimming.
+	Name *string `json:"name,omitempty"`
 }
 
 type UpdateServiceIdentityRequest struct {
-	ExpectedVersion string                 `json:"expectedVersion"`
-	Name            *string                `json:"name,omitempty"`
-	Permissions     []string               `json:"permissions,omitempty"`
-	Status          *ServiceIdentityStatus `json:"status,omitempty"`
+	// The Service Identity's current version, from getServiceIdentity. A stale version returns 409.
+	ExpectedVersion string `json:"expectedVersion"`
+	// The Service Identity's name, 1 to 256 characters. Surrounding whitespace is trimmed.
+	Name *string `json:"name,omitempty"`
+	// Permissions to grant, at least one, each from listServiceIdentityPermissions. On update, the list replaces the current one.
+	Permissions []string `json:"permissions,omitempty"`
+	// disabled stops the identity's API keys and M2M tokens from authorizing requests without revoking them; active lets them authorize again.
+	Status *ServiceIdentityStatus `json:"status,omitempty"`
 }
 
 type UpdateServiceIdentityResponse struct {
@@ -6831,14 +6911,18 @@ type UpdateServiceIdentityResponse struct {
 }
 
 type UpdateVoiceProfileInboundRequest struct {
-	Credentials     Nullable[SipInboundCredentialsWithPassword] `json:"credentials,omitzero"`
-	DestinationURI  *string                                     `json:"destinationUri,omitempty"`
-	ExpectedVersion int64                                       `json:"expectedVersion"`
+	Credentials Nullable[SipInboundCredentialsWithPassword] `json:"credentials,omitzero"`
+	// The SIP URI Photon delivers inbound calls to, such as `sips:agent@sip.example.com:5061`. `sips:` means TLS. `sip:` means UDP unless it adds `;transport=tcp` or `;transport=tls`. The host must be a public DNS name or IPv4 address. Omit it to keep the current destination.
+	DestinationURI *string `json:"destinationUri,omitempty"`
+	// The profile's current `version`. Refused if the profile has changed since.
+	ExpectedVersion int64 `json:"expectedVersion"`
 }
 
 type UpdateVoiceProfileOutboundAuthenticationRequest struct {
-	Authentication  SipOutboundAuthenticationPolicy `json:"authentication"`
-	ExpectedVersion int64                           `json:"expectedVersion"`
+	// The SIP Digest algorithm Photon challenges your outbound calls with: `sha-256`, which is recommended, or `md5`, a weaker legacy option. The password and username stay the same.
+	Authentication SipOutboundAuthenticationPolicy `json:"authentication"`
+	// The profile's current `version`. Refused if the profile has changed since.
+	ExpectedVersion int64 `json:"expectedVersion"`
 }
 
 type UpdateVoiceProfileOutboundAuthenticationResponse struct {
@@ -6847,18 +6931,25 @@ type UpdateVoiceProfileOutboundAuthenticationResponse struct {
 }
 
 type UpdateVoiceProfileRequest struct {
-	ExpectedVersion int64                        `json:"expectedVersion"`
+	// The profile's current `version`. Refused if the profile has changed since.
+	ExpectedVersion int64 `json:"expectedVersion"`
+	// How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Omit it to keep the current value.
 	MediaEncryption *VoiceProfileMediaEncryption `json:"mediaEncryption,omitempty"`
-	Name            *string                      `json:"name,omitempty"`
-	Protocol        *string                      `json:"protocol,omitempty"`
+	// The profile's new name, 1 to 100 characters after trimming. Omit it to keep the current name.
+	Name *string `json:"name,omitempty"`
+	// The signaling protocol. Only `sip` is supported. Omit it to keep the current value.
+	Protocol *string `json:"protocol,omitempty"`
 }
 
 type UpdateWebhookDestinationRequest struct {
-	Description   Nullable[string]          `json:"description,omitzero"`
-	EnabledEvents *WebhookEventSelection    `json:"enabledEvents,omitempty"`
-	Name          *string                   `json:"name,omitempty"`
-	Status        *WebhookDestinationStatus `json:"status,omitempty"`
-	// HTTPS URL without credentials or a fragment.
+	Description Nullable[string] `json:"description,omitzero"`
+	// New event selection, replacing the current one: up to 256 distinct types from the destination's API version, or `["*"]` alone for every event. Changing the selection is refused with `409 FAILED_PRECONDITION` while the API version is deprecated.
+	EnabledEvents *WebhookEventSelection `json:"enabledEvents,omitempty"`
+	// New display name, up to 256 characters.
+	Name *string `json:"name,omitempty"`
+	// `enabled` resumes deliveries and `disabled` pauses them.
+	Status *WebhookDestinationStatus `json:"status,omitempty"`
+	// New HTTPS URL that receives the deliveries, without credentials or a fragment.
 	URL *string `json:"url,omitempty"`
 }
 
@@ -7066,6 +7157,7 @@ func (u UserSnapshotInput) AsTelegramUserSnapshot() (TelegramUserSnapshot, error
 }
 
 type VerifyTenDlcBrandOtpRequest struct {
+	// The verification code sent by text message to the brand's phone.
 	OtpPin string `json:"otpPin"`
 }
 
@@ -7089,9 +7181,12 @@ type VoiceLineProfileAssignment struct {
 }
 
 type VoiceLineProfileAssignmentUpdate struct {
-	ExpectedVersion int64   `json:"expectedVersion"`
-	ProfileID       *string `json:"profileId"`
-	ResourceID      string  `json:"resourceId"`
+	// The line's current `resourceVersion`, as `GET /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile` returns it. Refused if the line has changed since.
+	ExpectedVersion int64 `json:"expectedVersion"`
+	// An additional profile's ID, `pho_vpf_…`, or `null` to follow the project default.
+	ProfileID *string `json:"profileId"`
+	// The line's resource ID, `pho_res_…`.
+	ResourceID string `json:"resourceId"`
 }
 
 type VoiceMetadata struct {
@@ -7113,11 +7208,11 @@ const (
 type VoiceProfile struct {
 	Configuration   VoiceProfileConfiguration   `json:"configuration"`
 	CreatedAt       Timestamp                   `json:"createdAt"`
+	ID              string                      `json:"id"`
 	IsDefault       bool                        `json:"isDefault"`
 	LineCount       int64                       `json:"lineCount"`
 	MediaEncryption VoiceProfileMediaEncryption `json:"mediaEncryption"`
 	Name            string                      `json:"name"`
-	ProfileID       string                      `json:"profileId"`
 	ProjectID       string                      `json:"projectId"`
 	Protocol        string                      `json:"protocol"`
 	UpdatedAt       Timestamp                   `json:"updatedAt"`

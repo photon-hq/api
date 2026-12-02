@@ -4,7 +4,7 @@ icon: x
 description: "Unassign Voice line profile: unassignVoiceLineProfile in the TypeScript, Python, Rust and Go clients."
 ---
 
-`DELETE /v1/projects/{id}/platforms/voice/lines/{resourceId}/profile`
+`DELETE /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
 Removes a line's explicit override when the resource version matches so the line follows the project default. Profiles and the pstn_voice ability are unchanged. Requires platforms:write bound to the path project.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.unassign_voice_line_profile(input: UnassignVoiceLinePr
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.unassign_voice_line_profile(id: String, resource_id: String, expected_version: i64).await -> Result<ResponseValue<()>, Error<UnassignVoiceLineProfileError>>
+client.unassign_voice_line_profile(project_id: String, resource_id: String, expected_version: i64).await -> Result<ResponseValue<()>, Error<UnassignVoiceLineProfileError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 await photon.projects.platforms.unassignVoiceLineProfile({
   path: {
-    id: "id",
+    projectId: "projectId",
     resourceId: "resourceId",
   },
   query: {
@@ -59,7 +59,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 photon.projects.platforms.unassign_voice_line_profile(
     UnassignVoiceLineProfileInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
             "resourceId": "resourceId",
         },
         "query": {
@@ -77,7 +77,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 client
-    .unassign_voice_line_profile("id".to_owned(), "resourceId".to_owned(), 1)
+    .unassign_voice_line_profile("projectId".to_owned(), "resourceId".to_owned(), 1)
     .await
     .map_err(|error| format!("{error:?}"))?;
 ```
@@ -93,7 +93,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 err := client.Projects.Platforms.UnassignVoiceLineProfile(ctx, &photonapi.UnassignVoiceLineProfileParams{
-	ID: "id",
+	ProjectID: "projectId",
 	ResourceID: "resourceId",
 	ExpectedVersion: 1,
 })
@@ -110,16 +110,16 @@ if err != nil {
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField path="resourceId" type={"string"} required>
-
+The resource's ID, `pho_res_…`, as `GET /v1/projects/&#123;projectId&#125;/platforms/resources` lists it.
 </ParamField>
 
 <ParamField query="expectedVersion" type={"integer"} required>
-
+The line's current `resourceVersion`, as `GET /v1/projects/&#123;projectId&#125;/platforms/voice/lines/&#123;resourceId&#125;/profile` returns it. Refused if the line has changed since.
 </ParamField>
 
 

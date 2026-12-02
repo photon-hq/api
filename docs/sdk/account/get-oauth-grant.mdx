@@ -1,0 +1,171 @@
+---
+title: "Get OAuth grant"
+icon: arrow-down-left
+description: "Get OAuth grant: getOAuthGrant in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/account/oauth/grants/{grantId}`
+
+Returns one of the authenticated user's active grants. A revoked grant answers 404.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.account.getOAuthGrant(input: GetOAuthGrantInput, options?: RequestOptions): Promise<GetOAuthGrantOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.account.get_oauth_grant(input: GetOAuthGrantInput, *, options: RequestOptions | None = None) -> models.OAuthGrant
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_oauth_grant(grant_id: String).await -> Result<ResponseValue<types::OAuthGrant>, Error<GetOauthGrantError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Account.GetOAuthGrant(ctx context.Context, params *GetOAuthGrantParams, opts ...RequestOption) (*OAuthGrant, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.account.getOAuthGrant({
+  path: {
+    grantId: "pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import GetOAuthGrantInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.account.get_oauth_grant(
+    GetOAuthGrantInput.model_validate({
+        "path": {
+            "grantId": "pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_oauth_grant("pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Account.GetOAuthGrant(ctx, &photonapi.GetOAuthGrantParams{
+	GrantID: "pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "client": {
+    "id": "string",
+    "idHost": null,
+    "name": null,
+    "privacyPolicyUrl": null,
+    "redirectHost": null,
+    "source": null,
+    "termsOfServiceUrl": null,
+    "verified": true,
+    "websiteUrl": null
+  },
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "id": "string",
+  "organizationId": "string",
+  "projectScope": {
+    "mode": "all"
+  },
+  "scopes": [
+    "string"
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="grantId" type={"string"} required>
+Grant identifier from the grant list.
+</ParamField>
+
+
+## Returns
+
+**`200`** The grant. OAuthGrant
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="client" type={"OAuthGrantClient"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Grant identifier, prefixed with pho_grt_.
+</ResponseField>
+
+<ResponseField name="organizationId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectScope" type={"OAuthGrantProjectScope"} required>
+Every current and future project of the organization (all), or only the listed projects (selected).
+</ResponseField>
+
+<ResponseField name="scopes" type={"array of string"} required>
+Scopes the user granted.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

@@ -4,7 +4,7 @@ icon: x
 description: "Disconnect WhatsApp Business account: disconnectWhatsappBusinessAccount in the TypeScript, Python, Rust and Go clients."
 ---
 
-`DELETE /v1/projects/{id}/platforms/whatsapp-business/account`
+`DELETE /v1/projects/{projectId}/platforms/whatsapp-business/account`
 
 Disconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Requires Idempotency-Key. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.disconnect_whatsapp_business_account(input: Disconnect
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.disconnect_whatsapp_business_account(idempotency_key: String, id: String).await -> Result<ResponseValue<DisconnectWhatsappBusinessAccountResponse>, Error<DisconnectWhatsappBusinessAccountError>>
+client.disconnect_whatsapp_business_account(idempotency_key: String, project_id: String).await -> Result<ResponseValue<DisconnectWhatsappBusinessAccountResponse>, Error<DisconnectWhatsappBusinessAccountError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.disconnectWhatsappBusinessAccount({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
   headers: {
     idempotencyKey: "idempotencyKey",
@@ -58,7 +58,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.disconnect_whatsapp_business_account(
     DisconnectWhatsappBusinessAccountInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
         "headers": {
             "Idempotency-Key": "idempotencyKey",
@@ -75,7 +75,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .disconnect_whatsapp_business_account("idempotencyKey".to_owned(), "id".to_owned())
+    .disconnect_whatsapp_business_account("idempotencyKey".to_owned(), "projectId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -93,7 +93,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.DisconnectWhatsappBusinessAccount(ctx, &photonapi.DisconnectWhatsappBusinessAccountParams{
 	IdempotencyKey: "idempotencyKey",
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -170,8 +170,8 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 

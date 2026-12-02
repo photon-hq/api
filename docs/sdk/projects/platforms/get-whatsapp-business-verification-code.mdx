@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Get WhatsApp Business verification code: getWhatsappBusinessVerificationCode in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/whatsapp-business/numbers/{resourceId}/verification-code`
+`GET /v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code`
 
 Returns the latest six-digit WhatsApp Business ownership code received by SMS for an active Photon VOIP number, but only when its provider timestamp is strictly newer than the required receivedAfter boundary. receivedAfter must be an RFC 3339 timestamp between this request's arrival time and two minutes before it; once it expires, restart Meta's verification flow with a new boundary. A missing newer code is a retryable 404 with Retry-After: 2. Poll after 2, 4, 8, then 10 seconds, applying ±20% jitter and capping later intervals at 10 seconds. Stop when the original boundary is two minutes old. Responses are never cached. Requires the platforms:write permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.get_whatsapp_business_verification_code(input: GetWhat
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_whatsapp_business_verification_code(id: String, resource_id: String, received_after: DateTime).await -> Result<ResponseValue<types::GetWhatsappBusinessVerificationCodeResponse>, Error<GetWhatsappBusinessVerificationCodeError>>
+client.get_whatsapp_business_verification_code(project_id: String, resource_id: String, received_after: DateTime).await -> Result<ResponseValue<types::GetWhatsappBusinessVerificationCodeResponse>, Error<GetWhatsappBusinessVerificationCodeError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.getWhatsappBusinessVerificationCode({
   path: {
-    id: "id",
+    projectId: "projectId",
     resourceId: "resourceId",
   },
   query: {
@@ -59,7 +59,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.get_whatsapp_business_verification_code(
     GetWhatsappBusinessVerificationCodeInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
             "resourceId": "resourceId",
         },
         "query": {
@@ -78,7 +78,7 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .get_whatsapp_business_verification_code(
-        "id".to_owned(),
+        "projectId".to_owned(),
         "resourceId".to_owned(),
         serde_json::from_value(serde_json::json!("2026-01-01T00:00:00Z"))?,
     )
@@ -98,7 +98,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.GetWhatsappBusinessVerificationCode(ctx, &photonapi.GetWhatsappBusinessVerificationCodeParams{
-	ID: "id",
+	ProjectID: "projectId",
 	ResourceID: "resourceId",
 	ReceivedAfter: "2026-01-01T00:00:00Z",
 })
@@ -126,16 +126,16 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField path="resourceId" type={"string"} required>
-
+The resource's ID, `pho_res_…`, as `GET /v1/projects/&#123;projectId&#125;/platforms/resources` lists it.
 </ParamField>
 
 <ParamField query="receivedAfter" type={"string (date-time)"} required>
-
+The time you captured just before starting Meta's verification flow, as an RFC 3339 timestamp. Only a code received strictly after it is returned. It can't be later than this request or more than two minutes before it.
 </ParamField>
 
 

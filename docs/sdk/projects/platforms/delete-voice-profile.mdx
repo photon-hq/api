@@ -4,7 +4,7 @@ icon: x
 description: "Delete Voice profile: deleteVoiceProfile in the TypeScript, Python, Rust and Go clients."
 ---
 
-`DELETE /v1/projects/{id}/platforms/voice/profiles/{profileId}`
+`DELETE /v1/projects/{projectId}/platforms/voice/profiles/{profileId}`
 
 Deletes an additional profile when expectedVersion matches. Assigned profiles require force=true, which atomically removes every stored override so affected lines follow the default. The default can never be deleted. Requires platforms:write bound to the path project.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.delete_voice_profile(input: DeleteVoiceProfileInput, *
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.delete_voice_profile(id: String, profile_id: String, expected_version: i64, params: Option<DeleteVoiceProfileParams>).await -> Result<ResponseValue<()>, Error<DeleteVoiceProfileError>>
+client.delete_voice_profile(profile_id: String, project_id: String, expected_version: i64, params: Option<DeleteVoiceProfileParams>).await -> Result<ResponseValue<()>, Error<DeleteVoiceProfileError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,8 +40,8 @@ const photon = new Photon({
 });
 await photon.projects.platforms.deleteVoiceProfile({
   path: {
-    id: "id",
     profileId: "profileId",
+    projectId: "projectId",
   },
   query: {
     expectedVersion: 1,
@@ -59,8 +59,8 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 photon.projects.platforms.delete_voice_profile(
     DeleteVoiceProfileInput.model_validate({
         "path": {
-            "id": "id",
             "profileId": "profileId",
+            "projectId": "projectId",
         },
         "query": {
             "expectedVersion": 1,
@@ -77,7 +77,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 client
-    .delete_voice_profile("id".to_owned(), "profileId".to_owned(), 1, None)
+    .delete_voice_profile("profileId".to_owned(), "projectId".to_owned(), 1, None)
     .await
     .map_err(|error| format!("{error:?}"))?;
 ```
@@ -93,8 +93,8 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 err := client.Projects.Platforms.DeleteVoiceProfile(ctx, &photonapi.DeleteVoiceProfileParams{
-	ID: "id",
 	ProfileID: "profileId",
+	ProjectID: "projectId",
 	ExpectedVersion: 1,
 })
 if err != nil {
@@ -110,20 +110,20 @@ if err != nil {
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="profileId" type={"string"} required>
+The Voice profile's ID, `pho_vpf_…`.
 </ParamField>
 
-<ParamField path="profileId" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField query="expectedVersion" type={"integer"} required>
-
+The profile's current `version`. Refused if the profile has changed since.
 </ParamField>
 
 <ParamField query="force" type={"DeleteVoiceProfileForceInput"}>
-
+`true` deletes a profile that lines are assigned to and moves those lines back to the project default. Without it, deleting an assigned profile is refused.
 </ParamField>
 
 

@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Get default Voice profile: getDefaultVoiceProfile in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/voice/profiles/default`
+`GET /v1/projects/{projectId}/platforms/voice/profiles/default`
 
 Gets the profile currently selected as the project default, including its optional inbound delivery state. Requires platforms:read bound to the path project.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.get_default_voice_profile(input: GetDefaultVoiceProfil
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_default_voice_profile(id: String).await -> Result<ResponseValue<types::VoiceProfile>, Error<GetDefaultVoiceProfileError>>
+client.get_default_voice_profile(project_id: String).await -> Result<ResponseValue<types::VoiceProfile>, Error<GetDefaultVoiceProfileError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.getDefaultVoiceProfile({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.get_default_voice_profile(
     GetDefaultVoiceProfileInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_default_voice_profile("id".to_owned())
+    .get_default_voice_profile("projectId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.GetDefaultVoiceProfile(ctx, &photonapi.GetDefaultVoiceProfileParams{
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -104,11 +104,11 @@ _ = result
     "outbound": null
   },
   "createdAt": "2026-01-01T00:00:00.000Z",
+  "id": "string",
   "isDefault": true,
   "lineCount": 0,
   "mediaEncryption": "auto",
   "name": "string",
-  "profileId": "string",
   "projectId": "string",
   "protocol": "sip",
   "updatedAt": "2026-01-01T00:00:00.000Z",
@@ -124,8 +124,8 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 
@@ -143,6 +143,10 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 
 </ResponseField>
 
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
 <ResponseField name="isDefault" type={"boolean"} required>
 
 </ResponseField>
@@ -156,10 +160,6 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 </ResponseField>
 
 <ResponseField name="name" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="profileId" type={"string"} required>
 
 </ResponseField>
 

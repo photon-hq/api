@@ -89,6 +89,7 @@ test("validates exact API and authentication URLs without rewriting the contract
   const source = contract();
   const before = structuredClone(source);
   validateSchemaTarget(source, target);
+  assert.throws(() => validateSchemaTarget({ ...source, "x-photon-api-version": "2026-07-01" }, target), /Deprecated OpenAPI/);
   assert.deepEqual(source, before);
   assert.deepEqual(authOrigins(target), ["https://identity.example.test"]);
   assert.throws(() => validateSchemaTarget({ ...source, servers: [{ url: "https://api.staging.example.test" }] }, target), /server/);
@@ -174,13 +175,16 @@ test("binding supports OIDC and every OAuth flow without changing scopes or secu
   assert.deepEqual(bindSchemaTarget(output, target, sourceConfig), source);
 });
 
-test("all three runtime modules are deterministic and use the selected default", () => {
-  const target = validateSdkConfig(config);
-  const generated = runtimeFiles(target);
-  assert.deepEqual(generated, runtimeFiles(target));
-  assert.equal(Object.keys(generated).length, 3);
-  for (const contents of Object.values(generated)) {
-    assert.ok(contents.includes(config.defaultBaseUrl));
+test("all four runtime modules record the selected date and source hash", () => {
+  const target = validateSdkConfig({ ...config, apiVersion: "2026-07-01" });
+  const hash = "a".repeat(64);
+  const generated = runtimeFiles(target, hash);
+  assert.deepEqual(generated, runtimeFiles(target, hash));
+  assert.equal(Object.keys(generated).length, 4);
+  for (const [path, contents] of Object.entries(generated)) {
+    if (!path.startsWith("packages/go/")) assert.ok(contents.includes(config.defaultBaseUrl));
+    assert.ok(contents.includes(target.apiVersion!));
+    assert.ok(contents.includes(hash));
     assert.ok(!contents.includes("staging"));
   }
 });

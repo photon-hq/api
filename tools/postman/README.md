@@ -1,6 +1,6 @@
 # Postman generation
 
-`openapi-to-postmanv2` 6.3.3 is the official Postman converter, pinned with its
+`openapi-to-postmanv2` 6.4.5 is the official Postman converter, pinned with its
 lockfile. It is development tooling, never a dependency of the published SDKs.
 Run `node tools/postman/run.mjs` from the prepared public source tree. It reads
 the saved public OpenAPI and writes `postman/collection.json`; publishing copies
@@ -97,25 +97,34 @@ the hosted copy until the next release, which replaces the whole collection.
 ## Dependency assessment
 
 Verdict: **APPROVE WITH CAVEATS** for offline generation, assessed September 17,
-2026. The converter is maintained by Postman, supports OpenAPI 3.1, requires Node
+2026 and reassessed for converter 6.4.5 on December 1, 2026. The converter is maintained by Postman, supports OpenAPI 3.1, requires Node
 18+, and is Apache-2.0 licensed. This project uses Node 26. No existing dependency
 in the SDK toolchain performs the requested conversion.
 
 - [Official converter and documentation](https://github.com/postmanlabs/openapi-to-postman)
 - [Converter license](https://github.com/postmanlabs/openapi-to-postman/blob/develop/LICENSE.md)
 - [Faker advisory GHSA-qxc2-j82w-r537](https://github.com/advisories/GHSA-qxc2-j82w-r537)
+- [Upstream Faker upgrade, postman-collection#1390](https://github.com/postmanlabs/postman-collection/issues/1390)
 
-Postman's collection library currently requires Faker 5.5.3, which is deprecated
-and falls in the advisory's affected range. Faker 10.6.0 fixes the advisory but
-breaks the library's old imports/API. Keep the compatible version for this
-restricted generation use until upstream supports a patched version. Do not
-use this exception in an application or a request-serving process.
+The converter reaches Faker only through Postman's collection library:
+`postman-collection` 5.3.1, its latest release, requires exactly Faker 5.5.3,
+which is deprecated and falls in the advisory's affected range (10.4.0 and
+earlier). Faker 10.5.0 fixes the advisory, but the library cannot load with it:
+its dynamic-variable table reads Faker 5 namespaces such as `faker.address`,
+which later Faker releases removed, so an override stops the converter from
+loading. Keep the compatible version for this restricted generation use until
+upstream supports a patched version. Do not use this exception in an
+application or a request-serving process.
 
-Inspection found no direct use of the affected Faker string-template evaluator
-in the converter/collection library. Postman's schema example generation uses
-its separate bundled JSON Schema faker. This is an exposure assessment, not
-proof that every possible input is safe. Tests exercise conversion with the
-Faker evaluator disabled.
+The advisory's code runs only through Faker's string-template evaluator
+(`fake()` in Faker 5). Inspection of the 6.4.5 tree found that the only module
+that loads Faker is the collection library's dynamic-variable table, which maps
+each `{{$random…}}` variable to a fixed Faker generator. No installed package
+calls the evaluator, and the converter never resolves dynamic variables.
+Postman's schema example generation uses its separate bundled JSON Schema
+faker. The converter's only input is the reviewed public contract. This is an
+exposure assessment, not proof that every possible input is safe. Tests
+exercise conversion with the Faker evaluator disabled.
 
 The other reported transitive issues are addressed with pinned patched
 `js-yaml`, `yaml`, `uuid` and `fast-uri`. `node tools/postman/check-audit.mjs`

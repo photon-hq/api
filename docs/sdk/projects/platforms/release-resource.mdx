@@ -4,7 +4,7 @@ icon: x
 description: "Release resource: releaseResource in the TypeScript, Python, Rust and Go clients."
 ---
 
-`DELETE /v1/projects/{id}/platforms/resources/{resourceId}`
+`DELETE /v1/projects/{projectId}/platforms/resources/{resourceId}`
 
 Gives one resource back, whatever it is. What that means is the resource's own business: an SMS number goes back to the provider and is retired, a dedicated iMessage line goes back to the shared pool and stays in existence for someone else to claim. Either way the provider is contacted first where there is one, then a single transaction disables every ability, ends the project's hold and closes the charge period — so a provider that refuses leaves the resource exactly as it was, still owned and still billed. A WhatsApp Business sender is the exception: Meta never holds its release. A number on a Photon VoIP line is deregistered as a best effort, tried up to three times, a second or two apart, only while the failure is temporary; a number the customer brought is not sent to Meta at all; the sender is retired either way, and the number stays in the customer's WhatsApp Business Account. Usually finishes inside this request and answers 200; if the provider is slow it answers 202 and the Location points at the operation to poll. The decrement runs behind the answer either way, so the resource is gone when you are told it is. Takes no Idempotency-Key — releasing the same resource twice is the same request. Releasing one that is already gone answers 404. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_RELEASE_FAILED`, `NUMBER_RELEASE_FAILED`, `RESOURCE_NOT_FOUND`, `TELEGRAM_RELEASE_FAILED`, `WHATSAPP_SENDER_RELEASE_FAILED`.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.release_resource(input: ReleaseResourceInput, *, optio
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.release_resource(id: String, resource_id: String).await -> Result<ResponseValue<ReleaseResourceResponse>, Error<ReleaseResourceError>>
+client.release_resource(project_id: String, resource_id: String).await -> Result<ResponseValue<ReleaseResourceResponse>, Error<ReleaseResourceError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.releaseResource({
   path: {
-    id: "id",
+    projectId: "projectId",
     resourceId: "resourceId",
   },
 });
@@ -56,7 +56,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.release_resource(
     ReleaseResourceInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
             "resourceId": "resourceId",
         },
     })
@@ -71,7 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .release_resource("id".to_owned(), "resourceId".to_owned())
+    .release_resource("projectId".to_owned(), "resourceId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -88,7 +88,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.ReleaseResource(ctx, &photonapi.ReleaseResourceParams{
-	ID: "id",
+	ProjectID: "projectId",
 	ResourceID: "resourceId",
 })
 if err != nil {
@@ -162,12 +162,12 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField path="resourceId" type={"string"} required>
-
+The resource's ID, `pho_res_…`, as `GET /v1/projects/&#123;projectId&#125;/platforms/resources` lists it.
 </ParamField>
 
 

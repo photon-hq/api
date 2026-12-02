@@ -142,11 +142,11 @@ Identifies one logical mutation across retries.
 ## Body
 
 <ParamField body="firstName" type={"string"}>
-
+First name to set, from 1 to 256 characters after surrounding whitespace is trimmed. Omit it to keep the current first name; it can't be cleared.
 </ParamField>
 
 <ParamField body="lastName" type={"string | null"}>
-
+Last name to set, from 1 to 256 characters after surrounding whitespace is trimmed. Send null to clear it, or omit it to keep the current last name.
 </ParamField>
 
 

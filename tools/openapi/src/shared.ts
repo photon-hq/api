@@ -3,19 +3,24 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { canonicalize } from "json-canonicalize";
+import { isObject, pascalCase, type JsonObject, type JsonValue } from "./contract-naming.js";
+
+/** The JSON helpers the contract naming rules define, shared with every tool. */
+export { isObject, pascalCase };
+export type { JsonObject, JsonValue };
 
 export const repositoryRoot = resolve(import.meta.dirname, "../../..");
 
 /**
- * SDK packages present in this checkout. The internal repository has all
- * three; each public language repository has exactly one, and generation only
- * writes the packages that exist.
+ * SDK packages present in this checkout. Generation only writes packages
+ * that exist in the selected tree.
  */
-export function sdkPackages(root = repositoryRoot): { typescript: boolean; python: boolean; rust: boolean } {
+export function sdkPackages(root = repositoryRoot): { typescript: boolean; python: boolean; rust: boolean; go: boolean } {
   return {
     typescript: existsSync(resolve(root, "packages/typescript")),
     python: existsSync(resolve(root, "packages/python")),
     rust: existsSync(resolve(root, "packages/rust")),
+    go: existsSync(resolve(root, "packages/go")),
   };
 }
 
@@ -37,19 +42,6 @@ export function contractPath(root = repositoryRoot): string {
   return config.schemaPath;
 }
 
-export type JsonObject = { [key: string]: JsonValue };
-export type JsonValue =
-  | null
-  | boolean
-  | number
-  | string
-  | JsonValue[]
-  | JsonObject;
-
-export function isObject(value: unknown): value is JsonObject {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
 export async function readJson<T = JsonValue>(path: string): Promise<T> {
   return JSON.parse(await readFile(path, "utf8")) as T;
 }
@@ -67,16 +59,6 @@ export async function writeAtomic(path: string, contents: string): Promise<void>
   const temporaryPath = `${path}.tmp`;
   await writeFile(temporaryPath, contents, "utf8");
   await rename(temporaryPath, path);
-}
-
-export function pascalCase(value: string): string {
-  const words = value
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .split(/[^A-Za-z0-9]+/)
-    .filter(Boolean);
-  return words
-    .map((word) => `${word[0]?.toUpperCase() ?? ""}${word.slice(1)}`)
-    .join("");
 }
 
 /**
@@ -99,4 +81,3 @@ export function assert(condition: unknown, message: string): asserts condition {
     throw new Error(message);
   }
 }
-

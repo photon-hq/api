@@ -14,12 +14,12 @@ photon.account.listAccountServiceKeys(input?: ListAccountServiceKeysInput, optio
 ```
 `GET /v1/account/service-keys`
 
-**[List connected applications](/api-client/sdk/account/list-authorized-applications)**
+**[List OAuth grants](/api-client/sdk/account/list-oauth-grants)**
 
 ```typescript TypeScript
-photon.account.listAuthorizedApplications(input?: ListAuthorizedApplicationsInput, options?: RequestOptions): Promise<ListAuthorizedApplicationsOutput>
+photon.account.listOAuthGrants(input?: ListOAuthGrantsInput, options?: RequestOptions): Promise<ListOAuthGrantsOutput>
 ```
-`GET /v1/account/oauth/authorized-applications`
+`GET /v1/account/oauth/grants`
 
 **[Get account](/api-client/sdk/account/get)**
 
@@ -27,6 +27,13 @@ photon.account.listAuthorizedApplications(input?: ListAuthorizedApplicationsInpu
 photon.account.get(input?: GetAccountInput, options?: RequestOptions): Promise<GetAccountOutput>
 ```
 `GET /v1/account`
+
+**[Get OAuth grant](/api-client/sdk/account/get-oauth-grant)**
+
+```typescript TypeScript
+photon.account.getOAuthGrant(input: GetOAuthGrantInput, options?: RequestOptions): Promise<GetOAuthGrantOutput>
+```
+`GET /v1/account/oauth/grants/{grantId}`
 
 **[Create Account Service Key](/api-client/sdk/account/create-account-service-key)**
 
@@ -56,6 +63,13 @@ photon.account.update(input: UpdateAccountInput, options?: RequestOptions): Prom
 ```
 `PATCH /v1/account`
 
+**[Update OAuth grant projects](/api-client/sdk/account/update-oauth-grant)**
+
+```typescript TypeScript
+photon.account.updateOAuthGrant(input: UpdateOAuthGrantInput, options?: RequestOptions): Promise<UpdateOAuthGrantOutput>
+```
+`PATCH /v1/account/oauth/grants/{grantId}`
+
 **[Delete account](/api-client/sdk/account/delete)**
 
 ```typescript TypeScript
@@ -77,12 +91,12 @@ photon.account.revokeAccountServiceKey(input: RevokeAccountServiceKeyInput, opti
 ```
 `DELETE /v1/account/service-keys/{serviceKeyId}`
 
-**[Revoke connected application](/api-client/sdk/account/revoke-authorized-application)**
+**[Revoke OAuth grant](/api-client/sdk/account/revoke-oauth-grant)**
 
 ```typescript TypeScript
-photon.account.revokeAuthorizedApplication(input: RevokeAuthorizedApplicationInput, options?: RequestOptions): Promise<RevokeAuthorizedApplicationOutput>
+photon.account.revokeOAuthGrant(input: RevokeOAuthGrantInput, options?: RequestOptions): Promise<RevokeOAuthGrantOutput>
 ```
-`DELETE /v1/account/oauth/authorized-applications/{applicationId}`
+`DELETE /v1/account/oauth/grants/{grantId}`
 
 </Tab>
 <Tab title="Python">
@@ -93,12 +107,12 @@ photon.account.list_account_service_keys(input: ListAccountServiceKeysInput | No
 ```
 `GET /v1/account/service-keys`
 
-**[List connected applications](/api-client/sdk/account/list-authorized-applications)**
+**[List OAuth grants](/api-client/sdk/account/list-oauth-grants)**
 
 ```python Python
-photon.account.list_authorized_applications(input: ListAuthorizedApplicationsInput | None = None, *, options: RequestOptions | None = None,) -> models.ListAuthorizedApplicationsResponse
+photon.account.list_oauth_grants(input: ListOAuthGrantsInput | None = None, *, options: RequestOptions | None = None) -> models.ListOAuthGrantsResponse
 ```
-`GET /v1/account/oauth/authorized-applications`
+`GET /v1/account/oauth/grants`
 
 **[Get account](/api-client/sdk/account/get)**
 
@@ -106,6 +120,13 @@ photon.account.list_authorized_applications(input: ListAuthorizedApplicationsInp
 photon.account.get(input: GetAccountInput | None = None, *, options: RequestOptions | None = None) -> models.Account
 ```
 `GET /v1/account`
+
+**[Get OAuth grant](/api-client/sdk/account/get-oauth-grant)**
+
+```python Python
+photon.account.get_oauth_grant(input: GetOAuthGrantInput, *, options: RequestOptions | None = None) -> models.OAuthGrant
+```
+`GET /v1/account/oauth/grants/{grantId}`
 
 **[Create Account Service Key](/api-client/sdk/account/create-account-service-key)**
 
@@ -135,6 +156,13 @@ photon.account.update(input: UpdateAccountInput, *, options: RequestOptions | No
 ```
 `PATCH /v1/account`
 
+**[Update OAuth grant projects](/api-client/sdk/account/update-oauth-grant)**
+
+```python Python
+photon.account.update_oauth_grant(input: UpdateOAuthGrantInput, *, options: RequestOptions | None = None) -> models.OAuthGrant
+```
+`PATCH /v1/account/oauth/grants/{grantId}`
+
 **[Delete account](/api-client/sdk/account/delete)**
 
 ```python Python
@@ -156,12 +184,12 @@ photon.account.revoke_account_service_key(input: RevokeAccountServiceKeyInput, *
 ```
 `DELETE /v1/account/service-keys/{serviceKeyId}`
 
-**[Revoke connected application](/api-client/sdk/account/revoke-authorized-application)**
+**[Revoke OAuth grant](/api-client/sdk/account/revoke-oauth-grant)**
 
 ```python Python
-photon.account.revoke_authorized_application(input: RevokeAuthorizedApplicationInput, *, options: RequestOptions | None = None) -> None
+photon.account.revoke_oauth_grant(input: RevokeOAuthGrantInput, *, options: RequestOptions | None = None) -> None
 ```
-`DELETE /v1/account/oauth/authorized-applications/{applicationId}`
+`DELETE /v1/account/oauth/grants/{grantId}`
 
 </Tab>
 <Tab title="Rust">
@@ -172,12 +200,12 @@ client.list_account_service_keys().await -> Result<ResponseValue<types::ListAcco
 ```
 `GET /v1/account/service-keys`
 
-**[List connected applications](/api-client/sdk/account/list-authorized-applications)**
+**[List OAuth grants](/api-client/sdk/account/list-oauth-grants)**
 
 ```rust Rust
-client.list_authorized_applications(params: Option<ListAuthorizedApplicationsParams>).await -> Result<ResponseValue<types::ListAuthorizedApplicationsResponse>, Error<ListAuthorizedApplicationsError>>
+client.list_oauth_grants(params: Option<ListOauthGrantsParams>).await -> Result<ResponseValue<types::ListOAuthGrantsResponse>, Error<ListOauthGrantsError>>
 ```
-`GET /v1/account/oauth/authorized-applications`
+`GET /v1/account/oauth/grants`
 
 **[Get account](/api-client/sdk/account/get)**
 
@@ -185,6 +213,13 @@ client.list_authorized_applications(params: Option<ListAuthorizedApplicationsPar
 client.get_account().await -> Result<ResponseValue<types::Account>, Error<GetAccountError>>
 ```
 `GET /v1/account`
+
+**[Get OAuth grant](/api-client/sdk/account/get-oauth-grant)**
+
+```rust Rust
+client.get_oauth_grant(grant_id: String).await -> Result<ResponseValue<types::OAuthGrant>, Error<GetOauthGrantError>>
+```
+`GET /v1/account/oauth/grants/{grantId}`
 
 **[Create Account Service Key](/api-client/sdk/account/create-account-service-key)**
 
@@ -214,6 +249,13 @@ client.update_account(idempotency_key: String, body: &types::UpdateAccountReques
 ```
 `PATCH /v1/account`
 
+**[Update OAuth grant projects](/api-client/sdk/account/update-oauth-grant)**
+
+```rust Rust
+client.update_oauth_grant(grant_id: String, body: &types::UpdateOAuthGrantRequest).await -> Result<ResponseValue<types::OAuthGrant>, Error<UpdateOauthGrantError>>
+```
+`PATCH /v1/account/oauth/grants/{grantId}`
+
 **[Delete account](/api-client/sdk/account/delete)**
 
 ```rust Rust
@@ -235,12 +277,12 @@ client.revoke_account_service_key(idempotency_key: String, service_key_id: Strin
 ```
 `DELETE /v1/account/service-keys/{serviceKeyId}`
 
-**[Revoke connected application](/api-client/sdk/account/revoke-authorized-application)**
+**[Revoke OAuth grant](/api-client/sdk/account/revoke-oauth-grant)**
 
 ```rust Rust
-client.revoke_authorized_application(application_id: String).await -> Result<ResponseValue<()>, Error<RevokeAuthorizedApplicationError>>
+client.revoke_oauth_grant(grant_id: String).await -> Result<ResponseValue<()>, Error<RevokeOauthGrantError>>
 ```
-`DELETE /v1/account/oauth/authorized-applications/{applicationId}`
+`DELETE /v1/account/oauth/grants/{grantId}`
 
 </Tab>
 <Tab title="Go">
@@ -251,12 +293,12 @@ client.Account.ListAccountServiceKeys(ctx context.Context, opts ...RequestOption
 ```
 `GET /v1/account/service-keys`
 
-**[List connected applications](/api-client/sdk/account/list-authorized-applications)**
+**[List OAuth grants](/api-client/sdk/account/list-oauth-grants)**
 
 ```go Go
-client.Account.ListAuthorizedApplications(ctx context.Context, params *ListAuthorizedApplicationsParams, opts ...RequestOption) (*ListAuthorizedApplicationsResponse, error)
+client.Account.ListOAuthGrants(ctx context.Context, params *ListOAuthGrantsParams, opts ...RequestOption) (*ListOAuthGrantsResponse, error)
 ```
-`GET /v1/account/oauth/authorized-applications`
+`GET /v1/account/oauth/grants`
 
 **[Get account](/api-client/sdk/account/get)**
 
@@ -264,6 +306,13 @@ client.Account.ListAuthorizedApplications(ctx context.Context, params *ListAutho
 client.Account.Get(ctx context.Context, opts ...RequestOption) (*Account, error)
 ```
 `GET /v1/account`
+
+**[Get OAuth grant](/api-client/sdk/account/get-oauth-grant)**
+
+```go Go
+client.Account.GetOAuthGrant(ctx context.Context, params *GetOAuthGrantParams, opts ...RequestOption) (*OAuthGrant, error)
+```
+`GET /v1/account/oauth/grants/{grantId}`
 
 **[Create Account Service Key](/api-client/sdk/account/create-account-service-key)**
 
@@ -293,6 +342,13 @@ client.Account.Update(ctx context.Context, params *UpdateAccountParams, opts ...
 ```
 `PATCH /v1/account`
 
+**[Update OAuth grant projects](/api-client/sdk/account/update-oauth-grant)**
+
+```go Go
+client.Account.UpdateOAuthGrant(ctx context.Context, params *UpdateOAuthGrantParams, opts ...RequestOption) (*OAuthGrant, error)
+```
+`PATCH /v1/account/oauth/grants/{grantId}`
+
 **[Delete account](/api-client/sdk/account/delete)**
 
 ```go Go
@@ -314,12 +370,12 @@ client.Account.RevokeAccountServiceKey(ctx context.Context, params *RevokeAccoun
 ```
 `DELETE /v1/account/service-keys/{serviceKeyId}`
 
-**[Revoke connected application](/api-client/sdk/account/revoke-authorized-application)**
+**[Revoke OAuth grant](/api-client/sdk/account/revoke-oauth-grant)**
 
 ```go Go
-client.Account.RevokeAuthorizedApplication(ctx context.Context, params *RevokeAuthorizedApplicationParams, opts ...RequestOption) error
+client.Account.RevokeOAuthGrant(ctx context.Context, params *RevokeOAuthGrantParams, opts ...RequestOption) error
 ```
-`DELETE /v1/account/oauth/authorized-applications/{applicationId}`
+`DELETE /v1/account/oauth/grants/{grantId}`
 
 </Tab>
 </Tabs>
@@ -335,16 +391,16 @@ client.Account.RevokeAuthorizedApplication(ctx context.Context, params *RevokeAu
 </ResponseField>
 
 
-### ListAuthorizedApplicationsResponse
+### ListOAuthGrantsResponse
 
 
 
-<ResponseField name="authorizedApplications" type={"array of AuthorizedApplication"} required>
-One page of applications authorized by the authenticated user.
+<ResponseField name="grants" type={"array of OAuthGrant"} required>
+One page of the user's active grants, newest first.
 </ResponseField>
 
-<ResponseField name="listMetadata" type={"ListAuthorizedApplicationsResponseListMetadata"} required>
-Pagination cursors to pass as after or before in the next list request.
+<ResponseField name="nextPageToken" type={"string"}>
+Pass as pageToken to read the next page. Omitted on the last page.
 </ResponseField>
 
 
@@ -394,6 +450,35 @@ Present only while a WorkOS dashboard admin is impersonating this account: the a
 
 <ResponseField name="updatedAt" type={"string (date-time) | null"} required>
 
+</ResponseField>
+
+
+### OAuthGrant
+
+
+
+<ResponseField name="client" type={"OAuthGrantClient"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Grant identifier, prefixed with pho_grt_.
+</ResponseField>
+
+<ResponseField name="organizationId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectScope" type={"OAuthGrantProjectScope"} required>
+Every current and future project of the organization (all), or only the listed projects (selected).
+</ResponseField>
+
+<ResponseField name="scopes" type={"array of string"} required>
+Scopes the user granted.
 </ResponseField>
 
 

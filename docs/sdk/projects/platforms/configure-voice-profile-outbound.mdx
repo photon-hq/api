@@ -1,10 +1,10 @@
 ---
 title: "Configure Voice outbound credential"
-icon: pencil
+icon: arrow-up-right
 description: "Configure Voice outbound credential: configureVoiceProfileOutbound in the TypeScript, Python, Rust and Go clients."
 ---
 
-`PUT /v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound`
+`POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
 
 Configures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.configure_voice_profile_outbound(input: ConfigureVoice
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.configure_voice_profile_outbound(idempotency_key: String, id: String, profile_id: String, body: &types::ConfigureVoiceProfileOutboundRequest).await -> Result<ResponseValue<ConfigureVoiceProfileOutboundResponse>, Error<ConfigureVoiceProfileOutboundError>>
+client.configure_voice_profile_outbound(idempotency_key: String, profile_id: String, project_id: String, body: &types::ConfigureVoiceProfileOutboundRequest).await -> Result<ResponseValue<ConfigureVoiceProfileOutboundResponse>, Error<ConfigureVoiceProfileOutboundError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,8 +40,8 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.configureVoiceProfileOutbound({
   path: {
-    id: "id",
     profileId: "profileId",
+    projectId: "projectId",
   },
   headers: {
     idempotencyKey: "idempotencyKey",
@@ -65,8 +65,8 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.configure_voice_profile_outbound(
     ConfigureVoiceProfileOutboundInput.model_validate({
         "path": {
-            "id": "id",
             "profileId": "profileId",
+            "projectId": "projectId",
         },
         "headers": {
             "Idempotency-Key": "idempotencyKey",
@@ -91,8 +91,8 @@ let client = PhotonClientBuilder::new()
 let result = client
     .configure_voice_profile_outbound(
         "idempotencyKey".to_owned(),
-        "id".to_owned(),
         "profileId".to_owned(),
+        "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "authentication": {
                 "algorithm": "sha-256",
@@ -127,8 +127,8 @@ if err := json.Unmarshal([]byte(`{
 }
 result, err := client.Projects.Platforms.ConfigureVoiceProfileOutbound(ctx, &photonapi.ConfigureVoiceProfileOutboundParams{
 	IdempotencyKey: "idempotencyKey",
-	ID: "id",
 	ProfileID: "profileId",
+	ProjectID: "projectId",
 	Body: body,
 })
 if err != nil {
@@ -202,23 +202,23 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="profileId" type={"string"} required>
+The Voice profile's ID, `pho_vpf_…`.
 </ParamField>
 
-<ParamField path="profileId" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="authentication" type={"SipOutboundAuthenticationPolicy"} required>
-
+The SIP Digest algorithm Photon challenges your outbound calls with: `sha-256`, which is recommended, or `md5`, a weaker legacy option.
 </ParamField>
 
 <ParamField body="expectedVersion" type={"integer"} required>
-
+The profile's current `version`. Refused if the profile has changed since.
 </ParamField>
 
 

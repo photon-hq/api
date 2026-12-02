@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "List filtered verification codes: listFilteredVerificationCodes in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/filtered-otp`
+`GET /v1/projects/{projectId}/platforms/filtered-otp`
 
 Lists the verification codes Photon kept from this project's dedicated lines. Inbound messages that carry a one-time code are filtered before delivery; this is the record that they arrived, so a quiet line can be told apart from a broken one. It records the receiving line, its platform and when the code arrived — never the code itself. Each entry names the dedicated line (`resourceId`) that received it. Newest first, within an optional inclusive `receivedAfter`/`receivedBefore` window. A page may hold fewer than `pageSize` entries and still return a `nextPageToken`; only its absence means the end. Filter by `platform`; to read one line, use its own filtered-otp path. Requires the platforms:read permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.list_filtered_verification_codes(input: ListFilteredVe
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_filtered_verification_codes(id: String, params: Option<ListFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodePage>, Error<ListFilteredVerificationCodesError>>
+client.list_filtered_verification_codes(project_id: String, params: Option<ListFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodePage>, Error<ListFilteredVerificationCodesError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.listFilteredVerificationCodes({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.list_filtered_verification_codes(
     ListFilteredVerificationCodesInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_filtered_verification_codes("id".to_owned(), None)
+    .list_filtered_verification_codes("projectId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.ListFilteredVerificationCodes(ctx, &photonapi.ListFilteredVerificationCodesParams{
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -119,28 +119,28 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField query="platform" type={"FilteredVerificationCodePlatform"}>
-
+Only codes received on this platform. Omit it for both iMessage and WhatsApp.
 </ParamField>
 
 <ParamField query="receivedAfter" type={"string (date-time)"}>
-
+Only codes received at or after this time, an RFC 3339 timestamp with `Z` or an offset.
 </ParamField>
 
 <ParamField query="receivedBefore" type={"string (date-time)"}>
-
+Only codes received at or before this time, an RFC 3339 timestamp with `Z` or an offset.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-
+The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
-
+The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
 </ParamField>
 
 

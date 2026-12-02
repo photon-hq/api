@@ -47,7 +47,7 @@ const result = await photon.organizations.updateOrganization({
   },
   body: {
     name: "name",
-    expectedVersion: "expectedVersion",
+    expectedVersion: "1",
   },
 });
 ```
@@ -69,7 +69,7 @@ result = photon.organizations.update_organization(
         },
         "body": {
             "name": "name",
-            "expectedVersion": "expectedVersion",
+            "expectedVersion": "1",
         },
     })
 )
@@ -88,7 +88,7 @@ let result = client
         "organizationId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "name": "name",
-            "expectedVersion": "expectedVersion",
+            "expectedVersion": "1",
         }))?,
     )
     .await
@@ -110,7 +110,7 @@ client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")
 var body photonapi.UpdateOrganizationRequest
 if err := json.Unmarshal([]byte(`{
 	"name": "name",
-	"expectedVersion": "expectedVersion"
+	"expectedVersion": "1"
 }`), &body); err != nil {
 	return err
 }
@@ -144,29 +144,35 @@ _ = result
 
 ## Parameters
 
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
 <ParamField header="Idempotency-Key" type={"string"} required>
 Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+The organization's ID (pho_org_...).
 </ParamField>
 
 
 ## Body
 
 <ParamField body="expectedVersion" type={"string"} required>
-
+The organization's current version, from getOrganization. A stale version returns 409.
 </ParamField>
 
 <ParamField body="name" type={"string"} required>
-
+The organization's display name, 1 to 256 characters. Surrounding whitespace is trimmed.
 </ParamField>
 
 
 ## Returns
 
 **`200`** Committed organization presentation. UpdateOrganizationResponse
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="avatarUrl" type={"string | null"} required>
 

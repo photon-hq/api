@@ -12,6 +12,7 @@ import {
 
 export interface SdkConfig {
   environment: "staging" | "production";
+  apiVersion?: string;
   schemaPath: string;
   defaultBaseUrl: string;
   authEndpoints: Record<string, {
@@ -127,6 +128,7 @@ export function validateSdkConfig(
   assert(isObject(value), "SDK config must be an object");
   const fields = [
     "environment",
+    "apiVersion",
     "schemaPath",
     "defaultBaseUrl",
     "authEndpoints",
@@ -144,6 +146,9 @@ export function validateSdkConfig(
     expectedEnvironment === undefined || value.environment === expectedEnvironment,
     `Expected ${expectedEnvironment} SDK config`,
   );
+  if (value.apiVersion !== undefined) {
+    assert(typeof value.apiVersion === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.apiVersion), "apiVersion must be an exact YYYY-MM-DD date");
+  }
   if (Object.hasOwn(value, "namingWaiver")) {
     assert(value.environment === "production", "namingWaiver applies only to the production (public) configuration");
     validateNamingWaiver(value.namingWaiver, requireNamingApproval);
@@ -192,6 +197,27 @@ export function validateSdkConfig(
   }
   return value as unknown as SdkConfig;
 }
+
+/**
+ * Each lane's committed files. A lane keeps its own snapshot of its
+ * environment's aggregate and the verified record of where it came from: the
+ * internal lane generates from the staging snapshot at its SDK schema path, and
+ * the public lane prepares its contract from the production snapshot.
+ */
+export const laneFiles = {
+  staging: {
+    sdkConfig: "config/sdk.json",
+    fetchConfig: "config/openapi-fetch.json",
+    snapshot: undefined,
+    metadata: "openapi/staging-metadata.json",
+  },
+  production: {
+    sdkConfig: "config/sdk.production.json",
+    fetchConfig: "config/openapi-fetch.production.json",
+    snapshot: "openapi/production.json",
+    metadata: "openapi/production-metadata.json",
+  },
+} as const;
 
 export async function loadSdkConfig(
   expectedEnvironment?: string,
@@ -300,6 +326,7 @@ function visitSchemaTargets(
 
 /** Offline regeneration and release checking validate without changing inputs. */
 export function validateSchemaTarget(source: JsonObject, config: SdkConfig): void {
+  assert(!Object.hasOwn(source, "x-photon-api-version"), "Deprecated OpenAPI x-photon-api-version is not supported; use verified Photon-Version response provenance");
   const endpoints = configuredAuthEndpoints(config);
   const seen = new Set<string>();
   visitSchemaTargets(source, (server) => {

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { operationMedia, renderPython } from "./generate-facades.js";
 import { jsonSdkDocument, selectResponseMedia } from "./media-types.js";
-import { hoistOperationSchemas, manifestOperation } from "./prepare-sdk.js";
+import { manifestOperation } from "./operation-manifest.js";
+import { hoistOperationSchemas } from "./prepare-sdk.js";
 import { type JsonObject } from "./shared.js";
 import { successResponses } from "./success-responses.js";
 

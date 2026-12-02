@@ -45,7 +45,9 @@ const result = await photon.projects.agentProfile.update({
   headers: {
     idempotencyKey: "idempotencyKey",
   },
-  body: {},
+  body: {
+    firstName: "firstName",
+  },
 });
 ```
 
@@ -64,7 +66,9 @@ result = photon.projects.agent_profile.update(
         "headers": {
             "Idempotency-Key": "idempotencyKey",
         },
-        "body": {},
+        "body": {
+            "firstName": "firstName",
+        },
     })
 )
 ```
@@ -80,7 +84,9 @@ let result = client
     .update_agent_profile(
         "idempotencyKey".to_owned(),
         "projectId".to_owned(),
-        &serde_json::from_value(serde_json::json!({}))?,
+        &serde_json::from_value(serde_json::json!({
+            "firstName": "firstName",
+        }))?,
     )
     .await
     .map_err(|error| format!("{error:?}"))?
@@ -99,7 +105,9 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.UpdateAgentProfileRequest
-if err := json.Unmarshal([]byte(`{}`), &body); err != nil {
+if err := json.Unmarshal([]byte(`{
+	"firstName": "firstName"
+}`), &body); err != nil {
 	return err
 }
 result, err := client.Projects.AgentProfile.Update(ctx, &photonapi.UpdateAgentProfileParams{
@@ -137,18 +145,18 @@ Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>
-
+Project ID, prefixed with pho_prj_.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="firstName" type={"string"}>
-
+Agent's first name, 1 to 128 characters after trimming. It can't be empty or null. Omit it to keep the current value.
 </ParamField>
 
 <ParamField body="lastName" type={"string | null"}>
-
+Agent's last name, 1 to 128 characters after trimming. Send null, not an empty string, to clear it, or omit it to keep the current value.
 </ParamField>
 
 

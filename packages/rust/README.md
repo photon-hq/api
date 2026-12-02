@@ -1,5 +1,18 @@
 # photonhq-api
 
+SDK-created clients (`Client::new` and the default `PhotonClientBuilder`) send
+`Photon-Version: 2026-07-01`. `DEFAULT_API_VERSION` and `SOURCE_SHA256`
+identify the build's date and source contract. Override the pin using
+`PhotonClientBuilder::static_headers`, its header provider, or per call with
+`client.with_request_options(RequestOptions::new().header("Photon-Version", ...))`.
+The service validates the date.
+
+`Client::with_client` and `PhotonClientBuilder::reqwest_client` keep your supplied
+reqwest client, including its headers, TLS and proxy settings. They add no default
+date. Set `Photon-Version` in that client or through the SDK's explicit header
+options; without one, the request uses the service's missing-header behavior.
+Per-call request options still win.
+
 Rust client for the Photon API, generated from the public OpenAPI contract.
 Requires Rust 1.88+. The Cargo package is `photonhq-api`; the library is
 `photon_ai_api`.
@@ -73,6 +86,12 @@ in your application's own authentication flow, then supply the current token.
   a trailing underscore, so `ListVoiceProfilesParams::default().default_(...)`
   sets the `default` parameter.
 - Models live in `photon_ai_api::types`.
+- A file upload, such as `upload_attachment`, takes `&UploadFile`, built with
+  `UploadFile::new(data, content_type)` and an optional `.filename(name)`. The
+  method sends the `multipart/related` body the API takes (JSON that describes
+  the file, then the file) and sets Content-Type and Content-Length; the
+  boundary comes from the file's bytes, so a retry with the same
+  `Idempotency-Key` sends the same request.
 - A successful call returns `ResponseValue<T>`: `inner()` / `into_inner()` give
   the body, `status()` and `headers()` the response metadata. Operations with
   several success statuses return status-tagged variants.
@@ -86,7 +105,11 @@ in your application's own authentication flow, then supply the current token.
   set by the operation still take precedence. `BlockingClient` has no request
   options.
 
-Serde checks required fields, primitive types, unions and constants. Constraints
+Serde checks required fields, primitive types, unions and constants, and a
+response that fails these checks returns `Error::Decode`. A nullable field the
+response leaves out reads as `None`. The client has no option to accept other
+mismatches, because its models cannot hold a missing value of a non-nullable
+type. Constraints
 such as string patterns, numeric ranges and collection sizes are validated by
 the server. The device-token method sends JSON; its equivalent form-encoded
 representation is not exposed.
@@ -187,6 +210,40 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 ```
+
+## User-Agent
+
+Every request from a client that `PhotonClientBuilder` or `Client::new` builds
+carries this `User-Agent` header, in the product syntax of RFC 9110. The second
+line is an example:
+
+```text
+photon-api-rust/<version> (<os>; <arch>) rust/<rustc version>
+photon-api-rust/0.7.1 (linux; x86_64) rust/1.88.0
+```
+
+| Part | Value |
+| --- | --- |
+| `photon-api-rust/<version>` | The version of `photonhq-api` |
+| `(<os>; <arch>)` | `std::env::consts::OS` and `std::env::consts::ARCH`, such as `linux; x86_64` |
+| `rust/<rustc version>` | The compiler that built the crate, which its build script reads from `rustc --version`; left out when that fails |
+
+Put your application's product tokens in front with `user_agent`:
+
+```rust,no_run
+let client = PhotonClientBuilder::new().user_agent("myapp/1.2.3").build()?;
+// User-Agent: myapp/1.2.3 photon-api-rust/0.7.1 (linux; x86_64) rust/1.88.0
+```
+
+An empty value adds nothing, and one that is not a valid header value fails
+`build` with `Error::RequestConstruction`. A `User-Agent` in `static_headers`
+or `headers`, or one set with `with_request_options`, replaces the whole value.
+The SDK's value replaces one set as a default header on a `reqwest::Client` you
+pass with `reqwest_client`, because reqwest lets request headers override a
+client's defaults: set yours with `user_agent` or `static_headers` instead.
+Requests through a `reqwest::Client` you pass to `Client::with_client` carry
+its own headers and no SDK `User-Agent`.
+Nothing else is sent: no host name, user, path or environment value.
 
 ## Webhooks
 

@@ -129,27 +129,27 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+Organization ID, prefixed with pho_org_.
 </ParamField>
 
 <ParamField query="createdAfter" type={"string (date-time)"}>
-
+Only projects created at or after this time (inclusive), as a UTC timestamp ending in Z, such as 2026-01-01T00:00:00Z. Must be earlier than createdBefore when both are sent.
 </ParamField>
 
 <ParamField query="createdBefore" type={"string (date-time)"}>
-
+Only projects created before this time (exclusive), as a UTC timestamp ending in Z, such as 2026-01-01T00:00:00Z.
 </ParamField>
 
 <ParamField query="query" type={"string"}>
-
+Case-insensitive text to find in the project's name or slug, 1 to 128 characters. %, _ and \ match literally.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-
+Items per page, from 1 to 100. Defaults to 50 on the first page; with pageToken, it defaults to the first page's size. A different size than the first page's returns 400 INVALID_ARGUMENT.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
-
+Token from nextPageToken in the previous response. Send the same filters on every page; a different filter returns 400 INVALID_ARGUMENT.
 </ParamField>
 
 

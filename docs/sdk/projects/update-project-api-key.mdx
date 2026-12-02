@@ -167,18 +167,18 @@ Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="apiKeyId" type={"string"} required>
-
+API key ID, prefixed with pho_sk_.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>
-
+Project ID, prefixed with pho_prj_.
 </ParamField>
 
 
 ## Body
 
-<ParamField body="permissions" type={"array of ApiKeyPermission"} required>
-
+<ParamField body="permissions" type={"array of ApiKeyPermission"}>
+What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
 </ParamField>
 
 

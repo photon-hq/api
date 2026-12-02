@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "List a line's filtered verification codes: listResourceFilteredVerificationCodes in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/resources/{resourceId}/filtered-otp`
+`GET /v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp`
 
 Lists the verification codes Photon kept from one dedicated line. Inbound messages that carry a one-time code are filtered before delivery; this is the record that they arrived, so a quiet line can be told apart from a broken one. It records the receiving line, its platform and when the code arrived — never the code itself. Each entry names the dedicated line (`resourceId`) that received it. Newest first, within an optional inclusive `receivedAfter`/`receivedBefore` window. A page may hold fewer than `pageSize` entries and still return a `nextPageToken`; only its absence means the end. Answers 404 unless the project holds the resource now. Codes from an earlier tenure stay in the project-wide list. Filter by `platform` — a dedicated line receives both iMessage and WhatsApp. Requires the platforms:read permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.list_resource_filtered_verification_codes(input: ListR
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_resource_filtered_verification_codes(id: String, resource_id: String, params: Option<ListResourceFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodePage>, Error<ListResourceFilteredVerificationCodesError>>
+client.list_resource_filtered_verification_codes(project_id: String, resource_id: String, params: Option<ListResourceFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodePage>, Error<ListResourceFilteredVerificationCodesError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.listResourceFilteredVerificationCodes({
   path: {
-    id: "id",
+    projectId: "projectId",
     resourceId: "resourceId",
   },
 });
@@ -56,7 +56,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.list_resource_filtered_verification_codes(
     ListResourceFilteredVerificationCodesInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
             "resourceId": "resourceId",
         },
     })
@@ -71,7 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_resource_filtered_verification_codes("id".to_owned(), "resourceId".to_owned(), None)
+    .list_resource_filtered_verification_codes("projectId".to_owned(), "resourceId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -88,7 +88,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.ListResourceFilteredVerificationCodes(ctx, &photonapi.ListResourceFilteredVerificationCodesParams{
-	ID: "id",
+	ProjectID: "projectId",
 	ResourceID: "resourceId",
 })
 if err != nil {
@@ -122,32 +122,32 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField path="resourceId" type={"string"} required>
-
+The dedicated line's resource ID, `pho_res_…`. The project must hold the line now.
 </ParamField>
 
 <ParamField query="platform" type={"FilteredVerificationCodePlatform"}>
-
+Only codes received on this platform. Omit it for both iMessage and WhatsApp.
 </ParamField>
 
 <ParamField query="receivedAfter" type={"string (date-time)"}>
-
+Only codes received at or after this time, an RFC 3339 timestamp with `Z` or an offset.
 </ParamField>
 
 <ParamField query="receivedBefore" type={"string (date-time)"}>
-
+Only codes received at or before this time, an RFC 3339 timestamp with `Z` or an offset.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-
+The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
-
+The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
 </ParamField>
 
 

@@ -530,21 +530,22 @@ export const CreateOrganizationOauthClientInputSchema = /* @__PURE__ */ (() => z
     body: GeneratedZod.zCreateOrganizationOauthClientBody,
     path: GeneratedZod.zCreateOrganizationOauthClientPath.strict(),
     headers: z.strictObject({
-        "idempotency-key": GeneratedZod.zCreateOrganizationOauthClientHeaders.shape["idempotency-key"],
-    }),
+        idempotencyKey: GeneratedZod.zCreateOrganizationOauthClientHeaders.shape["Idempotency-Key"],
+    }).optional(),
 }))();
 export type CreateOrganizationOauthClientInput = {
     body: WireTypes.CreateOrganizationOauthClientData["body"];
     path: NonNullable<WireTypes.CreateOrganizationOauthClientData["path"]>;
-    headers: {
-        "idempotency-key": NonNullable<WireTypes.CreateOrganizationOauthClientData["headers"]>["idempotency-key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateOrganizationOauthClientData["headers"]>["Idempotency-Key"];
     };
 };
 
-export const CreateOrganizationOauthClientOutputSchema = GeneratedZod.zCreateOrganizationOauthClientResponse;
+export const CreateOrganizationOauthClientOutputSchema = /* @__PURE__ */ (() => z.union([GeneratedZod.zCreateOrganizationOauthClientResponse, GeneratedZod.zCreateOrganizationOauthClientCreatedResponse]))();
 export type CreateOrganizationOauthClientOutput = z.output<typeof CreateOrganizationOauthClientOutputSchema>;
 export const CreateOrganizationOauthClientOutputSchemas: OutputSchemas<CreateOrganizationOauthClientOutput> = /* @__PURE__ */ (() => ({
-    "201": GeneratedZod.zCreateOrganizationOauthClientResponse,
+    "200": GeneratedZod.zCreateOrganizationOauthClientResponse,
+    "201": GeneratedZod.zCreateOrganizationOauthClientCreatedResponse,
 }))();
 
 export const CreateOrganizationPaymentMethodCheckoutInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -688,41 +689,21 @@ export const CreateServiceIdentityApiKeyInputSchema = /* @__PURE__ */ (() => z.s
     path: GeneratedZod.zCreateServiceIdentityApiKeyPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zCreateServiceIdentityApiKeyHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type CreateServiceIdentityApiKeyInput = {
     body: WireTypes.CreateServiceIdentityApiKeyData["body"];
     path: NonNullable<WireTypes.CreateServiceIdentityApiKeyData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.CreateServiceIdentityApiKeyData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateServiceIdentityApiKeyData["headers"]>["Idempotency-Key"];
     };
 };
 
-export const CreateServiceIdentityApiKeyOutputSchema = GeneratedZod.zCreateServiceIdentityApiKeyResponse;
+export const CreateServiceIdentityApiKeyOutputSchema = /* @__PURE__ */ (() => z.union([GeneratedZod.zCreateServiceIdentityApiKeyResponse, GeneratedZod.zCreateServiceIdentityApiKeyCreatedResponse]))();
 export type CreateServiceIdentityApiKeyOutput = z.output<typeof CreateServiceIdentityApiKeyOutputSchema>;
 export const CreateServiceIdentityApiKeyOutputSchemas: OutputSchemas<CreateServiceIdentityApiKeyOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zCreateServiceIdentityApiKeyResponse,
-}))();
-
-export const CreateServiceIdentityClientSecretInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    body: GeneratedZod.zCreateServiceIdentityClientSecretBody,
-    path: GeneratedZod.zCreateServiceIdentityClientSecretPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zCreateServiceIdentityClientSecretHeaders.shape["Idempotency-Key"],
-    }),
-}))();
-export type CreateServiceIdentityClientSecretInput = {
-    body: WireTypes.CreateServiceIdentityClientSecretData["body"];
-    path: NonNullable<WireTypes.CreateServiceIdentityClientSecretData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.CreateServiceIdentityClientSecretData["headers"]>["Idempotency-Key"];
-    };
-};
-
-export const CreateServiceIdentityClientSecretOutputSchema = GeneratedZod.zCreateServiceIdentityClientSecretResponse;
-export type CreateServiceIdentityClientSecretOutput = z.output<typeof CreateServiceIdentityClientSecretOutputSchema>;
-export const CreateServiceIdentityClientSecretOutputSchemas: OutputSchemas<CreateServiceIdentityClientSecretOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zCreateServiceIdentityClientSecretResponse,
+    "201": GeneratedZod.zCreateServiceIdentityApiKeyCreatedResponse,
 }))();
 
 export const CreateSharedLineAssignmentInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -837,28 +818,20 @@ export const DeleteAccountOutputSchemas: OutputSchemas<DeleteAccountOutput> = /*
 
 export const DeleteOrganizationOauthClientInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zDeleteOrganizationOauthClientPath.strict(),
+    headers: z.strictObject({
+        "if-match": GeneratedZod.zDeleteOrganizationOauthClientHeaders.shape["if-match"],
+    }).optional(),
 }))();
 export type DeleteOrganizationOauthClientInput = {
     path: NonNullable<WireTypes.DeleteOrganizationOauthClientData["path"]>;
+    headers?: {
+        "if-match"?: NonNullable<WireTypes.DeleteOrganizationOauthClientData["headers"]>["if-match"];
+    };
 };
 
-export const DeleteOrganizationOauthClientOutputSchema = GeneratedZod.zDeleteOrganizationOauthClientResponse;
+export const DeleteOrganizationOauthClientOutputSchema = z.undefined();
 export type DeleteOrganizationOauthClientOutput = z.output<typeof DeleteOrganizationOauthClientOutputSchema>;
 export const DeleteOrganizationOauthClientOutputSchemas: OutputSchemas<DeleteOrganizationOauthClientOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zDeleteOrganizationOauthClientResponse,
-    "202": GeneratedZod.zDeleteOrganizationOauthClientResponse,
-}))();
-
-export const DeleteOrganizationOauthClientSecretInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    path: GeneratedZod.zDeleteOrganizationOauthClientSecretPath.strict(),
-}))();
-export type DeleteOrganizationOauthClientSecretInput = {
-    path: NonNullable<WireTypes.DeleteOrganizationOauthClientSecretData["path"]>;
-};
-
-export const DeleteOrganizationOauthClientSecretOutputSchema = z.undefined();
-export type DeleteOrganizationOauthClientSecretOutput = z.output<typeof DeleteOrganizationOauthClientSecretOutputSchema>;
-export const DeleteOrganizationOauthClientSecretOutputSchemas: OutputSchemas<DeleteOrganizationOauthClientSecretOutput> = /* @__PURE__ */ (() => ({
     "204": z.undefined(),
 }))();
 
@@ -1167,15 +1140,9 @@ export const GetMessageOutputSchemas: OutputSchemas<GetMessageOutput> = /* @__PU
 
 export const GetMessageMetricsBackfillInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zGetMessageMetricsBackfillPath.strict(),
-    headers: z.strictObject({
-        "x-photon-version": GeneratedZod.zGetMessageMetricsBackfillHeaders.shape["x-photon-version"],
-    }).optional(),
 }))();
 export type GetMessageMetricsBackfillInput = {
     path: NonNullable<WireTypes.GetMessageMetricsBackfillData["path"]>;
-    headers?: {
-        "x-photon-version"?: NonNullable<WireTypes.GetMessageMetricsBackfillData["headers"]>["x-photon-version"];
-    };
 };
 
 export const GetMessageMetricsBackfillOutputSchema = GeneratedZod.zGetMessageMetricsBackfillResponse;
@@ -1186,21 +1153,28 @@ export const GetMessageMetricsBackfillOutputSchemas: OutputSchemas<GetMessageMet
 
 export const GetMessageMetricsSqlSchemaInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zGetMessageMetricsSqlSchemaPath.strict(),
-    headers: z.strictObject({
-        "x-photon-version": GeneratedZod.zGetMessageMetricsSqlSchemaHeaders.shape["x-photon-version"],
-    }).optional(),
 }))();
 export type GetMessageMetricsSqlSchemaInput = {
     path: NonNullable<WireTypes.GetMessageMetricsSqlSchemaData["path"]>;
-    headers?: {
-        "x-photon-version"?: NonNullable<WireTypes.GetMessageMetricsSqlSchemaData["headers"]>["x-photon-version"];
-    };
 };
 
 export const GetMessageMetricsSqlSchemaOutputSchema = GeneratedZod.zGetMessageMetricsSqlSchemaResponse;
 export type GetMessageMetricsSqlSchemaOutput = z.output<typeof GetMessageMetricsSqlSchemaOutputSchema>;
 export const GetMessageMetricsSqlSchemaOutputSchemas: OutputSchemas<GetMessageMetricsSqlSchemaOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zGetMessageMetricsSqlSchemaResponse,
+}))();
+
+export const GetOAuthGrantInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetOAuthGrantPath.strict(),
+}))();
+export type GetOAuthGrantInput = {
+    path: NonNullable<WireTypes.GetOAuthGrantData["path"]>;
+};
+
+export const GetOAuthGrantOutputSchema = GeneratedZod.zOAuthGrant;
+export type GetOAuthGrantOutput = z.output<typeof GetOAuthGrantOutputSchema>;
+export const GetOAuthGrantOutputSchemas: OutputSchemas<GetOAuthGrantOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zOAuthGrant,
 }))();
 
 export const GetOperationInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -1279,19 +1253,6 @@ export const GetOrganizationOauthClientOutputSchema = GeneratedZod.zGetOrganizat
 export type GetOrganizationOauthClientOutput = z.output<typeof GetOrganizationOauthClientOutputSchema>;
 export const GetOrganizationOauthClientOutputSchemas: OutputSchemas<GetOrganizationOauthClientOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zGetOrganizationOauthClientResponse,
-}))();
-
-export const GetOrganizationOauthClientSecretInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    path: GeneratedZod.zGetOrganizationOauthClientSecretPath.strict(),
-}))();
-export type GetOrganizationOauthClientSecretInput = {
-    path: NonNullable<WireTypes.GetOrganizationOauthClientSecretData["path"]>;
-};
-
-export const GetOrganizationOauthClientSecretOutputSchema = GeneratedZod.zGetOrganizationOauthClientSecretResponse;
-export type GetOrganizationOauthClientSecretOutput = z.output<typeof GetOrganizationOauthClientSecretOutputSchema>;
-export const GetOrganizationOauthClientSecretOutputSchemas: OutputSchemas<GetOrganizationOauthClientSecretOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zGetOrganizationOauthClientSecretResponse,
 }))();
 
 export const GetOrganizationPaymentMethodInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -1647,19 +1608,6 @@ export const ListAttachmentsOutputSchemas: OutputSchemas<ListAttachmentsOutput> 
     "200": GeneratedZod.zAttachmentPage,
 }))();
 
-export const ListAuthorizedApplicationsInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    query: GeneratedZod.zListAuthorizedApplicationsQuery.strict().optional(),
-}))();
-export type ListAuthorizedApplicationsInput = {
-    query?: NonNullable<WireTypes.ListAuthorizedApplicationsData["query"]>;
-};
-
-export const ListAuthorizedApplicationsOutputSchema = GeneratedZod.zListAuthorizedApplicationsResponse;
-export type ListAuthorizedApplicationsOutput = z.output<typeof ListAuthorizedApplicationsOutputSchema>;
-export const ListAuthorizedApplicationsOutputSchemas: OutputSchemas<ListAuthorizedApplicationsOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zListAuthorizedApplicationsResponse,
-}))();
-
 export const ListBillingPlansInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zListBillingPlansPath.strict(),
 }))();
@@ -1776,15 +1724,28 @@ export const ListNumberCountriesOutputSchemas: OutputSchemas<ListNumberCountries
     "200": GeneratedZod.zListNumberCountriesResponse,
 }))();
 
-export const ListOauthScopesInputSchema = /* @__PURE__ */ (() => z.strictObject({
+export const ListOAuthGrantsInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    query: GeneratedZod.zListOAuthGrantsQuery.strict().optional(),
+}))();
+export type ListOAuthGrantsInput = {
+    query?: NonNullable<WireTypes.ListOAuthGrantsData["query"]>;
+};
+
+export const ListOAuthGrantsOutputSchema = GeneratedZod.zListOAuthGrantsResponse;
+export type ListOAuthGrantsOutput = z.output<typeof ListOAuthGrantsOutputSchema>;
+export const ListOAuthGrantsOutputSchemas: OutputSchemas<ListOAuthGrantsOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zListOAuthGrantsResponse,
+}))();
+
+export const ListOAuthScopesInputSchema = /* @__PURE__ */ (() => z.strictObject({
 
 }))();
-export type ListOauthScopesInput = Record<string, never>;
+export type ListOAuthScopesInput = Record<string, never>;
 
-export const ListOauthScopesOutputSchema = GeneratedZod.zListOauthScopesResponse;
-export type ListOauthScopesOutput = z.output<typeof ListOauthScopesOutputSchema>;
-export const ListOauthScopesOutputSchemas: OutputSchemas<ListOauthScopesOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zListOauthScopesResponse,
+export const ListOAuthScopesOutputSchema = GeneratedZod.zListOAuthScopesResponse;
+export type ListOAuthScopesOutput = z.output<typeof ListOAuthScopesOutputSchema>;
+export const ListOAuthScopesOutputSchemas: OutputSchemas<ListOAuthScopesOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zListOAuthScopesResponse,
 }))();
 
 export const ListOperationsInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -2247,16 +2208,10 @@ export const PurchaseSmsNumberOutputSchemas: OutputSchemas<PurchaseSmsNumberOutp
 export const QueryMessageMetricsInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zQueryMessageMetricsBody,
     path: GeneratedZod.zQueryMessageMetricsPath.strict(),
-    headers: z.strictObject({
-        "x-photon-version": GeneratedZod.zQueryMessageMetricsHeaders.shape["x-photon-version"],
-    }).optional(),
 }))();
 export type QueryMessageMetricsInput = {
     body: WireTypes.QueryMessageMetricsData["body"];
     path: NonNullable<WireTypes.QueryMessageMetricsData["path"]>;
-    headers?: {
-        "x-photon-version"?: NonNullable<WireTypes.QueryMessageMetricsData["headers"]>["x-photon-version"];
-    };
 };
 
 export const QueryMessageMetricsOutputSchema = GeneratedZod.zQueryMessageMetricsResponse;
@@ -2272,10 +2227,10 @@ export type RedeemAppInstallationDeliveryInput = {
     body: WireTypes.RedeemAppInstallationDeliveryData["body"];
 };
 
-export const RedeemAppInstallationDeliveryOutputSchema = GeneratedZod.zRedeemAppInstallationDeliveryResponse;
+export const RedeemAppInstallationDeliveryOutputSchema = GeneratedZod.zAppInstallationClient;
 export type RedeemAppInstallationDeliveryOutput = z.output<typeof RedeemAppInstallationDeliveryOutputSchema>;
 export const RedeemAppInstallationDeliveryOutputSchemas: OutputSchemas<RedeemAppInstallationDeliveryOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zRedeemAppInstallationDeliveryResponse,
+    "200": GeneratedZod.zAppInstallationClient,
 }))();
 
 export const RefreshOrganizationSsoConnectionInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -2525,16 +2480,16 @@ export const RevokeAccountServiceKeyOutputSchemas: OutputSchemas<RevokeAccountSe
     "200": GeneratedZod.zRevokeAccountServiceKeyResponse,
 }))();
 
-export const RevokeAuthorizedApplicationInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    path: GeneratedZod.zRevokeAuthorizedApplicationPath.strict(),
+export const RevokeOAuthGrantInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zRevokeOAuthGrantPath.strict(),
 }))();
-export type RevokeAuthorizedApplicationInput = {
-    path: NonNullable<WireTypes.RevokeAuthorizedApplicationData["path"]>;
+export type RevokeOAuthGrantInput = {
+    path: NonNullable<WireTypes.RevokeOAuthGrantData["path"]>;
 };
 
-export const RevokeAuthorizedApplicationOutputSchema = z.undefined();
-export type RevokeAuthorizedApplicationOutput = z.output<typeof RevokeAuthorizedApplicationOutputSchema>;
-export const RevokeAuthorizedApplicationOutputSchemas: OutputSchemas<RevokeAuthorizedApplicationOutput> = /* @__PURE__ */ (() => ({
+export const RevokeOAuthGrantOutputSchema = z.undefined();
+export type RevokeOAuthGrantOutput = z.output<typeof RevokeOAuthGrantOutputSchema>;
+export const RevokeOAuthGrantOutputSchemas: OutputSchemas<RevokeOAuthGrantOutput> = /* @__PURE__ */ (() => ({
     "204": z.undefined(),
 }))();
 
@@ -2576,39 +2531,20 @@ export const RevokeProjectApiKeyOutputSchemas: OutputSchemas<RevokeProjectApiKey
     "200": GeneratedZod.zProjectApiKeyResponse,
 }))();
 
-export const RevokeServiceIdentityCredentialInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    body: GeneratedZod.zRevokeServiceIdentityCredentialBody,
-    path: GeneratedZod.zRevokeServiceIdentityCredentialPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zRevokeServiceIdentityCredentialHeaders.shape["Idempotency-Key"],
-    }),
-}))();
-export type RevokeServiceIdentityCredentialInput = {
-    body: WireTypes.RevokeServiceIdentityCredentialData["body"];
-    path: NonNullable<WireTypes.RevokeServiceIdentityCredentialData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.RevokeServiceIdentityCredentialData["headers"]>["Idempotency-Key"];
-    };
-};
-
-export const RevokeServiceIdentityCredentialOutputSchema = GeneratedZod.zRevokeServiceIdentityCredentialResponse;
-export type RevokeServiceIdentityCredentialOutput = z.output<typeof RevokeServiceIdentityCredentialOutputSchema>;
-export const RevokeServiceIdentityCredentialOutputSchemas: OutputSchemas<RevokeServiceIdentityCredentialOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zRevokeServiceIdentityCredentialResponse,
-}))();
-
 export const RotateOrganizationOauthClientSecretInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zRotateOrganizationOauthClientSecretBody,
     path: GeneratedZod.zRotateOrganizationOauthClientSecretPath.strict(),
     headers: z.strictObject({
-        "idempotency-key": GeneratedZod.zRotateOrganizationOauthClientSecretHeaders.shape["idempotency-key"],
+        idempotencyKey: GeneratedZod.zRotateOrganizationOauthClientSecretHeaders.shape["Idempotency-Key"],
+        "if-match": GeneratedZod.zRotateOrganizationOauthClientSecretHeaders.shape["if-match"],
     }),
 }))();
 export type RotateOrganizationOauthClientSecretInput = {
     body: WireTypes.RotateOrganizationOauthClientSecretData["body"];
     path: NonNullable<WireTypes.RotateOrganizationOauthClientSecretData["path"]>;
     headers: {
-        "idempotency-key": NonNullable<WireTypes.RotateOrganizationOauthClientSecretData["headers"]>["idempotency-key"];
+        idempotencyKey: NonNullable<WireTypes.RotateOrganizationOauthClientSecretData["headers"]>["Idempotency-Key"];
+        "if-match"?: NonNullable<WireTypes.RotateOrganizationOauthClientSecretData["headers"]>["if-match"];
     };
 };
 
@@ -2696,24 +2632,19 @@ export const SetSpaceTypingOutputSchemas: OutputSchemas<SetSpaceTypingOutput> = 
     "202": GeneratedZod.zSetSpaceTypingResponse,
 }))();
 
-export const SetupOrganizationOauthClientSecretInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    path: GeneratedZod.zSetupOrganizationOauthClientSecretPath.strict(),
-    headers: z.strictObject({
-        "idempotency-key": GeneratedZod.zSetupOrganizationOauthClientSecretHeaders.shape["idempotency-key"],
-    }),
+export const ShareSpaceProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zShareSpaceProfileBody,
+    path: GeneratedZod.zShareSpaceProfilePath.strict(),
 }))();
-export type SetupOrganizationOauthClientSecretInput = {
-    path: NonNullable<WireTypes.SetupOrganizationOauthClientSecretData["path"]>;
-    headers: {
-        "idempotency-key": NonNullable<WireTypes.SetupOrganizationOauthClientSecretData["headers"]>["idempotency-key"];
-    };
+export type ShareSpaceProfileInput = {
+    body: WireTypes.ShareSpaceProfileData["body"];
+    path: NonNullable<WireTypes.ShareSpaceProfileData["path"]>;
 };
 
-export const SetupOrganizationOauthClientSecretOutputSchema = /* @__PURE__ */ (() => z.union([GeneratedZod.zSetupOrganizationOauthClientSecretResponse, GeneratedZod.zSetupOrganizationOauthClientSecretCreatedResponse]))();
-export type SetupOrganizationOauthClientSecretOutput = z.output<typeof SetupOrganizationOauthClientSecretOutputSchema>;
-export const SetupOrganizationOauthClientSecretOutputSchemas: OutputSchemas<SetupOrganizationOauthClientSecretOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zSetupOrganizationOauthClientSecretResponse,
-    "201": GeneratedZod.zSetupOrganizationOauthClientSecretCreatedResponse,
+export const ShareSpaceProfileOutputSchema = GeneratedZod.zShareSpaceProfileResponse;
+export type ShareSpaceProfileOutput = z.output<typeof ShareSpaceProfileOutputSchema>;
+export const ShareSpaceProfileOutputSchemas: OutputSchemas<ShareSpaceProfileOutput> = /* @__PURE__ */ (() => ({
+    "202": GeneratedZod.zShareSpaceProfileResponse,
 }))();
 
 export const SubscribeSsoInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -2867,6 +2798,21 @@ export const UpdateDefaultVoiceProfileOutputSchema = GeneratedZod.zVoiceProfile;
 export type UpdateDefaultVoiceProfileOutput = z.output<typeof UpdateDefaultVoiceProfileOutputSchema>;
 export const UpdateDefaultVoiceProfileOutputSchemas: OutputSchemas<UpdateDefaultVoiceProfileOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zVoiceProfile,
+}))();
+
+export const UpdateOAuthGrantInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zUpdateOAuthGrantBody,
+    path: GeneratedZod.zUpdateOAuthGrantPath.strict(),
+}))();
+export type UpdateOAuthGrantInput = {
+    body: WireTypes.UpdateOAuthGrantData["body"];
+    path: NonNullable<WireTypes.UpdateOAuthGrantData["path"]>;
+};
+
+export const UpdateOAuthGrantOutputSchema = GeneratedZod.zOAuthGrant;
+export type UpdateOAuthGrantOutput = z.output<typeof UpdateOAuthGrantOutputSchema>;
+export const UpdateOAuthGrantOutputSchemas: OutputSchemas<UpdateOAuthGrantOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zOAuthGrant,
 }))();
 
 export const UpdateOrganizationInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -3080,8 +3026,6 @@ export const UploadAttachmentInputSchema = /* @__PURE__ */ (() => z.strictObject
     body: GeneratedZod.zUploadAttachmentBody,
     path: GeneratedZod.zUploadAttachmentPath.strict(),
     headers: z.strictObject({
-        "content-length": GeneratedZod.zUploadAttachmentHeaders.shape["content-length"],
-        "content-type": GeneratedZod.zUploadAttachmentHeaders.shape["content-type"],
         "idempotency-key": GeneratedZod.zUploadAttachmentHeaders.shape["idempotency-key"],
     }),
 }))();
@@ -3089,8 +3033,6 @@ export type UploadAttachmentInput = {
     body: WireTypes.UploadAttachmentData["body"];
     path: NonNullable<WireTypes.UploadAttachmentData["path"]>;
     headers: {
-        "content-length": NonNullable<WireTypes.UploadAttachmentData["headers"]>["content-length"];
-        "content-type": NonNullable<WireTypes.UploadAttachmentData["headers"]>["content-type"];
         "idempotency-key": NonNullable<WireTypes.UploadAttachmentData["headers"]>["idempotency-key"];
     };
 };

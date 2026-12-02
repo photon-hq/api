@@ -146,11 +146,11 @@ Identifies one logical mutation across retries.
 ## Body
 
 <ParamField body="expiresAt" type={"string (date-time)"}>
-
+When the key stops working, as a UTC timestamp ending in Z, such as 2030-01-01T00:00:00Z. It must be in the future and at most 3,650 days away. Omit it for a key that never expires.
 </ParamField>
 
 <ParamField body="name" type={"string"} required>
-
+Label shown when you list your keys, from 1 to 128 characters after surrounding whitespace is trimmed.
 </ParamField>
 
 

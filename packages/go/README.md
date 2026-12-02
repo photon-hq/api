@@ -1,5 +1,10 @@
 # Go client
 
+This build sends `Photon-Version: 2026-07-01`. `DefaultAPIVersion` and
+`SourceSHA256` identify its date and source contract. Use `WithHeader` or
+`WithRequestHeader` to override the pin. The override wins case-insensitively;
+the service validates the date.
+
 Go client for the Photon API, generated from the public OpenAPI contract.
 Requires Go 1.25+ and has no dependencies outside the standard library.
 
@@ -62,17 +67,25 @@ current token.
 - **Response metadata**: pass `photonapi.WithResponseInfo(&info)` to receive
   the status, headers and request ID. Downloads return a `*BinaryResponse`
   whose `Body` the caller closes.
+- **Uploads**: a file upload such as `client.Projects.UploadAttachment`
+  takes `Body: &photonapi.UploadFile{Data: data, ContentType: "text/plain", Filename: "hello.txt"}`
+  (`Filename` is optional). The client sends a `multipart/related` body, a
+  JSON part that describes the file and then the file, sets Content-Type and
+  Content-Length, and sends the same bytes again on a retry.
 - **Forward compatibility**: enums are plain string types (unknown values
   pass through), unknown response members are ignored, and unions are
   `Union` values that keep the raw JSON; branch on `Kind()` and decode with
   `As<Member>()`. Timestamps are `Timestamp` (UTC, millisecond precision).
+  A member the response leaves out reads as its zero value (`nil` for a
+  pointer), even when the contract requires it.
 
 ## Errors
 
 Methods return `*APIError` for a documented error status (with the HTTP
 status, the problem body as `Problem`, the request ID and a capped raw body),
-`*TransportError` for connection failures, and `*ResponseDecodeError` when a
-response body does not match its model.
+`*TransportError` for connection failures, and `*ResponseDecodeError` when the
+body of a JSON response cannot be parsed or a member has a JSON type its model
+cannot hold.
 
 ## Retries and timeouts
 
@@ -94,6 +107,35 @@ client := photonapi.NewClient(
     photonapi.WithAPIKey(token),
 )
 ```
+
+## User-Agent
+
+Every request carries this `User-Agent` header, in the product syntax of
+RFC 9110. The second line is an example:
+
+```text
+photon-api-go/<version> (<os>; <arch>) go/<version>
+photon-api-go/0.7.1 (linux; amd64) go/1.26.2
+```
+
+| Part | Value |
+| --- | --- |
+| `photon-api-go/<version>` | The version of this module |
+| `(<os>; <arch>)` | `runtime.GOOS` and `runtime.GOARCH`, such as `linux; amd64` |
+| `go/<version>` | `runtime.Version()` without its `go` prefix |
+
+Put your application's product tokens in front with `WithUserAgent`:
+
+```go
+client := photonapi.NewClient(photonapi.WithUserAgent("myapp/1.2.3"))
+// User-Agent: myapp/1.2.3 photon-api-go/0.7.1 (linux; amd64) go/1.26.2
+```
+
+An empty value adds nothing. A `User-Agent` set with `WithHeader`,
+`WithHeaderProvider` or `WithRequestHeader` replaces the whole value.
+Earlier releases sent the `WithUserAgent` value alone; to keep sending only
+your own value, set it with `WithHeader("User-Agent", ...)`. Nothing else is
+sent: no host name, user, path or environment value.
 
 ## Webhooks
 

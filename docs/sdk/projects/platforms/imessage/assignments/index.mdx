@@ -12,28 +12,28 @@ description: "The Assignments resource in the TypeScript, Python, Rust and Go cl
 ```typescript TypeScript
 photon.projects.platforms.imessage.assignments.list(input: ListSharedLineAssignmentsInput, options?: RequestOptions): Promise<ListSharedLineAssignmentsOutput>
 ```
-`GET /v1/projects/{id}/platforms/imessage/assignments`
+`GET /v1/projects/{projectId}/platforms/imessage/assignments`
 
 **[Get shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/get)**
 
 ```typescript TypeScript
 photon.projects.platforms.imessage.assignments.get(input: GetSharedLineAssignmentInput, options?: RequestOptions): Promise<GetSharedLineAssignmentOutput>
 ```
-`GET /v1/projects/{id}/platforms/imessage/assignments/{assignmentId}`
+`GET /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
 **[Create shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/create)**
 
 ```typescript TypeScript
 photon.projects.platforms.imessage.assignments.create(input: CreateSharedLineAssignmentInput, options?: RequestOptions): Promise<CreateSharedLineAssignmentOutput>
 ```
-`POST /v1/projects/{id}/platforms/imessage/assignments`
+`POST /v1/projects/{projectId}/platforms/imessage/assignments`
 
 **[Release shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/release)**
 
 ```typescript TypeScript
 photon.projects.platforms.imessage.assignments.release(input: ReleaseSharedLineAssignmentInput, options?: RequestOptions): Promise<ReleaseSharedLineAssignmentOutput>
 ```
-`DELETE /v1/projects/{id}/platforms/imessage/assignments/{assignmentId}`
+`DELETE /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
 </Tab>
 <Tab title="Python">
@@ -42,58 +42,58 @@ photon.projects.platforms.imessage.assignments.release(input: ReleaseSharedLineA
 ```python Python
 photon.projects.platforms.imessage.assignments.list(input: ListSharedLineAssignmentsInput, *, options: RequestOptions | None = None) -> models.SharedLineAssignmentPage
 ```
-`GET /v1/projects/{id}/platforms/imessage/assignments`
+`GET /v1/projects/{projectId}/platforms/imessage/assignments`
 
 **[Get shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/get)**
 
 ```python Python
 photon.projects.platforms.imessage.assignments.get(input: GetSharedLineAssignmentInput, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
-`GET /v1/projects/{id}/platforms/imessage/assignments/{assignmentId}`
+`GET /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
 **[Create shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/create)**
 
 ```python Python
 photon.projects.platforms.imessage.assignments.create(input: CreateSharedLineAssignmentInput, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
-`POST /v1/projects/{id}/platforms/imessage/assignments`
+`POST /v1/projects/{projectId}/platforms/imessage/assignments`
 
 **[Release shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/release)**
 
 ```python Python
 photon.projects.platforms.imessage.assignments.release(input: ReleaseSharedLineAssignmentInput, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
-`DELETE /v1/projects/{id}/platforms/imessage/assignments/{assignmentId}`
+`DELETE /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
 </Tab>
 <Tab title="Rust">
 **[List shared line assignments](/api-client/sdk/projects/platforms/imessage/assignments/list)**
 
 ```rust Rust
-client.list_shared_line_assignments(id: String, params: Option<ListSharedLineAssignmentsParams>).await -> Result<ResponseValue<types::SharedLineAssignmentPage>, Error<ListSharedLineAssignmentsError>>
+client.list_shared_line_assignments(project_id: String, params: Option<ListSharedLineAssignmentsParams>).await -> Result<ResponseValue<types::SharedLineAssignmentPage>, Error<ListSharedLineAssignmentsError>>
 ```
-`GET /v1/projects/{id}/platforms/imessage/assignments`
+`GET /v1/projects/{projectId}/platforms/imessage/assignments`
 
 **[Get shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/get)**
 
 ```rust Rust
-client.get_shared_line_assignment(assignment_id: String, id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<GetSharedLineAssignmentError>>
+client.get_shared_line_assignment(assignment_id: String, project_id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<GetSharedLineAssignmentError>>
 ```
-`GET /v1/projects/{id}/platforms/imessage/assignments/{assignmentId}`
+`GET /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
 **[Create shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/create)**
 
 ```rust Rust
-client.create_shared_line_assignment(idempotency_key: String, id: String, body: &types::CreateSharedLineAssignmentRequest).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<CreateSharedLineAssignmentError>>
+client.create_shared_line_assignment(idempotency_key: String, project_id: String, body: &types::CreateSharedLineAssignmentRequest).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<CreateSharedLineAssignmentError>>
 ```
-`POST /v1/projects/{id}/platforms/imessage/assignments`
+`POST /v1/projects/{projectId}/platforms/imessage/assignments`
 
 **[Release shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/release)**
 
 ```rust Rust
-client.release_shared_line_assignment(assignment_id: String, id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<ReleaseSharedLineAssignmentError>>
+client.release_shared_line_assignment(assignment_id: String, project_id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<ReleaseSharedLineAssignmentError>>
 ```
-`DELETE /v1/projects/{id}/platforms/imessage/assignments/{assignmentId}`
+`DELETE /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
 </Tab>
 <Tab title="Go">
@@ -102,28 +102,28 @@ client.release_shared_line_assignment(assignment_id: String, id: String).await -
 ```go Go
 client.Projects.Platforms.Imessage.Assignments.List(ctx context.Context, params *ListSharedLineAssignmentsParams, opts ...RequestOption) (*SharedLineAssignmentPage, error)
 ```
-`GET /v1/projects/{id}/platforms/imessage/assignments`
+`GET /v1/projects/{projectId}/platforms/imessage/assignments`
 
 **[Get shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/get)**
 
 ```go Go
 client.Projects.Platforms.Imessage.Assignments.Get(ctx context.Context, params *GetSharedLineAssignmentParams, opts ...RequestOption) (*SharedLineAssignment, error)
 ```
-`GET /v1/projects/{id}/platforms/imessage/assignments/{assignmentId}`
+`GET /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
 **[Create shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/create)**
 
 ```go Go
 client.Projects.Platforms.Imessage.Assignments.Create(ctx context.Context, params *CreateSharedLineAssignmentParams, opts ...RequestOption) (*SharedLineAssignment, error)
 ```
-`POST /v1/projects/{id}/platforms/imessage/assignments`
+`POST /v1/projects/{projectId}/platforms/imessage/assignments`
 
 **[Release shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/release)**
 
 ```go Go
 client.Projects.Platforms.Imessage.Assignments.Release(ctx context.Context, params *ReleaseSharedLineAssignmentParams, opts ...RequestOption) (*SharedLineAssignment, error)
 ```
-`DELETE /v1/projects/{id}/platforms/imessage/assignments/{assignmentId}`
+`DELETE /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
 </Tab>
 </Tabs>
@@ -151,10 +151,6 @@ client.Projects.Platforms.Imessage.Assignments.Release(ctx context.Context, para
 
 </ResponseField>
 
-<ResponseField name="assignmentId" type={"string"} required>
-
-</ResponseField>
-
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 
 </ResponseField>
@@ -168,6 +164,10 @@ client.Projects.Platforms.Imessage.Assignments.Release(ctx context.Context, para
 </ResponseField>
 
 <ResponseField name="handle" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 

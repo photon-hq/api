@@ -1,5 +1,10 @@
 # @photon-ai/api
 
+This build sends `Photon-Version: 2026-07-01`. `DEFAULT_API_VERSION` and
+`SOURCE_SHA256` identify its date and source contract. Set `Photon-Version` in
+the client's `headers` or a call's `headers` to override the pin. The override
+wins case-insensitively; the service decides whether that date is supported.
+
 TypeScript client for the Photon API, generated from the public OpenAPI contract.
 Runs on Node.js 22+ and modern browsers.
 
@@ -87,12 +92,26 @@ for their status (regardless of the response `Content-Type`) and checked for
 shape: types and required members, not patterns, lengths or bounds. Members the
 SDK does not know are kept, and enums are open (the known values plus any other
 string), so the client keeps working when the API adds fields or values.
+When a successful JSON body does not match its schema, for example because a
+required member is missing, the client still returns it: members that match are
+decoded as usual, a member the response leaves out is `undefined`, and a member
+of another type keeps the value the API sent, so your code can meet a value its
+type does not allow. Pass `strictResponseValidation: true` to `new Photon()` to
+throw `ResponseValidationError` instead. A JSON response whose body cannot be
+parsed throws it in either mode.
 Request and response types, and the Zod schemas, are exported from the package,
 as are the contract's types: each component schema by name and, per operation,
 `<Operation>Errors` (error bodies by status) and `<Operation>Responses`.
 
 An operation that declares an `Idempotency-Key` header takes it as
 `headers: { idempotencyKey }` in its input.
+
+A file upload, such as `photon.projects.uploadAttachment`, takes the file as
+`body`: a `File`, or a `Blob` for a file without a name, whose `type` is the
+file's media type. The client sends the `multipart/related` body the API takes
+(JSON that describes the file, then the file) and sets Content-Type and
+Content-Length. The boundary comes from the file's bytes, so a retry with the
+same idempotency key sends the same request.
 
 ## Errors
 
@@ -102,7 +121,7 @@ known.
 | Class | Thrown when | Fields |
 | --- | --- | --- |
 | `ApiError` | The API returns a non-success status. The message is the problem `detail` when present. | `status`, `headers`, `body` (parsed JSON, or text), `rawBody`, `operationId`, `requestId`, `attempts` |
-| `ResponseValidationError` | A successful response has an undocumented status, cannot be decoded, or does not match its schema. | `status`, `issues`, `operationId`, `requestId`, `cause` |
+| `ResponseValidationError` | A successful response has an undocumented status or cannot be decoded, or, with `strictResponseValidation: true`, does not match its schema. | `status`, `issues`, `operationId`, `requestId`, `cause` |
 | `TransportError` | The request could not complete: network failure, timeout, cancellation, or a response body that could not be read. | `cause` (the underlying error, or the `signal`'s abort reason), `attempts` |
 
 `attempts` is the number of attempts the client sent for the call, counting the
@@ -187,6 +206,38 @@ with a test double.
 ```ts
 const photon = new Photon({ baseUrl: "http://localhost:8080", fetch: myFetch });
 ```
+
+## User-Agent
+
+Outside a browser, every request carries this `User-Agent` header, in the
+product syntax of RFC 9110. The second line is an example:
+
+```text
+photon-api-ts/<version> (<os>; <arch>) <runtime>/<version>
+photon-api-ts/0.7.1 (darwin; arm64) node/24.11.0
+```
+
+| Part | Value |
+| --- | --- |
+| `photon-api-ts/<version>` | The version of `@photon-ai/api` |
+| `(<os>; <arch>)` | `process.platform` and `process.arch`, such as `darwin; arm64` |
+| `<runtime>/<version>` | `bun`, `deno` or `node`, from `process.versions` |
+
+A runtime without `process.versions`, such as Cloudflare Workers without
+`nodejs_compat`, sends `photon-api-ts/<version>` alone. In a browser the
+client sends no `User-Agent`, and the browser keeps its own: Chromium ignores
+one a script sets, and in Firefox it would add a CORS preflight.
+
+Put your application's product tokens in front with `userAgent`:
+
+```ts
+const photon = new Photon({ userAgent: "myapp/1.2.3" });
+// User-Agent: myapp/1.2.3 photon-api-ts/0.7.1 (darwin; arm64) node/24.11.0
+```
+
+An empty value adds nothing. A `User-Agent` in `headers` (or in a call's
+headers) replaces the whole value, and so does one a custom `fetch` sets.
+Nothing else is sent: no host name, user, path or environment value.
 
 ## Webhooks
 

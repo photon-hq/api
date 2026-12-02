@@ -45,6 +45,7 @@ jobs:
           python -m pip install --requirement tools/python-codegen/requirements-dev.txt
       - name: Validate the contract against the OpenAPI 3.1 specification
         run: |
+          npm run check:source
           npm run check:oas31
           npm run check:openapi
           npm run test:oas31

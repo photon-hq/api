@@ -4,7 +4,7 @@ icon: arrow-up-right
 description: "Connect email domain: connectEmailDomain in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/projects/{id}/platforms/email/domains`
+`POST /v1/projects/{projectId}/platforms/email/domains`
 
 Reserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. The Idempotency-Key is required and permanent: replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.connect_email_domain(input: ConnectEmailDomainInput, *
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.connect_email_domain(idempotency_key: String, id: String, body: &types::ConnectEmailDomainRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectEmailDomainError>>
+client.connect_email_domain(idempotency_key: String, project_id: String, body: &types::ConnectEmailDomainRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectEmailDomainError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.connectEmailDomain({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
   headers: {
     idempotencyKey: "idempotencyKey",
@@ -61,7 +61,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.connect_email_domain(
     ConnectEmailDomainInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
         "headers": {
             "Idempotency-Key": "idempotencyKey",
@@ -83,7 +83,7 @@ let client = PhotonClientBuilder::new()
 let result = client
     .connect_email_domain(
         "idempotencyKey".to_owned(),
-        "id".to_owned(),
+        "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "domain": "domain",
         }))?,
@@ -112,7 +112,7 @@ if err := json.Unmarshal([]byte(`{
 }
 result, err := client.Projects.Platforms.ConnectEmailDomain(ctx, &photonapi.ConnectEmailDomainParams{
 	IdempotencyKey: "idempotencyKey",
-	ID: "id",
+	ProjectID: "projectId",
 	Body: body,
 })
 if err != nil {
@@ -163,15 +163,15 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="domain" type={"string"} required>
-
+The DNS domain to send email from, such as `mail.example.com`, without a scheme, path, port or wildcard. An internationalized name is stored in its lowercase ASCII form, and a trailing dot is dropped.
 </ParamField>
 
 

@@ -4,7 +4,7 @@ icon: arrow-up-right
 description: "Disable organization SSO: disableOrganizationSso in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/auth/organizations/{orgId}/sso/disable`
+`POST /v1/auth/organizations/{organizationId}/sso/disable`
 
 Deletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run.
 
@@ -21,7 +21,7 @@ photon.auth.disable_organization_sso(input: DisableOrganizationSsoInput, *, opti
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.disable_organization_sso(idempotency_key: String, org_id: String, body: &types::DisableOrganizationSsoRequest).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<DisableOrganizationSsoError>>
+client.disable_organization_sso(idempotency_key: String, organization_id: String, body: &types::DisableOrganizationSsoRequest).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<DisableOrganizationSsoError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,13 +40,13 @@ const photon = new Photon({
 });
 const result = await photon.auth.disableOrganizationSso({
   path: {
-    orgId: "orgId",
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
   },
   headers: {
     idempotencyKey: "idempotencyKey",
   },
   body: {
-    expectedVersion: "expectedVersion",
+    expectedVersion: "0",
   },
 });
 ```
@@ -61,13 +61,13 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.auth.disable_organization_sso(
     DisableOrganizationSsoInput.model_validate({
         "path": {
-            "orgId": "orgId",
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
         },
         "headers": {
             "Idempotency-Key": "idempotencyKey",
         },
         "body": {
-            "expectedVersion": "expectedVersion",
+            "expectedVersion": "0",
         },
     })
 )
@@ -83,9 +83,9 @@ let client = PhotonClientBuilder::new()
 let result = client
     .disable_organization_sso(
         "idempotencyKey".to_owned(),
-        "orgId".to_owned(),
+        "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(),
         &serde_json::from_value(serde_json::json!({
-            "expectedVersion": "expectedVersion",
+            "expectedVersion": "0",
         }))?,
     )
     .await
@@ -106,13 +106,13 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.DisableOrganizationSsoRequest
 if err := json.Unmarshal([]byte(`{
-	"expectedVersion": "expectedVersion"
+	"expectedVersion": "0"
 }`), &body); err != nil {
 	return err
 }
 result, err := client.Auth.DisableOrganizationSso(ctx, &photonapi.DisableOrganizationSsoParams{
 	IdempotencyKey: "idempotencyKey",
-	OrgID: "orgId",
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
 	Body: body,
 })
 if err != nil {
@@ -158,19 +158,19 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="orgId" type={"string"} required>
-
+<ParamField path="organizationId" type={"string"} required>
+Organization ID, prefixed with pho_org_.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="domains" type={"array of string"}>
-
+Domains to unbind from the organization after the connection is deleted, up to 100. Each must currently be bound to it. Defaults to none.
 </ParamField>
 
 <ParamField body="expectedVersion" type={"string"} required>
-
+The configuration's version from your last read. If the configuration has changed since, the request fails with 409 ORGANIZATION_SSO_CONFLICT; read it again and retry.
 </ParamField>
 
 

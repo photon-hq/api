@@ -13,6 +13,8 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { goMethods, MINTLIFY_CONTRACT_PATH, pythonMethods, rustMethods, type CodeSample } from "./code-samples.js";
 import type { ManifestOperation, RpcManifest } from "./generate-facades.js";
+import { addUnknownPlatformMembers } from "./prepare-sdk.js";
+import { componentName, schemaBranches, schemaObject } from "./schema-shapes.js";
 import {
   assert,
   isObject,
@@ -172,20 +174,12 @@ function prose(value: unknown): string {
   return typeof value === "string" ? value.replace(/\{/g, "&#123;").replace(/\}/g, "&#125;").replace(/</g, "&lt;").trim() : "";
 }
 
-function component(document: JsonObject, schema: JsonValue | undefined): JsonObject {
-  let current = schema;
-  while (isObject(current) && typeof current.$ref === "string") {
-    current = (document.components as JsonObject & { schemas: JsonObject }).schemas[current.$ref.split("/").at(-1)!];
-  }
-  return isObject(current) ? current : {};
-}
-
 /** A short, readable type: component names, unions, arrays and formats; never a pattern. */
 export function typeLabel(document: JsonObject, schema: JsonValue | undefined): string {
-  if (!isObject(schema)) return "any";
-  if (typeof schema.$ref === "string") {
-    const name = schema.$ref.split("/").at(-1)!;
-    const target = component(document, schema);
+  if (!isObject(schema) || Object.keys(schema).length === 0) return "any";
+  const name = componentName(schema);
+  if (name !== undefined) {
+    const target = schemaObject(document, schema);
     const scalar = ["string", "integer", "number", "boolean"].includes(target.type as string) && !("enum" in target);
     return scalar ? typeLabel(document, target) : name;
   }
@@ -200,53 +194,44 @@ export function typeLabel(document: JsonObject, schema: JsonValue | undefined): 
   return typeof schema.type === "string" ? schema.type : "object";
 }
 
-interface ObjectShape {
-  label?: string;
-  properties: JsonObject;
-  required: Set<string>;
-}
+type FieldSection = { kind: "request" | "response"; operationId: string; schemaName: string };
 
-/**
- * The object shapes a schema can take: one for an object (an `allOf` merges its
- * parts), one per object member of a `oneOf`/`anyOf`. A member is labelled by its
- * component name, else by a constant property such as `grant_type`.
- */
-function objectShapes(document: JsonObject, raw: JsonValue | undefined, depth = 0): ObjectShape[] {
-  const schema = component(document, raw);
-  if (depth > 6) return [];
-  for (const key of ["oneOf", "anyOf"]) {
-    if (!Array.isArray(schema[key])) continue;
-    return (schema[key] as JsonValue[]).flatMap((member, index) => objectShapes(document, member, depth + 1).map((shape) => {
-      const name = isObject(member) && typeof member.$ref === "string" ? member.$ref.split("/").at(-1) : undefined;
-      const constant = Object.entries(shape.properties).find(([, property]) => isObject(property) && "const" in component(document, property));
-      const label = name ?? (constant ? `${constant[0]}: ${JSON.stringify(component(document, constant[1]).const)}` : `Option ${index + 1}`);
-      return { ...shape, label: shape.label ?? label };
-    }));
-  }
-  if (Array.isArray(schema.allOf)) {
-    const merged: ObjectShape = { properties: {}, required: new Set() };
-    for (const part of schema.allOf as JsonValue[]) {
-      for (const shape of objectShapes(document, part, depth + 1)) {
-        Object.assign(merged.properties, shape.properties);
-        shape.required.forEach((name) => merged.required.add(name));
-      }
-    }
-    return Object.keys(merged.properties).length ? [merged] : [];
-  }
-  if (!isObject(schema.properties)) return [];
-  return [{ properties: schema.properties, required: new Set(Array.isArray(schema.required) ? (schema.required as string[]) : []) }];
-}
-
-function fields(document: JsonObject, schema: JsonValue | undefined, tag: "ParamField" | "ResponseField", attribute: string): string[] {
-  const shapes = objectShapes(document, schema);
-  return shapes.flatMap((shape) => [
-    ...(shapes.length > 1 ? [`**One of: ${prose(shape.label)}**`, ""] : []),
-    ...Object.entries(shape.properties).map(([name, member]) => {
-      const description = prose(isObject(member) ? member.description ?? component(document, member).description : undefined);
-      const flag = shape.required.has(name) ? " required" : "";
-      return `<${tag} ${attribute}="${name}" type={${JSON.stringify(typeLabel(document, member))}}${flag}>\n${description}\n</${tag}>\n`;
+function fields(document: JsonObject, schema: JsonValue | undefined, section: FieldSection): { rows: string[]; union: boolean } {
+  const { operationId, schemaName } = section;
+  const tag = section.kind === "request" ? "ParamField" : "ResponseField";
+  const attribute = section.kind === "request" ? "body" : "name";
+  const branches = schemaBranches(document, schema, { operationId, schemaName }).map(({ label, fallback, composedUnion, fields }) => ({
+    label,
+    composedUnion,
+    rows: fields.map(({ name, schema: member, required }) => {
+      const description = prose([
+        isObject(member) ? member.description ?? schemaObject(document, member).description : undefined,
+        section.kind === "response" && fallback !== undefined && name === fallback
+          ? `The SDK uses this branch for a ${fallback} value it does not recognize. Listed ${fallback} values use their own branch.`
+          : undefined,
+      ].filter((value): value is string => typeof value === "string").join("\n\n"));
+      return `<${tag} ${attribute}="${name}" type={${JSON.stringify(typeLabel(document, member))}}${required ? " required" : ""}>\n${description}\n</${tag}>\n`;
     }),
-  ]);
+  }));
+  const [first, ...others] = branches;
+  if (!first || !others.length) return { rows: first?.rows ?? [], union: first?.composedUnion ?? false };
+  if (section.kind === "request" || !branches.some(({ composedUnion }) => composedUnion)) {
+    return { rows: branches.flatMap(({ label, rows }) => [`**One of: ${prose(label)}**`, "", ...rows]), union: true };
+  }
+  const shared = new Set(first.rows.filter((row) => others.every(({ rows }) => rows.includes(row))));
+  return {
+    union: true,
+    rows: [
+      ...(shared.size ? ["**Fields shared by all variants**", "", ...shared] : []),
+      "<AccordionGroup>", "",
+      ...branches.flatMap(({ label, rows }) => {
+        const title = prose(label?.replaceAll("&", "&amp;")).replaceAll('"', "&quot;");
+        const differences = rows.filter((row) => !shared.has(row));
+        return [`<Accordion title="${title}">`, "", ...(differences.length ? differences : ["No additional fields.", ""]), "</Accordion>", ""];
+      }),
+      "</AccordionGroup>", "",
+    ],
+  };
 }
 
 interface SuccessResponse {
@@ -306,13 +291,15 @@ function mediaExample(media: JsonValue | undefined): JsonValue | undefined {
 
 /** A component name returned in a JSON success body, for the resource page's models. */
 function returnedModels(document: JsonObject, operation: JsonObject): string[] {
-  return successResponses(document, operation).flatMap(({ mediaType, schema }) =>
-    mediaType === "application/json" && isObject(schema) && typeof schema.$ref === "string" ? [schema.$ref.split("/").at(-1)!] : []);
+  return successResponses(document, operation).flatMap(({ mediaType, schema }) => {
+    const name = mediaType === "application/json" ? componentName(schema) : undefined;
+    return name === undefined ? [] : [name];
+  });
 }
 
 const isNullable = (document: JsonObject, schema: JsonObject): boolean =>
   (Array.isArray(schema.type) && schema.type.includes("null")) ||
-  ["oneOf", "anyOf"].some((key) => Array.isArray(schema[key]) && (schema[key] as JsonValue[]).some((member) => component(document, member).type === "null"));
+  ["oneOf", "anyOf"].some((key) => Array.isArray(schema[key]) && (schema[key] as JsonValue[]).some((member) => schemaObject(document, member).type === "null"));
 
 /**
  * A representative value: the schema's example, else one built from its type.
@@ -320,7 +307,7 @@ const isNullable = (document: JsonObject, schema: JsonObject): boolean =>
  * its ordinary state has (no `deletedAt`, no `revokedAt`).
  */
 export function exampleValue(document: JsonObject, raw: JsonValue | undefined, depth = 0): JsonValue {
-  const schema = isObject(raw) && typeof raw.$ref === "string" ? { ...component(document, raw), ...raw, $ref: undefined } : raw;
+  const schema = isObject(raw) && typeof raw.$ref === "string" ? { ...schemaObject(document, raw), ...raw, $ref: undefined } : raw;
   if (!isObject(schema)) return null;
   if ("example" in schema) return schema.example as JsonValue;
   if (Array.isArray(schema.examples) && schema.examples.length) return schema.examples[0]!;
@@ -355,6 +342,13 @@ function frontmatter(title: string, description: string, icon?: string): string[
 export function methodPage(document: JsonObject, method: Method): string {
   const operation = operationsById(document).get(method.operation.operationId)!;
   const { httpMethod, path, operationId } = method.operation;
+  const body = isObject(operation.requestBody) && isObject(operation.requestBody.content) ? operation.requestBody.content["application/json"] : undefined;
+  const bodyFields = isObject(body) ? fields(document, body.schema, { kind: "request", operationId, schemaName: "request body" }).rows : undefined;
+  const successes = successResponses(document, operation).map((response) => ({
+    ...response,
+    fields: response.mediaType === "application/json"
+      ? fields(document, response.schema, { kind: "response", operationId, schemaName: `${response.status} response body` }).rows : [],
+  }));
   const lines = [
     ...frontmatter(method.summary, `${method.summary}: ${operationId} in the TypeScript, Python, Rust and Go clients.`, ICONS[httpMethod]),
     `\`${httpMethod} ${path}\``,
@@ -371,7 +365,6 @@ export function methodPage(document: JsonObject, method: Method): string {
     ...LANGUAGES.flatMap(({ label, lang }) => [`\`\`\`${lang} ${label}`, method.samples[lang], "```", ""]),
     "</RequestExample>",
   ];
-  const successes = successResponses(document, operation);
   const jsonExamples = successes.filter((response) => response.mediaType === "application/json");
   if (jsonExamples.length) {
     lines.push("", "<ResponseExample>", ...jsonExamples.flatMap((response) =>
@@ -385,8 +378,7 @@ export function methodPage(document: JsonObject, method: Method): string {
       lines.push(`<ParamField ${parameter.in}="${parameter.name}" type={${JSON.stringify(typeLabel(document, parameter.schema))}}${flag}>`, prose(parameter.description), "</ParamField>", "");
     }
   }
-  const body = isObject(operation.requestBody) && isObject(operation.requestBody.content) ? operation.requestBody.content["application/json"] : undefined;
-  if (isObject(body)) lines.push("", "## Body", "", ...fields(document, body.schema, "ParamField", "body"));
+  if (bodyFields) lines.push("", "## Body", "", ...bodyFields);
   if (successes.length) {
     lines.push("", "## Returns", "");
     for (const response of successes) {
@@ -399,7 +391,7 @@ export function methodPage(document: JsonObject, method: Method): string {
       if (response.headers.length) {
         lines.push(`Headers: ${response.headers.map((name) => `\`${name}\``).join(", ")}. The raw response carries these headers; see [Raw responses](/${MOUNT}/raw-responses).`, "");
       }
-      if (response.mediaType === "application/json") lines.push(...fields(document, response.schema, "ResponseField", "name"));
+      lines.push(...response.fields);
     }
   }
   return `${lines.join("\n")}\n`;
@@ -423,12 +415,23 @@ export function resourcePage(document: JsonObject, resource: Resource): string {
   if (resource.children.length) {
     lines.push("## Resources", "", ...resource.children.map((child) => `- [${child.title}](/${MOUNT}/sdk/${child.slug})`), "");
   }
-  const models = [...new Set(resource.methods.flatMap((method) => returnedModels(document, contract.get(method.operation.operationId)!)))];
-  if (models.length) {
+  const models = new Map(resource.methods.flatMap(({ operation: { operationId } }) =>
+    returnedModels(document, contract.get(operationId)!).map((name) => [name, operationId] as const)));
+  if (models.size) {
+    const tables = new Map<string, string>();
     lines.push("## Models", "");
-    for (const name of models) {
+    for (const [name, operationId] of models) {
       const schema = { $ref: `#/components/schemas/${name}` };
-      lines.push(`### ${name}`, "", prose(component(document, schema).description), "", ...fields(document, schema, "ResponseField", "name"), "");
+      const { rows, union } = fields(document, schema, { kind: "response", operationId, schemaName: name });
+      const table = union ? rows.join("\n") : "";
+      const canonical = table ? tables.get(table) : undefined;
+      lines.push(`### ${name}`, "", prose(schemaObject(document, schema).description), "");
+      if (canonical !== undefined) {
+        lines.push(`Same fields as [${canonical}](#${canonical.toLowerCase()}).`, "");
+        continue;
+      }
+      if (table) tables.set(table, name);
+      lines.push(...rows, "");
     }
   }
   return `${lines.join("\n")}\n`;
@@ -452,10 +455,12 @@ export function navGroup(tree: Resource[]): NavGroup {
 
 /** Every page, by its path under docs/sdk. */
 export function sdkReferencePages(document: JsonObject, tree: Resource[]): Map<string, string> {
+  const sdkDocument = structuredClone(document);
+  addUnknownPlatformMembers(sdkDocument, true);
   const pages = new Map<string, string>();
   const visit = (resource: Resource) => {
-    pages.set(`${resource.slug}/index.mdx`, resourcePage(document, resource));
-    for (const method of resource.methods) pages.set(`${resource.slug}/${method.slug}.mdx`, methodPage(document, method));
+    pages.set(`${resource.slug}/index.mdx`, resourcePage(sdkDocument, resource));
+    for (const method of resource.methods) pages.set(`${resource.slug}/${method.slug}.mdx`, methodPage(sdkDocument, method));
     resource.children.forEach(visit);
   };
   tree.forEach(visit);

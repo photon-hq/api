@@ -38,7 +38,7 @@ import { Photon } from "@photon-ai/api";
 const photon = new Photon();
 const result = await photon.system.createAppInstallationRequest({
   body: {
-    appId: "appId",
+    appId: "pho_app_0nhkvtvaana9hnap0jt0sjppv0",
     clientAssertion: "clientAssertion",
     redirectUri: "redirectUri",
     state: "state",
@@ -54,7 +54,7 @@ photon = Photon()
 result = photon.system.create_app_installation_request(
     CreateAppInstallationRequestInput.model_validate({
         "body": {
-            "appId": "appId",
+            "appId": "pho_app_0nhkvtvaana9hnap0jt0sjppv0",
             "clientAssertion": "clientAssertion",
             "redirectUri": "redirectUri",
             "state": "state",
@@ -70,7 +70,7 @@ let client = PhotonClientBuilder::new().build()?;
 let result = client
     .create_app_installation_request(
         &serde_json::from_value(serde_json::json!({
-            "appId": "appId",
+            "appId": "pho_app_0nhkvtvaana9hnap0jt0sjppv0",
             "clientAssertion": "clientAssertion",
             "redirectUri": "redirectUri",
             "state": "state",
@@ -93,7 +93,7 @@ ctx := context.Background()
 client := photonapi.NewClient()
 var body photonapi.CreateAppInstallationRequestRequest
 if err := json.Unmarshal([]byte(`{
-	"appId": "appId",
+	"appId": "pho_app_0nhkvtvaana9hnap0jt0sjppv0",
 	"clientAssertion": "clientAssertion",
 	"redirectUri": "redirectUri",
 	"state": "state"
@@ -117,8 +117,8 @@ _ = result
   "appId": "string",
   "appVersion": "string",
   "createdAt": "2026-01-01T00:00:00.000Z",
+  "id": "string",
   "redirectUri": "string",
-  "requestId": "string",
   "state": "string"
 }
 ```
@@ -135,19 +135,19 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 ## Body
 
 <ParamField body="appId" type={"string"} required>
-
+Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
 </ParamField>
 
 <ParamField body="clientAssertion" type={"string"} required>
-
+A new JWT signed with one of your App's registered keys (ES256 or RS256, with its kid). iss and sub are the App ID, aud is this endpoint's absolute URL, iat isn't in the future, exp is at most five minutes after iat, and jti is unique and up to 256 characters. Each assertion is accepted once.
 </ParamField>
 
 <ParamField body="redirectUri" type={"string"} required>
-
+HTTPS callback that receives code and state after the customer approves. It must be one of the App's registered redirect URIs.
 </ParamField>
 
 <ParamField body="state" type={"string"} required>
-
+Opaque value, up to 4096 characters, returned unchanged to redirectUri. Bind it to the signed-in session in your product and check it on the callback.
 </ParamField>
 
 
@@ -169,11 +169,11 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 
 </ResponseField>
 
-<ResponseField name="redirectUri" type={"string"} required>
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="requestId" type={"string"} required>
+<ResponseField name="redirectUri" type={"string"} required>
 
 </ResponseField>
 

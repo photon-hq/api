@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Get operation: getOperation in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/operations/{operationId}`
+`GET /v1/projects/{projectId}/platforms/operations/{operationId}`
 
 Reads one operation using the same operation representation as creation and list. The API includes detail.setupUrl only with platforms:write for this project. This is the polling endpoint every asynchronous request here points its Location at, and it resolves from the moment that request is accepted — an operation is committed before its work is dispatched, so there is no window in which the URL 404s. Poll until `state` is one of `succeeded`, `failed` or `cancelled`, pacing from the Retry-After the accepting response returned. While an email domain waits for DNS, `detail` always contains the manual records and may additionally contain `automaticSetup` with a signed provider URL to open separately. Once the operation has produced a resource, the response carries that resource too, so the poll that finishes is also the one that tells you what you got. `succeeded` means the work is done; billing runs behind it and is not something the caller waits on. Operations are never purged, so a 404 means the id was never this project's. Requires the platforms:read permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.get_operation(input: GetOperationInput, *, options: Re
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_operation(id: String, operation_id: String).await -> Result<ResponseValue<types::GetOperationResponse>, Error<GetOperationError>>
+client.get_operation(operation_id: String, project_id: String).await -> Result<ResponseValue<types::GetOperationResponse>, Error<GetOperationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,8 +40,8 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.getOperation({
   path: {
-    id: "id",
     operationId: "operationId",
+    projectId: "projectId",
   },
 });
 ```
@@ -56,8 +56,8 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.get_operation(
     GetOperationInput.model_validate({
         "path": {
-            "id": "id",
             "operationId": "operationId",
+            "projectId": "projectId",
         },
     })
 )
@@ -71,7 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_operation("id".to_owned(), "operationId".to_owned())
+    .get_operation("operationId".to_owned(), "projectId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -88,8 +88,8 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.GetOperation(ctx, &photonapi.GetOperationParams{
-	ID: "id",
 	OperationID: "operationId",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -132,8 +132,8 @@ _ = result
     ],
     "createdAt": "2026-01-01T00:00:00.000Z",
     "detail": {},
+    "id": "string",
     "projectId": "string",
-    "resourceId": "string",
     "retiredAt": "2026-01-01T00:00:00.000Z",
     "state": "unallocated",
     "type": "string",
@@ -150,12 +150,12 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="operationId" type={"string"} required>
+The operation's ID, `pho_opr_…`, as the request that started it returned it.
 </ParamField>
 
-<ParamField path="operationId" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 

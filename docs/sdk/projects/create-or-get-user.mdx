@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.createOrGetUser({
   path: {
-    id: "id",
+    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
   body: {
     handle: "handle",
@@ -59,7 +59,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.create_or_get_user(
     CreateOrGetUserInput.model_validate({
         "path": {
-            "id": "id",
+            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
         "body": {
             "handle": "handle",
@@ -78,7 +78,7 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_or_get_user(
-        "id".to_owned(),
+        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "handle": "handle",
             "platform": "sms",
@@ -108,7 +108,7 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.CreateOrGetUser(ctx, &photonapi.CreateOrGetUserParams{
-	ID: "id",
+	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 	Body: body,
 })
 if err != nil {
@@ -158,19 +158,23 @@ _ = result
 
 ## Parameters
 
-<ParamField path="id" type={"string"} required>
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
 
+<ParamField path="id" type={"string"} required>
+ID of the Project that owns the Users.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="handle" type={"string"} required>
-
+The User's address on the platform: an E.164 phone number, such as +14155550123, for SMS and both WhatsApp platforms; a phone number or an email address for iMessage; an email address for email. Telegram Users come only from received messages, so a well-formed Telegram handle returns OPERATION_UNAVAILABLE.
 </ParamField>
 
 <ParamField body="platform" type={"Platform"} required>
-
+Platform the handle belongs to.
 </ParamField>
 
 
@@ -178,12 +182,12 @@ _ = result
 
 **`200`** The existing User after authoritative classification and any required repair. PlatformUser
 
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**Fields shared by all variants**
+
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 When Photon first persisted this resource.
-</ResponseField>
-
-<ResponseField name="details" type={"TelegramUserDetails"} required>
-
 </ResponseField>
 
 <ResponseField name="handle" type={"string"} required>
@@ -202,10 +206,6 @@ When Photon first persisted this resource.
 
 </ResponseField>
 
-<ResponseField name="platform" type={"Platform"} required>
-
-</ResponseField>
-
 <ResponseField name="projectId" type={"string"} required>
 
 </ResponseField>
@@ -213,17 +213,91 @@ When Photon first persisted this resource.
 <ResponseField name="updatedAt" type={"string (date-time)"} required>
 When Photon last persisted a change to this resource's public state.
 </ResponseField>
+
+<AccordionGroup>
+
+<Accordion title="SmsUser">
+
+<ResponseField name="details" type={"SmsUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"sms\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="WhatsappUser">
+
+<ResponseField name="details" type={"WhatsappUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="WhatsappBusinessUser">
+
+<ResponseField name="details" type={"WhatsappBusinessUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp_business\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="EmailUser">
+
+<ResponseField name="details" type={"EmailUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"email\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="ImessageUser">
+
+<ResponseField name="details" type={"ImessageUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"imessage\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="TelegramUser">
+
+<ResponseField name="details" type={"TelegramUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"telegram\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+</AccordionGroup>
 
 **`201`** The User was created from the platform’s resolved identity and authoritative observations. PlatformUser
 
-Headers: `Location`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**Fields shared by all variants**
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 When Photon first persisted this resource.
-</ResponseField>
-
-<ResponseField name="details" type={"TelegramUserDetails"} required>
-
 </ResponseField>
 
 <ResponseField name="handle" type={"string"} required>
@@ -242,10 +316,6 @@ When Photon first persisted this resource.
 
 </ResponseField>
 
-<ResponseField name="platform" type={"Platform"} required>
-
-</ResponseField>
-
 <ResponseField name="projectId" type={"string"} required>
 
 </ResponseField>
@@ -253,4 +323,80 @@ When Photon first persisted this resource.
 <ResponseField name="updatedAt" type={"string (date-time)"} required>
 When Photon last persisted a change to this resource's public state.
 </ResponseField>
+
+<AccordionGroup>
+
+<Accordion title="SmsUser">
+
+<ResponseField name="details" type={"SmsUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"sms\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="WhatsappUser">
+
+<ResponseField name="details" type={"WhatsappUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="WhatsappBusinessUser">
+
+<ResponseField name="details" type={"WhatsappBusinessUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp_business\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="EmailUser">
+
+<ResponseField name="details" type={"EmailUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"email\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="ImessageUser">
+
+<ResponseField name="details" type={"ImessageUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"imessage\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="TelegramUser">
+
+<ResponseField name="details" type={"TelegramUserDetails"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"telegram\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+</AccordionGroup>
 

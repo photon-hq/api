@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -27,7 +28,6 @@ const (
 	defaultBaseDelay  = 500 * time.Millisecond
 	defaultMaxDelay   = 8 * time.Second
 	errorBodyCap      = 64 * 1024
-	userAgent         = "photon-api-go"
 
 	// maxBufferedBody is the largest one-shot body held in memory for replay.
 	maxBufferedBody = 8 << 20
@@ -49,6 +49,7 @@ type core struct {
 	token         TokenSource
 	headers       http.Header
 	headerFn      HeaderProvider
+	product       string
 	userAgent     string
 	maxRetries    int
 	baseDelay     time.Duration
@@ -91,9 +92,24 @@ func WithHeaderProvider(provider HeaderProvider) Option {
 	return func(c *core) { c.headerFn = provider }
 }
 
-// WithUserAgent sets the User-Agent header.
-func WithUserAgent(value string) Option {
-	return func(c *core) { c.userAgent = value }
+// WithUserAgent puts your application's product tokens, such as
+// "myapp/1.2.3", in front of the client's own in the User-Agent header. An
+// empty or blank value adds nothing. A User-Agent set with WithHeader,
+// WithHeaderProvider or WithRequestHeader replaces the whole value.
+func WithUserAgent(product string) Option {
+	return func(c *core) { c.product = product }
+}
+
+// userAgentHeader is the User-Agent the client sends, in RFC 9110 product
+// syntax: the caller's product tokens first, then
+// photon-api-go/<version> (<os>; <arch>) go/<version>.
+func userAgentHeader(product string) string {
+	sdk := fmt.Sprintf("photon-api-go/%s (%s; %s) go/%s",
+		version, runtime.GOOS, runtime.GOARCH, strings.TrimPrefix(runtime.Version(), "go"))
+	if product = strings.TrimSpace(product); product != "" {
+		return product + " " + sdk
+	}
+	return sdk
 }
 
 // WithMaxRetries sets how many times a retryable request is retried (default 2).
@@ -118,7 +134,6 @@ func NewClient(opts ...Option) *Client {
 		baseURL:       DefaultBaseURL,
 		httpClient:    http.DefaultClient,
 		headers:       http.Header{},
-		userAgent:     userAgent,
 		maxRetries:    defaultMaxRetries,
 		baseDelay:     defaultBaseDelay,
 		maxDelay:      defaultMaxDelay,
@@ -127,6 +142,7 @@ func NewClient(opts ...Option) *Client {
 	for _, opt := range opts {
 		opt(c)
 	}
+	c.userAgent = userAgentHeader(c.product)
 	return newClient(c)
 }
 
@@ -187,6 +203,8 @@ type requestSpec struct {
 	header     http.Header
 	jsonBody   any
 	hasJSON    bool
+	file       *UploadFile
+	hasFile    bool
 	rawBody    io.Reader
 	length     int64
 }
@@ -228,6 +246,8 @@ func (r *requestSpec) addQuery(name string, v any) {
 }
 
 func (r *requestSpec) setJSON(body any) { r.jsonBody, r.hasJSON = body, true }
+
+func (r *requestSpec) setFile(file *UploadFile) { r.file, r.hasFile = file, true }
 
 func formatOptional(v any) (string, bool) {
 	rv := reflect.ValueOf(v)
@@ -289,10 +309,20 @@ func (c *core) do(ctx context.Context, spec *requestSpec, out any, opts []Reques
 	}
 
 	var payload []byte
+	var contentType string
 	switch {
 	case spec.hasJSON:
 		var err error
 		if payload, err = json.Marshal(spec.jsonBody); err != nil {
+			return fmt.Errorf("photonapi: %s: encode request body: %w", spec.operationID, err)
+		}
+		contentType = "application/json"
+	case spec.hasFile:
+		if spec.file == nil {
+			return fmt.Errorf("photonapi: %s: no file to upload: Body is nil", spec.operationID)
+		}
+		var err error
+		if payload, contentType, err = spec.file.encode(); err != nil {
 			return fmt.Errorf("photonapi: %s: encode request body: %w", spec.operationID, err)
 		}
 	}
@@ -300,8 +330,8 @@ func (c *core) do(ctx context.Context, spec *requestSpec, out any, opts []Reques
 	header := http.Header{}
 	header.Set("Accept", spec.accept)
 	header.Set("User-Agent", c.userAgent)
-	if spec.hasJSON {
-		header.Set("Content-Type", "application/json")
+	if contentType != "" {
+		header.Set("Content-Type", contentType)
 	}
 	for k, v := range c.headers {
 		header[k] = append([]string(nil), v...)
@@ -320,6 +350,11 @@ func (c *core) do(ctx context.Context, spec *requestSpec, out any, opts []Reques
 	}
 	for k, v := range cfg.header {
 		header[k] = append([]string(nil), v...)
+	}
+	if versions, present := header["Photon-Version"]; present && len(versions) > 0 {
+		header.Set("Photon-Version", versions[len(versions)-1])
+	} else if !present && DefaultAPIVersion != "" {
+		header.Set("Photon-Version", DefaultAPIVersion)
 	}
 	if spec.idempotent && header.Get("Idempotency-Key") == "" {
 		header.Set("Idempotency-Key", newIdempotencyKey())

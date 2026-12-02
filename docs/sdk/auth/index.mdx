@@ -10,7 +10,7 @@ description: "The Auth resource in the TypeScript, Python, Rust and Go clients."
 **[List OAuth scopes](/api-client/sdk/auth/list-oauth-scopes)**
 
 ```typescript TypeScript
-photon.auth.listOauthScopes(input?: ListOauthScopesInput, options?: RequestOptions): Promise<ListOauthScopesOutput>
+photon.auth.listOAuthScopes(input?: ListOAuthScopesInput, options?: RequestOptions): Promise<ListOAuthScopesOutput>
 ```
 `GET /v1/auth/oauth/scopes`
 
@@ -19,56 +19,56 @@ photon.auth.listOauthScopes(input?: ListOauthScopesInput, options?: RequestOptio
 ```typescript TypeScript
 photon.auth.getOrganizationConnectionStatus(input: GetOrganizationConnectionStatusInput, options?: RequestOptions): Promise<GetOrganizationConnectionStatusOutput>
 ```
-`GET /v1/auth/organizations/{orgId}/connection-status`
+`GET /v1/auth/organizations/{organizationId}/connection-status`
 
 **[Get organization SSO configuration](/api-client/sdk/auth/get-organization-sso-configuration)**
 
 ```typescript TypeScript
 photon.auth.getOrganizationSsoConfiguration(input: GetOrganizationSsoConfigurationInput, options?: RequestOptions): Promise<GetOrganizationSsoConfigurationOutput>
 ```
-`GET /v1/auth/organizations/{orgId}/sso`
+`GET /v1/auth/organizations/{organizationId}/sso`
 
 **[Create organization setup portal link](/api-client/sdk/auth/create-organization-sso-portal-link)**
 
 ```typescript TypeScript
 photon.auth.createOrganizationSsoPortalLink(input: CreateOrganizationSsoPortalLinkInput, options?: RequestOptions): Promise<CreateOrganizationSsoPortalLinkOutput>
 ```
-`POST /v1/auth/organizations/{orgId}/sso/portal`
+`POST /v1/auth/organizations/{organizationId}/sso/portal`
 
 **[Disable organization SSO](/api-client/sdk/auth/disable-organization-sso)**
 
 ```typescript TypeScript
 photon.auth.disableOrganizationSso(input: DisableOrganizationSsoInput, options?: RequestOptions): Promise<DisableOrganizationSsoOutput>
 ```
-`POST /v1/auth/organizations/{orgId}/sso/disable`
+`POST /v1/auth/organizations/{organizationId}/sso/disable`
 
 **[Refresh organization SSO connection](/api-client/sdk/auth/refresh-organization-sso-connection)**
 
 ```typescript TypeScript
 photon.auth.refreshOrganizationSsoConnection(input: RefreshOrganizationSsoConnectionInput, options?: RequestOptions): Promise<RefreshOrganizationSsoConnectionOutput>
 ```
-`POST /v1/auth/organizations/{orgId}/sso/refresh`
+`POST /v1/auth/organizations/{organizationId}/sso/refresh`
 
 **[Retry organization connection sync](/api-client/sdk/auth/retry-organization-connection-sync)**
 
 ```typescript TypeScript
 photon.auth.retryOrganizationConnectionSync(input: RetryOrganizationConnectionSyncInput, options?: RequestOptions): Promise<RetryOrganizationConnectionSyncOutput>
 ```
-`POST /v1/auth/organizations/{orgId}/connection-sync/retry`
+`POST /v1/auth/organizations/{organizationId}/connection-sync/retry`
 
 **[Update organization SSO policy](/api-client/sdk/auth/update-organization-sso-policy)**
 
 ```typescript TypeScript
 photon.auth.updateOrganizationSsoPolicy(input: UpdateOrganizationSsoPolicyInput, options?: RequestOptions): Promise<UpdateOrganizationSsoPolicyOutput>
 ```
-`PATCH /v1/auth/organizations/{orgId}/sso`
+`PATCH /v1/auth/organizations/{organizationId}/sso`
 
 </Tab>
 <Tab title="Python">
 **[List OAuth scopes](/api-client/sdk/auth/list-oauth-scopes)**
 
 ```python Python
-photon.auth.list_oauth_scopes(input: ListOauthScopesInput | None = None, *, options: RequestOptions | None = None) -> models.ListOauthScopesResponse
+photon.auth.list_oauth_scopes(input: ListOAuthScopesInput | None = None, *, options: RequestOptions | None = None) -> models.ListOAuthScopesResponse
 ```
 `GET /v1/auth/oauth/scopes`
 
@@ -77,114 +77,114 @@ photon.auth.list_oauth_scopes(input: ListOauthScopesInput | None = None, *, opti
 ```python Python
 photon.auth.get_organization_connection_status(input: GetOrganizationConnectionStatusInput, *, options: RequestOptions | None = None) -> models.OrganizationConnectionStatus
 ```
-`GET /v1/auth/organizations/{orgId}/connection-status`
+`GET /v1/auth/organizations/{organizationId}/connection-status`
 
 **[Get organization SSO configuration](/api-client/sdk/auth/get-organization-sso-configuration)**
 
 ```python Python
 photon.auth.get_organization_sso_configuration(input: GetOrganizationSsoConfigurationInput, *, options: RequestOptions | None = None) -> models.OrganizationSsoConfiguration
 ```
-`GET /v1/auth/organizations/{orgId}/sso`
+`GET /v1/auth/organizations/{organizationId}/sso`
 
 **[Create organization setup portal link](/api-client/sdk/auth/create-organization-sso-portal-link)**
 
 ```python Python
 photon.auth.create_organization_sso_portal_link(input: CreateOrganizationSsoPortalLinkInput, *, options: RequestOptions | None = None) -> models.CreateOrganizationSsoPortalLinkResponse
 ```
-`POST /v1/auth/organizations/{orgId}/sso/portal`
+`POST /v1/auth/organizations/{organizationId}/sso/portal`
 
 **[Disable organization SSO](/api-client/sdk/auth/disable-organization-sso)**
 
 ```python Python
 photon.auth.disable_organization_sso(input: DisableOrganizationSsoInput, *, options: RequestOptions | None = None) -> models.OrganizationSsoConfiguration
 ```
-`POST /v1/auth/organizations/{orgId}/sso/disable`
+`POST /v1/auth/organizations/{organizationId}/sso/disable`
 
 **[Refresh organization SSO connection](/api-client/sdk/auth/refresh-organization-sso-connection)**
 
 ```python Python
 photon.auth.refresh_organization_sso_connection(input: RefreshOrganizationSsoConnectionInput, *, options: RequestOptions | None = None) -> models.OrganizationSsoConfiguration
 ```
-`POST /v1/auth/organizations/{orgId}/sso/refresh`
+`POST /v1/auth/organizations/{organizationId}/sso/refresh`
 
 **[Retry organization connection sync](/api-client/sdk/auth/retry-organization-connection-sync)**
 
 ```python Python
 photon.auth.retry_organization_connection_sync(input: RetryOrganizationConnectionSyncInput, *, options: RequestOptions | None = None) -> models.OrganizationConnectionStatus
 ```
-`POST /v1/auth/organizations/{orgId}/connection-sync/retry`
+`POST /v1/auth/organizations/{organizationId}/connection-sync/retry`
 
 **[Update organization SSO policy](/api-client/sdk/auth/update-organization-sso-policy)**
 
 ```python Python
 photon.auth.update_organization_sso_policy(input: UpdateOrganizationSsoPolicyInput, *, options: RequestOptions | None = None) -> models.OrganizationSsoConfiguration
 ```
-`PATCH /v1/auth/organizations/{orgId}/sso`
+`PATCH /v1/auth/organizations/{organizationId}/sso`
 
 </Tab>
 <Tab title="Rust">
 **[List OAuth scopes](/api-client/sdk/auth/list-oauth-scopes)**
 
 ```rust Rust
-client.list_oauth_scopes().await -> Result<ResponseValue<types::ListOauthScopesResponse>, Error<ListOauthScopesError>>
+client.list_oauth_scopes().await -> Result<ResponseValue<types::ListOAuthScopesResponse>, Error<ListOauthScopesError>>
 ```
 `GET /v1/auth/oauth/scopes`
 
 **[Get organization connection status](/api-client/sdk/auth/get-organization-connection-status)**
 
 ```rust Rust
-client.get_organization_connection_status(org_id: String).await -> Result<ResponseValue<types::OrganizationConnectionStatus>, Error<GetOrganizationConnectionStatusError>>
+client.get_organization_connection_status(organization_id: String).await -> Result<ResponseValue<types::OrganizationConnectionStatus>, Error<GetOrganizationConnectionStatusError>>
 ```
-`GET /v1/auth/organizations/{orgId}/connection-status`
+`GET /v1/auth/organizations/{organizationId}/connection-status`
 
 **[Get organization SSO configuration](/api-client/sdk/auth/get-organization-sso-configuration)**
 
 ```rust Rust
-client.get_organization_sso_configuration(org_id: String).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<GetOrganizationSsoConfigurationError>>
+client.get_organization_sso_configuration(organization_id: String).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<GetOrganizationSsoConfigurationError>>
 ```
-`GET /v1/auth/organizations/{orgId}/sso`
+`GET /v1/auth/organizations/{organizationId}/sso`
 
 **[Create organization setup portal link](/api-client/sdk/auth/create-organization-sso-portal-link)**
 
 ```rust Rust
-client.create_organization_sso_portal_link(org_id: String, body: &types::CreateOrganizationSsoPortalLinkRequest).await -> Result<ResponseValue<types::CreateOrganizationSsoPortalLinkResponse>, Error<CreateOrganizationSsoPortalLinkError>>
+client.create_organization_sso_portal_link(organization_id: String, body: &types::CreateOrganizationSsoPortalLinkRequest).await -> Result<ResponseValue<types::CreateOrganizationSsoPortalLinkResponse>, Error<CreateOrganizationSsoPortalLinkError>>
 ```
-`POST /v1/auth/organizations/{orgId}/sso/portal`
+`POST /v1/auth/organizations/{organizationId}/sso/portal`
 
 **[Disable organization SSO](/api-client/sdk/auth/disable-organization-sso)**
 
 ```rust Rust
-client.disable_organization_sso(idempotency_key: String, org_id: String, body: &types::DisableOrganizationSsoRequest).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<DisableOrganizationSsoError>>
+client.disable_organization_sso(idempotency_key: String, organization_id: String, body: &types::DisableOrganizationSsoRequest).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<DisableOrganizationSsoError>>
 ```
-`POST /v1/auth/organizations/{orgId}/sso/disable`
+`POST /v1/auth/organizations/{organizationId}/sso/disable`
 
 **[Refresh organization SSO connection](/api-client/sdk/auth/refresh-organization-sso-connection)**
 
 ```rust Rust
-client.refresh_organization_sso_connection(org_id: String).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<RefreshOrganizationSsoConnectionError>>
+client.refresh_organization_sso_connection(organization_id: String).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<RefreshOrganizationSsoConnectionError>>
 ```
-`POST /v1/auth/organizations/{orgId}/sso/refresh`
+`POST /v1/auth/organizations/{organizationId}/sso/refresh`
 
 **[Retry organization connection sync](/api-client/sdk/auth/retry-organization-connection-sync)**
 
 ```rust Rust
-client.retry_organization_connection_sync(org_id: String).await -> Result<ResponseValue<types::OrganizationConnectionStatus>, Error<RetryOrganizationConnectionSyncError>>
+client.retry_organization_connection_sync(organization_id: String).await -> Result<ResponseValue<types::OrganizationConnectionStatus>, Error<RetryOrganizationConnectionSyncError>>
 ```
-`POST /v1/auth/organizations/{orgId}/connection-sync/retry`
+`POST /v1/auth/organizations/{organizationId}/connection-sync/retry`
 
 **[Update organization SSO policy](/api-client/sdk/auth/update-organization-sso-policy)**
 
 ```rust Rust
-client.update_organization_sso_policy(org_id: String, body: &types::UpdateOrganizationSsoPolicyRequest).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<UpdateOrganizationSsoPolicyError>>
+client.update_organization_sso_policy(organization_id: String, body: &types::UpdateOrganizationSsoPolicyRequest).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<UpdateOrganizationSsoPolicyError>>
 ```
-`PATCH /v1/auth/organizations/{orgId}/sso`
+`PATCH /v1/auth/organizations/{organizationId}/sso`
 
 </Tab>
 <Tab title="Go">
 **[List OAuth scopes](/api-client/sdk/auth/list-oauth-scopes)**
 
 ```go Go
-client.Auth.ListOauthScopes(ctx context.Context, opts ...RequestOption) (*ListOauthScopesResponse, error)
+client.Auth.ListOAuthScopes(ctx context.Context, opts ...RequestOption) (*ListOAuthScopesResponse, error)
 ```
 `GET /v1/auth/oauth/scopes`
 
@@ -193,49 +193,49 @@ client.Auth.ListOauthScopes(ctx context.Context, opts ...RequestOption) (*ListOa
 ```go Go
 client.Auth.GetOrganizationConnectionStatus(ctx context.Context, params *GetOrganizationConnectionStatusParams, opts ...RequestOption) (*OrganizationConnectionStatus, error)
 ```
-`GET /v1/auth/organizations/{orgId}/connection-status`
+`GET /v1/auth/organizations/{organizationId}/connection-status`
 
 **[Get organization SSO configuration](/api-client/sdk/auth/get-organization-sso-configuration)**
 
 ```go Go
 client.Auth.GetOrganizationSsoConfiguration(ctx context.Context, params *GetOrganizationSsoConfigurationParams, opts ...RequestOption) (*OrganizationSsoConfiguration, error)
 ```
-`GET /v1/auth/organizations/{orgId}/sso`
+`GET /v1/auth/organizations/{organizationId}/sso`
 
 **[Create organization setup portal link](/api-client/sdk/auth/create-organization-sso-portal-link)**
 
 ```go Go
 client.Auth.CreateOrganizationSsoPortalLink(ctx context.Context, params *CreateOrganizationSsoPortalLinkParams, opts ...RequestOption) (*CreateOrganizationSsoPortalLinkResponse, error)
 ```
-`POST /v1/auth/organizations/{orgId}/sso/portal`
+`POST /v1/auth/organizations/{organizationId}/sso/portal`
 
 **[Disable organization SSO](/api-client/sdk/auth/disable-organization-sso)**
 
 ```go Go
 client.Auth.DisableOrganizationSso(ctx context.Context, params *DisableOrganizationSsoParams, opts ...RequestOption) (*OrganizationSsoConfiguration, error)
 ```
-`POST /v1/auth/organizations/{orgId}/sso/disable`
+`POST /v1/auth/organizations/{organizationId}/sso/disable`
 
 **[Refresh organization SSO connection](/api-client/sdk/auth/refresh-organization-sso-connection)**
 
 ```go Go
 client.Auth.RefreshOrganizationSsoConnection(ctx context.Context, params *RefreshOrganizationSsoConnectionParams, opts ...RequestOption) (*OrganizationSsoConfiguration, error)
 ```
-`POST /v1/auth/organizations/{orgId}/sso/refresh`
+`POST /v1/auth/organizations/{organizationId}/sso/refresh`
 
 **[Retry organization connection sync](/api-client/sdk/auth/retry-organization-connection-sync)**
 
 ```go Go
 client.Auth.RetryOrganizationConnectionSync(ctx context.Context, params *RetryOrganizationConnectionSyncParams, opts ...RequestOption) (*OrganizationConnectionStatus, error)
 ```
-`POST /v1/auth/organizations/{orgId}/connection-sync/retry`
+`POST /v1/auth/organizations/{organizationId}/connection-sync/retry`
 
 **[Update organization SSO policy](/api-client/sdk/auth/update-organization-sso-policy)**
 
 ```go Go
 client.Auth.UpdateOrganizationSsoPolicy(ctx context.Context, params *UpdateOrganizationSsoPolicyParams, opts ...RequestOption) (*OrganizationSsoConfiguration, error)
 ```
-`PATCH /v1/auth/organizations/{orgId}/sso`
+`PATCH /v1/auth/organizations/{organizationId}/sso`
 
 </Tab>
 </Tabs>
@@ -246,11 +246,11 @@ client.Auth.UpdateOrganizationSsoPolicy(ctx context.Context, params *UpdateOrgan
 
 ## Models
 
-### ListOauthScopesResponse
+### ListOAuthScopesResponse
 
 
 
-<ResponseField name="scopes" type={"array of string"} required>
+<ResponseField name="scopes" type={"array of OAuthScope"} required>
 Business permissions an OAuth application can be configured with. Client creation and scope updates accept only these values. OIDC protocol scopes (openid, profile, email, offline_access) are not included.
 </ResponseField>
 

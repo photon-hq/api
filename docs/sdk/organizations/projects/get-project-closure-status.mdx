@@ -131,11 +131,11 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+Organization ID, prefixed with pho_org_.
 </ParamField>
 
 <ParamField query="projectId" type={"string"} required>
-
+Project ID, prefixed with pho_prj_.
 </ParamField>
 
 
@@ -154,11 +154,11 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 </ResponseField>
 
 <ResponseField name="organizationId" type={"string"} required>
-
+Organization ID, prefixed with pho_org_.
 </ResponseField>
 
 <ResponseField name="projectId" type={"string"} required>
-
+Project ID, prefixed with pho_prj_.
 </ResponseField>
 
 <ResponseField name="ready" type={"boolean"} required>

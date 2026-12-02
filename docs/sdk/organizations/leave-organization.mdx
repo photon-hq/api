@@ -46,7 +46,7 @@ const result = await photon.organizations.leaveOrganization({
     idempotencyKey: "idempotencyKey",
   },
   body: {
-    expectedVersion: "expectedVersion",
+    expectedVersion: "9",
   },
 });
 ```
@@ -67,7 +67,7 @@ result = photon.organizations.leave_organization(
             "Idempotency-Key": "idempotencyKey",
         },
         "body": {
-            "expectedVersion": "expectedVersion",
+            "expectedVersion": "9",
         },
     })
 )
@@ -85,7 +85,7 @@ let result = client
         "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
         &serde_json::from_value(serde_json::json!({
-            "expectedVersion": "expectedVersion",
+            "expectedVersion": "9",
         }))?,
     )
     .await
@@ -106,7 +106,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.LeaveOrganizationRequest
 if err := json.Unmarshal([]byte(`{
-	"expectedVersion": "expectedVersion"
+	"expectedVersion": "9"
 }`), &body); err != nil {
 	return err
 }
@@ -143,25 +143,31 @@ _ = result
 
 ## Parameters
 
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
 <ParamField header="Idempotency-Key" type={"string"} required>
 Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+The organization's ID (pho_org_...).
 </ParamField>
 
 
 ## Body
 
 <ParamField body="expectedVersion" type={"string"} required>
-
+The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
 </ParamField>
 
 
 ## Returns
 
 **`200`** Committed removal of the authenticated member. LeaveOrganizationResponse
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="accountId" type={"string"} required>
 

@@ -46,7 +46,7 @@ await photon.organizations.closeOrganization({
     idempotencyKey: "idempotencyKey",
   },
   body: {
-    expectedVersion: "expectedVersion",
+    expectedVersion: "799090090405909",
   },
 });
 ```
@@ -67,7 +67,7 @@ photon.organizations.close_organization(
             "Idempotency-Key": "idempotencyKey",
         },
         "body": {
-            "expectedVersion": "expectedVersion",
+            "expectedVersion": "799090090405909",
         },
     })
 )
@@ -85,7 +85,7 @@ client
         "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
         &serde_json::from_value(serde_json::json!({
-            "expectedVersion": "expectedVersion",
+            "expectedVersion": "799090090405909",
         }))?,
     )
     .await
@@ -105,7 +105,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.CloseOrganizationRequest
 if err := json.Unmarshal([]byte(`{
-	"expectedVersion": "expectedVersion"
+	"expectedVersion": "799090090405909"
 }`), &body); err != nil {
 	return err
 }
@@ -123,23 +123,29 @@ if err != nil {
 
 ## Parameters
 
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
 <ParamField header="Idempotency-Key" type={"string"} required>
 Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+The organization's ID (pho_org_...).
 </ParamField>
 
 
 ## Body
 
 <ParamField body="expectedVersion" type={"string"} required>
-
+The version checkOrganizationDeletion returned. A stale version returns 409.
 </ParamField>
 
 
 ## Returns
 
 **`204`** The organization has been removed from normal access. No body.
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

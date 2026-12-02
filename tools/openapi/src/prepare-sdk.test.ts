@@ -7,9 +7,9 @@ import {
   addUnknownPlatformMembers,
   hoistOperationSchemas,
   laneFor,
-  manifestOperation,
   prepareSdk,
 } from "./prepare-sdk.js";
+import { manifestOperation } from "./operation-manifest.js";
 import { repositoryRoot, type JsonObject } from "./shared.js";
 
 const fixture = (name: string): JsonObject =>

@@ -10,7 +10,7 @@ const acceptedAdvisory = "https://github.com/advisories/GHSA-qxc2-j82w-r537";
 export function checkAudit(report, lock) {
   assert.equal(report.auditReportVersion, 2, "Unexpected npm audit response");
   assert.ok(report.vulnerabilities && !report.error, "npm audit failed");
-  assert.equal(lock.packages["node_modules/openapi-to-postmanv2"].version, "6.3.3", "Reassess the exception when upgrading the converter");
+  assert.equal(lock.packages["node_modules/openapi-to-postmanv2"].version, "6.4.5", "Reassess the exception when upgrading the converter");
   const vulnerabilities = report.vulnerabilities;
   function accepted(name, visited = new Set()) {
     assert.ok(!visited.has(name), "Unexpected advisory dependency cycle");

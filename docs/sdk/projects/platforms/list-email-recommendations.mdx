@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "List email recommendations: listEmailRecommendations in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/email/recommendations`
+`GET /v1/projects/{projectId}/platforms/email/recommendations`
 
 Reads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until hasMore is false; observations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.list_email_recommendations(input: ListEmailRecommendat
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_email_recommendations(id: String, params: Option<ListEmailRecommendationsParams>).await -> Result<ResponseValue<types::EmailRecommendations>, Error<ListEmailRecommendationsError>>
+client.list_email_recommendations(project_id: String, params: Option<ListEmailRecommendationsParams>).await -> Result<ResponseValue<types::EmailRecommendations>, Error<ListEmailRecommendationsError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.listEmailRecommendations({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.list_email_recommendations(
     ListEmailRecommendationsInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_email_recommendations("id".to_owned(), None)
+    .list_email_recommendations("projectId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.ListEmailRecommendations(ctx, &photonapi.ListEmailRecommendationsParams{
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -149,16 +149,16 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-
+The most domain observations to return in one page, from 1 to 200. Project and organization recommendations repeat on every page.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
-
+The `domainPage.nextPageToken` from the previous page. Omit it to get the first page.
 </ParamField>
 
 

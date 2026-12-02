@@ -1,0 +1,113 @@
+---
+title: "Revoke OAuth grant"
+icon: x
+description: "Revoke OAuth grant: revokeOAuthGrant in the TypeScript, Python, Rust and Go clients."
+---
+
+`DELETE /v1/account/oauth/grants/{grantId}`
+
+Revokes one grant. Its tokens stop working at once and its refresh token ends; other grants of the same application are untouched. Safe to repeat.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.account.revokeOAuthGrant(input: RevokeOAuthGrantInput, options?: RequestOptions): Promise<RevokeOAuthGrantOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.account.revoke_oauth_grant(input: RevokeOAuthGrantInput, *, options: RequestOptions | None = None) -> None
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.revoke_oauth_grant(grant_id: String).await -> Result<ResponseValue<()>, Error<RevokeOauthGrantError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Account.RevokeOAuthGrant(ctx context.Context, params *RevokeOAuthGrantParams, opts ...RequestOption) error
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+await photon.account.revokeOAuthGrant({
+  path: {
+    grantId: "pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import RevokeOAuthGrantInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+photon.account.revoke_oauth_grant(
+    RevokeOAuthGrantInput.model_validate({
+        "path": {
+            "grantId": "pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+client
+    .revoke_oauth_grant("pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?;
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+err := client.Account.RevokeOAuthGrant(ctx, &photonapi.RevokeOAuthGrantParams{
+	GrantID: "pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8",
+})
+if err != nil {
+	return err
+}
+```
+
+</RequestExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="grantId" type={"string"} required>
+Grant identifier from the grant list.
+</ParamField>
+
+
+## Returns
+
+**`204`** Grant revoked. No body.
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

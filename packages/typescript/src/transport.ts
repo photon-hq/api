@@ -1,4 +1,6 @@
 import { TransportError } from "./errors.js";
+import { DEFAULT_API_VERSION } from "./config.generated.js";
+import { userAgentHeader } from "./user-agent.js";
 
 export type HeaderValues =
   | Headers
@@ -62,6 +64,7 @@ export interface TransportOptions {
   headers?: HeaderProvider;
   timeoutMs?: number;
   retry?: RetryOptions | false;
+  userAgent?: string;
 }
 
 const DEFAULT_RETRY_STATUSES = [408, 429, 502, 503, 504] as const;
@@ -192,6 +195,7 @@ export function createPhotonFetch(
   const maximumRetryAfterMs =
     retry?.maximumRetryAfterMs ?? DEFAULT_MAXIMUM_RETRY_AFTER_MS;
   const statuses = new Set(retry?.statuses ?? DEFAULT_RETRY_STATUSES);
+  const userAgent = userAgentHeader(options.userAgent);
 
   return async (input, init): Promise<Response> => {
     const original = new Request(input, init);
@@ -207,6 +211,12 @@ export function createPhotonFetch(
       const configuredHeaders = await resolveHeaders(options.headers);
       const mergedHeaders = new Headers(configuredHeaders);
       request.headers.forEach((value, key) => mergedHeaders.set(key, value));
+      if (userAgent !== undefined && !mergedHeaders.has("user-agent")) {
+        mergedHeaders.set("user-agent", userAgent);
+      }
+      if (DEFAULT_API_VERSION && !mergedHeaders.has("Photon-Version")) {
+        mergedHeaders.set("Photon-Version", DEFAULT_API_VERSION);
+      }
       if (attempt === 1) {
         canRetry =
           retry !== undefined &&

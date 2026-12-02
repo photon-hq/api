@@ -10,6 +10,7 @@ import {
   componentNameProblems,
   SCHEMA_DOMAIN_NOUNS,
   countViolations,
+  formatViolation,
   nominalKind,
   renderNamingReport,
 } from "./naming.js";
@@ -48,6 +49,122 @@ test("an unnamed contract fails with pointers and owning operations", () => {
   const report = renderNamingReport("Contract names", violations);
   assert.match(report, /13 naming violations/);
   assert.match(report, /\| `contract\/inline-body-root` \| 3 \|/);
+});
+
+test("each unnamed position suggests the name the location rule gives it", () => {
+  const { violations } = checkContractNaming(fixture("unnamed"));
+  // Error bodies, members of an unnamed union and names the convention rejects
+  // (here: below a component named Photon20260701_Widget) get no suggestion.
+  const suggested = violations.filter((violation) => violation.rule !== "component-name").map(({ pointer, suggestion }) => `${pointer} ${suggestion ?? "-"}`).sort();
+  assert.deepEqual(suggested, [
+    "/components/schemas/Photon20260701_Widget/properties/owner/anyOf/0 -",
+    "/components/schemas/Photon20260701_Widget/properties/status -",
+    "/paths/~1v1~1widgets/get/parameters/0/schema ListWidgetsOrder",
+    "/paths/~1v1~1widgets/get/responses/200/content/application~1json/schema ListWidgetsResponse",
+    "/paths/~1v1~1widgets/post/requestBody/content/application~1json/schema CreateWidgetRequest",
+    "/paths/~1v1~1widgets/post/responses/409/content/application~1problem+json/schema -",
+    "/paths/~1v1~1widgets/post/responses/409/content/application~1problem+json/schema/oneOf/0 -",
+    "/paths/~1v1~1widgets/post/responses/409/content/application~1problem+json/schema/oneOf/1 -",
+  ]);
+});
+
+test("a suggestion is a name the convention accepts, for a single media schema", () => {
+  const object = (properties: JsonObject): JsonObject => ({ type: "object", properties });
+  const document: JsonObject = {
+    openapi: "3.1.0",
+    info: { title: "Suggestions", version: "1" },
+    paths: {
+      "/v1/orders/{id}": {
+        get: {
+          operationId: "getOrder",
+          responses: {
+            "200": {
+              description: "OK",
+              content: {
+                "application/json": { schema: object({ id: { type: "string" } }) },
+                "application/xml": { schema: object({ id: { type: "string" }, xml: { type: "boolean" } }) },
+              },
+            },
+          },
+        },
+        put: {
+          operationId: "putOrder",
+          requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/Order" } } } },
+          responses: { "204": { description: "Updated" } },
+        },
+      },
+    },
+    components: { schemas: { Order: object({ schema: object({ version: { type: "string" } }), address: object({ city: { type: "string" } }) }) } },
+  };
+  const suggestions = Object.fromEntries(checkContractNaming(document).violations.map(({ pointer, suggestion }) => [pointer, suggestion]));
+  assert.deepEqual(suggestions, {
+    "/components/schemas/Order/properties/address": "OrderAddress",
+    // OrderSchema breaks the convention (Schema suffix).
+    "/components/schemas/Order/properties/schema": undefined,
+    "/paths/~1v1~1orders~1{id}/get/responses/200/content/application~1json/schema": undefined,
+    "/paths/~1v1~1orders~1{id}/get/responses/200/content/application~1xml/schema": undefined,
+  });
+});
+
+test("suggested names follow properties, array items, map values, union tags and parameters", () => {
+  const object = (properties: JsonObject): JsonObject => ({ type: "object", properties });
+  const json = (schema: JsonObject): JsonObject => ({ content: { "application/json": { schema } } });
+  const document: JsonObject = {
+    openapi: "3.1.0",
+    info: { title: "Suggestions", version: "1" },
+    paths: {
+      "/v1/orders": {
+        post: {
+          operationId: "createOrder",
+          parameters: [
+            { $ref: "#/components/parameters/Region" },
+            { name: "x-trace-mode", in: "header", schema: { type: "string", enum: ["on", "off"] } },
+          ],
+          requestBody: json(object({
+            lines: { type: "array", items: object({ sku: { type: "string" } }) },
+            labels: { type: "object", additionalProperties: object({ color: { type: "string" } }) },
+            payment: {
+              oneOf: [
+                object({ type: { const: "card" }, last4: { type: "string" } }),
+                object({ type: { const: "bank_transfer" }, iban: { type: "string" } }),
+              ],
+            },
+          })),
+          // Two success bodies: neither is the operation's only response.
+          responses: {
+            "200": { description: "Updated", ...json(object({ id: { type: "string" } })) },
+            "201": { description: "Created", ...json(object({ id: { type: "string" } })) },
+          },
+        },
+      },
+    },
+    components: { parameters: { Region: { name: "region", in: "query", schema: { type: "string", enum: ["us", "eu"] } } } },
+  };
+  const { violations } = checkContractNaming(document);
+  const body = "/paths/~1v1~1orders/post/requestBody/content/application~1json/schema";
+  const responses = "/paths/~1v1~1orders/post/responses";
+  assert.deepEqual(violations.map(({ rule, pointer, suggestion }) => `${rule} ${pointer} ${suggestion ?? "-"}`).sort(), [
+    "inline-body-root /paths/~1v1~1orders/post/requestBody/content/application~1json/schema CreateOrderRequest",
+    `inline-body-root ${responses}/200/content/application~1json/schema -`,
+    `inline-body-root ${responses}/201/content/application~1json/schema -`,
+    "inline-enum /components/parameters/Region/schema Region",
+    "inline-enum /paths/~1v1~1orders/post/parameters/1/schema CreateOrderXTraceMode",
+    `inline-object ${body}/properties/labels/additionalProperties CreateOrderRequestLabelsValue`,
+    `inline-object ${body}/properties/lines/items CreateOrderRequestLinesItem`,
+    `inline-union ${body}/properties/payment CreateOrderRequestPayment`,
+    `inline-union-member ${body}/properties/payment/oneOf/0 CreateOrderRequestPaymentCard`,
+    `inline-union-member ${body}/properties/payment/oneOf/1 CreateOrderRequestPaymentBankTransfer`,
+  ].sort());
+  const item = violations.find(({ suggestion }) => suggestion === "CreateOrderRequestLinesItem");
+  assert.equal(
+    formatViolation(item!),
+    `[contract/inline-object] ${body}/properties/lines/items: inline object (array item) must be a $ref to a named component; suggested name CreateOrderRequestLinesItem (operations: createOrder)`,
+  );
+});
+
+test("the contract rules import nothing, so they can be packaged on their own", () => {
+  const source = readFileSync(resolve(repositoryRoot, "tools/openapi/src/contract-naming.ts"), "utf8");
+  assert.doesNotMatch(source, /^\s*import\b|\bfrom\s*["']|\brequire\(|\bimport\(/m);
 });
 
 test("an open-union fallback component is part of the public surface", () => {
