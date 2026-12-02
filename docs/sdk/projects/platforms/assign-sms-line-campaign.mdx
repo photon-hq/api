@@ -4,7 +4,7 @@ icon: pencil
 description: "Assign or replace SMS line campaign: assignSmsLineCampaign in the TypeScript, Python, Rust and Go clients."
 ---
 
-`PUT /v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign`
+`PUT /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
 Attach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires a permanent Idempotency-Key and the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.assign_sms_line_campaign(input: AssignSmsLineCampaignI
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.assign_sms_line_campaign(idempotency_key: String, id: String, resource_id: String, body: &types::AssignSmsLineCampaignRequest).await -> Result<ResponseValue<AssignSmsLineCampaignResponse>, Error<AssignSmsLineCampaignError>>
+client.assign_sms_line_campaign(idempotency_key: String, project_id: String, resource_id: String, body: &types::AssignSmsLineCampaignRequest).await -> Result<ResponseValue<AssignSmsLineCampaignResponse>, Error<AssignSmsLineCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.assignSmsLineCampaign({
   path: {
-    id: "id",
+    projectId: "projectId",
     resourceId: "resourceId",
   },
   headers: {
@@ -63,7 +63,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.assign_sms_line_campaign(
     AssignSmsLineCampaignInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
             "resourceId": "resourceId",
         },
         "headers": {
@@ -87,7 +87,7 @@ let client = PhotonClientBuilder::new()
 let result = client
     .assign_sms_line_campaign(
         "idempotencyKey".to_owned(),
-        "id".to_owned(),
+        "projectId".to_owned(),
         "resourceId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "campaignId": "campaignId",
@@ -119,7 +119,7 @@ if err := json.Unmarshal([]byte(`{
 }
 result, err := client.Projects.Platforms.AssignSmsLineCampaign(ctx, &photonapi.AssignSmsLineCampaignParams{
 	IdempotencyKey: "idempotencyKey",
-	ID: "id",
+	ProjectID: "projectId",
 	ResourceID: "resourceId",
 	Body: body,
 })
@@ -198,23 +198,23 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField path="resourceId" type={"string"} required>
-
+The SMS number's resource ID, `pho_res_…`.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="campaignId" type={"string"} required>
-
+The campaign to attach, `pho_cmp_…`. It must be ready and belong to the project's organization.
 </ParamField>
 
 <ParamField body="expectedVersion" type={"integer"} required>
-
+The line's current campaign assignment `version`, as `GET /v1/projects/&#123;projectId&#125;/platforms/sms/lines/&#123;resourceId&#125;/campaign` returns it. Refused if the assignment has changed since.
 </ParamField>
 
 

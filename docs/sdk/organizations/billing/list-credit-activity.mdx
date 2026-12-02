@@ -6,7 +6,7 @@ description: "List credit activity: listCreditActivity in the TypeScript, Python
 
 `GET /v1/organizations/{organizationId}/billing/credit/activity`
 
-Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPage as page to read further. This operation does not change billing.
+Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -112,7 +112,8 @@ _ = result
       "walletTransaction": null
     }
   ],
-  "nextPage": null
+  "nextPage": null,
+  "nextPageToken": "string"
 }
 ```
 
@@ -125,11 +126,19 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+The organization being billed.
 </ParamField>
 
 <ParamField query="page" type={"integer"}>
-Page to read, from 1: the nextPage of the page before.
+Deprecated: use pageToken. Page to read, from 1: the nextPage of the page before. Cannot be combined with pageToken or pageSize.
+</ParamField>
+
+<ParamField query="pageSize" type={"integer"}>
+At most this many entries, 1 to 100. 20 when omitted. Cannot be combined with page.
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+nextPageToken of the page before; omitted for the first page. Cannot be combined with page.
 </ParamField>
 
 
@@ -144,7 +153,11 @@ Newest first.
 </ResponseField>
 
 <ResponseField name="nextPage" type={"integer | null"} required>
-Pass as page to read the next page. Null on the last page.
+Deprecated: read nextPageToken. Pass as page to read the next page. Null on the last page, and when the request passed pageToken or pageSize.
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass as pageToken to read the next page. Omitted on the last page.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.

@@ -1,0 +1,201 @@
+---
+title: "Update OAuth grant projects"
+icon: pencil
+description: "Update OAuth grant projects: updateOAuthGrant in the TypeScript, Python, Rust and Go clients."
+---
+
+`PATCH /v1/account/oauth/grants/{grantId}`
+
+Replaces the projects a grant covers. Takes effect on the application's next request.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.account.updateOAuthGrant(input: UpdateOAuthGrantInput, options?: RequestOptions): Promise<UpdateOAuthGrantOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.account.update_oauth_grant(input: UpdateOAuthGrantInput, *, options: RequestOptions | None = None) -> models.OAuthGrant
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.update_oauth_grant(grant_id: String, body: &types::UpdateOAuthGrantRequest).await -> Result<ResponseValue<types::OAuthGrant>, Error<UpdateOauthGrantError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Account.UpdateOAuthGrant(ctx context.Context, params *UpdateOAuthGrantParams, opts ...RequestOption) (*OAuthGrant, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.account.updateOAuthGrant({
+  path: {
+    grantId: "pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8",
+  },
+  body: {
+    projectScope: {
+      mode: "all",
+    },
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import UpdateOAuthGrantInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.account.update_oauth_grant(
+    UpdateOAuthGrantInput.model_validate({
+        "path": {
+            "grantId": "pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8",
+        },
+        "body": {
+            "projectScope": {
+                "mode": "all",
+            },
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .update_oauth_grant(
+        "pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8".to_owned(),
+        &serde_json::from_value(serde_json::json!({
+            "projectScope": {
+                "mode": "all",
+            },
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.UpdateOAuthGrantRequest
+if err := json.Unmarshal([]byte(`{
+	"projectScope": {
+		"mode": "all"
+	}
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Account.UpdateOAuthGrant(ctx, &photonapi.UpdateOAuthGrantParams{
+	GrantID: "pho_grt_7jk6nkmpnwb9n00hmj4hjnynv8",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "client": {
+    "id": "string",
+    "idHost": null,
+    "name": null,
+    "privacyPolicyUrl": null,
+    "redirectHost": null,
+    "source": null,
+    "termsOfServiceUrl": null,
+    "verified": true,
+    "websiteUrl": null
+  },
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "id": "string",
+  "organizationId": "string",
+  "projectScope": {
+    "mode": "all"
+  },
+  "scopes": [
+    "string"
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="grantId" type={"string"} required>
+Grant identifier from the grant list.
+</ParamField>
+
+
+## Body
+
+<ParamField body="projectScope" type={"OAuthGrantProjectScope"} required>
+Every current and future project of the organization (all), or only the listed projects (selected).
+</ParamField>
+
+
+## Returns
+
+**`200`** The updated grant. OAuthGrant
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="client" type={"OAuthGrantClient"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Grant identifier, prefixed with pho_grt_.
+</ResponseField>
+
+<ResponseField name="organizationId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectScope" type={"OAuthGrantProjectScope"} required>
+Every current and future project of the organization (all), or only the listed projects (selected).
+</ResponseField>
+
+<ResponseField name="scopes" type={"array of string"} required>
+Scopes the user granted.
+</ResponseField>
+

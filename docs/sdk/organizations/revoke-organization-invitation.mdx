@@ -132,22 +132,28 @@ _ = result
 
 ## Parameters
 
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
 <ParamField header="Idempotency-Key" type={"string"} required>
 Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+The organization's ID (pho_org_...).
 </ParamField>
 
 <ParamField path="invitationId" type={"string"} required>
-
+The invitation's ID (pho_oinv_...), as listOrganizationInvitations returns it.
 </ParamField>
 
 
 ## Returns
 
 **`200`** The invitation after the operation; no token is returned. RevokeOrganizationInvitationResponse
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="acceptedAt" type={"string (date-time) | null"} required>
 

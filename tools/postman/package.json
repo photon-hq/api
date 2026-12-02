@@ -8,7 +8,7 @@
   "devDependencies": {
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "openapi-to-postmanv2": "6.3.3"
+    "openapi-to-postmanv2": "6.4.5"
   },
   "overrides": {
     "@faker-js/faker": "5.5.3",

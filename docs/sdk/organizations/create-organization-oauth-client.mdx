@@ -6,7 +6,7 @@ description: "Create an organization OAuth client: createOrganizationOauthClient
 
 `POST /v1/organizations/{organizationId}/oauth/clients`
 
-Use the same UUID Idempotency-Key and payload when retrying. Unknown provider outcomes require recovery; do not use a new key to retry an uncertain creation.
+Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,17 +16,17 @@ photon.organizations.createOrganizationOauthClient(input: CreateOrganizationOaut
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.create_organization_oauth_client(input: CreateOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> models.CreateOrganizationOauthClientResponse
+photon.organizations.create_organization_oauth_client(input: CreateOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> ( models.CreateOrganizationOauthClientResponse | models.CreateOrganizationOauthClientCreatedResponse )
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_organization_oauth_client(organization_id: String, idempotency_key: String, body: &types::CreateOrganizationOauthClientRequest).await -> Result<ResponseValue<types::CreateOrganizationOauthClientResponse>, Error<CreateOrganizationOauthClientError>>
+client.create_organization_oauth_client(organization_id: String, params: Option<CreateOrganizationOauthClientParams>, body: &types::CreateOrganizationOauthClientRequest).await -> Result<ResponseValue<CreateOrganizationOauthClientResponse>, Error<CreateOrganizationOauthClientError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Organizations.CreateOrganizationOauthClient(ctx context.Context, params *CreateOrganizationOauthClientParams, opts ...RequestOption) (*CreateOrganizationOauthClientResponse, error)
+client.Organizations.CreateOrganizationOauthClient(ctx context.Context, params *CreateOrganizationOauthClientParams, opts ...RequestOption) (*CreateOrganizationOauthClientResult, error)
 ```
 </Tab>
 </Tabs>
@@ -42,16 +42,10 @@ const result = await photon.organizations.createOrganizationOauthClient({
   path: {
     organizationId: "organizationId",
   },
-  headers: {
-    "idempotency-key": "idempotency-key",
-  },
   body: {
     name: "name",
     redirectUris: [
-      {
-        default: true,
-        uri: "uri",
-      },
+      "redirectUris",
     ],
     scopes: [],
   },
@@ -70,16 +64,10 @@ result = photon.organizations.create_organization_oauth_client(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "idempotency-key": "idempotency-key",
-        },
         "body": {
             "name": "name",
             "redirectUris": [
-                {
-                    "default": True,
-                    "uri": "uri",
-                },
+                "redirectUris",
             ],
             "scopes": [],
         },
@@ -97,14 +85,11 @@ let client = PhotonClientBuilder::new()
 let result = client
     .create_organization_oauth_client(
         "organizationId".to_owned(),
-        "idempotency-key".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "name": "name",
             "redirectUris": [
-                {
-                    "default": true,
-                    "uri": "uri",
-                },
+                "redirectUris",
             ],
             "scopes": [],
         }))?,
@@ -129,10 +114,7 @@ var body photonapi.CreateOrganizationOauthClientRequest
 if err := json.Unmarshal([]byte(`{
 	"name": "name",
 	"redirectUris": [
-		{
-			"default": true,
-			"uri": "uri"
-		}
+		"redirectUris"
 	],
 	"scopes": []
 }`), &body); err != nil {
@@ -140,7 +122,6 @@ if err := json.Unmarshal([]byte(`{
 }
 result, err := client.Organizations.CreateOrganizationOauthClient(ctx, &photonapi.CreateOrganizationOauthClientParams{
 	OrganizationID: "organizationId",
-	IdempotencyKey: "idempotency-key",
 	Body: body,
 })
 if err != nil {
@@ -152,21 +133,40 @@ _ = result
 </RequestExample>
 
 <ResponseExample>
-```json 201
+```json 200
 {
-  "clientId": "string",
   "createdAt": "2026-01-01T00:00:00Z",
   "description": null,
+  "id": "string",
   "name": "string",
+  "previousSecret": null,
   "redirectUris": [
-    {
-      "default": true,
-      "uri": "string"
-    }
+    "string"
   ],
   "scopes": [
     "string"
   ],
+  "secret": null,
+  "secretHint": null,
+  "updatedAt": "2026-01-01T00:00:00Z"
+}
+```
+
+```json 201
+{
+  "createdAt": "2026-01-01T00:00:00Z",
+  "description": null,
+  "id": "string",
+  "name": "string",
+  "previousSecret": null,
+  "redirectUris": [
+    "string"
+  ],
+  "scopes": [
+    "string"
+  ],
+  "secret": "string",
+  "secretHint": null,
   "updatedAt": "2026-01-01T00:00:00Z"
 }
 ```
@@ -175,43 +175,43 @@ _ = result
 
 ## Parameters
 
-<ParamField path="organizationId" type={"string"} required>
-
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="idempotency-key" type={"string (uuid)"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
 
+<ParamField path="organizationId" type={"string"} required>
+The organization's ID (pho_org_...).
 </ParamField>
 
 
 ## Body
 
 <ParamField body="description" type={"string | null"}>
-
+What the application is for, up to 500 characters, or null.
 </ParamField>
 
 <ParamField body="name" type={"string"} required>
-
+The application's name, 1 to 100 characters. Surrounding whitespace is trimmed.
 </ParamField>
 
-<ParamField body="redirectUris" type={"array of OrganizationOauthClientRedirectUriInput"} required>
-
+<ParamField body="redirectUris" type={"array of string"} required>
+Where the application may send users back after authorization: 1 to 10 URIs, each HTTPS or HTTP on a loopback host, matched exactly. With more than one, the authorization request names the one it uses. On update, the list replaces the current one.
 </ParamField>
 
 <ParamField body="scopes" type={"array of string"} required>
-
+Scopes the application may request, up to 20, each from listOauthScopes. An empty list makes a sign-in-only application. On update, the list replaces the current one.
 </ParamField>
 
 
 ## Returns
 
-**`201`** Created organization OAuth client, or the same recorded creation on retry. CreateOrganizationOauthClientResponse
+**`200`** Replay under the same Idempotency-Key: the application, and `secret: null`. CreateOrganizationOauthClientResponse
 
-Headers: `ETag`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
-
-<ResponseField name="clientId" type={"string"} required>
-
-</ResponseField>
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 
@@ -221,16 +221,76 @@ Headers: `ETag`. The raw response carries these headers; see [Raw responses](/ap
 
 </ResponseField>
 
+<ResponseField name="id" type={"string"} required>
+The OAuth client ID (client_...) the application authenticates with.
+</ResponseField>
+
 <ResponseField name="name" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="redirectUris" type={"array of OrganizationOauthClientRedirectUri"} required>
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="redirectUris" type={"array of string"} required>
 
 </ResponseField>
 
 <ResponseField name="scopes" type={"array of string"} required>
 
+</ResponseField>
+
+<ResponseField name="secret" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**`201`** The application, with its first secret returned once as `secret`. CreateOrganizationOauthClientCreatedResponse
+
+Headers: `ETag`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+The OAuth client ID (client_...) the application authenticates with.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="redirectUris" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="scopes" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="secret" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
 </ResponseField>
 
 <ResponseField name="updatedAt" type={"string (date-time)"} required>

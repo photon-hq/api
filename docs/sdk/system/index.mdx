@@ -14,7 +14,7 @@ photon.system.createAppInstallationRequest(input: CreateAppInstallationRequestIn
 ```
 `POST /v1/installation-requests`
 
-**[Redeem installation credential](/api-client/sdk/system/redeem-app-installation-delivery)**
+**[Redeem installation code](/api-client/sdk/system/redeem-app-installation-delivery)**
 
 ```typescript TypeScript
 photon.system.redeemAppInstallationDelivery(input: RedeemAppInstallationDeliveryInput, options?: RequestOptions): Promise<RedeemAppInstallationDeliveryOutput>
@@ -30,10 +30,10 @@ photon.system.create_app_installation_request(input: CreateAppInstallationReques
 ```
 `POST /v1/installation-requests`
 
-**[Redeem installation credential](/api-client/sdk/system/redeem-app-installation-delivery)**
+**[Redeem installation code](/api-client/sdk/system/redeem-app-installation-delivery)**
 
 ```python Python
-photon.system.redeem_app_installation_delivery(input: RedeemAppInstallationDeliveryInput, *, options: RequestOptions | None = None) -> models.RedeemAppInstallationDeliveryResponse
+photon.system.redeem_app_installation_delivery(input: RedeemAppInstallationDeliveryInput, *, options: RequestOptions | None = None) -> models.AppInstallationClient
 ```
 `POST /v1/installation-requests/redeem`
 
@@ -46,10 +46,10 @@ client.create_app_installation_request(body: &types::CreateAppInstallationReques
 ```
 `POST /v1/installation-requests`
 
-**[Redeem installation credential](/api-client/sdk/system/redeem-app-installation-delivery)**
+**[Redeem installation code](/api-client/sdk/system/redeem-app-installation-delivery)**
 
 ```rust Rust
-client.redeem_app_installation_delivery(body: &types::RedeemAppInstallationDeliveryRequest).await -> Result<ResponseValue<types::RedeemAppInstallationDeliveryResponse>, Error<RedeemAppInstallationDeliveryError>>
+client.redeem_app_installation_delivery(body: &types::RedeemAppInstallationDeliveryRequest).await -> Result<ResponseValue<types::AppInstallationClient>, Error<RedeemAppInstallationDeliveryError>>
 ```
 `POST /v1/installation-requests/redeem`
 
@@ -62,10 +62,10 @@ client.System.CreateAppInstallationRequest(ctx context.Context, params *CreateAp
 ```
 `POST /v1/installation-requests`
 
-**[Redeem installation credential](/api-client/sdk/system/redeem-app-installation-delivery)**
+**[Redeem installation code](/api-client/sdk/system/redeem-app-installation-delivery)**
 
 ```go Go
-client.System.RedeemAppInstallationDelivery(ctx context.Context, params *RedeemAppInstallationDeliveryParams, opts ...RequestOption) (*RedeemAppInstallationDeliveryResponse, error)
+client.System.RedeemAppInstallationDelivery(ctx context.Context, params *RedeemAppInstallationDeliveryParams, opts ...RequestOption) (*AppInstallationClient, error)
 ```
 `POST /v1/installation-requests/redeem`
 
@@ -90,11 +90,11 @@ client.System.RedeemAppInstallationDelivery(ctx context.Context, params *RedeemA
 
 </ResponseField>
 
-<ResponseField name="redirectUri" type={"string"} required>
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="requestId" type={"string"} required>
+<ResponseField name="redirectUri" type={"string"} required>
 
 </ResponseField>
 
@@ -103,35 +103,15 @@ client.System.RedeemAppInstallationDelivery(ctx context.Context, params *RedeemA
 </ResponseField>
 
 
-### RedeemAppInstallationDeliveryResponse
+### AppInstallationClient
 
 
-
-**One of: CreatedAppInstallationDelivery**
 
 <ResponseField name="clientId" type={"string"} required>
-
+The installation's OAuth client ID: the client_id of its token requests, and the iss and sub of the assertions that sign them.
 </ResponseField>
 
-<ResponseField name="clientSecret" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="installationId" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="status" type={"\"created\""} required>
-
-</ResponseField>
-
-**One of: ExistingAppInstallationDelivery**
-
-<ResponseField name="installationId" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="status" type={"ExistingAppInstallationDeliveryStatus"} required>
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 

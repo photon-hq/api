@@ -2,6 +2,7 @@
 
 mod client;
 mod config_generated;
+mod upload;
 mod webhooks;
 #[allow(unused_parens)]
 mod generated {
@@ -21,7 +22,9 @@ mod generated {
 }
 
 pub use client::{
-    DEFAULT_BASE_URL, DEFAULT_MAXIMUM_RETRY_AFTER, PhotonClientBuilder, RequestOptions,
+    DEFAULT_API_VERSION, DEFAULT_BASE_URL, DEFAULT_MAXIMUM_RETRY_AFTER, PhotonClientBuilder,
+    RequestOptions, SOURCE_SHA256,
 };
 pub use generated::*;
+pub use upload::UploadFile;
 pub use webhooks::{InvalidWebhookSecret, WebhookSecret, WebhookVerificationError, verify_webhook};

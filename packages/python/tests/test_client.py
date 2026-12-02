@@ -105,6 +105,7 @@ def test_sync_transport_selects_success_model_by_status() -> None:
         timeout=5,
         max_attempts=1,
         client=client,
+        strict_response_validation=True,
     )
 
     response = transport.request(multi_success_operation(), {})
@@ -128,6 +129,7 @@ def test_async_transport_selects_success_model_by_status() -> None:
             timeout=5,
             max_attempts=1,
             client=client,
+            strict_response_validation=True,
         )
 
         response = await transport.request(multi_success_operation(), {})
@@ -170,6 +172,7 @@ def test_async_transport_handles_bodyless_and_invalid_success_responses() -> Non
             timeout=5,
             max_attempts=1,
             client=client,
+            strict_response_validation=True,
         )
         operation = multi_success_operation(
             {
@@ -221,6 +224,7 @@ def test_success_range_and_empty_responses_are_supported() -> None:
         timeout=5,
         max_attempts=1,
         client=range_client,
+        strict_response_validation=True,
     )
     range_operation = multi_success_operation(
         {
@@ -243,6 +247,7 @@ def test_success_range_and_empty_responses_are_supported() -> None:
         timeout=5,
         max_attempts=1,
         client=empty_client,
+        strict_response_validation=True,
     )
     empty_response = empty_transport.request(multi_success_operation({"204": None}), {})
     assert empty_response.data is None
@@ -262,6 +267,7 @@ def test_undocumented_or_invalid_success_response_raises_validation_error() -> N
             timeout=5,
             max_attempts=1,
             client=client,
+            strict_response_validation=True,
         )
 
         with pytest.raises(ResponseValidationError) as error:
@@ -275,3 +281,58 @@ def test_package_ships_py_typed_marker():
     import importlib.resources
 
     assert importlib.resources.files("photon_api").joinpath("py.typed").is_file()
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    ("client_version", "call_version", "expected"),
+    [
+        (None, None, "2026-07-01"),
+        ("2026-10-28", None, "2026-10-28"),
+        ("2026-10-28", "2026-07-01", "2026-07-01"),
+    ],
+)
+def test_injected_client_version_header_overrides_the_build_pin(
+    monkeypatch: pytest.MonkeyPatch,
+    asynchronous: bool,
+    client_version: str | None,
+    call_version: str | None,
+    expected: str,
+) -> None:
+    monkeypatch.setattr("photon_api.transport.DEFAULT_API_VERSION", "2026-07-01")
+    sent: list[list[str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(request.headers.get_list("photon-version"))
+        return httpx.Response(204)
+
+    client_headers = {"Photon-Version": client_version} if client_version else None
+    options = {"headers": {"Photon-Version": call_version}} if call_version else None
+    operation = multi_success_operation({"204": None})
+    if asynchronous:
+
+        async def run() -> None:
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler), headers=client_headers
+            ) as client:
+                transport = AsyncTransport(
+                    base_url="https://isolated.example",
+                    headers=None,
+                    timeout=5,
+                    max_attempts=1,
+                    client=client,
+                )
+                await transport.request(operation, {}, options)
+
+        asyncio.run(run())
+    else:
+        with httpx.Client(transport=httpx.MockTransport(handler), headers=client_headers) as client:
+            transport = SyncTransport(
+                base_url="https://isolated.example",
+                headers=None,
+                timeout=5,
+                max_attempts=1,
+                client=client,
+            )
+            transport.request(operation, {}, options)
+    assert sent == [[expected]]

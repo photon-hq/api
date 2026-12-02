@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "List resources: listResources in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/resources`
+`GET /v1/projects/{projectId}/platforms/resources`
 
 Lists the project's resources, oldest first, including retired ones unless `state` filters them out. Filter by `type`, by enabled `ability` and by comma-separated `state`. Lifecycle states are unallocated, active and retired; active means owned and non-retired, not provider-confirmed readiness. Every VoIP resource includes detail.activationState: activating or active, defaulting to active without owner-matched saved state. state=active includes numbers still activating. Requires the platforms:read permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.list_resources(input: ListResourcesInput, *, options: 
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_resources(id: String, params: Option<ListResourcesParams>).await -> Result<ResponseValue<types::ResourcePage>, Error<ListResourcesError>>
+client.list_resources(project_id: String, params: Option<ListResourcesParams>).await -> Result<ResponseValue<types::ResourcePage>, Error<ListResourcesError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.listResources({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.list_resources(
     ListResourcesInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_resources("id".to_owned(), None)
+    .list_resources("projectId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.ListResources(ctx, &photonapi.ListResourcesParams{
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -107,8 +107,8 @@ _ = result
       ],
       "createdAt": "2026-01-01T00:00:00.000Z",
       "detail": {},
+      "id": "string",
       "projectId": "string",
-      "resourceId": "string",
       "retiredAt": "2026-01-01T00:00:00.000Z",
       "state": "unallocated",
       "type": "string",
@@ -126,28 +126,28 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
-<ParamField query="ability" type={"string"}>
-
+<ParamField query="ability" type={"ListResourcesAbility"}>
+Only resources with this ability enabled now. Abilities are not platform types: phone calls are pstn_voice, and WhatsApp is whatsapp_business or whatsapp_personal.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-
+The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
-
+The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
 </ParamField>
 
 <ParamField query="state" type={"string"}>
 Comma-separated lifecycle states: unallocated, active or retired. active selects all owned, non-retired resources, including numbers whose detail.activationState is activating.
 </ParamField>
 
-<ParamField query="type" type={"string"}>
-
+<ParamField query="type" type={"ListResourcesType"}>
+Only resources of this type.
 </ParamField>
 
 

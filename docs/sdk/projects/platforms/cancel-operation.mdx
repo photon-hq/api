@@ -4,7 +4,7 @@ icon: arrow-up-right
 description: "Cancel operation: cancelOperation in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/projects/{id}/platforms/operations/{operationId}/cancel`
+`POST /v1/projects/{projectId}/platforms/operations/{operationId}/cancel`
 
 Withdraws a provision that has not been fulfilled yet. This is an operations action rather than a DELETE, because there is nothing to delete: no resource exists until the work commits. Whether it is accepted depends on the resource type — a dedicated iMessage line may sit waiting on inventory for hours and withdrawing costs nothing, while an SMS number is cancellable during inventory waiting and answers 409 once the workflow commits to its first provider order. Campaign assignment and detachment operations cannot be cancelled in any state. Wait for completion before requesting another change; that new change is not a guaranteed rollback. The output-only `cancellable` field is a snapshot; the cancellation transaction always checks the current phase under a row lock. A cancel that loses the race against the work finishing also answers 409: the resource exists and is billed for, so what you want then is to release it. Nothing is charged for a cancelled provision — billing runs after the work, so there is never anything to refund. Requires the platforms:write permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.cancel_operation(input: CancelOperationInput, *, optio
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.cancel_operation(id: String, operation_id: String).await -> Result<ResponseValue<types::Operation>, Error<CancelOperationError>>
+client.cancel_operation(operation_id: String, project_id: String).await -> Result<ResponseValue<types::Operation>, Error<CancelOperationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,8 +40,8 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.cancelOperation({
   path: {
-    id: "id",
     operationId: "operationId",
+    projectId: "projectId",
   },
 });
 ```
@@ -56,8 +56,8 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.cancel_operation(
     CancelOperationInput.model_validate({
         "path": {
-            "id": "id",
             "operationId": "operationId",
+            "projectId": "projectId",
         },
     })
 )
@@ -71,7 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .cancel_operation("id".to_owned(), "operationId".to_owned())
+    .cancel_operation("operationId".to_owned(), "projectId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -88,8 +88,8 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.CancelOperation(ctx, &photonapi.CancelOperationParams{
-	ID: "id",
 	OperationID: "operationId",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -135,12 +135,12 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="operationId" type={"string"} required>
+The operation's ID, `pho_opr_…`, as the request that started it returned it.
 </ParamField>
 
-<ParamField path="operationId" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 

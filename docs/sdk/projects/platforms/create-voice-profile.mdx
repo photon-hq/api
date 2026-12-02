@@ -4,7 +4,7 @@ icon: arrow-up-right
 description: "Create Voice profile: createVoiceProfile in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/projects/{id}/platforms/voice/profiles`
+`POST /v1/projects/{projectId}/platforms/voice/profiles`
 
 Creates a direction-neutral additional Voice profile. The project default must already exist. Requires platforms:write bound to the path project.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.create_voice_profile(input: CreateVoiceProfileInput, *
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_voice_profile(id: String, body: &types::CreateVoiceProfileRequest).await -> Result<ResponseValue<types::VoiceProfile>, Error<CreateVoiceProfileError>>
+client.create_voice_profile(project_id: String, body: &types::CreateVoiceProfileRequest).await -> Result<ResponseValue<types::VoiceProfile>, Error<CreateVoiceProfileError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.createVoiceProfile({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
   body: {
     name: "name",
@@ -59,7 +59,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.create_voice_profile(
     CreateVoiceProfileInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
         "body": {
             "name": "name",
@@ -78,7 +78,7 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_voice_profile(
-        "id".to_owned(),
+        "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "name": "name",
             "protocol": "sip",
@@ -108,7 +108,7 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.Platforms.CreateVoiceProfile(ctx, &photonapi.CreateVoiceProfileParams{
-	ID: "id",
+	ProjectID: "projectId",
 	Body: body,
 })
 if err != nil {
@@ -127,11 +127,11 @@ _ = result
     "outbound": null
   },
   "createdAt": "2026-01-01T00:00:00.000Z",
+  "id": "string",
   "isDefault": true,
   "lineCount": 0,
   "mediaEncryption": "auto",
   "name": "string",
-  "profileId": "string",
   "projectId": "string",
   "protocol": "sip",
   "updatedAt": "2026-01-01T00:00:00.000Z",
@@ -147,23 +147,23 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="mediaEncryption" type={"VoiceProfileMediaEncryption"}>
-
+How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Defaults to `auto`.
 </ParamField>
 
 <ParamField body="name" type={"string"} required>
-
+The profile's name, 1 to 100 characters after trimming.
 </ParamField>
 
 <ParamField body="protocol" type={"\"sip\""} required>
-
+The signaling protocol. Only `sip` is supported.
 </ParamField>
 
 
@@ -181,6 +181,10 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 
 </ResponseField>
 
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
 <ResponseField name="isDefault" type={"boolean"} required>
 
 </ResponseField>
@@ -194,10 +198,6 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 </ResponseField>
 
 <ResponseField name="name" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="profileId" type={"string"} required>
 
 </ResponseField>
 

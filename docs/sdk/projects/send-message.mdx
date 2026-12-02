@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.sendMessage({
   path: {
-    id: "id",
+    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
   headers: {
     "idempotency-key": "idempotency-key",
@@ -51,8 +51,8 @@ const result = await photon.projects.sendMessage({
       format: "format",
       text: "text",
     },
-    senderId: "senderId",
-    spaceId: "spaceId",
+    senderId: "pho_usr_0zz9gnzjjkktmj62z90mkmmjzk",
+    spaceId: "pho_spc_7jnn38stz0k3ztn3thhaj00k00",
   },
 });
 ```
@@ -67,7 +67,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.send_message(
     SendMessageInput.model_validate({
         "path": {
-            "id": "id",
+            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
         "headers": {
             "idempotency-key": "idempotency-key",
@@ -78,8 +78,8 @@ result = photon.projects.send_message(
                 "format": "format",
                 "text": "text",
             },
-            "senderId": "senderId",
-            "spaceId": "spaceId",
+            "senderId": "pho_usr_0zz9gnzjjkktmj62z90mkmmjzk",
+            "spaceId": "pho_spc_7jnn38stz0k3ztn3thhaj00k00",
         },
     })
 )
@@ -94,7 +94,7 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .send_message(
-        "id".to_owned(),
+        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
         "idempotency-key".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "content": {
@@ -102,8 +102,8 @@ let result = client
                 "format": "format",
                 "text": "text",
             },
-            "senderId": "senderId",
-            "spaceId": "spaceId",
+            "senderId": "pho_usr_0zz9gnzjjkktmj62z90mkmmjzk",
+            "spaceId": "pho_spc_7jnn38stz0k3ztn3thhaj00k00",
         }))?,
     )
     .await
@@ -129,13 +129,13 @@ if err := json.Unmarshal([]byte(`{
 		"format": "format",
 		"text": "text"
 	},
-	"senderId": "senderId",
-	"spaceId": "spaceId"
+	"senderId": "pho_usr_0zz9gnzjjkktmj62z90mkmmjzk",
+	"spaceId": "pho_spc_7jnn38stz0k3ztn3thhaj00k00"
 }`), &body); err != nil {
 	return err
 }
 result, err := client.Projects.SendMessage(ctx, &photonapi.SendMessageParams{
-	ID: "id",
+	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 	IdempotencyKey: "idempotency-key",
 	Body: body,
 })
@@ -196,39 +196,43 @@ _ = result
 
 ## Parameters
 
-<ParamField path="id" type={"string"} required>
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
 
+<ParamField path="id" type={"string"} required>
+ID of the Project that owns the Messages.
 </ParamField>
 
 <ParamField header="idempotency-key" type={"string"} required>
-
+1-255 visible ASCII characters. A retry with the same key and request returns the Message the first request saved, with Idempotent-Replayed: true, and saves nothing new. Within the same Space, the same key with a different request returns IDEMPOTENCY_KEY_REUSED.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="content" type={"SendContent"} required>
-
+What to send, selected by type: text, an attachment, voice, a poll or a group of parts, or an action such as a reaction, an edit or a delete of the Message in parentMessageId. Each platform accepts a different set of types.
 </ParamField>
 
 <ParamField body="email" type={"SendEmailOptions"}>
-
+Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
 </ParamField>
 
 <ParamField body="parentMessageId" type={"string"}>
-
+An earlier Message in the same Space that this one replies to or acts on. For email, it selects the Message to reply to.
 </ParamField>
 
 <ParamField body="senderId" type={"string"} required>
-
+User that sends the Message: one of the Project's Agents, and a participant in the Space.
 </ParamField>
 
 <ParamField body="spaceId" type={"string"} required>
-
+Space to send the Message in.
 </ParamField>
 
 <ParamField body="telegram" type={"SendTelegramOptions"}>
-
+Options for Spaces whose platform is telegram. A send to any other Space with this field returns INVALID_REQUEST.
 </ParamField>
 
 
@@ -236,26 +240,16 @@ _ = result
 
 **`202`** The Message was persisted for asynchronous delivery. Idempotent-Replayed indicates that this request reused an existing Message. SentMessage
 
-Headers: `Cache-Control`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Cache-Control`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="acceptance" type={"object"} required>
-
-</ResponseField>
+**Fields shared by all variants**
 
 <ResponseField name="addressedTo" type={"UserSnapshot"}>
 
 </ResponseField>
 
-<ResponseField name="content" type={"TelegramMessageContent"} required>
-
-</ResponseField>
-
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 When Photon first persisted this resource.
-</ResponseField>
-
-<ResponseField name="failure" type={"MessageFailure"} required>
-
 </ResponseField>
 
 <ResponseField name="id" type={"string"} required>
@@ -267,10 +261,6 @@ When Photon first persisted this resource.
 </ResponseField>
 
 <ResponseField name="parentMessageId" type={"string"}>
-
-</ResponseField>
-
-<ResponseField name="platform" type={"Platform"} required>
 
 </ResponseField>
 
@@ -290,11 +280,91 @@ When Photon first persisted this resource.
 
 </ResponseField>
 
-<ResponseField name="status" type={"SentMessageStatus"} required>
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+When Photon last persisted a change to this resource's public state.
+</ResponseField>
+
+<AccordionGroup>
+
+<Accordion title="DispatchedSmsMessage">
+
+<ResponseField name="content" type={"SmsMessageContent"} required>
 
 </ResponseField>
 
-<ResponseField name="timestamp" type={"object"}>
+<ResponseField name="platform" type={"\"sms\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"dispatched\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DispatchedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="AcceptedSmsMessage">
+
+<ResponseField name="acceptance" type={"MessageAcceptance"} required>
+
+</ResponseField>
+
+<ResponseField name="content" type={"SmsMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"sms\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"accepted\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"AcceptedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DeliveredSmsMessage">
+
+<ResponseField name="content" type={"SmsMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"sms\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"delivered\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DeliveredMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="FailedSmsMessage">
+
+<ResponseField name="content" type={"SmsMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="failure" type={"MessageFailure"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"sms\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
 
 </ResponseField>
 
@@ -302,7 +372,447 @@ When Photon first persisted this resource.
 
 </ResponseField>
 
-<ResponseField name="updatedAt" type={"string (date-time)"} required>
-When Photon last persisted a change to this resource's public state.
+</Accordion>
+
+<Accordion title="DispatchedWhatsappMessage">
+
+<ResponseField name="content" type={"WhatsappMessageContent"} required>
+
 </ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"dispatched\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DispatchedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="AcceptedWhatsappMessage">
+
+<ResponseField name="acceptance" type={"MessageAcceptance"} required>
+
+</ResponseField>
+
+<ResponseField name="content" type={"WhatsappMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"accepted\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"AcceptedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DeliveredWhatsappMessage">
+
+<ResponseField name="content" type={"WhatsappMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"delivered\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DeliveredMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="FailedWhatsappMessage">
+
+<ResponseField name="content" type={"WhatsappMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="failure" type={"MessageFailure"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"FailedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DispatchedWhatsappBusinessMessage">
+
+<ResponseField name="content" type={"WhatsappBusinessMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp_business\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"dispatched\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DispatchedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="AcceptedWhatsappBusinessMessage">
+
+<ResponseField name="acceptance" type={"MessageAcceptance"} required>
+
+</ResponseField>
+
+<ResponseField name="content" type={"WhatsappBusinessMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp_business\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"accepted\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"AcceptedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DeliveredWhatsappBusinessMessage">
+
+<ResponseField name="content" type={"WhatsappBusinessMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp_business\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"delivered\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DeliveredMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="FailedWhatsappBusinessMessage">
+
+<ResponseField name="content" type={"WhatsappBusinessMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="failure" type={"MessageFailure"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"whatsapp_business\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"FailedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DispatchedEmailMessage">
+
+<ResponseField name="content" type={"EmailMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"email\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"dispatched\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DispatchedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="AcceptedEmailMessage">
+
+<ResponseField name="acceptance" type={"MessageAcceptance"} required>
+
+</ResponseField>
+
+<ResponseField name="content" type={"EmailMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"email\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"accepted\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"AcceptedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DeliveredEmailMessage">
+
+<ResponseField name="content" type={"EmailMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"email\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"delivered\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DeliveredMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="FailedEmailMessage">
+
+<ResponseField name="content" type={"EmailMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="failure" type={"MessageFailure"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"email\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"FailedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DispatchedImessageMessage">
+
+<ResponseField name="content" type={"ImessageMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"imessage\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"dispatched\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DispatchedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="AcceptedImessageMessage">
+
+<ResponseField name="acceptance" type={"MessageAcceptance"} required>
+
+</ResponseField>
+
+<ResponseField name="content" type={"ImessageMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"imessage\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"accepted\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"AcceptedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DeliveredImessageMessage">
+
+<ResponseField name="content" type={"ImessageMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"imessage\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"delivered\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DeliveredMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="FailedImessageMessage">
+
+<ResponseField name="content" type={"ImessageMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="failure" type={"MessageFailure"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"imessage\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"FailedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DispatchedTelegramMessage">
+
+<ResponseField name="content" type={"TelegramMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"telegram\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"dispatched\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DispatchedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="AcceptedTelegramMessage">
+
+<ResponseField name="acceptance" type={"MessageAcceptance"} required>
+
+</ResponseField>
+
+<ResponseField name="content" type={"TelegramMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"telegram\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"accepted\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"AcceptedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DeliveredTelegramMessage">
+
+<ResponseField name="content" type={"TelegramMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"telegram\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"delivered\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DeliveredMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="FailedTelegramMessage">
+
+<ResponseField name="content" type={"TelegramMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="failure" type={"MessageFailure"} required>
+
+</ResponseField>
+
+<ResponseField name="platform" type={"\"telegram\""} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"FailedMessageTimestamps"} required>
+
+</ResponseField>
+
+</Accordion>
+
+</AccordionGroup>
 

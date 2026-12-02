@@ -6,6 +6,7 @@ import { addUnknownPlatformMembers, namesFromContract, prepareOptionsFor, prepar
 import { jsonSdkDocument } from "./media-types.js";
 import { prepareMethodSurface } from "./method-surface.js";
 import { loadSdkConfig } from "./sdk-config.js";
+import { loadSource, sourceMetadataSha256 } from "./source-metadata.js";
 
 import {
   contractPath,
@@ -139,13 +140,15 @@ function countKey(value: JsonValue, key: string): number {
 }
 
 test("all generators share the JSON projection without losing operations", async () => {
-  const [source, sdk, manifest] = await Promise.all([
-    readJson<JsonObject>(resolve(repositoryRoot, contractPath())),
+  const config = await loadSdkConfig();
+  const [{ source, metadata }, sdk, manifest] = await Promise.all([
+    loadSource(config),
     readJson<JsonObject>(resolve(repositoryRoot, "openapi/sdk.json")),
     readJson<Manifest>(resolve(repositoryRoot, "openapi/rpc-manifest.json")),
   ]);
   const original = structuredClone(source);
-  const prepared = prepareSdk(source, await repositoryOptions());
+  const prepared = prepareSdk(source, prepareOptionsFor(config));
+  if (metadata) prepared.manifest.sourceMetadataSha256 = sourceMetadataSha256(metadata);
   assert.deepEqual(source, original, "SDK preparation must not mutate the source contract");
   assert.deepEqual(sdk, prepared.sdk);
   assert.deepEqual(manifest, prepared.manifest);

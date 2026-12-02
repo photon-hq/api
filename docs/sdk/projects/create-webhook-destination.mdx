@@ -40,13 +40,13 @@ const photon = new Photon({
 });
 const result = await photon.projects.createWebhookDestination({
   path: {
-    projectId: "projectId",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
   headers: {
     idempotencyKey: "idempotencyKey",
   },
   body: {
-    apiVersion: "2026-01-01",
+    apiVersion: "2026-07-01",
     enabledEvents: [],
     name: "name",
     url: "https://example.com",
@@ -64,13 +64,13 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.create_webhook_destination(
     CreateWebhookDestinationInput.model_validate({
         "path": {
-            "projectId": "projectId",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
         "headers": {
             "Idempotency-Key": "idempotencyKey",
         },
         "body": {
-            "apiVersion": "2026-01-01",
+            "apiVersion": "2026-07-01",
             "enabledEvents": [],
             "name": "name",
             "url": "https://example.com",
@@ -89,9 +89,9 @@ let client = PhotonClientBuilder::new()
 let result = client
     .create_webhook_destination(
         "idempotencyKey".to_owned(),
-        "projectId".to_owned(),
+        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
         &serde_json::from_value(serde_json::json!({
-            "apiVersion": "2026-01-01",
+            "apiVersion": "2026-07-01",
             "enabledEvents": [],
             "name": "name",
             "url": "https://example.com",
@@ -115,7 +115,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.CreateWebhookDestinationRequest
 if err := json.Unmarshal([]byte(`{
-	"apiVersion": "2026-01-01",
+	"apiVersion": "2026-07-01",
 	"enabledEvents": [],
 	"name": "name",
 	"url": "https://example.com"
@@ -124,7 +124,7 @@ if err := json.Unmarshal([]byte(`{
 }
 result, err := client.Projects.CreateWebhookDestination(ctx, &photonapi.CreateWebhookDestinationParams{
 	IdempotencyKey: "idempotencyKey",
-	ProjectID: "projectId",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 	Body: body,
 })
 if err != nil {
@@ -139,7 +139,7 @@ _ = result
 ```json 201
 {
   "destination": {
-    "apiVersion": "2026-01-01",
+    "apiVersion": "2026-07-01",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "deletedAt": null,
     "description": null,
@@ -170,34 +170,34 @@ Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>
-
+ID of the project the request acts on.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="apiVersion" type={"string (date)"} required>
-
+Webhook API version the deliveries follow, as a date such as `2026-07-01`. It must be selectable, and it can't be changed later: a new version needs a new destination.
 </ParamField>
 
 <ParamField body="description" type={"string"}>
-
+Note about the destination, up to 1000 characters.
 </ParamField>
 
 <ParamField body="enabledEvents" type={"WebhookEventSelection"} required>
-
+Event types to deliver, from the API version's event types: up to 256 distinct types, or `["*"]` alone for every event in the version, including events added later.
 </ParamField>
 
 <ParamField body="name" type={"string"} required>
-
+Display name of the destination, up to 256 characters.
 </ParamField>
 
 <ParamField body="status" type={"WebhookDestinationStatus"}>
-
+`enabled` delivers events from the start, and `disabled` creates the destination paused. Defaults to `enabled`.
 </ParamField>
 
 <ParamField body="url" type={"string (uri)"} required>
-HTTPS URL without credentials or a fragment.
+HTTPS URL that receives the deliveries, without credentials or a fragment.
 </ParamField>
 
 

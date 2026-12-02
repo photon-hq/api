@@ -129,21 +129,27 @@ _ = result
 
 ## Parameters
 
-<ParamField path="organizationId" type={"string"} required>
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
 
+<ParamField path="organizationId" type={"string"} required>
+The organization's ID (pho_org_...).
 </ParamField>
 
 
 ## Body
 
 <ParamField body="contentType" type={"CreateOrganizationAvatarUploadRequestContentType"} required>
-
+Media type of the image to upload.
 </ParamField>
 
 
 ## Returns
 
 **`201`** A ten-minute organization-bound presigned upload. CreateOrganizationAvatarUploadResponse
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="expiresAt" type={"string (date-time)"} required>
 

@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Get email delivery metrics: getEmailDeliveryMetrics in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/email/metrics`
+`GET /v1/projects/{projectId}/platforms/email/metrics`
 
 Reads cached supplementary email series for the exact Project and rolling day or week. Coverage is eligible single-recipient messages; multi-recipient and simulator traffic is excluded. Observed complaints include reported feedback only. Missing data is distinct from zero. Original timestamps and availability are preserved; freshness describes retrieval, not complete event coverage. These series are not complete recipient totals, billing totals or Photon reputation rates. This read never queries the delivery provider or authorizes sending. Requires platforms:read for the path Project.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.get_email_delivery_metrics(input: GetEmailDeliveryMetr
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_email_delivery_metrics(id: String, params: Option<GetEmailDeliveryMetricsParams>).await -> Result<ResponseValue<types::EmailDeliveryMetrics>, Error<GetEmailDeliveryMetricsError>>
+client.get_email_delivery_metrics(project_id: String, params: Option<GetEmailDeliveryMetricsParams>).await -> Result<ResponseValue<types::EmailDeliveryMetrics>, Error<GetEmailDeliveryMetricsError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.getEmailDeliveryMetrics({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.get_email_delivery_metrics(
     GetEmailDeliveryMetricsInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_email_delivery_metrics("id".to_owned(), None)
+    .get_email_delivery_metrics("projectId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.GetEmailDeliveryMetrics(ctx, &photonapi.GetEmailDeliveryMetricsParams{
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -135,12 +135,12 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField query="period" type={"EmailDeliveryMetricsPeriodParameter"}>
-
+The rolling window the series cover: `day` for the last 24 hours or `week` for the last 7 days. Defaults to `day`.
 </ParamField>
 
 

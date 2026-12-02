@@ -4,7 +4,7 @@ icon: x
 description: "Unassign SMS line campaign: unassignSmsLineCampaign in the TypeScript, Python, Rust and Go clients."
 ---
 
-`DELETE /v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign`
+`DELETE /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
 Any project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires a permanent Idempotency-Key and expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.unassign_sms_line_campaign(input: UnassignSmsLineCampa
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.unassign_sms_line_campaign(idempotency_key: String, id: String, resource_id: String, expected_version: f64).await -> Result<ResponseValue<UnassignSmsLineCampaignResponse>, Error<UnassignSmsLineCampaignError>>
+client.unassign_sms_line_campaign(idempotency_key: String, project_id: String, resource_id: String, expected_version: f64).await -> Result<ResponseValue<UnassignSmsLineCampaignResponse>, Error<UnassignSmsLineCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.unassignSmsLineCampaign({
   path: {
-    id: "id",
+    projectId: "projectId",
     resourceId: "resourceId",
   },
   query: {
@@ -62,7 +62,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.unassign_sms_line_campaign(
     UnassignSmsLineCampaignInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
             "resourceId": "resourceId",
         },
         "query": {
@@ -85,7 +85,7 @@ let client = PhotonClientBuilder::new()
 let result = client
     .unassign_sms_line_campaign(
         "idempotencyKey".to_owned(),
-        "id".to_owned(),
+        "projectId".to_owned(),
         "resourceId".to_owned(),
         1.0,
     )
@@ -106,7 +106,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.UnassignSmsLineCampaign(ctx, &photonapi.UnassignSmsLineCampaignParams{
 	IdempotencyKey: "idempotencyKey",
-	ID: "id",
+	ProjectID: "projectId",
 	ResourceID: "resourceId",
 	ExpectedVersion: 1,
 })
@@ -185,16 +185,16 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField path="resourceId" type={"string"} required>
-
+The SMS number's resource ID, `pho_res_…`.
 </ParamField>
 
 <ParamField query="expectedVersion" type={"number"} required>
-
+The line's current campaign assignment `version`, as `GET /v1/projects/&#123;projectId&#125;/platforms/sms/lines/&#123;resourceId&#125;/campaign` returns it. Refused if the assignment has changed since.
 </ParamField>
 
 

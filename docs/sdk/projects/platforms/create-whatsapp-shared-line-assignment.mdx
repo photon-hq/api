@@ -4,7 +4,7 @@ icon: arrow-up-right
 description: "Create WhatsApp shared line assignment: createWhatsappSharedLineAssignment in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/projects/{id}/platforms/whatsapp/assignments`
+`POST /v1/projects/{projectId}/platforms/whatsapp/assignments`
 
 Maps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Requires the platforms:write permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.create_whatsapp_shared_line_assignment(input: CreateWh
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_whatsapp_shared_line_assignment(idempotency_key: String, id: String, body: &types::CreateWhatsappSharedLineAssignmentRequest).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<CreateWhatsappSharedLineAssignmentError>>
+client.create_whatsapp_shared_line_assignment(idempotency_key: String, project_id: String, body: &types::CreateWhatsappSharedLineAssignmentRequest).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<CreateWhatsappSharedLineAssignmentError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,13 +40,13 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.createWhatsappSharedLineAssignment({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
   headers: {
     idempotencyKey: "idempotencyKey",
   },
   body: {
-    handle: "handle",
+    handle: "+969310843830781",
   },
 });
 ```
@@ -61,13 +61,13 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.create_whatsapp_shared_line_assignment(
     CreateWhatsappSharedLineAssignmentInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
         "headers": {
             "Idempotency-Key": "idempotencyKey",
         },
         "body": {
-            "handle": "handle",
+            "handle": "+969310843830781",
         },
     })
 )
@@ -83,9 +83,9 @@ let client = PhotonClientBuilder::new()
 let result = client
     .create_whatsapp_shared_line_assignment(
         "idempotencyKey".to_owned(),
-        "id".to_owned(),
+        "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
-            "handle": "handle",
+            "handle": "+969310843830781",
         }))?,
     )
     .await
@@ -106,13 +106,13 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.CreateWhatsappSharedLineAssignmentRequest
 if err := json.Unmarshal([]byte(`{
-	"handle": "handle"
+	"handle": "+969310843830781"
 }`), &body); err != nil {
 	return err
 }
 result, err := client.Projects.Platforms.CreateWhatsappSharedLineAssignment(ctx, &photonapi.CreateWhatsappSharedLineAssignmentParams{
 	IdempotencyKey: "idempotencyKey",
-	ID: "id",
+	ProjectID: "projectId",
 	Body: body,
 })
 if err != nil {
@@ -127,11 +127,11 @@ _ = result
 ```json 201
 {
   "assignedPhoneNumber": "string",
-  "assignmentId": "string",
   "createdAt": "2026-01-01T00:00:00.000Z",
   "email": "string",
   "firstName": "string",
   "handle": "string",
+  "id": "string",
   "lastName": "string",
   "optIn": {
     "receivedAt": "2026-01-01T00:00:00.000Z",
@@ -156,27 +156,27 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="email" type={"string (email)"}>
-
+Where to send the end user an invite, stored lowercase. The invite is sent in the background, and the response never says whether it was sent. Never used as the handle.
 </ParamField>
 
 <ParamField body="firstName" type={"string"}>
-
+The end user's first name, 1 to 100 characters, stored with the assignment and used in the invite.
 </ParamField>
 
 <ParamField body="handle" type={"string"} required>
-
+The end user's WhatsApp phone number in E.164, such as `+14155550100`.
 </ParamField>
 
 <ParamField body="lastName" type={"string"}>
-
+The end user's last name, 1 to 100 characters, stored with the assignment.
 </ParamField>
 
 
@@ -187,10 +187,6 @@ Identifies one logical mutation across retries.
 Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="assignedPhoneNumber" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="assignmentId" type={"string"} required>
 
 </ResponseField>
 
@@ -207,6 +203,10 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 </ResponseField>
 
 <ResponseField name="handle" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 

@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Get organization connection status: getOrganizationConnectionStatus in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/auth/organizations/{orgId}/connection-status`
+`GET /v1/auth/organizations/{organizationId}/connection-status`
 
 Requires current human organization membership. Synchronization status does not attest SSO configuration or completed authorization.
 
@@ -21,7 +21,7 @@ photon.auth.get_organization_connection_status(input: GetOrganizationConnectionS
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_organization_connection_status(org_id: String).await -> Result<ResponseValue<types::OrganizationConnectionStatus>, Error<GetOrganizationConnectionStatusError>>
+client.get_organization_connection_status(organization_id: String).await -> Result<ResponseValue<types::OrganizationConnectionStatus>, Error<GetOrganizationConnectionStatusError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.auth.getOrganizationConnectionStatus({
   path: {
-    orgId: "orgId",
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.auth.get_organization_connection_status(
     GetOrganizationConnectionStatusInput.model_validate({
         "path": {
-            "orgId": "orgId",
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_organization_connection_status("orgId".to_owned())
+    .get_organization_connection_status("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Auth.GetOrganizationConnectionStatus(ctx, &photonapi.GetOrganizationConnectionStatusParams{
-	OrgID: "orgId",
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
 })
 if err != nil {
 	return err
@@ -121,8 +121,8 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="orgId" type={"string"} required>
-
+<ParamField path="organizationId" type={"string"} required>
+Organization ID, prefixed with pho_org_.
 </ParamField>
 
 
@@ -130,7 +130,7 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 
 **`200`** Organization mapping and current member synchronization. OrganizationConnectionStatus
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="membership" type={"OrganizationConnectionStatusMembership"} required>
 
@@ -147,4 +147,8 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 <ResponseField name="synchronized" type={"boolean"} required>
 
 </ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

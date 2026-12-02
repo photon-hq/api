@@ -9,12 +9,31 @@ use std::{
 
 use reqwest::{
     Method, Request, Response, StatusCode,
-    header::{HeaderMap, HeaderValue, IntoHeaderName, RETRY_AFTER},
+    header::{HeaderMap, HeaderValue, IntoHeaderName, RETRY_AFTER, USER_AGENT},
 };
 
 use crate::{Client, Credential, Error, ExecuteFuture, HttpBackend, TransportError};
 
-pub use crate::config_generated::DEFAULT_BASE_URL;
+pub use crate::config_generated::{DEFAULT_API_VERSION, DEFAULT_BASE_URL, SOURCE_SHA256};
+
+pub(crate) fn build_default_client(
+    builder: reqwest::ClientBuilder,
+) -> Result<reqwest::Client, reqwest::Error> {
+    let mut headers = HeaderMap::new();
+    if let Ok(user_agent) = HeaderValue::from_str(&user_agent_header(None)) {
+        headers.insert(USER_AGENT, user_agent);
+    }
+    match DEFAULT_API_VERSION {
+        "" => {}
+        version => {
+            headers.insert(
+                "Photon-Version",
+                reqwest::header::HeaderValue::from_static(version),
+            );
+        }
+    }
+    builder.default_headers(headers).build()
+}
 
 type HeaderFuture = Pin<Box<dyn Future<Output = HeaderMap> + Send>>;
 type DynamicHeaders = dyn Fn() -> HeaderFuture + Send + Sync;
@@ -41,6 +60,7 @@ impl HeaderProvider {
 struct PhotonBackend {
     client: reqwest::Client,
     headers: HeaderProvider,
+    user_agent: HeaderValue,
     timeout: Duration,
     max_attempts: usize,
     base_delay: Duration,
@@ -83,6 +103,10 @@ impl PhotonBackend {
             *request.timeout_mut() = Some(self.timeout);
             let configured_headers = self.headers.get().await;
             merge_configured_headers(&mut request, &configured_headers);
+            request
+                .headers_mut()
+                .entry(USER_AGENT)
+                .or_insert_with(|| self.user_agent.clone());
             if attempt == 1 && template.is_some() && can_retry(&request) {
                 // Decided once configured headers are merged, so an
                 // Idempotency-Key from the client-wide headers enables retries too.
@@ -124,6 +148,7 @@ impl HttpBackend for PhotonBackend {
 pub struct PhotonClientBuilder {
     base_url: String,
     headers: HeaderProvider,
+    user_agent: Option<String>,
     credentials: Vec<(String, Credential)>,
     timeout: Duration,
     max_attempts: usize,
@@ -138,6 +163,7 @@ impl fmt::Debug for PhotonClientBuilder {
         formatter
             .debug_struct("PhotonClientBuilder")
             .field("base_url", &self.base_url)
+            .field("user_agent", &self.user_agent)
             .field("credential_count", &self.credentials.len())
             .field("timeout", &self.timeout)
             .field("max_attempts", &self.max_attempts)
@@ -154,6 +180,7 @@ impl Default for PhotonClientBuilder {
         Self {
             base_url: DEFAULT_BASE_URL.to_owned(),
             headers: HeaderProvider::None,
+            user_agent: None,
             credentials: Vec::new(),
             timeout: Duration::from_secs(30),
             max_attempts: 3,
@@ -186,6 +213,15 @@ impl PhotonClientBuilder {
         Fut: Future<Output = HeaderMap> + Send + 'static,
     {
         self.headers = HeaderProvider::Dynamic(Arc::new(move || Box::pin(provider())));
+        self
+    }
+
+    /// Put your application's product tokens, such as `myapp/1.2.3`, in front of
+    /// the client's own in the `User-Agent` header. An empty or blank value adds
+    /// nothing. A `User-Agent` in [`Self::static_headers`] or [`Self::headers`],
+    /// or one set for a call with [`RequestOptions`], replaces the whole value.
+    pub fn user_agent(mut self, product: impl Into<String>) -> Self {
+        self.user_agent = Some(product.into());
         self
     }
 
@@ -226,17 +262,21 @@ impl PhotonClientBuilder {
     // Keep Spargen's native error type in the public builder contract.
     #[allow(clippy::result_large_err)]
     pub fn build(self) -> Result<Client, Error<Infallible>> {
+        let user_agent = HeaderValue::from_str(&user_agent_header(self.user_agent.as_deref()))
+            .map_err(Error::<Infallible>::request_construction)?;
         let client = match self.client {
             Some(client) => client,
-            None => reqwest::Client::builder()
-                .connect_timeout(self.timeout)
-                .timeout(self.timeout)
-                .build()
-                .map_err(Error::<Infallible>::request_construction)?,
+            None => build_default_client(
+                reqwest::Client::builder()
+                    .connect_timeout(self.timeout)
+                    .timeout(self.timeout),
+            )
+            .map_err(Error::<Infallible>::request_construction)?,
         };
         let backend = PhotonBackend {
             client,
             headers: self.headers,
+            user_agent,
             timeout: self.timeout,
             max_attempts: self.max_attempts,
             base_delay: self.base_delay,
@@ -340,6 +380,27 @@ fn merge_configured_headers(request: &mut Request, configured: &HeaderMap) {
     }
 }
 
+/// The `User-Agent` the client sends, in RFC 9110 product syntax: the caller's
+/// product tokens first, then `photon-api-rust/<version> (<os>; <arch>)
+/// rust/<rustc version>`. build.rs records the compiler version; without it the
+/// `rust/` token is left out.
+fn user_agent_header(product: Option<&str>) -> String {
+    let mut sdk = format!(
+        "photon-api-rust/{} ({}; {})",
+        env!("CARGO_PKG_VERSION"),
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    );
+    if let Some(rustc) = option_env!("PHOTON_RUSTC_VERSION") {
+        sdk.push_str(" rust/");
+        sdk.push_str(rustc);
+    }
+    match product.map(str::trim) {
+        Some(product) if !product.is_empty() => format!("{product} {sdk}"),
+        _ => sdk,
+    }
+}
+
 fn retry_after(response: &Response) -> Option<Duration> {
     let value = response.headers().get(RETRY_AFTER)?.to_str().ok()?;
     parse_retry_after(value, SystemTime::now())
@@ -430,6 +491,7 @@ mod tests {
         let backend = PhotonBackend {
             client: reqwest::Client::new(),
             headers: HeaderProvider::None,
+            user_agent: HeaderValue::from_static("photon-api-rust/test"),
             timeout: Duration::from_secs(30),
             max_attempts: 3,
             base_delay: Duration::from_millis(250),
@@ -490,6 +552,50 @@ mod tests {
 
         assert_eq!(request.headers()[AUTHORIZATION], "operation");
         assert_eq!(request.headers()["x-extra"], "value");
+    }
+
+    #[test]
+    fn user_agent_names_the_crate_version_platform_and_compiler() {
+        let Some(rustc) = option_env!("PHOTON_RUSTC_VERSION") else {
+            panic!("build.rs records the rustc version");
+        };
+        assert!(rustc.split('.').count() >= 3, "rustc version {rustc}");
+        let sdk = format!(
+            "photon-api-rust/{} ({}; {}) rust/{rustc}",
+            env!("CARGO_PKG_VERSION"),
+            std::env::consts::OS,
+            std::env::consts::ARCH
+        );
+        assert_eq!(user_agent_header(None), sdk);
+        assert_eq!(
+            user_agent_header(Some("myapp/1.2.3")),
+            format!("myapp/1.2.3 {sdk}")
+        );
+        assert_eq!(
+            user_agent_header(Some(" myapp/1.2.3 ")),
+            format!("myapp/1.2.3 {sdk}")
+        );
+        assert_eq!(user_agent_header(Some("")), sdk);
+        assert_eq!(user_agent_header(Some("  ")), sdk);
+    }
+
+    #[test]
+    fn the_version_is_the_crate_manifest_version() {
+        let manifest = include_str!("../Cargo.toml");
+        let version = manifest
+            .lines()
+            .find_map(|line| line.strip_prefix("version = \""))
+            .and_then(|rest| rest.strip_suffix('"'))
+            .expect("package version");
+        assert!(user_agent_header(None).starts_with(&format!("photon-api-rust/{version} (")));
+    }
+
+    #[test]
+    fn a_product_token_that_is_not_a_header_value_fails_the_build() {
+        let result = PhotonClientBuilder::new()
+            .user_agent("myapp/1.2.3\r\nx-injected: 1")
+            .build();
+        assert!(matches!(result, Err(Error::RequestConstruction(_))));
     }
 
     #[test]

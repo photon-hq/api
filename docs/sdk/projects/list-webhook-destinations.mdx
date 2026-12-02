@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.listWebhookDestinations({
   path: {
-    projectId: "projectId",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.list_webhook_destinations(
     ListWebhookDestinationsInput.model_validate({
         "path": {
-            "projectId": "projectId",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_webhook_destinations("projectId".to_owned(), None)
+    .list_webhook_destinations("pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.ListWebhookDestinations(ctx, &photonapi.ListWebhookDestinationsParams{
-	ProjectID: "projectId",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 })
 if err != nil {
 	return err
@@ -101,7 +101,7 @@ _ = result
 {
   "destinations": [
     {
-      "apiVersion": "2026-01-01",
+      "apiVersion": "2026-07-01",
       "createdAt": "2026-01-01T00:00:00.000Z",
       "deletedAt": null,
       "description": null,
@@ -129,15 +129,15 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>
-
+ID of the project the request acts on.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-
+Maximum number of destinations to return, from 1 to 100. Defaults to 50, or to the size the page token was issued with.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
-
+`nextPageToken` from the previous page. Omit it for the first page. Keep the same `pageSize`, or leave it out.
 </ParamField>
 
 

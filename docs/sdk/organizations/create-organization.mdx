@@ -132,6 +132,10 @@ _ = result
 
 ## Parameters
 
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
 <ParamField header="Idempotency-Key" type={"string"} required>
 Identifies one logical mutation across retries.
 </ParamField>
@@ -140,13 +144,15 @@ Identifies one logical mutation across retries.
 ## Body
 
 <ParamField body="name" type={"string"} required>
-
+The organization's display name, 1 to 256 characters. Surrounding whitespace is trimmed.
 </ParamField>
 
 
 ## Returns
 
 **`201`** The created organization. Its caller is the Owner; SSO and JIT start disabled. CreateOrganizationResponse
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="avatarUrl" type={"string | null"} required>
 

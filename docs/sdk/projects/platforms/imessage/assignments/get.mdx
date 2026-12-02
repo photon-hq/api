@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Get shared line assignment: getSharedLineAssignment in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/imessage/assignments/{assignmentId}`
+`GET /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
 Reads one shared line assignment. Requires the platforms:read permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.imessage.assignments.get(input: GetSharedLineAssignmen
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_shared_line_assignment(assignment_id: String, id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<GetSharedLineAssignmentError>>
+client.get_shared_line_assignment(assignment_id: String, project_id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<GetSharedLineAssignmentError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -41,7 +41,7 @@ const photon = new Photon({
 const result = await photon.projects.platforms.imessage.assignments.get({
   path: {
     assignmentId: "assignmentId",
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -57,7 +57,7 @@ result = photon.projects.platforms.imessage.assignments.get(
     GetSharedLineAssignmentInput.model_validate({
         "path": {
             "assignmentId": "assignmentId",
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -71,7 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_shared_line_assignment("assignmentId".to_owned(), "id".to_owned())
+    .get_shared_line_assignment("assignmentId".to_owned(), "projectId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -89,7 +89,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.Imessage.Assignments.Get(ctx, &photonapi.GetSharedLineAssignmentParams{
 	AssignmentID: "assignmentId",
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -103,11 +103,11 @@ _ = result
 ```json 200
 {
   "assignedPhoneNumber": "string",
-  "assignmentId": "string",
   "createdAt": "2026-01-01T00:00:00.000Z",
   "email": "string",
   "firstName": "string",
   "handle": "string",
+  "id": "string",
   "lastName": "string",
   "optIn": {
     "receivedAt": "2026-01-01T00:00:00.000Z",
@@ -129,11 +129,11 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="assignmentId" type={"string"} required>
-
+The shared line assignment's ID, `pho_asg_…`.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 
@@ -144,10 +144,6 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="assignedPhoneNumber" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="assignmentId" type={"string"} required>
 
 </ResponseField>
 
@@ -164,6 +160,10 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 </ResponseField>
 
 <ResponseField name="handle" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 

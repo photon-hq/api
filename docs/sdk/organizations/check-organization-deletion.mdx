@@ -112,14 +112,20 @@ _ = result
 
 ## Parameters
 
-<ParamField path="organizationId" type={"string"} required>
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
 
+<ParamField path="organizationId" type={"string"} required>
+The organization's ID (pho_org_...).
 </ParamField>
 
 
 ## Returns
 
 **`200`** Check whether the organization can be deleted and list prerequisites. CheckOrganizationDeletionResponse
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="blockers" type={"array of string"} required>
 
@@ -136,4 +142,8 @@ _ = result
 <ResponseField name="version" type={"string"} required>
 
 </ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

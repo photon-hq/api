@@ -2,9 +2,13 @@ from __future__ import annotations
 
 import asyncio
 import email.utils
+import importlib.metadata
 import inspect
+import json
 import math
+import platform
 import random
+import sys
 import time
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
@@ -15,7 +19,10 @@ from urllib.parse import quote
 import httpx
 from pydantic import TypeAdapter, ValidationError
 
+from ._model_base import loosen
+from .config_generated import DEFAULT_API_VERSION
 from .errors import ApiError, ResponseValidationError, TransportError
+from .uploads import multipart_related
 
 T = TypeVar("T")
 HeaderMap = Mapping[str, str]
@@ -38,6 +45,30 @@ RETRYABLE_STATUSES = frozenset({408, 429, 502, 503, 504})
 DEFAULT_MAX_RETRY_AFTER = 60.0
 
 
+def user_agent_header(product: str | None = None) -> str:
+    """The User-Agent the client sends, in RFC 9110 product syntax: the caller's
+    product tokens first, then ``photon-api-python/<version> (<platform>;
+    <machine>) python/<version>``. The version is the installed distribution's;
+    from an uninstalled source tree the SDK token has no version."""
+    try:
+        sdk = f"photon-api-python/{importlib.metadata.version('photonhq-api')}"
+    except importlib.metadata.PackageNotFoundError:
+        sdk = "photon-api-python"
+    sdk += f" ({sys.platform}; {platform.machine().lower()}) python/{platform.python_version()}"
+    caller = (product or "").strip()
+    return f"{caller} {sdk}" if caller else sdk
+
+
+def _default_user_agent(client: httpx.Client | httpx.AsyncClient, sdk: str) -> str | None:
+    """The User-Agent to add to a request whose headers set none: the SDK's, or
+    none when an injected HTTPX client carries its own, which HTTPX then sends
+    as its bytes. HTTPX's own default doesn't count as the client's."""
+    own = [value for key, value in client.headers.raw if key.lower() == b"user-agent"]
+    if own and own != [f"python-httpx/{httpx.__version__}".encode()]:
+        return None
+    return sdk
+
+
 @dataclass(frozen=True, slots=True)
 class OperationSpec:
     operation_id: str
@@ -48,6 +79,7 @@ class OperationSpec:
     success_responses: Mapping[str, TypeAdapter[Any] | type[bytes] | None]
     request_media_type: str | None = None
     raw_request: bool = False
+    file_upload: bool = False
     accept_media_types: tuple[str, ...] = ()
 
 
@@ -116,6 +148,7 @@ def _retryable(operation: OperationSpec, headers: Mapping[str, str]) -> bool:
 def _response_data(
     response: httpx.Response,
     operation: OperationSpec,
+    strict_response_validation: bool,
 ) -> Any:
     request_id = response.headers.get("x-request-id")
     status_key = str(response.status_code)
@@ -171,13 +204,27 @@ def _response_data(
     try:
         return output_adapter.validate_json(response.content)
     except ValidationError as error:
-        raise ResponseValidationError(
-            f"Invalid response for {operation.operation_id}",
-            status=response.status_code,
-            raw_body=response.text,
-            operation_id=operation.operation_id,
-            request_id=request_id,
-        ) from error
+        failure = error
+    if not strict_response_validation:
+        try:
+            body = json.loads(response.content)
+        except ValueError:
+            pass
+        else:
+            # TypeAdapter keeps the type it adapts as `_type` in every Pydantic
+            # release the package supports.
+            return loosen(output_adapter._type, body)
+    raise ResponseValidationError(
+        f"Invalid response for {operation.operation_id}",
+        status=response.status_code,
+        raw_body=response.text,
+        operation_id=operation.operation_id,
+        request_id=request_id,
+    ) from failure
+
+
+def _raw_body(operation: OperationSpec) -> bool:
+    return operation.raw_request or operation.file_upload
 
 
 def _request_parts(
@@ -185,6 +232,8 @@ def _request_parts(
     payload: Mapping[str, Any],
     configured_headers: HeaderMap,
     options: RequestOptions | None,
+    client_headers: httpx.Headers,
+    user_agent: str | None,
 ) -> tuple[str, dict[str, Any], Any, dict[str, str]]:
     path = _render_path(operation.path, payload.get("path") or {})
     query = dict(payload.get("query") or {})
@@ -194,8 +243,18 @@ def _request_parts(
     headers.update({str(key): str(value) for key, value in call_headers.items()})
     declared_headers = payload.get("headers") or {}
     headers.update({str(key): str(value) for key, value in declared_headers.items()})
+    if user_agent is not None:
+        headers.setdefault("User-Agent", user_agent)
+    if (
+        DEFAULT_API_VERSION
+        and "Photon-Version" not in headers
+        and "Photon-Version" not in client_headers
+    ):
+        headers["Photon-Version"] = DEFAULT_API_VERSION
     if operation.request_media_type:
         headers["Content-Type"] = operation.request_media_type
+    if operation.file_upload:
+        body, headers["Content-Type"] = multipart_related(body)
     if operation.accept_media_types:
         headers["Accept"] = ", ".join(operation.accept_media_types)
     return path, query, body, dict(headers)
@@ -211,12 +270,16 @@ class SyncTransport:
         max_attempts: int,
         client: httpx.Client | None = None,
         max_retry_after: float = DEFAULT_MAX_RETRY_AFTER,
+        user_agent: str | None = None,
+        strict_response_validation: bool = False,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._headers = headers
+        self._user_agent = user_agent_header(user_agent)
         self._timeout = timeout
         self._max_attempts = max(1, min(3, max_attempts))
         self._max_retry_after = max_retry_after
+        self._strict_response_validation = strict_response_validation
         self._owns_client = client is None
         self._client = client or httpx.Client(timeout=timeout)
 
@@ -239,7 +302,14 @@ class SyncTransport:
             configured = self._headers() if callable(self._headers) else self._headers or {}
             if inspect.isawaitable(configured):
                 raise TypeError("Photon sync header providers cannot be async")
-            path, query, body, headers = _request_parts(operation, payload, configured, options)
+            path, query, body, headers = _request_parts(
+                operation,
+                payload,
+                configured,
+                options,
+                self._client.headers,
+                _default_user_agent(self._client, self._user_agent),
+            )
             if attempt == 1:
                 # Decided once the configured headers are merged, so an
                 # Idempotency-Key from the client-wide headers enables retries too.
@@ -250,7 +320,7 @@ class SyncTransport:
                     operation.method,
                     f"{self._base_url}{path}",
                     params=query,
-                    **({"content": body} if operation.raw_request else {"json": body}),
+                    **({"content": body} if _raw_body(operation) else {"json": body}),
                     headers=headers,
                     timeout=self._timeout,
                 )
@@ -262,7 +332,7 @@ class SyncTransport:
                 if delay is not None:
                     time.sleep(delay)
                     continue
-                data = _response_data(response, operation)
+                data = _response_data(response, operation, self._strict_response_validation)
                 return RawResponse(
                     data=data,
                     status=response.status_code,
@@ -291,12 +361,16 @@ class AsyncTransport:
         max_attempts: int,
         client: httpx.AsyncClient | None = None,
         max_retry_after: float = DEFAULT_MAX_RETRY_AFTER,
+        user_agent: str | None = None,
+        strict_response_validation: bool = False,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._headers = headers
+        self._user_agent = user_agent_header(user_agent)
         self._timeout = timeout
         self._max_attempts = max(1, min(3, max_attempts))
         self._max_retry_after = max_retry_after
+        self._strict_response_validation = strict_response_validation
         self._owns_client = client is None
         self._client = client or httpx.AsyncClient(timeout=timeout)
 
@@ -319,7 +393,14 @@ class AsyncTransport:
             configured = self._headers() if callable(self._headers) else self._headers or {}
             if inspect.isawaitable(configured):
                 configured = await configured
-            path, query, body, headers = _request_parts(operation, payload, configured, options)
+            path, query, body, headers = _request_parts(
+                operation,
+                payload,
+                configured,
+                options,
+                self._client.headers,
+                _default_user_agent(self._client, self._user_agent),
+            )
             if attempt == 1:
                 # Decided once the configured headers are merged, so an
                 # Idempotency-Key from the client-wide headers enables retries too.
@@ -330,7 +411,7 @@ class AsyncTransport:
                     operation.method,
                     f"{self._base_url}{path}",
                     params=query,
-                    **({"content": body} if operation.raw_request else {"json": body}),
+                    **({"content": body} if _raw_body(operation) else {"json": body}),
                     headers=headers,
                     timeout=self._timeout,
                 )
@@ -342,7 +423,7 @@ class AsyncTransport:
                 if delay is not None:
                     await asyncio.sleep(delay)
                     continue
-                data = _response_data(response, operation)
+                data = _response_data(response, operation, self._strict_response_validation)
                 return RawResponse(
                     data=data,
                     status=response.status_code,

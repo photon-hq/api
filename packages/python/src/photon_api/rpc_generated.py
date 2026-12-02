@@ -9,6 +9,7 @@ from pydantic.experimental.missing_sentinel import MISSING
 from ._model_base import BaseModel
 from .generated import models
 from .transport import AsyncTransport, OperationSpec, RawResponse, RequestOptions, SyncTransport
+from .uploads import UploadFile
 
 
 class AcceptOrganizationInvitationHeader(BaseModel):
@@ -27,7 +28,7 @@ class AcceptOrganizationInvitationInput(BaseModel):
 class AssignSmsLineCampaignPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -48,7 +49,7 @@ class AssignSmsLineCampaignInput(BaseModel):
 class AssignVoiceLineProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -62,7 +63,7 @@ class AssignVoiceLineProfileInput(BaseModel):
 class BatchUpdateVoiceLineProfileAssignmentsPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class BatchUpdateVoiceLineProfileAssignmentsInput(BaseModel):
@@ -75,8 +76,8 @@ class BatchUpdateVoiceLineProfileAssignmentsInput(BaseModel):
 class CancelOperationPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     operation_id: str = Field(alias="operationId")
+    project_id: str = Field(alias="projectId")
 
 
 class CancelOperationInput(BaseModel):
@@ -232,8 +233,8 @@ class CommitOrganizationAvatarInput(BaseModel):
 class ConfigureVoiceProfileOutboundPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     profile_id: str = Field(alias="profileId")
+    project_id: str = Field(alias="projectId")
 
 
 class ConfigureVoiceProfileOutboundHeader(BaseModel):
@@ -253,7 +254,7 @@ class ConfigureVoiceProfileOutboundInput(BaseModel):
 class ConnectEmailDomainPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ConnectEmailDomainHeader(BaseModel):
@@ -273,7 +274,7 @@ class ConnectEmailDomainInput(BaseModel):
 class ConnectTelegramBotPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ConnectTelegramBotHeader(BaseModel):
@@ -293,7 +294,7 @@ class ConnectTelegramBotInput(BaseModel):
 class CountFilteredVerificationCodesPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class CountFilteredVerificationCodesQuery(BaseModel):
@@ -367,7 +368,7 @@ class CountProjectsInput(BaseModel):
 class CountResourceFilteredVerificationCodesPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -495,7 +496,7 @@ class CreateAppInstallationRequestInput(BaseModel):
 class CreateDefaultVoiceProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class CreateDefaultVoiceProfileInput(BaseModel):
@@ -560,7 +561,7 @@ class CreateOrganizationOauthClientPath(BaseModel):
 class CreateOrganizationOauthClientHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="idempotency-key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateOrganizationOauthClientInput(BaseModel):
@@ -568,7 +569,7 @@ class CreateOrganizationOauthClientInput(BaseModel):
 
     body: models.CreateOrganizationOauthClientRequest
     path: CreateOrganizationOauthClientPath
-    headers: CreateOrganizationOauthClientHeader
+    headers: CreateOrganizationOauthClientHeader | None = None
 
 
 class CreateOrganizationPaymentMethodCheckoutPath(BaseModel):
@@ -593,7 +594,7 @@ class CreateOrganizationPaymentMethodCheckoutInput(BaseModel):
 class CreateOrganizationSsoPortalLinkPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    org_id: str = Field(alias="orgId")
+    organization_id: str = Field(alias="organizationId")
 
 
 class CreateOrganizationSsoPortalLinkInput(BaseModel):
@@ -706,7 +707,7 @@ class CreateServiceIdentityApiKeyPath(BaseModel):
 class CreateServiceIdentityApiKeyHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateServiceIdentityApiKeyInput(BaseModel):
@@ -714,34 +715,13 @@ class CreateServiceIdentityApiKeyInput(BaseModel):
 
     body: models.CreateServiceIdentityApiKeyRequest
     path: CreateServiceIdentityApiKeyPath
-    headers: CreateServiceIdentityApiKeyHeader
-
-
-class CreateServiceIdentityClientSecretPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    organization_id: str = Field(alias="organizationId")
-    service_identity_id: str = Field(alias="serviceIdentityId")
-
-
-class CreateServiceIdentityClientSecretHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
-class CreateServiceIdentityClientSecretInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    body: models.CreateServiceIdentityClientSecretRequest
-    path: CreateServiceIdentityClientSecretPath
-    headers: CreateServiceIdentityClientSecretHeader
+    headers: CreateServiceIdentityApiKeyHeader | None = None
 
 
 class CreateSharedLineAssignmentPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class CreateSharedLineAssignmentHeader(BaseModel):
@@ -761,7 +741,7 @@ class CreateSharedLineAssignmentInput(BaseModel):
 class CreateVoiceProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class CreateVoiceProfileInput(BaseModel):
@@ -794,7 +774,7 @@ class CreateWebhookDestinationInput(BaseModel):
 class CreateWhatsappSharedLineAssignmentPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class CreateWhatsappSharedLineAssignmentHeader(BaseModel):
@@ -814,7 +794,7 @@ class CreateWhatsappSharedLineAssignmentInput(BaseModel):
 class CreateWhatsappVoipSenderPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class CreateWhatsappVoipSenderHeader(BaseModel):
@@ -842,23 +822,17 @@ class DeleteOrganizationOauthClientPath(BaseModel):
     client_id: str = Field(alias="clientId")
 
 
+class DeleteOrganizationOauthClientHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    if_match: str | MISSING = Field(default=MISSING, alias="if-match")
+
+
 class DeleteOrganizationOauthClientInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: DeleteOrganizationOauthClientPath
-
-
-class DeleteOrganizationOauthClientSecretPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    organization_id: str = Field(alias="organizationId")
-    client_id: str = Field(alias="clientId")
-
-
-class DeleteOrganizationOauthClientSecretInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    path: DeleteOrganizationOauthClientSecretPath
+    headers: DeleteOrganizationOauthClientHeader | None = None
 
 
 class DeleteProjectPath(BaseModel):
@@ -883,8 +857,8 @@ class DeleteProjectInput(BaseModel):
 class DeleteVoiceProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     profile_id: str = Field(alias="profileId")
+    project_id: str = Field(alias="projectId")
 
 
 class DeleteVoiceProfileQuery(BaseModel):
@@ -904,8 +878,8 @@ class DeleteVoiceProfileInput(BaseModel):
 class DeleteVoiceProfileInboundPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     profile_id: str = Field(alias="profileId")
+    project_id: str = Field(alias="projectId")
 
 
 class DeleteVoiceProfileInboundQuery(BaseModel):
@@ -924,8 +898,8 @@ class DeleteVoiceProfileInboundInput(BaseModel):
 class DeleteVoiceProfileOutboundPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     profile_id: str = Field(alias="profileId")
+    project_id: str = Field(alias="projectId")
 
 
 class DeleteVoiceProfileOutboundQuery(BaseModel):
@@ -967,7 +941,7 @@ class DeviceTokenInput(BaseModel):
 class DisableOrganizationSsoPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    org_id: str = Field(alias="orgId")
+    organization_id: str = Field(alias="organizationId")
 
 
 class DisableOrganizationSsoHeader(BaseModel):
@@ -987,7 +961,7 @@ class DisableOrganizationSsoInput(BaseModel):
 class DisconnectWhatsappBusinessAccountPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class DisconnectWhatsappBusinessAccountHeader(BaseModel):
@@ -1077,7 +1051,7 @@ class GetCurrentOrganizationInput(BaseModel):
 class GetDefaultVoiceProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class GetDefaultVoiceProfileInput(BaseModel):
@@ -1102,7 +1076,7 @@ class GetEffectiveTermsInput(BaseModel):
 class GetEmailDeliveryMetricsPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class GetEmailDeliveryMetricsQuery(BaseModel):
@@ -1123,7 +1097,7 @@ class GetEmailDeliveryMetricsInput(BaseModel):
 class GetEmailSendingPoliciesPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class GetEmailSendingPoliciesInput(BaseModel):
@@ -1158,17 +1132,10 @@ class GetMessageMetricsBackfillPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class GetMessageMetricsBackfillHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    x_photon_version: str | MISSING = Field(default=MISSING, alias="x-photon-version")
-
-
 class GetMessageMetricsBackfillInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: GetMessageMetricsBackfillPath
-    headers: GetMessageMetricsBackfillHeader | None = None
 
 
 class GetMessageMetricsSqlSchemaPath(BaseModel):
@@ -1177,24 +1144,29 @@ class GetMessageMetricsSqlSchemaPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class GetMessageMetricsSqlSchemaHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    x_photon_version: str | MISSING = Field(default=MISSING, alias="x-photon-version")
-
-
 class GetMessageMetricsSqlSchemaInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: GetMessageMetricsSqlSchemaPath
-    headers: GetMessageMetricsSqlSchemaHeader | None = None
+
+
+class GetOAuthGrantPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    grant_id: str = Field(alias="grantId")
+
+
+class GetOAuthGrantInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetOAuthGrantPath
 
 
 class GetOperationPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     operation_id: str = Field(alias="operationId")
+    project_id: str = Field(alias="projectId")
 
 
 class GetOperationInput(BaseModel):
@@ -1230,7 +1202,7 @@ class GetOrganizationBillingOverviewInput(BaseModel):
 class GetOrganizationConnectionStatusPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    org_id: str = Field(alias="orgId")
+    organization_id: str = Field(alias="organizationId")
 
 
 class GetOrganizationConnectionStatusInput(BaseModel):
@@ -1264,19 +1236,6 @@ class GetOrganizationOauthClientInput(BaseModel):
     path: GetOrganizationOauthClientPath
 
 
-class GetOrganizationOauthClientSecretPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    organization_id: str = Field(alias="organizationId")
-    client_id: str = Field(alias="clientId")
-
-
-class GetOrganizationOauthClientSecretInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    path: GetOrganizationOauthClientSecretPath
-
-
 class GetOrganizationPaymentMethodPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -1292,7 +1251,7 @@ class GetOrganizationPaymentMethodInput(BaseModel):
 class GetOrganizationSsoConfigurationPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    org_id: str = Field(alias="orgId")
+    organization_id: str = Field(alias="organizationId")
 
 
 class GetOrganizationSsoConfigurationInput(BaseModel):
@@ -1347,7 +1306,7 @@ class GetProjectClosureStatusInput(BaseModel):
 class GetProjectImessagePlatformPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class GetProjectImessagePlatformInput(BaseModel):
@@ -1359,7 +1318,7 @@ class GetProjectImessagePlatformInput(BaseModel):
 class GetProjectWhatsappPlatformPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class GetProjectWhatsappPlatformInput(BaseModel):
@@ -1371,7 +1330,7 @@ class GetProjectWhatsappPlatformInput(BaseModel):
 class GetResourcePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -1398,7 +1357,7 @@ class GetSharedLineAssignmentPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     assignment_id: str = Field(alias="assignmentId")
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class GetSharedLineAssignmentInput(BaseModel):
@@ -1410,7 +1369,7 @@ class GetSharedLineAssignmentInput(BaseModel):
 class GetSmsLineCampaignAssignmentPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -1488,7 +1447,7 @@ class GetUserInput(BaseModel):
 class GetVoiceLineProfileAssignmentPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -1501,8 +1460,8 @@ class GetVoiceLineProfileAssignmentInput(BaseModel):
 class GetVoiceProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     profile_id: str = Field(alias="profileId")
+    project_id: str = Field(alias="projectId")
 
 
 class GetVoiceProfileInput(BaseModel):
@@ -1547,7 +1506,7 @@ class GetWebhookEventSchemaInput(BaseModel):
 class GetWhatsappBusinessAccountPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class GetWhatsappBusinessAccountInput(BaseModel):
@@ -1559,7 +1518,7 @@ class GetWhatsappBusinessAccountInput(BaseModel):
 class GetWhatsappBusinessVerificationCodePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -1580,7 +1539,7 @@ class GetWhatsappSharedLineAssignmentPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     assignment_id: str = Field(alias="assignmentId")
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class GetWhatsappSharedLineAssignmentInput(BaseModel):
@@ -1639,21 +1598,6 @@ class ListAttachmentsInput(BaseModel):
     query: ListAttachmentsQuery | None = None
 
 
-class ListAuthorizedApplicationsQuery(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    after: str | MISSING = Field(default=MISSING, alias="after")
-    before: str | MISSING = Field(default=MISSING, alias="before")
-    limit: int | MISSING = Field(default=MISSING, alias="limit")
-    order: models.ListAuthorizedApplicationsOrder | MISSING = Field(default=MISSING, alias="order")
-
-
-class ListAuthorizedApplicationsInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    query: ListAuthorizedApplicationsQuery | None = None
-
-
 class ListBillingPlansPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -1676,6 +1620,8 @@ class ListCreditActivityQuery(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     page: int | MISSING = Field(default=MISSING, alias="page")
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
 
 
 class ListCreditActivityInput(BaseModel):
@@ -1688,7 +1634,7 @@ class ListCreditActivityInput(BaseModel):
 class ListEmailRecommendationsPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListEmailRecommendationsQuery(BaseModel):
@@ -1708,7 +1654,7 @@ class ListEmailRecommendationsInput(BaseModel):
 class ListFilteredVerificationCodesPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListFilteredVerificationCodesQuery(BaseModel):
@@ -1741,6 +1687,8 @@ class ListInvoicesQuery(BaseModel):
 
     cursor: str | MISSING = Field(default=MISSING, alias="cursor")
     limit: int | MISSING = Field(default=MISSING, alias="limit")
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
     subject: models.ListInvoicesSubjectParam | MISSING = Field(default=MISSING, alias="subject")
 
 
@@ -1786,7 +1734,7 @@ class ListMessagesInput(BaseModel):
 class ListNumberAreaCodesPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListNumberAreaCodesQuery(BaseModel):
@@ -1805,7 +1753,7 @@ class ListNumberAreaCodesInput(BaseModel):
 class ListNumberCountriesPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListNumberCountriesInput(BaseModel):
@@ -1814,14 +1762,27 @@ class ListNumberCountriesInput(BaseModel):
     path: ListNumberCountriesPath
 
 
-class ListOauthScopesInput(BaseModel):
+class ListOAuthGrantsQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+
+
+class ListOAuthGrantsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    query: ListOAuthGrantsQuery | None = None
+
+
+class ListOAuthScopesInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
 
 class ListOperationsPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListOperationsQuery(BaseModel):
@@ -1897,7 +1858,7 @@ class ListProjectApiKeysInput(BaseModel):
 class ListProjectPlatformsPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListProjectPlatformsInput(BaseModel):
@@ -1944,7 +1905,7 @@ class ListProjectSubscriptionsInput(BaseModel):
 class ListResourceFilteredVerificationCodesPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -1970,17 +1931,17 @@ class ListResourceFilteredVerificationCodesInput(BaseModel):
 class ListResourcesPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListResourcesQuery(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    ability: str | MISSING = Field(default=MISSING, alias="ability")
+    ability: models.ListResourcesAbility | MISSING = Field(default=MISSING, alias="ability")
     page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
     page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
     state: str | MISSING = Field(default=MISSING, alias="state")
-    type: str | MISSING = Field(default=MISSING, alias="type")
+    type: models.ListResourcesType | MISSING = Field(default=MISSING, alias="type")
 
 
 class ListResourcesInput(BaseModel):
@@ -2030,7 +1991,7 @@ class ListServiceIdentityPermissionsInput(BaseModel):
 class ListSharedLineAssignmentsPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListSharedLineAssignmentsQuery(BaseModel):
@@ -2125,7 +2086,7 @@ class ListUsersInput(BaseModel):
 class ListVoiceProfilesPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListVoiceProfilesQuery(BaseModel):
@@ -2211,7 +2172,7 @@ class ListWebhookEventTypesInput(BaseModel):
 class ListWhatsappAccountPhoneNumbersPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListWhatsappAccountPhoneNumbersInput(BaseModel):
@@ -2223,7 +2184,7 @@ class ListWhatsappAccountPhoneNumbersInput(BaseModel):
 class ListWhatsappSharedLineAssignmentsPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ListWhatsappSharedLineAssignmentsQuery(BaseModel):
@@ -2297,7 +2258,7 @@ class PreviewProjectChangeInput(BaseModel):
 class ProvisionImessageDedicatedLinePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ProvisionImessageDedicatedLineHeader(BaseModel):
@@ -2317,7 +2278,7 @@ class ProvisionImessageDedicatedLineInput(BaseModel):
 class ProvisionWhatsappDedicatedLinePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ProvisionWhatsappDedicatedLineHeader(BaseModel):
@@ -2337,7 +2298,7 @@ class ProvisionWhatsappDedicatedLineInput(BaseModel):
 class PurchaseSmsNumberPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class PurchaseSmsNumberHeader(BaseModel):
@@ -2360,18 +2321,11 @@ class QueryMessageMetricsPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class QueryMessageMetricsHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    x_photon_version: str | MISSING = Field(default=MISSING, alias="x-photon-version")
-
-
 class QueryMessageMetricsInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.ClickHouseSqlQueryRequest
     path: QueryMessageMetricsPath
-    headers: QueryMessageMetricsHeader | None = None
 
 
 class RedeemAppInstallationDeliveryInput(BaseModel):
@@ -2383,7 +2337,7 @@ class RedeemAppInstallationDeliveryInput(BaseModel):
 class RefreshOrganizationSsoConnectionPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    org_id: str = Field(alias="orgId")
+    organization_id: str = Field(alias="organizationId")
 
 
 class RefreshOrganizationSsoConnectionInput(BaseModel):
@@ -2395,7 +2349,7 @@ class RefreshOrganizationSsoConnectionInput(BaseModel):
 class ReleaseImessageDedicatedLinePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -2408,7 +2362,7 @@ class ReleaseImessageDedicatedLineInput(BaseModel):
 class ReleaseResourcePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -2422,7 +2376,7 @@ class ReleaseSharedLineAssignmentPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     assignment_id: str = Field(alias="assignmentId")
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ReleaseSharedLineAssignmentInput(BaseModel):
@@ -2434,7 +2388,7 @@ class ReleaseSharedLineAssignmentInput(BaseModel):
 class ReleaseWhatsappDedicatedLinePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -2448,7 +2402,7 @@ class ReleaseWhatsappSharedLineAssignmentPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     assignment_id: str = Field(alias="assignmentId")
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class ReleaseWhatsappSharedLineAssignmentInput(BaseModel):
@@ -2501,8 +2455,8 @@ class RemoveOrganizationMemberInput(BaseModel):
 class ReplaceVoiceProfileInboundPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     profile_id: str = Field(alias="profileId")
+    project_id: str = Field(alias="projectId")
 
 
 class ReplaceVoiceProfileInboundInput(BaseModel):
@@ -2566,7 +2520,7 @@ class ResetAgentProfileAvatarInput(BaseModel):
 class RetryOrganizationConnectionSyncPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    org_id: str = Field(alias="orgId")
+    organization_id: str = Field(alias="organizationId")
 
 
 class RetryOrganizationConnectionSyncInput(BaseModel):
@@ -2615,16 +2569,16 @@ class RevokeAccountServiceKeyInput(BaseModel):
     headers: RevokeAccountServiceKeyHeader
 
 
-class RevokeAuthorizedApplicationPath(BaseModel):
+class RevokeOAuthGrantPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    application_id: str = Field(alias="applicationId")
+    grant_id: str = Field(alias="grantId")
 
 
-class RevokeAuthorizedApplicationInput(BaseModel):
+class RevokeOAuthGrantInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    path: RevokeAuthorizedApplicationPath
+    path: RevokeOAuthGrantPath
 
 
 class RevokeOrganizationInvitationPath(BaseModel):
@@ -2667,28 +2621,6 @@ class RevokeProjectApiKeyInput(BaseModel):
     headers: RevokeProjectApiKeyHeader
 
 
-class RevokeServiceIdentityCredentialPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    organization_id: str = Field(alias="organizationId")
-    service_identity_id: str = Field(alias="serviceIdentityId")
-    credential_id: str = Field(alias="credentialId")
-
-
-class RevokeServiceIdentityCredentialHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
-class RevokeServiceIdentityCredentialInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    body: models.RevokeServiceIdentityCredentialRequest
-    path: RevokeServiceIdentityCredentialPath
-    headers: RevokeServiceIdentityCredentialHeader
-
-
 class RotateOrganizationOauthClientSecretPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -2699,7 +2631,8 @@ class RotateOrganizationOauthClientSecretPath(BaseModel):
 class RotateOrganizationOauthClientSecretHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="idempotency-key")
+    idempotency_key: str = Field(alias="Idempotency-Key")
+    if_match: str | MISSING = Field(default=MISSING, alias="if-match")
 
 
 class RotateOrganizationOauthClientSecretInput(BaseModel):
@@ -2713,8 +2646,8 @@ class RotateOrganizationOauthClientSecretInput(BaseModel):
 class RotateVoiceProfileOutboundCredentialPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     profile_id: str = Field(alias="profileId")
+    project_id: str = Field(alias="projectId")
 
 
 class RotateVoiceProfileOutboundCredentialHeader(BaseModel):
@@ -2786,24 +2719,18 @@ class SetSpaceTypingInput(BaseModel):
     path: SetSpaceTypingPath
 
 
-class SetupOrganizationOauthClientSecretPath(BaseModel):
+class ShareSpaceProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    organization_id: str = Field(alias="organizationId")
-    client_id: str = Field(alias="clientId")
+    id: str = Field(alias="id")
+    space_id: str = Field(alias="spaceId")
 
 
-class SetupOrganizationOauthClientSecretHeader(BaseModel):
+class ShareSpaceProfileInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="idempotency-key")
-
-
-class SetupOrganizationOauthClientSecretInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    path: SetupOrganizationOauthClientSecretPath
-    headers: SetupOrganizationOauthClientSecretHeader
+    body: models.ShareSpaceProfileRequest
+    path: ShareSpaceProfilePath
 
 
 class SubscribeSsoPath(BaseModel):
@@ -2869,7 +2796,7 @@ class TriggerTenDlcBrandOtpInput(BaseModel):
 class UnassignSmsLineCampaignPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -2896,7 +2823,7 @@ class UnassignSmsLineCampaignInput(BaseModel):
 class UnassignVoiceLineProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
     resource_id: str = Field(alias="resourceId")
 
 
@@ -2949,7 +2876,7 @@ class UpdateAgentProfileInput(BaseModel):
 class UpdateDefaultVoiceProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
+    project_id: str = Field(alias="projectId")
 
 
 class UpdateDefaultVoiceProfileInput(BaseModel):
@@ -2957,6 +2884,19 @@ class UpdateDefaultVoiceProfileInput(BaseModel):
 
     body: models.UpdateDefaultVoiceProfileRequest
     path: UpdateDefaultVoiceProfilePath
+
+
+class UpdateOAuthGrantPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    grant_id: str = Field(alias="grantId")
+
+
+class UpdateOAuthGrantInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.UpdateOAuthGrantRequest
+    path: UpdateOAuthGrantPath
 
 
 class UpdateOrganizationPath(BaseModel):
@@ -3024,7 +2964,7 @@ class UpdateOrganizationOauthClientInput(BaseModel):
 class UpdateOrganizationSsoPolicyPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    org_id: str = Field(alias="orgId")
+    organization_id: str = Field(alias="organizationId")
 
 
 class UpdateOrganizationSsoPolicyInput(BaseModel):
@@ -3099,8 +3039,8 @@ class UpdateServiceIdentityInput(BaseModel):
 class UpdateVoiceProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     profile_id: str = Field(alias="profileId")
+    project_id: str = Field(alias="projectId")
 
 
 class UpdateVoiceProfileInput(BaseModel):
@@ -3113,8 +3053,8 @@ class UpdateVoiceProfileInput(BaseModel):
 class UpdateVoiceProfileInboundPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     profile_id: str = Field(alias="profileId")
+    project_id: str = Field(alias="projectId")
 
 
 class UpdateVoiceProfileInboundInput(BaseModel):
@@ -3127,8 +3067,8 @@ class UpdateVoiceProfileInboundInput(BaseModel):
 class UpdateVoiceProfileOutboundAuthenticationPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    id: str = Field(alias="id")
     profile_id: str = Field(alias="profileId")
+    project_id: str = Field(alias="projectId")
 
 
 class UpdateVoiceProfileOutboundAuthenticationInput(BaseModel):
@@ -3168,15 +3108,13 @@ class UploadAttachmentPath(BaseModel):
 class UploadAttachmentHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    content_length: str = Field(alias="content-length")
-    content_type: str = Field(alias="content-type")
     idempotency_key: str = Field(alias="idempotency-key")
 
 
 class UploadAttachmentInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    body: models.RootModel[bytes]
+    body: UploadFile
     path: UploadAttachmentPath
     headers: UploadAttachmentHeader
 
@@ -3221,7 +3159,7 @@ _OP_ACCEPT_ORGANIZATION_INVITATION = OperationSpec(
 _OP_ASSIGN_SMS_LINE_CAMPAIGN = OperationSpec(
     operation_id="assignSmsLineCampaign",
     method="PUT",
-    path="/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign",
+    path="/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -3238,7 +3176,7 @@ _OP_ASSIGN_SMS_LINE_CAMPAIGN = OperationSpec(
 _OP_ASSIGN_VOICE_LINE_PROFILE = OperationSpec(
     operation_id="assignVoiceLineProfile",
     method="PUT",
-    path="/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile",
+    path="/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -3254,7 +3192,7 @@ _OP_ASSIGN_VOICE_LINE_PROFILE = OperationSpec(
 _OP_BATCH_UPDATE_VOICE_LINE_PROFILE_ASSIGNMENTS = OperationSpec(
     operation_id="batchUpdateVoiceLineProfileAssignments",
     method="POST",
-    path="/v1/projects/{id}/platforms/voice/lines/profile-assignments/batch",
+    path="/v1/projects/{projectId}/platforms/voice/lines/profile-assignments/batch",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -3270,7 +3208,7 @@ _OP_BATCH_UPDATE_VOICE_LINE_PROFILE_ASSIGNMENTS = OperationSpec(
 _OP_CANCEL_OPERATION = OperationSpec(
     operation_id="cancelOperation",
     method="POST",
-    path="/v1/projects/{id}/platforms/operations/{operationId}/cancel",
+    path="/v1/projects/{projectId}/platforms/operations/{operationId}/cancel",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=(
@@ -3407,8 +3345,8 @@ _OP_COMMIT_ORGANIZATION_AVATAR = OperationSpec(
 
 _OP_CONFIGURE_VOICE_PROFILE_OUTBOUND = OperationSpec(
     operation_id="configureVoiceProfileOutbound",
-    method="PUT",
-    path="/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound",
+    method="POST",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -3425,7 +3363,7 @@ _OP_CONFIGURE_VOICE_PROFILE_OUTBOUND = OperationSpec(
 _OP_CONNECT_EMAIL_DOMAIN = OperationSpec(
     operation_id="connectEmailDomain",
     method="POST",
-    path="/v1/projects/{id}/platforms/email/domains",
+    path="/v1/projects/{projectId}/platforms/email/domains",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -3441,7 +3379,7 @@ _OP_CONNECT_EMAIL_DOMAIN = OperationSpec(
 _OP_CONNECT_TELEGRAM_BOT = OperationSpec(
     operation_id="connectTelegramBot",
     method="POST",
-    path="/v1/projects/{id}/platforms/telegram/bots",
+    path="/v1/projects/{projectId}/platforms/telegram/bots",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -3457,7 +3395,7 @@ _OP_CONNECT_TELEGRAM_BOT = OperationSpec(
 _OP_COUNT_FILTERED_VERIFICATION_CODES = OperationSpec(
     operation_id="countFilteredVerificationCodes",
     method="GET",
-    path="/v1/projects/{id}/platforms/filtered-otp/count",
+    path="/v1/projects/{projectId}/platforms/filtered-otp/count",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -3502,7 +3440,7 @@ _OP_COUNT_PROJECTS = OperationSpec(
 _OP_COUNT_RESOURCE_FILTERED_VERIFICATION_CODES = OperationSpec(
     operation_id="countResourceFilteredVerificationCodes",
     method="GET",
-    path="/v1/projects/{id}/platforms/resources/{resourceId}/filtered-otp/count",
+    path="/v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp/count",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -3611,7 +3549,7 @@ _OP_CREATE_APP_INSTALLATION_REQUEST = OperationSpec(
 _OP_CREATE_DEFAULT_VOICE_PROFILE = OperationSpec(
     operation_id="createDefaultVoiceProfile",
     method="PUT",
-    path="/v1/projects/{id}/platforms/voice/profiles/default",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/default",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -3678,14 +3616,15 @@ _OP_CREATE_ORGANIZATION_OAUTH_CLIENT = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/oauth/clients",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
         "application/problem+json",
     ),
     success_responses={
-        "201": TypeAdapter(models.CreateOrganizationOauthClientResponse),
+        "200": TypeAdapter(models.CreateOrganizationOauthClientResponse),
+        "201": TypeAdapter(models.CreateOrganizationOauthClientCreatedResponse),
     },
 )
 
@@ -3707,7 +3646,7 @@ _OP_CREATE_ORGANIZATION_PAYMENT_METHOD_CHECKOUT = OperationSpec(
 _OP_CREATE_ORGANIZATION_SSO_PORTAL_LINK = OperationSpec(
     operation_id="createOrganizationSsoPortalLink",
     method="POST",
-    path="/v1/auth/organizations/{orgId}/sso/portal",
+    path="/v1/auth/organizations/{organizationId}/sso/portal",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -3808,7 +3747,7 @@ _OP_CREATE_SERVICE_IDENTITY_API_KEY = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3816,29 +3755,14 @@ _OP_CREATE_SERVICE_IDENTITY_API_KEY = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.CreateServiceIdentityApiKeyResponse),
-    },
-)
-
-_OP_CREATE_SERVICE_IDENTITY_CLIENT_SECRET = OperationSpec(
-    operation_id="createServiceIdentityClientSecret",
-    method="POST",
-    path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/client-secrets",
-    safe=False,
-    idempotency_key_required=True,
-    request_media_type="application/json",
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.CreateServiceIdentityClientSecretResponse),
+        "201": TypeAdapter(models.CreateServiceIdentityApiKeyCreatedResponse),
     },
 )
 
 _OP_CREATE_SHARED_LINE_ASSIGNMENT = OperationSpec(
     operation_id="createSharedLineAssignment",
     method="POST",
-    path="/v1/projects/{id}/platforms/imessage/assignments",
+    path="/v1/projects/{projectId}/platforms/imessage/assignments",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -3854,7 +3778,7 @@ _OP_CREATE_SHARED_LINE_ASSIGNMENT = OperationSpec(
 _OP_CREATE_VOICE_PROFILE = OperationSpec(
     operation_id="createVoiceProfile",
     method="POST",
-    path="/v1/projects/{id}/platforms/voice/profiles",
+    path="/v1/projects/{projectId}/platforms/voice/profiles",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -3886,7 +3810,7 @@ _OP_CREATE_WEBHOOK_DESTINATION = OperationSpec(
 _OP_CREATE_WHATSAPP_SHARED_LINE_ASSIGNMENT = OperationSpec(
     operation_id="createWhatsappSharedLineAssignment",
     method="POST",
-    path="/v1/projects/{id}/platforms/whatsapp/assignments",
+    path="/v1/projects/{projectId}/platforms/whatsapp/assignments",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -3902,7 +3826,7 @@ _OP_CREATE_WHATSAPP_SHARED_LINE_ASSIGNMENT = OperationSpec(
 _OP_CREATE_WHATSAPP_VOIP_SENDER = OperationSpec(
     operation_id="createWhatsappVoipSender",
     method="POST",
-    path="/v1/projects/{id}/platforms/whatsapp-business/account/senders",
+    path="/v1/projects/{projectId}/platforms/whatsapp-business/account/senders",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -3936,22 +3860,6 @@ _OP_DELETE_ORGANIZATION_OAUTH_CLIENT = OperationSpec(
     path="/v1/organizations/{organizationId}/oauth/clients/{clientId}",
     safe=False,
     idempotency_key_required=False,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.DeleteOrganizationOauthClientResponse),
-        "202": TypeAdapter(models.DeleteOrganizationOauthClientResponse),
-    },
-)
-
-_OP_DELETE_ORGANIZATION_OAUTH_CLIENT_SECRET = OperationSpec(
-    operation_id="deleteOrganizationOauthClientSecret",
-    method="DELETE",
-    path="/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret",
-    safe=False,
-    idempotency_key_required=False,
     accept_media_types=("application/problem+json",),
     success_responses={
         "204": None,
@@ -3976,7 +3884,7 @@ _OP_DELETE_PROJECT = OperationSpec(
 _OP_DELETE_VOICE_PROFILE = OperationSpec(
     operation_id="deleteVoiceProfile",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/voice/profiles/{profileId}",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=("application/problem+json",),
@@ -3988,7 +3896,7 @@ _OP_DELETE_VOICE_PROFILE = OperationSpec(
 _OP_DELETE_VOICE_PROFILE_INBOUND = OperationSpec(
     operation_id="deleteVoiceProfileInbound",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4003,7 +3911,7 @@ _OP_DELETE_VOICE_PROFILE_INBOUND = OperationSpec(
 _OP_DELETE_VOICE_PROFILE_OUTBOUND = OperationSpec(
     operation_id="deleteVoiceProfileOutbound",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4064,7 +3972,7 @@ _OP_DEVICE_TOKEN = OperationSpec(
 _OP_DISABLE_ORGANIZATION_SSO = OperationSpec(
     operation_id="disableOrganizationSso",
     method="POST",
-    path="/v1/auth/organizations/{orgId}/sso/disable",
+    path="/v1/auth/organizations/{organizationId}/sso/disable",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -4080,7 +3988,7 @@ _OP_DISABLE_ORGANIZATION_SSO = OperationSpec(
 _OP_DISCONNECT_WHATSAPP_BUSINESS_ACCOUNT = OperationSpec(
     operation_id="disconnectWhatsappBusinessAccount",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/whatsapp-business/account",
+    path="/v1/projects/{projectId}/platforms/whatsapp-business/account",
     safe=False,
     idempotency_key_required=True,
     accept_media_types=(
@@ -4201,7 +4109,7 @@ _OP_GET_CURRENT_ORGANIZATION = OperationSpec(
 _OP_GET_DEFAULT_VOICE_PROFILE = OperationSpec(
     operation_id="getDefaultVoiceProfile",
     method="GET",
-    path="/v1/projects/{id}/platforms/voice/profiles/default",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/default",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4231,7 +4139,7 @@ _OP_GET_EFFECTIVE_TERMS = OperationSpec(
 _OP_GET_EMAIL_DELIVERY_METRICS = OperationSpec(
     operation_id="getEmailDeliveryMetrics",
     method="GET",
-    path="/v1/projects/{id}/platforms/email/metrics",
+    path="/v1/projects/{projectId}/platforms/email/metrics",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4246,7 +4154,7 @@ _OP_GET_EMAIL_DELIVERY_METRICS = OperationSpec(
 _OP_GET_EMAIL_SENDING_POLICIES = OperationSpec(
     operation_id="getEmailSendingPolicies",
     method="GET",
-    path="/v1/projects/{id}/platforms/email/sending-policy",
+    path="/v1/projects/{projectId}/platforms/email/sending-policy",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4304,10 +4212,25 @@ _OP_GET_MESSAGE_METRICS_SQL_SCHEMA = OperationSpec(
     },
 )
 
+_OP_GET_OAUTH_GRANT = OperationSpec(
+    operation_id="getOAuthGrant",
+    method="GET",
+    path="/v1/account/oauth/grants/{grantId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.OAuthGrant),
+    },
+)
+
 _OP_GET_OPERATION = OperationSpec(
     operation_id="getOperation",
     method="GET",
-    path="/v1/projects/{id}/platforms/operations/{operationId}",
+    path="/v1/projects/{projectId}/platforms/operations/{operationId}",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4352,7 +4275,7 @@ _OP_GET_ORGANIZATION_BILLING_OVERVIEW = OperationSpec(
 _OP_GET_ORGANIZATION_CONNECTION_STATUS = OperationSpec(
     operation_id="getOrganizationConnectionStatus",
     method="GET",
-    path="/v1/auth/organizations/{orgId}/connection-status",
+    path="/v1/auth/organizations/{organizationId}/connection-status",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4394,21 +4317,6 @@ _OP_GET_ORGANIZATION_OAUTH_CLIENT = OperationSpec(
     },
 )
 
-_OP_GET_ORGANIZATION_OAUTH_CLIENT_SECRET = OperationSpec(
-    operation_id="getOrganizationOauthClientSecret",
-    method="GET",
-    path="/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret",
-    safe=True,
-    idempotency_key_required=False,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.GetOrganizationOauthClientSecretResponse),
-    },
-)
-
 _OP_GET_ORGANIZATION_PAYMENT_METHOD = OperationSpec(
     operation_id="getOrganizationPaymentMethod",
     method="GET",
@@ -4427,7 +4335,7 @@ _OP_GET_ORGANIZATION_PAYMENT_METHOD = OperationSpec(
 _OP_GET_ORGANIZATION_SSO_CONFIGURATION = OperationSpec(
     operation_id="getOrganizationSsoConfiguration",
     method="GET",
-    path="/v1/auth/organizations/{orgId}/sso",
+    path="/v1/auth/organizations/{organizationId}/sso",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4487,7 +4395,7 @@ _OP_GET_PROJECT_CLOSURE_STATUS = OperationSpec(
 _OP_GET_PROJECT_IMESSAGE_PLATFORM = OperationSpec(
     operation_id="getProjectImessagePlatform",
     method="GET",
-    path="/v1/projects/{id}/platforms/imessage",
+    path="/v1/projects/{projectId}/platforms/imessage",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4502,7 +4410,7 @@ _OP_GET_PROJECT_IMESSAGE_PLATFORM = OperationSpec(
 _OP_GET_PROJECT_WHATSAPP_PLATFORM = OperationSpec(
     operation_id="getProjectWhatsappPlatform",
     method="GET",
-    path="/v1/projects/{id}/platforms/whatsapp",
+    path="/v1/projects/{projectId}/platforms/whatsapp",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4517,7 +4425,7 @@ _OP_GET_PROJECT_WHATSAPP_PLATFORM = OperationSpec(
 _OP_GET_RESOURCE = OperationSpec(
     operation_id="getResource",
     method="GET",
-    path="/v1/projects/{id}/platforms/resources/{resourceId}",
+    path="/v1/projects/{projectId}/platforms/resources/{resourceId}",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4547,7 +4455,7 @@ _OP_GET_SERVICE_IDENTITY = OperationSpec(
 _OP_GET_SHARED_LINE_ASSIGNMENT = OperationSpec(
     operation_id="getSharedLineAssignment",
     method="GET",
-    path="/v1/projects/{id}/platforms/imessage/assignments/{assignmentId}",
+    path="/v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4562,7 +4470,7 @@ _OP_GET_SHARED_LINE_ASSIGNMENT = OperationSpec(
 _OP_GET_SMS_LINE_CAMPAIGN_ASSIGNMENT = OperationSpec(
     operation_id="getSmsLineCampaignAssignment",
     method="GET",
-    path="/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign",
+    path="/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4639,7 +4547,7 @@ _OP_GET_USER = OperationSpec(
 _OP_GET_VOICE_LINE_PROFILE_ASSIGNMENT = OperationSpec(
     operation_id="getVoiceLineProfileAssignment",
     method="GET",
-    path="/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile",
+    path="/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4654,7 +4562,7 @@ _OP_GET_VOICE_LINE_PROFILE_ASSIGNMENT = OperationSpec(
 _OP_GET_VOICE_PROFILE = OperationSpec(
     operation_id="getVoiceProfile",
     method="GET",
-    path="/v1/projects/{id}/platforms/voice/profiles/{profileId}",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4699,7 +4607,7 @@ _OP_GET_WEBHOOK_EVENT_SCHEMA = OperationSpec(
 _OP_GET_WHATSAPP_BUSINESS_ACCOUNT = OperationSpec(
     operation_id="getWhatsappBusinessAccount",
     method="GET",
-    path="/v1/projects/{id}/platforms/whatsapp-business/account",
+    path="/v1/projects/{projectId}/platforms/whatsapp-business/account",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4714,7 +4622,7 @@ _OP_GET_WHATSAPP_BUSINESS_ACCOUNT = OperationSpec(
 _OP_GET_WHATSAPP_BUSINESS_VERIFICATION_CODE = OperationSpec(
     operation_id="getWhatsappBusinessVerificationCode",
     method="GET",
-    path="/v1/projects/{id}/platforms/whatsapp-business/numbers/{resourceId}/verification-code",
+    path="/v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4729,7 +4637,7 @@ _OP_GET_WHATSAPP_BUSINESS_VERIFICATION_CODE = OperationSpec(
 _OP_GET_WHATSAPP_SHARED_LINE_ASSIGNMENT = OperationSpec(
     operation_id="getWhatsappSharedLineAssignment",
     method="GET",
-    path="/v1/projects/{id}/platforms/whatsapp/assignments/{assignmentId}",
+    path="/v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4787,21 +4695,6 @@ _OP_LIST_ATTACHMENTS = OperationSpec(
     },
 )
 
-_OP_LIST_AUTHORIZED_APPLICATIONS = OperationSpec(
-    operation_id="listAuthorizedApplications",
-    method="GET",
-    path="/v1/account/oauth/authorized-applications",
-    safe=True,
-    idempotency_key_required=False,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.ListAuthorizedApplicationsResponse),
-    },
-)
-
 _OP_LIST_BILLING_PLANS = OperationSpec(
     operation_id="listBillingPlans",
     method="GET",
@@ -4835,7 +4728,7 @@ _OP_LIST_CREDIT_ACTIVITY = OperationSpec(
 _OP_LIST_EMAIL_RECOMMENDATIONS = OperationSpec(
     operation_id="listEmailRecommendations",
     method="GET",
-    path="/v1/projects/{id}/platforms/email/recommendations",
+    path="/v1/projects/{projectId}/platforms/email/recommendations",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4850,7 +4743,7 @@ _OP_LIST_EMAIL_RECOMMENDATIONS = OperationSpec(
 _OP_LIST_FILTERED_VERIFICATION_CODES = OperationSpec(
     operation_id="listFilteredVerificationCodes",
     method="GET",
-    path="/v1/projects/{id}/platforms/filtered-otp",
+    path="/v1/projects/{projectId}/platforms/filtered-otp",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4895,7 +4788,7 @@ _OP_LIST_MESSAGES = OperationSpec(
 _OP_LIST_NUMBER_AREA_CODES = OperationSpec(
     operation_id="listNumberAreaCodes",
     method="GET",
-    path="/v1/projects/{id}/platforms/sms/numbers/area-codes",
+    path="/v1/projects/{projectId}/platforms/sms/numbers/area-codes",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4910,7 +4803,7 @@ _OP_LIST_NUMBER_AREA_CODES = OperationSpec(
 _OP_LIST_NUMBER_COUNTRIES = OperationSpec(
     operation_id="listNumberCountries",
     method="GET",
-    path="/v1/projects/{id}/platforms/sms/numbers/countries",
+    path="/v1/projects/{projectId}/platforms/sms/numbers/countries",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4922,8 +4815,23 @@ _OP_LIST_NUMBER_COUNTRIES = OperationSpec(
     },
 )
 
+_OP_LIST_OAUTH_GRANTS = OperationSpec(
+    operation_id="listOAuthGrants",
+    method="GET",
+    path="/v1/account/oauth/grants",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListOAuthGrantsResponse),
+    },
+)
+
 _OP_LIST_OAUTH_SCOPES = OperationSpec(
-    operation_id="listOauthScopes",
+    operation_id="listOAuthScopes",
     method="GET",
     path="/v1/auth/oauth/scopes",
     safe=True,
@@ -4933,14 +4841,14 @@ _OP_LIST_OAUTH_SCOPES = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.ListOauthScopesResponse),
+        "200": TypeAdapter(models.ListOAuthScopesResponse),
     },
 )
 
 _OP_LIST_OPERATIONS = OperationSpec(
     operation_id="listOperations",
     method="GET",
-    path="/v1/projects/{id}/platforms/operations",
+    path="/v1/projects/{projectId}/platforms/operations",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5030,7 +4938,7 @@ _OP_LIST_PROJECT_API_KEYS = OperationSpec(
 _OP_LIST_PROJECT_PLATFORMS = OperationSpec(
     operation_id="listProjectPlatforms",
     method="GET",
-    path="/v1/projects/{id}/platforms",
+    path="/v1/projects/{projectId}/platforms",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5075,7 +4983,7 @@ _OP_LIST_PROJECT_SUBSCRIPTIONS = OperationSpec(
 _OP_LIST_RESOURCE_FILTERED_VERIFICATION_CODES = OperationSpec(
     operation_id="listResourceFilteredVerificationCodes",
     method="GET",
-    path="/v1/projects/{id}/platforms/resources/{resourceId}/filtered-otp",
+    path="/v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5090,7 +4998,7 @@ _OP_LIST_RESOURCE_FILTERED_VERIFICATION_CODES = OperationSpec(
 _OP_LIST_RESOURCES = OperationSpec(
     operation_id="listResources",
     method="GET",
-    path="/v1/projects/{id}/platforms/resources",
+    path="/v1/projects/{projectId}/platforms/resources",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5150,7 +5058,7 @@ _OP_LIST_SERVICE_IDENTITY_PERMISSIONS = OperationSpec(
 _OP_LIST_SHARED_LINE_ASSIGNMENTS = OperationSpec(
     operation_id="listSharedLineAssignments",
     method="GET",
-    path="/v1/projects/{id}/platforms/imessage/assignments",
+    path="/v1/projects/{projectId}/platforms/imessage/assignments",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5195,7 +5103,7 @@ _OP_LIST_USERS = OperationSpec(
 _OP_LIST_VOICE_PROFILES = OperationSpec(
     operation_id="listVoiceProfiles",
     method="GET",
-    path="/v1/projects/{id}/platforms/voice/profiles",
+    path="/v1/projects/{projectId}/platforms/voice/profiles",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5270,7 +5178,7 @@ _OP_LIST_WEBHOOK_EVENT_TYPES = OperationSpec(
 _OP_LIST_WHATSAPP_ACCOUNT_PHONE_NUMBERS = OperationSpec(
     operation_id="listWhatsappAccountPhoneNumbers",
     method="GET",
-    path="/v1/projects/{id}/platforms/whatsapp-business/account/phone-numbers",
+    path="/v1/projects/{projectId}/platforms/whatsapp-business/account/phone-numbers",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5285,7 +5193,7 @@ _OP_LIST_WHATSAPP_ACCOUNT_PHONE_NUMBERS = OperationSpec(
 _OP_LIST_WHATSAPP_SHARED_LINE_ASSIGNMENTS = OperationSpec(
     operation_id="listWhatsappSharedLineAssignments",
     method="GET",
-    path="/v1/projects/{id}/platforms/whatsapp/assignments",
+    path="/v1/projects/{projectId}/platforms/whatsapp/assignments",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5363,7 +5271,7 @@ _OP_PREVIEW_PROJECT_CHANGE = OperationSpec(
 _OP_PROVISION_IMESSAGE_DEDICATED_LINE = OperationSpec(
     operation_id="provisionImessageDedicatedLine",
     method="POST",
-    path="/v1/projects/{id}/platforms/imessage/dedicated",
+    path="/v1/projects/{projectId}/platforms/imessage/dedicated",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -5379,7 +5287,7 @@ _OP_PROVISION_IMESSAGE_DEDICATED_LINE = OperationSpec(
 _OP_PROVISION_WHATSAPP_DEDICATED_LINE = OperationSpec(
     operation_id="provisionWhatsappDedicatedLine",
     method="POST",
-    path="/v1/projects/{id}/platforms/whatsapp/dedicated",
+    path="/v1/projects/{projectId}/platforms/whatsapp/dedicated",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -5395,7 +5303,7 @@ _OP_PROVISION_WHATSAPP_DEDICATED_LINE = OperationSpec(
 _OP_PURCHASE_SMS_NUMBER = OperationSpec(
     operation_id="purchaseSmsNumber",
     method="POST",
-    path="/v1/projects/{id}/platforms/sms/numbers",
+    path="/v1/projects/{projectId}/platforms/sms/numbers",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -5436,14 +5344,14 @@ _OP_REDEEM_APP_INSTALLATION_DELIVERY = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.RedeemAppInstallationDeliveryResponse),
+        "200": TypeAdapter(models.AppInstallationClient),
     },
 )
 
 _OP_REFRESH_ORGANIZATION_SSO_CONNECTION = OperationSpec(
     operation_id="refreshOrganizationSsoConnection",
     method="POST",
-    path="/v1/auth/organizations/{orgId}/sso/refresh",
+    path="/v1/auth/organizations/{organizationId}/sso/refresh",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5458,7 +5366,7 @@ _OP_REFRESH_ORGANIZATION_SSO_CONNECTION = OperationSpec(
 _OP_RELEASE_IMESSAGE_DEDICATED_LINE = OperationSpec(
     operation_id="releaseImessageDedicatedLine",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/imessage/dedicated/{resourceId}",
+    path="/v1/projects/{projectId}/platforms/imessage/dedicated/{resourceId}",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5474,7 +5382,7 @@ _OP_RELEASE_IMESSAGE_DEDICATED_LINE = OperationSpec(
 _OP_RELEASE_RESOURCE = OperationSpec(
     operation_id="releaseResource",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/resources/{resourceId}",
+    path="/v1/projects/{projectId}/platforms/resources/{resourceId}",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5490,7 +5398,7 @@ _OP_RELEASE_RESOURCE = OperationSpec(
 _OP_RELEASE_SHARED_LINE_ASSIGNMENT = OperationSpec(
     operation_id="releaseSharedLineAssignment",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/imessage/assignments/{assignmentId}",
+    path="/v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5505,7 +5413,7 @@ _OP_RELEASE_SHARED_LINE_ASSIGNMENT = OperationSpec(
 _OP_RELEASE_WHATSAPP_DEDICATED_LINE = OperationSpec(
     operation_id="releaseWhatsappDedicatedLine",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/whatsapp/dedicated/{resourceId}",
+    path="/v1/projects/{projectId}/platforms/whatsapp/dedicated/{resourceId}",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5521,7 +5429,7 @@ _OP_RELEASE_WHATSAPP_DEDICATED_LINE = OperationSpec(
 _OP_RELEASE_WHATSAPP_SHARED_LINE_ASSIGNMENT = OperationSpec(
     operation_id="releaseWhatsappSharedLineAssignment",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/whatsapp/assignments/{assignmentId}",
+    path="/v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5568,7 +5476,7 @@ _OP_REMOVE_ORGANIZATION_MEMBER = OperationSpec(
 _OP_REPLACE_VOICE_PROFILE_INBOUND = OperationSpec(
     operation_id="replaceVoiceProfileInbound",
     method="PUT",
-    path="/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -5630,7 +5538,7 @@ _OP_RESET_AGENT_PROFILE_AVATAR = OperationSpec(
 _OP_RETRY_ORGANIZATION_CONNECTION_SYNC = OperationSpec(
     operation_id="retryOrganizationConnectionSync",
     method="POST",
-    path="/v1/auth/organizations/{orgId}/connection-sync/retry",
+    path="/v1/auth/organizations/{organizationId}/connection-sync/retry",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5673,10 +5581,10 @@ _OP_REVOKE_ACCOUNT_SERVICE_KEY = OperationSpec(
     },
 )
 
-_OP_REVOKE_AUTHORIZED_APPLICATION = OperationSpec(
-    operation_id="revokeAuthorizedApplication",
+_OP_REVOKE_OAUTH_GRANT = OperationSpec(
+    operation_id="revokeOAuthGrant",
     method="DELETE",
-    path="/v1/account/oauth/authorized-applications/{applicationId}",
+    path="/v1/account/oauth/grants/{grantId}",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=("application/problem+json",),
@@ -5715,26 +5623,10 @@ _OP_REVOKE_PROJECT_API_KEY = OperationSpec(
     },
 )
 
-_OP_REVOKE_SERVICE_IDENTITY_CREDENTIAL = OperationSpec(
-    operation_id="revokeServiceIdentityCredential",
-    method="POST",
-    path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke",
-    safe=False,
-    idempotency_key_required=True,
-    request_media_type="application/json",
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.RevokeServiceIdentityCredentialResponse),
-    },
-)
-
 _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET = OperationSpec(
     operation_id="rotateOrganizationOauthClientSecret",
     method="POST",
-    path="/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret/rotate",
+    path="/v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -5750,7 +5642,7 @@ _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET = OperationSpec(
 _OP_ROTATE_VOICE_PROFILE_OUTBOUND_CREDENTIAL = OperationSpec(
     operation_id="rotateVoiceProfileOutboundCredential",
     method="POST",
-    path="/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound/rotate",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate",
     safe=False,
     idempotency_key_required=True,
     request_media_type="application/json",
@@ -5811,19 +5703,19 @@ _OP_SET_SPACE_TYPING = OperationSpec(
     },
 )
 
-_OP_SETUP_ORGANIZATION_OAUTH_CLIENT_SECRET = OperationSpec(
-    operation_id="setupOrganizationOauthClientSecret",
-    method="PUT",
-    path="/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret",
+_OP_SHARE_SPACE_PROFILE = OperationSpec(
+    operation_id="shareSpaceProfile",
+    method="POST",
+    path="/v1/projects/{id}/spaces/{spaceId}/profile/share",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    request_media_type="application/json",
     accept_media_types=(
         "application/json",
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.SetupOrganizationOauthClientSecretResponse),
-        "201": TypeAdapter(models.SetupOrganizationOauthClientSecretCreatedResponse),
+        "202": TypeAdapter(models.ShareSpaceProfileResponse),
     },
 )
 
@@ -5877,7 +5769,7 @@ _OP_TRIGGER_TEN_DLC_BRAND_OTP = OperationSpec(
 _OP_UNASSIGN_SMS_LINE_CAMPAIGN = OperationSpec(
     operation_id="unassignSmsLineCampaign",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign",
+    path="/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign",
     safe=False,
     idempotency_key_required=True,
     accept_media_types=(
@@ -5893,7 +5785,7 @@ _OP_UNASSIGN_SMS_LINE_CAMPAIGN = OperationSpec(
 _OP_UNASSIGN_VOICE_LINE_PROFILE = OperationSpec(
     operation_id="unassignVoiceLineProfile",
     method="DELETE",
-    path="/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile",
+    path="/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile",
     safe=False,
     idempotency_key_required=False,
     accept_media_types=("application/problem+json",),
@@ -5937,7 +5829,7 @@ _OP_UPDATE_AGENT_PROFILE = OperationSpec(
 _OP_UPDATE_DEFAULT_VOICE_PROFILE = OperationSpec(
     operation_id="updateDefaultVoiceProfile",
     method="PATCH",
-    path="/v1/projects/{id}/platforms/voice/profiles/default",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/default",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -5947,6 +5839,22 @@ _OP_UPDATE_DEFAULT_VOICE_PROFILE = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.VoiceProfile),
+    },
+)
+
+_OP_UPDATE_OAUTH_GRANT = OperationSpec(
+    operation_id="updateOAuthGrant",
+    method="PATCH",
+    path="/v1/account/oauth/grants/{grantId}",
+    safe=False,
+    idempotency_key_required=False,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.OAuthGrant),
     },
 )
 
@@ -6001,7 +5909,7 @@ _OP_UPDATE_ORGANIZATION_OAUTH_CLIENT = OperationSpec(
 _OP_UPDATE_ORGANIZATION_SSO_POLICY = OperationSpec(
     operation_id="updateOrganizationSsoPolicy",
     method="PATCH",
-    path="/v1/auth/organizations/{orgId}/sso",
+    path="/v1/auth/organizations/{organizationId}/sso",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -6065,7 +5973,7 @@ _OP_UPDATE_SERVICE_IDENTITY = OperationSpec(
 _OP_UPDATE_VOICE_PROFILE = OperationSpec(
     operation_id="updateVoiceProfile",
     method="PATCH",
-    path="/v1/projects/{id}/platforms/voice/profiles/{profileId}",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -6081,7 +5989,7 @@ _OP_UPDATE_VOICE_PROFILE = OperationSpec(
 _OP_UPDATE_VOICE_PROFILE_INBOUND = OperationSpec(
     operation_id="updateVoiceProfileInbound",
     method="PATCH",
-    path="/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -6097,7 +6005,7 @@ _OP_UPDATE_VOICE_PROFILE_INBOUND = OperationSpec(
 _OP_UPDATE_VOICE_PROFILE_OUTBOUND_AUTHENTICATION = OperationSpec(
     operation_id="updateVoiceProfileOutboundAuthentication",
     method="PATCH",
-    path="/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound",
+    path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -6132,7 +6040,7 @@ _OP_UPLOAD_ATTACHMENT = OperationSpec(
     path="/v1/projects/{id}/attachments",
     safe=False,
     idempotency_key_required=True,
-    raw_request=True,
+    file_upload=True,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -6221,14 +6129,14 @@ class SyncRawOrganizationsBillingResource:
     def list_credit_activity(
         self, input: ListCreditActivityInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListCreditActivityResponse]:
-        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPage as page to read further. This operation does not change billing."
+        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_CREDIT_ACTIVITY, payload, options)
 
     def list_invoices(
         self, input: ListInvoicesInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListInvoicesResponse]:
-        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextCursor as cursor to read further. Listing invoices does not make a payment or modify a subscription."
+        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_INVOICES, payload, options)
 
@@ -6351,8 +6259,11 @@ class SyncRawOrganizationsResource:
 
     def create_organization_oauth_client(
         self, input: CreateOrganizationOauthClientInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.CreateOrganizationOauthClientResponse]:
-        "Create an organization OAuth client\n\nUse the same UUID Idempotency-Key and payload when retrying. Unknown provider outcomes require recovery; do not use a new key to retry an uncertain creation."
+    ) -> RawResponse[
+        models.CreateOrganizationOauthClientResponse
+        | models.CreateOrganizationOauthClientCreatedResponse
+    ]:
+        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_ORGANIZATION_OAUTH_CLIENT, payload, options)
 
@@ -6365,39 +6276,20 @@ class SyncRawOrganizationsResource:
 
     def create_service_identity_api_key(
         self, input: CreateServiceIdentityApiKeyInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.CreateServiceIdentityApiKeyResponse]:
-        "Create a one-time Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. Only a response with status created returns the key's value, so store it securely; retry with the same Idempotency-Key, which must be a UUID: a retry returns the key's status without the value, and status recovery_required means the value was not delivered and can't be retrieved. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409."
+    ) -> RawResponse[
+        models.CreateServiceIdentityApiKeyResponse
+        | models.CreateServiceIdentityApiKeyCreatedResponse
+    ]:
+        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_SERVICE_IDENTITY_API_KEY, payload, options)
 
-    def create_service_identity_client_secret(
-        self,
-        input: CreateServiceIdentityClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> RawResponse[models.CreateServiceIdentityClientSecretResponse]:
-        "Create a one-time Service Identity M2M client secret\n\nCreates a client secret for the machine-to-machine (M2M) application of an active Service Identity that no app installation manages, setting the application up first if needed, and returns the secret with its clientId once; exchange them for M2M access tokens, and never send the secret to other operations. Retry with the same Idempotency-Key, which must be a UUID: a retry returns the status without the secret, and a response with stage application (status recovery_required or cleanup_required) means the application could not be set up and no secret exists. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_CREATE_SERVICE_IDENTITY_CLIENT_SECRET, payload, options)
-
     def delete_organization_oauth_client(
         self, input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.DeleteOrganizationOauthClientResponse]:
-        "Delete an organization OAuth client\n\nQueues deletion of the exact provider application. Retry DELETE to read its current status. Accepted deletion does not promise immediate token revocation."
+    ) -> RawResponse[None]:
+        "Delete an organization OAuth client\n\nDeletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_DELETE_ORGANIZATION_OAUTH_CLIENT, payload, options)
-
-    def delete_organization_oauth_client_secret(
-        self,
-        input: DeleteOrganizationOauthClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> RawResponse[None]:
-        "Revoke an organization OAuth client's secret\n\nStops every secret of the app now, including one still in its grace period."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(
-            _OP_DELETE_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options
-        )
 
     def get_current_organization(
         self,
@@ -6421,16 +6313,9 @@ class SyncRawOrganizationsResource:
     def get_organization_oauth_client(
         self, input: GetOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.GetOrganizationOauthClientResponse]:
-        "Read an organization OAuth client\n\nReturns one third-party OAuth application the organization owns, without its secret. Any member can call it with account credentials. The ETag response header is the value updateOrganizationOauthClient needs in If-Match."
+        "Read an organization OAuth client\n\nReturns one third-party OAuth application the organization owns, with its secret's last characters but never the secret. Any member can call it with account credentials. The ETag response header is the value its writes take in If-Match."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_ORGANIZATION_OAUTH_CLIENT, payload, options)
-
-    def get_organization_oauth_client_secret(
-        self, input: GetOrganizationOauthClientSecretInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetOrganizationOauthClientSecretResponse]:
-        "Read an organization OAuth client's secret\n\nReturns metadata about an OAuth application's secret: the current secret and, after a rotation, the previous one while it still works, with each one's hint, creation and last-use times; the previous one's validUntil is when it stops working, or null when it lasts until the next rotation or revocation. The secret value is never returned. Only Owners and Admins can call it, with account credentials."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_GET_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options)
 
     def get_service_identity(
         self, input: GetServiceIdentityInput, *, options: RequestOptions | None = None
@@ -6477,7 +6362,7 @@ class SyncRawOrganizationsResource:
     def list_organization_oauth_clients(
         self, input: ListOrganizationOauthClientsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListOrganizationOauthClientsResponse]:
-        "List organization OAuth clients\n\nLists the third-party OAuth applications the organization owns, with their metadata but never their secrets, in one unpaginated response. Any member can call it with account credentials."
+        "List organization OAuth clients\n\nLists the third-party OAuth applications the organization owns, never their secrets, in one unpaginated response: an organization has at most 10. Any member can call it with account credentials."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_ORGANIZATION_OAUTH_CLIENTS, payload, options)
 
@@ -6500,7 +6385,7 @@ class SyncRawOrganizationsResource:
     def list_service_identity_credentials(
         self, input: ListServiceIdentityCredentialsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListServiceIdentityCredentialsResponse]:
-        "List Service Identity credential metadata\n\nLists metadata for every API key and client secret of a Service Identity, oldest first, including pending and revoked ones, in one unpaginated response; it never returns secret values. Only Owners and Admins can call it, with account credentials."
+        "List Service Identity credentials\n\nLists a Service Identity's API keys and M2M clients, oldest first, never their secrets, in one unpaginated response: an identity holds at most 10. Only Owners and Admins can call it, with account credentials."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_SERVICE_IDENTITY_CREDENTIALS, payload, options)
 
@@ -6546,37 +6431,17 @@ class SyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REVOKE_ORGANIZATION_INVITATION, payload, options)
 
-    def revoke_service_identity_credential(
-        self, input: RevokeServiceIdentityCredentialInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.RevokeServiceIdentityCredentialResponse]:
-        "Request Service Identity credential revocation\n\nRevokes an API key or client secret of a Service Identity; this can't be undone. An API key stops working shortly after the call, while a client secret gets revocationRequestedAt and stays active until Photon confirms its deletion, and M2M access tokens already issued with it keep working until they expire; repeating the call returns the current state. Owners and Admins can call it with account credentials; send the credential's current version as expectedVersion, because a stale version returns 409, and the required Idempotency-Key header."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_REVOKE_SERVICE_IDENTITY_CREDENTIAL, payload, options)
-
     def rotate_organization_oauth_client_secret(
         self,
         input: RotateOrganizationOauthClientSecretInput,
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.RotateOrganizationOauthClientSecretResponse]:
-        "Rotate an organization OAuth client's secret\n\nMints a new secret, then retires the one it replaces: `normal` keeps the old one working for one hour, `emergency` stops it now. A secret not created through Photon always stops now. Rotating again ends an earlier grace period. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext."
+        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(
             _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options
         )
-
-    def setup_organization_oauth_client_secret(
-        self,
-        input: SetupOrganizationOauthClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> RawResponse[
-        models.SetupOrganizationOauthClientSecretResponse
-        | models.SetupOrganizationOauthClientSecretCreatedResponse
-    ]:
-        "Create an organization OAuth client's secret\n\nMints the app's first secret; once it has one, rotate it instead. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_SETUP_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options)
 
     def subscribe_sso(
         self, input: SubscribeSsoInput, *, options: RequestOptions | None = None
@@ -6616,7 +6481,7 @@ class SyncRawOrganizationsResource:
     def update_organization_oauth_client(
         self, input: UpdateOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.UpdateOrganizationOauthClientResponse]:
-        "Update an organization OAuth client\n\nRequires If-Match from the latest read. Stale versions return 412. A failed response may follow an applied provider update; reread before retrying. Version checking is not provider atomic CAS."
+        "Update an organization OAuth client\n\nRequires If-Match from the latest answer that returned the client. A stale value returns 412; a rotation makes earlier ETags stale too."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_ORGANIZATION_OAUTH_CLIENT, payload, options)
 
@@ -7085,14 +6950,14 @@ class SyncRawProjectsPlatformsResource:
     def update_default_voice_profile(
         self, input: UpdateDefaultVoiceProfileInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VoiceProfile]:
-        "Update default Voice profile\n\nPatches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration uses the profileId returned by this resource. Requires platforms:write bound to the path project."
+        "Update default Voice profile\n\nPatches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration addresses the profile by the id this resource returns. Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_DEFAULT_VOICE_PROFILE, payload, options)
 
     def update_voice_profile(
         self, input: UpdateVoiceProfileInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VoiceProfile]:
-        "Update Voice profile\n\nPatches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{id}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project."
+        "Update Voice profile\n\nPatches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{projectId}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_VOICE_PROFILE, payload, options)
 
@@ -7409,7 +7274,7 @@ class SyncRawProjectsResource:
     def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RetryWebhookDeliveryResponse]:
-        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. expectedAttemptCount is the failed-attempt counter recorded on the delivery and fences stale requests. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
+        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_RETRY_WEBHOOK_DELIVERY, payload, options)
 
@@ -7441,6 +7306,13 @@ class SyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_SET_SPACE_TYPING, payload, options)
 
+    def share_space_profile(
+        self, input: ShareSpaceProfileInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ShareSpaceProfileResponse]:
+        "Share a profile in a Space\n\nSaves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_SHARE_SPACE_PROFILE, payload, options)
+
     def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
@@ -7467,7 +7339,7 @@ class SyncRawProjectsResource:
     ) -> RawResponse[models.Attachment]:
         "Upload attachment\n\nUploads a file and returns its Attachment once ready to download."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True, exclude={"body"})
-        payload["body"] = input.body.root if input.body is not None else None
+        payload["body"] = input.body
         return self._transport.request(_OP_UPLOAD_ATTACHMENT, payload, options)
 
 
@@ -7517,6 +7389,13 @@ class SyncRawAccountResource:
         )
         return self._transport.request(_OP_GET_ACCOUNT, payload, options)
 
+    def get_oauth_grant(
+        self, input: GetOAuthGrantInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.OAuthGrant]:
+        "Get OAuth grant\n\nReturns one of the authenticated user's active grants. A revoked grant answers 404."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_OAUTH_GRANT, payload, options)
+
     def list_account_service_keys(
         self,
         input: ListAccountServiceKeysInput | None = None,
@@ -7529,17 +7408,14 @@ class SyncRawAccountResource:
         )
         return self._transport.request(_OP_LIST_ACCOUNT_SERVICE_KEYS, payload, options)
 
-    def list_authorized_applications(
-        self,
-        input: ListAuthorizedApplicationsInput | None = None,
-        *,
-        options: RequestOptions | None = None,
-    ) -> RawResponse[models.ListAuthorizedApplicationsResponse]:
-        "List connected applications\n\nLists the OAuth applications authorized by the authenticated user."
-        payload = (input or ListAuthorizedApplicationsInput()).model_dump(
+    def list_oauth_grants(
+        self, input: ListOAuthGrantsInput | None = None, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListOAuthGrantsResponse]:
+        "List OAuth grants\n\nLists the applications the authenticated user has connected: one grant per connection, each to one organization and to all or selected projects."
+        payload = (input or ListOAuthGrantsInput()).model_dump(
             mode="json", by_alias=True, exclude_unset=True
         )
-        return self._transport.request(_OP_LIST_AUTHORIZED_APPLICATIONS, payload, options)
+        return self._transport.request(_OP_LIST_OAUTH_GRANTS, payload, options)
 
     def reset_profile_picture(
         self, input: ResetAccountProfilePictureInput, *, options: RequestOptions | None = None
@@ -7555,12 +7431,12 @@ class SyncRawAccountResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REVOKE_ACCOUNT_SERVICE_KEY, payload, options)
 
-    def revoke_authorized_application(
-        self, input: RevokeAuthorizedApplicationInput, *, options: RequestOptions | None = None
+    def revoke_oauth_grant(
+        self, input: RevokeOAuthGrantInput, *, options: RequestOptions | None = None
     ) -> RawResponse[None]:
-        "Revoke connected application\n\nRevokes the authenticated user's grant for one OAuth application."
+        "Revoke OAuth grant\n\nRevokes one grant. Its tokens stop working at once and its refresh token ends; other grants of the same application are untouched. Safe to repeat."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_REVOKE_AUTHORIZED_APPLICATION, payload, options)
+        return self._transport.request(_OP_REVOKE_OAUTH_GRANT, payload, options)
 
     def update(
         self, input: UpdateAccountInput, *, options: RequestOptions | None = None
@@ -7568,6 +7444,13 @@ class SyncRawAccountResource:
         "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_ACCOUNT, payload, options)
+
+    def update_oauth_grant(
+        self, input: UpdateOAuthGrantInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.OAuthGrant]:
+        "Update OAuth grant projects\n\nReplaces the projects a grant covers. Takes effect on the application's next request."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_UPDATE_OAUTH_GRANT, payload, options)
 
 
 class SyncRawSystemResource:
@@ -7583,8 +7466,8 @@ class SyncRawSystemResource:
 
     def redeem_app_installation_delivery(
         self, input: RedeemAppInstallationDeliveryInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.RedeemAppInstallationDeliveryResponse]:
-        "Redeem installation credential\n\nThe registered app backend authenticates with a signed client assertion and a single-use code. Plaintext is returned only once; retries return status and never create another credential."
+    ) -> RawResponse[models.AppInstallationClient]:
+        "Redeem installation code\n\nThe App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REDEEM_APP_INSTALLATION_DELIVERY, payload, options)
 
@@ -7644,10 +7527,10 @@ class SyncRawAuthResource:
         return self._transport.request(_OP_GET_ORGANIZATION_SSO_CONFIGURATION, payload, options)
 
     def list_oauth_scopes(
-        self, input: ListOauthScopesInput | None = None, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ListOauthScopesResponse]:
+        self, input: ListOAuthScopesInput | None = None, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListOAuthScopesResponse]:
         "List OAuth scopes\n\nLists the business permissions available to OAuth applications."
-        payload = (input or ListOauthScopesInput()).model_dump(
+        payload = (input or ListOAuthScopesInput()).model_dump(
             mode="json", by_alias=True, exclude_unset=True
         )
         return self._transport.request(_OP_LIST_OAUTH_SCOPES, payload, options)
@@ -7728,13 +7611,13 @@ class SyncOrganizationsBillingResource:
     def list_credit_activity(
         self, input: ListCreditActivityInput, *, options: RequestOptions | None = None
     ) -> models.ListCreditActivityResponse:
-        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPage as page to read further. This operation does not change billing."
+        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing."
         return (self._raw_resource.list_credit_activity(input, options=options)).data
 
     def list_invoices(
         self, input: ListInvoicesInput, *, options: RequestOptions | None = None
     ) -> models.ListInvoicesResponse:
-        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextCursor as cursor to read further. Listing invoices does not make a payment or modify a subscription."
+        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription."
         return (self._raw_resource.list_invoices(input, options=options)).data
 
     def preview_organization_change(
@@ -7841,8 +7724,11 @@ class SyncOrganizationsResource:
 
     def create_organization_oauth_client(
         self, input: CreateOrganizationOauthClientInput, *, options: RequestOptions | None = None
-    ) -> models.CreateOrganizationOauthClientResponse:
-        "Create an organization OAuth client\n\nUse the same UUID Idempotency-Key and payload when retrying. Unknown provider outcomes require recovery; do not use a new key to retry an uncertain creation."
+    ) -> (
+        models.CreateOrganizationOauthClientResponse
+        | models.CreateOrganizationOauthClientCreatedResponse
+    ):
+        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application."
         return (self._raw_resource.create_organization_oauth_client(input, options=options)).data
 
     def create_service_identity(
@@ -7853,37 +7739,18 @@ class SyncOrganizationsResource:
 
     def create_service_identity_api_key(
         self, input: CreateServiceIdentityApiKeyInput, *, options: RequestOptions | None = None
-    ) -> models.CreateServiceIdentityApiKeyResponse:
-        "Create a one-time Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. Only a response with status created returns the key's value, so store it securely; retry with the same Idempotency-Key, which must be a UUID: a retry returns the key's status without the value, and status recovery_required means the value was not delivered and can't be retrieved. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409."
+    ) -> (
+        models.CreateServiceIdentityApiKeyResponse
+        | models.CreateServiceIdentityApiKeyCreatedResponse
+    ):
+        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
         return (self._raw_resource.create_service_identity_api_key(input, options=options)).data
-
-    def create_service_identity_client_secret(
-        self,
-        input: CreateServiceIdentityClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> models.CreateServiceIdentityClientSecretResponse:
-        "Create a one-time Service Identity M2M client secret\n\nCreates a client secret for the machine-to-machine (M2M) application of an active Service Identity that no app installation manages, setting the application up first if needed, and returns the secret with its clientId once; exchange them for M2M access tokens, and never send the secret to other operations. Retry with the same Idempotency-Key, which must be a UUID: a retry returns the status without the secret, and a response with stage application (status recovery_required or cleanup_required) means the application could not be set up and no secret exists. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409."
-        return (
-            self._raw_resource.create_service_identity_client_secret(input, options=options)
-        ).data
 
     def delete_organization_oauth_client(
         self, input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None
-    ) -> models.DeleteOrganizationOauthClientResponse:
-        "Delete an organization OAuth client\n\nQueues deletion of the exact provider application. Retry DELETE to read its current status. Accepted deletion does not promise immediate token revocation."
-        return (self._raw_resource.delete_organization_oauth_client(input, options=options)).data
-
-    def delete_organization_oauth_client_secret(
-        self,
-        input: DeleteOrganizationOauthClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
     ) -> None:
-        "Revoke an organization OAuth client's secret\n\nStops every secret of the app now, including one still in its grace period."
-        return (
-            self._raw_resource.delete_organization_oauth_client_secret(input, options=options)
-        ).data
+        "Delete an organization OAuth client\n\nDeletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404."
+        return (self._raw_resource.delete_organization_oauth_client(input, options=options)).data
 
     def get_current_organization(
         self,
@@ -7903,16 +7770,8 @@ class SyncOrganizationsResource:
     def get_organization_oauth_client(
         self, input: GetOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> models.GetOrganizationOauthClientResponse:
-        "Read an organization OAuth client\n\nReturns one third-party OAuth application the organization owns, without its secret. Any member can call it with account credentials. The ETag response header is the value updateOrganizationOauthClient needs in If-Match."
+        "Read an organization OAuth client\n\nReturns one third-party OAuth application the organization owns, with its secret's last characters but never the secret. Any member can call it with account credentials. The ETag response header is the value its writes take in If-Match."
         return (self._raw_resource.get_organization_oauth_client(input, options=options)).data
-
-    def get_organization_oauth_client_secret(
-        self, input: GetOrganizationOauthClientSecretInput, *, options: RequestOptions | None = None
-    ) -> models.GetOrganizationOauthClientSecretResponse:
-        "Read an organization OAuth client's secret\n\nReturns metadata about an OAuth application's secret: the current secret and, after a rotation, the previous one while it still works, with each one's hint, creation and last-use times; the previous one's validUntil is when it stops working, or null when it lasts until the next rotation or revocation. The secret value is never returned. Only Owners and Admins can call it, with account credentials."
-        return (
-            self._raw_resource.get_organization_oauth_client_secret(input, options=options)
-        ).data
 
     def get_service_identity(
         self, input: GetServiceIdentityInput, *, options: RequestOptions | None = None
@@ -7953,7 +7812,7 @@ class SyncOrganizationsResource:
     def list_organization_oauth_clients(
         self, input: ListOrganizationOauthClientsInput, *, options: RequestOptions | None = None
     ) -> models.ListOrganizationOauthClientsResponse:
-        "List organization OAuth clients\n\nLists the third-party OAuth applications the organization owns, with their metadata but never their secrets, in one unpaginated response. Any member can call it with account credentials."
+        "List organization OAuth clients\n\nLists the third-party OAuth applications the organization owns, never their secrets, in one unpaginated response: an organization has at most 10. Any member can call it with account credentials."
         return (self._raw_resource.list_organization_oauth_clients(input, options=options)).data
 
     def list_organizations(
@@ -7971,7 +7830,7 @@ class SyncOrganizationsResource:
     def list_service_identity_credentials(
         self, input: ListServiceIdentityCredentialsInput, *, options: RequestOptions | None = None
     ) -> models.ListServiceIdentityCredentialsResponse:
-        "List Service Identity credential metadata\n\nLists metadata for every API key and client secret of a Service Identity, oldest first, including pending and revoked ones, in one unpaginated response; it never returns secret values. Only Owners and Admins can call it, with account credentials."
+        "List Service Identity credentials\n\nLists a Service Identity's API keys and M2M clients, oldest first, never their secrets, in one unpaginated response: an identity holds at most 10. Only Owners and Admins can call it, with account credentials."
         return (self._raw_resource.list_service_identity_credentials(input, options=options)).data
 
     def list_service_identity_permissions(
@@ -8010,35 +7869,15 @@ class SyncOrganizationsResource:
         "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds."
         return (self._raw_resource.revoke_organization_invitation(input, options=options)).data
 
-    def revoke_service_identity_credential(
-        self, input: RevokeServiceIdentityCredentialInput, *, options: RequestOptions | None = None
-    ) -> models.RevokeServiceIdentityCredentialResponse:
-        "Request Service Identity credential revocation\n\nRevokes an API key or client secret of a Service Identity; this can't be undone. An API key stops working shortly after the call, while a client secret gets revocationRequestedAt and stays active until Photon confirms its deletion, and M2M access tokens already issued with it keep working until they expire; repeating the call returns the current state. Owners and Admins can call it with account credentials; send the credential's current version as expectedVersion, because a stale version returns 409, and the required Idempotency-Key header."
-        return (self._raw_resource.revoke_service_identity_credential(input, options=options)).data
-
     def rotate_organization_oauth_client_secret(
         self,
         input: RotateOrganizationOauthClientSecretInput,
         *,
         options: RequestOptions | None = None,
     ) -> models.RotateOrganizationOauthClientSecretResponse:
-        "Rotate an organization OAuth client's secret\n\nMints a new secret, then retires the one it replaces: `normal` keeps the old one working for one hour, `emergency` stops it now. A secret not created through Photon always stops now. Rotating again ends an earlier grace period. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext."
+        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced."
         return (
             self._raw_resource.rotate_organization_oauth_client_secret(input, options=options)
-        ).data
-
-    def setup_organization_oauth_client_secret(
-        self,
-        input: SetupOrganizationOauthClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> (
-        models.SetupOrganizationOauthClientSecretResponse
-        | models.SetupOrganizationOauthClientSecretCreatedResponse
-    ):
-        "Create an organization OAuth client's secret\n\nMints the app's first secret; once it has one, rotate it instead. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext."
-        return (
-            self._raw_resource.setup_organization_oauth_client_secret(input, options=options)
         ).data
 
     def subscribe_sso(
@@ -8074,7 +7913,7 @@ class SyncOrganizationsResource:
     def update_organization_oauth_client(
         self, input: UpdateOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> models.UpdateOrganizationOauthClientResponse:
-        "Update an organization OAuth client\n\nRequires If-Match from the latest read. Stale versions return 412. A failed response may follow an applied provider update; reread before retrying. Version checking is not provider atomic CAS."
+        "Update an organization OAuth client\n\nRequires If-Match from the latest answer that returned the client. A stale value returns 412; a rotation makes earlier ETags stale too."
         return (self._raw_resource.update_organization_oauth_client(input, options=options)).data
 
     def update_service_identity(
@@ -8490,13 +8329,13 @@ class SyncProjectsPlatformsResource:
     def update_default_voice_profile(
         self, input: UpdateDefaultVoiceProfileInput, *, options: RequestOptions | None = None
     ) -> models.VoiceProfile:
-        "Update default Voice profile\n\nPatches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration uses the profileId returned by this resource. Requires platforms:write bound to the path project."
+        "Update default Voice profile\n\nPatches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration addresses the profile by the id this resource returns. Requires platforms:write bound to the path project."
         return (self._raw_resource.update_default_voice_profile(input, options=options)).data
 
     def update_voice_profile(
         self, input: UpdateVoiceProfileInput, *, options: RequestOptions | None = None
     ) -> models.VoiceProfile:
-        "Update Voice profile\n\nPatches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{id}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project."
+        "Update Voice profile\n\nPatches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{projectId}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project."
         return (self._raw_resource.update_voice_profile(input, options=options)).data
 
     def update_voice_profile_inbound(
@@ -8771,7 +8610,7 @@ class SyncProjectsResource:
     def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
     ) -> models.RetryWebhookDeliveryResponse:
-        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. expectedAttemptCount is the failed-attempt counter recorded on the delivery and fences stale requests. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
+        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
         return (self._raw_resource.retry_webhook_delivery(input, options=options)).data
 
     def revoke_project_api_key(
@@ -8797,6 +8636,12 @@ class SyncProjectsResource:
     ) -> models.SetSpaceTypingResponse:
         "Set typing in a Space\n\nSaves one transient typing update as an authorized Agent in this Space. Returns the dispatched Message with HTTP 202. Successful provider handoff ends in accepted; rejection or expiry ends in failed. Repeat true to refresh; false stops where supported. Callers control refreshes. Unsupported platforms return OPERATION_UNAVAILABLE."
         return (self._raw_resource.set_space_typing(input, options=options)).data
+
+    def share_space_profile(
+        self, input: ShareSpaceProfileInput, *, options: RequestOptions | None = None
+    ) -> models.ShareSpaceProfileResponse:
+        "Share a profile in a Space\n\nSaves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE."
+        return (self._raw_resource.share_space_profile(input, options=options)).data
 
     def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
@@ -8860,6 +8705,12 @@ class SyncAccountResource:
         "Get account\n\nReturns the profile of the authenticated account. The account is selected from the credential rather than a request parameter. A missing or deleted account is reported as an error instead of an empty profile."
         return (self._raw_resource.get(input, options=options)).data
 
+    def get_oauth_grant(
+        self, input: GetOAuthGrantInput, *, options: RequestOptions | None = None
+    ) -> models.OAuthGrant:
+        "Get OAuth grant\n\nReturns one of the authenticated user's active grants. A revoked grant answers 404."
+        return (self._raw_resource.get_oauth_grant(input, options=options)).data
+
     def list_account_service_keys(
         self,
         input: ListAccountServiceKeysInput | None = None,
@@ -8869,14 +8720,11 @@ class SyncAccountResource:
         "List Account Service Keys\n\nReturns metadata for the authenticated account's unrevoked service keys, including expired keys, ordered newest first. Secret values are not returned; a key's credential is disclosed only when that key is created."
         return (self._raw_resource.list_account_service_keys(input, options=options)).data
 
-    def list_authorized_applications(
-        self,
-        input: ListAuthorizedApplicationsInput | None = None,
-        *,
-        options: RequestOptions | None = None,
-    ) -> models.ListAuthorizedApplicationsResponse:
-        "List connected applications\n\nLists the OAuth applications authorized by the authenticated user."
-        return (self._raw_resource.list_authorized_applications(input, options=options)).data
+    def list_oauth_grants(
+        self, input: ListOAuthGrantsInput | None = None, *, options: RequestOptions | None = None
+    ) -> models.ListOAuthGrantsResponse:
+        "List OAuth grants\n\nLists the applications the authenticated user has connected: one grant per connection, each to one organization and to all or selected projects."
+        return (self._raw_resource.list_oauth_grants(input, options=options)).data
 
     def reset_profile_picture(
         self, input: ResetAccountProfilePictureInput, *, options: RequestOptions | None = None
@@ -8890,17 +8738,23 @@ class SyncAccountResource:
         "Revoke Account Service Key\n\nRevokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key. Supply the required Idempotency-Key header."
         return (self._raw_resource.revoke_account_service_key(input, options=options)).data
 
-    def revoke_authorized_application(
-        self, input: RevokeAuthorizedApplicationInput, *, options: RequestOptions | None = None
+    def revoke_oauth_grant(
+        self, input: RevokeOAuthGrantInput, *, options: RequestOptions | None = None
     ) -> None:
-        "Revoke connected application\n\nRevokes the authenticated user's grant for one OAuth application."
-        return (self._raw_resource.revoke_authorized_application(input, options=options)).data
+        "Revoke OAuth grant\n\nRevokes one grant. Its tokens stop working at once and its refresh token ends; other grants of the same application are untouched. Safe to repeat."
+        return (self._raw_resource.revoke_oauth_grant(input, options=options)).data
 
     def update(
         self, input: UpdateAccountInput, *, options: RequestOptions | None = None
     ) -> models.Account:
         "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header."
         return (self._raw_resource.update(input, options=options)).data
+
+    def update_oauth_grant(
+        self, input: UpdateOAuthGrantInput, *, options: RequestOptions | None = None
+    ) -> models.OAuthGrant:
+        "Update OAuth grant projects\n\nReplaces the projects a grant covers. Takes effect on the application's next request."
+        return (self._raw_resource.update_oauth_grant(input, options=options)).data
 
 
 class SyncSystemResource:
@@ -8915,8 +8769,8 @@ class SyncSystemResource:
 
     def redeem_app_installation_delivery(
         self, input: RedeemAppInstallationDeliveryInput, *, options: RequestOptions | None = None
-    ) -> models.RedeemAppInstallationDeliveryResponse:
-        "Redeem installation credential\n\nThe registered app backend authenticates with a signed client assertion and a single-use code. Plaintext is returned only once; retries return status and never create another credential."
+    ) -> models.AppInstallationClient:
+        "Redeem installation code\n\nThe App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion."
         return (self._raw_resource.redeem_app_installation_delivery(input, options=options)).data
 
 
@@ -8967,8 +8821,8 @@ class SyncAuthResource:
         return (self._raw_resource.get_organization_sso_configuration(input, options=options)).data
 
     def list_oauth_scopes(
-        self, input: ListOauthScopesInput | None = None, *, options: RequestOptions | None = None
-    ) -> models.ListOauthScopesResponse:
+        self, input: ListOAuthScopesInput | None = None, *, options: RequestOptions | None = None
+    ) -> models.ListOAuthScopesResponse:
         "List OAuth scopes\n\nLists the business permissions available to OAuth applications."
         return (self._raw_resource.list_oauth_scopes(input, options=options)).data
 
@@ -9054,14 +8908,14 @@ class AsyncRawOrganizationsBillingResource:
     async def list_credit_activity(
         self, input: ListCreditActivityInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListCreditActivityResponse]:
-        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPage as page to read further. This operation does not change billing."
+        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_CREDIT_ACTIVITY, payload, options)
 
     async def list_invoices(
         self, input: ListInvoicesInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListInvoicesResponse]:
-        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextCursor as cursor to read further. Listing invoices does not make a payment or modify a subscription."
+        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_INVOICES, payload, options)
 
@@ -9186,8 +9040,11 @@ class AsyncRawOrganizationsResource:
 
     async def create_organization_oauth_client(
         self, input: CreateOrganizationOauthClientInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.CreateOrganizationOauthClientResponse]:
-        "Create an organization OAuth client\n\nUse the same UUID Idempotency-Key and payload when retrying. Unknown provider outcomes require recovery; do not use a new key to retry an uncertain creation."
+    ) -> RawResponse[
+        models.CreateOrganizationOauthClientResponse
+        | models.CreateOrganizationOauthClientCreatedResponse
+    ]:
+        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_ORGANIZATION_OAUTH_CLIENT, payload, options)
 
@@ -9200,41 +9057,20 @@ class AsyncRawOrganizationsResource:
 
     async def create_service_identity_api_key(
         self, input: CreateServiceIdentityApiKeyInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.CreateServiceIdentityApiKeyResponse]:
-        "Create a one-time Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. Only a response with status created returns the key's value, so store it securely; retry with the same Idempotency-Key, which must be a UUID: a retry returns the key's status without the value, and status recovery_required means the value was not delivered and can't be retrieved. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409."
+    ) -> RawResponse[
+        models.CreateServiceIdentityApiKeyResponse
+        | models.CreateServiceIdentityApiKeyCreatedResponse
+    ]:
+        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_SERVICE_IDENTITY_API_KEY, payload, options)
 
-    async def create_service_identity_client_secret(
-        self,
-        input: CreateServiceIdentityClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> RawResponse[models.CreateServiceIdentityClientSecretResponse]:
-        "Create a one-time Service Identity M2M client secret\n\nCreates a client secret for the machine-to-machine (M2M) application of an active Service Identity that no app installation manages, setting the application up first if needed, and returns the secret with its clientId once; exchange them for M2M access tokens, and never send the secret to other operations. Retry with the same Idempotency-Key, which must be a UUID: a retry returns the status without the secret, and a response with stage application (status recovery_required or cleanup_required) means the application could not be set up and no secret exists. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(
-            _OP_CREATE_SERVICE_IDENTITY_CLIENT_SECRET, payload, options
-        )
-
     async def delete_organization_oauth_client(
         self, input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.DeleteOrganizationOauthClientResponse]:
-        "Delete an organization OAuth client\n\nQueues deletion of the exact provider application. Retry DELETE to read its current status. Accepted deletion does not promise immediate token revocation."
+    ) -> RawResponse[None]:
+        "Delete an organization OAuth client\n\nDeletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_DELETE_ORGANIZATION_OAUTH_CLIENT, payload, options)
-
-    async def delete_organization_oauth_client_secret(
-        self,
-        input: DeleteOrganizationOauthClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> RawResponse[None]:
-        "Revoke an organization OAuth client's secret\n\nStops every secret of the app now, including one still in its grace period."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(
-            _OP_DELETE_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options
-        )
 
     async def get_current_organization(
         self,
@@ -9258,18 +9094,9 @@ class AsyncRawOrganizationsResource:
     async def get_organization_oauth_client(
         self, input: GetOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.GetOrganizationOauthClientResponse]:
-        "Read an organization OAuth client\n\nReturns one third-party OAuth application the organization owns, without its secret. Any member can call it with account credentials. The ETag response header is the value updateOrganizationOauthClient needs in If-Match."
+        "Read an organization OAuth client\n\nReturns one third-party OAuth application the organization owns, with its secret's last characters but never the secret. Any member can call it with account credentials. The ETag response header is the value its writes take in If-Match."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_ORGANIZATION_OAUTH_CLIENT, payload, options)
-
-    async def get_organization_oauth_client_secret(
-        self, input: GetOrganizationOauthClientSecretInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetOrganizationOauthClientSecretResponse]:
-        "Read an organization OAuth client's secret\n\nReturns metadata about an OAuth application's secret: the current secret and, after a rotation, the previous one while it still works, with each one's hint, creation and last-use times; the previous one's validUntil is when it stops working, or null when it lasts until the next rotation or revocation. The secret value is never returned. Only Owners and Admins can call it, with account credentials."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(
-            _OP_GET_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options
-        )
 
     async def get_service_identity(
         self, input: GetServiceIdentityInput, *, options: RequestOptions | None = None
@@ -9316,7 +9143,7 @@ class AsyncRawOrganizationsResource:
     async def list_organization_oauth_clients(
         self, input: ListOrganizationOauthClientsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListOrganizationOauthClientsResponse]:
-        "List organization OAuth clients\n\nLists the third-party OAuth applications the organization owns, with their metadata but never their secrets, in one unpaginated response. Any member can call it with account credentials."
+        "List organization OAuth clients\n\nLists the third-party OAuth applications the organization owns, never their secrets, in one unpaginated response: an organization has at most 10. Any member can call it with account credentials."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_ORGANIZATION_OAUTH_CLIENTS, payload, options)
 
@@ -9339,7 +9166,7 @@ class AsyncRawOrganizationsResource:
     async def list_service_identity_credentials(
         self, input: ListServiceIdentityCredentialsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListServiceIdentityCredentialsResponse]:
-        "List Service Identity credential metadata\n\nLists metadata for every API key and client secret of a Service Identity, oldest first, including pending and revoked ones, in one unpaginated response; it never returns secret values. Only Owners and Admins can call it, with account credentials."
+        "List Service Identity credentials\n\nLists a Service Identity's API keys and M2M clients, oldest first, never their secrets, in one unpaginated response: an identity holds at most 10. Only Owners and Admins can call it, with account credentials."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_LIST_SERVICE_IDENTITY_CREDENTIALS, payload, options
@@ -9389,40 +9216,16 @@ class AsyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REVOKE_ORGANIZATION_INVITATION, payload, options)
 
-    async def revoke_service_identity_credential(
-        self, input: RevokeServiceIdentityCredentialInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.RevokeServiceIdentityCredentialResponse]:
-        "Request Service Identity credential revocation\n\nRevokes an API key or client secret of a Service Identity; this can't be undone. An API key stops working shortly after the call, while a client secret gets revocationRequestedAt and stays active until Photon confirms its deletion, and M2M access tokens already issued with it keep working until they expire; repeating the call returns the current state. Owners and Admins can call it with account credentials; send the credential's current version as expectedVersion, because a stale version returns 409, and the required Idempotency-Key header."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(
-            _OP_REVOKE_SERVICE_IDENTITY_CREDENTIAL, payload, options
-        )
-
     async def rotate_organization_oauth_client_secret(
         self,
         input: RotateOrganizationOauthClientSecretInput,
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.RotateOrganizationOauthClientSecretResponse]:
-        "Rotate an organization OAuth client's secret\n\nMints a new secret, then retires the one it replaces: `normal` keeps the old one working for one hour, `emergency` stops it now. A secret not created through Photon always stops now. Rotating again ends an earlier grace period. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext."
+        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options
-        )
-
-    async def setup_organization_oauth_client_secret(
-        self,
-        input: SetupOrganizationOauthClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> RawResponse[
-        models.SetupOrganizationOauthClientSecretResponse
-        | models.SetupOrganizationOauthClientSecretCreatedResponse
-    ]:
-        "Create an organization OAuth client's secret\n\nMints the app's first secret; once it has one, rotate it instead. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(
-            _OP_SETUP_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options
         )
 
     async def subscribe_sso(
@@ -9463,7 +9266,7 @@ class AsyncRawOrganizationsResource:
     async def update_organization_oauth_client(
         self, input: UpdateOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.UpdateOrganizationOauthClientResponse]:
-        "Update an organization OAuth client\n\nRequires If-Match from the latest read. Stale versions return 412. A failed response may follow an applied provider update; reread before retrying. Version checking is not provider atomic CAS."
+        "Update an organization OAuth client\n\nRequires If-Match from the latest answer that returned the client. A stale value returns 412; a rotation makes earlier ETags stale too."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_ORGANIZATION_OAUTH_CLIENT, payload, options)
 
@@ -9950,14 +9753,14 @@ class AsyncRawProjectsPlatformsResource:
     async def update_default_voice_profile(
         self, input: UpdateDefaultVoiceProfileInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VoiceProfile]:
-        "Update default Voice profile\n\nPatches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration uses the profileId returned by this resource. Requires platforms:write bound to the path project."
+        "Update default Voice profile\n\nPatches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration addresses the profile by the id this resource returns. Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_DEFAULT_VOICE_PROFILE, payload, options)
 
     async def update_voice_profile(
         self, input: UpdateVoiceProfileInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VoiceProfile]:
-        "Update Voice profile\n\nPatches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{id}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project."
+        "Update Voice profile\n\nPatches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{projectId}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_VOICE_PROFILE, payload, options)
 
@@ -10276,7 +10079,7 @@ class AsyncRawProjectsResource:
     async def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RetryWebhookDeliveryResponse]:
-        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. expectedAttemptCount is the failed-attempt counter recorded on the delivery and fences stale requests. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
+        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_RETRY_WEBHOOK_DELIVERY, payload, options)
 
@@ -10308,6 +10111,13 @@ class AsyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_SET_SPACE_TYPING, payload, options)
 
+    async def share_space_profile(
+        self, input: ShareSpaceProfileInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ShareSpaceProfileResponse]:
+        "Share a profile in a Space\n\nSaves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_SHARE_SPACE_PROFILE, payload, options)
+
     async def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
@@ -10334,7 +10144,7 @@ class AsyncRawProjectsResource:
     ) -> RawResponse[models.Attachment]:
         "Upload attachment\n\nUploads a file and returns its Attachment once ready to download."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True, exclude={"body"})
-        payload["body"] = input.body.root if input.body is not None else None
+        payload["body"] = input.body
         return await self._transport.request(_OP_UPLOAD_ATTACHMENT, payload, options)
 
 
@@ -10386,6 +10196,13 @@ class AsyncRawAccountResource:
         )
         return await self._transport.request(_OP_GET_ACCOUNT, payload, options)
 
+    async def get_oauth_grant(
+        self, input: GetOAuthGrantInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.OAuthGrant]:
+        "Get OAuth grant\n\nReturns one of the authenticated user's active grants. A revoked grant answers 404."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_OAUTH_GRANT, payload, options)
+
     async def list_account_service_keys(
         self,
         input: ListAccountServiceKeysInput | None = None,
@@ -10398,17 +10215,14 @@ class AsyncRawAccountResource:
         )
         return await self._transport.request(_OP_LIST_ACCOUNT_SERVICE_KEYS, payload, options)
 
-    async def list_authorized_applications(
-        self,
-        input: ListAuthorizedApplicationsInput | None = None,
-        *,
-        options: RequestOptions | None = None,
-    ) -> RawResponse[models.ListAuthorizedApplicationsResponse]:
-        "List connected applications\n\nLists the OAuth applications authorized by the authenticated user."
-        payload = (input or ListAuthorizedApplicationsInput()).model_dump(
+    async def list_oauth_grants(
+        self, input: ListOAuthGrantsInput | None = None, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListOAuthGrantsResponse]:
+        "List OAuth grants\n\nLists the applications the authenticated user has connected: one grant per connection, each to one organization and to all or selected projects."
+        payload = (input or ListOAuthGrantsInput()).model_dump(
             mode="json", by_alias=True, exclude_unset=True
         )
-        return await self._transport.request(_OP_LIST_AUTHORIZED_APPLICATIONS, payload, options)
+        return await self._transport.request(_OP_LIST_OAUTH_GRANTS, payload, options)
 
     async def reset_profile_picture(
         self, input: ResetAccountProfilePictureInput, *, options: RequestOptions | None = None
@@ -10424,12 +10238,12 @@ class AsyncRawAccountResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REVOKE_ACCOUNT_SERVICE_KEY, payload, options)
 
-    async def revoke_authorized_application(
-        self, input: RevokeAuthorizedApplicationInput, *, options: RequestOptions | None = None
+    async def revoke_oauth_grant(
+        self, input: RevokeOAuthGrantInput, *, options: RequestOptions | None = None
     ) -> RawResponse[None]:
-        "Revoke connected application\n\nRevokes the authenticated user's grant for one OAuth application."
+        "Revoke OAuth grant\n\nRevokes one grant. Its tokens stop working at once and its refresh token ends; other grants of the same application are untouched. Safe to repeat."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_REVOKE_AUTHORIZED_APPLICATION, payload, options)
+        return await self._transport.request(_OP_REVOKE_OAUTH_GRANT, payload, options)
 
     async def update(
         self, input: UpdateAccountInput, *, options: RequestOptions | None = None
@@ -10437,6 +10251,13 @@ class AsyncRawAccountResource:
         "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_ACCOUNT, payload, options)
+
+    async def update_oauth_grant(
+        self, input: UpdateOAuthGrantInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.OAuthGrant]:
+        "Update OAuth grant projects\n\nReplaces the projects a grant covers. Takes effect on the application's next request."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_UPDATE_OAUTH_GRANT, payload, options)
 
 
 class AsyncRawSystemResource:
@@ -10452,8 +10273,8 @@ class AsyncRawSystemResource:
 
     async def redeem_app_installation_delivery(
         self, input: RedeemAppInstallationDeliveryInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.RedeemAppInstallationDeliveryResponse]:
-        "Redeem installation credential\n\nThe registered app backend authenticates with a signed client assertion and a single-use code. Plaintext is returned only once; retries return status and never create another credential."
+    ) -> RawResponse[models.AppInstallationClient]:
+        "Redeem installation code\n\nThe App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REDEEM_APP_INSTALLATION_DELIVERY, payload, options)
 
@@ -10519,10 +10340,10 @@ class AsyncRawAuthResource:
         )
 
     async def list_oauth_scopes(
-        self, input: ListOauthScopesInput | None = None, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ListOauthScopesResponse]:
+        self, input: ListOAuthScopesInput | None = None, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListOAuthScopesResponse]:
         "List OAuth scopes\n\nLists the business permissions available to OAuth applications."
-        payload = (input or ListOauthScopesInput()).model_dump(
+        payload = (input or ListOAuthScopesInput()).model_dump(
             mode="json", by_alias=True, exclude_unset=True
         )
         return await self._transport.request(_OP_LIST_OAUTH_SCOPES, payload, options)
@@ -10613,13 +10434,13 @@ class AsyncOrganizationsBillingResource:
     async def list_credit_activity(
         self, input: ListCreditActivityInput, *, options: RequestOptions | None = None
     ) -> models.ListCreditActivityResponse:
-        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPage as page to read further. This operation does not change billing."
+        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing."
         return (await self._raw_resource.list_credit_activity(input, options=options)).data
 
     async def list_invoices(
         self, input: ListInvoicesInput, *, options: RequestOptions | None = None
     ) -> models.ListInvoicesResponse:
-        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextCursor as cursor to read further. Listing invoices does not make a payment or modify a subscription."
+        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription."
         return (await self._raw_resource.list_invoices(input, options=options)).data
 
     async def preview_organization_change(
@@ -10734,8 +10555,11 @@ class AsyncOrganizationsResource:
 
     async def create_organization_oauth_client(
         self, input: CreateOrganizationOauthClientInput, *, options: RequestOptions | None = None
-    ) -> models.CreateOrganizationOauthClientResponse:
-        "Create an organization OAuth client\n\nUse the same UUID Idempotency-Key and payload when retrying. Unknown provider outcomes require recovery; do not use a new key to retry an uncertain creation."
+    ) -> (
+        models.CreateOrganizationOauthClientResponse
+        | models.CreateOrganizationOauthClientCreatedResponse
+    ):
+        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application."
         return (
             await self._raw_resource.create_organization_oauth_client(input, options=options)
         ).data
@@ -10748,40 +10572,21 @@ class AsyncOrganizationsResource:
 
     async def create_service_identity_api_key(
         self, input: CreateServiceIdentityApiKeyInput, *, options: RequestOptions | None = None
-    ) -> models.CreateServiceIdentityApiKeyResponse:
-        "Create a one-time Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. Only a response with status created returns the key's value, so store it securely; retry with the same Idempotency-Key, which must be a UUID: a retry returns the key's status without the value, and status recovery_required means the value was not delivered and can't be retrieved. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409."
+    ) -> (
+        models.CreateServiceIdentityApiKeyResponse
+        | models.CreateServiceIdentityApiKeyCreatedResponse
+    ):
+        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
         return (
             await self._raw_resource.create_service_identity_api_key(input, options=options)
         ).data
 
-    async def create_service_identity_client_secret(
-        self,
-        input: CreateServiceIdentityClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> models.CreateServiceIdentityClientSecretResponse:
-        "Create a one-time Service Identity M2M client secret\n\nCreates a client secret for the machine-to-machine (M2M) application of an active Service Identity that no app installation manages, setting the application up first if needed, and returns the secret with its clientId once; exchange them for M2M access tokens, and never send the secret to other operations. Retry with the same Idempotency-Key, which must be a UUID: a retry returns the status without the secret, and a response with stage application (status recovery_required or cleanup_required) means the application could not be set up and no secret exists. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409."
-        return (
-            await self._raw_resource.create_service_identity_client_secret(input, options=options)
-        ).data
-
     async def delete_organization_oauth_client(
         self, input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None
-    ) -> models.DeleteOrganizationOauthClientResponse:
-        "Delete an organization OAuth client\n\nQueues deletion of the exact provider application. Retry DELETE to read its current status. Accepted deletion does not promise immediate token revocation."
+    ) -> None:
+        "Delete an organization OAuth client\n\nDeletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404."
         return (
             await self._raw_resource.delete_organization_oauth_client(input, options=options)
-        ).data
-
-    async def delete_organization_oauth_client_secret(
-        self,
-        input: DeleteOrganizationOauthClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> None:
-        "Revoke an organization OAuth client's secret\n\nStops every secret of the app now, including one still in its grace period."
-        return (
-            await self._raw_resource.delete_organization_oauth_client_secret(input, options=options)
         ).data
 
     async def get_current_organization(
@@ -10802,16 +10607,8 @@ class AsyncOrganizationsResource:
     async def get_organization_oauth_client(
         self, input: GetOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> models.GetOrganizationOauthClientResponse:
-        "Read an organization OAuth client\n\nReturns one third-party OAuth application the organization owns, without its secret. Any member can call it with account credentials. The ETag response header is the value updateOrganizationOauthClient needs in If-Match."
+        "Read an organization OAuth client\n\nReturns one third-party OAuth application the organization owns, with its secret's last characters but never the secret. Any member can call it with account credentials. The ETag response header is the value its writes take in If-Match."
         return (await self._raw_resource.get_organization_oauth_client(input, options=options)).data
-
-    async def get_organization_oauth_client_secret(
-        self, input: GetOrganizationOauthClientSecretInput, *, options: RequestOptions | None = None
-    ) -> models.GetOrganizationOauthClientSecretResponse:
-        "Read an organization OAuth client's secret\n\nReturns metadata about an OAuth application's secret: the current secret and, after a rotation, the previous one while it still works, with each one's hint, creation and last-use times; the previous one's validUntil is when it stops working, or null when it lasts until the next rotation or revocation. The secret value is never returned. Only Owners and Admins can call it, with account credentials."
-        return (
-            await self._raw_resource.get_organization_oauth_client_secret(input, options=options)
-        ).data
 
     async def get_service_identity(
         self, input: GetServiceIdentityInput, *, options: RequestOptions | None = None
@@ -10852,7 +10649,7 @@ class AsyncOrganizationsResource:
     async def list_organization_oauth_clients(
         self, input: ListOrganizationOauthClientsInput, *, options: RequestOptions | None = None
     ) -> models.ListOrganizationOauthClientsResponse:
-        "List organization OAuth clients\n\nLists the third-party OAuth applications the organization owns, with their metadata but never their secrets, in one unpaginated response. Any member can call it with account credentials."
+        "List organization OAuth clients\n\nLists the third-party OAuth applications the organization owns, never their secrets, in one unpaginated response: an organization has at most 10. Any member can call it with account credentials."
         return (
             await self._raw_resource.list_organization_oauth_clients(input, options=options)
         ).data
@@ -10872,7 +10669,7 @@ class AsyncOrganizationsResource:
     async def list_service_identity_credentials(
         self, input: ListServiceIdentityCredentialsInput, *, options: RequestOptions | None = None
     ) -> models.ListServiceIdentityCredentialsResponse:
-        "List Service Identity credential metadata\n\nLists metadata for every API key and client secret of a Service Identity, oldest first, including pending and revoked ones, in one unpaginated response; it never returns secret values. Only Owners and Admins can call it, with account credentials."
+        "List Service Identity credentials\n\nLists a Service Identity's API keys and M2M clients, oldest first, never their secrets, in one unpaginated response: an identity holds at most 10. Only Owners and Admins can call it, with account credentials."
         return (
             await self._raw_resource.list_service_identity_credentials(input, options=options)
         ).data
@@ -10921,37 +10718,15 @@ class AsyncOrganizationsResource:
             await self._raw_resource.revoke_organization_invitation(input, options=options)
         ).data
 
-    async def revoke_service_identity_credential(
-        self, input: RevokeServiceIdentityCredentialInput, *, options: RequestOptions | None = None
-    ) -> models.RevokeServiceIdentityCredentialResponse:
-        "Request Service Identity credential revocation\n\nRevokes an API key or client secret of a Service Identity; this can't be undone. An API key stops working shortly after the call, while a client secret gets revocationRequestedAt and stays active until Photon confirms its deletion, and M2M access tokens already issued with it keep working until they expire; repeating the call returns the current state. Owners and Admins can call it with account credentials; send the credential's current version as expectedVersion, because a stale version returns 409, and the required Idempotency-Key header."
-        return (
-            await self._raw_resource.revoke_service_identity_credential(input, options=options)
-        ).data
-
     async def rotate_organization_oauth_client_secret(
         self,
         input: RotateOrganizationOauthClientSecretInput,
         *,
         options: RequestOptions | None = None,
     ) -> models.RotateOrganizationOauthClientSecretResponse:
-        "Rotate an organization OAuth client's secret\n\nMints a new secret, then retires the one it replaces: `normal` keeps the old one working for one hour, `emergency` stops it now. A secret not created through Photon always stops now. Rotating again ends an earlier grace period. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext."
+        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced."
         return (
             await self._raw_resource.rotate_organization_oauth_client_secret(input, options=options)
-        ).data
-
-    async def setup_organization_oauth_client_secret(
-        self,
-        input: SetupOrganizationOauthClientSecretInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> (
-        models.SetupOrganizationOauthClientSecretResponse
-        | models.SetupOrganizationOauthClientSecretCreatedResponse
-    ):
-        "Create an organization OAuth client's secret\n\nMints the app's first secret; once it has one, rotate it instead. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext."
-        return (
-            await self._raw_resource.setup_organization_oauth_client_secret(input, options=options)
         ).data
 
     async def subscribe_sso(
@@ -10991,7 +10766,7 @@ class AsyncOrganizationsResource:
     async def update_organization_oauth_client(
         self, input: UpdateOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> models.UpdateOrganizationOauthClientResponse:
-        "Update an organization OAuth client\n\nRequires If-Match from the latest read. Stale versions return 412. A failed response may follow an applied provider update; reread before retrying. Version checking is not provider atomic CAS."
+        "Update an organization OAuth client\n\nRequires If-Match from the latest answer that returned the client. A stale value returns 412; a rotation makes earlier ETags stale too."
         return (
             await self._raw_resource.update_organization_oauth_client(input, options=options)
         ).data
@@ -11439,13 +11214,13 @@ class AsyncProjectsPlatformsResource:
     async def update_default_voice_profile(
         self, input: UpdateDefaultVoiceProfileInput, *, options: RequestOptions | None = None
     ) -> models.VoiceProfile:
-        "Update default Voice profile\n\nPatches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration uses the profileId returned by this resource. Requires platforms:write bound to the path project."
+        "Update default Voice profile\n\nPatches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration addresses the profile by the id this resource returns. Requires platforms:write bound to the path project."
         return (await self._raw_resource.update_default_voice_profile(input, options=options)).data
 
     async def update_voice_profile(
         self, input: UpdateVoiceProfileInput, *, options: RequestOptions | None = None
     ) -> models.VoiceProfile:
-        "Update Voice profile\n\nPatches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{id}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project."
+        "Update Voice profile\n\nPatches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{projectId}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project."
         return (await self._raw_resource.update_voice_profile(input, options=options)).data
 
     async def update_voice_profile_inbound(
@@ -11724,7 +11499,7 @@ class AsyncProjectsResource:
     async def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
     ) -> models.RetryWebhookDeliveryResponse:
-        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. expectedAttemptCount is the failed-attempt counter recorded on the delivery and fences stale requests. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
+        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
         return (await self._raw_resource.retry_webhook_delivery(input, options=options)).data
 
     async def revoke_project_api_key(
@@ -11750,6 +11525,12 @@ class AsyncProjectsResource:
     ) -> models.SetSpaceTypingResponse:
         "Set typing in a Space\n\nSaves one transient typing update as an authorized Agent in this Space. Returns the dispatched Message with HTTP 202. Successful provider handoff ends in accepted; rejection or expiry ends in failed. Repeat true to refresh; false stops where supported. Callers control refreshes. Unsupported platforms return OPERATION_UNAVAILABLE."
         return (await self._raw_resource.set_space_typing(input, options=options)).data
+
+    async def share_space_profile(
+        self, input: ShareSpaceProfileInput, *, options: RequestOptions | None = None
+    ) -> models.ShareSpaceProfileResponse:
+        "Share a profile in a Space\n\nSaves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE."
+        return (await self._raw_resource.share_space_profile(input, options=options)).data
 
     async def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
@@ -11813,6 +11594,12 @@ class AsyncAccountResource:
         "Get account\n\nReturns the profile of the authenticated account. The account is selected from the credential rather than a request parameter. A missing or deleted account is reported as an error instead of an empty profile."
         return (await self._raw_resource.get(input, options=options)).data
 
+    async def get_oauth_grant(
+        self, input: GetOAuthGrantInput, *, options: RequestOptions | None = None
+    ) -> models.OAuthGrant:
+        "Get OAuth grant\n\nReturns one of the authenticated user's active grants. A revoked grant answers 404."
+        return (await self._raw_resource.get_oauth_grant(input, options=options)).data
+
     async def list_account_service_keys(
         self,
         input: ListAccountServiceKeysInput | None = None,
@@ -11822,14 +11609,11 @@ class AsyncAccountResource:
         "List Account Service Keys\n\nReturns metadata for the authenticated account's unrevoked service keys, including expired keys, ordered newest first. Secret values are not returned; a key's credential is disclosed only when that key is created."
         return (await self._raw_resource.list_account_service_keys(input, options=options)).data
 
-    async def list_authorized_applications(
-        self,
-        input: ListAuthorizedApplicationsInput | None = None,
-        *,
-        options: RequestOptions | None = None,
-    ) -> models.ListAuthorizedApplicationsResponse:
-        "List connected applications\n\nLists the OAuth applications authorized by the authenticated user."
-        return (await self._raw_resource.list_authorized_applications(input, options=options)).data
+    async def list_oauth_grants(
+        self, input: ListOAuthGrantsInput | None = None, *, options: RequestOptions | None = None
+    ) -> models.ListOAuthGrantsResponse:
+        "List OAuth grants\n\nLists the applications the authenticated user has connected: one grant per connection, each to one organization and to all or selected projects."
+        return (await self._raw_resource.list_oauth_grants(input, options=options)).data
 
     async def reset_profile_picture(
         self, input: ResetAccountProfilePictureInput, *, options: RequestOptions | None = None
@@ -11843,17 +11627,23 @@ class AsyncAccountResource:
         "Revoke Account Service Key\n\nRevokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key. Supply the required Idempotency-Key header."
         return (await self._raw_resource.revoke_account_service_key(input, options=options)).data
 
-    async def revoke_authorized_application(
-        self, input: RevokeAuthorizedApplicationInput, *, options: RequestOptions | None = None
+    async def revoke_oauth_grant(
+        self, input: RevokeOAuthGrantInput, *, options: RequestOptions | None = None
     ) -> None:
-        "Revoke connected application\n\nRevokes the authenticated user's grant for one OAuth application."
-        return (await self._raw_resource.revoke_authorized_application(input, options=options)).data
+        "Revoke OAuth grant\n\nRevokes one grant. Its tokens stop working at once and its refresh token ends; other grants of the same application are untouched. Safe to repeat."
+        return (await self._raw_resource.revoke_oauth_grant(input, options=options)).data
 
     async def update(
         self, input: UpdateAccountInput, *, options: RequestOptions | None = None
     ) -> models.Account:
         "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header."
         return (await self._raw_resource.update(input, options=options)).data
+
+    async def update_oauth_grant(
+        self, input: UpdateOAuthGrantInput, *, options: RequestOptions | None = None
+    ) -> models.OAuthGrant:
+        "Update OAuth grant projects\n\nReplaces the projects a grant covers. Takes effect on the application's next request."
+        return (await self._raw_resource.update_oauth_grant(input, options=options)).data
 
 
 class AsyncSystemResource:
@@ -11870,8 +11660,8 @@ class AsyncSystemResource:
 
     async def redeem_app_installation_delivery(
         self, input: RedeemAppInstallationDeliveryInput, *, options: RequestOptions | None = None
-    ) -> models.RedeemAppInstallationDeliveryResponse:
-        "Redeem installation credential\n\nThe registered app backend authenticates with a signed client assertion and a single-use code. Plaintext is returned only once; retries return status and never create another credential."
+    ) -> models.AppInstallationClient:
+        "Redeem installation code\n\nThe App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion."
         return (
             await self._raw_resource.redeem_app_installation_delivery(input, options=options)
         ).data
@@ -11930,8 +11720,8 @@ class AsyncAuthResource:
         ).data
 
     async def list_oauth_scopes(
-        self, input: ListOauthScopesInput | None = None, *, options: RequestOptions | None = None
-    ) -> models.ListOauthScopesResponse:
+        self, input: ListOAuthScopesInput | None = None, *, options: RequestOptions | None = None
+    ) -> models.ListOAuthScopesResponse:
         "List OAuth scopes\n\nLists the business permissions available to OAuth applications."
         return (await self._raw_resource.list_oauth_scopes(input, options=options)).data
 

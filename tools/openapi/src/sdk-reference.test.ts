@@ -222,6 +222,7 @@ test("a method page shows each SDK's signature, the call beside it, and the cont
   assert.match(page, /```go Go\nclient\.Projects\.Get\(ctx context\.Context, params \*GetProjectParams, opts \.\.\.RequestOption\) \(\*Project, error\)\n```/);
   assert.match(page, /<RequestExample>\n```typescript TypeScript\nawait photon\.projects\.get\(\);/);
   assert.match(page, /<ParamField path="projectId" type=\{"string"\} required>/);
+  assert.match(page, /\*\*`200`\*\* The project\. Project/);
   // Types are JavaScript strings, so an enum's quotes cannot end the attribute.
   assert.match(page, /<ResponseField name="kind" type=\{"\\"sms\\" \| \\"imessage\\""\} required>/);
   assert.match(page, /<ResponseField name="createdAt" type=\{"string \(date-time\)"\}>/);
@@ -236,6 +237,52 @@ test("a resource page lists its methods per language and the models they return"
   assert.match(page, /## Resources\n\n- \[Platforms\]\(\/api-client\/sdk\/projects\/platforms\)/);
   assert.match(page, /## Models\n\n### Project\n\nA project\./);
   assert.equal(typeLabel(document, { $ref: "#/components/schemas/Project" }), "Project");
+});
+
+test("type labels distinguish empty schemas from explicit objects", () => {
+  assert.equal(typeLabel(document, {}), "any");
+  assert.equal(typeLabel(document, { type: "object" }), "object");
+  assert.equal(typeLabel(document, { type: "array", items: { type: "array", items: {} } }), "array of array of any");
+});
+
+test("resource indexes link identical response tables but keep constrained models separate", () => {
+  const [projects] = resources(document, manifest, sources);
+  const method = projects!.methods[0]!;
+  const status = (value: string): JsonObject => ({ properties: { status: { const: value } }, required: ["status"] });
+  const shape = {
+    allOf: [
+      { oneOf: [status("queued"), status("sent")] },
+      { properties: { id: { type: "string" } }, required: ["id"] },
+    ],
+  };
+  const response = (name: string): JsonObject => ({
+    content: { "application/json": { schema: { $ref: `#/components/schemas/${name}` } } },
+  });
+  const fixture: JsonObject = {
+    components: { schemas: {
+      QueueResponse: shape,
+      QueueAlias: { ...shape, description: "An alternate name." },
+      SentResponse: { allOf: [shape, status("sent")] },
+      PlainResponse: { properties: { id: { type: "string" } }, required: ["id"] },
+      PlainAlias: { properties: { id: { type: "string" } }, required: ["id"] },
+    } },
+    paths: { [method.operation.path]: { get: {
+      operationId: method.operation.operationId,
+      responses: {
+        "200": response("QueueResponse"), "201": response("QueueAlias"), "202": response("SentResponse"),
+        "203": response("PlainResponse"), "204": response("PlainAlias"),
+      },
+    } } },
+  };
+  const page = resourcePage(fixture, { ...projects!, methods: [method] });
+  const [, canonical, alias, constrained, plain, plainAlias] = page.split(/^### (?:QueueResponse|QueueAlias|SentResponse|PlainResponse|PlainAlias)\n/m);
+  assert.match(canonical!, /<AccordionGroup>/);
+  assert.match(alias!, /An alternate name\.\n\nSame fields as \[QueueResponse\]\(#queueresponse\)\./);
+  assert.doesNotMatch(alias!, /<ResponseField|<Accordion/);
+  assert.match(constrained!, /<ResponseField name="status" type=\{"\\"sent\\""} required>/);
+  assert.doesNotMatch(constrained!, /Same fields as|queued/);
+  assert.match(plain!, /<ResponseField name="id"[^>]* required>/);
+  assert.match(plainAlias!, /<ResponseField name="id"[^>]* required>/);
 });
 
 test("pages cover every method and nav.json keeps the guide while replacing the SDK reference", () => {
@@ -265,6 +312,46 @@ test("pages cover every method and nav.json keeps the guide while replacing the 
       }],
     }],
   });
+});
+
+test("SDK response reference includes platform fallbacks without widening reserved variants", () => {
+  const [projects] = resources(document, manifest, sources);
+  const method = projects!.methods[0]!;
+  const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+  const variant = (platform: JsonObject, status: string) => ({
+    type: "object",
+    properties: { platform, status: { const: status } },
+    required: ["platform", "status"],
+  });
+  const fixture: JsonObject = {
+    components: { schemas: {
+      Sms: variant({ const: "sms" }, "dispatched"),
+      DispatchedUnknown: variant({ type: "string" }, "dispatched"),
+      AcceptedUnknown: variant({ type: "string" }, "accepted"),
+      Unknown: { oneOf: [ref("DispatchedUnknown"), ref("AcceptedUnknown")] },
+      Message: {
+        anyOf: [ref("Sms")],
+        "x-photon-extension": { discriminator: "platform", fallback: "#/$defs/Unknown", reserved: ["sms", "telegram"] },
+      },
+      Dispatched: { properties: { status: { const: "dispatched" } } },
+      Known: { properties: { platform: { enum: ["sms", "telegram"] } } },
+    } },
+    paths: { [method.operation.path]: { get: {
+      operationId: method.operation.operationId,
+      responses: {
+        "202": { content: { "application/json": { schema: { allOf: [ref("Message"), ref("Dispatched")] } } } },
+        "203": { content: { "application/json": { schema: { allOf: [ref("Message"), ref("Dispatched"), ref("Known")] } } } },
+      },
+    } } },
+  };
+  const page = sdkReferencePages(fixture, [{ ...projects!, methods: [method], children: [] }]).get(`${projects!.slug}/${method.slug}.mdx`)!;
+  const [, open, restricted] = page.split(/\*\*`20[23]`\*\*/);
+  assert.match(open!, /<Accordion title="DispatchedUnknown">(?:(?!<\/Accordion>)[\s\S])*<ResponseField name="platform" type=\{"string"\} required>/);
+  assert.match(open!, /The SDK uses this branch for a platform value it does not recognize\. Listed platform values use their own branch\./);
+  assert.doesNotMatch(open!, /AcceptedUnknown/);
+  assert.match(restricted!, /<ResponseField name="platform" type=\{"\\"sms\\""} required>/);
+  assert.doesNotMatch(restricted!, /The SDK uses this branch for a platform value it does not recognize/);
+  assert.doesNotMatch(restricted!, /DispatchedUnknown|type=\{"string"\}/);
 });
 
 test("pages render union bodies, every success status, non-JSON bodies and null examples", () => {
@@ -394,4 +481,46 @@ func (s *FilesService) Download(ctx context.Context, params *DownloadFileParams,
   const file = methodPage(document, tree.find((resource) => resource.title === "Files")!.methods[0]!);
   assert.match(file, /\*\*`200`\*\* The file\. The `image\/png` body as bytes\./);
   assert.doesNotMatch(file, /<ResponseExample>/);
+});
+
+test("only composed response unions use accordions; direct unions and single branches keep their layout", () => {
+  const [projects] = resources(document, manifest, sources);
+  const method = projects!.methods[0]!;
+  const branch = (kind: string, required: string[]): JsonObject => ({
+    properties: { id: { type: "string" }, kind: { const: kind }, detail: { type: "string" } },
+    required: ["id", "kind", ...required],
+  });
+  const current = branch("current", ["detail"]);
+  const union = { oneOf: [current, branch("previous", [])] };
+  const fixture: JsonObject = {
+    paths: {
+      [method.operation.path]: {
+        get: {
+          operationId: method.operation.operationId,
+          responses: {
+            "200": { content: { "application/json": { schema: { allOf: [union, { properties: { id: { type: "string" } } }] } } } },
+            "201": { content: { "application/json": { schema: union } } },
+            "202": { content: { "application/json": { schema: current } } },
+          },
+        },
+      },
+    },
+  };
+  const [, multiple, direct, single] = methodPage(fixture, method).split(/\*\*`20[012]`\*\*/);
+  const [shared, variants] = multiple!.split("<AccordionGroup>");
+  assert.match(shared!, /\*\*Fields shared by all variants\*\*[\s\S]*<ResponseField name="id"[^>]* required>/);
+  assert.doesNotMatch(shared!, /name="detail"/);
+  assert.doesNotMatch(variants!, /name="id"/);
+  const detailRows = (kind: string) => {
+    const body = variants!.split(`<Accordion title="kind: &quot;${kind}&quot;">`)[1]?.split("</Accordion>")[0];
+    assert.ok(body, `Missing ${kind} accordion`);
+    return [...body.matchAll(/^<ResponseField name="detail" type=\{"string"\}( required)?>/gm)].map((row) => Boolean(row[1]));
+  };
+  assert.deepEqual(detailRows("current"), [true]);
+  assert.deepEqual(detailRows("previous"), [false]);
+  assert.match(direct!, /\*\*One of: kind: "current"\*\*/);
+  assert.match(direct!, /\*\*One of: kind: "previous"\*\*/);
+  assert.doesNotMatch(direct!, /<Accordion/);
+  assert.match(single!, /<ResponseField name="id"[^>]* required>/);
+  assert.doesNotMatch(single!, /<Accordion/);
 });

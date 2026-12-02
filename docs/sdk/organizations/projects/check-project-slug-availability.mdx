@@ -120,11 +120,11 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+Organization ID, prefixed with pho_org_.
 </ParamField>
 
 <ParamField query="slug" type={"string"} required>
-
+Slug to check, exactly as the create request would send it: 1 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. A slug shorter than 3 characters is answered as too_short, with a suggestion when one is found.
 </ParamField>
 
 

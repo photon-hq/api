@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "List shared line assignments: listSharedLineAssignments in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/imessage/assignments`
+`GET /v1/projects/{projectId}/platforms/imessage/assignments`
 
 Lists the project's shared line assignments, oldest first. Released assignments are excluded unless includeReleased is set. Requires the platforms:read permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.imessage.assignments.list(input: ListSharedLineAssignm
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_shared_line_assignments(id: String, params: Option<ListSharedLineAssignmentsParams>).await -> Result<ResponseValue<types::SharedLineAssignmentPage>, Error<ListSharedLineAssignmentsError>>
+client.list_shared_line_assignments(project_id: String, params: Option<ListSharedLineAssignmentsParams>).await -> Result<ResponseValue<types::SharedLineAssignmentPage>, Error<ListSharedLineAssignmentsError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.imessage.assignments.list({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.imessage.assignments.list(
     ListSharedLineAssignmentsInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_shared_line_assignments("id".to_owned(), None)
+    .list_shared_line_assignments("projectId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.Imessage.Assignments.List(ctx, &photonapi.ListSharedLineAssignmentsParams{
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -102,11 +102,11 @@ _ = result
   "assignments": [
     {
       "assignedPhoneNumber": "string",
-      "assignmentId": "string",
       "createdAt": "2026-01-01T00:00:00.000Z",
       "email": "string",
       "firstName": "string",
       "handle": "string",
+      "id": "string",
       "lastName": "string",
       "optIn": {
         "receivedAt": "2026-01-01T00:00:00.000Z",
@@ -130,20 +130,20 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField query="includeReleased" type={"string"}>
-
+`true` to include released assignments, which are left out by default.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-
+The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
-
+The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
 </ParamField>
 
 

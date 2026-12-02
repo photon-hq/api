@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Get Voice line profile assignment: getVoiceLineProfileAssignment in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/voice/lines/{resourceId}/profile`
+`GET /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
 Gets the explicit additional-profile override for an owned Voice-capable line. A line following the project default returns 200 without profileId. Requires platforms:read bound to the path project.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.get_voice_line_profile_assignment(input: GetVoiceLineP
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_voice_line_profile_assignment(id: String, resource_id: String).await -> Result<ResponseValue<types::VoiceLineProfileAssignment>, Error<GetVoiceLineProfileAssignmentError>>
+client.get_voice_line_profile_assignment(project_id: String, resource_id: String).await -> Result<ResponseValue<types::VoiceLineProfileAssignment>, Error<GetVoiceLineProfileAssignmentError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.getVoiceLineProfileAssignment({
   path: {
-    id: "id",
+    projectId: "projectId",
     resourceId: "resourceId",
   },
 });
@@ -56,7 +56,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.get_voice_line_profile_assignment(
     GetVoiceLineProfileAssignmentInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
             "resourceId": "resourceId",
         },
     })
@@ -71,7 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_voice_line_profile_assignment("id".to_owned(), "resourceId".to_owned())
+    .get_voice_line_profile_assignment("projectId".to_owned(), "resourceId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -88,7 +88,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.GetVoiceLineProfileAssignment(ctx, &photonapi.GetVoiceLineProfileAssignmentParams{
-	ID: "id",
+	ProjectID: "projectId",
 	ResourceID: "resourceId",
 })
 if err != nil {
@@ -119,12 +119,12 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField path="resourceId" type={"string"} required>
-
+The resource's ID, `pho_res_…`, as `GET /v1/projects/&#123;projectId&#125;/platforms/resources` lists it.
 </ParamField>
 
 

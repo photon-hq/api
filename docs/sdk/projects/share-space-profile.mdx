@@ -1,0 +1,300 @@
+---
+title: "Share a profile in a Space"
+icon: arrow-up-right
+description: "Share a profile in a Space: shareSpaceProfile in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/projects/{id}/spaces/{spaceId}/profile/share`
+
+Saves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.shareSpaceProfile(input: ShareSpaceProfileInput, options?: RequestOptions): Promise<ShareSpaceProfileOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.share_space_profile(input: ShareSpaceProfileInput, *, options: RequestOptions | None = None) -> models.ShareSpaceProfileResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.share_space_profile(id: String, space_id: String, body: &types::ShareSpaceProfileRequest).await -> Result<ResponseValue<types::ShareSpaceProfileResponse>, Error<ShareSpaceProfileError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.ShareSpaceProfile(ctx context.Context, params *ShareSpaceProfileParams, opts ...RequestOption) (*ShareSpaceProfileResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.shareSpaceProfile({
+  path: {
+    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    spaceId: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+  },
+  body: {
+    senderId: "pho_usr_7jkvjaaakpv9p1jjazdma3xtmk",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import ShareSpaceProfileInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.share_space_profile(
+    ShareSpaceProfileInput.model_validate({
+        "path": {
+            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "spaceId": "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+        },
+        "body": {
+            "senderId": "pho_usr_7jkvjaaakpv9p1jjazdma3xtmk",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .share_space_profile(
+        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+        "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m".to_owned(),
+        &serde_json::from_value(serde_json::json!({
+            "senderId": "pho_usr_7jkvjaaakpv9p1jjazdma3xtmk",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.ShareSpaceProfileRequest
+if err := json.Unmarshal([]byte(`{
+	"senderId": "pho_usr_7jkvjaaakpv9p1jjazdma3xtmk"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Projects.ShareSpaceProfile(ctx, &photonapi.ShareSpaceProfileParams{
+	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	SpaceID: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 202
+{
+  "content": {
+    "type": "space.profile.share"
+  },
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "id": "pho_msg_00000000000000000000000001",
+  "metadata": {},
+  "platform": "imessage",
+  "projectId": "pho_prj_00000000000000000000000001",
+  "sentBy": {
+    "details": {
+      "resourceId": "pho_res_00000000000000000000000001",
+      "type": "dedicated"
+    },
+    "handle": "+14155550123",
+    "id": "pho_usr_00000000000000000000000001",
+    "kind": "agent",
+    "metadata": {},
+    "platform": "imessage",
+    "projectId": "pho_prj_00000000000000000000000001"
+  },
+  "space": {
+    "details": {},
+    "id": "pho_spc_00000000000000000000000001",
+    "kind": "direct",
+    "metadata": {},
+    "participantIds": [
+      "pho_usr_00000000000000000000000001",
+      "pho_usr_00000000000000000000000002"
+    ],
+    "platform": "imessage",
+    "projectId": "pho_prj_00000000000000000000000001"
+  },
+  "status": "dispatched",
+  "timestamps": {
+    "dispatchedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "updatedAt": "2026-01-01T00:00:00.000Z"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="id" type={"string"} required>
+ID of the Project that owns the Spaces.
+</ParamField>
+
+<ParamField path="spaceId" type={"string"} required>
+ID of a Space in this Project.
+</ParamField>
+
+
+## Body
+
+<ParamField body="senderId" type={"string"} required>
+Agent whose line's contact profile (name and photo) is shared. It must be a participant in the Space.
+</ParamField>
+
+
+## Returns
+
+**`202`** The profile share Message was dispatched. ShareSpaceProfileResponse
+
+Headers: `Cache-Control`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**Fields shared by all variants**
+
+<ResponseField name="addressedTo" type={"UserSnapshot"}>
+
+</ResponseField>
+
+<ResponseField name="content" type={"SpaceProfileShareContent"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+When Photon first persisted this resource.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
+<ResponseField name="parentMessageId" type={"string"}>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="receivedBy" type={"UserSnapshot"}>
+
+</ResponseField>
+
+<ResponseField name="sentBy" type={"UserSnapshot"} required>
+
+</ResponseField>
+
+<ResponseField name="space" type={"SpaceSnapshot"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"dispatched\""} required>
+
+</ResponseField>
+
+<ResponseField name="timestamps" type={"DispatchedMessageTimestamps"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+When Photon last persisted a change to this resource's public state.
+</ResponseField>
+
+<AccordionGroup>
+
+<Accordion title="DispatchedSmsMessage">
+
+<ResponseField name="platform" type={"\"sms\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DispatchedWhatsappMessage">
+
+<ResponseField name="platform" type={"\"whatsapp\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DispatchedWhatsappBusinessMessage">
+
+<ResponseField name="platform" type={"\"whatsapp_business\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DispatchedEmailMessage">
+
+<ResponseField name="platform" type={"\"email\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DispatchedImessageMessage">
+
+<ResponseField name="platform" type={"\"imessage\""} required>
+
+</ResponseField>
+
+</Accordion>
+
+<Accordion title="DispatchedUnknownMessage">
+
+<ResponseField name="platform" type={"string"} required>
+The SDK uses this branch for a platform value it does not recognize. Listed platform values use their own branch.
+</ResponseField>
+
+</Accordion>
+
+</AccordionGroup>
+

@@ -6,7 +6,7 @@ description: "List invoices: listInvoices in the TypeScript, Python, Rust and Go
 
 `GET /v1/organizations/{organizationId}/billing/invoices`
 
-Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextCursor as cursor to read further. Listing invoices does not make a payment or modify a subscription.
+Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -124,7 +124,8 @@ _ = result
       "totalCents": -9007199254740991
     }
   ],
-  "nextCursor": null
+  "nextCursor": null,
+  "nextPageToken": "string"
 }
 ```
 
@@ -137,15 +138,23 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+The organization being billed.
 </ParamField>
 
 <ParamField query="cursor" type={"string"}>
-nextCursor of the page before; omitted for the first page.
+Deprecated: use pageToken. nextCursor of the page before; omitted for the first page. Cannot be combined with pageToken.
 </ParamField>
 
 <ParamField query="limit" type={"integer"}>
-At most this many invoices, 1 to 100. 20 when omitted.
+Deprecated: use pageSize. At most this many invoices, 1 to 100. 20 when omitted. Cannot be combined with pageSize.
+</ParamField>
+
+<ParamField query="pageSize" type={"integer"}>
+At most this many invoices, 1 to 100. 20 when omitted. Cannot be combined with limit.
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+nextPageToken of the page before; omitted for the first page. Cannot be combined with cursor.
 </ParamField>
 
 <ParamField query="subject" type={"ListInvoicesSubjectParam"}>
@@ -164,7 +173,11 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 </ResponseField>
 
 <ResponseField name="nextCursor" type={"string | null"} required>
-Pass as cursor to read the next page. Null on the last page.
+Deprecated: read nextPageToken, which holds the same token. Pass as cursor to read the next page. Null on the last page.
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass as pageToken to read the next page. Omitted on the last page.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.

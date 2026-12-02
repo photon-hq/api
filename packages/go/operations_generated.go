@@ -5,7 +5,6 @@ package photonapi
 import (
 	"context"
 	"fmt"
-	"io"
 )
 
 // AcceptOrganizationInvitationParams holds the parameters of AcceptOrganizationInvitation.
@@ -76,12 +75,42 @@ type CreateOrganizationInvitationParams struct {
 	Body CreateOrganizationInvitationRequest
 }
 
+// CreateOrganizationOauthClientResult is the body of CreateOrganizationOauthClient: one schema per success status.
+type CreateOrganizationOauthClientResult struct {
+	Union
+	status int
+}
+
+// Status returns the HTTP status that produced this body, or 0 when the
+// value was not decoded from a response.
+func (u CreateOrganizationOauthClientResult) Status() int { return u.status }
+
+func (u *CreateOrganizationOauthClientResult) setStatus(code int) { u.status = code }
+
+// AsCreateOrganizationOauthClientResponse decodes the value as CreateOrganizationOauthClientResponse, the body of status 200.
+func (u CreateOrganizationOauthClientResult) AsCreateOrganizationOauthClientResponse() (CreateOrganizationOauthClientResponse, error) {
+	if u.status != 0 && u.status != 200 {
+		var zero CreateOrganizationOauthClientResponse
+		return zero, fmt.Errorf("photonapi: the status %d body is not CreateOrganizationOauthClientResponse (status 200)", u.status)
+	}
+	return UnionAs[CreateOrganizationOauthClientResponse](u.Union)
+}
+
+// AsCreateOrganizationOauthClientCreatedResponse decodes the value as CreateOrganizationOauthClientCreatedResponse, the body of status 201.
+func (u CreateOrganizationOauthClientResult) AsCreateOrganizationOauthClientCreatedResponse() (CreateOrganizationOauthClientCreatedResponse, error) {
+	if u.status != 0 && u.status != 201 {
+		var zero CreateOrganizationOauthClientCreatedResponse
+		return zero, fmt.Errorf("photonapi: the status %d body is not CreateOrganizationOauthClientCreatedResponse (status 201)", u.status)
+	}
+	return UnionAs[CreateOrganizationOauthClientCreatedResponse](u.Union)
+}
+
 // CreateOrganizationOauthClientParams holds the parameters of CreateOrganizationOauthClient.
 type CreateOrganizationOauthClientParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey *string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
-	// IdempotencyKey is the header parameter idempotency-key. Generated when empty.
-	IdempotencyKey string
 	// Body is the request body.
 	Body CreateOrganizationOauthClientRequest
 }
@@ -96,10 +125,40 @@ type CreateServiceIdentityParams struct {
 	Body CreateServiceIdentityRequest
 }
 
+// CreateServiceIdentityApiKeyResult is the body of CreateServiceIdentityApiKey: one schema per success status.
+type CreateServiceIdentityApiKeyResult struct {
+	Union
+	status int
+}
+
+// Status returns the HTTP status that produced this body, or 0 when the
+// value was not decoded from a response.
+func (u CreateServiceIdentityApiKeyResult) Status() int { return u.status }
+
+func (u *CreateServiceIdentityApiKeyResult) setStatus(code int) { u.status = code }
+
+// AsCreateServiceIdentityApiKeyResponse decodes the value as CreateServiceIdentityApiKeyResponse, the body of status 200.
+func (u CreateServiceIdentityApiKeyResult) AsCreateServiceIdentityApiKeyResponse() (CreateServiceIdentityApiKeyResponse, error) {
+	if u.status != 0 && u.status != 200 {
+		var zero CreateServiceIdentityApiKeyResponse
+		return zero, fmt.Errorf("photonapi: the status %d body is not CreateServiceIdentityApiKeyResponse (status 200)", u.status)
+	}
+	return UnionAs[CreateServiceIdentityApiKeyResponse](u.Union)
+}
+
+// AsCreateServiceIdentityApiKeyCreatedResponse decodes the value as CreateServiceIdentityApiKeyCreatedResponse, the body of status 201.
+func (u CreateServiceIdentityApiKeyResult) AsCreateServiceIdentityApiKeyCreatedResponse() (CreateServiceIdentityApiKeyCreatedResponse, error) {
+	if u.status != 0 && u.status != 201 {
+		var zero CreateServiceIdentityApiKeyCreatedResponse
+		return zero, fmt.Errorf("photonapi: the status %d body is not CreateServiceIdentityApiKeyCreatedResponse (status 201)", u.status)
+	}
+	return UnionAs[CreateServiceIdentityApiKeyCreatedResponse](u.Union)
+}
+
 // CreateServiceIdentityApiKeyParams holds the parameters of CreateServiceIdentityApiKey.
 type CreateServiceIdentityApiKeyParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
+	IdempotencyKey *string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// ServiceIdentityID is the path parameter serviceIdentityId.
@@ -108,32 +167,14 @@ type CreateServiceIdentityApiKeyParams struct {
 	Body CreateServiceIdentityApiKeyRequest
 }
 
-// CreateServiceIdentityClientSecretParams holds the parameters of CreateServiceIdentityClientSecret.
-type CreateServiceIdentityClientSecretParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-	// ServiceIdentityID is the path parameter serviceIdentityId.
-	ServiceIdentityID string
-	// Body is the request body.
-	Body CreateServiceIdentityClientSecretRequest
-}
-
 // DeleteOrganizationOauthClientParams holds the parameters of DeleteOrganizationOauthClient.
 type DeleteOrganizationOauthClientParams struct {
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// ClientID is the path parameter clientId.
 	ClientID string
-}
-
-// DeleteOrganizationOauthClientSecretParams holds the parameters of DeleteOrganizationOauthClientSecret.
-type DeleteOrganizationOauthClientSecretParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-	// ClientID is the path parameter clientId.
-	ClientID string
+	// IfMatch is the header parameter if-match.
+	IfMatch *string
 }
 
 // GetOrganizationParams holds the parameters of GetOrganization.
@@ -144,14 +185,6 @@ type GetOrganizationParams struct {
 
 // GetOrganizationOauthClientParams holds the parameters of GetOrganizationOauthClient.
 type GetOrganizationOauthClientParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-	// ClientID is the path parameter clientId.
-	ClientID string
-}
-
-// GetOrganizationOauthClientSecretParams holds the parameters of GetOrganizationOauthClientSecret.
-type GetOrganizationOauthClientSecretParams struct {
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// ClientID is the path parameter clientId.
@@ -276,70 +309,18 @@ type RevokeOrganizationInvitationParams struct {
 	InvitationID string
 }
 
-// RevokeServiceIdentityCredentialParams holds the parameters of RevokeServiceIdentityCredential.
-type RevokeServiceIdentityCredentialParams struct {
+// RotateOrganizationOauthClientSecretParams holds the parameters of RotateOrganizationOauthClientSecret.
+type RotateOrganizationOauthClientSecretParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
-	// ServiceIdentityID is the path parameter serviceIdentityId.
-	ServiceIdentityID string
-	// CredentialID is the path parameter credentialId.
-	CredentialID string
-	// Body is the request body.
-	Body RevokeServiceIdentityCredentialRequest
-}
-
-// RotateOrganizationOauthClientSecretParams holds the parameters of RotateOrganizationOauthClientSecret.
-type RotateOrganizationOauthClientSecretParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
 	// ClientID is the path parameter clientId.
 	ClientID string
-	// IdempotencyKey is the header parameter idempotency-key. Generated when empty.
-	IdempotencyKey string
+	// IfMatch is the header parameter if-match.
+	IfMatch *string
 	// Body is the request body.
 	Body RotateOrganizationOauthClientSecretRequest
-}
-
-// SetupOrganizationOauthClientSecretResult is the body of SetupOrganizationOauthClientSecret: one schema per success status.
-type SetupOrganizationOauthClientSecretResult struct {
-	Union
-	status int
-}
-
-// Status returns the HTTP status that produced this body, or 0 when the
-// value was not decoded from a response.
-func (u SetupOrganizationOauthClientSecretResult) Status() int { return u.status }
-
-func (u *SetupOrganizationOauthClientSecretResult) setStatus(code int) { u.status = code }
-
-// AsSetupOrganizationOauthClientSecretResponse decodes the value as SetupOrganizationOauthClientSecretResponse, the body of status 200.
-func (u SetupOrganizationOauthClientSecretResult) AsSetupOrganizationOauthClientSecretResponse() (SetupOrganizationOauthClientSecretResponse, error) {
-	if u.status != 0 && u.status != 200 {
-		var zero SetupOrganizationOauthClientSecretResponse
-		return zero, fmt.Errorf("photonapi: the status %d body is not SetupOrganizationOauthClientSecretResponse (status 200)", u.status)
-	}
-	return UnionAs[SetupOrganizationOauthClientSecretResponse](u.Union)
-}
-
-// AsSetupOrganizationOauthClientSecretCreatedResponse decodes the value as SetupOrganizationOauthClientSecretCreatedResponse, the body of status 201.
-func (u SetupOrganizationOauthClientSecretResult) AsSetupOrganizationOauthClientSecretCreatedResponse() (SetupOrganizationOauthClientSecretCreatedResponse, error) {
-	if u.status != 0 && u.status != 201 {
-		var zero SetupOrganizationOauthClientSecretCreatedResponse
-		return zero, fmt.Errorf("photonapi: the status %d body is not SetupOrganizationOauthClientSecretCreatedResponse (status 201)", u.status)
-	}
-	return UnionAs[SetupOrganizationOauthClientSecretCreatedResponse](u.Union)
-}
-
-// SetupOrganizationOauthClientSecretParams holds the parameters of SetupOrganizationOauthClientSecret.
-type SetupOrganizationOauthClientSecretParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-	// ClientID is the path parameter clientId.
-	ClientID string
-	// IdempotencyKey is the header parameter idempotency-key. Generated when empty.
-	IdempotencyKey string
 }
 
 // SubscribeSsoParams holds the parameters of SubscribeSso.
@@ -518,6 +499,10 @@ type ListCreditActivityParams struct {
 	OrganizationID string
 	// Page is the query parameter page.
 	Page *int64
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
 }
 
 // ListInvoicesParams holds the parameters of ListInvoices.
@@ -528,6 +513,10 @@ type ListInvoicesParams struct {
 	Cursor *string
 	// Limit is the query parameter limit.
 	Limit *int64
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
 	// Subject is the query parameter subject.
 	Subject *ListInvoicesSubjectParam
 }
@@ -774,16 +763,12 @@ type GetMessageParams struct {
 type GetMessageMetricsBackfillParams struct {
 	// ProjectID is the path parameter projectId.
 	ProjectID string
-	// XPhotonVersion is the header parameter x-photon-version.
-	XPhotonVersion *string
 }
 
 // GetMessageMetricsSqlSchemaParams holds the parameters of GetMessageMetricsSqlSchema.
 type GetMessageMetricsSqlSchemaParams struct {
 	// ProjectID is the path parameter projectId.
 	ProjectID string
-	// XPhotonVersion is the header parameter x-photon-version.
-	XPhotonVersion *string
 }
 
 // GetProjectParams holds the parameters of Get.
@@ -1008,8 +993,6 @@ type MarkMessageReadParams struct {
 type QueryMessageMetricsParams struct {
 	// ProjectID is the path parameter projectId.
 	ProjectID string
-	// XPhotonVersion is the header parameter x-photon-version.
-	XPhotonVersion *string
 	// Body is the request body.
 	Body ClickHouseSqlQueryRequest
 }
@@ -1068,6 +1051,16 @@ type SetSpaceTypingParams struct {
 	Body SetSpaceTypingRequest
 }
 
+// ShareSpaceProfileParams holds the parameters of ShareSpaceProfile.
+type ShareSpaceProfileParams struct {
+	// ID is the path parameter id.
+	ID string
+	// SpaceID is the path parameter spaceId.
+	SpaceID string
+	// Body is the request body.
+	Body ShareSpaceProfileRequest
+}
+
 // UpdateProjectParams holds the parameters of Update.
 type UpdateProjectParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
@@ -1106,22 +1099,18 @@ type UpdateWebhookDestinationParams struct {
 type UploadAttachmentParams struct {
 	// ID is the path parameter id.
 	ID string
-	// ContentLength is the header parameter content-length.
-	ContentLength int64
-	// ContentType is the header parameter content-type.
-	ContentType string
 	// IdempotencyKey is the header parameter idempotency-key. Generated when empty.
 	IdempotencyKey string
 	// Body is the request body.
-	Body io.Reader
+	Body *UploadFile
 }
 
 // AssignSmsLineCampaignParams holds the parameters of AssignSmsLineCampaign.
 type AssignSmsLineCampaignParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 	// Body is the request body.
@@ -1130,8 +1119,8 @@ type AssignSmsLineCampaignParams struct {
 
 // AssignVoiceLineProfileParams holds the parameters of AssignVoiceLineProfile.
 type AssignVoiceLineProfileParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 	// Body is the request body.
@@ -1140,28 +1129,28 @@ type AssignVoiceLineProfileParams struct {
 
 // BatchUpdateVoiceLineProfileAssignmentsParams holds the parameters of BatchUpdateVoiceLineProfileAssignments.
 type BatchUpdateVoiceLineProfileAssignmentsParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body BatchUpdateVoiceLineProfileAssignmentsRequest
 }
 
 // CancelOperationParams holds the parameters of CancelOperation.
 type CancelOperationParams struct {
-	// ID is the path parameter id.
-	ID string
 	// OperationID is the path parameter operationId.
 	OperationID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // ConfigureVoiceProfileOutboundParams holds the parameters of ConfigureVoiceProfileOutbound.
 type ConfigureVoiceProfileOutboundParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
 	// ProfileID is the path parameter profileId.
 	ProfileID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body ConfigureVoiceProfileOutboundRequest
 }
@@ -1170,8 +1159,8 @@ type ConfigureVoiceProfileOutboundParams struct {
 type ConnectEmailDomainParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body ConnectEmailDomainRequest
 }
@@ -1180,16 +1169,16 @@ type ConnectEmailDomainParams struct {
 type ConnectTelegramBotParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body ConnectTelegramBotRequest
 }
 
 // CountFilteredVerificationCodesParams holds the parameters of CountFilteredVerificationCodes.
 type CountFilteredVerificationCodesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Platform is the query parameter platform.
 	Platform *FilteredVerificationCodePlatform
 	// ReceivedAfter is the query parameter receivedAfter.
@@ -1200,8 +1189,8 @@ type CountFilteredVerificationCodesParams struct {
 
 // CountResourceFilteredVerificationCodesParams holds the parameters of CountResourceFilteredVerificationCodes.
 type CountResourceFilteredVerificationCodesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 	// Platform is the query parameter platform.
@@ -1214,16 +1203,16 @@ type CountResourceFilteredVerificationCodesParams struct {
 
 // CreateDefaultVoiceProfileParams holds the parameters of CreateDefaultVoiceProfile.
 type CreateDefaultVoiceProfileParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body CreateDefaultVoiceProfileRequest
 }
 
 // CreateVoiceProfileParams holds the parameters of CreateVoiceProfile.
 type CreateVoiceProfileParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body CreateVoiceProfileRequest
 }
@@ -1232,8 +1221,8 @@ type CreateVoiceProfileParams struct {
 type CreateWhatsappSharedLineAssignmentParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body CreateWhatsappSharedLineAssignmentRequest
 }
@@ -1242,18 +1231,18 @@ type CreateWhatsappSharedLineAssignmentParams struct {
 type CreateWhatsappVoipSenderParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body CreateWhatsappVoipSenderRequest
 }
 
 // DeleteVoiceProfileParams holds the parameters of DeleteVoiceProfile.
 type DeleteVoiceProfileParams struct {
-	// ID is the path parameter id.
-	ID string
 	// ProfileID is the path parameter profileId.
 	ProfileID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ExpectedVersion is the query parameter expectedVersion.
 	ExpectedVersion int64
 	// Force is the query parameter force.
@@ -1262,20 +1251,20 @@ type DeleteVoiceProfileParams struct {
 
 // DeleteVoiceProfileInboundParams holds the parameters of DeleteVoiceProfileInbound.
 type DeleteVoiceProfileInboundParams struct {
-	// ID is the path parameter id.
-	ID string
 	// ProfileID is the path parameter profileId.
 	ProfileID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ExpectedVersion is the query parameter expectedVersion.
 	ExpectedVersion int64
 }
 
 // DeleteVoiceProfileOutboundParams holds the parameters of DeleteVoiceProfileOutbound.
 type DeleteVoiceProfileOutboundParams struct {
-	// ID is the path parameter id.
-	ID string
 	// ProfileID is the path parameter profileId.
 	ProfileID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ExpectedVersion is the query parameter expectedVersion.
 	ExpectedVersion int64
 }
@@ -1284,92 +1273,92 @@ type DeleteVoiceProfileOutboundParams struct {
 type DisconnectWhatsappBusinessAccountParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // GetDefaultVoiceProfileParams holds the parameters of GetDefaultVoiceProfile.
 type GetDefaultVoiceProfileParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // GetEmailDeliveryMetricsParams holds the parameters of GetEmailDeliveryMetrics.
 type GetEmailDeliveryMetricsParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Period is the query parameter period.
 	Period *EmailDeliveryMetricsPeriodParameter
 }
 
 // GetEmailSendingPoliciesParams holds the parameters of GetEmailSendingPolicies.
 type GetEmailSendingPoliciesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // GetOperationParams holds the parameters of GetOperation.
 type GetOperationParams struct {
-	// ID is the path parameter id.
-	ID string
 	// OperationID is the path parameter operationId.
 	OperationID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // GetProjectImessagePlatformParams holds the parameters of GetImessage.
 type GetProjectImessagePlatformParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // GetProjectWhatsappPlatformParams holds the parameters of GetProjectWhatsappPlatform.
 type GetProjectWhatsappPlatformParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // GetResourceParams holds the parameters of GetResource.
 type GetResourceParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 }
 
 // GetSmsLineCampaignAssignmentParams holds the parameters of GetSmsLineCampaignAssignment.
 type GetSmsLineCampaignAssignmentParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 }
 
 // GetVoiceLineProfileAssignmentParams holds the parameters of GetVoiceLineProfileAssignment.
 type GetVoiceLineProfileAssignmentParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 }
 
 // GetVoiceProfileParams holds the parameters of GetVoiceProfile.
 type GetVoiceProfileParams struct {
-	// ID is the path parameter id.
-	ID string
 	// ProfileID is the path parameter profileId.
 	ProfileID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // GetWhatsappBusinessAccountParams holds the parameters of GetWhatsappBusinessAccount.
 type GetWhatsappBusinessAccountParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // GetWhatsappBusinessVerificationCodeParams holds the parameters of GetWhatsappBusinessVerificationCode.
 type GetWhatsappBusinessVerificationCodeParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 	// ReceivedAfter is the query parameter receivedAfter.
@@ -1380,14 +1369,14 @@ type GetWhatsappBusinessVerificationCodeParams struct {
 type GetWhatsappSharedLineAssignmentParams struct {
 	// AssignmentID is the path parameter assignmentId.
 	AssignmentID string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // ListEmailRecommendationsParams holds the parameters of ListEmailRecommendations.
 type ListEmailRecommendationsParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// PageSize is the query parameter pageSize.
 	PageSize *int64
 	// PageToken is the query parameter pageToken.
@@ -1396,8 +1385,8 @@ type ListEmailRecommendationsParams struct {
 
 // ListFilteredVerificationCodesParams holds the parameters of ListFilteredVerificationCodes.
 type ListFilteredVerificationCodesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Platform is the query parameter platform.
 	Platform *FilteredVerificationCodePlatform
 	// ReceivedAfter is the query parameter receivedAfter.
@@ -1412,22 +1401,22 @@ type ListFilteredVerificationCodesParams struct {
 
 // ListNumberAreaCodesParams holds the parameters of ListNumberAreaCodes.
 type ListNumberAreaCodesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// CountryCode is the query parameter countryCode.
 	CountryCode string
 }
 
 // ListNumberCountriesParams holds the parameters of ListNumberCountries.
 type ListNumberCountriesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // ListOperationsParams holds the parameters of ListOperations.
 type ListOperationsParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// EndedAfter is the query parameter endedAfter.
 	EndedAfter *string
 	// PageSize is the query parameter pageSize.
@@ -1444,14 +1433,14 @@ type ListOperationsParams struct {
 
 // ListProjectPlatformsParams holds the parameters of ListProjectPlatforms.
 type ListProjectPlatformsParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // ListResourceFilteredVerificationCodesParams holds the parameters of ListResourceFilteredVerificationCodes.
 type ListResourceFilteredVerificationCodesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 	// Platform is the query parameter platform.
@@ -1468,10 +1457,10 @@ type ListResourceFilteredVerificationCodesParams struct {
 
 // ListResourcesParams holds the parameters of ListResources.
 type ListResourcesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Ability is the query parameter ability.
-	Ability *string
+	Ability *ListResourcesAbility
 	// PageSize is the query parameter pageSize.
 	PageSize *int64
 	// PageToken is the query parameter pageToken.
@@ -1479,13 +1468,13 @@ type ListResourcesParams struct {
 	// State is the query parameter state.
 	State *string
 	// Type is the query parameter type.
-	Type *string
+	Type *ListResourcesType
 }
 
 // ListVoiceProfilesParams holds the parameters of ListVoiceProfiles.
 type ListVoiceProfilesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Default is the query parameter default.
 	Default *ListVoiceProfilesDefaultInput
 	// PageSize is the query parameter pageSize.
@@ -1496,14 +1485,14 @@ type ListVoiceProfilesParams struct {
 
 // ListWhatsappAccountPhoneNumbersParams holds the parameters of ListWhatsappAccountPhoneNumbers.
 type ListWhatsappAccountPhoneNumbersParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // ListWhatsappSharedLineAssignmentsParams holds the parameters of ListWhatsappSharedLineAssignments.
 type ListWhatsappSharedLineAssignmentsParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// IncludeReleased is the query parameter includeReleased.
 	IncludeReleased *string
 	// PageSize is the query parameter pageSize.
@@ -1516,8 +1505,8 @@ type ListWhatsappSharedLineAssignmentsParams struct {
 type ProvisionImessageDedicatedLineParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body ProvisionImessageDedicatedLineRequest
 }
@@ -1526,8 +1515,8 @@ type ProvisionImessageDedicatedLineParams struct {
 type ProvisionWhatsappDedicatedLineParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body ProvisionWhatsappDedicatedLineRequest
 }
@@ -1536,32 +1525,32 @@ type ProvisionWhatsappDedicatedLineParams struct {
 type PurchaseSmsNumberParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body PurchaseSmsNumberRequest
 }
 
 // ReleaseImessageDedicatedLineParams holds the parameters of ReleaseImessageDedicatedLine.
 type ReleaseImessageDedicatedLineParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 }
 
 // ReleaseResourceParams holds the parameters of ReleaseResource.
 type ReleaseResourceParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 }
 
 // ReleaseWhatsappDedicatedLineParams holds the parameters of ReleaseWhatsappDedicatedLine.
 type ReleaseWhatsappDedicatedLineParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 }
@@ -1570,16 +1559,16 @@ type ReleaseWhatsappDedicatedLineParams struct {
 type ReleaseWhatsappSharedLineAssignmentParams struct {
 	// AssignmentID is the path parameter assignmentId.
 	AssignmentID string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // ReplaceVoiceProfileInboundParams holds the parameters of ReplaceVoiceProfileInbound.
 type ReplaceVoiceProfileInboundParams struct {
-	// ID is the path parameter id.
-	ID string
 	// ProfileID is the path parameter profileId.
 	ProfileID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body ReplaceVoiceProfileInboundRequest
 }
@@ -1588,10 +1577,10 @@ type ReplaceVoiceProfileInboundParams struct {
 type RotateVoiceProfileOutboundCredentialParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
 	// ProfileID is the path parameter profileId.
 	ProfileID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body RotateVoiceProfileOutboundCredentialRequest
 }
@@ -1600,8 +1589,8 @@ type RotateVoiceProfileOutboundCredentialParams struct {
 type UnassignSmsLineCampaignParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 	// ExpectedVersion is the query parameter expectedVersion.
@@ -1610,8 +1599,8 @@ type UnassignSmsLineCampaignParams struct {
 
 // UnassignVoiceLineProfileParams holds the parameters of UnassignVoiceLineProfile.
 type UnassignVoiceLineProfileParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ResourceID is the path parameter resourceId.
 	ResourceID string
 	// ExpectedVersion is the query parameter expectedVersion.
@@ -1620,38 +1609,38 @@ type UnassignVoiceLineProfileParams struct {
 
 // UpdateDefaultVoiceProfileParams holds the parameters of UpdateDefaultVoiceProfile.
 type UpdateDefaultVoiceProfileParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body UpdateDefaultVoiceProfileRequest
 }
 
 // UpdateVoiceProfileParams holds the parameters of UpdateVoiceProfile.
 type UpdateVoiceProfileParams struct {
-	// ID is the path parameter id.
-	ID string
 	// ProfileID is the path parameter profileId.
 	ProfileID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body UpdateVoiceProfileRequest
 }
 
 // UpdateVoiceProfileInboundParams holds the parameters of UpdateVoiceProfileInbound.
 type UpdateVoiceProfileInboundParams struct {
-	// ID is the path parameter id.
-	ID string
 	// ProfileID is the path parameter profileId.
 	ProfileID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body UpdateVoiceProfileInboundRequest
 }
 
 // UpdateVoiceProfileOutboundAuthenticationParams holds the parameters of UpdateVoiceProfileOutboundAuthentication.
 type UpdateVoiceProfileOutboundAuthenticationParams struct {
-	// ID is the path parameter id.
-	ID string
 	// ProfileID is the path parameter profileId.
 	ProfileID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body UpdateVoiceProfileOutboundAuthenticationRequest
 }
@@ -1660,8 +1649,8 @@ type UpdateVoiceProfileOutboundAuthenticationParams struct {
 type CreateSharedLineAssignmentParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body CreateSharedLineAssignmentRequest
 }
@@ -1670,14 +1659,14 @@ type CreateSharedLineAssignmentParams struct {
 type GetSharedLineAssignmentParams struct {
 	// AssignmentID is the path parameter assignmentId.
 	AssignmentID string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // ListSharedLineAssignmentsParams holds the parameters of List.
 type ListSharedLineAssignmentsParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// IncludeReleased is the query parameter includeReleased.
 	IncludeReleased *string
 	// PageSize is the query parameter pageSize.
@@ -1690,8 +1679,8 @@ type ListSharedLineAssignmentsParams struct {
 type ReleaseSharedLineAssignmentParams struct {
 	// AssignmentID is the path parameter assignmentId.
 	AssignmentID string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // CommitAgentProfileAvatarParams holds the parameters of CommitAvatar.
@@ -1784,16 +1773,18 @@ type CreateAccountServiceKeyParams struct {
 	Body CreateAccountServiceKeyRequest
 }
 
-// ListAuthorizedApplicationsParams holds the parameters of ListAuthorizedApplications.
-type ListAuthorizedApplicationsParams struct {
-	// After is the query parameter after.
-	After *string
-	// Before is the query parameter before.
-	Before *string
-	// Limit is the query parameter limit.
-	Limit *int64
-	// Order is the query parameter order.
-	Order *ListAuthorizedApplicationsOrder
+// GetOAuthGrantParams holds the parameters of GetOAuthGrant.
+type GetOAuthGrantParams struct {
+	// GrantID is the path parameter grantId.
+	GrantID string
+}
+
+// ListOAuthGrantsParams holds the parameters of ListOAuthGrants.
+type ListOAuthGrantsParams struct {
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
 }
 
 // ResetAccountProfilePictureParams holds the parameters of ResetProfilePicture.
@@ -1810,10 +1801,10 @@ type RevokeAccountServiceKeyParams struct {
 	ServiceKeyID string
 }
 
-// RevokeAuthorizedApplicationParams holds the parameters of RevokeAuthorizedApplication.
-type RevokeAuthorizedApplicationParams struct {
-	// ApplicationID is the path parameter applicationId.
-	ApplicationID string
+// RevokeOAuthGrantParams holds the parameters of RevokeOAuthGrant.
+type RevokeOAuthGrantParams struct {
+	// GrantID is the path parameter grantId.
+	GrantID string
 }
 
 // UpdateAccountParams holds the parameters of Update.
@@ -1822,6 +1813,14 @@ type UpdateAccountParams struct {
 	IdempotencyKey string
 	// Body is the request body.
 	Body UpdateAccountRequest
+}
+
+// UpdateOAuthGrantParams holds the parameters of UpdateOAuthGrant.
+type UpdateOAuthGrantParams struct {
+	// GrantID is the path parameter grantId.
+	GrantID string
+	// Body is the request body.
+	Body UpdateOAuthGrantRequest
 }
 
 // CreateAppInstallationRequestParams holds the parameters of CreateAppInstallationRequest.
@@ -1838,8 +1837,8 @@ type RedeemAppInstallationDeliveryParams struct {
 
 // CreateOrganizationSsoPortalLinkParams holds the parameters of CreateOrganizationSsoPortalLink.
 type CreateOrganizationSsoPortalLinkParams struct {
-	// OrgID is the path parameter orgId.
-	OrgID string
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
 	// Body is the request body.
 	Body CreateOrganizationSsoPortalLinkRequest
 }
@@ -1848,40 +1847,40 @@ type CreateOrganizationSsoPortalLinkParams struct {
 type DisableOrganizationSsoParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// OrgID is the path parameter orgId.
-	OrgID string
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
 	// Body is the request body.
 	Body DisableOrganizationSsoRequest
 }
 
 // GetOrganizationConnectionStatusParams holds the parameters of GetOrganizationConnectionStatus.
 type GetOrganizationConnectionStatusParams struct {
-	// OrgID is the path parameter orgId.
-	OrgID string
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
 }
 
 // GetOrganizationSsoConfigurationParams holds the parameters of GetOrganizationSsoConfiguration.
 type GetOrganizationSsoConfigurationParams struct {
-	// OrgID is the path parameter orgId.
-	OrgID string
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
 }
 
 // RefreshOrganizationSsoConnectionParams holds the parameters of RefreshOrganizationSsoConnection.
 type RefreshOrganizationSsoConnectionParams struct {
-	// OrgID is the path parameter orgId.
-	OrgID string
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
 }
 
 // RetryOrganizationConnectionSyncParams holds the parameters of RetryOrganizationConnectionSync.
 type RetryOrganizationConnectionSyncParams struct {
-	// OrgID is the path parameter orgId.
-	OrgID string
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
 }
 
 // UpdateOrganizationSsoPolicyParams holds the parameters of UpdateOrganizationSsoPolicy.
 type UpdateOrganizationSsoPolicyParams struct {
-	// OrgID is the path parameter orgId.
-	OrgID string
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
 	// Body is the request body.
 	Body UpdateOrganizationSsoPolicyRequest
 }
@@ -2069,17 +2068,16 @@ func (s *OrganizationsService) CreateOrganizationInvitation(ctx context.Context,
 
 // Create an organization OAuth client
 //
-// Use the same UUID Idempotency-Key and payload when retrying. Unknown provider outcomes require recovery; do not use a new key to retry an uncertain creation.
-func (s *OrganizationsService) CreateOrganizationOauthClient(ctx context.Context, params *CreateOrganizationOauthClientParams, opts ...RequestOption) (*CreateOrganizationOauthClientResponse, error) {
+// Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application.
+func (s *OrganizationsService) CreateOrganizationOauthClient(ctx context.Context, params *CreateOrganizationOauthClientParams, opts ...RequestOption) (*CreateOrganizationOauthClientResult, error) {
 	if params == nil {
 		params = &CreateOrganizationOauthClientParams{}
 	}
 	spec := newSpec("createOrganizationOauthClient", "POST", "/v1/organizations/{organizationId}/oauth/clients")
-	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
-	spec.setHeader("idempotency-key", params.IdempotencyKey)
 	spec.setJSON(params.Body)
-	var out CreateOrganizationOauthClientResponse
+	var out CreateOrganizationOauthClientResult
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2105,40 +2103,19 @@ func (s *OrganizationsService) CreateServiceIdentity(ctx context.Context, params
 	return &out, nil
 }
 
-// Create a one-time Service Identity API key
+// Create a Service Identity API key
 //
-// Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. Only a response with status created returns the key's value, so store it securely; retry with the same Idempotency-Key, which must be a UUID: a retry returns the key's status without the value, and status recovery_required means the value was not delivered and can't be retrieved. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409.
-func (s *OrganizationsService) CreateServiceIdentityApiKey(ctx context.Context, params *CreateServiceIdentityApiKeyParams, opts ...RequestOption) (*CreateServiceIdentityApiKeyResponse, error) {
+// Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+func (s *OrganizationsService) CreateServiceIdentityApiKey(ctx context.Context, params *CreateServiceIdentityApiKeyParams, opts ...RequestOption) (*CreateServiceIdentityApiKeyResult, error) {
 	if params == nil {
 		params = &CreateServiceIdentityApiKeyParams{}
 	}
 	spec := newSpec("createServiceIdentityApiKey", "POST", "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys")
-	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setPath("serviceIdentityId", params.ServiceIdentityID)
 	spec.setJSON(params.Body)
-	var out CreateServiceIdentityApiKeyResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Create a one-time Service Identity M2M client secret
-//
-// Creates a client secret for the machine-to-machine (M2M) application of an active Service Identity that no app installation manages, setting the application up first if needed, and returns the secret with its clientId once; exchange them for M2M access tokens, and never send the secret to other operations. Retry with the same Idempotency-Key, which must be a UUID: a retry returns the status without the secret, and a response with stage application (status recovery_required or cleanup_required) means the application could not be set up and no secret exists. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409.
-func (s *OrganizationsService) CreateServiceIdentityClientSecret(ctx context.Context, params *CreateServiceIdentityClientSecretParams, opts ...RequestOption) (*CreateServiceIdentityClientSecretResponse, error) {
-	if params == nil {
-		params = &CreateServiceIdentityClientSecretParams{}
-	}
-	spec := newSpec("createServiceIdentityClientSecret", "POST", "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/client-secrets")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.setPath("serviceIdentityId", params.ServiceIdentityID)
-	spec.setJSON(params.Body)
-	var out CreateServiceIdentityClientSecretResponse
+	var out CreateServiceIdentityApiKeyResult
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2147,31 +2124,15 @@ func (s *OrganizationsService) CreateServiceIdentityClientSecret(ctx context.Con
 
 // Delete an organization OAuth client
 //
-// Queues deletion of the exact provider application. Retry DELETE to read its current status. Accepted deletion does not promise immediate token revocation.
-func (s *OrganizationsService) DeleteOrganizationOauthClient(ctx context.Context, params *DeleteOrganizationOauthClientParams, opts ...RequestOption) (*DeleteOrganizationOauthClientResponse, error) {
+// Deletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404.
+func (s *OrganizationsService) DeleteOrganizationOauthClient(ctx context.Context, params *DeleteOrganizationOauthClientParams, opts ...RequestOption) error {
 	if params == nil {
 		params = &DeleteOrganizationOauthClientParams{}
 	}
 	spec := newSpec("deleteOrganizationOauthClient", "DELETE", "/v1/organizations/{organizationId}/oauth/clients/{clientId}")
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setPath("clientId", params.ClientID)
-	var out DeleteOrganizationOauthClientResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Revoke an organization OAuth client's secret
-//
-// Stops every secret of the app now, including one still in its grace period.
-func (s *OrganizationsService) DeleteOrganizationOauthClientSecret(ctx context.Context, params *DeleteOrganizationOauthClientSecretParams, opts ...RequestOption) error {
-	if params == nil {
-		params = &DeleteOrganizationOauthClientSecretParams{}
-	}
-	spec := newSpec("deleteOrganizationOauthClientSecret", "DELETE", "/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret")
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.setPath("clientId", params.ClientID)
+	spec.setHeader("if-match", params.IfMatch)
 	return s.c.do(ctx, spec, nil, opts)
 }
 
@@ -2207,7 +2168,7 @@ func (s *OrganizationsService) GetOrganization(ctx context.Context, params *GetO
 
 // Read an organization OAuth client
 //
-// Returns one third-party OAuth application the organization owns, without its secret. Any member can call it with account credentials. The ETag response header is the value updateOrganizationOauthClient needs in If-Match.
+// Returns one third-party OAuth application the organization owns, with its secret's last characters but never the secret. Any member can call it with account credentials. The ETag response header is the value its writes take in If-Match.
 func (s *OrganizationsService) GetOrganizationOauthClient(ctx context.Context, params *GetOrganizationOauthClientParams, opts ...RequestOption) (*GetOrganizationOauthClientResponse, error) {
 	if params == nil {
 		params = &GetOrganizationOauthClientParams{}
@@ -2217,24 +2178,6 @@ func (s *OrganizationsService) GetOrganizationOauthClient(ctx context.Context, p
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setPath("clientId", params.ClientID)
 	var out GetOrganizationOauthClientResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Read an organization OAuth client's secret
-//
-// Returns metadata about an OAuth application's secret: the current secret and, after a rotation, the previous one while it still works, with each one's hint, creation and last-use times; the previous one's validUntil is when it stops working, or null when it lasts until the next rotation or revocation. The secret value is never returned. Only Owners and Admins can call it, with account credentials.
-func (s *OrganizationsService) GetOrganizationOauthClientSecret(ctx context.Context, params *GetOrganizationOauthClientSecretParams, opts ...RequestOption) (*GetOrganizationOauthClientSecretResponse, error) {
-	if params == nil {
-		params = &GetOrganizationOauthClientSecretParams{}
-	}
-	spec := newSpec("getOrganizationOauthClientSecret", "GET", "/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret")
-	spec.safe = true
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.setPath("clientId", params.ClientID)
-	var out GetOrganizationOauthClientSecretResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2349,7 +2292,7 @@ func (s *OrganizationsService) ListOrganizationMembers(ctx context.Context, para
 
 // List organization OAuth clients
 //
-// Lists the third-party OAuth applications the organization owns, with their metadata but never their secrets, in one unpaginated response. Any member can call it with account credentials.
+// Lists the third-party OAuth applications the organization owns, never their secrets, in one unpaginated response: an organization has at most 10. Any member can call it with account credentials.
 func (s *OrganizationsService) ListOrganizationOauthClients(ctx context.Context, params *ListOrganizationOauthClientsParams, opts ...RequestOption) (*ListOrganizationOauthClientsResponse, error) {
 	if params == nil {
 		params = &ListOrganizationOauthClientsParams{}
@@ -2394,9 +2337,9 @@ func (s *OrganizationsService) ListServiceIdentities(ctx context.Context, params
 	return &out, nil
 }
 
-// List Service Identity credential metadata
+// List Service Identity credentials
 //
-// Lists metadata for every API key and client secret of a Service Identity, oldest first, including pending and revoked ones, in one unpaginated response; it never returns secret values. Only Owners and Admins can call it, with account credentials.
+// Lists a Service Identity's API keys and M2M clients, oldest first, never their secrets, in one unpaginated response: an identity holds at most 10. Only Owners and Admins can call it, with account credentials.
 func (s *OrganizationsService) ListServiceIdentityCredentials(ctx context.Context, params *ListServiceIdentityCredentialsParams, opts ...RequestOption) (*ListServiceIdentityCredentialsResponse, error) {
 	if params == nil {
 		params = &ListServiceIdentityCredentialsParams{}
@@ -2522,60 +2465,21 @@ func (s *OrganizationsService) RevokeOrganizationInvitation(ctx context.Context,
 	return &out, nil
 }
 
-// Request Service Identity credential revocation
-//
-// Revokes an API key or client secret of a Service Identity; this can't be undone. An API key stops working shortly after the call, while a client secret gets revocationRequestedAt and stays active until Photon confirms its deletion, and M2M access tokens already issued with it keep working until they expire; repeating the call returns the current state. Owners and Admins can call it with account credentials; send the credential's current version as expectedVersion, because a stale version returns 409, and the required Idempotency-Key header.
-func (s *OrganizationsService) RevokeServiceIdentityCredential(ctx context.Context, params *RevokeServiceIdentityCredentialParams, opts ...RequestOption) (*RevokeServiceIdentityCredentialResponse, error) {
-	if params == nil {
-		params = &RevokeServiceIdentityCredentialParams{}
-	}
-	spec := newSpec("revokeServiceIdentityCredential", "POST", "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.setPath("serviceIdentityId", params.ServiceIdentityID)
-	spec.setPath("credentialId", params.CredentialID)
-	spec.setJSON(params.Body)
-	var out RevokeServiceIdentityCredentialResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // Rotate an organization OAuth client's secret
 //
-// Mints a new secret, then retires the one it replaces: `normal` keeps the old one working for one hour, `emergency` stops it now. A secret not created through Photon always stops now. Rotating again ends an earlier grace period. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext.
+// Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced.
 func (s *OrganizationsService) RotateOrganizationOauthClientSecret(ctx context.Context, params *RotateOrganizationOauthClientSecretParams, opts ...RequestOption) (*RotateOrganizationOauthClientSecretResponse, error) {
 	if params == nil {
 		params = &RotateOrganizationOauthClientSecretParams{}
 	}
-	spec := newSpec("rotateOrganizationOauthClientSecret", "POST", "/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret/rotate")
+	spec := newSpec("rotateOrganizationOauthClientSecret", "POST", "/v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret")
 	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setPath("clientId", params.ClientID)
-	spec.setHeader("idempotency-key", params.IdempotencyKey)
+	spec.setHeader("if-match", params.IfMatch)
 	spec.setJSON(params.Body)
 	var out RotateOrganizationOauthClientSecretResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Create an organization OAuth client's secret
-//
-// Mints the app's first secret; once it has one, rotate it instead. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext.
-func (s *OrganizationsService) SetupOrganizationOauthClientSecret(ctx context.Context, params *SetupOrganizationOauthClientSecretParams, opts ...RequestOption) (*SetupOrganizationOauthClientSecretResult, error) {
-	if params == nil {
-		params = &SetupOrganizationOauthClientSecretParams{}
-	}
-	spec := newSpec("setupOrganizationOauthClientSecret", "PUT", "/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret")
-	spec.idempotent = true
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.setPath("clientId", params.ClientID)
-	spec.setHeader("idempotency-key", params.IdempotencyKey)
-	var out SetupOrganizationOauthClientSecretResult
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2680,7 +2584,7 @@ func (s *OrganizationsService) UpdateOrganizationMemberRole(ctx context.Context,
 
 // Update an organization OAuth client
 //
-// Requires If-Match from the latest read. Stale versions return 412. A failed response may follow an applied provider update; reread before retrying. Version checking is not provider atomic CAS.
+// Requires If-Match from the latest answer that returned the client. A stale value returns 412; a rotation makes earlier ETags stale too.
 func (s *OrganizationsService) UpdateOrganizationOauthClient(ctx context.Context, params *UpdateOrganizationOauthClientParams, opts ...RequestOption) (*UpdateOrganizationOauthClientResponse, error) {
 	if params == nil {
 		params = &UpdateOrganizationOauthClientParams{}
@@ -2872,7 +2776,7 @@ func (s *OrganizationsBillingService) GetOrganizationTerms(ctx context.Context, 
 
 // List credit activity
 //
-// Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPage as page to read further. This operation does not change billing.
+// Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing.
 func (s *OrganizationsBillingService) ListCreditActivity(ctx context.Context, params *ListCreditActivityParams, opts ...RequestOption) (*ListCreditActivityResponse, error) {
 	if params == nil {
 		params = &ListCreditActivityParams{}
@@ -2881,6 +2785,8 @@ func (s *OrganizationsBillingService) ListCreditActivity(ctx context.Context, pa
 	spec.safe = true
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.addQuery("page", params.Page)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
 	var out ListCreditActivityResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -2890,7 +2796,7 @@ func (s *OrganizationsBillingService) ListCreditActivity(ctx context.Context, pa
 
 // List invoices
 //
-// Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextCursor as cursor to read further. Listing invoices does not make a payment or modify a subscription.
+// Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription.
 func (s *OrganizationsBillingService) ListInvoices(ctx context.Context, params *ListInvoicesParams, opts ...RequestOption) (*ListInvoicesResponse, error) {
 	if params == nil {
 		params = &ListInvoicesParams{}
@@ -2900,6 +2806,8 @@ func (s *OrganizationsBillingService) ListInvoices(ctx context.Context, params *
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.addQuery("cursor", params.Cursor)
 	spec.addQuery("limit", params.Limit)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
 	spec.addQuery("subject", params.Subject)
 	var out ListInvoicesResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -3327,7 +3235,6 @@ func (s *ProjectsService) GetMessageMetricsBackfill(ctx context.Context, params 
 	spec := newSpec("getMessageMetricsBackfill", "GET", "/v1/projects/{projectId}/metrics/backfill")
 	spec.safe = true
 	spec.setPath("projectId", params.ProjectID)
-	spec.setHeader("x-photon-version", params.XPhotonVersion)
 	var out GetMessageMetricsBackfillResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -3345,7 +3252,6 @@ func (s *ProjectsService) GetMessageMetricsSqlSchema(ctx context.Context, params
 	spec := newSpec("getMessageMetricsSqlSchema", "GET", "/v1/projects/{projectId}/metrics/query")
 	spec.safe = true
 	spec.setPath("projectId", params.ProjectID)
-	spec.setHeader("x-photon-version", params.XPhotonVersion)
 	var out GetMessageMetricsSqlSchemaResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -3683,7 +3589,6 @@ func (s *ProjectsService) QueryMessageMetrics(ctx context.Context, params *Query
 	}
 	spec := newSpec("queryMessageMetrics", "POST", "/v1/projects/{projectId}/metrics/query")
 	spec.setPath("projectId", params.ProjectID)
-	spec.setHeader("x-photon-version", params.XPhotonVersion)
 	spec.setJSON(params.Body)
 	var out QueryMessageMetricsResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -3694,7 +3599,7 @@ func (s *ProjectsService) QueryMessageMetrics(ctx context.Context, params *Query
 
 // Retry webhook delivery
 //
-// Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. expectedAttemptCount is the failed-attempt counter recorded on the delivery and fences stale requests. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.
+// Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.
 func (s *ProjectsService) RetryWebhookDelivery(ctx context.Context, params *RetryWebhookDeliveryParams, opts ...RequestOption) (*RetryWebhookDeliveryResponse, error) {
 	if params == nil {
 		params = &RetryWebhookDeliveryParams{}
@@ -3788,6 +3693,24 @@ func (s *ProjectsService) SetSpaceTyping(ctx context.Context, params *SetSpaceTy
 	return &out, nil
 }
 
+// Share a profile in a Space
+//
+// Saves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE.
+func (s *ProjectsService) ShareSpaceProfile(ctx context.Context, params *ShareSpaceProfileParams, opts ...RequestOption) (*ShareSpaceProfileResponse, error) {
+	if params == nil {
+		params = &ShareSpaceProfileParams{}
+	}
+	spec := newSpec("shareSpaceProfile", "POST", "/v1/projects/{id}/spaces/{spaceId}/profile/share")
+	spec.setPath("id", params.ID)
+	spec.setPath("spaceId", params.SpaceID)
+	spec.setJSON(params.Body)
+	var out ShareSpaceProfileResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Update project
 //
 // Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted. Supply the required Idempotency-Key header.
@@ -3857,10 +3780,8 @@ func (s *ProjectsService) UploadAttachment(ctx context.Context, params *UploadAt
 	spec := newSpec("uploadAttachment", "POST", "/v1/projects/{id}/attachments")
 	spec.idempotent = true
 	spec.setPath("id", params.ID)
-	spec.length = params.ContentLength
-	spec.setHeader("content-type", params.ContentType)
 	spec.setHeader("idempotency-key", params.IdempotencyKey)
-	spec.rawBody = params.Body
+	spec.setFile(params.Body)
 	var out Attachment
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -3887,10 +3808,10 @@ func (s *ProjectsPlatformsService) AssignSmsLineCampaign(ctx context.Context, pa
 	if params == nil {
 		params = &AssignSmsLineCampaignParams{}
 	}
-	spec := newSpec("assignSmsLineCampaign", "PUT", "/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign")
+	spec := newSpec("assignSmsLineCampaign", "PUT", "/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	spec.setJSON(params.Body)
 	var out Operation
@@ -3907,8 +3828,8 @@ func (s *ProjectsPlatformsService) AssignVoiceLineProfile(ctx context.Context, p
 	if params == nil {
 		params = &AssignVoiceLineProfileParams{}
 	}
-	spec := newSpec("assignVoiceLineProfile", "PUT", "/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile")
-	spec.setPath("id", params.ID)
+	spec := newSpec("assignVoiceLineProfile", "PUT", "/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile")
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	spec.setJSON(params.Body)
 	var out VoiceLineProfileAssignment
@@ -3925,8 +3846,8 @@ func (s *ProjectsPlatformsService) BatchUpdateVoiceLineProfileAssignments(ctx co
 	if params == nil {
 		params = &BatchUpdateVoiceLineProfileAssignmentsParams{}
 	}
-	spec := newSpec("batchUpdateVoiceLineProfileAssignments", "POST", "/v1/projects/{id}/platforms/voice/lines/profile-assignments/batch")
-	spec.setPath("id", params.ID)
+	spec := newSpec("batchUpdateVoiceLineProfileAssignments", "POST", "/v1/projects/{projectId}/platforms/voice/lines/profile-assignments/batch")
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out BatchUpdateVoiceLineProfileAssignmentsResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -3942,9 +3863,9 @@ func (s *ProjectsPlatformsService) CancelOperation(ctx context.Context, params *
 	if params == nil {
 		params = &CancelOperationParams{}
 	}
-	spec := newSpec("cancelOperation", "POST", "/v1/projects/{id}/platforms/operations/{operationId}/cancel")
-	spec.setPath("id", params.ID)
+	spec := newSpec("cancelOperation", "POST", "/v1/projects/{projectId}/platforms/operations/{operationId}/cancel")
 	spec.setPath("operationId", params.OperationID)
+	spec.setPath("projectId", params.ProjectID)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -3959,11 +3880,11 @@ func (s *ProjectsPlatformsService) ConfigureVoiceProfileOutbound(ctx context.Con
 	if params == nil {
 		params = &ConfigureVoiceProfileOutboundParams{}
 	}
-	spec := newSpec("configureVoiceProfileOutbound", "PUT", "/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound")
+	spec := newSpec("configureVoiceProfileOutbound", "POST", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
 	spec.setPath("profileId", params.ProfileID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out ConfigureVoiceProfileOutboundResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -3979,10 +3900,10 @@ func (s *ProjectsPlatformsService) ConnectEmailDomain(ctx context.Context, param
 	if params == nil {
 		params = &ConnectEmailDomainParams{}
 	}
-	spec := newSpec("connectEmailDomain", "POST", "/v1/projects/{id}/platforms/email/domains")
+	spec := newSpec("connectEmailDomain", "POST", "/v1/projects/{projectId}/platforms/email/domains")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -3998,10 +3919,10 @@ func (s *ProjectsPlatformsService) ConnectTelegramBot(ctx context.Context, param
 	if params == nil {
 		params = &ConnectTelegramBotParams{}
 	}
-	spec := newSpec("connectTelegramBot", "POST", "/v1/projects/{id}/platforms/telegram/bots")
+	spec := newSpec("connectTelegramBot", "POST", "/v1/projects/{projectId}/platforms/telegram/bots")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4017,9 +3938,9 @@ func (s *ProjectsPlatformsService) CountFilteredVerificationCodes(ctx context.Co
 	if params == nil {
 		params = &CountFilteredVerificationCodesParams{}
 	}
-	spec := newSpec("countFilteredVerificationCodes", "GET", "/v1/projects/{id}/platforms/filtered-otp/count")
+	spec := newSpec("countFilteredVerificationCodes", "GET", "/v1/projects/{projectId}/platforms/filtered-otp/count")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("platform", params.Platform)
 	spec.addQuery("receivedAfter", params.ReceivedAfter)
 	spec.addQuery("receivedBefore", params.ReceivedBefore)
@@ -4037,9 +3958,9 @@ func (s *ProjectsPlatformsService) CountResourceFilteredVerificationCodes(ctx co
 	if params == nil {
 		params = &CountResourceFilteredVerificationCodesParams{}
 	}
-	spec := newSpec("countResourceFilteredVerificationCodes", "GET", "/v1/projects/{id}/platforms/resources/{resourceId}/filtered-otp/count")
+	spec := newSpec("countResourceFilteredVerificationCodes", "GET", "/v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp/count")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	spec.addQuery("platform", params.Platform)
 	spec.addQuery("receivedAfter", params.ReceivedAfter)
@@ -4058,8 +3979,8 @@ func (s *ProjectsPlatformsService) CreateDefaultVoiceProfile(ctx context.Context
 	if params == nil {
 		params = &CreateDefaultVoiceProfileParams{}
 	}
-	spec := newSpec("createDefaultVoiceProfile", "PUT", "/v1/projects/{id}/platforms/voice/profiles/default")
-	spec.setPath("id", params.ID)
+	spec := newSpec("createDefaultVoiceProfile", "PUT", "/v1/projects/{projectId}/platforms/voice/profiles/default")
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out VoiceProfile
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4075,8 +3996,8 @@ func (s *ProjectsPlatformsService) CreateVoiceProfile(ctx context.Context, param
 	if params == nil {
 		params = &CreateVoiceProfileParams{}
 	}
-	spec := newSpec("createVoiceProfile", "POST", "/v1/projects/{id}/platforms/voice/profiles")
-	spec.setPath("id", params.ID)
+	spec := newSpec("createVoiceProfile", "POST", "/v1/projects/{projectId}/platforms/voice/profiles")
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out VoiceProfile
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4092,10 +4013,10 @@ func (s *ProjectsPlatformsService) CreateWhatsappSharedLineAssignment(ctx contex
 	if params == nil {
 		params = &CreateWhatsappSharedLineAssignmentParams{}
 	}
-	spec := newSpec("createWhatsappSharedLineAssignment", "POST", "/v1/projects/{id}/platforms/whatsapp/assignments")
+	spec := newSpec("createWhatsappSharedLineAssignment", "POST", "/v1/projects/{projectId}/platforms/whatsapp/assignments")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out SharedLineAssignment
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4111,10 +4032,10 @@ func (s *ProjectsPlatformsService) CreateWhatsappVoipSender(ctx context.Context,
 	if params == nil {
 		params = &CreateWhatsappVoipSenderParams{}
 	}
-	spec := newSpec("createWhatsappVoipSender", "POST", "/v1/projects/{id}/platforms/whatsapp-business/account/senders")
+	spec := newSpec("createWhatsappVoipSender", "POST", "/v1/projects/{projectId}/platforms/whatsapp-business/account/senders")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4130,9 +4051,9 @@ func (s *ProjectsPlatformsService) DeleteVoiceProfile(ctx context.Context, param
 	if params == nil {
 		params = &DeleteVoiceProfileParams{}
 	}
-	spec := newSpec("deleteVoiceProfile", "DELETE", "/v1/projects/{id}/platforms/voice/profiles/{profileId}")
-	spec.setPath("id", params.ID)
+	spec := newSpec("deleteVoiceProfile", "DELETE", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}")
 	spec.setPath("profileId", params.ProfileID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("expectedVersion", params.ExpectedVersion)
 	spec.addQuery("force", params.Force)
 	return s.c.do(ctx, spec, nil, opts)
@@ -4145,9 +4066,9 @@ func (s *ProjectsPlatformsService) DeleteVoiceProfileInbound(ctx context.Context
 	if params == nil {
 		params = &DeleteVoiceProfileInboundParams{}
 	}
-	spec := newSpec("deleteVoiceProfileInbound", "DELETE", "/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound")
-	spec.setPath("id", params.ID)
+	spec := newSpec("deleteVoiceProfileInbound", "DELETE", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound")
 	spec.setPath("profileId", params.ProfileID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("expectedVersion", params.ExpectedVersion)
 	var out VoiceProfileInboundConfiguration
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4163,9 +4084,9 @@ func (s *ProjectsPlatformsService) DeleteVoiceProfileOutbound(ctx context.Contex
 	if params == nil {
 		params = &DeleteVoiceProfileOutboundParams{}
 	}
-	spec := newSpec("deleteVoiceProfileOutbound", "DELETE", "/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound")
-	spec.setPath("id", params.ID)
+	spec := newSpec("deleteVoiceProfileOutbound", "DELETE", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound")
 	spec.setPath("profileId", params.ProfileID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("expectedVersion", params.ExpectedVersion)
 	var out DeleteVoiceProfileOutboundResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4181,10 +4102,10 @@ func (s *ProjectsPlatformsService) DisconnectWhatsappBusinessAccount(ctx context
 	if params == nil {
 		params = &DisconnectWhatsappBusinessAccountParams{}
 	}
-	spec := newSpec("disconnectWhatsappBusinessAccount", "DELETE", "/v1/projects/{id}/platforms/whatsapp-business/account")
+	spec := newSpec("disconnectWhatsappBusinessAccount", "DELETE", "/v1/projects/{projectId}/platforms/whatsapp-business/account")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4199,9 +4120,9 @@ func (s *ProjectsPlatformsService) GetDefaultVoiceProfile(ctx context.Context, p
 	if params == nil {
 		params = &GetDefaultVoiceProfileParams{}
 	}
-	spec := newSpec("getDefaultVoiceProfile", "GET", "/v1/projects/{id}/platforms/voice/profiles/default")
+	spec := newSpec("getDefaultVoiceProfile", "GET", "/v1/projects/{projectId}/platforms/voice/profiles/default")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out VoiceProfile
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4216,9 +4137,9 @@ func (s *ProjectsPlatformsService) GetEmailDeliveryMetrics(ctx context.Context, 
 	if params == nil {
 		params = &GetEmailDeliveryMetricsParams{}
 	}
-	spec := newSpec("getEmailDeliveryMetrics", "GET", "/v1/projects/{id}/platforms/email/metrics")
+	spec := newSpec("getEmailDeliveryMetrics", "GET", "/v1/projects/{projectId}/platforms/email/metrics")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("period", params.Period)
 	var out EmailDeliveryMetrics
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4234,9 +4155,9 @@ func (s *ProjectsPlatformsService) GetEmailSendingPolicies(ctx context.Context, 
 	if params == nil {
 		params = &GetEmailSendingPoliciesParams{}
 	}
-	spec := newSpec("getEmailSendingPolicies", "GET", "/v1/projects/{id}/platforms/email/sending-policy")
+	spec := newSpec("getEmailSendingPolicies", "GET", "/v1/projects/{projectId}/platforms/email/sending-policy")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out EmailSendingPolicies
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4251,10 +4172,10 @@ func (s *ProjectsPlatformsService) GetOperation(ctx context.Context, params *Get
 	if params == nil {
 		params = &GetOperationParams{}
 	}
-	spec := newSpec("getOperation", "GET", "/v1/projects/{id}/platforms/operations/{operationId}")
+	spec := newSpec("getOperation", "GET", "/v1/projects/{projectId}/platforms/operations/{operationId}")
 	spec.safe = true
-	spec.setPath("id", params.ID)
 	spec.setPath("operationId", params.OperationID)
+	spec.setPath("projectId", params.ProjectID)
 	var out GetOperationResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4269,9 +4190,9 @@ func (s *ProjectsPlatformsService) GetImessage(ctx context.Context, params *GetP
 	if params == nil {
 		params = &GetProjectImessagePlatformParams{}
 	}
-	spec := newSpec("getProjectImessagePlatform", "GET", "/v1/projects/{id}/platforms/imessage")
+	spec := newSpec("getProjectImessagePlatform", "GET", "/v1/projects/{projectId}/platforms/imessage")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out ProjectPlatformSettings
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4286,9 +4207,9 @@ func (s *ProjectsPlatformsService) GetProjectWhatsappPlatform(ctx context.Contex
 	if params == nil {
 		params = &GetProjectWhatsappPlatformParams{}
 	}
-	spec := newSpec("getProjectWhatsappPlatform", "GET", "/v1/projects/{id}/platforms/whatsapp")
+	spec := newSpec("getProjectWhatsappPlatform", "GET", "/v1/projects/{projectId}/platforms/whatsapp")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out ProjectPlatformSettings
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4303,9 +4224,9 @@ func (s *ProjectsPlatformsService) GetResource(ctx context.Context, params *GetR
 	if params == nil {
 		params = &GetResourceParams{}
 	}
-	spec := newSpec("getResource", "GET", "/v1/projects/{id}/platforms/resources/{resourceId}")
+	spec := newSpec("getResource", "GET", "/v1/projects/{projectId}/platforms/resources/{resourceId}")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	var out Resource
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4321,9 +4242,9 @@ func (s *ProjectsPlatformsService) GetSmsLineCampaignAssignment(ctx context.Cont
 	if params == nil {
 		params = &GetSmsLineCampaignAssignmentParams{}
 	}
-	spec := newSpec("getSmsLineCampaignAssignment", "GET", "/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign")
+	spec := newSpec("getSmsLineCampaignAssignment", "GET", "/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	var out GetSmsLineCampaignAssignmentResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4339,9 +4260,9 @@ func (s *ProjectsPlatformsService) GetVoiceLineProfileAssignment(ctx context.Con
 	if params == nil {
 		params = &GetVoiceLineProfileAssignmentParams{}
 	}
-	spec := newSpec("getVoiceLineProfileAssignment", "GET", "/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile")
+	spec := newSpec("getVoiceLineProfileAssignment", "GET", "/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	var out VoiceLineProfileAssignment
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4357,10 +4278,10 @@ func (s *ProjectsPlatformsService) GetVoiceProfile(ctx context.Context, params *
 	if params == nil {
 		params = &GetVoiceProfileParams{}
 	}
-	spec := newSpec("getVoiceProfile", "GET", "/v1/projects/{id}/platforms/voice/profiles/{profileId}")
+	spec := newSpec("getVoiceProfile", "GET", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}")
 	spec.safe = true
-	spec.setPath("id", params.ID)
 	spec.setPath("profileId", params.ProfileID)
+	spec.setPath("projectId", params.ProjectID)
 	var out VoiceProfile
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4375,9 +4296,9 @@ func (s *ProjectsPlatformsService) GetWhatsappBusinessAccount(ctx context.Contex
 	if params == nil {
 		params = &GetWhatsappBusinessAccountParams{}
 	}
-	spec := newSpec("getWhatsappBusinessAccount", "GET", "/v1/projects/{id}/platforms/whatsapp-business/account")
+	spec := newSpec("getWhatsappBusinessAccount", "GET", "/v1/projects/{projectId}/platforms/whatsapp-business/account")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out WhatsappBusinessAccount
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4392,9 +4313,9 @@ func (s *ProjectsPlatformsService) GetWhatsappBusinessVerificationCode(ctx conte
 	if params == nil {
 		params = &GetWhatsappBusinessVerificationCodeParams{}
 	}
-	spec := newSpec("getWhatsappBusinessVerificationCode", "GET", "/v1/projects/{id}/platforms/whatsapp-business/numbers/{resourceId}/verification-code")
+	spec := newSpec("getWhatsappBusinessVerificationCode", "GET", "/v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	spec.addQuery("receivedAfter", params.ReceivedAfter)
 	var out GetWhatsappBusinessVerificationCodeResponse
@@ -4411,10 +4332,10 @@ func (s *ProjectsPlatformsService) GetWhatsappSharedLineAssignment(ctx context.C
 	if params == nil {
 		params = &GetWhatsappSharedLineAssignmentParams{}
 	}
-	spec := newSpec("getWhatsappSharedLineAssignment", "GET", "/v1/projects/{id}/platforms/whatsapp/assignments/{assignmentId}")
+	spec := newSpec("getWhatsappSharedLineAssignment", "GET", "/v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}")
 	spec.safe = true
 	spec.setPath("assignmentId", params.AssignmentID)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out SharedLineAssignment
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4429,9 +4350,9 @@ func (s *ProjectsPlatformsService) ListEmailRecommendations(ctx context.Context,
 	if params == nil {
 		params = &ListEmailRecommendationsParams{}
 	}
-	spec := newSpec("listEmailRecommendations", "GET", "/v1/projects/{id}/platforms/email/recommendations")
+	spec := newSpec("listEmailRecommendations", "GET", "/v1/projects/{projectId}/platforms/email/recommendations")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("pageSize", params.PageSize)
 	spec.addQuery("pageToken", params.PageToken)
 	var out EmailRecommendations
@@ -4448,9 +4369,9 @@ func (s *ProjectsPlatformsService) ListFilteredVerificationCodes(ctx context.Con
 	if params == nil {
 		params = &ListFilteredVerificationCodesParams{}
 	}
-	spec := newSpec("listFilteredVerificationCodes", "GET", "/v1/projects/{id}/platforms/filtered-otp")
+	spec := newSpec("listFilteredVerificationCodes", "GET", "/v1/projects/{projectId}/platforms/filtered-otp")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("platform", params.Platform)
 	spec.addQuery("receivedAfter", params.ReceivedAfter)
 	spec.addQuery("receivedBefore", params.ReceivedBefore)
@@ -4470,9 +4391,9 @@ func (s *ProjectsPlatformsService) ListNumberAreaCodes(ctx context.Context, para
 	if params == nil {
 		params = &ListNumberAreaCodesParams{}
 	}
-	spec := newSpec("listNumberAreaCodes", "GET", "/v1/projects/{id}/platforms/sms/numbers/area-codes")
+	spec := newSpec("listNumberAreaCodes", "GET", "/v1/projects/{projectId}/platforms/sms/numbers/area-codes")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("countryCode", params.CountryCode)
 	var out ListNumberAreaCodesResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4488,9 +4409,9 @@ func (s *ProjectsPlatformsService) ListNumberCountries(ctx context.Context, para
 	if params == nil {
 		params = &ListNumberCountriesParams{}
 	}
-	spec := newSpec("listNumberCountries", "GET", "/v1/projects/{id}/platforms/sms/numbers/countries")
+	spec := newSpec("listNumberCountries", "GET", "/v1/projects/{projectId}/platforms/sms/numbers/countries")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out ListNumberCountriesResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4505,9 +4426,9 @@ func (s *ProjectsPlatformsService) ListOperations(ctx context.Context, params *L
 	if params == nil {
 		params = &ListOperationsParams{}
 	}
-	spec := newSpec("listOperations", "GET", "/v1/projects/{id}/platforms/operations")
+	spec := newSpec("listOperations", "GET", "/v1/projects/{projectId}/platforms/operations")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("endedAfter", params.EndedAfter)
 	spec.addQuery("pageSize", params.PageSize)
 	spec.addQuery("pageToken", params.PageToken)
@@ -4528,9 +4449,9 @@ func (s *ProjectsPlatformsService) ListProjectPlatforms(ctx context.Context, par
 	if params == nil {
 		params = &ListProjectPlatformsParams{}
 	}
-	spec := newSpec("listProjectPlatforms", "GET", "/v1/projects/{id}/platforms")
+	spec := newSpec("listProjectPlatforms", "GET", "/v1/projects/{projectId}/platforms")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out ListProjectPlatformsResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4545,9 +4466,9 @@ func (s *ProjectsPlatformsService) ListResourceFilteredVerificationCodes(ctx con
 	if params == nil {
 		params = &ListResourceFilteredVerificationCodesParams{}
 	}
-	spec := newSpec("listResourceFilteredVerificationCodes", "GET", "/v1/projects/{id}/platforms/resources/{resourceId}/filtered-otp")
+	spec := newSpec("listResourceFilteredVerificationCodes", "GET", "/v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	spec.addQuery("platform", params.Platform)
 	spec.addQuery("receivedAfter", params.ReceivedAfter)
@@ -4568,9 +4489,9 @@ func (s *ProjectsPlatformsService) ListResources(ctx context.Context, params *Li
 	if params == nil {
 		params = &ListResourcesParams{}
 	}
-	spec := newSpec("listResources", "GET", "/v1/projects/{id}/platforms/resources")
+	spec := newSpec("listResources", "GET", "/v1/projects/{projectId}/platforms/resources")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("ability", params.Ability)
 	spec.addQuery("pageSize", params.PageSize)
 	spec.addQuery("pageToken", params.PageToken)
@@ -4590,9 +4511,9 @@ func (s *ProjectsPlatformsService) ListVoiceProfiles(ctx context.Context, params
 	if params == nil {
 		params = &ListVoiceProfilesParams{}
 	}
-	spec := newSpec("listVoiceProfiles", "GET", "/v1/projects/{id}/platforms/voice/profiles")
+	spec := newSpec("listVoiceProfiles", "GET", "/v1/projects/{projectId}/platforms/voice/profiles")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("default", params.Default)
 	spec.addQuery("pageSize", params.PageSize)
 	spec.addQuery("pageToken", params.PageToken)
@@ -4610,9 +4531,9 @@ func (s *ProjectsPlatformsService) ListWhatsappAccountPhoneNumbers(ctx context.C
 	if params == nil {
 		params = &ListWhatsappAccountPhoneNumbersParams{}
 	}
-	spec := newSpec("listWhatsappAccountPhoneNumbers", "GET", "/v1/projects/{id}/platforms/whatsapp-business/account/phone-numbers")
+	spec := newSpec("listWhatsappAccountPhoneNumbers", "GET", "/v1/projects/{projectId}/platforms/whatsapp-business/account/phone-numbers")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out ListWhatsappAccountPhoneNumbersResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4627,9 +4548,9 @@ func (s *ProjectsPlatformsService) ListWhatsappSharedLineAssignments(ctx context
 	if params == nil {
 		params = &ListWhatsappSharedLineAssignmentsParams{}
 	}
-	spec := newSpec("listWhatsappSharedLineAssignments", "GET", "/v1/projects/{id}/platforms/whatsapp/assignments")
+	spec := newSpec("listWhatsappSharedLineAssignments", "GET", "/v1/projects/{projectId}/platforms/whatsapp/assignments")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("includeReleased", params.IncludeReleased)
 	spec.addQuery("pageSize", params.PageSize)
 	spec.addQuery("pageToken", params.PageToken)
@@ -4647,10 +4568,10 @@ func (s *ProjectsPlatformsService) ProvisionImessageDedicatedLine(ctx context.Co
 	if params == nil {
 		params = &ProvisionImessageDedicatedLineParams{}
 	}
-	spec := newSpec("provisionImessageDedicatedLine", "POST", "/v1/projects/{id}/platforms/imessage/dedicated")
+	spec := newSpec("provisionImessageDedicatedLine", "POST", "/v1/projects/{projectId}/platforms/imessage/dedicated")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4666,10 +4587,10 @@ func (s *ProjectsPlatformsService) ProvisionWhatsappDedicatedLine(ctx context.Co
 	if params == nil {
 		params = &ProvisionWhatsappDedicatedLineParams{}
 	}
-	spec := newSpec("provisionWhatsappDedicatedLine", "POST", "/v1/projects/{id}/platforms/whatsapp/dedicated")
+	spec := newSpec("provisionWhatsappDedicatedLine", "POST", "/v1/projects/{projectId}/platforms/whatsapp/dedicated")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4685,10 +4606,10 @@ func (s *ProjectsPlatformsService) PurchaseSmsNumber(ctx context.Context, params
 	if params == nil {
 		params = &PurchaseSmsNumberParams{}
 	}
-	spec := newSpec("purchaseSmsNumber", "POST", "/v1/projects/{id}/platforms/sms/numbers")
+	spec := newSpec("purchaseSmsNumber", "POST", "/v1/projects/{projectId}/platforms/sms/numbers")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4704,8 +4625,8 @@ func (s *ProjectsPlatformsService) ReleaseImessageDedicatedLine(ctx context.Cont
 	if params == nil {
 		params = &ReleaseImessageDedicatedLineParams{}
 	}
-	spec := newSpec("releaseImessageDedicatedLine", "DELETE", "/v1/projects/{id}/platforms/imessage/dedicated/{resourceId}")
-	spec.setPath("id", params.ID)
+	spec := newSpec("releaseImessageDedicatedLine", "DELETE", "/v1/projects/{projectId}/platforms/imessage/dedicated/{resourceId}")
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4721,8 +4642,8 @@ func (s *ProjectsPlatformsService) ReleaseResource(ctx context.Context, params *
 	if params == nil {
 		params = &ReleaseResourceParams{}
 	}
-	spec := newSpec("releaseResource", "DELETE", "/v1/projects/{id}/platforms/resources/{resourceId}")
-	spec.setPath("id", params.ID)
+	spec := newSpec("releaseResource", "DELETE", "/v1/projects/{projectId}/platforms/resources/{resourceId}")
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4738,8 +4659,8 @@ func (s *ProjectsPlatformsService) ReleaseWhatsappDedicatedLine(ctx context.Cont
 	if params == nil {
 		params = &ReleaseWhatsappDedicatedLineParams{}
 	}
-	spec := newSpec("releaseWhatsappDedicatedLine", "DELETE", "/v1/projects/{id}/platforms/whatsapp/dedicated/{resourceId}")
-	spec.setPath("id", params.ID)
+	spec := newSpec("releaseWhatsappDedicatedLine", "DELETE", "/v1/projects/{projectId}/platforms/whatsapp/dedicated/{resourceId}")
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4755,9 +4676,9 @@ func (s *ProjectsPlatformsService) ReleaseWhatsappSharedLineAssignment(ctx conte
 	if params == nil {
 		params = &ReleaseWhatsappSharedLineAssignmentParams{}
 	}
-	spec := newSpec("releaseWhatsappSharedLineAssignment", "DELETE", "/v1/projects/{id}/platforms/whatsapp/assignments/{assignmentId}")
+	spec := newSpec("releaseWhatsappSharedLineAssignment", "DELETE", "/v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}")
 	spec.setPath("assignmentId", params.AssignmentID)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out SharedLineAssignment
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4772,9 +4693,9 @@ func (s *ProjectsPlatformsService) ReplaceVoiceProfileInbound(ctx context.Contex
 	if params == nil {
 		params = &ReplaceVoiceProfileInboundParams{}
 	}
-	spec := newSpec("replaceVoiceProfileInbound", "PUT", "/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound")
-	spec.setPath("id", params.ID)
+	spec := newSpec("replaceVoiceProfileInbound", "PUT", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound")
 	spec.setPath("profileId", params.ProfileID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out VoiceProfileInboundConfiguration
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4790,11 +4711,11 @@ func (s *ProjectsPlatformsService) RotateVoiceProfileOutboundCredential(ctx cont
 	if params == nil {
 		params = &RotateVoiceProfileOutboundCredentialParams{}
 	}
-	spec := newSpec("rotateVoiceProfileOutboundCredential", "POST", "/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound/rotate")
+	spec := newSpec("rotateVoiceProfileOutboundCredential", "POST", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
 	spec.setPath("profileId", params.ProfileID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out RotateVoiceProfileOutboundCredentialResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4810,10 +4731,10 @@ func (s *ProjectsPlatformsService) UnassignSmsLineCampaign(ctx context.Context, 
 	if params == nil {
 		params = &UnassignSmsLineCampaignParams{}
 	}
-	spec := newSpec("unassignSmsLineCampaign", "DELETE", "/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign")
+	spec := newSpec("unassignSmsLineCampaign", "DELETE", "/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	spec.addQuery("expectedVersion", params.ExpectedVersion)
 	var out Operation
@@ -4830,8 +4751,8 @@ func (s *ProjectsPlatformsService) UnassignVoiceLineProfile(ctx context.Context,
 	if params == nil {
 		params = &UnassignVoiceLineProfileParams{}
 	}
-	spec := newSpec("unassignVoiceLineProfile", "DELETE", "/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile")
-	spec.setPath("id", params.ID)
+	spec := newSpec("unassignVoiceLineProfile", "DELETE", "/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile")
+	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	spec.addQuery("expectedVersion", params.ExpectedVersion)
 	return s.c.do(ctx, spec, nil, opts)
@@ -4839,13 +4760,13 @@ func (s *ProjectsPlatformsService) UnassignVoiceLineProfile(ctx context.Context,
 
 // Update default Voice profile
 //
-// Patches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration uses the profileId returned by this resource. Requires platforms:write bound to the path project.
+// Patches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration addresses the profile by the id this resource returns. Requires platforms:write bound to the path project.
 func (s *ProjectsPlatformsService) UpdateDefaultVoiceProfile(ctx context.Context, params *UpdateDefaultVoiceProfileParams, opts ...RequestOption) (*VoiceProfile, error) {
 	if params == nil {
 		params = &UpdateDefaultVoiceProfileParams{}
 	}
-	spec := newSpec("updateDefaultVoiceProfile", "PATCH", "/v1/projects/{id}/platforms/voice/profiles/default")
-	spec.setPath("id", params.ID)
+	spec := newSpec("updateDefaultVoiceProfile", "PATCH", "/v1/projects/{projectId}/platforms/voice/profiles/default")
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out VoiceProfile
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4856,14 +4777,14 @@ func (s *ProjectsPlatformsService) UpdateDefaultVoiceProfile(ctx context.Context
 
 // Update Voice profile
 //
-// Patches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{id}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project.
+// Patches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{projectId}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project.
 func (s *ProjectsPlatformsService) UpdateVoiceProfile(ctx context.Context, params *UpdateVoiceProfileParams, opts ...RequestOption) (*VoiceProfile, error) {
 	if params == nil {
 		params = &UpdateVoiceProfileParams{}
 	}
-	spec := newSpec("updateVoiceProfile", "PATCH", "/v1/projects/{id}/platforms/voice/profiles/{profileId}")
-	spec.setPath("id", params.ID)
+	spec := newSpec("updateVoiceProfile", "PATCH", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}")
 	spec.setPath("profileId", params.ProfileID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out VoiceProfile
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4879,9 +4800,9 @@ func (s *ProjectsPlatformsService) UpdateVoiceProfileInbound(ctx context.Context
 	if params == nil {
 		params = &UpdateVoiceProfileInboundParams{}
 	}
-	spec := newSpec("updateVoiceProfileInbound", "PATCH", "/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound")
-	spec.setPath("id", params.ID)
+	spec := newSpec("updateVoiceProfileInbound", "PATCH", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound")
 	spec.setPath("profileId", params.ProfileID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out VoiceProfileInboundConfiguration
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4897,9 +4818,9 @@ func (s *ProjectsPlatformsService) UpdateVoiceProfileOutboundAuthentication(ctx 
 	if params == nil {
 		params = &UpdateVoiceProfileOutboundAuthenticationParams{}
 	}
-	spec := newSpec("updateVoiceProfileOutboundAuthentication", "PATCH", "/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound")
-	spec.setPath("id", params.ID)
+	spec := newSpec("updateVoiceProfileOutboundAuthentication", "PATCH", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound")
 	spec.setPath("profileId", params.ProfileID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out UpdateVoiceProfileOutboundAuthenticationResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4937,10 +4858,10 @@ func (s *ProjectsPlatformsImessageAssignmentsService) Create(ctx context.Context
 	if params == nil {
 		params = &CreateSharedLineAssignmentParams{}
 	}
-	spec := newSpec("createSharedLineAssignment", "POST", "/v1/projects/{id}/platforms/imessage/assignments")
+	spec := newSpec("createSharedLineAssignment", "POST", "/v1/projects/{projectId}/platforms/imessage/assignments")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out SharedLineAssignment
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4956,10 +4877,10 @@ func (s *ProjectsPlatformsImessageAssignmentsService) Get(ctx context.Context, p
 	if params == nil {
 		params = &GetSharedLineAssignmentParams{}
 	}
-	spec := newSpec("getSharedLineAssignment", "GET", "/v1/projects/{id}/platforms/imessage/assignments/{assignmentId}")
+	spec := newSpec("getSharedLineAssignment", "GET", "/v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}")
 	spec.safe = true
 	spec.setPath("assignmentId", params.AssignmentID)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out SharedLineAssignment
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4974,9 +4895,9 @@ func (s *ProjectsPlatformsImessageAssignmentsService) List(ctx context.Context, 
 	if params == nil {
 		params = &ListSharedLineAssignmentsParams{}
 	}
-	spec := newSpec("listSharedLineAssignments", "GET", "/v1/projects/{id}/platforms/imessage/assignments")
+	spec := newSpec("listSharedLineAssignments", "GET", "/v1/projects/{projectId}/platforms/imessage/assignments")
 	spec.safe = true
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	spec.addQuery("includeReleased", params.IncludeReleased)
 	spec.addQuery("pageSize", params.PageSize)
 	spec.addQuery("pageToken", params.PageToken)
@@ -4994,9 +4915,9 @@ func (s *ProjectsPlatformsImessageAssignmentsService) Release(ctx context.Contex
 	if params == nil {
 		params = &ReleaseSharedLineAssignmentParams{}
 	}
-	spec := newSpec("releaseSharedLineAssignment", "DELETE", "/v1/projects/{id}/platforms/imessage/assignments/{assignmentId}")
+	spec := newSpec("releaseSharedLineAssignment", "DELETE", "/v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}")
 	spec.setPath("assignmentId", params.AssignmentID)
-	spec.setPath("id", params.ID)
+	spec.setPath("projectId", params.ProjectID)
 	var out SharedLineAssignment
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -5270,6 +5191,23 @@ func (s *AccountService) Get(ctx context.Context, opts ...RequestOption) (*Accou
 	return &out, nil
 }
 
+// Get OAuth grant
+//
+// Returns one of the authenticated user's active grants. A revoked grant answers 404.
+func (s *AccountService) GetOAuthGrant(ctx context.Context, params *GetOAuthGrantParams, opts ...RequestOption) (*OAuthGrant, error) {
+	if params == nil {
+		params = &GetOAuthGrantParams{}
+	}
+	spec := newSpec("getOAuthGrant", "GET", "/v1/account/oauth/grants/{grantId}")
+	spec.safe = true
+	spec.setPath("grantId", params.GrantID)
+	var out OAuthGrant
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // List Account Service Keys
 //
 // Returns metadata for the authenticated account's unrevoked service keys, including expired keys, ordered newest first. Secret values are not returned; a key's credential is disclosed only when that key is created.
@@ -5283,20 +5221,18 @@ func (s *AccountService) ListAccountServiceKeys(ctx context.Context, opts ...Req
 	return &out, nil
 }
 
-// List connected applications
+// List OAuth grants
 //
-// Lists the OAuth applications authorized by the authenticated user.
-func (s *AccountService) ListAuthorizedApplications(ctx context.Context, params *ListAuthorizedApplicationsParams, opts ...RequestOption) (*ListAuthorizedApplicationsResponse, error) {
+// Lists the applications the authenticated user has connected: one grant per connection, each to one organization and to all or selected projects.
+func (s *AccountService) ListOAuthGrants(ctx context.Context, params *ListOAuthGrantsParams, opts ...RequestOption) (*ListOAuthGrantsResponse, error) {
 	if params == nil {
-		params = &ListAuthorizedApplicationsParams{}
+		params = &ListOAuthGrantsParams{}
 	}
-	spec := newSpec("listAuthorizedApplications", "GET", "/v1/account/oauth/authorized-applications")
+	spec := newSpec("listOAuthGrants", "GET", "/v1/account/oauth/grants")
 	spec.safe = true
-	spec.addQuery("after", params.After)
-	spec.addQuery("before", params.Before)
-	spec.addQuery("limit", params.Limit)
-	spec.addQuery("order", params.Order)
-	var out ListAuthorizedApplicationsResponse
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
+	var out ListOAuthGrantsResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -5338,15 +5274,15 @@ func (s *AccountService) RevokeAccountServiceKey(ctx context.Context, params *Re
 	return &out, nil
 }
 
-// Revoke connected application
+// Revoke OAuth grant
 //
-// Revokes the authenticated user's grant for one OAuth application.
-func (s *AccountService) RevokeAuthorizedApplication(ctx context.Context, params *RevokeAuthorizedApplicationParams, opts ...RequestOption) error {
+// Revokes one grant. Its tokens stop working at once and its refresh token ends; other grants of the same application are untouched. Safe to repeat.
+func (s *AccountService) RevokeOAuthGrant(ctx context.Context, params *RevokeOAuthGrantParams, opts ...RequestOption) error {
 	if params == nil {
-		params = &RevokeAuthorizedApplicationParams{}
+		params = &RevokeOAuthGrantParams{}
 	}
-	spec := newSpec("revokeAuthorizedApplication", "DELETE", "/v1/account/oauth/authorized-applications/{applicationId}")
-	spec.setPath("applicationId", params.ApplicationID)
+	spec := newSpec("revokeOAuthGrant", "DELETE", "/v1/account/oauth/grants/{grantId}")
+	spec.setPath("grantId", params.GrantID)
 	return s.c.do(ctx, spec, nil, opts)
 }
 
@@ -5362,6 +5298,23 @@ func (s *AccountService) Update(ctx context.Context, params *UpdateAccountParams
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setJSON(params.Body)
 	var out Account
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update OAuth grant projects
+//
+// Replaces the projects a grant covers. Takes effect on the application's next request.
+func (s *AccountService) UpdateOAuthGrant(ctx context.Context, params *UpdateOAuthGrantParams, opts ...RequestOption) (*OAuthGrant, error) {
+	if params == nil {
+		params = &UpdateOAuthGrantParams{}
+	}
+	spec := newSpec("updateOAuthGrant", "PATCH", "/v1/account/oauth/grants/{grantId}")
+	spec.setPath("grantId", params.GrantID)
+	spec.setJSON(params.Body)
+	var out OAuthGrant
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -5394,16 +5347,16 @@ func (s *SystemService) CreateAppInstallationRequest(ctx context.Context, params
 	return &out, nil
 }
 
-// Redeem installation credential
+// Redeem installation code
 //
-// The registered app backend authenticates with a signed client assertion and a single-use code. Plaintext is returned only once; retries return status and never create another credential.
-func (s *SystemService) RedeemAppInstallationDelivery(ctx context.Context, params *RedeemAppInstallationDeliveryParams, opts ...RequestOption) (*RedeemAppInstallationDeliveryResponse, error) {
+// The App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion.
+func (s *SystemService) RedeemAppInstallationDelivery(ctx context.Context, params *RedeemAppInstallationDeliveryParams, opts ...RequestOption) (*AppInstallationClient, error) {
 	if params == nil {
 		params = &RedeemAppInstallationDeliveryParams{}
 	}
 	spec := newSpec("redeemAppInstallationDelivery", "POST", "/v1/installation-requests/redeem")
 	spec.setJSON(params.Body)
-	var out RedeemAppInstallationDeliveryResponse
+	var out AppInstallationClient
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -5429,8 +5382,8 @@ func (s *AuthService) CreateOrganizationSsoPortalLink(ctx context.Context, param
 	if params == nil {
 		params = &CreateOrganizationSsoPortalLinkParams{}
 	}
-	spec := newSpec("createOrganizationSsoPortalLink", "POST", "/v1/auth/organizations/{orgId}/sso/portal")
-	spec.setPath("orgId", params.OrgID)
+	spec := newSpec("createOrganizationSsoPortalLink", "POST", "/v1/auth/organizations/{organizationId}/sso/portal")
+	spec.setPath("organizationId", params.OrganizationID)
 	spec.setJSON(params.Body)
 	var out CreateOrganizationSsoPortalLinkResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -5446,10 +5399,10 @@ func (s *AuthService) DisableOrganizationSso(ctx context.Context, params *Disabl
 	if params == nil {
 		params = &DisableOrganizationSsoParams{}
 	}
-	spec := newSpec("disableOrganizationSso", "POST", "/v1/auth/organizations/{orgId}/sso/disable")
+	spec := newSpec("disableOrganizationSso", "POST", "/v1/auth/organizations/{organizationId}/sso/disable")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("orgId", params.OrgID)
+	spec.setPath("organizationId", params.OrganizationID)
 	spec.setJSON(params.Body)
 	var out OrganizationSsoConfiguration
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -5465,9 +5418,9 @@ func (s *AuthService) GetOrganizationConnectionStatus(ctx context.Context, param
 	if params == nil {
 		params = &GetOrganizationConnectionStatusParams{}
 	}
-	spec := newSpec("getOrganizationConnectionStatus", "GET", "/v1/auth/organizations/{orgId}/connection-status")
+	spec := newSpec("getOrganizationConnectionStatus", "GET", "/v1/auth/organizations/{organizationId}/connection-status")
 	spec.safe = true
-	spec.setPath("orgId", params.OrgID)
+	spec.setPath("organizationId", params.OrganizationID)
 	var out OrganizationConnectionStatus
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -5482,9 +5435,9 @@ func (s *AuthService) GetOrganizationSsoConfiguration(ctx context.Context, param
 	if params == nil {
 		params = &GetOrganizationSsoConfigurationParams{}
 	}
-	spec := newSpec("getOrganizationSsoConfiguration", "GET", "/v1/auth/organizations/{orgId}/sso")
+	spec := newSpec("getOrganizationSsoConfiguration", "GET", "/v1/auth/organizations/{organizationId}/sso")
 	spec.safe = true
-	spec.setPath("orgId", params.OrgID)
+	spec.setPath("organizationId", params.OrganizationID)
 	var out OrganizationSsoConfiguration
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -5495,10 +5448,10 @@ func (s *AuthService) GetOrganizationSsoConfiguration(ctx context.Context, param
 // List OAuth scopes
 //
 // Lists the business permissions available to OAuth applications.
-func (s *AuthService) ListOauthScopes(ctx context.Context, opts ...RequestOption) (*ListOauthScopesResponse, error) {
-	spec := newSpec("listOauthScopes", "GET", "/v1/auth/oauth/scopes")
+func (s *AuthService) ListOAuthScopes(ctx context.Context, opts ...RequestOption) (*ListOAuthScopesResponse, error) {
+	spec := newSpec("listOAuthScopes", "GET", "/v1/auth/oauth/scopes")
 	spec.safe = true
-	var out ListOauthScopesResponse
+	var out ListOAuthScopesResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -5512,8 +5465,8 @@ func (s *AuthService) RefreshOrganizationSsoConnection(ctx context.Context, para
 	if params == nil {
 		params = &RefreshOrganizationSsoConnectionParams{}
 	}
-	spec := newSpec("refreshOrganizationSsoConnection", "POST", "/v1/auth/organizations/{orgId}/sso/refresh")
-	spec.setPath("orgId", params.OrgID)
+	spec := newSpec("refreshOrganizationSsoConnection", "POST", "/v1/auth/organizations/{organizationId}/sso/refresh")
+	spec.setPath("organizationId", params.OrganizationID)
 	var out OrganizationSsoConfiguration
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -5528,8 +5481,8 @@ func (s *AuthService) RetryOrganizationConnectionSync(ctx context.Context, param
 	if params == nil {
 		params = &RetryOrganizationConnectionSyncParams{}
 	}
-	spec := newSpec("retryOrganizationConnectionSync", "POST", "/v1/auth/organizations/{orgId}/connection-sync/retry")
-	spec.setPath("orgId", params.OrgID)
+	spec := newSpec("retryOrganizationConnectionSync", "POST", "/v1/auth/organizations/{organizationId}/connection-sync/retry")
+	spec.setPath("organizationId", params.OrganizationID)
 	var out OrganizationConnectionStatus
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -5544,8 +5497,8 @@ func (s *AuthService) UpdateOrganizationSsoPolicy(ctx context.Context, params *U
 	if params == nil {
 		params = &UpdateOrganizationSsoPolicyParams{}
 	}
-	spec := newSpec("updateOrganizationSsoPolicy", "PATCH", "/v1/auth/organizations/{orgId}/sso")
-	spec.setPath("orgId", params.OrgID)
+	spec := newSpec("updateOrganizationSsoPolicy", "PATCH", "/v1/auth/organizations/{organizationId}/sso")
+	spec.setPath("organizationId", params.OrganizationID)
 	spec.setJSON(params.Body)
 	var out OrganizationSsoConfiguration
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {

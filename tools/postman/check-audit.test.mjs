@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { checkAudit } from "./check-audit.mjs";
-const lock = { packages: { "node_modules/openapi-to-postmanv2": { version: "6.3.3" }, "node_modules/@faker-js/faker": { version: "5.5.3" } } };
+const lock = { packages: { "node_modules/openapi-to-postmanv2": { version: "6.4.5" }, "node_modules/@faker-js/faker": { version: "5.5.3" } } };
 const report = { auditReportVersion: 2, vulnerabilities: {
   "@faker-js/faker": { nodes: ["node_modules/@faker-js/faker"], via: [{ url: "https://github.com/advisories/GHSA-qxc2-j82w-r537", dependency: "@faker-js/faker" }] },
   "postman-collection": { via: ["@faker-js/faker"] },

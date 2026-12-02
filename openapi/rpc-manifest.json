@@ -1,6 +1,6 @@
 {
-  "sourceSha256": "66fb362981d0aea36804a8bdfe1488eff6367c787434e1673c27d551e6b94b76",
-  "operationCount": 192,
+  "sourceSha256": "05102e320d2e83b040ea652f1dc2c001b76927eefa990612be70e74caff8e716",
+  "operationCount": 190,
   "operations": [
     {
       "operationId": "acceptOrganizationInvitation",
@@ -45,6 +45,9 @@
         "409": {
           "application/problem+json": "#/components/schemas/AcceptOrganizationInvitationConflictProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "422": {
           "application/problem+json": "#/components/schemas/AcceptOrganizationInvitationUnprocessableEntityProblem"
         },
@@ -81,7 +84,7 @@
         "platforms"
       ],
       "httpMethod": "PUT",
-      "path": "/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign",
+      "path": "/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -98,8 +101,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -177,13 +180,13 @@
         "platforms"
       ],
       "httpMethod": "PUT",
-      "path": "/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile",
+      "path": "/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -258,13 +261,13 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/voice/lines/profile-assignments/batch",
+      "path": "/v1/projects/{projectId}/platforms/voice/lines/profile-assignments/batch",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -330,13 +333,13 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/operations/{operationId}/cancel",
+      "path": "/v1/projects/{projectId}/platforms/operations/{operationId}/cancel",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "operationId",
+          "wireName": "operationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -344,8 +347,8 @@
           }
         },
         {
-          "name": "operationId",
-          "wireName": "operationId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -445,6 +448,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/CancelSsoSubscriptionConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/CancelSsoSubscriptionUnprocessableEntityProblem"
@@ -587,7 +593,7 @@
           "application/json": "#/components/schemas/CheckOrganizationDeletionResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/CheckOrganizationDeletionBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -600,6 +606,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/CheckOrganizationDeletionConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -738,6 +747,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/CloseOrganizationConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "413": {
           "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
@@ -971,6 +983,9 @@
         "409": {
           "application/problem+json": "#/components/schemas/CommitOrganizationAvatarConflictProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "413": {
           "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
         },
@@ -1006,8 +1021,8 @@
         "projects",
         "platforms"
       ],
-      "httpMethod": "PUT",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound",
+      "httpMethod": "POST",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -1024,8 +1039,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "profileId",
+          "wireName": "profileId",
           "location": "path",
           "required": true,
           "schema": {
@@ -1033,8 +1048,8 @@
           }
         },
         {
-          "name": "profileId",
-          "wireName": "profileId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -1106,7 +1121,7 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/email/domains",
+      "path": "/v1/projects/{projectId}/platforms/email/domains",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -1123,8 +1138,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -1147,6 +1162,9 @@
         },
         "403": {
           "application/problem+json": "#/components/schemas/ConnectEmailDomainForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/ProjectNotFoundProblem"
         },
         "409": {
           "application/problem+json": "#/components/schemas/ConnectEmailDomainConflictProblem"
@@ -1190,7 +1208,7 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/telegram/bots",
+      "path": "/v1/projects/{projectId}/platforms/telegram/bots",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -1207,8 +1225,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -1271,13 +1289,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/filtered-otp/count",
+      "path": "/v1/projects/{projectId}/platforms/filtered-otp/count",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -1505,11 +1523,17 @@
         "200": {
           "application/json": "#/components/schemas/CountMessagesResponse"
         },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
           "application/problem+json": "#/components/schemas/CountMessagesForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -1627,13 +1651,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/resources/{resourceId}/filtered-otp/count",
+      "path": "/v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp/count",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -1875,11 +1899,17 @@
         "200": {
           "application/json": "#/components/schemas/SpaceCount"
         },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
           "application/problem+json": "#/components/schemas/CountSpacesForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -2030,11 +2060,17 @@
         "200": {
           "application/json": "#/components/schemas/UserCount"
         },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
           "application/problem+json": "#/components/schemas/CountUsersForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -2310,13 +2346,13 @@
         "platforms"
       ],
       "httpMethod": "PUT",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/default",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/default",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -2417,6 +2453,9 @@
         "409": {
           "application/problem+json": "#/components/schemas/AccountClosingProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "413": {
           "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
         },
@@ -2471,7 +2510,7 @@
           "application/json": "#/components/schemas/CreateOrganizationAvatarUploadResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/CreateOrganizationAvatarUploadBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -2484,6 +2523,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/CreateOrganizationAvatarUploadConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -2562,6 +2604,9 @@
         "409": {
           "application/problem+json": "#/components/schemas/CreateOrganizationInvitationConflictProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "422": {
           "application/problem+json": "#/components/schemas/CreateOrganizationInvitationUnprocessableEntityProblem"
         },
@@ -2599,8 +2644,20 @@
       "httpMethod": "POST",
       "path": "/v1/organizations/{organizationId}/oauth/clients",
       "safe": false,
-      "idempotencyKeyRequired": true,
+      "idempotencyKeyRequired": false,
       "parameters": [
+        {
+          "name": "idempotencyKey",
+          "wireName": "Idempotency-Key",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[\\x21-\\x7e]{1,255}$",
+            "type": "string"
+          }
+        },
         {
           "name": "organizationId",
           "wireName": "organizationId",
@@ -2609,25 +2666,17 @@
           "schema": {
             "type": "string"
           }
-        },
-        {
-          "name": "idempotency-key",
-          "wireName": "idempotency-key",
-          "location": "header",
-          "required": true,
-          "schema": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          }
         }
       ],
       "responses": {
-        "201": {
+        "200": {
           "application/json": "#/components/schemas/CreateOrganizationOauthClientResponse"
         },
+        "201": {
+          "application/json": "#/components/schemas/CreateOrganizationOauthClientCreatedResponse"
+        },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/CreateOrganizationOauthClientBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -2640,6 +2689,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/CreateOrganizationOauthClientConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -2661,7 +2713,7 @@
         }
       },
       "summary": "Create an organization OAuth client",
-      "description": "Use the same UUID Idempotency-Key and payload when retrying. Unknown provider outcomes require recovery; do not use a new key to retry an uncertain creation.",
+      "description": "Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application.",
       "requestBody": {
         "required": true,
         "content": {
@@ -2748,13 +2800,13 @@
         "auth"
       ],
       "httpMethod": "POST",
-      "path": "/v1/auth/organizations/{orgId}/sso/portal",
+      "path": "/v1/auth/organizations/{organizationId}/sso/portal",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "orgId",
-          "wireName": "orgId",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -2869,6 +2921,9 @@
         "409": {
           "application/problem+json": "#/components/schemas/SpaceAmbiguousProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "413": {
           "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
         },
@@ -2927,7 +2982,7 @@
           "application/json": "#/components/schemas/PlatformUser"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/HttpErrorProblem"
+          "application/problem+json": "#/components/schemas/CreateOrGetUserBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -2937,6 +2992,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/UserIdentityConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "413": {
           "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
@@ -3185,6 +3243,9 @@
         "409": {
           "application/problem+json": "#/components/schemas/CreateServiceIdentityConflictProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "422": {
           "application/problem+json": "#/components/schemas/CreateServiceIdentityUnprocessableEntityProblem"
         },
@@ -3219,13 +3280,13 @@
       "httpMethod": "POST",
       "path": "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys",
       "safe": false,
-      "idempotencyKeyRequired": true,
+      "idempotencyKeyRequired": false,
       "parameters": [
         {
           "name": "idempotencyKey",
           "wireName": "Idempotency-Key",
           "location": "header",
-          "required": true,
+          "required": false,
           "schema": {
             "maxLength": 255,
             "minLength": 1,
@@ -3256,6 +3317,9 @@
         "200": {
           "application/json": "#/components/schemas/CreateServiceIdentityApiKeyResponse"
         },
+        "201": {
+          "application/json": "#/components/schemas/CreateServiceIdentityApiKeyCreatedResponse"
+        },
         "400": {
           "application/problem+json": "#/components/schemas/CreateServiceIdentityApiKeyBadRequestProblem"
         },
@@ -3271,11 +3335,14 @@
         "409": {
           "application/problem+json": "#/components/schemas/CreateServiceIdentityApiKeyConflictProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "412": {
           "application/problem+json": "#/components/schemas/ServiceCredentialPreconditionFailedProblem"
         },
         "422": {
-          "application/problem+json": "#/components/schemas/CreateServiceIdentityApiKeyUnprocessableEntityProblem"
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
         },
         "500": {
           "application/problem+json": "#/components/schemas/InternalErrorProblem"
@@ -3290,101 +3357,12 @@
           "application/problem+json": "#/components/schemas/CreateServiceIdentityApiKeyGatewayTimeoutProblem"
         }
       },
-      "summary": "Create a one-time Service Identity API key",
-      "description": "Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. Only a response with status created returns the key's value, so store it securely; retry with the same Idempotency-Key, which must be a UUID: a retry returns the key's status without the value, and status recovery_required means the value was not delivered and can't be retrieved. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409.",
+      "summary": "Create a Service Identity API key",
+      "description": "Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.",
       "requestBody": {
         "required": true,
         "content": {
           "application/json": "#/components/schemas/CreateServiceIdentityApiKeyRequest"
-        }
-      }
-    },
-    {
-      "operationId": "createServiceIdentityClientSecret",
-      "rpcMethod": "createServiceIdentityClientSecret",
-      "namespace": [
-        "organizations"
-      ],
-      "httpMethod": "POST",
-      "path": "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/client-secrets",
-      "safe": false,
-      "idempotencyKeyRequired": true,
-      "parameters": [
-        {
-          "name": "idempotencyKey",
-          "wireName": "Idempotency-Key",
-          "location": "header",
-          "required": true,
-          "schema": {
-            "maxLength": 255,
-            "minLength": 1,
-            "pattern": "^[\\x21-\\x7e]{1,255}$",
-            "type": "string"
-          }
-        },
-        {
-          "name": "organizationId",
-          "wireName": "organizationId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "serviceIdentityId",
-          "wireName": "serviceIdentityId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        }
-      ],
-      "responses": {
-        "200": {
-          "application/json": "#/components/schemas/CreateServiceIdentityClientSecretResponse"
-        },
-        "400": {
-          "application/problem+json": "#/components/schemas/CreateServiceIdentityClientSecretBadRequestProblem"
-        },
-        "401": {
-          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
-        },
-        "403": {
-          "application/problem+json": "#/components/schemas/CreateServiceIdentityClientSecretForbiddenProblem"
-        },
-        "404": {
-          "application/problem+json": "#/components/schemas/ServiceCredentialNotFoundProblem"
-        },
-        "409": {
-          "application/problem+json": "#/components/schemas/CreateServiceIdentityClientSecretConflictProblem"
-        },
-        "412": {
-          "application/problem+json": "#/components/schemas/ServiceCredentialPreconditionFailedProblem"
-        },
-        "422": {
-          "application/problem+json": "#/components/schemas/CreateServiceIdentityClientSecretUnprocessableEntityProblem"
-        },
-        "500": {
-          "application/problem+json": "#/components/schemas/InternalErrorProblem"
-        },
-        "502": {
-          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
-        },
-        "503": {
-          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
-        },
-        "504": {
-          "application/problem+json": "#/components/schemas/CreateServiceIdentityClientSecretGatewayTimeoutProblem"
-        }
-      },
-      "summary": "Create a one-time Service Identity M2M client secret",
-      "description": "Creates a client secret for the machine-to-machine (M2M) application of an active Service Identity that no app installation manages, setting the application up first if needed, and returns the secret with its clientId once; exchange them for M2M access tokens, and never send the secret to other operations. Retry with the same Idempotency-Key, which must be a UUID: a retry returns the status without the secret, and a response with stage application (status recovery_required or cleanup_required) means the application could not be set up and no secret exists. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409.",
-      "requestBody": {
-        "required": true,
-        "content": {
-          "application/json": "#/components/schemas/CreateServiceIdentityClientSecretRequest"
         }
       }
     },
@@ -3398,7 +3376,7 @@
         "assignments"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/imessage/assignments",
+      "path": "/v1/projects/{projectId}/platforms/imessage/assignments",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -3415,8 +3393,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -3479,13 +3457,13 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/voice/profiles",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -3587,6 +3565,9 @@
         "403": {
           "application/problem+json": "#/components/schemas/CreateWebhookDestinationForbiddenProblem"
         },
+        "409": {
+          "application/problem+json": "#/components/schemas/FailedPreconditionProblem"
+        },
         "410": {
           "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
@@ -3626,7 +3607,7 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/whatsapp/assignments",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/assignments",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -3643,8 +3624,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -3707,7 +3688,7 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/whatsapp-business/account/senders",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp-business/account/senders",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -3724,8 +3705,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -3865,17 +3846,22 @@
             "pattern": "^client_[A-Za-z0-9]+$",
             "type": "string"
           }
+        },
+        {
+          "name": "if-match",
+          "wireName": "if-match",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "pattern": "^\"[A-Za-z0-9_-]{43}\"$",
+            "type": "string"
+          }
         }
       ],
       "responses": {
-        "200": {
-          "application/json": "#/components/schemas/DeleteOrganizationOauthClientResponse"
-        },
-        "202": {
-          "application/json": "#/components/schemas/DeleteOrganizationOauthClientResponse"
-        },
+        "204": {},
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/DeleteOrganizationOauthClientBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -3887,7 +3873,13 @@
           "application/problem+json": "#/components/schemas/OauthClientNotFoundProblem"
         },
         "409": {
-          "application/problem+json": "#/components/schemas/DeleteOrganizationOauthClientConflictProblem"
+          "application/problem+json": "#/components/schemas/OrganizationUnavailableProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "412": {
+          "application/problem+json": "#/components/schemas/OauthClientPreconditionFailedProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -3906,75 +3898,7 @@
         }
       },
       "summary": "Delete an organization OAuth client",
-      "description": "Queues deletion of the exact provider application. Retry DELETE to read its current status. Accepted deletion does not promise immediate token revocation."
-    },
-    {
-      "operationId": "deleteOrganizationOauthClientSecret",
-      "rpcMethod": "deleteOrganizationOauthClientSecret",
-      "namespace": [
-        "organizations"
-      ],
-      "httpMethod": "DELETE",
-      "path": "/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret",
-      "safe": false,
-      "idempotencyKeyRequired": false,
-      "parameters": [
-        {
-          "name": "organizationId",
-          "wireName": "organizationId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "clientId",
-          "wireName": "clientId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "maxLength": 128,
-            "pattern": "^client_[A-Za-z0-9]+$",
-            "type": "string"
-          }
-        }
-      ],
-      "responses": {
-        "204": {},
-        "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
-        },
-        "401": {
-          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
-        },
-        "403": {
-          "application/problem+json": "#/components/schemas/DeleteOrganizationOauthClientSecretForbiddenProblem"
-        },
-        "404": {
-          "application/problem+json": "#/components/schemas/OauthClientNotFoundProblem"
-        },
-        "409": {
-          "application/problem+json": "#/components/schemas/DeleteOrganizationOauthClientSecretConflictProblem"
-        },
-        "422": {
-          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
-        },
-        "500": {
-          "application/problem+json": "#/components/schemas/DeleteOrganizationOauthClientSecretInternalServerErrorProblem"
-        },
-        "502": {
-          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
-        },
-        "503": {
-          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
-        },
-        "504": {
-          "application/problem+json": "#/components/schemas/DeleteOrganizationOauthClientSecretGatewayTimeoutProblem"
-        }
-      },
-      "summary": "Revoke an organization OAuth client's secret",
-      "description": "Stops every secret of the app now, including one still in its grace period."
+      "description": "Deletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404."
     },
     {
       "operationId": "deleteProject",
@@ -4058,13 +3982,13 @@
         "platforms"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/{profileId}",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "profileId",
+          "wireName": "profileId",
           "location": "path",
           "required": true,
           "schema": {
@@ -4072,8 +3996,8 @@
           }
         },
         {
-          "name": "profileId",
-          "wireName": "profileId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -4151,13 +4075,13 @@
         "platforms"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "profileId",
+          "wireName": "profileId",
           "location": "path",
           "required": true,
           "schema": {
@@ -4165,8 +4089,8 @@
           }
         },
         {
-          "name": "profileId",
-          "wireName": "profileId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -4237,13 +4161,13 @@
         "platforms"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "profileId",
+          "wireName": "profileId",
           "location": "path",
           "required": true,
           "schema": {
@@ -4251,8 +4175,8 @@
           }
         },
         {
-          "name": "profileId",
-          "wireName": "profileId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -4451,7 +4375,7 @@
         "auth"
       ],
       "httpMethod": "POST",
-      "path": "/v1/auth/organizations/{orgId}/sso/disable",
+      "path": "/v1/auth/organizations/{organizationId}/sso/disable",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -4468,8 +4392,8 @@
           }
         },
         {
-          "name": "orgId",
-          "wireName": "orgId",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -4536,7 +4460,7 @@
         "platforms"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/whatsapp-business/account",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp-business/account",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -4553,8 +4477,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -4818,6 +4742,9 @@
         "200": {
           "application/json": "#/components/schemas/Attachment"
         },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
@@ -4829,6 +4756,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/AttachmentNotReadyProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -4998,7 +4928,7 @@
           "application/json": "#/components/schemas/GetCurrentOrganizationResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/GetCurrentOrganizationBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -5011,6 +4941,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/GetCurrentOrganizationConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -5039,13 +4972,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/default",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/default",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -5171,13 +5104,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/email/metrics",
+      "path": "/v1/projects/{projectId}/platforms/email/metrics",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -5206,6 +5139,9 @@
         },
         "403": {
           "application/problem+json": "#/components/schemas/GetEmailDeliveryMetricsForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/ProjectNotFoundProblem"
         },
         "410": {
           "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
@@ -5237,13 +5173,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/email/sending-policy",
+      "path": "/v1/projects/{projectId}/platforms/email/sending-policy",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -5263,6 +5199,9 @@
         },
         "403": {
           "application/problem+json": "#/components/schemas/GetEmailSendingPoliciesForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/ProjectNotFoundProblem"
         },
         "410": {
           "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
@@ -5333,6 +5272,9 @@
           "application/json": "#/components/schemas/PlatformMessage"
         },
         "304": {},
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
@@ -5341,6 +5283,9 @@
         },
         "404": {
           "application/problem+json": "#/components/schemas/MessageNotFoundProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -5381,17 +5326,6 @@
             "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string"
           }
-        },
-        {
-          "name": "x-photon-version",
-          "wireName": "x-photon-version",
-          "location": "header",
-          "required": false,
-          "schema": {
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "type": "string"
-          }
         }
       ],
       "responses": {
@@ -5399,7 +5333,7 @@
           "application/json": "#/components/schemas/GetMessageMetricsBackfillResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/GetMessageMetricsBackfillBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -5407,8 +5341,14 @@
         "403": {
           "application/problem+json": "#/components/schemas/GetMessageMetricsBackfillForbiddenProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "500": {
           "application/problem+json": "#/components/schemas/InternalErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
         },
         "503": {
           "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
@@ -5437,17 +5377,6 @@
             "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string"
           }
-        },
-        {
-          "name": "x-photon-version",
-          "wireName": "x-photon-version",
-          "location": "header",
-          "required": false,
-          "schema": {
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "type": "string"
-          }
         }
       ],
       "responses": {
@@ -5455,7 +5384,7 @@
           "application/json": "#/components/schemas/GetMessageMetricsSqlSchemaResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/GetMessageMetricsSqlSchemaBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -5463,8 +5392,14 @@
         "403": {
           "application/problem+json": "#/components/schemas/GetMessageMetricsSqlSchemaForbiddenProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "500": {
           "application/problem+json": "#/components/schemas/InternalErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
         },
         "503": {
           "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
@@ -5474,6 +5409,69 @@
       "description": "Returns the message_events and call_events SQL schema, supported queries, and limits for the selected API version."
     },
     {
+      "operationId": "getOAuthGrant",
+      "rpcMethod": "getOAuthGrant",
+      "namespace": [
+        "account"
+      ],
+      "httpMethod": "GET",
+      "path": "/v1/account/oauth/grants/{grantId}",
+      "safe": true,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "grantId",
+          "wireName": "grantId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_grt_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/OAuthGrant"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/GetOAuthGrantBadRequestProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/GetOAuthGrantForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/GetOAuthGrantNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/OauthGrantConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/GetOAuthGrantInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/GetOAuthGrantGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Get OAuth grant",
+      "description": "Returns one of the authenticated user's active grants. A revoked grant answers 404."
+    },
+    {
       "operationId": "getOperation",
       "rpcMethod": "getOperation",
       "namespace": [
@@ -5481,13 +5479,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/operations/{operationId}",
+      "path": "/v1/projects/{projectId}/platforms/operations/{operationId}",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "operationId",
+          "wireName": "operationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -5495,8 +5493,8 @@
           }
         },
         {
-          "name": "operationId",
-          "wireName": "operationId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -5571,7 +5569,7 @@
           "application/json": "#/components/schemas/GetOrganizationResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/GetOrganizationBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -5584,6 +5582,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/GetOrganizationConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -5671,13 +5672,13 @@
         "auth"
       ],
       "httpMethod": "GET",
-      "path": "/v1/auth/organizations/{orgId}/connection-status",
+      "path": "/v1/auth/organizations/{organizationId}/connection-status",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "orgId",
-          "wireName": "orgId",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -5824,7 +5825,7 @@
           "application/json": "#/components/schemas/GetOrganizationOauthClientResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/GetOrganizationOauthClientBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -5837,6 +5838,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/OrganizationUnavailableProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -5855,77 +5859,7 @@
         }
       },
       "summary": "Read an organization OAuth client",
-      "description": "Returns one third-party OAuth application the organization owns, without its secret. Any member can call it with account credentials. The ETag response header is the value updateOrganizationOauthClient needs in If-Match."
-    },
-    {
-      "operationId": "getOrganizationOauthClientSecret",
-      "rpcMethod": "getOrganizationOauthClientSecret",
-      "namespace": [
-        "organizations"
-      ],
-      "httpMethod": "GET",
-      "path": "/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret",
-      "safe": true,
-      "idempotencyKeyRequired": false,
-      "parameters": [
-        {
-          "name": "organizationId",
-          "wireName": "organizationId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "clientId",
-          "wireName": "clientId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "maxLength": 128,
-            "pattern": "^client_[A-Za-z0-9]+$",
-            "type": "string"
-          }
-        }
-      ],
-      "responses": {
-        "200": {
-          "application/json": "#/components/schemas/GetOrganizationOauthClientSecretResponse"
-        },
-        "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
-        },
-        "401": {
-          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
-        },
-        "403": {
-          "application/problem+json": "#/components/schemas/GetOrganizationOauthClientSecretForbiddenProblem"
-        },
-        "404": {
-          "application/problem+json": "#/components/schemas/OauthClientNotFoundProblem"
-        },
-        "409": {
-          "application/problem+json": "#/components/schemas/OrganizationUnavailableProblem"
-        },
-        "422": {
-          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
-        },
-        "500": {
-          "application/problem+json": "#/components/schemas/GetOrganizationOauthClientSecretInternalServerErrorProblem"
-        },
-        "502": {
-          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
-        },
-        "503": {
-          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
-        },
-        "504": {
-          "application/problem+json": "#/components/schemas/GetOrganizationOauthClientSecretGatewayTimeoutProblem"
-        }
-      },
-      "summary": "Read an organization OAuth client's secret",
-      "description": "Returns metadata about an OAuth application's secret: the current secret and, after a rotation, the previous one while it still works, with each one's hint, creation and last-use times; the previous one's validUntil is when it stops working, or null when it lasts until the next rotation or revocation. The secret value is never returned. Only Owners and Admins can call it, with account credentials."
+      "description": "Returns one third-party OAuth application the organization owns, with its secret's last characters but never the secret. Any member can call it with account credentials. The ETag response header is the value its writes take in If-Match."
     },
     {
       "operationId": "getOrganizationPaymentMethod",
@@ -5994,13 +5928,13 @@
         "auth"
       ],
       "httpMethod": "GET",
-      "path": "/v1/auth/organizations/{orgId}/sso",
+      "path": "/v1/auth/organizations/{organizationId}/sso",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "orgId",
-          "wireName": "orgId",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -6249,13 +6183,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/imessage",
+      "path": "/v1/projects/{projectId}/platforms/imessage",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -6309,13 +6243,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/whatsapp",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -6369,13 +6303,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/resources/{resourceId}",
+      "path": "/v1/projects/{projectId}/platforms/resources/{resourceId}",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -6468,7 +6402,7 @@
           "application/json": "#/components/schemas/GetServiceIdentityResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/GetServiceIdentityBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -6481,6 +6415,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/GetServiceIdentityConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -6511,7 +6448,7 @@
         "assignments"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/imessage/assignments/{assignmentId}",
+      "path": "/v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
@@ -6525,8 +6462,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -6583,13 +6520,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign",
+      "path": "/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -6694,6 +6631,9 @@
           "application/json": "#/components/schemas/PlatformSpace"
         },
         "304": {},
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
@@ -6702,6 +6642,9 @@
         },
         "404": {
           "application/problem+json": "#/components/schemas/SpaceNotFoundProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/GetSpaceUnprocessableEntityProblem"
@@ -6748,7 +6691,7 @@
           "application/json": "#/components/schemas/GetSsoSubscriptionResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/GetSsoSubscriptionBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -6758,6 +6701,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/GetSsoSubscriptionConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -6898,6 +6844,9 @@
           "application/json": "#/components/schemas/PlatformUser"
         },
         "304": {},
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
@@ -6909,6 +6858,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/UserIdentityConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/GetUserUnprocessableEntityProblem"
@@ -6937,13 +6889,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile",
+      "path": "/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -7009,13 +6961,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/{profileId}",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "profileId",
+          "wireName": "profileId",
           "location": "path",
           "required": true,
           "schema": {
@@ -7023,8 +6975,8 @@
           }
         },
         {
-          "name": "profileId",
-          "wireName": "profileId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -7180,6 +7132,7 @@
           "location": "query",
           "required": true,
           "schema": {
+            "example": "2026-07-01",
             "format": "date",
             "type": "string"
           }
@@ -7228,13 +7181,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/whatsapp-business/account",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp-business/account",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -7291,13 +7244,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/whatsapp-business/numbers/{resourceId}/verification-code",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -7374,7 +7327,7 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/whatsapp/assignments/{assignmentId}",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
@@ -7388,8 +7341,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -7489,6 +7442,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/LeaveOrganizationConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/LeaveOrganizationUnprocessableEntityProblem"
@@ -7672,11 +7628,17 @@
         "200": {
           "application/json": "#/components/schemas/AttachmentPage"
         },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
           "application/problem+json": "#/components/schemas/ListAttachmentsForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -7696,95 +7658,6 @@
       },
       "summary": "List attachments",
       "description": "Lists the Project's Attachment metadata, with optional time filters. An Attachment can be absent until its upload finishes, which advances its updatedAt; follow changes with updatedSince."
-    },
-    {
-      "operationId": "listAuthorizedApplications",
-      "rpcMethod": "listAuthorizedApplications",
-      "namespace": [
-        "account"
-      ],
-      "httpMethod": "GET",
-      "path": "/v1/account/oauth/authorized-applications",
-      "safe": true,
-      "idempotencyKeyRequired": false,
-      "parameters": [
-        {
-          "name": "after",
-          "wireName": "after",
-          "location": "query",
-          "required": false,
-          "schema": {
-            "maxLength": 128,
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        {
-          "name": "before",
-          "wireName": "before",
-          "location": "query",
-          "required": false,
-          "schema": {
-            "maxLength": 128,
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        {
-          "name": "limit",
-          "wireName": "limit",
-          "location": "query",
-          "required": false,
-          "schema": {
-            "maximum": 100,
-            "minimum": 1,
-            "type": "integer"
-          }
-        },
-        {
-          "name": "order",
-          "wireName": "order",
-          "location": "query",
-          "required": false,
-          "schema": {
-            "$ref": "#/components/schemas/ListAuthorizedApplicationsOrder"
-          }
-        }
-      ],
-      "responses": {
-        "200": {
-          "application/json": "#/components/schemas/ListAuthorizedApplicationsResponse"
-        },
-        "400": {
-          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
-        },
-        "401": {
-          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
-        },
-        "403": {
-          "application/problem+json": "#/components/schemas/ListAuthorizedApplicationsForbiddenProblem"
-        },
-        "410": {
-          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
-        },
-        "422": {
-          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
-        },
-        "500": {
-          "application/problem+json": "#/components/schemas/ListAuthorizedApplicationsInternalServerErrorProblem"
-        },
-        "502": {
-          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
-        },
-        "503": {
-          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
-        },
-        "504": {
-          "application/problem+json": "#/components/schemas/ListAuthorizedApplicationsGatewayTimeoutProblem"
-        }
-      },
-      "summary": "List connected applications",
-      "description": "Lists the OAuth applications authorized by the authenticated user."
     },
     {
       "operationId": "listBillingPlans",
@@ -7873,9 +7746,32 @@
           "location": "query",
           "required": false,
           "schema": {
+            "deprecated": true,
             "maximum": 2147483647,
             "minimum": 1,
             "type": "integer"
+          }
+        },
+        {
+          "name": "pageSize",
+          "wireName": "pageSize",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        {
+          "name": "pageToken",
+          "wireName": "pageToken",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
           }
         }
       ],
@@ -7915,7 +7811,7 @@
         }
       },
       "summary": "List credit activity",
-      "description": "Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPage as page to read further. This operation does not change billing."
+      "description": "Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing."
     },
     {
       "operationId": "listEmailRecommendations",
@@ -7925,13 +7821,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/email/recommendations",
+      "path": "/v1/projects/{projectId}/platforms/email/recommendations",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -7974,6 +7870,9 @@
         "403": {
           "application/problem+json": "#/components/schemas/ListEmailRecommendationsForbiddenProblem"
         },
+        "404": {
+          "application/problem+json": "#/components/schemas/ProjectNotFoundProblem"
+        },
         "410": {
           "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
@@ -8004,13 +7903,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/filtered-otp",
+      "path": "/v1/projects/{projectId}/platforms/filtered-otp",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -8137,6 +8036,7 @@
           "location": "query",
           "required": false,
           "schema": {
+            "deprecated": true,
             "maxLength": 512,
             "minLength": 1,
             "type": "string"
@@ -8148,9 +8048,32 @@
           "location": "query",
           "required": false,
           "schema": {
+            "deprecated": true,
             "maximum": 100,
             "minimum": 1,
             "type": "integer"
+          }
+        },
+        {
+          "name": "pageSize",
+          "wireName": "pageSize",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        {
+          "name": "pageToken",
+          "wireName": "pageToken",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
           }
         },
         {
@@ -8199,7 +8122,7 @@
         }
       },
       "summary": "List invoices",
-      "description": "Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextCursor as cursor to read further. Listing invoices does not make a payment or modify a subscription."
+      "description": "Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription."
     },
     {
       "operationId": "listMessages",
@@ -8371,13 +8294,16 @@
           "application/json": "#/components/schemas/MessagePage"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidPageTokenProblem"
+          "application/problem+json": "#/components/schemas/ListMessagesBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
           "application/problem+json": "#/components/schemas/ListMessagesForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -8406,13 +8332,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/sms/numbers/area-codes",
+      "path": "/v1/projects/{projectId}/platforms/sms/numbers/area-codes",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -8476,13 +8402,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/sms/numbers/countries",
+      "path": "/v1/projects/{projectId}/platforms/sms/numbers/countries",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -8529,8 +8455,84 @@
       "description": "Lists supported purchase countries independently of current provider inventory. Requires platforms:read for the path project."
     },
     {
-      "operationId": "listOauthScopes",
-      "rpcMethod": "listOauthScopes",
+      "operationId": "listOAuthGrants",
+      "rpcMethod": "listOAuthGrants",
+      "namespace": [
+        "account"
+      ],
+      "httpMethod": "GET",
+      "path": "/v1/account/oauth/grants",
+      "safe": true,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "pageSize",
+          "wireName": "pageSize",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "default": 50,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        {
+          "name": "pageToken",
+          "wireName": "pageToken",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/ListOAuthGrantsResponse"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/ListOAuthGrantsBadRequestProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/ListOAuthGrantsForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/ListOAuthGrantsNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/OauthGrantConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/ListOAuthGrantsInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/ListOAuthGrantsGatewayTimeoutProblem"
+        }
+      },
+      "summary": "List OAuth grants",
+      "description": "Lists the applications the authenticated user has connected: one grant per connection, each to one organization and to all or selected projects."
+    },
+    {
+      "operationId": "listOAuthScopes",
+      "rpcMethod": "listOAuthScopes",
       "namespace": [
         "auth"
       ],
@@ -8541,7 +8543,7 @@
       "parameters": [],
       "responses": {
         "200": {
-          "application/json": "#/components/schemas/ListOauthScopesResponse"
+          "application/json": "#/components/schemas/ListOAuthScopesResponse"
         },
         "400": {
           "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
@@ -8556,7 +8558,7 @@
           "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
         },
         "504": {
-          "application/problem+json": "#/components/schemas/ListOauthScopesGatewayTimeoutProblem"
+          "application/problem+json": "#/components/schemas/ListOAuthScopesGatewayTimeoutProblem"
         }
       },
       "summary": "List OAuth scopes",
@@ -8570,13 +8572,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/operations",
+      "path": "/v1/projects/{projectId}/platforms/operations",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -8708,7 +8710,7 @@
           "application/json": "#/components/schemas/ListOrganizationInvitationsResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/ListOrganizationInvitationsBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -8721,6 +8723,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/ListOrganizationInvitationsConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -8770,7 +8775,7 @@
           "application/json": "#/components/schemas/ListOrganizationMembersResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/ListOrganizationMembersBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -8783,6 +8788,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/ListOrganizationMembersConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -8829,7 +8837,7 @@
           "application/json": "#/components/schemas/ListOrganizationOauthClientsResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/ListOrganizationOauthClientsBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -8842,6 +8850,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/OrganizationUnavailableProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -8860,7 +8871,7 @@
         }
       },
       "summary": "List organization OAuth clients",
-      "description": "Lists the third-party OAuth applications the organization owns, with their metadata but never their secrets, in one unpaginated response. Any member can call it with account credentials."
+      "description": "Lists the third-party OAuth applications the organization owns, never their secrets, in one unpaginated response: an organization has at most 10. Any member can call it with account credentials."
     },
     {
       "operationId": "listOrganizations",
@@ -8877,11 +8888,17 @@
         "200": {
           "application/json": "#/components/schemas/ListOrganizationsResponse"
         },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
           "application/problem+json": "#/components/schemas/ListOrganizationsForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "500": {
           "application/problem+json": "#/components/schemas/InternalErrorProblem"
@@ -8966,13 +8983,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms",
+      "path": "/v1/projects/{projectId}/platforms",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -9194,13 +9211,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/resources/{resourceId}/filtered-otp",
+      "path": "/v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -9320,13 +9337,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/resources",
+      "path": "/v1/projects/{projectId}/platforms/resources",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -9339,8 +9356,7 @@
           "location": "query",
           "required": false,
           "schema": {
-            "minLength": 1,
-            "type": "string"
+            "$ref": "#/components/schemas/ListResourcesAbility"
           }
         },
         {
@@ -9380,8 +9396,7 @@
           "location": "query",
           "required": false,
           "schema": {
-            "minLength": 1,
-            "type": "string"
+            "$ref": "#/components/schemas/ListResourcesType"
           }
         }
       ],
@@ -9449,7 +9464,7 @@
           "application/json": "#/components/schemas/ListServiceIdentitiesResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/ListServiceIdentitiesBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -9462,6 +9477,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/ListServiceIdentitiesConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -9531,11 +9549,14 @@
         "409": {
           "application/problem+json": "#/components/schemas/ListServiceIdentityCredentialsConflictProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "412": {
           "application/problem+json": "#/components/schemas/ServiceCredentialPreconditionFailedProblem"
         },
         "422": {
-          "application/problem+json": "#/components/schemas/ListServiceIdentityCredentialsUnprocessableEntityProblem"
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
         },
         "500": {
           "application/problem+json": "#/components/schemas/InternalErrorProblem"
@@ -9550,8 +9571,8 @@
           "application/problem+json": "#/components/schemas/ListServiceIdentityCredentialsGatewayTimeoutProblem"
         }
       },
-      "summary": "List Service Identity credential metadata",
-      "description": "Lists metadata for every API key and client secret of a Service Identity, oldest first, including pending and revoked ones, in one unpaginated response; it never returns secret values. Only Owners and Admins can call it, with account credentials."
+      "summary": "List Service Identity credentials",
+      "description": "Lists a Service Identity's API keys and M2M clients, oldest first, never their secrets, in one unpaginated response: an identity holds at most 10. Only Owners and Admins can call it, with account credentials."
     },
     {
       "operationId": "listServiceIdentityPermissions",
@@ -9579,7 +9600,7 @@
           "application/json": "#/components/schemas/ListServiceIdentityPermissionsResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/ListServiceIdentityPermissionsBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -9592,6 +9613,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/ListServiceIdentityPermissionsConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -9622,13 +9646,13 @@
         "assignments"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/imessage/assignments",
+      "path": "/v1/projects/{projectId}/platforms/imessage/assignments",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -9897,13 +9921,16 @@
           "application/json": "#/components/schemas/SpacePage"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidPageTokenProblem"
+          "application/problem+json": "#/components/schemas/ListSpacesBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
           "application/problem+json": "#/components/schemas/ListSpacesForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -10096,13 +10123,16 @@
           "application/json": "#/components/schemas/UserPage"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidPageTokenProblem"
+          "application/problem+json": "#/components/schemas/ListUsersBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
           "application/problem+json": "#/components/schemas/ListUsersForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -10131,13 +10161,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/voice/profiles",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -10433,6 +10463,7 @@
           "location": "query",
           "required": true,
           "schema": {
+            "example": "2026-07-01",
             "format": "date",
             "type": "string"
           }
@@ -10481,13 +10512,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/whatsapp-business/account/phone-numbers",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp-business/account/phone-numbers",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -10544,13 +10575,13 @@
         "platforms"
       ],
       "httpMethod": "GET",
-      "path": "/v1/projects/{id}/platforms/whatsapp/assignments",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/assignments",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -10673,7 +10704,7 @@
           "application/json": "#/components/schemas/MarkMessageReadResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidRequestProblem"
+          "application/problem+json": "#/components/schemas/MarkMessageReadBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -10686,6 +10717,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/MarkMessageReadConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "413": {
           "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
@@ -10791,7 +10825,7 @@
           "application/json": "#/components/schemas/PreviewOrganizationInvitationResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/PreviewOrganizationInvitationBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -10804,6 +10838,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/PreviewOrganizationInvitationConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -10916,7 +10953,7 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/imessage/dedicated",
+      "path": "/v1/projects/{projectId}/platforms/imessage/dedicated",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -10933,8 +10970,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -11000,7 +11037,7 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/whatsapp/dedicated",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/dedicated",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -11017,8 +11054,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -11084,7 +11121,7 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/sms/numbers",
+      "path": "/v1/projects/{projectId}/platforms/sms/numbers",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -11101,8 +11138,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -11180,17 +11217,6 @@
             "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string"
           }
-        },
-        {
-          "name": "x-photon-version",
-          "wireName": "x-photon-version",
-          "location": "header",
-          "required": false,
-          "schema": {
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "type": "string"
-          }
         }
       ],
       "responses": {
@@ -11198,13 +11224,16 @@
           "application/json": "#/components/schemas/QueryMessageMetricsResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/QueryMessageMetricsBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
           "application/problem+json": "#/components/schemas/QueryMessageMetricsForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/QueryMessageMetricsUnprocessableEntityProblem"
@@ -11247,7 +11276,7 @@
       "parameters": [],
       "responses": {
         "200": {
-          "application/json": "#/components/schemas/RedeemAppInstallationDeliveryResponse"
+          "application/json": "#/components/schemas/AppInstallationClient"
         },
         "400": {
           "application/problem+json": "#/components/schemas/RedeemAppInstallationDeliveryBadRequestProblem"
@@ -11274,8 +11303,8 @@
           "application/problem+json": "#/components/schemas/RedeemAppInstallationDeliveryGatewayTimeoutProblem"
         }
       },
-      "summary": "Redeem installation credential",
-      "description": "The registered app backend authenticates with a signed client assertion and a single-use code. Plaintext is returned only once; retries return status and never create another credential.",
+      "summary": "Redeem installation code",
+      "description": "The App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion.",
       "requestBody": {
         "required": true,
         "content": {
@@ -11290,13 +11319,13 @@
         "auth"
       ],
       "httpMethod": "POST",
-      "path": "/v1/auth/organizations/{orgId}/sso/refresh",
+      "path": "/v1/auth/organizations/{organizationId}/sso/refresh",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "orgId",
-          "wireName": "orgId",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -11357,13 +11386,13 @@
         "platforms"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/imessage/dedicated/{resourceId}",
+      "path": "/v1/projects/{projectId}/platforms/imessage/dedicated/{resourceId}",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -11432,13 +11461,13 @@
         "platforms"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/resources/{resourceId}",
+      "path": "/v1/projects/{projectId}/platforms/resources/{resourceId}",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -11512,7 +11541,7 @@
         "assignments"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/imessage/assignments/{assignmentId}",
+      "path": "/v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
@@ -11526,8 +11555,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -11584,13 +11613,13 @@
         "platforms"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/whatsapp/dedicated/{resourceId}",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/dedicated/{resourceId}",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -11659,7 +11688,7 @@
         "platforms"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/whatsapp/assignments/{assignmentId}",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
@@ -11673,8 +11702,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -11775,6 +11804,9 @@
         "409": {
           "application/problem+json": "#/components/schemas/RemoveOrganizationAvatarConflictProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "413": {
           "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
         },
@@ -11864,6 +11896,9 @@
         "409": {
           "application/problem+json": "#/components/schemas/RemoveOrganizationMemberConflictProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "422": {
           "application/problem+json": "#/components/schemas/RemoveOrganizationMemberUnprocessableEntityProblem"
         },
@@ -11897,13 +11932,13 @@
         "platforms"
       ],
       "httpMethod": "PUT",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "profileId",
+          "wireName": "profileId",
           "location": "path",
           "required": true,
           "schema": {
@@ -11911,8 +11946,8 @@
           }
         },
         {
-          "name": "profileId",
-          "wireName": "profileId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -12033,6 +12068,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/ResendOrganizationInvitationConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ResendOrganizationInvitationUnprocessableEntityProblem"
@@ -12200,13 +12238,13 @@
         "auth"
       ],
       "httpMethod": "POST",
-      "path": "/v1/auth/organizations/{orgId}/connection-sync/retry",
+      "path": "/v1/auth/organizations/{organizationId}/connection-sync/retry",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "orgId",
-          "wireName": "orgId",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -12339,7 +12377,7 @@
         }
       },
       "summary": "Retry webhook delivery",
-      "description": "Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. expectedAttemptCount is the failed-attempt counter recorded on the delivery and fences stale requests. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.",
+      "description": "Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.",
       "requestBody": {
         "required": true,
         "content": {
@@ -12423,24 +12461,23 @@
       "description": "Revokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key. Supply the required Idempotency-Key header."
     },
     {
-      "operationId": "revokeAuthorizedApplication",
-      "rpcMethod": "revokeAuthorizedApplication",
+      "operationId": "revokeOAuthGrant",
+      "rpcMethod": "revokeOAuthGrant",
       "namespace": [
         "account"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/account/oauth/authorized-applications/{applicationId}",
+      "path": "/v1/account/oauth/grants/{grantId}",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "applicationId",
-          "wireName": "applicationId",
+          "name": "grantId",
+          "wireName": "grantId",
           "location": "path",
           "required": true,
           "schema": {
-            "maxLength": 128,
-            "pattern": "^connect_app_[A-Za-z0-9]+$",
+            "pattern": "^pho_grt_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string"
           }
         }
@@ -12448,13 +12485,19 @@
       "responses": {
         "204": {},
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+          "application/problem+json": "#/components/schemas/RevokeOAuthGrantBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
-          "application/problem+json": "#/components/schemas/RevokeAuthorizedApplicationForbiddenProblem"
+          "application/problem+json": "#/components/schemas/RevokeOAuthGrantForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/RevokeOAuthGrantNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/OauthGrantConflictProblem"
         },
         "410": {
           "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
@@ -12463,7 +12506,7 @@
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
         },
         "500": {
-          "application/problem+json": "#/components/schemas/RevokeAuthorizedApplicationInternalServerErrorProblem"
+          "application/problem+json": "#/components/schemas/RevokeOAuthGrantInternalServerErrorProblem"
         },
         "502": {
           "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
@@ -12472,11 +12515,11 @@
           "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
         },
         "504": {
-          "application/problem+json": "#/components/schemas/RevokeAuthorizedApplicationGatewayTimeoutProblem"
+          "application/problem+json": "#/components/schemas/RevokeOAuthGrantGatewayTimeoutProblem"
         }
       },
-      "summary": "Revoke connected application",
-      "description": "Revokes the authenticated user's grant for one OAuth application."
+      "summary": "Revoke OAuth grant",
+      "description": "Revokes one grant. Its tokens stop working at once and its refresh token ends; other grants of the same application are untouched. Safe to repeat."
     },
     {
       "operationId": "revokeOrganizationInvitation",
@@ -12538,6 +12581,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/RevokeOrganizationInvitationConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/RevokeOrganizationInvitationUnprocessableEntityProblem"
@@ -12642,13 +12688,13 @@
       "description": "Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. Supply the required Idempotency-Key header."
     },
     {
-      "operationId": "revokeServiceIdentityCredential",
-      "rpcMethod": "revokeServiceIdentityCredential",
+      "operationId": "rotateOrganizationOauthClientSecret",
+      "rpcMethod": "rotateOrganizationOauthClientSecret",
       "namespace": [
         "organizations"
       ],
       "httpMethod": "POST",
-      "path": "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke",
+      "path": "/v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -12664,93 +12710,6 @@
             "type": "string"
           }
         },
-        {
-          "name": "organizationId",
-          "wireName": "organizationId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "serviceIdentityId",
-          "wireName": "serviceIdentityId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "credentialId",
-          "wireName": "credentialId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "pattern": "^pho_scred_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "type": "string"
-          }
-        }
-      ],
-      "responses": {
-        "200": {
-          "application/json": "#/components/schemas/RevokeServiceIdentityCredentialResponse"
-        },
-        "400": {
-          "application/problem+json": "#/components/schemas/RevokeServiceIdentityCredentialBadRequestProblem"
-        },
-        "401": {
-          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
-        },
-        "403": {
-          "application/problem+json": "#/components/schemas/RevokeServiceIdentityCredentialForbiddenProblem"
-        },
-        "404": {
-          "application/problem+json": "#/components/schemas/ServiceCredentialNotFoundProblem"
-        },
-        "409": {
-          "application/problem+json": "#/components/schemas/RevokeServiceIdentityCredentialConflictProblem"
-        },
-        "412": {
-          "application/problem+json": "#/components/schemas/ServiceCredentialPreconditionFailedProblem"
-        },
-        "422": {
-          "application/problem+json": "#/components/schemas/RevokeServiceIdentityCredentialUnprocessableEntityProblem"
-        },
-        "500": {
-          "application/problem+json": "#/components/schemas/InternalErrorProblem"
-        },
-        "502": {
-          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
-        },
-        "503": {
-          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
-        },
-        "504": {
-          "application/problem+json": "#/components/schemas/RevokeServiceIdentityCredentialGatewayTimeoutProblem"
-        }
-      },
-      "summary": "Request Service Identity credential revocation",
-      "description": "Revokes an API key or client secret of a Service Identity; this can't be undone. An API key stops working shortly after the call, while a client secret gets revocationRequestedAt and stays active until Photon confirms its deletion, and M2M access tokens already issued with it keep working until they expire; repeating the call returns the current state. Owners and Admins can call it with account credentials; send the credential's current version as expectedVersion, because a stale version returns 409, and the required Idempotency-Key header.",
-      "requestBody": {
-        "required": true,
-        "content": {
-          "application/json": "#/components/schemas/RevokeServiceIdentityCredentialRequest"
-        }
-      }
-    },
-    {
-      "operationId": "rotateOrganizationOauthClientSecret",
-      "rpcMethod": "rotateOrganizationOauthClientSecret",
-      "namespace": [
-        "organizations"
-      ],
-      "httpMethod": "POST",
-      "path": "/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret/rotate",
-      "safe": false,
-      "idempotencyKeyRequired": true,
-      "parameters": [
         {
           "name": "organizationId",
           "wireName": "organizationId",
@@ -12772,13 +12731,12 @@
           }
         },
         {
-          "name": "idempotency-key",
-          "wireName": "idempotency-key",
+          "name": "if-match",
+          "wireName": "if-match",
           "location": "header",
-          "required": true,
+          "required": false,
           "schema": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^\"[A-Za-z0-9_-]{43}\"$",
             "type": "string"
           }
         }
@@ -12788,7 +12746,7 @@
           "application/json": "#/components/schemas/RotateOrganizationOauthClientSecretResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/RotateOrganizationOauthClientSecretBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -12801,6 +12759,12 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/RotateOrganizationOauthClientSecretConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "412": {
+          "application/problem+json": "#/components/schemas/OauthClientPreconditionFailedProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/ValidationFailedProblem"
@@ -12819,7 +12783,7 @@
         }
       },
       "summary": "Rotate an organization OAuth client's secret",
-      "description": "Mints a new secret, then retires the one it replaces: `normal` keeps the old one working for one hour, `emergency` stops it now. A secret not created through Photon always stops now. Rotating again ends an earlier grace period. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext.",
+      "description": "Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced.",
       "requestBody": {
         "required": true,
         "content": {
@@ -12835,7 +12799,7 @@
         "platforms"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound/rotate",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -12852,8 +12816,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "profileId",
+          "wireName": "profileId",
           "location": "path",
           "required": true,
           "schema": {
@@ -12861,8 +12825,8 @@
           }
         },
         {
-          "name": "profileId",
-          "wireName": "profileId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -13048,7 +13012,7 @@
           "application/json": "#/components/schemas/SentMessage"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidRequestProblem"
+          "application/problem+json": "#/components/schemas/SendMessageBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -13064,6 +13028,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/SendMessageConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "413": {
           "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
@@ -13130,7 +13097,7 @@
           "application/json": "#/components/schemas/SetSpaceTypingResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/HttpErrorProblem"
+          "application/problem+json": "#/components/schemas/SetSpaceTypingBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -13140,6 +13107,9 @@
         },
         "404": {
           "application/problem+json": "#/components/schemas/SetSpaceTypingNotFoundProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "413": {
           "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
@@ -13170,75 +13140,67 @@
       }
     },
     {
-      "operationId": "setupOrganizationOauthClientSecret",
-      "rpcMethod": "setupOrganizationOauthClientSecret",
+      "operationId": "shareSpaceProfile",
+      "rpcMethod": "shareSpaceProfile",
       "namespace": [
-        "organizations"
+        "projects"
       ],
-      "httpMethod": "PUT",
-      "path": "/v1/organizations/{organizationId}/oauth/clients/{clientId}/secret",
+      "httpMethod": "POST",
+      "path": "/v1/projects/{id}/spaces/{spaceId}/profile/share",
       "safe": false,
-      "idempotencyKeyRequired": true,
+      "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "organizationId",
-          "wireName": "organizationId",
+          "name": "id",
+          "wireName": "id",
           "location": "path",
           "required": true,
           "schema": {
+            "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string"
           }
         },
         {
-          "name": "clientId",
-          "wireName": "clientId",
+          "name": "spaceId",
+          "wireName": "spaceId",
           "location": "path",
           "required": true,
           "schema": {
-            "maxLength": 128,
-            "pattern": "^client_[A-Za-z0-9]+$",
-            "type": "string"
-          }
-        },
-        {
-          "name": "idempotency-key",
-          "wireName": "idempotency-key",
-          "location": "header",
-          "required": true,
-          "schema": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "pattern": "^pho_spc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string"
           }
         }
       ],
       "responses": {
-        "200": {
-          "application/json": "#/components/schemas/SetupOrganizationOauthClientSecretResponse"
-        },
-        "201": {
-          "application/json": "#/components/schemas/SetupOrganizationOauthClientSecretCreatedResponse"
+        "202": {
+          "application/json": "#/components/schemas/ShareSpaceProfileResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/ShareSpaceProfileBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
-          "application/problem+json": "#/components/schemas/SetupOrganizationOauthClientSecretForbiddenProblem"
+          "application/problem+json": "#/components/schemas/ShareSpaceProfileForbiddenProblem"
         },
         "404": {
-          "application/problem+json": "#/components/schemas/OauthClientNotFoundProblem"
+          "application/problem+json": "#/components/schemas/ShareSpaceProfileNotFoundProblem"
         },
         "409": {
-          "application/problem+json": "#/components/schemas/SetupOrganizationOauthClientSecretConflictProblem"
+          "application/problem+json": "#/components/schemas/ShareSpaceProfileConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "413": {
+          "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
         },
         "422": {
-          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+          "application/problem+json": "#/components/schemas/ShareSpaceProfileUnprocessableEntityProblem"
         },
         "500": {
-          "application/problem+json": "#/components/schemas/SetupOrganizationOauthClientSecretInternalServerErrorProblem"
+          "application/problem+json": "#/components/schemas/ShareSpaceProfileInternalServerErrorProblem"
         },
         "502": {
           "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
@@ -13247,11 +13209,17 @@
           "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
         },
         "504": {
-          "application/problem+json": "#/components/schemas/SetupOrganizationOauthClientSecretGatewayTimeoutProblem"
+          "application/problem+json": "#/components/schemas/ShareSpaceProfileGatewayTimeoutProblem"
         }
       },
-      "summary": "Create an organization OAuth client's secret",
-      "description": "Mints the app's first secret; once it has one, rotate it instead. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext."
+      "summary": "Share a profile in a Space",
+      "description": "Saves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": "#/components/schemas/ShareSpaceProfileRequest"
+        }
+      }
     },
     {
       "operationId": "subscribeSso",
@@ -13301,6 +13269,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/SubscribeSsoConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/SubscribeSsoUnprocessableEntityProblem"
@@ -13378,6 +13349,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/TransferOrganizationOwnershipConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
           "application/problem+json": "#/components/schemas/TransferOrganizationOwnershipUnprocessableEntityProblem"
@@ -13503,7 +13477,7 @@
         "platforms"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/sms/lines/{resourceId}/campaign",
+      "path": "/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign",
       "safe": false,
       "idempotencyKeyRequired": true,
       "parameters": [
@@ -13520,8 +13494,8 @@
           }
         },
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -13602,13 +13576,13 @@
         "platforms"
       ],
       "httpMethod": "DELETE",
-      "path": "/v1/projects/{id}/platforms/voice/lines/{resourceId}/profile",
+      "path": "/v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -13838,13 +13812,13 @@
         "platforms"
       ],
       "httpMethod": "PATCH",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/default",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/default",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -13894,11 +13868,80 @@
         }
       },
       "summary": "Update default Voice profile",
-      "description": "Patches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration uses the profileId returned by this resource. Requires platforms:write bound to the path project.",
+      "description": "Patches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration addresses the profile by the id this resource returns. Requires platforms:write bound to the path project.",
       "requestBody": {
         "required": true,
         "content": {
           "application/json": "#/components/schemas/UpdateDefaultVoiceProfileRequest"
+        }
+      }
+    },
+    {
+      "operationId": "updateOAuthGrant",
+      "rpcMethod": "updateOAuthGrant",
+      "namespace": [
+        "account"
+      ],
+      "httpMethod": "PATCH",
+      "path": "/v1/account/oauth/grants/{grantId}",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "grantId",
+          "wireName": "grantId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_grt_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/OAuthGrant"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/UpdateOAuthGrantBadRequestProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/UpdateOAuthGrantForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/UpdateOAuthGrantNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/OauthGrantConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/UpdateOAuthGrantInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/UpdateOAuthGrantGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Update OAuth grant projects",
+      "description": "Replaces the projects a grant covers. Takes effect on the application's next request.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": "#/components/schemas/UpdateOAuthGrantRequest"
         }
       }
     },
@@ -13953,6 +13996,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/UpdateOrganizationConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "413": {
           "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
@@ -14043,6 +14089,9 @@
         "409": {
           "application/problem+json": "#/components/schemas/UpdateOrganizationMemberRoleConflictProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "422": {
           "application/problem+json": "#/components/schemas/UpdateOrganizationMemberRoleUnprocessableEntityProblem"
         },
@@ -14115,7 +14164,7 @@
           "application/json": "#/components/schemas/UpdateOrganizationOauthClientResponse"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidArgumentProblem"
+          "application/problem+json": "#/components/schemas/UpdateOrganizationOauthClientBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
@@ -14128,6 +14177,9 @@
         },
         "409": {
           "application/problem+json": "#/components/schemas/OrganizationUnavailableProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "412": {
           "application/problem+json": "#/components/schemas/OauthClientPreconditionFailedProblem"
@@ -14149,7 +14201,7 @@
         }
       },
       "summary": "Update an organization OAuth client",
-      "description": "Requires If-Match from the latest read. Stale versions return 412. A failed response may follow an applied provider update; reread before retrying. Version checking is not provider atomic CAS.",
+      "description": "Requires If-Match from the latest answer that returned the client. A stale value returns 412; a rotation makes earlier ETags stale too.",
       "requestBody": {
         "required": true,
         "content": {
@@ -14164,13 +14216,13 @@
         "auth"
       ],
       "httpMethod": "PATCH",
-      "path": "/v1/auth/organizations/{orgId}/sso",
+      "path": "/v1/auth/organizations/{organizationId}/sso",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "orgId",
-          "wireName": "orgId",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -14462,6 +14514,9 @@
         "409": {
           "application/problem+json": "#/components/schemas/UpdateServiceIdentityConflictProblem"
         },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
         "422": {
           "application/problem+json": "#/components/schemas/UpdateServiceIdentityUnprocessableEntityProblem"
         },
@@ -14495,13 +14550,13 @@
         "platforms"
       ],
       "httpMethod": "PATCH",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/{profileId}",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "profileId",
+          "wireName": "profileId",
           "location": "path",
           "required": true,
           "schema": {
@@ -14509,8 +14564,8 @@
           }
         },
         {
-          "name": "profileId",
-          "wireName": "profileId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -14560,7 +14615,7 @@
         }
       },
       "summary": "Update Voice profile",
-      "description": "Patches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{id}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project.",
+      "description": "Patches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{projectId}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project.",
       "requestBody": {
         "required": true,
         "content": {
@@ -14576,13 +14631,13 @@
         "platforms"
       ],
       "httpMethod": "PATCH",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/{profileId}/inbound",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "profileId",
+          "wireName": "profileId",
           "location": "path",
           "required": true,
           "schema": {
@@ -14590,8 +14645,8 @@
           }
         },
         {
-          "name": "profileId",
-          "wireName": "profileId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -14657,13 +14712,13 @@
         "platforms"
       ],
       "httpMethod": "PATCH",
-      "path": "/v1/projects/{id}/platforms/voice/profiles/{profileId}/outbound",
+      "path": "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "id",
-          "wireName": "id",
+          "name": "profileId",
+          "wireName": "profileId",
           "location": "path",
           "required": true,
           "schema": {
@@ -14671,8 +14726,8 @@
           }
         },
         {
-          "name": "profileId",
-          "wireName": "profileId",
+          "name": "projectId",
+          "wireName": "projectId",
           "location": "path",
           "required": true,
           "schema": {
@@ -14843,26 +14898,6 @@
           }
         },
         {
-          "name": "content-length",
-          "wireName": "content-length",
-          "location": "header",
-          "required": true,
-          "schema": {
-            "pattern": "^[1-9][0-9]*$",
-            "type": "string"
-          }
-        },
-        {
-          "name": "content-type",
-          "wireName": "content-type",
-          "location": "header",
-          "required": true,
-          "schema": {
-            "maxLength": 512,
-            "type": "string"
-          }
-        },
-        {
           "name": "idempotency-key",
           "wireName": "idempotency-key",
           "location": "header",
@@ -15020,5 +15055,6 @@
         }
       }
     }
-  ]
+  ],
+  "sourceMetadataSha256": "5ea8c0a4b27b4015f650d8520be67ea37d084f7b1a1a3ad93c1bc19c8adf4e38"
 }

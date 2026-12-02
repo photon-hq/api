@@ -4,7 +4,7 @@ icon: arrow-up-right
 description: "Connect Telegram bot: connectTelegramBot in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/projects/{id}/platforms/telegram/bots`
+`POST /v1/projects/{projectId}/platforms/telegram/bots`
 
 Starts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. A matching Idempotency-Key replays its original operation before either conflict check, even after completion or while a newer setup is active. For a different key, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.connect_telegram_bot(input: ConnectTelegramBotInput, *
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.connect_telegram_bot(idempotency_key: String, id: String, body: &types::ConnectTelegramBotRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectTelegramBotError>>
+client.connect_telegram_bot(idempotency_key: String, project_id: String, body: &types::ConnectTelegramBotRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectTelegramBotError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.connectTelegramBot({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
   headers: {
     idempotencyKey: "idempotencyKey",
@@ -59,7 +59,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.connect_telegram_bot(
     ConnectTelegramBotInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
         "headers": {
             "Idempotency-Key": "idempotencyKey",
@@ -79,7 +79,7 @@ let client = PhotonClientBuilder::new()
 let result = client
     .connect_telegram_bot(
         "idempotencyKey".to_owned(),
-        "id".to_owned(),
+        "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({}))?,
     )
     .await
@@ -104,7 +104,7 @@ if err := json.Unmarshal([]byte(`{}`), &body); err != nil {
 }
 result, err := client.Projects.Platforms.ConnectTelegramBot(ctx, &photonapi.ConnectTelegramBotParams{
 	IdempotencyKey: "idempotencyKey",
-	ID: "id",
+	ProjectID: "projectId",
 	Body: body,
 })
 if err != nil {
@@ -155,8 +155,8 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 

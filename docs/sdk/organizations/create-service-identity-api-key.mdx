@@ -1,12 +1,12 @@
 ---
-title: "Create a one-time Service Identity API key"
+title: "Create a Service Identity API key"
 icon: arrow-up-right
-description: "Create a one-time Service Identity API key: createServiceIdentityApiKey in the TypeScript, Python, Rust and Go clients."
+description: "Create a Service Identity API key: createServiceIdentityApiKey in the TypeScript, Python, Rust and Go clients."
 ---
 
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
 
-Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. Only a response with status created returns the key's value, so store it securely; retry with the same Idempotency-Key, which must be a UUID: a retry returns the key's status without the value, and status recovery_required means the value was not delivered and can't be retrieved. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409.
+Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,17 +16,17 @@ photon.organizations.createServiceIdentityApiKey(input: CreateServiceIdentityApi
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.create_service_identity_api_key(input: CreateServiceIdentityApiKeyInput, *, options: RequestOptions | None = None) -> models.CreateServiceIdentityApiKeyResponse
+photon.organizations.create_service_identity_api_key(input: CreateServiceIdentityApiKeyInput, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityApiKeyResponse | models.CreateServiceIdentityApiKeyCreatedResponse )
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_service_identity_api_key(idempotency_key: String, organization_id: String, service_identity_id: String, body: &types::CreateServiceIdentityApiKeyRequest).await -> Result<ResponseValue<types::CreateServiceIdentityApiKeyResponse>, Error<CreateServiceIdentityApiKeyError>>
+client.create_service_identity_api_key(organization_id: String, service_identity_id: String, params: Option<CreateServiceIdentityApiKeyParams>, body: &types::CreateServiceIdentityApiKeyRequest).await -> Result<ResponseValue<CreateServiceIdentityApiKeyResponse>, Error<CreateServiceIdentityApiKeyError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Organizations.CreateServiceIdentityApiKey(ctx context.Context, params *CreateServiceIdentityApiKeyParams, opts ...RequestOption) (*CreateServiceIdentityApiKeyResponse, error)
+client.Organizations.CreateServiceIdentityApiKey(ctx context.Context, params *CreateServiceIdentityApiKeyParams, opts ...RequestOption) (*CreateServiceIdentityApiKeyResult, error)
 ```
 </Tab>
 </Tabs>
@@ -43,11 +43,8 @@ const result = await photon.organizations.createServiceIdentityApiKey({
     organizationId: "organizationId",
     serviceIdentityId: "serviceIdentityId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
-    expectedIdentityVersion: "expectedIdentityVersion",
+    expectedIdentityVersion: "9",
     label: "label",
   },
 });
@@ -66,11 +63,8 @@ result = photon.organizations.create_service_identity_api_key(
             "organizationId": "organizationId",
             "serviceIdentityId": "serviceIdentityId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
-            "expectedIdentityVersion": "expectedIdentityVersion",
+            "expectedIdentityVersion": "9",
             "label": "label",
         },
     })
@@ -86,11 +80,11 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_service_identity_api_key(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
         "serviceIdentityId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
-            "expectedIdentityVersion": "expectedIdentityVersion",
+            "expectedIdentityVersion": "9",
             "label": "label",
         }))?,
     )
@@ -112,13 +106,12 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.CreateServiceIdentityApiKeyRequest
 if err := json.Unmarshal([]byte(`{
-	"expectedIdentityVersion": "expectedIdentityVersion",
+	"expectedIdentityVersion": "9",
 	"label": "label"
 }`), &body); err != nil {
 	return err
 }
 result, err := client.Organizations.CreateServiceIdentityApiKey(ctx, &photonapi.CreateServiceIdentityApiKeyParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	ServiceIdentityID: "serviceIdentityId",
 	Body: body,
@@ -134,9 +127,33 @@ _ = result
 <ResponseExample>
 ```json 200
 {
-  "credentialId": "string",
-  "status": "created",
-  "value": "string"
+  "clientId": null,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "expiresAt": null,
+  "id": "string",
+  "kind": "api_key",
+  "label": "string",
+  "previousSecret": null,
+  "secret": null,
+  "secretHint": null,
+  "serviceIdentityId": "string",
+  "updatedAt": "2026-01-01T00:00:00Z"
+}
+```
+
+```json 201
+{
+  "clientId": null,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "expiresAt": null,
+  "id": "string",
+  "kind": "api_key",
+  "label": "string",
+  "previousSecret": null,
+  "secret": "string",
+  "secretHint": null,
+  "serviceIdentityId": "string",
+  "updatedAt": "2026-01-01T00:00:00Z"
 }
 ```
 
@@ -144,55 +161,129 @@ _ = result
 
 ## Parameters
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
-
+The organization's ID (pho_org_...).
 </ParamField>
 
 <ParamField path="serviceIdentityId" type={"string"} required>
-
+The Service Identity's ID (pho_si_...).
 </ParamField>
 
 
 ## Body
 
 <ParamField body="expectedIdentityVersion" type={"string"} required>
-
+The Service Identity's current version, from getServiceIdentity. A stale version returns 409.
 </ParamField>
 
 <ParamField body="label" type={"string"} required>
-
+Your name for the credential, shown in listServiceIdentityCredentials, 1 to 256 characters. Surrounding whitespace is trimmed.
 </ParamField>
 
 
 ## Returns
 
-**`200`** Creation state; only the first successful delivery includes value. CreateServiceIdentityApiKeyResponse
+**`200`** Replay under the same Idempotency-Key: the key, and `secret: null`. CreateServiceIdentityApiKeyResponse
 
-**One of: CreateServiceIdentityApiKeyResponseCreated**
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="credentialId" type={"string"} required>
+<ResponseField name="clientId" type={"string | null"} required>
+The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
 
 </ResponseField>
 
-<ResponseField name="status" type={"\"created\""} required>
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+When an API key stops working; null when it does not.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="value" type={"string"} required>
+<ResponseField name="kind" type={"ServiceIdentityCredentialKind"} required>
 
 </ResponseField>
 
-**One of: CreateServiceIdentityApiKeyResponseUndelivered**
-
-<ResponseField name="credentialId" type={"string"} required>
+<ResponseField name="label" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="status" type={"CreateServiceIdentityApiKeyResponseUndeliveredStatus"} required>
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="secret" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
+<ResponseField name="serviceIdentityId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**`201`** The key, returned once as `secret`. CreateServiceIdentityApiKeyCreatedResponse
+
+Headers: `ETag`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="clientId" type={"string | null"} required>
+The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+When an API key stops working; null when it does not.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="kind" type={"ServiceIdentityCredentialKind"} required>
+
+</ResponseField>
+
+<ResponseField name="label" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="secret" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
+<ResponseField name="serviceIdentityId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
 
 </ResponseField>
 

@@ -1,4 +1,5 @@
 export { Photon, type PhotonOptions } from "./client.js";
+export { DEFAULT_API_VERSION, SOURCE_SHA256 } from "./config.generated.js";
 export {
   ApiError,
   PhotonError,

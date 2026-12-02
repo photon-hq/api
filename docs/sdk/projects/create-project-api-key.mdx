@@ -46,9 +46,9 @@ const result = await photon.projects.createProjectApiKey({
     idempotencyKey: "idempotencyKey",
   },
   body: {
-    name: "name",
+    name: "Example key",
     permissions: [
-      "calls:read",
+      "project:read",
     ],
   },
 });
@@ -70,9 +70,9 @@ result = photon.projects.create_project_api_key(
             "Idempotency-Key": "idempotencyKey",
         },
         "body": {
-            "name": "name",
+            "name": "Example key",
             "permissions": [
-                "calls:read",
+                "project:read",
             ],
         },
     })
@@ -91,9 +91,9 @@ let result = client
         "idempotencyKey".to_owned(),
         "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
-            "name": "name",
+            "name": "Example key",
             "permissions": [
-                "calls:read",
+                "project:read",
             ],
         }))?,
     )
@@ -115,9 +115,9 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.CreateProjectApiKeyRequest
 if err := json.Unmarshal([]byte(`{
-	"name": "name",
+	"name": "Example key",
 	"permissions": [
-		"calls:read"
+		"project:read"
 	]
 }`), &body); err != nil {
 	return err
@@ -168,22 +168,22 @@ Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>
-
+Project ID, prefixed with pho_prj_.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="expiresAt" type={"string (date-time)"}>
-
+When the key stops working: a UTC timestamp ending in Z, such as 2026-01-01T00:00:00Z, in the future and within ten years, never a duration. Omit it for a key that never expires.
 </ParamField>
 
 <ParamField body="name" type={"string"} required>
-
+Label for the key, 1 to 128 characters after trimming. It doesn't have to be unique.
 </ParamField>
 
 <ParamField body="permissions" type={"array of ApiKeyPermission"} required>
-
+What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
 </ParamField>
 
 

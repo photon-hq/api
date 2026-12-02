@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "List operations: listOperations in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/platforms/operations`
+`GET /v1/projects/{projectId}/platforms/operations`
 
 Lists the project's operations using the same operation representation as creation and GET. The API includes detail.setupUrl only with platforms:write for this project. Results are oldest first — every provision and release it has ever asked for, including the ones still running. This is the entire in-flight view: a resource only appears once it is real, so nothing half-built shows up in the resource list and nothing in flight is missing from this one. Filter by `resourceId` to get one resource's whole history, which for a pooled line is every tenure this project has had on it. `state` is comma-separated; `type` accepts one operation type and an absent filter means everything, including failed and cancelled operations. `endedAfter` keeps only operations that finished after that instant, so what failed or was withdrawn recently is one short page. Requires the platforms:read permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.list_operations(input: ListOperationsInput, *, options
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_operations(id: String, params: Option<ListOperationsParams>).await -> Result<ResponseValue<types::OperationPage>, Error<ListOperationsError>>
+client.list_operations(project_id: String, params: Option<ListOperationsParams>).await -> Result<ResponseValue<types::OperationPage>, Error<ListOperationsError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.listOperations({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.list_operations(
     ListOperationsInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_operations("id".to_owned(), None)
+    .list_operations("projectId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.ListOperations(ctx, &photonapi.ListOperationsParams{
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -137,32 +137,32 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField query="endedAfter" type={"string (date-time)"}>
-
+Only operations that ended after this time, an RFC 3339 timestamp in UTC such as `2026-11-01T00:00:00Z`. Operations that haven't ended are left out.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-
+The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
-
+The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
 </ParamField>
 
 <ParamField query="resourceId" type={"string"}>
-
+Only operations that named this resource, `pho_res_…`. For a pooled line, that's every tenure this project has had on it.
 </ParamField>
 
 <ParamField query="state" type={"string"}>
-
+Comma-separated operation states: `pending`, `running`, `succeeded`, `failed` or `cancelled`. Omit it for every state.
 </ParamField>
 
 <ParamField query="type" type={"OperationType"}>
-
+Only operations of this type. Omit it for every type.
 </ParamField>
 
 

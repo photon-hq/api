@@ -4,7 +4,7 @@ icon: arrow-up-right
 description: "Purchase SMS number: purchaseSmsNumber in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/projects/{id}/platforms/sms/numbers`
+`POST /v1/projects/{projectId}/platforms/sms/numbers`
 
 Buys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. The Idempotency-Key is required and permanent: repeating it returns the same operation forever, never a second number. A further number always needs a NEW key, including while others are still running. An optional promotionCode is redeemed with the number's charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `&#123; code: "promotion_code_rejected", detail: &lt;why> &#125;`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.purchase_sms_number(input: PurchaseSmsNumberInput, *, 
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.purchase_sms_number(idempotency_key: String, id: String, body: &types::PurchaseSmsNumberRequest).await -> Result<ResponseValue<types::Operation>, Error<PurchaseSmsNumberError>>
+client.purchase_sms_number(idempotency_key: String, project_id: String, body: &types::PurchaseSmsNumberRequest).await -> Result<ResponseValue<types::Operation>, Error<PurchaseSmsNumberError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.purchaseSmsNumber({
   path: {
-    id: "id",
+    projectId: "projectId",
   },
   headers: {
     idempotencyKey: "idempotencyKey",
@@ -61,7 +61,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.purchase_sms_number(
     PurchaseSmsNumberInput.model_validate({
         "path": {
-            "id": "id",
+            "projectId": "projectId",
         },
         "headers": {
             "Idempotency-Key": "idempotencyKey",
@@ -83,7 +83,7 @@ let client = PhotonClientBuilder::new()
 let result = client
     .purchase_sms_number(
         "idempotencyKey".to_owned(),
-        "id".to_owned(),
+        "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "countryCode": "US",
         }))?,
@@ -112,7 +112,7 @@ if err := json.Unmarshal([]byte(`{
 }
 result, err := client.Projects.Platforms.PurchaseSmsNumber(ctx, &photonapi.PurchaseSmsNumberParams{
 	IdempotencyKey: "idempotencyKey",
-	ID: "id",
+	ProjectID: "projectId",
 	Body: body,
 })
 if err != nil {
@@ -163,19 +163,19 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="areaCode" type={"string"}>
-
+The three-digit area code to buy the number in, such as `415`. It must be one `GET /v1/projects/&#123;projectId&#125;/platforms/sms/numbers/area-codes` lists. Omit it to take a number in any area code.
 </ParamField>
 
 <ParamField body="countryCode" type={"\"US\""} required>
-
+The number's country. Only `US` is supported.
 </ParamField>
 
 <ParamField body="promotionCode" type={"string"}>

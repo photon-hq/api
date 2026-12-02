@@ -16,6 +16,9 @@ class AcceptOrganizationInvitationRequest(BaseModel):
         extra="allow",
     )
     token: str
+    """
+    The invitation token from the link in the invitation email.
+    """
 
 
 class AcceptOrganizationInvitationResponseStatus(
@@ -74,10 +77,23 @@ class AgentProfileAvatarContentType(
     RootModel[Literal["image/jpeg", "image/png", "image/webp"] | str]
 ):
     root: Literal["image/jpeg", "image/png", "image/webp"] | str
+    """
+    Media type of the image you will upload: image/jpeg, image/png or image/webp.
+    """
 
 
 class AgentProfileAvatarUploadFormFields(RootModel[dict[str, str]]):
     root: dict[str, str]
+
+
+class AllOAuthGrantProjectScope(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    mode: Literal["all"]
+    """
+    all: every current and future project of the organization.
+    """
 
 
 class AllWebhookEvents(RootModel[PrefixItems[Literal["*"]]]):
@@ -103,12 +119,14 @@ class ApiKeyPermission(
     RootModel[
         Literal[
             "calls:read",
-            "events:read",
-            "events:write",
+            "insights:read",
+            "insights:write",
             "messages:read",
             "platforms:read",
             "platforms:write",
             "project:read",
+            "project:read_billing",
+            "project:read_usage",
             "project:write",
         ]
         | str
@@ -117,16 +135,29 @@ class ApiKeyPermission(
     root: (
         Literal[
             "calls:read",
-            "events:read",
-            "events:write",
+            "insights:read",
+            "insights:write",
             "messages:read",
             "platforms:read",
             "platforms:write",
             "project:read",
+            "project:read_billing",
+            "project:read_usage",
             "project:write",
         ]
         | str
     )
+
+
+class AppInstallationClient(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    clientId: str
+    """
+    The installation's OAuth client ID: the client_id of its token requests, and the iss and sub of the assertions that sign them.
+    """
+    id: str
 
 
 class AssignSmsLineCampaignRequest(BaseModel):
@@ -134,7 +165,13 @@ class AssignSmsLineCampaignRequest(BaseModel):
         extra="allow",
     )
     campaignId: str
+    """
+    The campaign to attach, `pho_cmp_…`. It must be ready and belong to the project's organization.
+    """
     expectedVersion: int
+    """
+    The line's current campaign assignment `version`, as `GET /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign` returns it. Refused if the assignment has changed since.
+    """
 
 
 class AssignVoiceLineProfileRequest(BaseModel):
@@ -142,7 +179,13 @@ class AssignVoiceLineProfileRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: int
+    """
+    The line's current `resourceVersion`, as `GET /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile` returns it. Refused if the line has changed since.
+    """
     profileId: str
+    """
+    The additional profile to assign, `pho_vpf_…`. The project default can't be assigned explicitly; remove the override to follow it.
+    """
 
 
 class Attachment(BaseModel):
@@ -175,20 +218,6 @@ class AttachmentPage(BaseModel):
     nextPageToken: str | MISSING = MISSING
     """
     Continue with this token, even if items is empty. Omitted when no more pages remain.
-    """
-
-
-class AuthorizedOAuthApplicationRedirectUri(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    default: bool
-    """
-    Whether this is the application's default redirect URI.
-    """
-    uri: str
-    """
-    Registered OAuth callback URL for the application.
     """
 
 
@@ -495,6 +524,9 @@ class CloseOrganizationRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: str
+    """
+    The version checkOrganizationDeletion returned. A stale version returns 409.
+    """
 
 
 class CommitAccountProfilePictureRequest(BaseModel):
@@ -502,6 +534,9 @@ class CommitAccountProfilePictureRequest(BaseModel):
         extra="allow",
     )
     uploadId: str
+    """
+    The pho_upl_ id that createAccountProfilePictureUpload returned. Commit it only after the file upload to uploadUrl succeeds.
+    """
 
 
 class CommitAgentProfileAvatarRequest(BaseModel):
@@ -509,6 +544,9 @@ class CommitAgentProfileAvatarRequest(BaseModel):
         extra="allow",
     )
     uploadId: str
+    """
+    uploadId from createAgentProfileAvatarUpload, after the image was uploaded to its uploadUrl. Uploads older than 24 hours are refused.
+    """
 
 
 class CommitOrganizationAvatarRequest(BaseModel):
@@ -516,7 +554,13 @@ class CommitOrganizationAvatarRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: str
+    """
+    The organization's current version, from getOrganization. A stale version returns 409.
+    """
     uploadId: str
+    """
+    The uploadId from createOrganizationAvatarUpload, once the image is uploaded.
+    """
 
 
 class ConnectEmailDomainRequest(BaseModel):
@@ -524,6 +568,9 @@ class ConnectEmailDomainRequest(BaseModel):
         extra="allow",
     )
     domain: str
+    """
+    The DNS domain to send email from, such as `mail.example.com`, without a scheme, path, port or wildcard. An internationalized name is stored in its lowercase ASCII form, and a trailing dot is dropped.
+    """
 
 
 class ConnectTelegramBotRequest(BaseModel):
@@ -573,7 +620,13 @@ class CreateAccountServiceKeyRequest(BaseModel):
         extra="allow",
     )
     expiresAt: str | MISSING = Field(MISSING, examples=["2030-01-01T00:00:00Z"])
+    """
+    When the key stops working, as a UTC timestamp ending in Z, such as 2030-01-01T00:00:00Z. It must be in the future and at most 3,650 days away. Omit it for a key that never expires.
+    """
     name: str
+    """
+    Label shown when you list your keys, from 1 to 128 characters after surrounding whitespace is trimmed.
+    """
 
 
 class CreateAccountServiceKeyResponse(BaseModel):
@@ -589,6 +642,9 @@ class CreateAgentProfileAvatarUploadRequest(BaseModel):
         extra="allow",
     )
     contentType: Literal["image/jpeg", "image/png", "image/webp"] | str
+    """
+    Media type of the image you will upload: image/jpeg, image/png or image/webp.
+    """
 
 
 class CreateAppInstallationRequestRequest(BaseModel):
@@ -596,9 +652,21 @@ class CreateAppInstallationRequestRequest(BaseModel):
         extra="allow",
     )
     appId: str
+    """
+    Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
+    """
     clientAssertion: str
+    """
+    A new JWT signed with one of your App's registered keys (ES256 or RS256, with its kid). iss and sub are the App ID, aud is this endpoint's absolute URL, iat isn't in the future, exp is at most five minutes after iat, and jti is unique and up to 256 characters. Each assertion is accepted once.
+    """
     redirectUri: str
+    """
+    HTTPS callback that receives code and state after the customer approves. It must be one of the App's registered redirect URIs.
+    """
     state: str
+    """
+    Opaque value, up to 4096 characters, returned unchanged to redirectUri. Bind it to the signed-in session in your product and check it on the callback.
+    """
 
 
 class CreateAppInstallationRequestResponse(BaseModel):
@@ -608,8 +676,8 @@ class CreateAppInstallationRequestResponse(BaseModel):
     appId: str
     appVersion: str
     createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    id: str
     redirectUri: str
-    requestId: str
     state: str
 
 
@@ -617,6 +685,9 @@ class CreateOrganizationAvatarUploadRequestContentType(
     RootModel[Literal["image/jpeg", "image/png", "image/webp"] | str]
 ):
     root: Literal["image/jpeg", "image/png", "image/webp"] | str
+    """
+    Media type of the image to upload.
+    """
 
 
 class CreateOrganizationAvatarUploadResponse(BaseModel):
@@ -644,12 +715,18 @@ class CreateOrganizationRequest(BaseModel):
         extra="allow",
     )
     name: str
+    """
+    The organization's display name, 1 to 256 characters. Surrounding whitespace is trimmed.
+    """
 
 
 class CreateOrganizationSsoPortalLinkRequestIntent(
     RootModel[Literal["sso", "domain_verification"] | str]
 ):
     root: Literal["sso", "domain_verification"] | str = "sso"
+    """
+    Setup flow the portal opens: sso to configure the SSO connection, or domain_verification to verify the organization's domains. Defaults to sso.
+    """
 
 
 class CreateOrganizationSsoPortalLinkResponse(BaseModel):
@@ -664,20 +741,31 @@ class CreateProjectApiKeyRequest(BaseModel):
         extra="allow",
     )
     expiresAt: str | MISSING = MISSING
+    """
+    When the key stops working: a UTC timestamp ending in Z, such as 2026-01-01T00:00:00Z, in the future and within ten years, never a duration. Omit it for a key that never expires.
+    """
     name: str
+    """
+    Label for the key, 1 to 128 characters after trimming. It doesn't have to be unique.
+    """
     permissions: list[
         Literal[
             "calls:read",
-            "events:read",
-            "events:write",
+            "insights:read",
+            "insights:write",
             "messages:read",
             "platforms:read",
             "platforms:write",
             "project:read",
+            "project:read_billing",
+            "project:read_usage",
             "project:write",
         ]
         | str
     ]
+    """
+    What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
+    """
 
 
 class CreateProjectApiKeyResponse(BaseModel):
@@ -693,7 +781,13 @@ class CreateProjectRequest(BaseModel):
         extra="allow",
     )
     name: str
+    """
+    Display name, 1 to 256 characters after trimming.
+    """
     slug: str
+    """
+    Project's hostname label: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Stored exactly as sent and can't be changed later. A reserved slug returns 400 INVALID_ARGUMENT, and one held by any project, deleted ones included, returns 409 SLUG_TAKEN.
+    """
 
 
 class CreateServiceIdentityApiKeyRequest(BaseModel):
@@ -701,55 +795,13 @@ class CreateServiceIdentityApiKeyRequest(BaseModel):
         extra="allow",
     )
     expectedIdentityVersion: str
+    """
+    The Service Identity's current version, from getServiceIdentity. A stale version returns 409.
+    """
     label: str
-
-
-class CreateServiceIdentityApiKeyResponseCreated(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    credentialId: str
-    status: Literal["created"]
-    value: str
-
-
-class CreateServiceIdentityApiKeyResponseUndeliveredStatus(
-    RootModel[Literal["delivery_consumed", "recovery_required", "revoked"] | str]
-):
-    root: Literal["delivery_consumed", "recovery_required", "revoked"] | str
-
-
-class CreateServiceIdentityClientSecretRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    expectedIdentityVersion: str
-    label: str
-
-
-class CreateServiceIdentityClientSecretResponseApplicationPendingStatus(
-    RootModel[Literal["recovery_required", "cleanup_required"] | str]
-):
-    root: Literal["recovery_required", "cleanup_required"] | str
-
-
-class CreateServiceIdentityClientSecretResponseCreated(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    clientId: str
-    credentialId: str
-    stage: Literal["credential"]
-    status: Literal["created"]
-    value: str
-
-
-class CreateServiceIdentityClientSecretResponseUndeliveredStatus(
-    RootModel[
-        Literal["delivery_consumed", "recovery_required", "revocation_pending", "revoked"] | str
-    ]
-):
-    root: Literal["delivery_consumed", "recovery_required", "revocation_pending", "revoked"] | str
+    """
+    Your name for the credential, shown in listServiceIdentityCredentials, 1 to 256 characters. Surrounding whitespace is trimmed.
+    """
 
 
 class CreateServiceIdentityRequest(BaseModel):
@@ -757,7 +809,13 @@ class CreateServiceIdentityRequest(BaseModel):
         extra="allow",
     )
     name: str
+    """
+    The Service Identity's name, 1 to 256 characters. Surrounding whitespace is trimmed.
+    """
     permissions: list[str]
+    """
+    Permissions to grant, at least one, each from listServiceIdentityPermissions. On update, the list replaces the current one.
+    """
 
 
 class CreateWhatsappSharedLineAssignmentRequest(BaseModel):
@@ -765,9 +823,21 @@ class CreateWhatsappSharedLineAssignmentRequest(BaseModel):
         extra="allow",
     )
     email: str | MISSING = MISSING
+    """
+    Where to send the end user an invite, stored lowercase. The invite is sent in the background, and the response never says whether it was sent. Never used as the handle.
+    """
     firstName: str | MISSING = MISSING
+    """
+    The end user's first name, 1 to 100 characters, stored with the assignment and used in the invite.
+    """
     handle: str
+    """
+    The end user's WhatsApp phone number in E.164, such as `+14155550100`.
+    """
     lastName: str | MISSING = MISSING
+    """
+    The end user's last name, 1 to 100 characters, stored with the assignment.
+    """
 
 
 class CreateWhatsappVoipSenderRequest(BaseModel):
@@ -775,17 +845,13 @@ class CreateWhatsappVoipSenderRequest(BaseModel):
         extra="allow",
     )
     displayName: str | MISSING = MISSING
+    """
+    The sender's WhatsApp display name, up to 256 characters, without control or format characters. Omit it to use the project's agent profile name.
+    """
     voipResourceId: str
-
-
-class CreatedAppInstallationDelivery(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    clientId: str
-    clientSecret: str
-    installationId: str
-    status: Literal["created"]
+    """
+    The Photon VoIP line to register as a sender, `pho_res_…`. It must be active and able to receive SMS.
+    """
 
 
 class CreditActivityKind(RootModel[Literal["issued", "applied", "restored", "voided"] | str]):
@@ -826,12 +892,6 @@ class DedicatedProjectPlatformSettings(BaseModel):
     )
     dedicatedLineAvailableNow: bool
     mode: Literal["dedicated"]
-
-
-class DeleteOrganizationOauthClientResponseStatus(
-    RootModel[Literal["cleanup_required", "deleted"] | str]
-):
-    root: Literal["cleanup_required", "deleted"] | str
 
 
 class DeleteVoiceProfileForceInput(RootModel[Literal["true", "false"] | str]):
@@ -982,7 +1042,13 @@ class DisableOrganizationSsoRequest(BaseModel):
         extra="allow",
     )
     domains: list[str] = []
+    """
+    Domains to unbind from the organization after the connection is deleted, up to 100. Each must currently be bound to it. Defaults to none.
+    """
     expectedVersion: str
+    """
+    The configuration's version from your last read. If the configuration has changed since, the request fails with 409 ORGANIZATION_SSO_CONFLICT; read it again and retry.
+    """
 
 
 class DispatchedMessageTimestamps(BaseModel):
@@ -1246,14 +1312,6 @@ class EntitlementRejectionReason(
     )
 
 
-class ExistingAppInstallationDeliveryStatus(
-    RootModel[
-        Literal["delivery_consumed", "recovery_required", "revocation_pending", "revoked"] | str
-    ]
-):
-    root: Literal["delivery_consumed", "recovery_required", "revocation_pending", "revoked"] | str
-
-
 class FailedMessageTimestamps(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -1382,25 +1440,6 @@ class GetOrganizationCreditResponse(BaseModel):
     """
 
 
-class GetOrganizationOauthClientSecretResponseCurrent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    createdAt: str
-    hint: str
-    lastUsedAt: str | None
-
-
-class GetOrganizationOauthClientSecretResponsePrevious(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    createdAt: str
-    hint: str
-    lastUsedAt: str | None
-    validUntil: str | None
-
-
 class GetSsoSubscriptionResponseState(
     RootModel[
         Literal[
@@ -1491,6 +1530,9 @@ class LeaveOrganizationRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: str
+    """
+    The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
+    """
 
 
 class ListAccountServiceKeysResponse(BaseModel):
@@ -1498,28 +1540,6 @@ class ListAccountServiceKeysResponse(BaseModel):
         extra="allow",
     )
     serviceKeys: list[AccountServiceKey]
-
-
-class ListAuthorizedApplicationsOrder(RootModel[Literal["normal", "desc", "asc"] | str]):
-    root: Literal["normal", "desc", "asc"] | str
-
-
-class ListAuthorizedApplicationsResponseListMetadata(BaseModel):
-    """
-    Pagination cursors to pass as after or before in the next list request.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    after: str | None
-    """
-    Cursor for the next page, or null when there is no next page.
-    """
-    before: str | None
-    """
-    Cursor for the previous page, or null when there is no previous page.
-    """
 
 
 class ListInvoicesSubjectParamOrganization(RootModel[Literal["organization"]]):
@@ -1532,16 +1552,6 @@ class ListNumberAreaCodesResponse(BaseModel):
     )
     areaCodes: list[str]
     countryCode: Literal["US"]
-
-
-class ListOauthScopesResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    scopes: list[str]
-    """
-    Business permissions an OAuth application can be configured with. Client creation and scope updates accept only these values. OIDC protocol scopes (openid, profile, email, offline_access) are not included.
-    """
 
 
 class ListOrganizationMembersResponseMembersItemAccount(BaseModel):
@@ -1560,6 +1570,44 @@ class ListProjectApiKeysResponse(BaseModel):
         extra="allow",
     )
     apiKeys: list[ApiKey]
+
+
+class ListResourcesAbility(
+    RootModel[
+        Literal[
+            "email",
+            "imessage",
+            "pstn_voice",
+            "sms",
+            "telegram",
+            "whatsapp_business",
+            "whatsapp_personal",
+        ]
+        | str
+    ]
+):
+    root: (
+        Literal[
+            "email",
+            "imessage",
+            "pstn_voice",
+            "sms",
+            "telegram",
+            "whatsapp_business",
+            "whatsapp_personal",
+        ]
+        | str
+    )
+
+
+class ListResourcesType(
+    RootModel[
+        Literal["cosmos_line", "email_domain", "telegram_bot", "voip_line", "whatsapp_sender"] | str
+    ]
+):
+    root: (
+        Literal["cosmos_line", "email_domain", "telegram_bot", "voip_line", "whatsapp_sender"] | str
+    )
 
 
 class ListServiceIdentityPermissionsResponse(BaseModel):
@@ -1917,6 +1965,26 @@ class NumberOrderFailedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/number-order-failed"]
 
 
+class OAuthGrantClientSource(
+    RootModel[Literal["first_party", "developer_app", "dcr", "cimd", "agent"] | str]
+):
+    root: Literal["first_party", "developer_app", "dcr", "cimd", "agent"] | str
+
+
+class OAuthScope(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    description: str | None
+    """
+    What the scope lets an application do. Null when no text is published for it yet.
+    """
+    name: str
+    """
+    The scope, as sent in an authorization request and stored on a client.
+    """
+
+
 class OauthClientCreationConflictProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -1931,22 +1999,6 @@ class OauthClientCreationConflictProblem(BaseModel):
     status: Literal[409]
     title: Literal["OAuth Client Creation Conflict"]
     type: Literal["https://photon.codes/docs/problems/oauth-client-creation-conflict"]
-
-
-class OauthClientDeletionConflictProblem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, JsonValue | None],
-    }
-    code: Literal["OAUTH_CLIENT_DELETION_CONFLICT"]
-    detail: str | MISSING = MISSING
-    instance: str | MISSING = MISSING
-    requestId: str | MISSING = MISSING
-    status: Literal[409]
-    title: Literal["OAuth Client Deletion Conflict"]
-    type: Literal["https://photon.codes/docs/problems/oauth-client-deletion-conflict"]
 
 
 class OauthClientNotFoundProblem(BaseModel):
@@ -1997,20 +2049,52 @@ class OauthClientQuotaExceededProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/oauth-client-quota-exceeded"]
 
 
-class OauthSecretConfiguredProblem(BaseModel):
+class OauthConsentNotFoundProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     __annotations__ = {
         "__pydantic_extra__": dict[str, JsonValue | None],
     }
-    code: Literal["OAUTH_SECRET_CONFIGURED"]
+    code: Literal["OAUTH_CONSENT_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["OAuth Consent Not Found"]
+    type: Literal["https://photon.codes/docs/problems/oauth-consent-not-found"]
+
+
+class OauthGrantConflictProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["OAUTH_GRANT_CONFLICT"]
     detail: str | MISSING = MISSING
     instance: str | MISSING = MISSING
     requestId: str | MISSING = MISSING
     status: Literal[409]
-    title: Literal["OAuth Secret Already Configured"]
-    type: Literal["https://photon.codes/docs/problems/oauth-secret-configured"]
+    title: Literal["OAuth Grant Conflict"]
+    type: Literal["https://photon.codes/docs/problems/oauth-grant-conflict"]
+
+
+class OauthGrantNotFoundProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["OAUTH_GRANT_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["OAuth Grant Not Found"]
+    type: Literal["https://photon.codes/docs/problems/oauth-grant-not-found"]
 
 
 class OauthSecretCreationConflictProblem(BaseModel):
@@ -2027,38 +2111,6 @@ class OauthSecretCreationConflictProblem(BaseModel):
     status: Literal[409]
     title: Literal["OAuth Secret Creation Conflict"]
     type: Literal["https://photon.codes/docs/problems/oauth-secret-creation-conflict"]
-
-
-class OauthSecretNotConfiguredProblem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, JsonValue | None],
-    }
-    code: Literal["OAUTH_SECRET_NOT_CONFIGURED"]
-    detail: str | MISSING = MISSING
-    instance: str | MISSING = MISSING
-    requestId: str | MISSING = MISSING
-    status: Literal[409]
-    title: Literal["OAuth Secret Not Configured"]
-    type: Literal["https://photon.codes/docs/problems/oauth-secret-not-configured"]
-
-
-class OauthSecretRevocationConflictProblem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, JsonValue | None],
-    }
-    code: Literal["OAUTH_SECRET_REVOCATION_CONFLICT"]
-    detail: str | MISSING = MISSING
-    instance: str | MISSING = MISSING
-    requestId: str | MISSING = MISSING
-    status: Literal[409]
-    title: Literal["OAuth Secret Revocation Conflict"]
-    type: Literal["https://photon.codes/docs/problems/oauth-secret-revocation-conflict"]
 
 
 class OperationNotCancellableProblem(BaseModel):
@@ -2340,20 +2392,12 @@ class OrganizationMembershipVersionConflictProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/organization-membership-version-conflict"]
 
 
-class OrganizationOauthClientRedirectUri(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    default: bool
-    uri: str
+class OrganizationOauthClientRedirectUri(RootModel[str]):
+    root: str
 
 
-class OrganizationOauthClientRedirectUriInput(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    default: bool
-    uri: str
+class OrganizationOauthClientRedirectUriInput(RootModel[str]):
+    root: str
 
 
 class OrganizationOwnerInvariantProblem(BaseModel):
@@ -2775,6 +2819,9 @@ class PreviewOrganizationInvitationRequest(BaseModel):
         extra="allow",
     )
     token: str
+    """
+    The invitation token from the link in the invitation email.
+    """
 
 
 class PreviewOrganizationInvitationResponseInviter(BaseModel):
@@ -2791,12 +2838,42 @@ class PreviewOrganizationInvitationResponseStatus(RootModel[Literal["pending", "
     root: Literal["pending", "accepted"] | str
 
 
+class PreviousSecret(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    expiresAt: str
+    """
+    When the previous secret stops working.
+    """
+    hint: str
+    """
+    The previous secret's last characters.
+    """
+
+
 class ProblemRemediation(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     action: str
     documentation: str | MISSING = MISSING
+
+
+class ProfileNotReadyProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["PROFILE_NOT_READY"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Profile Not Ready"]
+    type: Literal["https://photon.codes/docs/problems/profile-not-ready"]
 
 
 class ProfilePictureContentType(RootModel[Literal["image/jpeg", "image/png", "image/webp"] | str]):
@@ -2812,6 +2889,25 @@ class ProfilePictureUploadRequest(BaseModel):
         extra="allow",
     )
     contentType: Literal["image/jpeg", "image/png", "image/webp"] | str
+    """
+    Media type of the image you will upload: image/jpeg, image/png or image/webp. The returned form fields fix this type for the upload, and the commit rejects a file whose bytes are another type.
+    """
+
+
+class ProfileUnavailableProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["PROFILE_UNAVAILABLE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Profile Unavailable"]
+    type: Literal["https://photon.codes/docs/problems/profile-unavailable"]
 
 
 class ProjectApiKeyResponse(BaseModel):
@@ -3013,7 +3109,13 @@ class PurchaseSmsNumberRequest(BaseModel):
         extra="allow",
     )
     areaCode: str | MISSING = MISSING
+    """
+    The three-digit area code to buy the number in, such as `415`. It must be one `GET /v1/projects/{projectId}/platforms/sms/numbers/area-codes` lists. Omit it to take a number in any area code.
+    """
     countryCode: Literal["US"]
+    """
+    The number's country. Only `US` is supported.
+    """
     promotionCode: str | MISSING = MISSING
     """
     A promotion code to redeem with this number's charge. Billing takes a fixed amount off the charge. The charge follows delivery, so a code Billing refuses hands the number back, and the release operation carries the refusal. Part of the request's identity: repeating the Idempotency-Key with a different code, or none, is refused.
@@ -3116,8 +3218,21 @@ class RedeemAppInstallationDeliveryRequest(BaseModel):
         extra="allow",
     )
     appId: str
+    """
+    Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
+    """
     clientAssertion: str
+    """
+    A new JWT signed with one of your App's registered keys, with the same claims as the installation request's assertion and aud set to this endpoint's absolute URL. Don't reuse that assertion.
+    """
     code: str
+    """
+    Code that Photon sent to redirectUri, with state, after the customer approved the installation. Redeeming it returns the installation's ID and client ID and nothing secret, so redeeming the same code again gives the same answer until the code expires. Each call needs a new clientAssertion.
+    """
+    codeVerifier: str | MISSING = MISSING
+    """
+    PKCE code verifier (RFC 7636), 43 to 128 characters of letters, digits, period, underscore, tilde and hyphen. Send it when the installation request was opened with an S256 code challenge. Omit it when the request was opened without one, such as a request your App created with a signed assertion. A missing or wrong verifier, or one sent for a request without a challenge, returns 401 APP_INSTALLATION_ASSERTION_INVALID.
+    """
 
 
 class RefreshTokenGrantRequest(BaseModel):
@@ -3153,6 +3268,9 @@ class RemoveOrganizationAvatarRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: str
+    """
+    The organization's current version, from getOrganization. A stale version returns 409.
+    """
 
 
 class RemoveOrganizationAvatarResponse(BaseModel):
@@ -3175,6 +3293,9 @@ class RemoveOrganizationMemberRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: str
+    """
+    The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
+    """
 
 
 class RemoveOrganizationMemberResponse(BaseModel):
@@ -3289,15 +3410,17 @@ class RetryWebhookDeliveryRequest(BaseModel):
         extra="allow",
     )
     eventId: str
-    eventType: str
-    expectedAttemptCount: int
+    """
+    ID of the event whose delivery to retry.
+    """
 
 
 class RetryWebhookDeliveryResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    status: Literal["accepted"]
+    destinationId: str
+    eventId: str
 
 
 class RevokeAccountServiceKeyResponse(BaseModel):
@@ -3305,6 +3428,12 @@ class RevokeAccountServiceKeyResponse(BaseModel):
         extra="allow",
     )
     serviceKey: AccountServiceKey
+
+
+class RevokeOAuthGrantNotFoundProblem(
+    RootModel[OauthConsentNotFoundProblem | OauthGrantNotFoundProblem]
+):
+    root: OauthConsentNotFoundProblem | OauthGrantNotFoundProblem
 
 
 class RevokeOrganizationInvitationResponse(BaseModel):
@@ -3329,39 +3458,30 @@ class RevokeProjectApiKeyGoneProblem(RootModel[ProjectDeletedProblem | RetiredAp
     root: ProjectDeletedProblem | RetiredApiVersionProblem
 
 
-class RevokeServiceIdentityCredentialRequest(BaseModel):
+class RotateOrganizationOauthClientSecretConflictProblem(
+    RootModel[OrganizationUnavailableProblem | OauthSecretCreationConflictProblem]
+):
+    root: OrganizationUnavailableProblem | OauthSecretCreationConflictProblem
+
+
+class RotateOrganizationOauthClientSecretRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    expectedVersion: str
-
-
-class RotateOrganizationOauthClientSecretConflictProblem(
-    RootModel[
-        OrganizationUnavailableProblem
-        | OauthSecretNotConfiguredProblem
-        | OauthSecretCreationConflictProblem
-    ]
-):
-    root: (
-        OrganizationUnavailableProblem
-        | OauthSecretNotConfiguredProblem
-        | OauthSecretCreationConflictProblem
-    )
-
-
-class RotateOrganizationOauthClientSecretRequestMode(
-    RootModel[Literal["normal", "emergency"] | str]
-):
-    root: Literal["normal", "emergency"] | str
+    expirePreviousSecretIn: int
+    """
+    Seconds the replaced secret goes on working, 0 to 604800 (seven days). 0 ends it with the rotation. A previous secret that still works ends at once either way.
+    """
 
 
 class RotateOrganizationOauthClientSecretResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    previousSecretValidUntil: str | None
-    value: str | None
+    secret: str | None
+    """
+    The new secret, returned once; null on a retry under the same Idempotency-Key.
+    """
 
 
 class RotateVoiceProfileOutboundCredentialResponse(BaseModel):
@@ -3378,6 +3498,9 @@ class RotateWebhookSigningSecretRequest(BaseModel):
         extra="allow",
     )
     overlapSeconds: int = 86400
+    """
+    Seconds the previous signing secret stays valid beside the new one, from 0 to 604800 (7 days). Defaults to 86400 (24 hours).
+    """
 
 
 class RotateWebhookSigningSecretResponse(BaseModel):
@@ -3401,6 +3524,23 @@ class ScheduledPlanChange(BaseModel):
 
 class SelectableWebhookApiVersionStatus(RootModel[Literal["preview", "latest", "maintain"] | str]):
     root: Literal["preview", "latest", "maintain"] | str
+    """
+    Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
+    """
+
+
+class SelectedOAuthGrantProjectScope(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    mode: Literal["selected"]
+    """
+    selected: only the projects in projectIds.
+    """
+    projectIds: list[str]
+    """
+    Projects of the organization the application may reach.
+    """
 
 
 class SelfServeBillingAgreement(BaseModel):
@@ -3611,6 +3751,22 @@ class ServiceCredentialConflictProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/service-credential-conflict"]
 
 
+class ServiceCredentialLimitReachedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["SERVICE_CREDENTIAL_LIMIT_REACHED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Service Credential Limit Reached"]
+    type: Literal["https://photon.codes/docs/problems/service-credential-limit-reached"]
+
+
 class ServiceCredentialNotFoundProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3659,12 +3815,8 @@ class ServiceFailureProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/service-failure"]
 
 
-class ServiceIdentityCredentialKind(RootModel[Literal["api_key", "client_secret"] | str]):
-    root: Literal["api_key", "client_secret"] | str
-
-
-class ServiceIdentityCredentialStatus(RootModel[Literal["active", "revoked"] | str]):
-    root: Literal["active", "revoked"] | str
+class ServiceIdentityCredentialKind(RootModel[Literal["api_key", "m2m_client"] | str]):
+    root: Literal["api_key", "m2m_client"] | str
 
 
 class ServiceIdentityNotFoundProblem(BaseModel):
@@ -3735,51 +3887,34 @@ class ServiceUnavailableProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/service-unavailable"]
 
 
-class SetSpaceTypingContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: Literal["space.typing.update"]
-    typing: bool
-
-
 class SetSpaceTypingRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     senderId: str
+    """
+    Agent shown as typing. It must be a participant in the Space.
+    """
     typing: bool
     """
     True starts or refreshes typing; false stops it.
     """
 
 
-class SetupOrganizationOauthClientSecretConflictProblem(
-    RootModel[
-        OrganizationUnavailableProblem
-        | OauthSecretConfiguredProblem
-        | OauthSecretCreationConflictProblem
-    ]
+class ShareSpaceProfileConflictProblem(
+    RootModel[ProfileNotReadyProblem | ProfileUnavailableProblem]
 ):
-    root: (
-        OrganizationUnavailableProblem
-        | OauthSecretConfiguredProblem
-        | OauthSecretCreationConflictProblem
-    )
+    root: ProfileNotReadyProblem | ProfileUnavailableProblem
 
 
-class SetupOrganizationOauthClientSecretCreatedResponse(BaseModel):
+class ShareSpaceProfileRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    value: str
-
-
-class SetupOrganizationOauthClientSecretResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    value: None
+    senderId: str
+    """
+    Agent whose line's contact profile (name and photo) is shared. It must be a participant in the Space.
+    """
 
 
 class SharedLineAssignmentOptInState(RootModel[Literal["pending", "received"] | str]):
@@ -3898,7 +4033,13 @@ class SipInboundCredentialsWithPassword(BaseModel):
         extra="allow",
     )
     password: str
+    """
+    The password, at most 1,024 UTF-8 bytes. It's never returned.
+    """
     username: str
+    """
+    The username, 1 to 256 characters after trimming.
+    """
 
 
 class SipOutboundAuthentication(BaseModel):
@@ -3916,6 +4057,9 @@ class SipOutboundAuthenticationPolicy(BaseModel):
         extra="allow",
     )
     algorithm: Literal["sha-256", "md5"] | str
+    """
+    `sha-256`, which is recommended, or `md5`, a weaker legacy option.
+    """
 
 
 class SipTransport(RootModel[Literal["udp", "tcp", "tls"] | str]):
@@ -4345,6 +4489,10 @@ class SpaceOrderBy(RootModel[Literal["created_at", "updated_at", "last_message_c
     root: Literal["created_at", "updated_at", "last_message_created_at"] | str
 
 
+class SpaceProfileShareCacheControl(RootModel[Literal["no-store"]]):
+    root: Literal["no-store"]
+
+
 class SpaceRequiresOwnedAgentProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -4410,8 +4558,17 @@ class SubscribeSsoRequest(BaseModel):
         extra="allow",
     )
     expectedAmount: str
+    """
+    The amount getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
+    """
     expectedCurrency: str
+    """
+    The currency getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
+    """
     expectedCurrentPeriodEnd: str
+    """
+    The currentPeriodEnd getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
+    """
 
 
 class SubscribeSsoResponse(BaseModel):
@@ -4606,7 +4763,13 @@ class TransferOrganizationOwnershipRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: str
+    """
+    The organization's current version, from getOrganization. A stale version returns 409.
+    """
     newOwnerAccountId: str
+    """
+    Account ID (pho_acc_...) of the active member who becomes the Owner.
+    """
 
 
 class TransferOrganizationOwnershipResponse(BaseModel):
@@ -4701,7 +4864,13 @@ class UpdateAccountRequest(BaseModel):
         extra="allow",
     )
     firstName: str | MISSING = MISSING
+    """
+    First name to set, from 1 to 256 characters after surrounding whitespace is trimmed. Omit it to keep the current first name; it can't be cleared.
+    """
     lastName: str | None | MISSING = MISSING
+    """
+    Last name to set, from 1 to 256 characters after surrounding whitespace is trimmed. Send null to clear it, or omit it to keep the current last name.
+    """
 
 
 class UpdateAgentProfileGoneProblem(RootModel[ProjectDeletedProblem | RetiredApiVersionProblem]):
@@ -4713,7 +4882,19 @@ class UpdateAgentProfileRequest(BaseModel):
         extra="allow",
     )
     firstName: str | MISSING = MISSING
+    """
+    Agent's first name, 1 to 128 characters after trimming. It can't be empty or null. Omit it to keep the current value.
+    """
     lastName: str | None | MISSING = MISSING
+    """
+    Agent's last name, 1 to 128 characters after trimming. Send null, not an empty string, to clear it, or omit it to keep the current value.
+    """
+
+
+class UpdateOAuthGrantNotFoundProblem(
+    RootModel[OauthConsentNotFoundProblem | OauthGrantNotFoundProblem]
+):
+    root: OauthConsentNotFoundProblem | OauthGrantNotFoundProblem
 
 
 class UpdateOrganizationConflictProblem(
@@ -4734,6 +4915,9 @@ class UpdateOrganizationMemberRoleRequestRole(
     RootModel[Literal["admin", "member", "viewer"] | str]
 ):
     root: Literal["admin", "member", "viewer"] | str
+    """
+    The member's new role. Only the Owner can make someone an Admin.
+    """
 
 
 class UpdateOrganizationMemberRoleResponse(BaseModel):
@@ -4757,21 +4941,44 @@ class UpdateOrganizationOauthClientRequest(BaseModel):
         extra="allow",
     )
     description: str | None | MISSING = MISSING
+    """
+    What the application is for, up to 500 characters, or null.
+    """
     name: str | MISSING = MISSING
-    redirectUris: list[OrganizationOauthClientRedirectUriInput] | MISSING = MISSING
+    """
+    The application's name, 1 to 100 characters. Surrounding whitespace is trimmed.
+    """
+    redirectUris: list[str] | MISSING = MISSING
+    """
+    Where the application may send users back after authorization: 1 to 10 URIs, each HTTPS or HTTP on a loopback host, matched exactly. With more than one, the authorization request names the one it uses. On update, the list replaces the current one.
+    """
     scopes: list[str] | MISSING = MISSING
+    """
+    Scopes the application may request, up to 20, each from listOauthScopes. An empty list makes a sign-in-only application. On update, the list replaces the current one.
+    """
 
 
 class UpdateOrganizationOauthClientResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    clientId: str
     createdAt: str
     description: str | None
+    id: str
+    """
+    The OAuth client ID (client_...) the application authenticates with.
+    """
     name: str
-    redirectUris: list[OrganizationOauthClientRedirectUri]
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    redirectUris: list[str]
     scopes: list[str]
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
     updatedAt: str
 
 
@@ -4780,7 +4987,13 @@ class UpdateOrganizationRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: str
+    """
+    The organization's current version, from getOrganization. A stale version returns 409.
+    """
     name: str
+    """
+    The organization's display name, 1 to 256 characters. Surrounding whitespace is trimmed.
+    """
 
 
 class UpdateOrganizationResponse(BaseModel):
@@ -4809,7 +5022,13 @@ class UpdateOrganizationSsoPolicyRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: str
+    """
+    The configuration's version from your last read. If the configuration has changed since, the request fails with 409 ORGANIZATION_SSO_CONFLICT; read it again and retry.
+    """
     ssoJitEnabled: bool
+    """
+    Whether people who sign in through the organization's SSO connection and have never been members join the organization as Viewers (just-in-time provisioning). Removed members aren't re-admitted this way, and existing members keep their roles.
+    """
 
 
 class UpdateProjectApiKeyGoneProblem(RootModel[ProjectDeletedProblem | RetiredApiVersionProblem]):
@@ -4820,19 +5039,27 @@ class UpdateProjectApiKeyRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    permissions: list[
-        Literal[
-            "calls:read",
-            "events:read",
-            "events:write",
-            "messages:read",
-            "platforms:read",
-            "platforms:write",
-            "project:read",
-            "project:write",
+    permissions: (
+        list[
+            Literal[
+                "calls:read",
+                "insights:read",
+                "insights:write",
+                "messages:read",
+                "platforms:read",
+                "platforms:write",
+                "project:read",
+                "project:read_billing",
+                "project:read_usage",
+                "project:write",
+            ]
+            | str
         ]
-        | str
-    ]
+        | MISSING
+    ) = MISSING
+    """
+    What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
+    """
 
 
 class UpdateProjectGoneProblem(RootModel[ProjectDeletedProblem | RetiredApiVersionProblem]):
@@ -4843,7 +5070,10 @@ class UpdateProjectRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    name: str
+    name: str | MISSING = MISSING
+    """
+    Display name, 1 to 256 characters after trimming.
+    """
 
 
 class UpdateServiceIdentityRequest(BaseModel):
@@ -4851,9 +5081,21 @@ class UpdateServiceIdentityRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: str
+    """
+    The Service Identity's current version, from getServiceIdentity. A stale version returns 409.
+    """
     name: str | MISSING = MISSING
+    """
+    The Service Identity's name, 1 to 256 characters. Surrounding whitespace is trimmed.
+    """
     permissions: list[str] | MISSING = MISSING
+    """
+    Permissions to grant, at least one, each from listServiceIdentityPermissions. On update, the list replaces the current one.
+    """
     status: Literal["active", "disabled"] | str | MISSING = MISSING
+    """
+    disabled stops the identity's API keys and M2M tokens from authorizing requests without revoking them; active lets them authorize again.
+    """
 
 
 class UpdateServiceIdentityResponse(BaseModel):
@@ -4878,8 +5120,17 @@ class UpdateVoiceProfileInboundRequest(BaseModel):
         extra="allow",
     )
     credentials: SipInboundCredentialsWithPassword | None | MISSING = MISSING
+    """
+    The username and password Photon uses to authenticate to your destination, or `null` for none. The password is never returned. Omit it to keep the current credentials; `null` removes them.
+    """
     destinationUri: str | MISSING = MISSING
+    """
+    The SIP URI Photon delivers inbound calls to, such as `sips:agent@sip.example.com:5061`. `sips:` means TLS. `sip:` means UDP unless it adds `;transport=tcp` or `;transport=tls`. The host must be a public DNS name or IPv4 address. Omit it to keep the current destination.
+    """
     expectedVersion: int
+    """
+    The profile's current `version`. Refused if the profile has changed since.
+    """
 
 
 class UpdateVoiceProfileOutboundAuthenticationRequest(BaseModel):
@@ -4887,7 +5138,13 @@ class UpdateVoiceProfileOutboundAuthenticationRequest(BaseModel):
         extra="allow",
     )
     authentication: SipOutboundAuthenticationPolicy
+    """
+    The SIP Digest algorithm Photon challenges your outbound calls with: `sha-256`, which is recommended, or `md5`, a weaker legacy option. The password and username stay the same.
+    """
     expectedVersion: int
+    """
+    The profile's current `version`. Refused if the profile has changed since.
+    """
 
 
 class UpstreamFailureProblem(BaseModel):
@@ -5055,6 +5312,9 @@ class VerifyTenDlcBrandOtpRequest(BaseModel):
         extra="allow",
     )
     otpPin: str
+    """
+    The verification code sent by text message to the brand's phone.
+    """
 
 
 class VerifyTenDlcBrandOtpServiceUnavailableProblem(
@@ -5167,8 +5427,17 @@ class VoiceLineProfileAssignmentUpdate(BaseModel):
         extra="allow",
     )
     expectedVersion: int
+    """
+    The line's current `resourceVersion`, as `GET /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile` returns it. Refused if the line has changed since.
+    """
     profileId: str | None
+    """
+    An additional profile's ID, `pho_vpf_…`, or `null` to follow the project default.
+    """
     resourceId: str
+    """
+    The line's resource ID, `pho_res_…`.
+    """
 
 
 class VoiceMetadata(BaseModel):
@@ -5674,6 +5943,22 @@ class WhatsappOutboundCapacity(
         Literal["50", "250", "1000", "2000", "10000", "100000", "UNLIMITED", "UNTIERED", "UNKNOWN"]
         | str
     )
+
+
+class WhatsappPersonalNotAvailableProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["WHATSAPP_PERSONAL_NOT_AVAILABLE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[403]
+    title: Literal["WhatsApp Personal Not Available"]
+    type: Literal["https://photon.codes/docs/problems/whatsapp-personal-not-available"]
 
 
 class WhatsappPhoneNumberOwnership(RootModel[Literal["photon", "meta"] | str]):
@@ -6418,60 +6703,6 @@ class AttachmentUploadNotReadyProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/attachment-upload-not-ready"]
 
 
-class AuthorizedOAuthApplication(BaseModel):
-    """
-    The OAuth application authorized by the authenticated user.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    applicationType: str
-    """
-    OAuth application type reported by the authorization server.
-    """
-    clientId: str
-    """
-    OAuth client identifier used by the application in authorization requests.
-    """
-    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
-    """
-    UTC timestamp when the application was created, in RFC 3339 format.
-    """
-    description: str | None
-    """
-    Application description, or null when no description is set.
-    """
-    id: str
-    """
-    Application identifier to pass as applicationId when revoking this application's grant.
-    """
-    isFirstParty: bool
-    """
-    Whether the application is classified as first-party by the authorization server.
-    """
-    name: str
-    """
-    Display name of the authorized application.
-    """
-    redirectUris: list[AuthorizedOAuthApplicationRedirectUri]
-    """
-    Registered OAuth callback URLs for the application.
-    """
-    scopes: list[str]
-    """
-    OAuth scope slugs configured for the application; grantedScopes records what the user authorized.
-    """
-    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
-    """
-    UTC timestamp when the application was last updated, in RFC 3339 format.
-    """
-    usesPkce: bool
-    """
-    Whether the application uses Proof Key for Code Exchange (PKCE).
-    """
-
-
 class BatchUpdateVoiceLineProfileAssignmentsConflictProblem(
     RootModel[
         ProjectClosingProblem
@@ -6503,6 +6734,9 @@ class BatchUpdateVoiceLineProfileAssignmentsRequest(BaseModel):
         extra="allow",
     )
     updates: list[VoiceLineProfileAssignmentUpdate]
+    """
+    Up to 100 line changes, applied together or not at all. Each names a line by `resourceId`, its current `resourceVersion` as `expectedVersion`, and an additional profile's `profileId`, or `null` to follow the project default.
+    """
 
 
 class BatchUpdateVoiceLineProfileAssignmentsResponse(BaseModel):
@@ -6921,7 +7155,13 @@ class ConfigureVoiceProfileOutboundRequest(BaseModel):
         extra="allow",
     )
     authentication: SipOutboundAuthenticationPolicy
+    """
+    The SIP Digest algorithm Photon challenges your outbound calls with: `sha-256`, which is recommended, or `md5`, a weaker legacy option.
+    """
     expectedVersion: int
+    """
+    The profile's current `version`. Refused if the profile has changed since.
+    """
 
 
 class ConfirmedRecipient(BaseModel):
@@ -7115,7 +7355,13 @@ class CreateDefaultVoiceProfileRequest(BaseModel):
         extra="allow",
     )
     mediaEncryption: Literal["auto", "srtp"] | str | MISSING = MISSING
+    """
+    How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Defaults to `auto`.
+    """
     protocol: Literal["sip"]
+    """
+    The signaling protocol. Only `sip` is supported.
+    """
 
 
 class CreateOrGetSpaceGatewayTimeoutProblem(
@@ -7133,6 +7379,9 @@ class CreateOrGetSpaceRequest(BaseModel):
     Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
     """
     platform: Platform
+    """
+    Platform of the Space. Every participant must be a User on this platform.
+    """
 
 
 class CreateOrGetUserGatewayTimeoutProblem(
@@ -7146,7 +7395,13 @@ class CreateOrGetUserRequest(BaseModel):
         extra="allow",
     )
     handle: str
+    """
+    The User's address on the platform: an E.164 phone number, such as +14155550123, for SMS and both WhatsApp platforms; a phone number or an email address for iMessage; an email address for email. Telegram Users come only from received messages, so a well-formed Telegram handle returns OPERATION_UNAVAILABLE.
+    """
     platform: Platform
+    """
+    Platform the handle belongs to.
+    """
 
 
 class CreateOrganizationAvatarUploadConflictProblem(
@@ -7174,6 +7429,9 @@ class CreateOrganizationAvatarUploadRequest(BaseModel):
         extra="allow",
     )
     contentType: Literal["image/jpeg", "image/png", "image/webp"] | str
+    """
+    Media type of the image to upload.
+    """
 
 
 class CreateOrganizationGatewayTimeoutProblem(
@@ -7193,7 +7451,13 @@ class CreateOrganizationInvitationRequest(BaseModel):
         extra="allow",
     )
     email: str
+    """
+    Email address to invite. Only an account whose verified email matches it can accept.
+    """
     role: Literal["member", "viewer"] | str
+    """
+    Role the invitee gets on accepting. The Admin and Owner roles can't be invited.
+    """
 
 
 class CreateOrganizationInvitationResponse(BaseModel):
@@ -7215,9 +7479,42 @@ class CreateOrganizationInvitationResponse(BaseModel):
 
 
 class CreateOrganizationOauthClientConflictProblem(
-    RootModel[OrganizationUnavailableProblem | OauthClientCreationConflictProblem]
+    RootModel[
+        OrganizationUnavailableProblem
+        | OauthClientCreationConflictProblem
+        | OauthSecretCreationConflictProblem
+    ]
 ):
-    root: OrganizationUnavailableProblem | OauthClientCreationConflictProblem
+    root: (
+        OrganizationUnavailableProblem
+        | OauthClientCreationConflictProblem
+        | OauthSecretCreationConflictProblem
+    )
+
+
+class CreateOrganizationOauthClientCreatedResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    createdAt: str
+    description: str | None
+    id: str
+    """
+    The OAuth client ID (client_...) the application authenticates with.
+    """
+    name: str
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    redirectUris: list[str]
+    scopes: list[str]
+    secret: str
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
+    updatedAt: str
 
 
 class CreateOrganizationOauthClientGatewayTimeoutProblem(
@@ -7231,21 +7528,45 @@ class CreateOrganizationOauthClientRequest(BaseModel):
         extra="allow",
     )
     description: str | None | MISSING = MISSING
+    """
+    What the application is for, up to 500 characters, or null.
+    """
     name: str
-    redirectUris: list[OrganizationOauthClientRedirectUriInput]
+    """
+    The application's name, 1 to 100 characters. Surrounding whitespace is trimmed.
+    """
+    redirectUris: list[str]
+    """
+    Where the application may send users back after authorization: 1 to 10 URIs, each HTTPS or HTTP on a loopback host, matched exactly. With more than one, the authorization request names the one it uses. On update, the list replaces the current one.
+    """
     scopes: list[str]
+    """
+    Scopes the application may request, up to 20, each from listOauthScopes. An empty list makes a sign-in-only application. On update, the list replaces the current one.
+    """
 
 
 class CreateOrganizationOauthClientResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    clientId: str
     createdAt: str
     description: str | None
+    id: str
+    """
+    The OAuth client ID (client_...) the application authenticates with.
+    """
     name: str
-    redirectUris: list[OrganizationOauthClientRedirectUri]
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    redirectUris: list[str]
     scopes: list[str]
+    secret: None
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
     updatedAt: str
 
 
@@ -7293,7 +7614,13 @@ class CreateOrganizationSsoPortalLinkRequest(BaseModel):
         extra="allow",
     )
     intent: Literal["sso", "domain_verification"] | str = "sso"
+    """
+    Setup flow the portal opens: sso to configure the SSO connection, or domain_verification to verify the organization's domains. Defaults to sso.
+    """
     returnTo: str
+    """
+    Where the portal sends the user after setup: an absolute URL on an allowed Photon origin, or a path starting with a single /. A path resolves against the request's Origin header, which must then be present and on an allowed Photon origin.
+    """
 
 
 class CreateProjectApiKeyGoneProblem(RootModel[ProjectDeletedProblem | RetiredApiVersionProblem]):
@@ -7305,9 +7632,46 @@ class CreateProjectGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | Requ
 
 
 class CreateServiceIdentityApiKeyConflictProblem(
-    RootModel[AppInstallationManagedProblem | ServiceCredentialConflictProblem]
+    RootModel[
+        AppInstallationManagedProblem
+        | ServiceCredentialConflictProblem
+        | ServiceCredentialLimitReachedProblem
+    ]
 ):
-    root: AppInstallationManagedProblem | ServiceCredentialConflictProblem
+    root: (
+        AppInstallationManagedProblem
+        | ServiceCredentialConflictProblem
+        | ServiceCredentialLimitReachedProblem
+    )
+
+
+class CreateServiceIdentityApiKeyCreatedResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    clientId: str | None
+    """
+    The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+    """
+    createdAt: str
+    expiresAt: str | None
+    """
+    When an API key stops working; null when it does not.
+    """
+    id: str
+    kind: Literal["api_key", "m2m_client"] | str
+    label: str
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    secret: str
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
+    serviceIdentityId: str
+    updatedAt: str
 
 
 class CreateServiceIdentityApiKeyGatewayTimeoutProblem(
@@ -7316,42 +7680,33 @@ class CreateServiceIdentityApiKeyGatewayTimeoutProblem(
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class CreateServiceIdentityApiKeyResponseUndelivered(BaseModel):
+class CreateServiceIdentityApiKeyResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    credentialId: str
-    status: Literal["delivery_consumed", "recovery_required", "revoked"] | str
-
-
-class CreateServiceIdentityClientSecretConflictProblem(
-    RootModel[AppInstallationManagedProblem | ServiceCredentialConflictProblem]
-):
-    root: AppInstallationManagedProblem | ServiceCredentialConflictProblem
-
-
-class CreateServiceIdentityClientSecretGatewayTimeoutProblem(
-    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
-):
-    root: UpstreamTimeoutProblem | RequestTimeoutProblem
-
-
-class CreateServiceIdentityClientSecretResponseApplicationPending(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    operationId: str
-    stage: Literal["application"]
-    status: Literal["recovery_required", "cleanup_required"] | str
-
-
-class CreateServiceIdentityClientSecretResponseUndelivered(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    credentialId: str
-    stage: Literal["credential"]
-    status: Literal["delivery_consumed", "recovery_required", "revocation_pending", "revoked"] | str
+    clientId: str | None
+    """
+    The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+    """
+    createdAt: str
+    expiresAt: str | None
+    """
+    When an API key stops working; null when it does not.
+    """
+    id: str
+    kind: Literal["api_key", "m2m_client"] | str
+    label: str
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    secret: None
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
+    serviceIdentityId: str
+    updatedAt: str
 
 
 class CreateServiceIdentityConflictProblem(
@@ -7406,9 +7761,21 @@ class CreateSharedLineAssignmentRequest(BaseModel):
         extra="allow",
     )
     email: str | MISSING = MISSING
+    """
+    Where to send the end user an invite, stored lowercase. The invite is sent in the background, and the response never says whether it was sent. Never used as the handle.
+    """
     firstName: str | MISSING = MISSING
+    """
+    The end user's first name, 1 to 100 characters, stored with the assignment and used in the invite.
+    """
     handle: str
+    """
+    The end user's iMessage handle: an E.164 phone number such as `+14155550100`, or an email address, which is stored lowercase. One handle has one unreleased assignment per project.
+    """
     lastName: str | MISSING = MISSING
+    """
+    The end user's last name, 1 to 100 characters, stored with the assignment.
+    """
 
 
 class CreateSharedLineAssignmentServiceUnavailableProblem(
@@ -7444,8 +7811,17 @@ class CreateVoiceProfileRequest(BaseModel):
         extra="allow",
     )
     mediaEncryption: Literal["auto", "srtp"] | str | MISSING = MISSING
+    """
+    How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Defaults to `auto`.
+    """
     name: str
+    """
+    The profile's name, 1 to 100 characters after trimming.
+    """
     protocol: Literal["sip"]
+    """
+    The signaling protocol. Only `sip` is supported.
+    """
 
 
 class CreateWebhookDestinationGatewayTimeoutProblem(
@@ -7552,33 +7928,7 @@ class DeleteAccountGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | Requ
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class DeleteOrganizationOauthClientConflictProblem(
-    RootModel[OrganizationUnavailableProblem | OauthClientDeletionConflictProblem]
-):
-    root: OrganizationUnavailableProblem | OauthClientDeletionConflictProblem
-
-
 class DeleteOrganizationOauthClientGatewayTimeoutProblem(
-    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
-):
-    root: UpstreamTimeoutProblem | RequestTimeoutProblem
-
-
-class DeleteOrganizationOauthClientResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    operationId: str
-    status: Literal["cleanup_required", "deleted"] | str
-
-
-class DeleteOrganizationOauthClientSecretConflictProblem(
-    RootModel[OrganizationUnavailableProblem | OauthSecretRevocationConflictProblem]
-):
-    root: OrganizationUnavailableProblem | OauthSecretRevocationConflictProblem
-
-
-class DeleteOrganizationOauthClientSecretGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
@@ -7661,7 +8011,7 @@ class DeprecatedWebhookApiVersion(BaseModel):
     retirement: WebhookApiVersionRetirement
     selectable: Literal[False]
     status: Literal["deprecated"]
-    successor: str | None
+    successor: str | None = Field(..., examples=[None])
     version: str
 
 
@@ -7905,6 +8255,23 @@ class EmailOrganizationSendingPolicy(BaseModel):
     updatedAt: str
 
 
+class EmailOwnershipHandoffRequiredProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EMAIL_OWNERSHIP_HANDOFF_REQUIRED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    remediation: ProblemRemediation
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Email Ownership Handoff Required"]
+    type: Literal["https://photon.codes/docs/problems/email-ownership-handoff-required"]
+
+
 class EmailRecipientSuppressedProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -8035,14 +8402,6 @@ class EntitlementRequiredProblem(BaseModel):
     status: Literal[402]
     title: Literal["Entitlement Required"]
     type: Literal["https://photon.codes/docs/problems/entitlement-required"]
-
-
-class ExistingAppInstallationDelivery(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    installationId: str
-    status: Literal["delivery_consumed", "recovery_required", "revocation_pending", "revoked"] | str
 
 
 class FailedBillingOperation(BaseModel):
@@ -8224,9 +8583,6 @@ class GetMessageMetricsBackfillResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, Any],
-    }
     failedWrites: int
     lastVerifiedAt: str | None
     processedWrites: int
@@ -8235,6 +8591,16 @@ class GetMessageMetricsBackfillResponse(BaseModel):
         | str
     )
     version: str
+
+
+class GetOAuthGrantGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class GetOAuthGrantNotFoundProblem(
+    RootModel[OauthConsentNotFoundProblem | OauthGrantNotFoundProblem]
+):
+    root: OauthConsentNotFoundProblem | OauthGrantNotFoundProblem
 
 
 class GetOperationGatewayTimeoutProblem(RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]):
@@ -8295,27 +8661,24 @@ class GetOrganizationOauthClientResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    clientId: str
     createdAt: str
     description: str | None
+    id: str
+    """
+    The OAuth client ID (client_...) the application authenticates with.
+    """
     name: str
-    redirectUris: list[OrganizationOauthClientRedirectUri]
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    redirectUris: list[str]
     scopes: list[str]
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
     updatedAt: str
-
-
-class GetOrganizationOauthClientSecretGatewayTimeoutProblem(
-    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
-):
-    root: UpstreamTimeoutProblem | RequestTimeoutProblem
-
-
-class GetOrganizationOauthClientSecretResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    current: GetOrganizationOauthClientSecretResponseCurrent | None
-    previous: GetOrganizationOauthClientSecretResponsePrevious | None
 
 
 class GetOrganizationPaymentMethodGatewayTimeoutProblem(
@@ -8398,7 +8761,13 @@ class GetProjectClosureStatusResponse(BaseModel):
     deletionOperationId: str | None
     domains: list[ProjectClosureDomainStatus]
     organizationId: str
+    """
+    Organization ID, prefixed with pho_org_.
+    """
     projectId: str
+    """
+    Project ID, prefixed with pho_prj_.
+    """
     ready: bool
 
 
@@ -9127,9 +9496,19 @@ class InvoiceSubject(RootModel[ProjectInvoiceSubject | OrganizationInvoiceSubjec
 
 
 class LeaveOrganizationBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class LeaveOrganizationConflictProblem(
@@ -9257,24 +9636,6 @@ class ListAttachmentsGatewayTimeoutProblem(
 
 
 class ListAttachmentsInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class ListAuthorizedApplicationsForbiddenProblem(
-    RootModel[ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem]
-):
-    root: ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem
-
-
-class ListAuthorizedApplicationsGatewayTimeoutProblem(
-    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
-):
-    root: UpstreamTimeoutProblem | RequestTimeoutProblem
-
-
-class ListAuthorizedApplicationsInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
@@ -9438,6 +9799,10 @@ class ListInvoicesSubjectParam(RootModel[str | Literal["organization"]]):
     root: str | Literal["organization"]
 
 
+class ListMessagesBadRequestProblem(RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
 class ListMessagesForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -9527,10 +9892,50 @@ class ListNumberCountriesResponse(BaseModel):
     countries: list[NumberCountry]
 
 
-class ListOauthScopesGatewayTimeoutProblem(
+class ListOAuthGrantsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
+class ListOAuthGrantsForbiddenProblem(
+    RootModel[ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem]
+):
+    root: ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem
+
+
+class ListOAuthGrantsGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class ListOAuthGrantsInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListOAuthGrantsNotFoundProblem(
+    RootModel[OauthConsentNotFoundProblem | OauthGrantNotFoundProblem]
+):
+    root: OauthConsentNotFoundProblem | OauthGrantNotFoundProblem
+
+
+class ListOAuthScopesGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class ListOAuthScopesResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    scopes: list[OAuthScope]
+    """
+    Business permissions an OAuth application can be configured with. Client creation and scope updates accept only these values. OIDC protocol scopes (openid, profile, email, offline_access) are not included.
+    """
 
 
 class ListOperationsForbiddenProblem(
@@ -9559,6 +9964,12 @@ class ListOperationsInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListOrganizationInvitationsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class ListOrganizationInvitationsConflictProblem(
@@ -9627,6 +10038,12 @@ class ListOrganizationInvitationsResponseInvitationsItem(BaseModel):
     role: Literal["member", "viewer"] | str
     status: Literal["pending", "accepted", "revoked"] | str
     updatedAt: str
+
+
+class ListOrganizationMembersBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class ListOrganizationMembersConflictProblem(
@@ -9698,6 +10115,12 @@ class ListOrganizationMembersResponseMembersItem(BaseModel):
     version: str
 
 
+class ListOrganizationOauthClientsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class ListOrganizationOauthClientsForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -9730,12 +10153,23 @@ class ListOrganizationOauthClientsResponseOauthClientsItem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    clientId: str
     createdAt: str
     description: str | None
+    id: str
+    """
+    The OAuth client ID (client_...) the application authenticates with.
+    """
     name: str
-    redirectUris: list[OrganizationOauthClientRedirectUri]
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    redirectUris: list[str]
     scopes: list[str]
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
     updatedAt: str
 
 
@@ -9928,6 +10362,12 @@ class ListResourcesInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class ListServiceIdentitiesBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class ListServiceIdentitiesConflictProblem(
     RootModel[
         AccountClosingProblem
@@ -9986,9 +10426,9 @@ class ListServiceIdentitiesResponseServiceIdentitiesItem(BaseModel):
 
 
 class ListServiceIdentityCredentialsBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class ListServiceIdentityCredentialsConflictProblem(
@@ -10023,21 +10463,34 @@ class ListServiceIdentityCredentialsResponseCredentialsItem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    bound: bool
+    clientId: str | None
+    """
+    The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+    """
     createdAt: str
-    creationStartedAt: str | None
-    credentialId: str
-    deliveryConsumedAt: str | None
     expiresAt: str | None
-    hint: str | None
-    kind: Literal["api_key", "client_secret"] | str
+    """
+    When an API key stops working; null when it does not.
+    """
+    id: str
+    kind: Literal["api_key", "m2m_client"] | str
     label: str
-    providerCleanupCompletedAt: str | None
-    revocationRequestedAt: str | None
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
     serviceIdentityId: str
-    status: Literal["active", "revoked"] | str
     updatedAt: str
-    version: str
+
+
+class ListServiceIdentityPermissionsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class ListServiceIdentityPermissionsConflictProblem(
@@ -10108,6 +10561,10 @@ class ListSharedLineAssignmentsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class ListSpacesBadRequestProblem(RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
 class ListSpacesForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -10132,6 +10589,10 @@ class ListSpacesInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListUsersBadRequestProblem(RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListUsersForbiddenProblem(
@@ -10346,6 +10807,10 @@ class ListWhatsappSharedLineAssignmentsInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class MarkMessageReadBadRequestProblem(RootModel[InvalidRequestProblem | InvalidApiVersionProblem]):
+    root: InvalidRequestProblem | InvalidApiVersionProblem
 
 
 class MarkMessageReadConflictProblem(
@@ -10592,6 +11057,55 @@ class NumberSearchFailedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/number-search-failed"]
 
 
+class OAuthGrantClient(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: str
+    """
+    OAuth client identifier; a URL for some clients.
+    """
+    idHost: str | None
+    """
+    Host of a URL client identifier (cimd), whose metadata Photon fetched from there. Identify such a client by it first.
+    """
+    name: str | None
+    """
+    Name the client registered under, or null when it has none.
+    """
+    privacyPolicyUrl: str | None
+    """
+    The client's privacy policy, when given.
+    """
+    redirectHost: str | None
+    """
+    Host the user is sent back to after authorizing.
+    """
+    source: Literal["first_party", "developer_app", "dcr", "cimd", "agent"] | str | None
+    """
+    How the client was registered. Null when unknown.
+    """
+    termsOfServiceUrl: str | None
+    """
+    The client's terms of service, when given.
+    """
+    verified: bool
+    """
+    True for Photon's own clients only. Any other name is the client's own claim: identify it by idHost, then redirectHost.
+    """
+    websiteUrl: str | None
+    """
+    The client's home page, when given.
+    """
+
+
+class OAuthGrantProjectScope(RootModel[AllOAuthGrantProjectScope | SelectedOAuthGrantProjectScope]):
+    root: AllOAuthGrantProjectScope | SelectedOAuthGrantProjectScope
+    """
+    Every current and future project of the organization (all), or only the listed projects (selected).
+    """
+
+
 class Organization(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -10718,6 +11232,12 @@ class PreviewOrganizationChangeInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class PreviewOrganizationInvitationBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class PreviewOrganizationInvitationConflictProblem(
@@ -11093,6 +11613,12 @@ class PurchaseSmsNumberServiceUnavailableProblem(
     )
 
 
+class QueryMessageMetricsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class QueryMessageMetricsForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -11134,12 +11660,6 @@ class RedeemAppInstallationDeliveryGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
-
-
-class RedeemAppInstallationDeliveryResponse(
-    RootModel[CreatedAppInstallationDelivery | ExistingAppInstallationDelivery]
-):
-    root: CreatedAppInstallationDelivery | ExistingAppInstallationDelivery
 
 
 class RefreshOrganizationSsoConnectionBadRequestProblem(
@@ -11319,9 +11839,19 @@ class ReleaseWhatsappSharedLineAssignmentInternalServerErrorProblem(
 
 
 class RemoveOrganizationAvatarBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class RemoveOrganizationAvatarForbiddenProblem(
@@ -11347,9 +11877,19 @@ class RemoveOrganizationAvatarGatewayTimeoutProblem(
 
 
 class RemoveOrganizationMemberBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class RemoveOrganizationMemberConflictProblem(
@@ -11451,14 +11991,33 @@ class ReplaceVoiceProfileInboundRequest(BaseModel):
         extra="allow",
     )
     credentials: SipInboundCredentialsWithPassword | None
+    """
+    The username and password Photon uses to authenticate to your destination, or `null` for none. The password is never returned.
+    """
     destinationUri: str
+    """
+    The SIP URI Photon delivers inbound calls to, such as `sips:agent@sip.example.com:5061`. `sips:` means TLS. `sip:` means UDP unless it adds `;transport=tcp` or `;transport=tls`. The host must be a public DNS name or IPv4 address.
+    """
     expectedVersion: int
+    """
+    The profile's current `version`. Refused if the profile has changed since.
+    """
 
 
 class ResendOrganizationInvitationBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class ResendOrganizationInvitationConflictProblem(
@@ -11607,8 +12166,8 @@ class Resource(BaseModel):
     """
     Per-type public detail. Only voip_line includes activationState: activating or active. Every voip_line includes it; without an owner-matched saved record it defaults to active. This includes imported, legacy and unallocated numbers. This is not provider-confirmed readiness; elapsed time alone never changes saved activation. A retired number retains its saved activation state.
     """
+    id: str
     projectId: str
-    resourceId: str
     retiredAt: str | MISSING = Field(MISSING, examples=["2026-01-01T00:00:00.000Z"])
     state: Literal["unallocated", "active", "retired"] | str
     type: str
@@ -11739,28 +12298,44 @@ class RevokeAccountServiceKeyNotFoundProblem(
     root: AccountNotFoundProblem | AccountServiceKeyNotFoundProblem
 
 
-class RevokeAuthorizedApplicationForbiddenProblem(
+class RevokeOAuthGrantBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class RevokeOAuthGrantForbiddenProblem(
     RootModel[ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem]
 ):
     root: ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem
 
 
-class RevokeAuthorizedApplicationGatewayTimeoutProblem(
+class RevokeOAuthGrantGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class RevokeAuthorizedApplicationInternalServerErrorProblem(
+class RevokeOAuthGrantInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
 class RevokeOrganizationInvitationBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class RevokeOrganizationInvitationConflictProblem(
@@ -11849,59 +12424,20 @@ class RevokeProjectApiKeyNotFoundProblem(RootModel[ProjectNotFoundProblem | ApiK
     root: ProjectNotFoundProblem | ApiKeyNotFoundProblem
 
 
-class RevokeServiceIdentityCredentialBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
-):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
-
-
-class RevokeServiceIdentityCredentialConflictProblem(
-    RootModel[AppInstallationManagedProblem | ServiceCredentialConflictProblem]
-):
-    root: AppInstallationManagedProblem | ServiceCredentialConflictProblem
-
-
-class RevokeServiceIdentityCredentialForbiddenProblem(
+class RotateOrganizationOauthClientSecretBadRequestProblem(
     RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
     ]
 ):
     root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
     )
-
-
-class RevokeServiceIdentityCredentialGatewayTimeoutProblem(
-    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
-):
-    root: UpstreamTimeoutProblem | RequestTimeoutProblem
-
-
-class RevokeServiceIdentityCredentialResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    bound: bool
-    createdAt: str
-    creationStartedAt: str | None
-    credentialId: str
-    deliveryConsumedAt: str | None
-    expiresAt: str | None
-    hint: str | None
-    kind: Literal["api_key", "client_secret"] | str
-    label: str
-    providerCleanupCompletedAt: str | None
-    revocationRequestedAt: str | None
-    serviceIdentityId: str
-    status: Literal["active", "revoked"] | str
-    updatedAt: str
-    version: str
 
 
 class RotateOrganizationOauthClientSecretForbiddenProblem(
@@ -11930,13 +12466,6 @@ class RotateOrganizationOauthClientSecretInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class RotateOrganizationOauthClientSecretRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    mode: Literal["normal", "emergency"] | str
 
 
 class RotateVoiceProfileOutboundCredentialBadRequestProblem(
@@ -11996,7 +12525,13 @@ class RotateVoiceProfileOutboundCredentialRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: int
+    """
+    The profile's current `version`. Refused if the profile has changed since.
+    """
     mode: Literal["normal", "emergency"] | str
+    """
+    `normal` keeps the previous password valid for one hour; `emergency` stops it at once.
+    """
 
 
 class RotateWebhookSigningSecretBadRequestProblem(
@@ -12050,8 +12585,11 @@ class SelectableWebhookApiVersion(BaseModel):
     retirement: WebhookApiVersionRetirement | None
     selectable: Literal[True]
     status: Literal["preview", "latest", "maintain"] | str
-    successor: str | None
-    version: str
+    """
+    Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
+    """
+    successor: str | None = Field(..., examples=[None])
+    version: str = Field(..., examples=["2026-07-01"])
 
 
 class SendAttachmentContent(BaseModel):
@@ -12061,6 +12599,10 @@ class SendAttachmentContent(BaseModel):
     attachmentId: str
     metadata: SendAttachmentMetadata | MISSING = MISSING
     type: Literal["attachment"]
+
+
+class SendMessageBadRequestProblem(RootModel[InvalidRequestProblem | InvalidApiVersionProblem]):
+    root: InvalidRequestProblem | InvalidApiVersionProblem
 
 
 class SendMessageConflictProblem(
@@ -12154,12 +12696,8 @@ class SentMessageConstraint(BaseModel):
     status: Literal["dispatched", "accepted", "delivered", "failed"] | str
 
 
-class SetSpaceTypingConstraint(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    content: SetSpaceTypingContent
-    status: Literal["dispatched"]
+class SetSpaceTypingBadRequestProblem(RootModel[HttpErrorProblem | InvalidApiVersionProblem]):
+    root: HttpErrorProblem | InvalidApiVersionProblem
 
 
 class SetSpaceTypingForbiddenProblem(
@@ -12194,7 +12732,11 @@ class SetSpaceTypingNotFoundProblem(RootModel[SpaceNotFoundProblem | UserNotFoun
     root: SpaceNotFoundProblem | UserNotFoundProblem
 
 
-class SetupOrganizationOauthClientSecretForbiddenProblem(
+class ShareSpaceProfileBadRequestProblem(RootModel[HttpErrorProblem | InvalidApiVersionProblem]):
+    root: HttpErrorProblem | InvalidApiVersionProblem
+
+
+class ShareSpaceProfileForbiddenProblem(
     RootModel[
         ForbiddenProblem
         | InsufficientScopeProblem
@@ -12210,16 +12752,20 @@ class SetupOrganizationOauthClientSecretForbiddenProblem(
     )
 
 
-class SetupOrganizationOauthClientSecretGatewayTimeoutProblem(
-    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+class ShareSpaceProfileGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
-    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
-class SetupOrganizationOauthClientSecretInternalServerErrorProblem(
+class ShareSpaceProfileInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ShareSpaceProfileNotFoundProblem(RootModel[SpaceNotFoundProblem | UserNotFoundProblem]):
+    root: SpaceNotFoundProblem | UserNotFoundProblem
 
 
 class SharedLineAssignmentOptIn(BaseModel):
@@ -12393,9 +12939,19 @@ class SpaceTypingUpdateContent(BaseModel):
 
 
 class SubscribeSsoBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class SubscribeSsoForbiddenProblem(
@@ -12549,9 +13105,19 @@ class TextContent(BaseModel):
 
 
 class TransferOrganizationOwnershipBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class TransferOrganizationOwnershipConflictProblem(
@@ -12954,14 +13520,67 @@ class UpdateDefaultVoiceProfileRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: int
+    """
+    The profile's current `version`. Refused if the profile has changed since.
+    """
     mediaEncryption: Literal["auto", "srtp"] | str | MISSING = MISSING
+    """
+    How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Omit it to keep the current value.
+    """
     protocol: Literal["sip"] | MISSING = MISSING
+    """
+    The signaling protocol. Only `sip` is supported. Omit it to keep the current value.
+    """
+
+
+class UpdateOAuthGrantBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class UpdateOAuthGrantForbiddenProblem(
+    RootModel[ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem]
+):
+    root: ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem
+
+
+class UpdateOAuthGrantGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class UpdateOAuthGrantInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class UpdateOAuthGrantRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    projectScope: AllOAuthGrantProjectScope | SelectedOAuthGrantProjectScope
+    """
+    Every current and future project of the organization (all), or only the listed projects (selected).
+    """
 
 
 class UpdateOrganizationBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class UpdateOrganizationForbiddenProblem(
@@ -12987,9 +13606,19 @@ class UpdateOrganizationGatewayTimeoutProblem(
 
 
 class UpdateOrganizationMemberRoleBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class UpdateOrganizationMemberRoleConflictProblem(
@@ -13049,7 +13678,19 @@ class UpdateOrganizationMemberRoleRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: str
+    """
+    The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
+    """
     role: Literal["admin", "member", "viewer"] | str
+    """
+    The member's new role. Only the Owner can make someone an Admin.
+    """
+
+
+class UpdateOrganizationOauthClientBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class UpdateOrganizationOauthClientForbiddenProblem(
@@ -13169,9 +13810,19 @@ class UpdateProjectGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | Requ
 
 
 class UpdateServiceIdentityBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class UpdateServiceIdentityConflictProblem(
@@ -13351,9 +14002,21 @@ class UpdateVoiceProfileRequest(BaseModel):
         extra="allow",
     )
     expectedVersion: int
+    """
+    The profile's current `version`. Refused if the profile has changed since.
+    """
     mediaEncryption: Literal["auto", "srtp"] | str | MISSING = MISSING
+    """
+    How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Omit it to keep the current value.
+    """
     name: str | MISSING = MISSING
+    """
+    The profile's new name, 1 to 100 characters after trimming. Omit it to keep the current name.
+    """
     protocol: Literal["sip"] | MISSING = MISSING
+    """
+    The signaling protocol. Only `sip` is supported. Omit it to keep the current value.
+    """
 
 
 class UpdateWebhookDestinationBadRequestProblem(
@@ -13784,9 +14447,19 @@ class WhatsappUserSnapshot(BaseModel):
 
 
 class AcceptOrganizationInvitationBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class AcceptOrganizationInvitationConflictProblem(
@@ -13902,25 +14575,6 @@ class AttachmentContent(BaseModel):
     attachmentId: str
     metadata: ContentMetadata | MISSING = MISSING
     type: Literal["attachment"]
-
-
-class AuthorizedApplication(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    application: AuthorizedOAuthApplication
-    authorizationId: str
-    """
-    Identifier of the user's authorization grant for this application.
-    """
-    grantedScopes: list[str]
-    """
-    OAuth scope slugs the user has granted to this application.
-    """
-    oauthResource: str | None
-    """
-    OAuth resource associated with the grant, or null when no resource is specified.
-    """
 
 
 class BatchUpdateVoiceLineProfileAssignmentsForbiddenProblem(
@@ -14073,9 +14727,19 @@ class CancelOperationInternalServerErrorProblem(
 
 
 class CancelSsoSubscriptionBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class CancelSsoSubscriptionForbiddenProblem(
@@ -14134,6 +14798,12 @@ class ChangePlanServiceUnavailableProblem(
     root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
+class CheckOrganizationDeletionBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class CheckOrganizationDeletionForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -14179,9 +14849,19 @@ class CheckProjectSlugAvailabilityResponse(
 
 
 class CloseOrganizationBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class CloseOrganizationConflictProblem(
@@ -14291,9 +14971,19 @@ class CommitAgentProfileAvatarForbiddenProblem(
 
 
 class CommitOrganizationAvatarBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class CommitOrganizationAvatarForbiddenProblem(
@@ -14356,6 +15046,7 @@ class ConnectEmailDomainConflictProblem(
         | ProjectInitializingProblem
         | EmailDomainAlreadyConnectedProblem
         | EmailDomainCapExceededProblem
+        | EmailOwnershipHandoffRequiredProblem
     ]
 ):
     root: (
@@ -14363,6 +15054,7 @@ class ConnectEmailDomainConflictProblem(
         | ProjectInitializingProblem
         | EmailDomainAlreadyConnectedProblem
         | EmailDomainCapExceededProblem
+        | EmailOwnershipHandoffRequiredProblem
     )
 
 
@@ -14666,6 +15358,7 @@ class CreateOrGetSpaceBadRequestProblem(
         | InvalidRequestProblem
         | IdempotencyKeyRequiredProblem
         | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
     ]
 ):
     root: (
@@ -14673,6 +15366,7 @@ class CreateOrGetSpaceBadRequestProblem(
         | InvalidRequestProblem
         | IdempotencyKeyRequiredProblem
         | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
     )
 
 
@@ -14704,6 +15398,10 @@ class CreateOrGetSpaceServiceUnavailableProblem(
     root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
+class CreateOrGetUserBadRequestProblem(RootModel[HttpErrorProblem | InvalidApiVersionProblem]):
+    root: HttpErrorProblem | InvalidApiVersionProblem
+
+
 class CreateOrGetUserForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -14726,6 +15424,12 @@ class CreateOrGetUserInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class CreateOrganizationAvatarUploadBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class CreateOrganizationAvatarUploadForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -14743,9 +15447,19 @@ class CreateOrganizationAvatarUploadForbiddenProblem(
 
 
 class CreateOrganizationBadRequestProblem(
-    RootModel[IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem]
+    RootModel[
+        IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidArgumentProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem
+    root: (
+        IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidArgumentProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class CreateOrganizationForbiddenProblem(
@@ -14765,9 +15479,19 @@ class CreateOrganizationForbiddenProblem(
 
 
 class CreateOrganizationInvitationBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class CreateOrganizationInvitationConflictProblem(
@@ -14811,6 +15535,22 @@ class CreateOrganizationInvitationForbiddenProblem(
         | InvitationInviterIneligibleProblem
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
+    )
+
+
+class CreateOrganizationOauthClientBadRequestProblem(
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
+):
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
     )
 
 
@@ -14957,9 +15697,19 @@ class CreateProjectForbiddenProblem(
 
 
 class CreateServiceIdentityApiKeyBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    ]
 ):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
 
 
 class CreateServiceIdentityApiKeyForbiddenProblem(
@@ -14978,55 +15728,19 @@ class CreateServiceIdentityApiKeyForbiddenProblem(
     )
 
 
-class CreateServiceIdentityApiKeyResponse(
-    RootModel[
-        CreateServiceIdentityApiKeyResponseCreated | CreateServiceIdentityApiKeyResponseUndelivered
-    ]
-):
-    root: (
-        CreateServiceIdentityApiKeyResponseCreated | CreateServiceIdentityApiKeyResponseUndelivered
-    )
-
-
 class CreateServiceIdentityBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
-):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
-
-
-class CreateServiceIdentityClientSecretBadRequestProblem(
-    RootModel[InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem]
-):
-    root: InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem
-
-
-class CreateServiceIdentityClientSecretForbiddenProblem(
     RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
     ]
 ):
     root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class CreateServiceIdentityClientSecretResponse(
-    RootModel[
-        CreateServiceIdentityClientSecretResponseCreated
-        | CreateServiceIdentityClientSecretResponseUndelivered
-        | CreateServiceIdentityClientSecretResponseApplicationPending
-    ]
-):
-    root: (
-        CreateServiceIdentityClientSecretResponseCreated
-        | CreateServiceIdentityClientSecretResponseUndelivered
-        | CreateServiceIdentityClientSecretResponseApplicationPending
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
     )
 
 
@@ -15162,6 +15876,7 @@ class CreateWhatsappSharedLineAssignmentForbiddenProblem(
         | InsufficientScopeProblem
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
+        | WhatsappPersonalNotAvailableProblem
     ]
 ):
     root: (
@@ -15169,6 +15884,7 @@ class CreateWhatsappSharedLineAssignmentForbiddenProblem(
         | InsufficientScopeProblem
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
+        | WhatsappPersonalNotAvailableProblem
     )
 
 
@@ -15264,6 +15980,12 @@ class DeleteAccountInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class DeleteOrganizationOauthClientBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class DeleteOrganizationOauthClientForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -15281,28 +16003,6 @@ class DeleteOrganizationOauthClientForbiddenProblem(
 
 
 class DeleteOrganizationOauthClientInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class DeleteOrganizationOauthClientSecretForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class DeleteOrganizationOauthClientSecretInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
@@ -15425,7 +16125,7 @@ class DeprecatedWebhookEventCatalog(BaseModel):
     retirement: WebhookApiVersionRetirement
     selectable: Literal[False]
     status: Literal["deprecated"]
-    successor: str | None
+    successor: str | None = Field(..., examples=[None])
 
 
 class DisableOrganizationSsoBadRequestProblem(
@@ -15800,6 +16500,12 @@ class GetBillingOverviewInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class GetCurrentOrganizationBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class GetCurrentOrganizationForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -15940,6 +16646,12 @@ class GetMessageInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class GetMessageMetricsBackfillBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class GetMessageMetricsBackfillForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -15956,6 +16668,12 @@ class GetMessageMetricsBackfillForbiddenProblem(
     )
 
 
+class GetMessageMetricsSqlSchemaBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class GetMessageMetricsSqlSchemaForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -15970,6 +16688,22 @@ class GetMessageMetricsSqlSchemaForbiddenProblem(
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
     )
+
+
+class GetOAuthGrantBadRequestProblem(RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetOAuthGrantForbiddenProblem(
+    RootModel[ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem]
+):
+    root: ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem
+
+
+class GetOAuthGrantInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
 
 
 class GetOperationForbiddenProblem(
@@ -15992,6 +16726,12 @@ class GetOperationInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetOrganizationBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class GetOrganizationBillingOverviewBadRequestProblem(
@@ -16096,6 +16836,12 @@ class GetOrganizationForbiddenProblem(
     )
 
 
+class GetOrganizationOauthClientBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class GetOrganizationOauthClientForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -16113,28 +16859,6 @@ class GetOrganizationOauthClientForbiddenProblem(
 
 
 class GetOrganizationOauthClientInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class GetOrganizationOauthClientSecretForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class GetOrganizationOauthClientSecretInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
@@ -16324,6 +17048,12 @@ class GetResourceInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class GetServiceIdentityBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class GetServiceIdentityForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -16412,6 +17142,12 @@ class GetSpaceInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetSsoSubscriptionBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class GetSsoSubscriptionForbiddenProblem(
@@ -16757,17 +17493,6 @@ class Invoice(BaseModel):
     """
 
 
-class ListAuthorizedApplicationsResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    authorizedApplications: list[AuthorizedApplication]
-    """
-    One page of applications authorized by the authenticated user.
-    """
-    listMetadata: ListAuthorizedApplicationsResponseListMetadata
-
-
 class ListCreditActivityConflictProblem(
     RootModel[FailedPreconditionProblem | OrganizationInitializingProblem]
 ):
@@ -16779,9 +17504,13 @@ class ListInvoicesResponse(BaseModel):
         extra="allow",
     )
     invoices: list[Invoice]
-    nextCursor: str | None
+    nextCursor: str | None = Field(..., deprecated=True)
     """
-    Pass as cursor to read the next page. Null on the last page.
+    Deprecated: read nextPageToken, which holds the same token. Pass as cursor to read the next page. Null on the last page.
+    """
+    nextPageToken: str | MISSING = MISSING
+    """
+    Pass as pageToken to read the next page. Omitted on the last page.
     """
 
 
@@ -16896,6 +17625,27 @@ class MessageMetricsSqlTable(BaseModel):
 
 class MessageUpdateGroupContentPart(RootModel[TextContent | AttachmentContent | VoiceContent]):
     root: TextContent | AttachmentContent | VoiceContent
+
+
+class OAuthGrant(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    client: OAuthGrantClient
+    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    id: str
+    """
+    Grant identifier, prefixed with pho_grt_.
+    """
+    organizationId: str
+    projectScope: AllOAuthGrantProjectScope | SelectedOAuthGrantProjectScope
+    """
+    Every current and future project of the organization (all), or only the listed projects (selected).
+    """
+    scopes: list[str]
+    """
+    Scopes the user granted.
+    """
 
 
 class OperationError(
@@ -17213,14 +17963,17 @@ class SelectableWebhookEventCatalog(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    apiVersion: str
+    apiVersion: str = Field(..., examples=["2026-07-01"])
     contractNamespace: Literal["@photon-hq/contracts"]
     events: list[WebhookEventType]
     packageVersion: str
     retirement: WebhookApiVersionRetirement | None
     selectable: Literal[True]
     status: Literal["preview", "latest", "maintain"] | str
-    successor: str | None
+    """
+    Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
+    """
+    successor: str | None = Field(..., examples=[None])
 
 
 class SendMessageUpdateGroupContent(BaseModel):
@@ -17239,16 +17992,32 @@ class SendMessageUpdateValue(
     root: SendMessageUpdateGroupContent | SendTextContent | SendAttachmentContent | SendVoiceContent
 
 
+class SetSpaceTypingConstraint(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    content: SpaceTypingUpdateContent
+    status: Literal["dispatched"]
+
+
+class ShareSpaceProfileConstraint(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    content: SpaceProfileShareContent
+    status: Literal["dispatched"]
+
+
 class SharedLineAssignment(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     assignedPhoneNumber: str
-    assignmentId: str
     createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
     email: str | MISSING = MISSING
     firstName: str | MISSING = MISSING
     handle: str
+    id: str
     lastName: str | MISSING = MISSING
     optIn: SharedLineAssignmentOptIn
     platform: Literal["imessage", "whatsapp"] | str
@@ -17640,18 +18409,6 @@ class CreateProjectUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
-class CreateServiceIdentityApiKeyUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class CreateServiceIdentityClientSecretUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
 class CreateServiceIdentityUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
@@ -17668,14 +18425,29 @@ class CreateWebhookDestinationRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    apiVersion: str
+    apiVersion: str = Field(..., examples=["2026-07-01"])
+    """
+    Webhook API version the deliveries follow, as a date such as `2026-07-01`. It must be selectable, and it can't be changed later: a new version needs a new destination.
+    """
     description: str | MISSING = MISSING
+    """
+    Note about the destination, up to 1000 characters.
+    """
     enabledEvents: PrefixItems[Literal["*"]] | list[str]
+    """
+    Event types to deliver, from the API version's event types: up to 256 distinct types, or `["*"]` alone for every event in the version, including events added later.
+    """
     name: str
+    """
+    Display name of the destination, up to 256 characters.
+    """
     status: Literal["enabled", "disabled"] | str = "enabled"
+    """
+    `enabled` delivers events from the start, and `disabled` creates the destination paused. Defaults to `enabled`.
+    """
     url: str
     """
-    HTTPS URL without credentials or a fragment.
+    HTTPS URL that receives the deliveries, without credentials or a fragment.
     """
 
 
@@ -17889,16 +18661,28 @@ class ListCreditActivityResponse(BaseModel):
     """
     Newest first.
     """
-    nextPage: int | None
+    nextPage: int | None = Field(..., deprecated=True)
     """
-    Pass as page to read the next page. Null on the last page.
+    Deprecated: read nextPageToken. Pass as page to read the next page. Null on the last page, and when the request passed pageToken or pageSize.
+    """
+    nextPageToken: str | MISSING = MISSING
+    """
+    Pass as pageToken to read the next page. Omitted on the last page.
     """
 
 
-class ListServiceIdentityCredentialsUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+class ListOAuthGrantsResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    grants: list[OAuthGrant]
+    """
+    One page of the user's active grants, newest first.
+    """
+    nextPageToken: str | MISSING = MISSING
+    """
+    Pass as pageToken to read the next page. Omitted on the last page.
+    """
 
 
 class ListWebhookEventTypesResponse(
@@ -18107,12 +18891,6 @@ class RevokeProjectApiKeyUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
-class RevokeServiceIdentityCredentialUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
 class RotateVoiceProfileOutboundCredentialUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
@@ -18196,6 +18974,12 @@ class SendSpaceParticipantsUpdateContent(BaseModel):
 
 
 class SetSpaceTypingUnprocessableEntityProblem(
+    RootModel[OperationUnavailableProblem | ValidationFailedProblem]
+):
+    root: OperationUnavailableProblem | ValidationFailedProblem
+
+
+class ShareSpaceProfileUnprocessableEntityProblem(
     RootModel[OperationUnavailableProblem | ValidationFailedProblem]
 ):
     root: OperationUnavailableProblem | ValidationFailedProblem
@@ -18326,12 +19110,24 @@ class UpdateWebhookDestinationRequest(BaseModel):
         extra="allow",
     )
     description: str | None | MISSING = MISSING
+    """
+    New note about the destination, up to 1000 characters. `null` clears it.
+    """
     enabledEvents: PrefixItems[Literal["*"]] | list[str] | MISSING = MISSING
+    """
+    New event selection, replacing the current one: up to 256 distinct types from the destination's API version, or `["*"]` alone for every event. Changing the selection is refused with `409 FAILED_PRECONDITION` while the API version is deprecated.
+    """
     name: str | MISSING = MISSING
+    """
+    New display name, up to 256 characters.
+    """
     status: Literal["enabled", "disabled"] | str | MISSING = MISSING
+    """
+    `enabled` resumes deliveries and `disabled` pauses them.
+    """
     url: str | MISSING = MISSING
     """
-    HTTPS URL without credentials or a fragment.
+    New HTTPS URL that receives the deliveries, without credentials or a fragment.
     """
 
 
@@ -18388,11 +19184,11 @@ class VoiceProfile(BaseModel):
     )
     configuration: VoiceProfileConfiguration
     createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    id: str
     isDefault: bool
     lineCount: int
     mediaEncryption: Literal["auto", "srtp"] | str
     name: str
-    profileId: str
     projectId: str
     protocol: Literal["sip"]
     updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
@@ -18411,7 +19207,7 @@ class WebhookDestination(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    apiVersion: str
+    apiVersion: str = Field(..., examples=["2026-07-01"])
     createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
     deletedAt: str | None
     description: str | None
@@ -20198,11 +20994,29 @@ class SendMessageRequest(BaseModel):
         | SendGroupContent
         | SendMessageUpdateContent
     )
+    """
+    What to send, selected by type: text, an attachment, voice, a poll or a group of parts, or an action such as a reaction, an edit or a delete of the Message in parentMessageId. Each platform accepts a different set of types.
+    """
     email: SendEmailOptions | MISSING = MISSING
+    """
+    Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
+    """
     parentMessageId: str | MISSING = MISSING
+    """
+    An earlier Message in the same Space that this one replies to or acts on. For email, it selects the Message to reply to.
+    """
     senderId: str
+    """
+    User that sends the Message: one of the Project's Agents, and a participant in the Space.
+    """
     spaceId: str
+    """
+    Space to send the Message in.
+    """
     telegram: SendTelegramOptions | MISSING = MISSING
+    """
+    Options for Spaces whose platform is telegram. A send to any other Space with this field returns INVALID_REQUEST.
+    """
 
 
 class SmsGroupContent(BaseModel):
@@ -21237,6 +22051,54 @@ class SetSpaceTypingResponse(RootModel[Message]):
     @classmethod
     def _validate_all_of(cls, data: Any) -> Any:
         return validate_all_of(data, SetSpaceTypingConstraint)
+
+
+class ShareSpaceProfileResponse(RootModel[Message]):
+    root: Message = Field(
+        ...,
+        examples=[
+            {
+                "content": {"type": "space.profile.share"},
+                "createdAt": "2026-01-01T00:00:00.000Z",
+                "id": "pho_msg_00000000000000000000000001",
+                "metadata": {},
+                "platform": "imessage",
+                "projectId": "pho_prj_00000000000000000000000001",
+                "sentBy": {
+                    "details": {
+                        "resourceId": "pho_res_00000000000000000000000001",
+                        "type": "dedicated",
+                    },
+                    "handle": "+14155550123",
+                    "id": "pho_usr_00000000000000000000000001",
+                    "kind": "agent",
+                    "metadata": {},
+                    "platform": "imessage",
+                    "projectId": "pho_prj_00000000000000000000000001",
+                },
+                "space": {
+                    "details": {},
+                    "id": "pho_spc_00000000000000000000000001",
+                    "kind": "direct",
+                    "metadata": {},
+                    "participantIds": [
+                        "pho_usr_00000000000000000000000001",
+                        "pho_usr_00000000000000000000000002",
+                    ],
+                    "platform": "imessage",
+                    "projectId": "pho_prj_00000000000000000000000001",
+                },
+                "status": "dispatched",
+                "timestamps": {"dispatchedAt": "2026-01-01T00:00:00.000Z"},
+                "updatedAt": "2026-01-01T00:00:00.000Z",
+            }
+        ],
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _validate_all_of(cls, data: Any) -> Any:
+        return validate_all_of(data, ShareSpaceProfileConstraint)
 
 
 class MarkMessageReadResponse(RootModel[Message]):

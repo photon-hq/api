@@ -3,7 +3,7 @@ import type { ZodType } from "zod";
 import * as Sdk from "./generated/sdk.gen.js";
 import * as Schemas from "./schemas.js";
 
-export const operationMediaTypes: Record<string, { request?: string; rawRequest?: true; responses: string[]; accept: string[]; responseKinds: Record<string, "binary" | "json" | "empty"> }> = {
+export const operationMediaTypes: Record<string, { request?: string; rawRequest?: true; fileUpload?: true; responses: string[]; accept: string[]; responseKinds: Record<string, "binary" | "json" | "empty"> }> = {
   "acceptOrganizationInvitation": {
     "request": "application/json",
     "responses": [
@@ -395,6 +395,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "application/problem+json"
     ],
     "responseKinds": {
+      "200": "json",
       "201": "json"
     }
   },
@@ -501,20 +502,8 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "application/problem+json"
     ],
     "responseKinds": {
-      "200": "json"
-    }
-  },
-  "createServiceIdentityClientSecret": {
-    "request": "application/json",
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json"
+      "200": "json",
+      "201": "json"
     }
   },
   "createSharedLineAssignment": {
@@ -595,19 +584,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "deleteOrganizationOauthClient": {
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json",
-      "202": "json"
-    }
-  },
-  "deleteOrganizationOauthClientSecret": {
     "responses": [],
     "accept": [
       "application/problem+json"
@@ -893,6 +869,18 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
+  "getOAuthGrant": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "getOperation": {
     "responses": [
       "application/json"
@@ -954,18 +942,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "getOrganizationOauthClient": {
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json"
-    }
-  },
-  "getOrganizationOauthClientSecret": {
     "responses": [
       "application/json"
     ],
@@ -1280,18 +1256,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "listAuthorizedApplications": {
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json"
-    }
-  },
   "listBillingPlans": {
     "responses": [
       "application/json"
@@ -1388,7 +1352,19 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "listOauthScopes": {
+  "listOAuthGrants": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "listOAuthScopes": {
     "responses": [
       "application/json"
     ],
@@ -1992,7 +1968,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "revokeAuthorizedApplication": {
+  "revokeOAuthGrant": {
     "responses": [],
     "accept": [
       "application/problem+json"
@@ -2014,19 +1990,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "revokeProjectApiKey": {
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json"
-    }
-  },
-  "revokeServiceIdentityCredential": {
-    "request": "application/json",
     "responses": [
       "application/json"
     ],
@@ -2103,7 +2066,8 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "202": "json"
     }
   },
-  "setupOrganizationOauthClientSecret": {
+  "shareSpaceProfile": {
+    "request": "application/json",
     "responses": [
       "application/json"
     ],
@@ -2112,8 +2076,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "application/problem+json"
     ],
     "responseKinds": {
-      "200": "json",
-      "201": "json"
+      "202": "json"
     }
   },
   "subscribeSso": {
@@ -2203,6 +2166,19 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "updateDefaultVoiceProfile": {
+    "request": "application/json",
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "updateOAuthGrant": {
     "request": "application/json",
     "responses": [
       "application/json"
@@ -2359,7 +2335,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "uploadAttachment": {
-    "rawRequest": true,
+    "fileUpload": true,
     "responses": [
       "application/json"
     ],
@@ -2485,6 +2461,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Get OAuth grant
+         *
+         * Returns one of the authenticated user's active grants. A revoked grant answers 404.
+         */
+        getOAuthGrant: (input: Schemas.GetOAuthGrantInput, options?: RequestOptions) => invokers.data<Schemas.GetOAuthGrantInput, Schemas.GetOAuthGrantOutput>(
+            "getOAuthGrant",
+            Sdk.getOAuthGrant,
+            Schemas.GetOAuthGrantOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * List Account Service Keys
          *
          * Returns metadata for the authenticated account's unrevoked service keys, including expired keys, ordered newest first. Secret values are not returned; a key's credential is disclosed only when that key is created.
@@ -2497,14 +2485,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * List connected applications
+         * List OAuth grants
          *
-         * Lists the OAuth applications authorized by the authenticated user.
+         * Lists the applications the authenticated user has connected: one grant per connection, each to one organization and to all or selected projects.
          */
-        listAuthorizedApplications: (input: Schemas.ListAuthorizedApplicationsInput = {}, options?: RequestOptions) => invokers.data<Schemas.ListAuthorizedApplicationsInput, Schemas.ListAuthorizedApplicationsOutput>(
-            "listAuthorizedApplications",
-            Sdk.listAuthorizedApplications,
-            Schemas.ListAuthorizedApplicationsOutputSchemas,
+        listOAuthGrants: (input: Schemas.ListOAuthGrantsInput = {}, options?: RequestOptions) => invokers.data<Schemas.ListOAuthGrantsInput, Schemas.ListOAuthGrantsOutput>(
+            "listOAuthGrants",
+            Sdk.listOAuthGrants,
+            Schemas.ListOAuthGrantsOutputSchemas,
             input,
             options,
         ),
@@ -2533,14 +2521,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Revoke connected application
+         * Revoke OAuth grant
          *
-         * Revokes the authenticated user's grant for one OAuth application.
+         * Revokes one grant. Its tokens stop working at once and its refresh token ends; other grants of the same application are untouched. Safe to repeat.
          */
-        revokeAuthorizedApplication: (input: Schemas.RevokeAuthorizedApplicationInput, options?: RequestOptions) => invokers.data<Schemas.RevokeAuthorizedApplicationInput, Schemas.RevokeAuthorizedApplicationOutput>(
-            "revokeAuthorizedApplication",
-            Sdk.revokeAuthorizedApplication,
-            Schemas.RevokeAuthorizedApplicationOutputSchemas,
+        revokeOAuthGrant: (input: Schemas.RevokeOAuthGrantInput, options?: RequestOptions) => invokers.data<Schemas.RevokeOAuthGrantInput, Schemas.RevokeOAuthGrantOutput>(
+            "revokeOAuthGrant",
+            Sdk.revokeOAuthGrant,
+            Schemas.RevokeOAuthGrantOutputSchemas,
             input,
             options,
         ),
@@ -2553,6 +2541,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "updateAccount",
             Sdk.updateAccount,
             Schemas.UpdateAccountOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Update OAuth grant projects
+         *
+         * Replaces the projects a grant covers. Takes effect on the application's next request.
+         */
+        updateOAuthGrant: (input: Schemas.UpdateOAuthGrantInput, options?: RequestOptions) => invokers.data<Schemas.UpdateOAuthGrantInput, Schemas.UpdateOAuthGrantOutput>(
+            "updateOAuthGrant",
+            Sdk.updateOAuthGrant,
+            Schemas.UpdateOAuthGrantOutputSchemas,
             input,
             options,
         ),
@@ -2639,10 +2639,10 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
          *
          * Lists the business permissions available to OAuth applications.
          */
-        listOauthScopes: (input: Schemas.ListOauthScopesInput = {}, options?: RequestOptions) => invokers.data<Schemas.ListOauthScopesInput, Schemas.ListOauthScopesOutput>(
-            "listOauthScopes",
-            Sdk.listOauthScopes,
-            Schemas.ListOauthScopesOutputSchemas,
+        listOAuthScopes: (input: Schemas.ListOAuthScopesInput = {}, options?: RequestOptions) => invokers.data<Schemas.ListOAuthScopesInput, Schemas.ListOAuthScopesOutput>(
+            "listOAuthScopes",
+            Sdk.listOAuthScopes,
+            Schemas.ListOAuthScopesOutputSchemas,
             input,
             options,
         ),
@@ -2772,7 +2772,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * List credit activity
              *
-             * Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPage as page to read further. This operation does not change billing.
+             * Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing.
              */
             listCreditActivity: (input: Schemas.ListCreditActivityInput, options?: RequestOptions) => invokers.data<Schemas.ListCreditActivityInput, Schemas.ListCreditActivityOutput>(
                 "listCreditActivity",
@@ -2784,7 +2784,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * List invoices
              *
-             * Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextCursor as cursor to read further. Listing invoices does not make a payment or modify a subscription.
+             * Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription.
              */
             listInvoices: (input: Schemas.ListInvoicesInput, options?: RequestOptions) => invokers.data<Schemas.ListInvoicesInput, Schemas.ListInvoicesOutput>(
                 "listInvoices",
@@ -2979,7 +2979,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create an organization OAuth client
          *
-         * Use the same UUID Idempotency-Key and payload when retrying. Unknown provider outcomes require recovery; do not use a new key to retry an uncertain creation.
+         * Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application.
          */
         createOrganizationOauthClient: (input: Schemas.CreateOrganizationOauthClientInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrganizationOauthClientInput, Schemas.CreateOrganizationOauthClientOutput>(
             "createOrganizationOauthClient",
@@ -3001,9 +3001,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Create a one-time Service Identity API key
+         * Create a Service Identity API key
          *
-         * Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. Only a response with status created returns the key's value, so store it securely; retry with the same Idempotency-Key, which must be a UUID: a retry returns the key's status without the value, and status recovery_required means the value was not delivered and can't be retrieved. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409.
+         * Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
          */
         createServiceIdentityApiKey: (input: Schemas.CreateServiceIdentityApiKeyInput, options?: RequestOptions) => invokers.data<Schemas.CreateServiceIdentityApiKeyInput, Schemas.CreateServiceIdentityApiKeyOutput>(
             "createServiceIdentityApiKey",
@@ -3013,38 +3013,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Create a one-time Service Identity M2M client secret
-         *
-         * Creates a client secret for the machine-to-machine (M2M) application of an active Service Identity that no app installation manages, setting the application up first if needed, and returns the secret with its clientId once; exchange them for M2M access tokens, and never send the secret to other operations. Retry with the same Idempotency-Key, which must be a UUID: a retry returns the status without the secret, and a response with stage application (status recovery_required or cleanup_required) means the application could not be set up and no secret exists. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409.
-         */
-        createServiceIdentityClientSecret: (input: Schemas.CreateServiceIdentityClientSecretInput, options?: RequestOptions) => invokers.data<Schemas.CreateServiceIdentityClientSecretInput, Schemas.CreateServiceIdentityClientSecretOutput>(
-            "createServiceIdentityClientSecret",
-            Sdk.createServiceIdentityClientSecret,
-            Schemas.CreateServiceIdentityClientSecretOutputSchemas,
-            input,
-            options,
-        ),
-        /**
          * Delete an organization OAuth client
          *
-         * Queues deletion of the exact provider application. Retry DELETE to read its current status. Accepted deletion does not promise immediate token revocation.
+         * Deletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404.
          */
         deleteOrganizationOauthClient: (input: Schemas.DeleteOrganizationOauthClientInput, options?: RequestOptions) => invokers.data<Schemas.DeleteOrganizationOauthClientInput, Schemas.DeleteOrganizationOauthClientOutput>(
             "deleteOrganizationOauthClient",
             Sdk.deleteOrganizationOauthClient,
             Schemas.DeleteOrganizationOauthClientOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Revoke an organization OAuth client's secret
-         *
-         * Stops every secret of the app now, including one still in its grace period.
-         */
-        deleteOrganizationOauthClientSecret: (input: Schemas.DeleteOrganizationOauthClientSecretInput, options?: RequestOptions) => invokers.data<Schemas.DeleteOrganizationOauthClientSecretInput, Schemas.DeleteOrganizationOauthClientSecretOutput>(
-            "deleteOrganizationOauthClientSecret",
-            Sdk.deleteOrganizationOauthClientSecret,
-            Schemas.DeleteOrganizationOauthClientSecretOutputSchemas,
             input,
             options,
         ),
@@ -3075,24 +3051,12 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Read an organization OAuth client
          *
-         * Returns one third-party OAuth application the organization owns, without its secret. Any member can call it with account credentials. The ETag response header is the value updateOrganizationOauthClient needs in If-Match.
+         * Returns one third-party OAuth application the organization owns, with its secret's last characters but never the secret. Any member can call it with account credentials. The ETag response header is the value its writes take in If-Match.
          */
         getOrganizationOauthClient: (input: Schemas.GetOrganizationOauthClientInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationOauthClientInput, Schemas.GetOrganizationOauthClientOutput>(
             "getOrganizationOauthClient",
             Sdk.getOrganizationOauthClient,
             Schemas.GetOrganizationOauthClientOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Read an organization OAuth client's secret
-         *
-         * Returns metadata about an OAuth application's secret: the current secret and, after a rotation, the previous one while it still works, with each one's hint, creation and last-use times; the previous one's validUntil is when it stops working, or null when it lasts until the next rotation or revocation. The secret value is never returned. Only Owners and Admins can call it, with account credentials.
-         */
-        getOrganizationOauthClientSecret: (input: Schemas.GetOrganizationOauthClientSecretInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationOauthClientSecretInput, Schemas.GetOrganizationOauthClientSecretOutput>(
-            "getOrganizationOauthClientSecret",
-            Sdk.getOrganizationOauthClientSecret,
-            Schemas.GetOrganizationOauthClientSecretOutputSchemas,
             input,
             options,
         ),
@@ -3171,7 +3135,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List organization OAuth clients
          *
-         * Lists the third-party OAuth applications the organization owns, with their metadata but never their secrets, in one unpaginated response. Any member can call it with account credentials.
+         * Lists the third-party OAuth applications the organization owns, never their secrets, in one unpaginated response: an organization has at most 10. Any member can call it with account credentials.
          */
         listOrganizationOauthClients: (input: Schemas.ListOrganizationOauthClientsInput, options?: RequestOptions) => invokers.data<Schemas.ListOrganizationOauthClientsInput, Schemas.ListOrganizationOauthClientsOutput>(
             "listOrganizationOauthClients",
@@ -3205,9 +3169,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * List Service Identity credential metadata
+         * List Service Identity credentials
          *
-         * Lists metadata for every API key and client secret of a Service Identity, oldest first, including pending and revoked ones, in one unpaginated response; it never returns secret values. Only Owners and Admins can call it, with account credentials.
+         * Lists a Service Identity's API keys and M2M clients, oldest first, never their secrets, in one unpaginated response: an identity holds at most 10. Only Owners and Admins can call it, with account credentials.
          */
         listServiceIdentityCredentials: (input: Schemas.ListServiceIdentityCredentialsInput, options?: RequestOptions) => invokers.data<Schemas.ListServiceIdentityCredentialsInput, Schemas.ListServiceIdentityCredentialsOutput>(
             "listServiceIdentityCredentials",
@@ -3289,38 +3253,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Request Service Identity credential revocation
-         *
-         * Revokes an API key or client secret of a Service Identity; this can't be undone. An API key stops working shortly after the call, while a client secret gets revocationRequestedAt and stays active until Photon confirms its deletion, and M2M access tokens already issued with it keep working until they expire; repeating the call returns the current state. Owners and Admins can call it with account credentials; send the credential's current version as expectedVersion, because a stale version returns 409, and the required Idempotency-Key header.
-         */
-        revokeServiceIdentityCredential: (input: Schemas.RevokeServiceIdentityCredentialInput, options?: RequestOptions) => invokers.data<Schemas.RevokeServiceIdentityCredentialInput, Schemas.RevokeServiceIdentityCredentialOutput>(
-            "revokeServiceIdentityCredential",
-            Sdk.revokeServiceIdentityCredential,
-            Schemas.RevokeServiceIdentityCredentialOutputSchemas,
-            input,
-            options,
-        ),
-        /**
          * Rotate an organization OAuth client's secret
          *
-         * Mints a new secret, then retires the one it replaces: `normal` keeps the old one working for one hour, `emergency` stops it now. A secret not created through Photon always stops now. Rotating again ends an earlier grace period. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext.
+         * Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced.
          */
         rotateOrganizationOauthClientSecret: (input: Schemas.RotateOrganizationOauthClientSecretInput, options?: RequestOptions) => invokers.data<Schemas.RotateOrganizationOauthClientSecretInput, Schemas.RotateOrganizationOauthClientSecretOutput>(
             "rotateOrganizationOauthClientSecret",
             Sdk.rotateOrganizationOauthClientSecret,
             Schemas.RotateOrganizationOauthClientSecretOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Create an organization OAuth client's secret
-         *
-         * Mints the app's first secret; once it has one, rotate it instead. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext.
-         */
-        setupOrganizationOauthClientSecret: (input: Schemas.SetupOrganizationOauthClientSecretInput, options?: RequestOptions) => invokers.data<Schemas.SetupOrganizationOauthClientSecretInput, Schemas.SetupOrganizationOauthClientSecretOutput>(
-            "setupOrganizationOauthClientSecret",
-            Sdk.setupOrganizationOauthClientSecret,
-            Schemas.SetupOrganizationOauthClientSecretOutputSchemas,
             input,
             options,
         ),
@@ -3387,7 +3327,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update an organization OAuth client
          *
-         * Requires If-Match from the latest read. Stale versions return 412. A failed response may follow an applied provider update; reread before retrying. Version checking is not provider atomic CAS.
+         * Requires If-Match from the latest answer that returned the client. A stale value returns 412; a rotation makes earlier ETags stale too.
          */
         updateOrganizationOauthClient: (input: Schemas.UpdateOrganizationOauthClientInput, options?: RequestOptions) => invokers.data<Schemas.UpdateOrganizationOauthClientInput, Schemas.UpdateOrganizationOauthClientOutput>(
             "updateOrganizationOauthClient",
@@ -4214,7 +4154,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Update default Voice profile
              *
-             * Patches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration uses the profileId returned by this resource. Requires platforms:write bound to the path project.
+             * Patches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration addresses the profile by the id this resource returns. Requires platforms:write bound to the path project.
              */
             updateDefaultVoiceProfile: (input: Schemas.UpdateDefaultVoiceProfileInput, options?: RequestOptions) => invokers.data<Schemas.UpdateDefaultVoiceProfileInput, Schemas.UpdateDefaultVoiceProfileOutput>(
                 "updateDefaultVoiceProfile",
@@ -4226,7 +4166,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Update Voice profile
              *
-             * Patches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{id}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project.
+             * Patches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{projectId}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project.
              */
             updateVoiceProfile: (input: Schemas.UpdateVoiceProfileInput, options?: RequestOptions) => invokers.data<Schemas.UpdateVoiceProfileInput, Schemas.UpdateVoiceProfileOutput>(
                 "updateVoiceProfile",
@@ -4623,7 +4563,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Retry webhook delivery
          *
-         * Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. expectedAttemptCount is the failed-attempt counter recorded on the delivery and fences stale requests. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.
+         * Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.
          */
         retryWebhookDelivery: (input: Schemas.RetryWebhookDeliveryInput, options?: RequestOptions) => invokers.data<Schemas.RetryWebhookDeliveryInput, Schemas.RetryWebhookDeliveryOutput>(
             "retryWebhookDelivery",
@@ -4677,6 +4617,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "setSpaceTyping",
             Sdk.setSpaceTyping,
             Schemas.SetSpaceTypingOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Share a profile in a Space
+         *
+         * Saves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE.
+         */
+        shareSpaceProfile: (input: Schemas.ShareSpaceProfileInput, options?: RequestOptions) => invokers.data<Schemas.ShareSpaceProfileInput, Schemas.ShareSpaceProfileOutput>(
+            "shareSpaceProfile",
+            Sdk.shareSpaceProfile,
+            Schemas.ShareSpaceProfileOutputSchemas,
             input,
             options,
         ),
@@ -4743,9 +4695,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Redeem installation credential
+         * Redeem installation code
          *
-         * The registered app backend authenticates with a signed client assertion and a single-use code. Plaintext is returned only once; retries return status and never create another credential.
+         * The App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion.
          */
         redeemAppInstallationDelivery: (input: Schemas.RedeemAppInstallationDeliveryInput, options?: RequestOptions) => invokers.data<Schemas.RedeemAppInstallationDeliveryInput, Schemas.RedeemAppInstallationDeliveryOutput>(
             "redeemAppInstallationDelivery",
@@ -4819,6 +4771,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Get OAuth grant
+         *
+         * Returns one of the authenticated user's active grants. A revoked grant answers 404.
+         */
+        getOAuthGrant: (input: Schemas.GetOAuthGrantInput, options?: RequestOptions) => invokers.raw<Schemas.GetOAuthGrantInput, Schemas.GetOAuthGrantOutput>(
+            "getOAuthGrant",
+            Sdk.getOAuthGrant,
+            Schemas.GetOAuthGrantOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * List Account Service Keys
          *
          * Returns metadata for the authenticated account's unrevoked service keys, including expired keys, ordered newest first. Secret values are not returned; a key's credential is disclosed only when that key is created.
@@ -4831,14 +4795,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * List connected applications
+         * List OAuth grants
          *
-         * Lists the OAuth applications authorized by the authenticated user.
+         * Lists the applications the authenticated user has connected: one grant per connection, each to one organization and to all or selected projects.
          */
-        listAuthorizedApplications: (input: Schemas.ListAuthorizedApplicationsInput = {}, options?: RequestOptions) => invokers.raw<Schemas.ListAuthorizedApplicationsInput, Schemas.ListAuthorizedApplicationsOutput>(
-            "listAuthorizedApplications",
-            Sdk.listAuthorizedApplications,
-            Schemas.ListAuthorizedApplicationsOutputSchemas,
+        listOAuthGrants: (input: Schemas.ListOAuthGrantsInput = {}, options?: RequestOptions) => invokers.raw<Schemas.ListOAuthGrantsInput, Schemas.ListOAuthGrantsOutput>(
+            "listOAuthGrants",
+            Sdk.listOAuthGrants,
+            Schemas.ListOAuthGrantsOutputSchemas,
             input,
             options,
         ),
@@ -4867,14 +4831,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Revoke connected application
+         * Revoke OAuth grant
          *
-         * Revokes the authenticated user's grant for one OAuth application.
+         * Revokes one grant. Its tokens stop working at once and its refresh token ends; other grants of the same application are untouched. Safe to repeat.
          */
-        revokeAuthorizedApplication: (input: Schemas.RevokeAuthorizedApplicationInput, options?: RequestOptions) => invokers.raw<Schemas.RevokeAuthorizedApplicationInput, Schemas.RevokeAuthorizedApplicationOutput>(
-            "revokeAuthorizedApplication",
-            Sdk.revokeAuthorizedApplication,
-            Schemas.RevokeAuthorizedApplicationOutputSchemas,
+        revokeOAuthGrant: (input: Schemas.RevokeOAuthGrantInput, options?: RequestOptions) => invokers.raw<Schemas.RevokeOAuthGrantInput, Schemas.RevokeOAuthGrantOutput>(
+            "revokeOAuthGrant",
+            Sdk.revokeOAuthGrant,
+            Schemas.RevokeOAuthGrantOutputSchemas,
             input,
             options,
         ),
@@ -4887,6 +4851,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "updateAccount",
             Sdk.updateAccount,
             Schemas.UpdateAccountOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Update OAuth grant projects
+         *
+         * Replaces the projects a grant covers. Takes effect on the application's next request.
+         */
+        updateOAuthGrant: (input: Schemas.UpdateOAuthGrantInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateOAuthGrantInput, Schemas.UpdateOAuthGrantOutput>(
+            "updateOAuthGrant",
+            Sdk.updateOAuthGrant,
+            Schemas.UpdateOAuthGrantOutputSchemas,
             input,
             options,
         ),
@@ -4973,10 +4949,10 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
          *
          * Lists the business permissions available to OAuth applications.
          */
-        listOauthScopes: (input: Schemas.ListOauthScopesInput = {}, options?: RequestOptions) => invokers.raw<Schemas.ListOauthScopesInput, Schemas.ListOauthScopesOutput>(
-            "listOauthScopes",
-            Sdk.listOauthScopes,
-            Schemas.ListOauthScopesOutputSchemas,
+        listOAuthScopes: (input: Schemas.ListOAuthScopesInput = {}, options?: RequestOptions) => invokers.raw<Schemas.ListOAuthScopesInput, Schemas.ListOAuthScopesOutput>(
+            "listOAuthScopes",
+            Sdk.listOAuthScopes,
+            Schemas.ListOAuthScopesOutputSchemas,
             input,
             options,
         ),
@@ -5106,7 +5082,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * List credit activity
              *
-             * Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPage as page to read further. This operation does not change billing.
+             * Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing.
              */
             listCreditActivity: (input: Schemas.ListCreditActivityInput, options?: RequestOptions) => invokers.raw<Schemas.ListCreditActivityInput, Schemas.ListCreditActivityOutput>(
                 "listCreditActivity",
@@ -5118,7 +5094,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * List invoices
              *
-             * Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextCursor as cursor to read further. Listing invoices does not make a payment or modify a subscription.
+             * Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription.
              */
             listInvoices: (input: Schemas.ListInvoicesInput, options?: RequestOptions) => invokers.raw<Schemas.ListInvoicesInput, Schemas.ListInvoicesOutput>(
                 "listInvoices",
@@ -5313,7 +5289,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create an organization OAuth client
          *
-         * Use the same UUID Idempotency-Key and payload when retrying. Unknown provider outcomes require recovery; do not use a new key to retry an uncertain creation.
+         * Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application.
          */
         createOrganizationOauthClient: (input: Schemas.CreateOrganizationOauthClientInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrganizationOauthClientInput, Schemas.CreateOrganizationOauthClientOutput>(
             "createOrganizationOauthClient",
@@ -5335,9 +5311,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Create a one-time Service Identity API key
+         * Create a Service Identity API key
          *
-         * Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. Only a response with status created returns the key's value, so store it securely; retry with the same Idempotency-Key, which must be a UUID: a retry returns the key's status without the value, and status recovery_required means the value was not delivered and can't be retrieved. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409.
+         * Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
          */
         createServiceIdentityApiKey: (input: Schemas.CreateServiceIdentityApiKeyInput, options?: RequestOptions) => invokers.raw<Schemas.CreateServiceIdentityApiKeyInput, Schemas.CreateServiceIdentityApiKeyOutput>(
             "createServiceIdentityApiKey",
@@ -5347,38 +5323,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Create a one-time Service Identity M2M client secret
-         *
-         * Creates a client secret for the machine-to-machine (M2M) application of an active Service Identity that no app installation manages, setting the application up first if needed, and returns the secret with its clientId once; exchange them for M2M access tokens, and never send the secret to other operations. Retry with the same Idempotency-Key, which must be a UUID: a retry returns the status without the secret, and a response with stage application (status recovery_required or cleanup_required) means the application could not be set up and no secret exists. Owners and Admins can call it with account credentials, and expectedIdentityVersion must match the identity's current version, else 409; an identity managed by an app installation also returns 409.
-         */
-        createServiceIdentityClientSecret: (input: Schemas.CreateServiceIdentityClientSecretInput, options?: RequestOptions) => invokers.raw<Schemas.CreateServiceIdentityClientSecretInput, Schemas.CreateServiceIdentityClientSecretOutput>(
-            "createServiceIdentityClientSecret",
-            Sdk.createServiceIdentityClientSecret,
-            Schemas.CreateServiceIdentityClientSecretOutputSchemas,
-            input,
-            options,
-        ),
-        /**
          * Delete an organization OAuth client
          *
-         * Queues deletion of the exact provider application. Retry DELETE to read its current status. Accepted deletion does not promise immediate token revocation.
+         * Deletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404.
          */
         deleteOrganizationOauthClient: (input: Schemas.DeleteOrganizationOauthClientInput, options?: RequestOptions) => invokers.raw<Schemas.DeleteOrganizationOauthClientInput, Schemas.DeleteOrganizationOauthClientOutput>(
             "deleteOrganizationOauthClient",
             Sdk.deleteOrganizationOauthClient,
             Schemas.DeleteOrganizationOauthClientOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Revoke an organization OAuth client's secret
-         *
-         * Stops every secret of the app now, including one still in its grace period.
-         */
-        deleteOrganizationOauthClientSecret: (input: Schemas.DeleteOrganizationOauthClientSecretInput, options?: RequestOptions) => invokers.raw<Schemas.DeleteOrganizationOauthClientSecretInput, Schemas.DeleteOrganizationOauthClientSecretOutput>(
-            "deleteOrganizationOauthClientSecret",
-            Sdk.deleteOrganizationOauthClientSecret,
-            Schemas.DeleteOrganizationOauthClientSecretOutputSchemas,
             input,
             options,
         ),
@@ -5409,24 +5361,12 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Read an organization OAuth client
          *
-         * Returns one third-party OAuth application the organization owns, without its secret. Any member can call it with account credentials. The ETag response header is the value updateOrganizationOauthClient needs in If-Match.
+         * Returns one third-party OAuth application the organization owns, with its secret's last characters but never the secret. Any member can call it with account credentials. The ETag response header is the value its writes take in If-Match.
          */
         getOrganizationOauthClient: (input: Schemas.GetOrganizationOauthClientInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationOauthClientInput, Schemas.GetOrganizationOauthClientOutput>(
             "getOrganizationOauthClient",
             Sdk.getOrganizationOauthClient,
             Schemas.GetOrganizationOauthClientOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Read an organization OAuth client's secret
-         *
-         * Returns metadata about an OAuth application's secret: the current secret and, after a rotation, the previous one while it still works, with each one's hint, creation and last-use times; the previous one's validUntil is when it stops working, or null when it lasts until the next rotation or revocation. The secret value is never returned. Only Owners and Admins can call it, with account credentials.
-         */
-        getOrganizationOauthClientSecret: (input: Schemas.GetOrganizationOauthClientSecretInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationOauthClientSecretInput, Schemas.GetOrganizationOauthClientSecretOutput>(
-            "getOrganizationOauthClientSecret",
-            Sdk.getOrganizationOauthClientSecret,
-            Schemas.GetOrganizationOauthClientSecretOutputSchemas,
             input,
             options,
         ),
@@ -5505,7 +5445,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List organization OAuth clients
          *
-         * Lists the third-party OAuth applications the organization owns, with their metadata but never their secrets, in one unpaginated response. Any member can call it with account credentials.
+         * Lists the third-party OAuth applications the organization owns, never their secrets, in one unpaginated response: an organization has at most 10. Any member can call it with account credentials.
          */
         listOrganizationOauthClients: (input: Schemas.ListOrganizationOauthClientsInput, options?: RequestOptions) => invokers.raw<Schemas.ListOrganizationOauthClientsInput, Schemas.ListOrganizationOauthClientsOutput>(
             "listOrganizationOauthClients",
@@ -5539,9 +5479,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * List Service Identity credential metadata
+         * List Service Identity credentials
          *
-         * Lists metadata for every API key and client secret of a Service Identity, oldest first, including pending and revoked ones, in one unpaginated response; it never returns secret values. Only Owners and Admins can call it, with account credentials.
+         * Lists a Service Identity's API keys and M2M clients, oldest first, never their secrets, in one unpaginated response: an identity holds at most 10. Only Owners and Admins can call it, with account credentials.
          */
         listServiceIdentityCredentials: (input: Schemas.ListServiceIdentityCredentialsInput, options?: RequestOptions) => invokers.raw<Schemas.ListServiceIdentityCredentialsInput, Schemas.ListServiceIdentityCredentialsOutput>(
             "listServiceIdentityCredentials",
@@ -5623,38 +5563,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Request Service Identity credential revocation
-         *
-         * Revokes an API key or client secret of a Service Identity; this can't be undone. An API key stops working shortly after the call, while a client secret gets revocationRequestedAt and stays active until Photon confirms its deletion, and M2M access tokens already issued with it keep working until they expire; repeating the call returns the current state. Owners and Admins can call it with account credentials; send the credential's current version as expectedVersion, because a stale version returns 409, and the required Idempotency-Key header.
-         */
-        revokeServiceIdentityCredential: (input: Schemas.RevokeServiceIdentityCredentialInput, options?: RequestOptions) => invokers.raw<Schemas.RevokeServiceIdentityCredentialInput, Schemas.RevokeServiceIdentityCredentialOutput>(
-            "revokeServiceIdentityCredential",
-            Sdk.revokeServiceIdentityCredential,
-            Schemas.RevokeServiceIdentityCredentialOutputSchemas,
-            input,
-            options,
-        ),
-        /**
          * Rotate an organization OAuth client's secret
          *
-         * Mints a new secret, then retires the one it replaces: `normal` keeps the old one working for one hour, `emergency` stops it now. A secret not created through Photon always stops now. Rotating again ends an earlier grace period. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext.
+         * Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced.
          */
         rotateOrganizationOauthClientSecret: (input: Schemas.RotateOrganizationOauthClientSecretInput, options?: RequestOptions) => invokers.raw<Schemas.RotateOrganizationOauthClientSecretInput, Schemas.RotateOrganizationOauthClientSecretOutput>(
             "rotateOrganizationOauthClientSecret",
             Sdk.rotateOrganizationOauthClientSecret,
             Schemas.RotateOrganizationOauthClientSecretOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Create an organization OAuth client's secret
-         *
-         * Mints the app's first secret; once it has one, rotate it instead. Retain the same UUID Idempotency-Key when retrying: only the delivering request returns plaintext.
-         */
-        setupOrganizationOauthClientSecret: (input: Schemas.SetupOrganizationOauthClientSecretInput, options?: RequestOptions) => invokers.raw<Schemas.SetupOrganizationOauthClientSecretInput, Schemas.SetupOrganizationOauthClientSecretOutput>(
-            "setupOrganizationOauthClientSecret",
-            Sdk.setupOrganizationOauthClientSecret,
-            Schemas.SetupOrganizationOauthClientSecretOutputSchemas,
             input,
             options,
         ),
@@ -5721,7 +5637,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update an organization OAuth client
          *
-         * Requires If-Match from the latest read. Stale versions return 412. A failed response may follow an applied provider update; reread before retrying. Version checking is not provider atomic CAS.
+         * Requires If-Match from the latest answer that returned the client. A stale value returns 412; a rotation makes earlier ETags stale too.
          */
         updateOrganizationOauthClient: (input: Schemas.UpdateOrganizationOauthClientInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateOrganizationOauthClientInput, Schemas.UpdateOrganizationOauthClientOutput>(
             "updateOrganizationOauthClient",
@@ -6548,7 +6464,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Update default Voice profile
              *
-             * Patches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration uses the profileId returned by this resource. Requires platforms:write bound to the path project.
+             * Patches the default profile's protocol or mediaEncryption when expectedVersion matches. Omitted fields are preserved. Its server-assigned name is immutable, and directional configuration addresses the profile by the id this resource returns. Requires platforms:write bound to the path project.
              */
             updateDefaultVoiceProfile: (input: Schemas.UpdateDefaultVoiceProfileInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateDefaultVoiceProfileInput, Schemas.UpdateDefaultVoiceProfileOutput>(
                 "updateDefaultVoiceProfile",
@@ -6560,7 +6476,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Update Voice profile
              *
-             * Patches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{id}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project.
+             * Patches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/{projectId}/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project.
              */
             updateVoiceProfile: (input: Schemas.UpdateVoiceProfileInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateVoiceProfileInput, Schemas.UpdateVoiceProfileOutput>(
                 "updateVoiceProfile",
@@ -6957,7 +6873,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Retry webhook delivery
          *
-         * Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. expectedAttemptCount is the failed-attempt counter recorded on the delivery and fences stale requests. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.
+         * Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.
          */
         retryWebhookDelivery: (input: Schemas.RetryWebhookDeliveryInput, options?: RequestOptions) => invokers.raw<Schemas.RetryWebhookDeliveryInput, Schemas.RetryWebhookDeliveryOutput>(
             "retryWebhookDelivery",
@@ -7011,6 +6927,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "setSpaceTyping",
             Sdk.setSpaceTyping,
             Schemas.SetSpaceTypingOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Share a profile in a Space
+         *
+         * Saves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE.
+         */
+        shareSpaceProfile: (input: Schemas.ShareSpaceProfileInput, options?: RequestOptions) => invokers.raw<Schemas.ShareSpaceProfileInput, Schemas.ShareSpaceProfileOutput>(
+            "shareSpaceProfile",
+            Sdk.shareSpaceProfile,
+            Schemas.ShareSpaceProfileOutputSchemas,
             input,
             options,
         ),
@@ -7077,9 +7005,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Redeem installation credential
+         * Redeem installation code
          *
-         * The registered app backend authenticates with a signed client assertion and a single-use code. Plaintext is returned only once; retries return status and never create another credential.
+         * The App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion.
          */
         redeemAppInstallationDelivery: (input: Schemas.RedeemAppInstallationDeliveryInput, options?: RequestOptions) => invokers.raw<Schemas.RedeemAppInstallationDeliveryInput, Schemas.RedeemAppInstallationDeliveryOutput>(
             "redeemAppInstallationDelivery",

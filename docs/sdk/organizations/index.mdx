@@ -42,7 +42,7 @@ photon.organizations.listServiceIdentities(input: ListServiceIdentitiesInput, op
 ```
 `GET /v1/organizations/{organizationId}/service-identities`
 
-**[List Service Identity credential metadata](/api-client/sdk/organizations/list-service-identity-credentials)**
+**[List Service Identity credentials](/api-client/sdk/organizations/list-service-identity-credentials)**
 
 ```typescript TypeScript
 photon.organizations.listServiceIdentityCredentials(input: ListServiceIdentityCredentialsInput, options?: RequestOptions): Promise<ListServiceIdentityCredentialsOutput>
@@ -83,13 +83,6 @@ photon.organizations.getOrganization(input: GetOrganizationInput, options?: Requ
 photon.organizations.getOrganizationOauthClient(input: GetOrganizationOauthClientInput, options?: RequestOptions): Promise<GetOrganizationOauthClientOutput>
 ```
 `GET /v1/organizations/{organizationId}/oauth/clients/{clientId}`
-
-**[Read an organization OAuth client's secret](/api-client/sdk/organizations/get-organization-oauth-client-secret)**
-
-```typescript TypeScript
-photon.organizations.getOrganizationOauthClientSecret(input: GetOrganizationOauthClientSecretInput, options?: RequestOptions): Promise<GetOrganizationOauthClientSecretOutput>
-```
-`GET /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Read a Service Identity](/api-client/sdk/organizations/get-service-identity)**
 
@@ -168,19 +161,12 @@ photon.organizations.createServiceIdentity(input: CreateServiceIdentityInput, op
 ```
 `POST /v1/organizations/{organizationId}/service-identities`
 
-**[Create a one-time Service Identity API key](/api-client/sdk/organizations/create-service-identity-api-key)**
+**[Create a Service Identity API key](/api-client/sdk/organizations/create-service-identity-api-key)**
 
 ```typescript TypeScript
 photon.organizations.createServiceIdentityApiKey(input: CreateServiceIdentityApiKeyInput, options?: RequestOptions): Promise<CreateServiceIdentityApiKeyOutput>
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
-
-**[Create a one-time Service Identity M2M client secret](/api-client/sdk/organizations/create-service-identity-client-secret)**
-
-```typescript TypeScript
-photon.organizations.createServiceIdentityClientSecret(input: CreateServiceIdentityClientSecretInput, options?: RequestOptions): Promise<CreateServiceIdentityClientSecretOutput>
-```
-`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/client-secrets`
 
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
@@ -210,19 +196,12 @@ photon.organizations.revokeOrganizationInvitation(input: RevokeOrganizationInvit
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
-**[Request Service Identity credential revocation](/api-client/sdk/organizations/revoke-service-identity-credential)**
-
-```typescript TypeScript
-photon.organizations.revokeServiceIdentityCredential(input: RevokeServiceIdentityCredentialInput, options?: RequestOptions): Promise<RevokeServiceIdentityCredentialOutput>
-```
-`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke`
-
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```typescript TypeScript
 photon.organizations.rotateOrganizationOauthClientSecret(input: RotateOrganizationOauthClientSecretInput, options?: RequestOptions): Promise<RotateOrganizationOauthClientSecretOutput>
 ```
-`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret/rotate`
+`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
 
 **[Subscribe to organization SSO](/api-client/sdk/organizations/subscribe-sso)**
 
@@ -244,13 +223,6 @@ photon.organizations.transferOrganizationOwnership(input: TransferOrganizationOw
 photon.organizations.triggerTenDlcBrandOtp(input: TriggerTenDlcBrandOtpInput, options?: RequestOptions): Promise<TriggerTenDlcBrandOtpOutput>
 ```
 `POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
-
-**[Create an organization OAuth client's secret](/api-client/sdk/organizations/setup-organization-oauth-client-secret)**
-
-```typescript TypeScript
-photon.organizations.setupOrganizationOauthClientSecret(input: SetupOrganizationOauthClientSecretInput, options?: RequestOptions): Promise<SetupOrganizationOauthClientSecretOutput>
-```
-`PUT /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Change organization name](/api-client/sdk/organizations/update-organization)**
 
@@ -300,13 +272,6 @@ photon.organizations.closeOrganization(input: CloseOrganizationInput, options?: 
 photon.organizations.deleteOrganizationOauthClient(input: DeleteOrganizationOauthClientInput, options?: RequestOptions): Promise<DeleteOrganizationOauthClientOutput>
 ```
 `DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}`
-
-**[Revoke an organization OAuth client's secret](/api-client/sdk/organizations/delete-organization-oauth-client-secret)**
-
-```typescript TypeScript
-photon.organizations.deleteOrganizationOauthClientSecret(input: DeleteOrganizationOauthClientSecretInput, options?: RequestOptions): Promise<DeleteOrganizationOauthClientSecretOutput>
-```
-`DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -359,7 +324,7 @@ photon.organizations.list_service_identities(input: ListServiceIdentitiesInput, 
 ```
 `GET /v1/organizations/{organizationId}/service-identities`
 
-**[List Service Identity credential metadata](/api-client/sdk/organizations/list-service-identity-credentials)**
+**[List Service Identity credentials](/api-client/sdk/organizations/list-service-identity-credentials)**
 
 ```python Python
 photon.organizations.list_service_identity_credentials(input: ListServiceIdentityCredentialsInput, *, options: RequestOptions | None = None) -> models.ListServiceIdentityCredentialsResponse
@@ -400,13 +365,6 @@ photon.organizations.get_organization(input: GetOrganizationInput, *, options: R
 photon.organizations.get_organization_oauth_client(input: GetOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> models.GetOrganizationOauthClientResponse
 ```
 `GET /v1/organizations/{organizationId}/oauth/clients/{clientId}`
-
-**[Read an organization OAuth client's secret](/api-client/sdk/organizations/get-organization-oauth-client-secret)**
-
-```python Python
-photon.organizations.get_organization_oauth_client_secret(input: GetOrganizationOauthClientSecretInput, *, options: RequestOptions | None = None) -> models.GetOrganizationOauthClientSecretResponse
-```
-`GET /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Read a Service Identity](/api-client/sdk/organizations/get-service-identity)**
 
@@ -474,7 +432,7 @@ photon.organizations.create_organization_invitation(input: CreateOrganizationInv
 **[Create an organization OAuth client](/api-client/sdk/organizations/create-organization-oauth-client)**
 
 ```python Python
-photon.organizations.create_organization_oauth_client(input: CreateOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> models.CreateOrganizationOauthClientResponse
+photon.organizations.create_organization_oauth_client(input: CreateOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> ( models.CreateOrganizationOauthClientResponse | models.CreateOrganizationOauthClientCreatedResponse )
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients`
 
@@ -485,19 +443,12 @@ photon.organizations.create_service_identity(input: CreateServiceIdentityInput, 
 ```
 `POST /v1/organizations/{organizationId}/service-identities`
 
-**[Create a one-time Service Identity API key](/api-client/sdk/organizations/create-service-identity-api-key)**
+**[Create a Service Identity API key](/api-client/sdk/organizations/create-service-identity-api-key)**
 
 ```python Python
-photon.organizations.create_service_identity_api_key(input: CreateServiceIdentityApiKeyInput, *, options: RequestOptions | None = None) -> models.CreateServiceIdentityApiKeyResponse
+photon.organizations.create_service_identity_api_key(input: CreateServiceIdentityApiKeyInput, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityApiKeyResponse | models.CreateServiceIdentityApiKeyCreatedResponse )
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
-
-**[Create a one-time Service Identity M2M client secret](/api-client/sdk/organizations/create-service-identity-client-secret)**
-
-```python Python
-photon.organizations.create_service_identity_client_secret(input: CreateServiceIdentityClientSecretInput, *, options: RequestOptions | None = None,) -> models.CreateServiceIdentityClientSecretResponse
-```
-`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/client-secrets`
 
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
@@ -527,19 +478,12 @@ photon.organizations.revoke_organization_invitation(input: RevokeOrganizationInv
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
-**[Request Service Identity credential revocation](/api-client/sdk/organizations/revoke-service-identity-credential)**
-
-```python Python
-photon.organizations.revoke_service_identity_credential(input: RevokeServiceIdentityCredentialInput, *, options: RequestOptions | None = None) -> models.RevokeServiceIdentityCredentialResponse
-```
-`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke`
-
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```python Python
 photon.organizations.rotate_organization_oauth_client_secret(input: RotateOrganizationOauthClientSecretInput, *, options: RequestOptions | None = None,) -> models.RotateOrganizationOauthClientSecretResponse
 ```
-`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret/rotate`
+`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
 
 **[Subscribe to organization SSO](/api-client/sdk/organizations/subscribe-sso)**
 
@@ -561,13 +505,6 @@ photon.organizations.transfer_organization_ownership(input: TransferOrganization
 photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TriggerTenDlcBrandOtpResponse
 ```
 `POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
-
-**[Create an organization OAuth client's secret](/api-client/sdk/organizations/setup-organization-oauth-client-secret)**
-
-```python Python
-photon.organizations.setup_organization_oauth_client_secret(input: SetupOrganizationOauthClientSecretInput, *, options: RequestOptions | None = None,) -> ( models.SetupOrganizationOauthClientSecretResponse | models.SetupOrganizationOauthClientSecretCreatedResponse )
-```
-`PUT /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Change organization name](/api-client/sdk/organizations/update-organization)**
 
@@ -614,16 +551,9 @@ photon.organizations.close_organization(input: CloseOrganizationInput, *, option
 **[Delete an organization OAuth client](/api-client/sdk/organizations/delete-organization-oauth-client)**
 
 ```python Python
-photon.organizations.delete_organization_oauth_client(input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> models.DeleteOrganizationOauthClientResponse
+photon.organizations.delete_organization_oauth_client(input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}`
-
-**[Revoke an organization OAuth client's secret](/api-client/sdk/organizations/delete-organization-oauth-client-secret)**
-
-```python Python
-photon.organizations.delete_organization_oauth_client_secret(input: DeleteOrganizationOauthClientSecretInput, *, options: RequestOptions | None = None,) -> None
-```
-`DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -676,7 +606,7 @@ client.list_service_identities(organization_id: String).await -> Result<Response
 ```
 `GET /v1/organizations/{organizationId}/service-identities`
 
-**[List Service Identity credential metadata](/api-client/sdk/organizations/list-service-identity-credentials)**
+**[List Service Identity credentials](/api-client/sdk/organizations/list-service-identity-credentials)**
 
 ```rust Rust
 client.list_service_identity_credentials(organization_id: String, service_identity_id: String).await -> Result<ResponseValue<types::ListServiceIdentityCredentialsResponse>, Error<ListServiceIdentityCredentialsError>>
@@ -717,13 +647,6 @@ client.get_organization(organization_id: String).await -> Result<ResponseValue<t
 client.get_organization_oauth_client(organization_id: String, client_id: String).await -> Result<ResponseValue<types::GetOrganizationOauthClientResponse>, Error<GetOrganizationOauthClientError>>
 ```
 `GET /v1/organizations/{organizationId}/oauth/clients/{clientId}`
-
-**[Read an organization OAuth client's secret](/api-client/sdk/organizations/get-organization-oauth-client-secret)**
-
-```rust Rust
-client.get_organization_oauth_client_secret(organization_id: String, client_id: String).await -> Result<ResponseValue<types::GetOrganizationOauthClientSecretResponse>, Error<GetOrganizationOauthClientSecretError>>
-```
-`GET /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Read a Service Identity](/api-client/sdk/organizations/get-service-identity)**
 
@@ -791,7 +714,7 @@ client.create_organization_invitation(idempotency_key: String, organization_id: 
 **[Create an organization OAuth client](/api-client/sdk/organizations/create-organization-oauth-client)**
 
 ```rust Rust
-client.create_organization_oauth_client(organization_id: String, idempotency_key: String, body: &types::CreateOrganizationOauthClientRequest).await -> Result<ResponseValue<types::CreateOrganizationOauthClientResponse>, Error<CreateOrganizationOauthClientError>>
+client.create_organization_oauth_client(organization_id: String, params: Option<CreateOrganizationOauthClientParams>, body: &types::CreateOrganizationOauthClientRequest).await -> Result<ResponseValue<CreateOrganizationOauthClientResponse>, Error<CreateOrganizationOauthClientError>>
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients`
 
@@ -802,19 +725,12 @@ client.create_service_identity(idempotency_key: String, organization_id: String,
 ```
 `POST /v1/organizations/{organizationId}/service-identities`
 
-**[Create a one-time Service Identity API key](/api-client/sdk/organizations/create-service-identity-api-key)**
+**[Create a Service Identity API key](/api-client/sdk/organizations/create-service-identity-api-key)**
 
 ```rust Rust
-client.create_service_identity_api_key(idempotency_key: String, organization_id: String, service_identity_id: String, body: &types::CreateServiceIdentityApiKeyRequest).await -> Result<ResponseValue<types::CreateServiceIdentityApiKeyResponse>, Error<CreateServiceIdentityApiKeyError>>
+client.create_service_identity_api_key(organization_id: String, service_identity_id: String, params: Option<CreateServiceIdentityApiKeyParams>, body: &types::CreateServiceIdentityApiKeyRequest).await -> Result<ResponseValue<CreateServiceIdentityApiKeyResponse>, Error<CreateServiceIdentityApiKeyError>>
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
-
-**[Create a one-time Service Identity M2M client secret](/api-client/sdk/organizations/create-service-identity-client-secret)**
-
-```rust Rust
-client.create_service_identity_client_secret(idempotency_key: String, organization_id: String, service_identity_id: String, body: &types::CreateServiceIdentityClientSecretRequest).await -> Result<ResponseValue<types::CreateServiceIdentityClientSecretResponse>, Error<CreateServiceIdentityClientSecretError>>
-```
-`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/client-secrets`
 
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
@@ -844,19 +760,12 @@ client.revoke_organization_invitation(idempotency_key: String, organization_id: 
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
-**[Request Service Identity credential revocation](/api-client/sdk/organizations/revoke-service-identity-credential)**
-
-```rust Rust
-client.revoke_service_identity_credential(idempotency_key: String, organization_id: String, service_identity_id: String, credential_id: String, body: &types::RevokeServiceIdentityCredentialRequest).await -> Result<ResponseValue<types::RevokeServiceIdentityCredentialResponse>, Error<RevokeServiceIdentityCredentialError>>
-```
-`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke`
-
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```rust Rust
-client.rotate_organization_oauth_client_secret(organization_id: String, client_id: String, idempotency_key: String, body: &types::RotateOrganizationOauthClientSecretRequest).await -> Result<ResponseValue<types::RotateOrganizationOauthClientSecretResponse>, Error<RotateOrganizationOauthClientSecretError>>
+client.rotate_organization_oauth_client_secret(idempotency_key: String, organization_id: String, client_id: String, params: Option<RotateOrganizationOauthClientSecretParams>, body: &types::RotateOrganizationOauthClientSecretRequest).await -> Result<ResponseValue<types::RotateOrganizationOauthClientSecretResponse>, Error<RotateOrganizationOauthClientSecretError>>
 ```
-`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret/rotate`
+`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
 
 **[Subscribe to organization SSO](/api-client/sdk/organizations/subscribe-sso)**
 
@@ -878,13 +787,6 @@ client.transfer_organization_ownership(idempotency_key: String, organization_id:
 client.trigger_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TriggerTenDlcBrandOtpResponse>, Error<TriggerTenDlcBrandOtpError>>
 ```
 `POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
-
-**[Create an organization OAuth client's secret](/api-client/sdk/organizations/setup-organization-oauth-client-secret)**
-
-```rust Rust
-client.setup_organization_oauth_client_secret(organization_id: String, client_id: String, idempotency_key: String).await -> Result<ResponseValue<SetupOrganizationOauthClientSecretResponse>, Error<SetupOrganizationOauthClientSecretError>>
-```
-`PUT /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Change organization name](/api-client/sdk/organizations/update-organization)**
 
@@ -931,16 +833,9 @@ client.close_organization(idempotency_key: String, organization_id: String, body
 **[Delete an organization OAuth client](/api-client/sdk/organizations/delete-organization-oauth-client)**
 
 ```rust Rust
-client.delete_organization_oauth_client(organization_id: String, client_id: String).await -> Result<ResponseValue<DeleteOrganizationOauthClientResponse>, Error<DeleteOrganizationOauthClientError>>
+client.delete_organization_oauth_client(organization_id: String, client_id: String, params: Option<DeleteOrganizationOauthClientParams>).await -> Result<ResponseValue<()>, Error<DeleteOrganizationOauthClientError>>
 ```
 `DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}`
-
-**[Revoke an organization OAuth client's secret](/api-client/sdk/organizations/delete-organization-oauth-client-secret)**
-
-```rust Rust
-client.delete_organization_oauth_client_secret(organization_id: String, client_id: String).await -> Result<ResponseValue<()>, Error<DeleteOrganizationOauthClientSecretError>>
-```
-`DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -993,7 +888,7 @@ client.Organizations.ListServiceIdentities(ctx context.Context, params *ListServ
 ```
 `GET /v1/organizations/{organizationId}/service-identities`
 
-**[List Service Identity credential metadata](/api-client/sdk/organizations/list-service-identity-credentials)**
+**[List Service Identity credentials](/api-client/sdk/organizations/list-service-identity-credentials)**
 
 ```go Go
 client.Organizations.ListServiceIdentityCredentials(ctx context.Context, params *ListServiceIdentityCredentialsParams, opts ...RequestOption) (*ListServiceIdentityCredentialsResponse, error)
@@ -1034,13 +929,6 @@ client.Organizations.GetOrganization(ctx context.Context, params *GetOrganizatio
 client.Organizations.GetOrganizationOauthClient(ctx context.Context, params *GetOrganizationOauthClientParams, opts ...RequestOption) (*GetOrganizationOauthClientResponse, error)
 ```
 `GET /v1/organizations/{organizationId}/oauth/clients/{clientId}`
-
-**[Read an organization OAuth client's secret](/api-client/sdk/organizations/get-organization-oauth-client-secret)**
-
-```go Go
-client.Organizations.GetOrganizationOauthClientSecret(ctx context.Context, params *GetOrganizationOauthClientSecretParams, opts ...RequestOption) (*GetOrganizationOauthClientSecretResponse, error)
-```
-`GET /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Read a Service Identity](/api-client/sdk/organizations/get-service-identity)**
 
@@ -1108,7 +996,7 @@ client.Organizations.CreateOrganizationInvitation(ctx context.Context, params *C
 **[Create an organization OAuth client](/api-client/sdk/organizations/create-organization-oauth-client)**
 
 ```go Go
-client.Organizations.CreateOrganizationOauthClient(ctx context.Context, params *CreateOrganizationOauthClientParams, opts ...RequestOption) (*CreateOrganizationOauthClientResponse, error)
+client.Organizations.CreateOrganizationOauthClient(ctx context.Context, params *CreateOrganizationOauthClientParams, opts ...RequestOption) (*CreateOrganizationOauthClientResult, error)
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients`
 
@@ -1119,19 +1007,12 @@ client.Organizations.CreateServiceIdentity(ctx context.Context, params *CreateSe
 ```
 `POST /v1/organizations/{organizationId}/service-identities`
 
-**[Create a one-time Service Identity API key](/api-client/sdk/organizations/create-service-identity-api-key)**
+**[Create a Service Identity API key](/api-client/sdk/organizations/create-service-identity-api-key)**
 
 ```go Go
-client.Organizations.CreateServiceIdentityApiKey(ctx context.Context, params *CreateServiceIdentityApiKeyParams, opts ...RequestOption) (*CreateServiceIdentityApiKeyResponse, error)
+client.Organizations.CreateServiceIdentityApiKey(ctx context.Context, params *CreateServiceIdentityApiKeyParams, opts ...RequestOption) (*CreateServiceIdentityApiKeyResult, error)
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
-
-**[Create a one-time Service Identity M2M client secret](/api-client/sdk/organizations/create-service-identity-client-secret)**
-
-```go Go
-client.Organizations.CreateServiceIdentityClientSecret(ctx context.Context, params *CreateServiceIdentityClientSecretParams, opts ...RequestOption) (*CreateServiceIdentityClientSecretResponse, error)
-```
-`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/client-secrets`
 
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
@@ -1161,19 +1042,12 @@ client.Organizations.RevokeOrganizationInvitation(ctx context.Context, params *R
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
-**[Request Service Identity credential revocation](/api-client/sdk/organizations/revoke-service-identity-credential)**
-
-```go Go
-client.Organizations.RevokeServiceIdentityCredential(ctx context.Context, params *RevokeServiceIdentityCredentialParams, opts ...RequestOption) (*RevokeServiceIdentityCredentialResponse, error)
-```
-`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke`
-
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```go Go
 client.Organizations.RotateOrganizationOauthClientSecret(ctx context.Context, params *RotateOrganizationOauthClientSecretParams, opts ...RequestOption) (*RotateOrganizationOauthClientSecretResponse, error)
 ```
-`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret/rotate`
+`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
 
 **[Subscribe to organization SSO](/api-client/sdk/organizations/subscribe-sso)**
 
@@ -1195,13 +1069,6 @@ client.Organizations.TransferOrganizationOwnership(ctx context.Context, params *
 client.Organizations.TriggerTenDlcBrandOtp(ctx context.Context, params *TriggerTenDlcBrandOtpParams, opts ...RequestOption) (*TriggerTenDlcBrandOtpResponse, error)
 ```
 `POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
-
-**[Create an organization OAuth client's secret](/api-client/sdk/organizations/setup-organization-oauth-client-secret)**
-
-```go Go
-client.Organizations.SetupOrganizationOauthClientSecret(ctx context.Context, params *SetupOrganizationOauthClientSecretParams, opts ...RequestOption) (*SetupOrganizationOauthClientSecretResult, error)
-```
-`PUT /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Change organization name](/api-client/sdk/organizations/update-organization)**
 
@@ -1248,16 +1115,9 @@ client.Organizations.CloseOrganization(ctx context.Context, params *CloseOrganiz
 **[Delete an organization OAuth client](/api-client/sdk/organizations/delete-organization-oauth-client)**
 
 ```go Go
-client.Organizations.DeleteOrganizationOauthClient(ctx context.Context, params *DeleteOrganizationOauthClientParams, opts ...RequestOption) (*DeleteOrganizationOauthClientResponse, error)
+client.Organizations.DeleteOrganizationOauthClient(ctx context.Context, params *DeleteOrganizationOauthClientParams, opts ...RequestOption) error
 ```
 `DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}`
-
-**[Revoke an organization OAuth client's secret](/api-client/sdk/organizations/delete-organization-oauth-client-secret)**
-
-```go Go
-client.Organizations.DeleteOrganizationOauthClientSecret(ctx context.Context, params *DeleteOrganizationOauthClientSecretParams, opts ...RequestOption) error
-```
-`DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}/secret`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -1445,10 +1305,6 @@ Listed organizations where the caller is the Owner.
 
 
 
-<ResponseField name="clientId" type={"string"} required>
-
-</ResponseField>
-
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 
 </ResponseField>
@@ -1457,11 +1313,19 @@ Listed organizations where the caller is the Owner.
 
 </ResponseField>
 
+<ResponseField name="id" type={"string"} required>
+The OAuth client ID (client_...) the application authenticates with.
+</ResponseField>
+
 <ResponseField name="name" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="redirectUris" type={"array of OrganizationOauthClientRedirectUri"} required>
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="redirectUris" type={"array of string"} required>
 
 </ResponseField>
 
@@ -1469,20 +1333,11 @@ Listed organizations where the caller is the Owner.
 
 </ResponseField>
 
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
 <ResponseField name="updatedAt" type={"string (date-time)"} required>
-
-</ResponseField>
-
-
-### GetOrganizationOauthClientSecretResponse
-
-
-
-<ResponseField name="current" type={"GetOrganizationOauthClientSecretResponseCurrent | null"} required>
-
-</ResponseField>
-
-<ResponseField name="previous" type={"GetOrganizationOauthClientSecretResponsePrevious | null"} required>
 
 </ResponseField>
 
@@ -1776,9 +1631,50 @@ Listed organizations where the caller is the Owner.
 
 
 
-<ResponseField name="clientId" type={"string"} required>
+<ResponseField name="createdAt" type={"string (date-time)"} required>
 
 </ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+The OAuth client ID (client_...) the application authenticates with.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="redirectUris" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="scopes" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="secret" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+
+### CreateOrganizationOauthClientCreatedResponse
+
+
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 
@@ -1788,16 +1684,32 @@ Listed organizations where the caller is the Owner.
 
 </ResponseField>
 
+<ResponseField name="id" type={"string"} required>
+The OAuth client ID (client_...) the application authenticates with.
+</ResponseField>
+
 <ResponseField name="name" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="redirectUris" type={"array of OrganizationOauthClientRedirectUri"} required>
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="redirectUris" type={"array of string"} required>
 
 </ResponseField>
 
 <ResponseField name="scopes" type={"array of string"} required>
 
+</ResponseField>
+
+<ResponseField name="secret" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
 </ResponseField>
 
 <ResponseField name="updatedAt" type={"string (date-time)"} required>
@@ -1858,82 +1770,96 @@ Listed organizations where the caller is the Owner.
 
 
 
-**One of: CreateServiceIdentityApiKeyResponseCreated**
+<ResponseField name="clientId" type={"string | null"} required>
+The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+</ResponseField>
 
-<ResponseField name="credentialId" type={"string"} required>
+<ResponseField name="createdAt" type={"string (date-time)"} required>
 
 </ResponseField>
 
-<ResponseField name="status" type={"\"created\""} required>
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+When an API key stops working; null when it does not.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="value" type={"string"} required>
+<ResponseField name="kind" type={"ServiceIdentityCredentialKind"} required>
 
 </ResponseField>
 
-**One of: CreateServiceIdentityApiKeyResponseUndelivered**
-
-<ResponseField name="credentialId" type={"string"} required>
+<ResponseField name="label" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="status" type={"CreateServiceIdentityApiKeyResponseUndeliveredStatus"} required>
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="secret" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
+<ResponseField name="serviceIdentityId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
 
 </ResponseField>
 
 
-### CreateServiceIdentityClientSecretResponse
+### CreateServiceIdentityApiKeyCreatedResponse
 
 
 
-**One of: CreateServiceIdentityClientSecretResponseCreated**
+<ResponseField name="clientId" type={"string | null"} required>
+The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+</ResponseField>
 
-<ResponseField name="clientId" type={"string"} required>
+<ResponseField name="createdAt" type={"string (date-time)"} required>
 
 </ResponseField>
 
-<ResponseField name="credentialId" type={"string"} required>
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+When an API key stops working; null when it does not.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="stage" type={"\"credential\""} required>
+<ResponseField name="kind" type={"ServiceIdentityCredentialKind"} required>
 
 </ResponseField>
 
-<ResponseField name="status" type={"\"created\""} required>
+<ResponseField name="label" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="value" type={"string"} required>
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="secret" type={"string"} required>
 
 </ResponseField>
 
-**One of: CreateServiceIdentityClientSecretResponseUndelivered**
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
 
-<ResponseField name="credentialId" type={"string"} required>
+<ResponseField name="serviceIdentityId" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="stage" type={"\"credential\""} required>
-
-</ResponseField>
-
-<ResponseField name="status" type={"CreateServiceIdentityClientSecretResponseUndeliveredStatus"} required>
-
-</ResponseField>
-
-**One of: CreateServiceIdentityClientSecretResponseApplicationPending**
-
-<ResponseField name="operationId" type={"string (uuid)"} required>
-
-</ResponseField>
-
-<ResponseField name="stage" type={"\"application\""} required>
-
-</ResponseField>
-
-<ResponseField name="status" type={"CreateServiceIdentityClientSecretResponseApplicationPendingStatus"} required>
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
 
 </ResponseField>
 
@@ -2142,81 +2068,12 @@ Listed organizations where the caller is the Owner.
 </ResponseField>
 
 
-### RevokeServiceIdentityCredentialResponse
-
-
-
-<ResponseField name="bound" type={"boolean"} required>
-
-</ResponseField>
-
-<ResponseField name="createdAt" type={"string (date-time)"} required>
-
-</ResponseField>
-
-<ResponseField name="creationStartedAt" type={"string (date-time) | null"} required>
-
-</ResponseField>
-
-<ResponseField name="credentialId" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="deliveryConsumedAt" type={"string (date-time) | null"} required>
-
-</ResponseField>
-
-<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
-
-</ResponseField>
-
-<ResponseField name="hint" type={"string | null"} required>
-
-</ResponseField>
-
-<ResponseField name="kind" type={"ServiceIdentityCredentialKind"} required>
-
-</ResponseField>
-
-<ResponseField name="label" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="providerCleanupCompletedAt" type={"string (date-time) | null"} required>
-
-</ResponseField>
-
-<ResponseField name="revocationRequestedAt" type={"string (date-time) | null"} required>
-
-</ResponseField>
-
-<ResponseField name="serviceIdentityId" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="status" type={"ServiceIdentityCredentialStatus"} required>
-
-</ResponseField>
-
-<ResponseField name="updatedAt" type={"string (date-time)"} required>
-
-</ResponseField>
-
-<ResponseField name="version" type={"string"} required>
-
-</ResponseField>
-
-
 ### RotateOrganizationOauthClientSecretResponse
 
 
 
-<ResponseField name="previousSecretValidUntil" type={"string (date-time) | null"} required>
-
-</ResponseField>
-
-<ResponseField name="value" type={"string | null"} required>
-
+<ResponseField name="secret" type={"string | null"} required>
+The new secret, returned once; null on a retry under the same Idempotency-Key.
 </ResponseField>
 
 
@@ -2251,24 +2108,6 @@ Listed organizations where the caller is the Owner.
 
 
 <ResponseField name="data" type={"TenDlcBrandOtp"} required>
-
-</ResponseField>
-
-
-### SetupOrganizationOauthClientSecretResponse
-
-
-
-<ResponseField name="value" type={"null"} required>
-
-</ResponseField>
-
-
-### SetupOrganizationOauthClientSecretCreatedResponse
-
-
-
-<ResponseField name="value" type={"string"} required>
 
 </ResponseField>
 
@@ -2355,10 +2194,6 @@ Listed organizations where the caller is the Owner.
 
 
 
-<ResponseField name="clientId" type={"string"} required>
-
-</ResponseField>
-
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 
 </ResponseField>
@@ -2367,16 +2202,28 @@ Listed organizations where the caller is the Owner.
 
 </ResponseField>
 
+<ResponseField name="id" type={"string"} required>
+The OAuth client ID (client_...) the application authenticates with.
+</ResponseField>
+
 <ResponseField name="name" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="redirectUris" type={"array of OrganizationOauthClientRedirectUri"} required>
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="redirectUris" type={"array of string"} required>
 
 </ResponseField>
 
 <ResponseField name="scopes" type={"array of string"} required>
 
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
 </ResponseField>
 
 <ResponseField name="updatedAt" type={"string (date-time)"} required>
@@ -2438,19 +2285,6 @@ Listed organizations where the caller is the Owner.
 
 
 <ResponseField name="data" type={"TenDlcBrandOtp"} required>
-
-</ResponseField>
-
-
-### DeleteOrganizationOauthClientResponse
-
-
-
-<ResponseField name="operationId" type={"string (uuid)"} required>
-
-</ResponseField>
-
-<ResponseField name="status" type={"DeleteOrganizationOauthClientResponseStatus"} required>
 
 </ResponseField>
 

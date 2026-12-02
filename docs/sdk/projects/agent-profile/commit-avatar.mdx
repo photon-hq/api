@@ -145,14 +145,14 @@ Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>
-
+Project ID, prefixed with pho_prj_.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="uploadId" type={"string"} required>
-
+uploadId from createAgentProfileAvatarUpload, after the image was uploaded to its uploadUrl. Uploads older than 24 hours are refused.
 </ParamField>
 
 

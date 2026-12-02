@@ -4,9 +4,9 @@ icon: pencil
 description: "Update Voice profile: updateVoiceProfile in the TypeScript, Python, Rust and Go clients."
 ---
 
-`PATCH /v1/projects/{id}/platforms/voice/profiles/{profileId}`
+`PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}`
 
-Patches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/&#123;id&#125;/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project.
+Patches an additional profile's name, protocol, or mediaEncryption when expectedVersion matches. Omitted fields are preserved. The default profile's metadata changes only through PATCH /v1/projects/&#123;projectId&#125;/platforms/voice/profiles/default, so a name, protocol, or mediaEncryption patch addressed to its profileId is refused with 409. Directional configuration is managed through the profile's inbound and outbound endpoints. Requires platforms:write bound to the path project.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.platforms.update_voice_profile(input: UpdateVoiceProfileInput, *
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_voice_profile(id: String, profile_id: String, body: &types::UpdateVoiceProfileRequest).await -> Result<ResponseValue<types::VoiceProfile>, Error<UpdateVoiceProfileError>>
+client.update_voice_profile(profile_id: String, project_id: String, body: &types::UpdateVoiceProfileRequest).await -> Result<ResponseValue<types::VoiceProfile>, Error<UpdateVoiceProfileError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,8 +40,8 @@ const photon = new Photon({
 });
 const result = await photon.projects.platforms.updateVoiceProfile({
   path: {
-    id: "id",
     profileId: "profileId",
+    projectId: "projectId",
   },
   body: {
     expectedVersion: 1,
@@ -59,8 +59,8 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.platforms.update_voice_profile(
     UpdateVoiceProfileInput.model_validate({
         "path": {
-            "id": "id",
             "profileId": "profileId",
+            "projectId": "projectId",
         },
         "body": {
             "expectedVersion": 1,
@@ -78,8 +78,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_voice_profile(
-        "id".to_owned(),
         "profileId".to_owned(),
+        "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "expectedVersion": 1,
         }))?,
@@ -107,8 +107,8 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.Platforms.UpdateVoiceProfile(ctx, &photonapi.UpdateVoiceProfileParams{
-	ID: "id",
 	ProfileID: "profileId",
+	ProjectID: "projectId",
 	Body: body,
 })
 if err != nil {
@@ -127,11 +127,11 @@ _ = result
     "outbound": null
   },
   "createdAt": "2026-01-01T00:00:00.000Z",
+  "id": "string",
   "isDefault": true,
   "lineCount": 0,
   "mediaEncryption": "auto",
   "name": "string",
-  "profileId": "string",
   "projectId": "string",
   "protocol": "sip",
   "updatedAt": "2026-01-01T00:00:00.000Z",
@@ -147,31 +147,31 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="profileId" type={"string"} required>
+The Voice profile's ID, `pho_vpf_…`.
 </ParamField>
 
-<ParamField path="profileId" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="expectedVersion" type={"integer"} required>
-
+The profile's current `version`. Refused if the profile has changed since.
 </ParamField>
 
 <ParamField body="mediaEncryption" type={"VoiceProfileMediaEncryption"}>
-
+How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Omit it to keep the current value.
 </ParamField>
 
 <ParamField body="name" type={"string"}>
-
+The profile's new name, 1 to 100 characters after trimming. Omit it to keep the current name.
 </ParamField>
 
 <ParamField body="protocol" type={"\"sip\""}>
-
+The signaling protocol. Only `sip` is supported. Omit it to keep the current value.
 </ParamField>
 
 
@@ -189,6 +189,10 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 
 </ResponseField>
 
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
 <ResponseField name="isDefault" type={"boolean"} required>
 
 </ResponseField>
@@ -202,10 +206,6 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 </ResponseField>
 
 <ResponseField name="name" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="profileId" type={"string"} required>
 
 </ResponseField>
 

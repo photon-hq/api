@@ -4,7 +4,7 @@ icon: x
 description: "Release WhatsApp shared line assignment: releaseWhatsappSharedLineAssignment in the TypeScript, Python, Rust and Go clients."
 ---
 
-`DELETE /v1/projects/{id}/platforms/whatsapp/assignments/{assignmentId}`
+`DELETE /v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}`
 
 Releases a WhatsApp shared line assignment, freeing its seat for reassignment. The row is retained for audit and returned with releasedAt set, so repeating the call is safe. Requires the platforms:write permission bound to the project resource in the path.
 
@@ -21,7 +21,7 @@ photon.projects.platforms.release_whatsapp_shared_line_assignment(input: Release
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.release_whatsapp_shared_line_assignment(assignment_id: String, id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<ReleaseWhatsappSharedLineAssignmentError>>
+client.release_whatsapp_shared_line_assignment(assignment_id: String, project_id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<ReleaseWhatsappSharedLineAssignmentError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -41,7 +41,7 @@ const photon = new Photon({
 const result = await photon.projects.platforms.releaseWhatsappSharedLineAssignment({
   path: {
     assignmentId: "assignmentId",
-    id: "id",
+    projectId: "projectId",
   },
 });
 ```
@@ -57,7 +57,7 @@ result = photon.projects.platforms.release_whatsapp_shared_line_assignment(
     ReleaseWhatsappSharedLineAssignmentInput.model_validate({
         "path": {
             "assignmentId": "assignmentId",
-            "id": "id",
+            "projectId": "projectId",
         },
     })
 )
@@ -71,7 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .release_whatsapp_shared_line_assignment("assignmentId".to_owned(), "id".to_owned())
+    .release_whatsapp_shared_line_assignment("assignmentId".to_owned(), "projectId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -89,7 +89,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.ReleaseWhatsappSharedLineAssignment(ctx, &photonapi.ReleaseWhatsappSharedLineAssignmentParams{
 	AssignmentID: "assignmentId",
-	ID: "id",
+	ProjectID: "projectId",
 })
 if err != nil {
 	return err
@@ -103,11 +103,11 @@ _ = result
 ```json 200
 {
   "assignedPhoneNumber": "string",
-  "assignmentId": "string",
   "createdAt": "2026-01-01T00:00:00.000Z",
   "email": "string",
   "firstName": "string",
   "handle": "string",
+  "id": "string",
   "lastName": "string",
   "optIn": {
     "receivedAt": "2026-01-01T00:00:00.000Z",
@@ -129,11 +129,11 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="assignmentId" type={"string"} required>
-
+The shared line assignment's ID, `pho_asg_…`.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
 </ParamField>
 
 
@@ -144,10 +144,6 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="assignedPhoneNumber" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="assignmentId" type={"string"} required>
 
 </ResponseField>
 
@@ -164,6 +160,10 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 </ResponseField>
 
 <ResponseField name="handle" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 

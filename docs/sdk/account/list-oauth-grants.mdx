@@ -1,0 +1,151 @@
+---
+title: "List OAuth grants"
+icon: arrow-down-left
+description: "List OAuth grants: listOAuthGrants in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/account/oauth/grants`
+
+Lists the applications the authenticated user has connected: one grant per connection, each to one organization and to all or selected projects.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.account.listOAuthGrants(input?: ListOAuthGrantsInput, options?: RequestOptions): Promise<ListOAuthGrantsOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.account.list_oauth_grants(input: ListOAuthGrantsInput | None = None, *, options: RequestOptions | None = None) -> models.ListOAuthGrantsResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.list_oauth_grants(params: Option<ListOauthGrantsParams>).await -> Result<ResponseValue<types::ListOAuthGrantsResponse>, Error<ListOauthGrantsError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Account.ListOAuthGrants(ctx context.Context, params *ListOAuthGrantsParams, opts ...RequestOption) (*ListOAuthGrantsResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.account.listOAuthGrants();
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.account.list_oauth_grants()
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .list_oauth_grants(None)
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Account.ListOAuthGrants(ctx, nil)
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "grants": [
+    {
+      "client": {
+        "id": "string",
+        "idHost": null,
+        "name": null,
+        "privacyPolicyUrl": null,
+        "redirectHost": null,
+        "source": null,
+        "termsOfServiceUrl": null,
+        "verified": true,
+        "websiteUrl": null
+      },
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "id": "string",
+      "organizationId": "string",
+      "projectScope": {
+        "mode": "all"
+      },
+      "scopes": [
+        "string"
+      ]
+    }
+  ],
+  "nextPageToken": "string"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField query="pageSize" type={"integer"}>
+How many grants a page holds at most. Defaults to 50.
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+nextPageToken of the page before. Omit it for the first page. Opaque: do not build one.
+</ParamField>
+
+
+## Returns
+
+**`200`** One page of the user's active grants. ListOAuthGrantsResponse
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="grants" type={"array of OAuthGrant"} required>
+One page of the user's active grants, newest first.
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass as pageToken to read the next page. Omitted on the last page.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

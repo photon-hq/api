@@ -69,6 +69,8 @@ jobs:
           TAG: ${{ steps.plan.outputs.tag }}
           VERSION: ${{ steps.plan.outputs.version }}
         run: |
+          npm ci --ignore-scripts
+          npm run check:source
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json"
           test "$(jq -r .author.login "$RUNNER_TEMP/release.json")" = "$RELEASE_APP" || { echo "::error::$TAG was not released by $RELEASE_APP"; exit 1; }
           test "$(jq -r .draft "$RUNNER_TEMP/release.json")" = false
