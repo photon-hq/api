@@ -6,7 +6,7 @@ description: "Create webhook destination: createWebhookDestination in the TypeSc
 
 `POST /v1/projects/{projectId}/webhooks/destinations`
 
-Creates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The response includes the signing secret, which is returned only in this response and in idempotent replays of it, never by destination reads; store it securely for signature verification. The API version must be selectable and selected event types must belong to that version's catalog. Supply the required Idempotency-Key header.
+Creates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The initial 201 response includes the signing secret once, never in destination reads; store it securely for signature verification. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 201 with signingSecret set to null and Idempotent-Replayed: true without creating a second destination, and if the initial response is lost you must rotate the signing secret or recreate the destination. The API version must be selectable and selected event types must belong to that version's catalog.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.create_webhook_destination(input: CreateWebhookDestinationInput,
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_webhook_destination(idempotency_key: String, project_id: String, body: &types::CreateWebhookDestinationRequest).await -> Result<ResponseValue<types::CreateWebhookDestinationResponse>, Error<CreateWebhookDestinationError>>
+client.create_webhook_destination(project_id: String, params: Option<CreateWebhookDestinationParams>, body: &types::CreateWebhookDestinationRequest).await -> Result<ResponseValue<types::CreateWebhookDestinationResponse>, Error<CreateWebhookDestinationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -41,9 +41,6 @@ const photon = new Photon({
 const result = await photon.projects.createWebhookDestination({
   path: {
     projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
-  },
-  headers: {
-    idempotencyKey: "idempotencyKey",
   },
   body: {
     apiVersion: "2026-07-01",
@@ -66,9 +63,6 @@ result = photon.projects.create_webhook_destination(
         "path": {
             "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "apiVersion": "2026-07-01",
             "enabledEvents": [],
@@ -88,8 +82,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_webhook_destination(
-        "idempotencyKey".to_owned(),
         "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "apiVersion": "2026-07-01",
             "enabledEvents": [],
@@ -123,7 +117,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.CreateWebhookDestination(ctx, &photonapi.CreateWebhookDestinationParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 	Body: body,
 })
@@ -153,7 +146,7 @@ _ = result
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "url": "https://example.com"
   },
-  "signingSecret": "string"
+  "signingSecret": null
 }
 ```
 
@@ -165,7 +158,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -203,15 +196,15 @@ HTTPS URL that receives the deliveries, without credentials or a fragment.
 
 ## Returns
 
-**`201`** The created destination and its signing secret. CreateWebhookDestinationResponse
+**`201`** The created destination and its one-time signing secret, or a null signing secret on an idempotent replay. CreateWebhookDestinationResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="destination" type={"WebhookDestination"} required>
 
 </ResponseField>
 
-<ResponseField name="signingSecret" type={"string"} required>
+<ResponseField name="signingSecret" type={"string | null"} required>
 
 </ResponseField>
 

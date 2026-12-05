@@ -6,7 +6,7 @@ description: "Purchase SMS number: purchaseSmsNumber in the TypeScript, Python, 
 
 `POST /v1/projects/{projectId}/platforms/sms/numbers`
 
-Buys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. The Idempotency-Key is required and permanent: repeating it returns the same operation forever, never a second number. A further number always needs a NEW key, including while others are still running. An optional promotionCode is redeemed with the number's charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `&#123; code: "promotion_code_rejected", detail: &lt;why> &#125;`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.
+Buys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, never a second number. A further number needs a new key or no key, including while others are still running. An optional promotionCode is redeemed with the number's charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `&#123; code: "promotion_code_rejected", detail: &lt;why> &#125;`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.platforms.purchase_sms_number(input: PurchaseSmsNumberInput, *, 
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.purchase_sms_number(idempotency_key: String, project_id: String, body: &types::PurchaseSmsNumberRequest).await -> Result<ResponseValue<types::Operation>, Error<PurchaseSmsNumberError>>
+client.purchase_sms_number(project_id: String, params: Option<PurchaseSmsNumberParams>, body: &types::PurchaseSmsNumberRequest).await -> Result<ResponseValue<types::Operation>, Error<PurchaseSmsNumberError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.projects.platforms.purchaseSmsNumber({
   path: {
     projectId: "projectId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     countryCode: "US",
   },
@@ -63,9 +60,6 @@ result = photon.projects.platforms.purchase_sms_number(
         "path": {
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "countryCode": "US",
         },
@@ -82,8 +76,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .purchase_sms_number(
-        "idempotencyKey".to_owned(),
         "projectId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "countryCode": "US",
         }))?,
@@ -111,7 +105,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.Platforms.PurchaseSmsNumber(ctx, &photonapi.PurchaseSmsNumberParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "projectId",
 	Body: body,
 })
@@ -159,7 +152,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -187,7 +180,7 @@ A promotion code to redeem with this number's charge. Billing takes a fixed amou
 
 **`202`** The purchase was accepted and is running. GET the Location after the Retry-After interval until `state` is terminal; the response there carries the number once it exists. Operation
 
-Headers: `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="cancellable" type={"boolean"} required>
 

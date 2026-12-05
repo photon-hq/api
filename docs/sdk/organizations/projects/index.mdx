@@ -112,7 +112,7 @@ client.get_project_closure_status(organization_id: String, project_id: String).a
 **[Create project](/api-client/sdk/organizations/projects/create)**
 
 ```rust Rust
-client.create_project(idempotency_key: String, organization_id: String, body: &types::CreateProjectRequest).await -> Result<ResponseValue<CreateProjectResponse>, Error<CreateProjectError>>
+client.create_project(organization_id: String, params: Option<CreateProjectParams>, body: &types::CreateProjectRequest).await -> Result<ResponseValue<CreateProjectResponse>, Error<CreateProjectError>>
 ```
 `POST /v1/organizations/{organizationId}/projects`
 
@@ -163,7 +163,7 @@ client.Organizations.Projects.Create(ctx context.Context, params *CreateProjectP
 
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+Pass as pageToken to read the next page. Omitted on the last page.
 </ResponseField>
 
 <ResponseField name="projects" type={"array of Project"} required>

@@ -6,7 +6,7 @@ description: "Update agent profile: updateAgentProfile in the TypeScript, Python
 
 `PATCH /v1/projects/{projectId}/agent-profile`
 
-Updates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project. Supply the required Idempotency-Key header.
+Updates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.agent_profile.update(input: UpdateAgentProfileInput, *, options:
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_agent_profile(idempotency_key: String, project_id: String, body: &types::UpdateAgentProfileRequest).await -> Result<ResponseValue<types::AgentProfile>, Error<UpdateAgentProfileError>>
+client.update_agent_profile(project_id: String, body: &types::UpdateAgentProfileRequest).await -> Result<ResponseValue<types::AgentProfile>, Error<UpdateAgentProfileError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.projects.agentProfile.update({
   path: {
     projectId: "projectId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     firstName: "firstName",
   },
@@ -63,9 +60,6 @@ result = photon.projects.agent_profile.update(
         "path": {
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "firstName": "firstName",
         },
@@ -82,7 +76,6 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_agent_profile(
-        "idempotencyKey".to_owned(),
         "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "firstName": "firstName",
@@ -111,7 +104,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.AgentProfile.Update(ctx, &photonapi.UpdateAgentProfileParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "projectId",
 	Body: body,
 })
@@ -138,10 +130,6 @@ _ = result
 
 <ParamField header="Photon-Version" type={"PhotonVersion"}>
 Selects the API contract date. Without it, the request is served as 2026-07-01.
-</ParamField>
-
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>

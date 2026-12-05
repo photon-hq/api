@@ -6,7 +6,7 @@ description: "Assign or replace SMS line campaign: assignSmsLineCampaign in the 
 
 `PUT /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
-Attach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires a permanent Idempotency-Key and the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
+Attach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.platforms.assign_sms_line_campaign(input: AssignSmsLineCampaignI
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.assign_sms_line_campaign(idempotency_key: String, project_id: String, resource_id: String, body: &types::AssignSmsLineCampaignRequest).await -> Result<ResponseValue<AssignSmsLineCampaignResponse>, Error<AssignSmsLineCampaignError>>
+client.assign_sms_line_campaign(project_id: String, resource_id: String, body: &types::AssignSmsLineCampaignRequest).await -> Result<ResponseValue<AssignSmsLineCampaignResponse>, Error<AssignSmsLineCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -43,9 +43,6 @@ const result = await photon.projects.platforms.assignSmsLineCampaign({
     projectId: "projectId",
     resourceId: "resourceId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     campaignId: "campaignId",
     expectedVersion: 1,
@@ -66,9 +63,6 @@ result = photon.projects.platforms.assign_sms_line_campaign(
             "projectId": "projectId",
             "resourceId": "resourceId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "campaignId": "campaignId",
             "expectedVersion": 1,
@@ -86,7 +80,6 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .assign_sms_line_campaign(
-        "idempotencyKey".to_owned(),
         "projectId".to_owned(),
         "resourceId".to_owned(),
         &serde_json::from_value(serde_json::json!({
@@ -118,7 +111,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.Platforms.AssignSmsLineCampaign(ctx, &photonapi.AssignSmsLineCampaignParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "projectId",
 	ResourceID: "resourceId",
 	Body: body,
@@ -194,10 +186,6 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
-</ParamField>
-
 <ParamField path="projectId" type={"string"} required>
 The project's ID, `pho_prj_…`.
 </ParamField>
@@ -220,7 +208,7 @@ The line's current campaign assignment `version`, as `GET /v1/projects/&#123;pro
 
 ## Returns
 
-**`200`** The original terminal operation on an authorized replay. No Retry-After is emitted. Operation
+**`200`** The terminal operation when the desired campaign state is already current. No Retry-After is emitted. Operation
 
 Headers: `Cache-Control`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

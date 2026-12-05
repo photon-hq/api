@@ -6,7 +6,7 @@ description: "Change plan: changePlan in the TypeScript, Python, Rust and Go cli
 
 `POST /v1/organizations/{organizationId}/billing/projects/{projectId}/purchase`
 
-Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. Supply the required Idempotency-Key header. Supply both organizationId and projectId to select the project within its organization.
+Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.billing.change_plan(input: ChangePlanInput, *, options: Req
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.change_plan(idempotency_key: String, organization_id: String, project_id: String, body: &types::ChangePlanRequest).await -> Result<ResponseValue<ChangePlanResponse>, Error<ChangePlanError>>
+client.change_plan(organization_id: String, project_id: String, params: Option<ChangePlanParams>, body: &types::ChangePlanRequest).await -> Result<ResponseValue<ChangePlanResponse>, Error<ChangePlanError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -43,9 +43,6 @@ const result = await photon.organizations.billing.changePlan({
     organizationId: "organizationId",
     projectId: "projectId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     category: "category",
     planCode: "planCode",
@@ -66,9 +63,6 @@ result = photon.organizations.billing.change_plan(
             "organizationId": "organizationId",
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "category": "category",
             "planCode": "planCode",
@@ -86,9 +80,9 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .change_plan(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
         "projectId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "category": "category",
             "planCode": "planCode",
@@ -118,7 +112,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.Billing.ChangePlan(ctx, &photonapi.ChangePlanParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	ProjectID: "projectId",
 	Body: body,
@@ -170,7 +163,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -202,7 +195,7 @@ A promotion code the customer entered, matched ignoring case. It is redeemed wit
 
 **`200`** The idempotency key resolved to an operation that is already terminal. TerminalBillingOperation
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 **One of: SucceededBillingOperation**
 
@@ -274,7 +267,7 @@ Terminal. Failure contains a stable code and retryability.
 
 **`202`** Plan change accepted. Poll the returned operation until it succeeds or fails. PendingBillingOperation
 
-Headers: `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="failure" type={"null"} required>
 

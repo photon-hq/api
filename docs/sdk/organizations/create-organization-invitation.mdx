@@ -177,7 +177,7 @@ Role the invitee gets on accepting. The Admin and Owner roles can't be invited.
 
 **`201`** Invitation applies to all current and future projects. No token is returned. CreateOrganizationInvitationResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="acceptedAt" type={"string (date-time) | null"} required>
 

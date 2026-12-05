@@ -150,7 +150,7 @@ Where the portal sends the user after setup: an absolute URL on an allowed Photo
 
 **`200`** Short-lived provider setup link. CreateOrganizationSsoPortalLinkResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="url" type={"string"} required>
 

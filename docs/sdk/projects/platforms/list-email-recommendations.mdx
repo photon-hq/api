@@ -6,7 +6,7 @@ description: "List email recommendations: listEmailRecommendations in the TypeSc
 
 `GET /v1/projects/{projectId}/platforms/email/recommendations`
 
-Reads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until hasMore is false; observations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project.
+Reads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until it is absent; domainObservations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -108,17 +108,14 @@ _ = result
       "observedAt": "2026-01-01T00:00:00Z"
     }
   },
-  "domainPage": {
-    "hasMore": true,
-    "nextPageToken": "string",
-    "observations": [
-      {
-        "observationStatus": "current",
-        "observedAt": "2026-01-01T00:00:00Z",
-        "resourceId": "string"
-      }
-    ]
-  },
+  "domainObservations": [
+    {
+      "observationStatus": "current",
+      "observedAt": "2026-01-01T00:00:00Z",
+      "resourceId": "string"
+    }
+  ],
+  "nextPageToken": "string",
   "readAt": "2026-01-01T00:00:00Z",
   "recommendations": [
     {
@@ -154,11 +151,11 @@ The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-The most domain observations to return in one page, from 1 to 200. Project and organization recommendations repeat on every page.
+The most domain observations to return in one page, from 1 to 200. Defaults to 50. Project and organization recommendations repeat on every page.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
-The `domainPage.nextPageToken` from the previous page. Omit it to get the first page.
+The `nextPageToken` from the previous page. Omit it to get the first page.
 </ParamField>
 
 
@@ -172,8 +169,12 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 
 </ResponseField>
 
-<ResponseField name="domainPage" type={"EmailRecommendationsDomainPage"} required>
+<ResponseField name="domainObservations" type={"array of EmailDomainObservation"} required>
 
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass it as `pageToken` to get the next page of domain observations. Omitted on the last page.
 </ResponseField>
 
 <ResponseField name="readAt" type={"string (date-time)"} required>

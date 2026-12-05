@@ -28,16 +28,10 @@ export const AcceptOrganizationInvitationOutputSchemas: OutputSchemas<AcceptOrga
 export const AssignSmsLineCampaignInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zAssignSmsLineCampaignBody,
     path: GeneratedZod.zAssignSmsLineCampaignPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zAssignSmsLineCampaignHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type AssignSmsLineCampaignInput = {
     body: WireTypes.AssignSmsLineCampaignData["body"];
     path: NonNullable<WireTypes.AssignSmsLineCampaignData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.AssignSmsLineCampaignData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const AssignSmsLineCampaignOutputSchema = GeneratedZod.zOperation;
@@ -114,13 +108,13 @@ export const ChangePlanInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zChangePlanPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zChangePlanHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type ChangePlanInput = {
     body: WireTypes.ChangePlanData["body"];
     path: NonNullable<WireTypes.ChangePlanData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.ChangePlanData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.ChangePlanData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -202,16 +196,10 @@ export const CommitAccountProfilePictureOutputSchemas: OutputSchemas<CommitAccou
 export const CommitAgentProfileAvatarInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zCommitAgentProfileAvatarBody,
     path: GeneratedZod.zCommitAgentProfileAvatarPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zCommitAgentProfileAvatarHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type CommitAgentProfileAvatarInput = {
     body: WireTypes.CommitAgentProfileAvatarData["body"];
     path: NonNullable<WireTypes.CommitAgentProfileAvatarData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.CommitAgentProfileAvatarData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const CommitAgentProfileAvatarOutputSchema = GeneratedZod.zAgentProfile;
@@ -246,13 +234,13 @@ export const ConfigureVoiceProfileOutboundInputSchema = /* @__PURE__ */ (() => z
     path: GeneratedZod.zConfigureVoiceProfileOutboundPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zConfigureVoiceProfileOutboundHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type ConfigureVoiceProfileOutboundInput = {
     body: WireTypes.ConfigureVoiceProfileOutboundData["body"];
     path: NonNullable<WireTypes.ConfigureVoiceProfileOutboundData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.ConfigureVoiceProfileOutboundData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.ConfigureVoiceProfileOutboundData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -268,13 +256,13 @@ export const ConnectEmailDomainInputSchema = /* @__PURE__ */ (() => z.strictObje
     path: GeneratedZod.zConnectEmailDomainPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zConnectEmailDomainHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type ConnectEmailDomainInput = {
     body: WireTypes.ConnectEmailDomainData["body"];
     path: NonNullable<WireTypes.ConnectEmailDomainData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.ConnectEmailDomainData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.ConnectEmailDomainData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -289,13 +277,13 @@ export const ConnectTelegramBotInputSchema = /* @__PURE__ */ (() => z.strictObje
     path: GeneratedZod.zConnectTelegramBotPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zConnectTelegramBotHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type ConnectTelegramBotInput = {
     body: WireTypes.ConnectTelegramBotData["body"];
     path: NonNullable<WireTypes.ConnectTelegramBotData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.ConnectTelegramBotData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.ConnectTelegramBotData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -442,19 +430,6 @@ export const CreateAgentProfileAvatarUploadOutputSchemas: OutputSchemas<CreateAg
     "201": GeneratedZod.zAgentProfileAvatarUpload,
 }))();
 
-export const CreateAppInstallationRequestInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    body: GeneratedZod.zCreateAppInstallationRequestBody,
-}))();
-export type CreateAppInstallationRequestInput = {
-    body: WireTypes.CreateAppInstallationRequestData["body"];
-};
-
-export const CreateAppInstallationRequestOutputSchema = GeneratedZod.zCreateAppInstallationRequestResponse;
-export type CreateAppInstallationRequestOutput = z.output<typeof CreateAppInstallationRequestOutputSchema>;
-export const CreateAppInstallationRequestOutputSchemas: OutputSchemas<CreateAppInstallationRequestOutput> = /* @__PURE__ */ (() => ({
-    "201": GeneratedZod.zCreateAppInstallationRequestResponse,
-}))();
-
 export const CreateDefaultVoiceProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zCreateDefaultVoiceProfileBody,
     path: GeneratedZod.zCreateDefaultVoiceProfilePath.strict(),
@@ -586,14 +561,14 @@ export const CreateOrGetSpaceInputSchema = /* @__PURE__ */ (() => z.strictObject
     body: GeneratedZod.zCreateOrGetSpaceBody,
     path: GeneratedZod.zCreateOrGetSpacePath.strict(),
     headers: z.strictObject({
-        "idempotency-key": GeneratedZod.zCreateOrGetSpaceHeaders.shape["idempotency-key"],
-    }),
+        idempotencyKey: GeneratedZod.zCreateOrGetSpaceHeaders.shape["Idempotency-Key"],
+    }).optional(),
 }))();
 export type CreateOrGetSpaceInput = {
     body: WireTypes.CreateOrGetSpaceData["body"];
     path: NonNullable<WireTypes.CreateOrGetSpaceData["path"]>;
-    headers: {
-        "idempotency-key": NonNullable<WireTypes.CreateOrGetSpaceData["headers"]>["idempotency-key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateOrGetSpaceData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -625,13 +600,13 @@ export const CreateProjectInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zCreateProjectPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zCreateProjectHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type CreateProjectInput = {
     body: WireTypes.CreateProjectData["body"];
     path: NonNullable<WireTypes.CreateProjectData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.CreateProjectData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateProjectData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -647,13 +622,13 @@ export const CreateProjectApiKeyInputSchema = /* @__PURE__ */ (() => z.strictObj
     path: GeneratedZod.zCreateProjectApiKeyPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zCreateProjectApiKeyHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type CreateProjectApiKeyInput = {
     body: WireTypes.CreateProjectApiKeyData["body"];
     path: NonNullable<WireTypes.CreateProjectApiKeyData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.CreateProjectApiKeyData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateProjectApiKeyData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -706,18 +681,40 @@ export const CreateServiceIdentityApiKeyOutputSchemas: OutputSchemas<CreateServi
     "201": GeneratedZod.zCreateServiceIdentityApiKeyCreatedResponse,
 }))();
 
+export const CreateServiceIdentityM2MClientInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zCreateServiceIdentityM2MClientBody,
+    path: GeneratedZod.zCreateServiceIdentityM2MClientPath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zCreateServiceIdentityM2MClientHeaders.shape["Idempotency-Key"],
+    }).optional(),
+}))();
+export type CreateServiceIdentityM2MClientInput = {
+    body: WireTypes.CreateServiceIdentityM2MClientData["body"];
+    path: NonNullable<WireTypes.CreateServiceIdentityM2MClientData["path"]>;
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateServiceIdentityM2MClientData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const CreateServiceIdentityM2MClientOutputSchema = /* @__PURE__ */ (() => z.union([GeneratedZod.zCreateServiceIdentityM2MClientResponse, GeneratedZod.zCreateServiceIdentityM2MClientCreatedResponse]))();
+export type CreateServiceIdentityM2MClientOutput = z.output<typeof CreateServiceIdentityM2MClientOutputSchema>;
+export const CreateServiceIdentityM2MClientOutputSchemas: OutputSchemas<CreateServiceIdentityM2MClientOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zCreateServiceIdentityM2MClientResponse,
+    "201": GeneratedZod.zCreateServiceIdentityM2MClientCreatedResponse,
+}))();
+
 export const CreateSharedLineAssignmentInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zCreateSharedLineAssignmentBody,
     path: GeneratedZod.zCreateSharedLineAssignmentPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zCreateSharedLineAssignmentHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type CreateSharedLineAssignmentInput = {
     body: WireTypes.CreateSharedLineAssignmentData["body"];
     path: NonNullable<WireTypes.CreateSharedLineAssignmentData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.CreateSharedLineAssignmentData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateSharedLineAssignmentData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -725,6 +722,48 @@ export const CreateSharedLineAssignmentOutputSchema = GeneratedZod.zSharedLineAs
 export type CreateSharedLineAssignmentOutput = z.output<typeof CreateSharedLineAssignmentOutputSchema>;
 export const CreateSharedLineAssignmentOutputSchemas: OutputSchemas<CreateSharedLineAssignmentOutput> = /* @__PURE__ */ (() => ({
     "201": GeneratedZod.zSharedLineAssignment,
+}))();
+
+export const CreateTenDlcBrandInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zCreateTenDlcBrandBody,
+    path: GeneratedZod.zCreateTenDlcBrandPath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zCreateTenDlcBrandHeaders.shape["Idempotency-Key"],
+    }),
+}))();
+export type CreateTenDlcBrandInput = {
+    body: WireTypes.CreateTenDlcBrandData["body"];
+    path: NonNullable<WireTypes.CreateTenDlcBrandData["path"]>;
+    headers: {
+        idempotencyKey: NonNullable<WireTypes.CreateTenDlcBrandData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const CreateTenDlcBrandOutputSchema = GeneratedZod.zCreateTenDlcBrandResponse;
+export type CreateTenDlcBrandOutput = z.output<typeof CreateTenDlcBrandOutputSchema>;
+export const CreateTenDlcBrandOutputSchemas: OutputSchemas<CreateTenDlcBrandOutput> = /* @__PURE__ */ (() => ({
+    "202": GeneratedZod.zCreateTenDlcBrandResponse,
+}))();
+
+export const CreateTenDlcCampaignInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zCreateTenDlcCampaignBody,
+    path: GeneratedZod.zCreateTenDlcCampaignPath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zCreateTenDlcCampaignHeaders.shape["Idempotency-Key"],
+    }),
+}))();
+export type CreateTenDlcCampaignInput = {
+    body: WireTypes.CreateTenDlcCampaignData["body"];
+    path: NonNullable<WireTypes.CreateTenDlcCampaignData["path"]>;
+    headers: {
+        idempotencyKey: NonNullable<WireTypes.CreateTenDlcCampaignData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const CreateTenDlcCampaignOutputSchema = GeneratedZod.zCreateTenDlcCampaignResponse;
+export type CreateTenDlcCampaignOutput = z.output<typeof CreateTenDlcCampaignOutputSchema>;
+export const CreateTenDlcCampaignOutputSchemas: OutputSchemas<CreateTenDlcCampaignOutput> = /* @__PURE__ */ (() => ({
+    "202": GeneratedZod.zCreateTenDlcCampaignResponse,
 }))();
 
 export const CreateVoiceProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -747,13 +786,13 @@ export const CreateWebhookDestinationInputSchema = /* @__PURE__ */ (() => z.stri
     path: GeneratedZod.zCreateWebhookDestinationPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zCreateWebhookDestinationHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type CreateWebhookDestinationInput = {
     body: WireTypes.CreateWebhookDestinationData["body"];
     path: NonNullable<WireTypes.CreateWebhookDestinationData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.CreateWebhookDestinationData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateWebhookDestinationData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -768,13 +807,13 @@ export const CreateWhatsappSharedLineAssignmentInputSchema = /* @__PURE__ */ (()
     path: GeneratedZod.zCreateWhatsappSharedLineAssignmentPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zCreateWhatsappSharedLineAssignmentHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type CreateWhatsappSharedLineAssignmentInput = {
     body: WireTypes.CreateWhatsappSharedLineAssignmentData["body"];
     path: NonNullable<WireTypes.CreateWhatsappSharedLineAssignmentData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.CreateWhatsappSharedLineAssignmentData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateWhatsappSharedLineAssignmentData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -789,13 +828,13 @@ export const CreateWhatsappVoipSenderInputSchema = /* @__PURE__ */ (() => z.stri
     path: GeneratedZod.zCreateWhatsappVoipSenderPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zCreateWhatsappVoipSenderHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type CreateWhatsappVoipSenderInput = {
     body: WireTypes.CreateWhatsappVoipSenderData["body"];
     path: NonNullable<WireTypes.CreateWhatsappVoipSenderData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.CreateWhatsappVoipSenderData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateWhatsappVoipSenderData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -837,21 +876,34 @@ export const DeleteOrganizationOauthClientOutputSchemas: OutputSchemas<DeleteOrg
 
 export const DeleteProjectInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zDeleteProjectPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zDeleteProjectHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type DeleteProjectInput = {
     path: NonNullable<WireTypes.DeleteProjectData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.DeleteProjectData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const DeleteProjectOutputSchema = GeneratedZod.zProject;
 export type DeleteProjectOutput = z.output<typeof DeleteProjectOutputSchema>;
 export const DeleteProjectOutputSchemas: OutputSchemas<DeleteProjectOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zProject,
+}))();
+
+export const DeleteServiceIdentityCredentialInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zDeleteServiceIdentityCredentialPath.strict(),
+    headers: z.strictObject({
+        "if-match": GeneratedZod.zDeleteServiceIdentityCredentialHeaders.shape["if-match"],
+    }).optional(),
+}))();
+export type DeleteServiceIdentityCredentialInput = {
+    path: NonNullable<WireTypes.DeleteServiceIdentityCredentialData["path"]>;
+    headers?: {
+        "if-match"?: NonNullable<WireTypes.DeleteServiceIdentityCredentialData["headers"]>["if-match"];
+    };
+};
+
+export const DeleteServiceIdentityCredentialOutputSchema = z.undefined();
+export type DeleteServiceIdentityCredentialOutput = z.output<typeof DeleteServiceIdentityCredentialOutputSchema>;
+export const DeleteServiceIdentityCredentialOutputSchemas: OutputSchemas<DeleteServiceIdentityCredentialOutput> = /* @__PURE__ */ (() => ({
+    "204": z.undefined(),
 }))();
 
 export const DeleteVoiceProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -959,15 +1011,9 @@ export const DisableOrganizationSsoOutputSchemas: OutputSchemas<DisableOrganizat
 
 export const DisconnectWhatsappBusinessAccountInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zDisconnectWhatsappBusinessAccountPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zDisconnectWhatsappBusinessAccountHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type DisconnectWhatsappBusinessAccountInput = {
     path: NonNullable<WireTypes.DisconnectWhatsappBusinessAccountData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.DisconnectWhatsappBusinessAccountData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const DisconnectWhatsappBusinessAccountOutputSchema = GeneratedZod.zOperation;
@@ -1075,6 +1121,32 @@ export const GetDefaultVoiceProfileOutputSchema = GeneratedZod.zVoiceProfile;
 export type GetDefaultVoiceProfileOutput = z.output<typeof GetDefaultVoiceProfileOutputSchema>;
 export const GetDefaultVoiceProfileOutputSchemas: OutputSchemas<GetDefaultVoiceProfileOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zVoiceProfile,
+}))();
+
+export const GetDeveloperOtelQuerySchemaInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetDeveloperOtelQuerySchemaPath.strict(),
+}))();
+export type GetDeveloperOtelQuerySchemaInput = {
+    path: NonNullable<WireTypes.GetDeveloperOtelQuerySchemaData["path"]>;
+};
+
+export const GetDeveloperOtelQuerySchemaOutputSchema = GeneratedZod.zGetDeveloperOtelQuerySchemaResponse;
+export type GetDeveloperOtelQuerySchemaOutput = z.output<typeof GetDeveloperOtelQuerySchemaOutputSchema>;
+export const GetDeveloperOtelQuerySchemaOutputSchemas: OutputSchemas<GetDeveloperOtelQuerySchemaOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zGetDeveloperOtelQuerySchemaResponse,
+}))();
+
+export const GetDeveloperTraceInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetDeveloperTracePath.strict(),
+}))();
+export type GetDeveloperTraceInput = {
+    path: NonNullable<WireTypes.GetDeveloperTraceData["path"]>;
+};
+
+export const GetDeveloperTraceOutputSchema = GeneratedZod.zGetDeveloperTraceResponse;
+export type GetDeveloperTraceOutput = z.output<typeof GetDeveloperTraceOutputSchema>;
+export const GetDeveloperTraceOutputSchemas: OutputSchemas<GetDeveloperTraceOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zGetDeveloperTraceResponse,
 }))();
 
 export const GetEffectiveTermsInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -1374,6 +1446,19 @@ export const GetServiceIdentityOutputSchemas: OutputSchemas<GetServiceIdentityOu
     "200": GeneratedZod.zGetServiceIdentityResponse,
 }))();
 
+export const GetServiceIdentityCredentialInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetServiceIdentityCredentialPath.strict(),
+}))();
+export type GetServiceIdentityCredentialInput = {
+    path: NonNullable<WireTypes.GetServiceIdentityCredentialData["path"]>;
+};
+
+export const GetServiceIdentityCredentialOutputSchema = GeneratedZod.zGetServiceIdentityCredentialResponse;
+export type GetServiceIdentityCredentialOutput = z.output<typeof GetServiceIdentityCredentialOutputSchema>;
+export const GetServiceIdentityCredentialOutputSchemas: OutputSchemas<GetServiceIdentityCredentialOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zGetServiceIdentityCredentialResponse,
+}))();
+
 export const GetSharedLineAssignmentInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zGetSharedLineAssignmentPath.strict(),
 }))();
@@ -1433,6 +1518,19 @@ export const GetSsoSubscriptionOutputSchemas: OutputSchemas<GetSsoSubscriptionOu
     "200": GeneratedZod.zGetSsoSubscriptionResponse,
 }))();
 
+export const GetTenDlcBrandInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetTenDlcBrandPath.strict(),
+}))();
+export type GetTenDlcBrandInput = {
+    path: NonNullable<WireTypes.GetTenDlcBrandData["path"]>;
+};
+
+export const GetTenDlcBrandOutputSchema = GeneratedZod.zGetTenDlcBrandResponse;
+export type GetTenDlcBrandOutput = z.output<typeof GetTenDlcBrandOutputSchema>;
+export const GetTenDlcBrandOutputSchemas: OutputSchemas<GetTenDlcBrandOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zGetTenDlcBrandResponse,
+}))();
+
 export const GetTenDlcBrandOtpInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zGetTenDlcBrandOtpPath.strict(),
 }))();
@@ -1444,6 +1542,19 @@ export const GetTenDlcBrandOtpOutputSchema = GeneratedZod.zGetTenDlcBrandOtpResp
 export type GetTenDlcBrandOtpOutput = z.output<typeof GetTenDlcBrandOtpOutputSchema>;
 export const GetTenDlcBrandOtpOutputSchemas: OutputSchemas<GetTenDlcBrandOtpOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zGetTenDlcBrandOtpResponse,
+}))();
+
+export const GetTenDlcCampaignInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetTenDlcCampaignPath.strict(),
+}))();
+export type GetTenDlcCampaignInput = {
+    path: NonNullable<WireTypes.GetTenDlcCampaignData["path"]>;
+};
+
+export const GetTenDlcCampaignOutputSchema = GeneratedZod.zGetTenDlcCampaignResponse;
+export type GetTenDlcCampaignOutput = z.output<typeof GetTenDlcCampaignOutputSchema>;
+export const GetTenDlcCampaignOutputSchemas: OutputSchemas<GetTenDlcCampaignOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zGetTenDlcCampaignResponse,
 }))();
 
 export const GetUserInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -1634,6 +1745,36 @@ export const ListCreditActivityOutputSchema = GeneratedZod.zListCreditActivityRe
 export type ListCreditActivityOutput = z.output<typeof ListCreditActivityOutputSchema>;
 export const ListCreditActivityOutputSchemas: OutputSchemas<ListCreditActivityOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zListCreditActivityResponse,
+}))();
+
+export const ListDeveloperOtelLogsInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zListDeveloperOtelLogsPath.strict(),
+    query: GeneratedZod.zListDeveloperOtelLogsQuery.strict(),
+}))();
+export type ListDeveloperOtelLogsInput = {
+    path: NonNullable<WireTypes.ListDeveloperOtelLogsData["path"]>;
+    query: NonNullable<WireTypes.ListDeveloperOtelLogsData["query"]>;
+};
+
+export const ListDeveloperOtelLogsOutputSchema = GeneratedZod.zListDeveloperOtelLogsResponse;
+export type ListDeveloperOtelLogsOutput = z.output<typeof ListDeveloperOtelLogsOutputSchema>;
+export const ListDeveloperOtelLogsOutputSchemas: OutputSchemas<ListDeveloperOtelLogsOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zListDeveloperOtelLogsResponse,
+}))();
+
+export const ListDeveloperTracesInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zListDeveloperTracesPath.strict(),
+    query: GeneratedZod.zListDeveloperTracesQuery.strict(),
+}))();
+export type ListDeveloperTracesInput = {
+    path: NonNullable<WireTypes.ListDeveloperTracesData["path"]>;
+    query: NonNullable<WireTypes.ListDeveloperTracesData["query"]>;
+};
+
+export const ListDeveloperTracesOutputSchema = GeneratedZod.zListDeveloperTracesResponse;
+export type ListDeveloperTracesOutput = z.output<typeof ListDeveloperTracesOutputSchema>;
+export const ListDeveloperTracesOutputSchemas: OutputSchemas<ListDeveloperTracesOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zListDeveloperTracesResponse,
 }))();
 
 export const ListEmailRecommendationsInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -1966,6 +2107,64 @@ export const ListSpacesOutputSchemas: OutputSchemas<ListSpacesOutput> = /* @__PU
     "200": GeneratedZod.zSpacePage,
 }))();
 
+export const ListTenDlcBrandsInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zListTenDlcBrandsPath.strict(),
+    query: GeneratedZod.zListTenDlcBrandsQuery.strict().optional(),
+}))();
+export type ListTenDlcBrandsInput = {
+    path: NonNullable<WireTypes.ListTenDlcBrandsData["path"]>;
+    query?: NonNullable<WireTypes.ListTenDlcBrandsData["query"]>;
+};
+
+export const ListTenDlcBrandsOutputSchema = GeneratedZod.zListTenDlcBrandsResponse;
+export type ListTenDlcBrandsOutput = z.output<typeof ListTenDlcBrandsOutputSchema>;
+export const ListTenDlcBrandsOutputSchemas: OutputSchemas<ListTenDlcBrandsOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zListTenDlcBrandsResponse,
+}))();
+
+export const ListTenDlcCampaignReviewHistoryInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zListTenDlcCampaignReviewHistoryPath.strict(),
+    query: GeneratedZod.zListTenDlcCampaignReviewHistoryQuery.strict().optional(),
+}))();
+export type ListTenDlcCampaignReviewHistoryInput = {
+    path: NonNullable<WireTypes.ListTenDlcCampaignReviewHistoryData["path"]>;
+    query?: NonNullable<WireTypes.ListTenDlcCampaignReviewHistoryData["query"]>;
+};
+
+export const ListTenDlcCampaignReviewHistoryOutputSchema = GeneratedZod.zListTenDlcCampaignReviewHistoryResponse;
+export type ListTenDlcCampaignReviewHistoryOutput = z.output<typeof ListTenDlcCampaignReviewHistoryOutputSchema>;
+export const ListTenDlcCampaignReviewHistoryOutputSchemas: OutputSchemas<ListTenDlcCampaignReviewHistoryOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zListTenDlcCampaignReviewHistoryResponse,
+}))();
+
+export const ListTenDlcCampaignsInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zListTenDlcCampaignsPath.strict(),
+    query: GeneratedZod.zListTenDlcCampaignsQuery.strict().optional(),
+}))();
+export type ListTenDlcCampaignsInput = {
+    path: NonNullable<WireTypes.ListTenDlcCampaignsData["path"]>;
+    query?: NonNullable<WireTypes.ListTenDlcCampaignsData["query"]>;
+};
+
+export const ListTenDlcCampaignsOutputSchema = GeneratedZod.zListTenDlcCampaignsResponse;
+export type ListTenDlcCampaignsOutput = z.output<typeof ListTenDlcCampaignsOutputSchema>;
+export const ListTenDlcCampaignsOutputSchemas: OutputSchemas<ListTenDlcCampaignsOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zListTenDlcCampaignsResponse,
+}))();
+
+export const ListTenDlcCampaignUseCasesInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zListTenDlcCampaignUseCasesPath.strict(),
+}))();
+export type ListTenDlcCampaignUseCasesInput = {
+    path: NonNullable<WireTypes.ListTenDlcCampaignUseCasesData["path"]>;
+};
+
+export const ListTenDlcCampaignUseCasesOutputSchema = GeneratedZod.zListTenDlcCampaignUseCasesResponse;
+export type ListTenDlcCampaignUseCasesOutput = z.output<typeof ListTenDlcCampaignUseCasesOutputSchema>;
+export const ListTenDlcCampaignUseCasesOutputSchemas: OutputSchemas<ListTenDlcCampaignUseCasesOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zListTenDlcCampaignUseCasesResponse,
+}))();
+
 export const ListUsersInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zListUsersPath.strict(),
     query: GeneratedZod.zListUsersQuery.strict().optional(),
@@ -2054,9 +2253,11 @@ export const ListWebhookEventTypesOutputSchemas: OutputSchemas<ListWebhookEventT
 
 export const ListWhatsappAccountPhoneNumbersInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zListWhatsappAccountPhoneNumbersPath.strict(),
+    query: GeneratedZod.zListWhatsappAccountPhoneNumbersQuery.strict().optional(),
 }))();
 export type ListWhatsappAccountPhoneNumbersInput = {
     path: NonNullable<WireTypes.ListWhatsappAccountPhoneNumbersData["path"]>;
+    query?: NonNullable<WireTypes.ListWhatsappAccountPhoneNumbersData["query"]>;
 };
 
 export const ListWhatsappAccountPhoneNumbersOutputSchema = GeneratedZod.zListWhatsappAccountPhoneNumbersResponse;
@@ -2083,13 +2284,13 @@ export const ListWhatsappSharedLineAssignmentsOutputSchemas: OutputSchemas<ListW
 export const MarkMessageReadInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zMarkMessageReadPath.strict(),
     headers: z.strictObject({
-        "idempotency-key": GeneratedZod.zMarkMessageReadHeaders.shape["idempotency-key"],
-    }),
+        idempotencyKey: GeneratedZod.zMarkMessageReadHeaders.shape["Idempotency-Key"],
+    }).optional(),
 }))();
 export type MarkMessageReadInput = {
     path: NonNullable<WireTypes.MarkMessageReadData["path"]>;
-    headers: {
-        "idempotency-key": NonNullable<WireTypes.MarkMessageReadData["headers"]>["idempotency-key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.MarkMessageReadData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -2147,13 +2348,13 @@ export const ProvisionImessageDedicatedLineInputSchema = /* @__PURE__ */ (() => 
     path: GeneratedZod.zProvisionImessageDedicatedLinePath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zProvisionImessageDedicatedLineHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type ProvisionImessageDedicatedLineInput = {
     body: WireTypes.ProvisionImessageDedicatedLineData["body"];
     path: NonNullable<WireTypes.ProvisionImessageDedicatedLineData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.ProvisionImessageDedicatedLineData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.ProvisionImessageDedicatedLineData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -2168,13 +2369,13 @@ export const ProvisionWhatsappDedicatedLineInputSchema = /* @__PURE__ */ (() => 
     path: GeneratedZod.zProvisionWhatsappDedicatedLinePath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zProvisionWhatsappDedicatedLineHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type ProvisionWhatsappDedicatedLineInput = {
     body: WireTypes.ProvisionWhatsappDedicatedLineData["body"];
     path: NonNullable<WireTypes.ProvisionWhatsappDedicatedLineData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.ProvisionWhatsappDedicatedLineData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.ProvisionWhatsappDedicatedLineData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -2189,13 +2390,13 @@ export const PurchaseSmsNumberInputSchema = /* @__PURE__ */ (() => z.strictObjec
     path: GeneratedZod.zPurchaseSmsNumberPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zPurchaseSmsNumberHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type PurchaseSmsNumberInput = {
     body: WireTypes.PurchaseSmsNumberData["body"];
     path: NonNullable<WireTypes.PurchaseSmsNumberData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.PurchaseSmsNumberData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.PurchaseSmsNumberData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -2218,19 +2419,6 @@ export const QueryMessageMetricsOutputSchema = GeneratedZod.zQueryMessageMetrics
 export type QueryMessageMetricsOutput = z.output<typeof QueryMessageMetricsOutputSchema>;
 export const QueryMessageMetricsOutputSchemas: OutputSchemas<QueryMessageMetricsOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zQueryMessageMetricsResponse,
-}))();
-
-export const RedeemAppInstallationDeliveryInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    body: GeneratedZod.zRedeemAppInstallationDeliveryBody,
-}))();
-export type RedeemAppInstallationDeliveryInput = {
-    body: WireTypes.RedeemAppInstallationDeliveryData["body"];
-};
-
-export const RedeemAppInstallationDeliveryOutputSchema = GeneratedZod.zAppInstallationClient;
-export type RedeemAppInstallationDeliveryOutput = z.output<typeof RedeemAppInstallationDeliveryOutputSchema>;
-export const RedeemAppInstallationDeliveryOutputSchemas: OutputSchemas<RedeemAppInstallationDeliveryOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zAppInstallationClient,
 }))();
 
 export const RefreshOrganizationSsoConnectionInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -2410,21 +2598,36 @@ export const ResetAccountProfilePictureOutputSchemas: OutputSchemas<ResetAccount
 
 export const ResetAgentProfileAvatarInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zResetAgentProfileAvatarPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zResetAgentProfileAvatarHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type ResetAgentProfileAvatarInput = {
     path: NonNullable<WireTypes.ResetAgentProfileAvatarData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.ResetAgentProfileAvatarData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const ResetAgentProfileAvatarOutputSchema = GeneratedZod.zAgentProfile;
 export type ResetAgentProfileAvatarOutput = z.output<typeof ResetAgentProfileAvatarOutputSchema>;
 export const ResetAgentProfileAvatarOutputSchemas: OutputSchemas<ResetAgentProfileAvatarOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zAgentProfile,
+}))();
+
+export const ResubmitTenDlcCampaignInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zResubmitTenDlcCampaignBody,
+    path: GeneratedZod.zResubmitTenDlcCampaignPath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zResubmitTenDlcCampaignHeaders.shape["Idempotency-Key"],
+    }),
+}))();
+export type ResubmitTenDlcCampaignInput = {
+    body: WireTypes.ResubmitTenDlcCampaignData["body"];
+    path: NonNullable<WireTypes.ResubmitTenDlcCampaignData["path"]>;
+    headers: {
+        idempotencyKey: NonNullable<WireTypes.ResubmitTenDlcCampaignData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const ResubmitTenDlcCampaignOutputSchema = GeneratedZod.zResubmitTenDlcCampaignResponse;
+export type ResubmitTenDlcCampaignOutput = z.output<typeof ResubmitTenDlcCampaignOutputSchema>;
+export const ResubmitTenDlcCampaignOutputSchemas: OutputSchemas<ResubmitTenDlcCampaignOutput> = /* @__PURE__ */ (() => ({
+    "202": GeneratedZod.zResubmitTenDlcCampaignResponse,
 }))();
 
 export const RetryOrganizationConnectionSyncInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -2443,16 +2646,10 @@ export const RetryOrganizationConnectionSyncOutputSchemas: OutputSchemas<RetryOr
 export const RetryWebhookDeliveryInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zRetryWebhookDeliveryBody,
     path: GeneratedZod.zRetryWebhookDeliveryPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zRetryWebhookDeliveryHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type RetryWebhookDeliveryInput = {
     body: WireTypes.RetryWebhookDeliveryData["body"];
     path: NonNullable<WireTypes.RetryWebhookDeliveryData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.RetryWebhookDeliveryData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const RetryWebhookDeliveryOutputSchema = GeneratedZod.zRetryWebhookDeliveryResponse;
@@ -2512,23 +2709,55 @@ export const RevokeOrganizationInvitationOutputSchemas: OutputSchemas<RevokeOrga
     "200": GeneratedZod.zRevokeOrganizationInvitationResponse,
 }))();
 
+export const RevokeOrganizationOauthClientPreviousSecretInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zRevokeOrganizationOauthClientPreviousSecretPath.strict(),
+    headers: z.strictObject({
+        "if-match": GeneratedZod.zRevokeOrganizationOauthClientPreviousSecretHeaders.shape["if-match"],
+    }).optional(),
+}))();
+export type RevokeOrganizationOauthClientPreviousSecretInput = {
+    path: NonNullable<WireTypes.RevokeOrganizationOauthClientPreviousSecretData["path"]>;
+    headers?: {
+        "if-match"?: NonNullable<WireTypes.RevokeOrganizationOauthClientPreviousSecretData["headers"]>["if-match"];
+    };
+};
+
+export const RevokeOrganizationOauthClientPreviousSecretOutputSchema = GeneratedZod.zRevokeOrganizationOauthClientPreviousSecretResponse;
+export type RevokeOrganizationOauthClientPreviousSecretOutput = z.output<typeof RevokeOrganizationOauthClientPreviousSecretOutputSchema>;
+export const RevokeOrganizationOauthClientPreviousSecretOutputSchemas: OutputSchemas<RevokeOrganizationOauthClientPreviousSecretOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zRevokeOrganizationOauthClientPreviousSecretResponse,
+}))();
+
 export const RevokeProjectApiKeyInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zRevokeProjectApiKeyPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zRevokeProjectApiKeyHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type RevokeProjectApiKeyInput = {
     path: NonNullable<WireTypes.RevokeProjectApiKeyData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.RevokeProjectApiKeyData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const RevokeProjectApiKeyOutputSchema = GeneratedZod.zProjectApiKeyResponse;
 export type RevokeProjectApiKeyOutput = z.output<typeof RevokeProjectApiKeyOutputSchema>;
 export const RevokeProjectApiKeyOutputSchemas: OutputSchemas<RevokeProjectApiKeyOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zProjectApiKeyResponse,
+}))();
+
+export const RevokeServiceIdentityCredentialPreviousSecretInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zRevokeServiceIdentityCredentialPreviousSecretPath.strict(),
+    headers: z.strictObject({
+        "if-match": GeneratedZod.zRevokeServiceIdentityCredentialPreviousSecretHeaders.shape["if-match"],
+    }).optional(),
+}))();
+export type RevokeServiceIdentityCredentialPreviousSecretInput = {
+    path: NonNullable<WireTypes.RevokeServiceIdentityCredentialPreviousSecretData["path"]>;
+    headers?: {
+        "if-match"?: NonNullable<WireTypes.RevokeServiceIdentityCredentialPreviousSecretData["headers"]>["if-match"];
+    };
+};
+
+export const RevokeServiceIdentityCredentialPreviousSecretOutputSchema = GeneratedZod.zRevokeServiceIdentityCredentialPreviousSecretResponse;
+export type RevokeServiceIdentityCredentialPreviousSecretOutput = z.output<typeof RevokeServiceIdentityCredentialPreviousSecretOutputSchema>;
+export const RevokeServiceIdentityCredentialPreviousSecretOutputSchemas: OutputSchemas<RevokeServiceIdentityCredentialPreviousSecretOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zRevokeServiceIdentityCredentialPreviousSecretResponse,
 }))();
 
 export const RotateOrganizationOauthClientSecretInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -2554,18 +2783,41 @@ export const RotateOrganizationOauthClientSecretOutputSchemas: OutputSchemas<Rot
     "200": GeneratedZod.zRotateOrganizationOauthClientSecretResponse,
 }))();
 
+export const RotateServiceIdentityCredentialSecretInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zRotateServiceIdentityCredentialSecretBody,
+    path: GeneratedZod.zRotateServiceIdentityCredentialSecretPath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zRotateServiceIdentityCredentialSecretHeaders.shape["Idempotency-Key"],
+        "if-match": GeneratedZod.zRotateServiceIdentityCredentialSecretHeaders.shape["if-match"],
+    }),
+}))();
+export type RotateServiceIdentityCredentialSecretInput = {
+    body: WireTypes.RotateServiceIdentityCredentialSecretData["body"];
+    path: NonNullable<WireTypes.RotateServiceIdentityCredentialSecretData["path"]>;
+    headers: {
+        idempotencyKey: NonNullable<WireTypes.RotateServiceIdentityCredentialSecretData["headers"]>["Idempotency-Key"];
+        "if-match"?: NonNullable<WireTypes.RotateServiceIdentityCredentialSecretData["headers"]>["if-match"];
+    };
+};
+
+export const RotateServiceIdentityCredentialSecretOutputSchema = GeneratedZod.zRotateServiceIdentityCredentialSecretResponse;
+export type RotateServiceIdentityCredentialSecretOutput = z.output<typeof RotateServiceIdentityCredentialSecretOutputSchema>;
+export const RotateServiceIdentityCredentialSecretOutputSchemas: OutputSchemas<RotateServiceIdentityCredentialSecretOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zRotateServiceIdentityCredentialSecretResponse,
+}))();
+
 export const RotateVoiceProfileOutboundCredentialInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zRotateVoiceProfileOutboundCredentialBody,
     path: GeneratedZod.zRotateVoiceProfileOutboundCredentialPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zRotateVoiceProfileOutboundCredentialHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type RotateVoiceProfileOutboundCredentialInput = {
     body: WireTypes.RotateVoiceProfileOutboundCredentialData["body"];
     path: NonNullable<WireTypes.RotateVoiceProfileOutboundCredentialData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.RotateVoiceProfileOutboundCredentialData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.RotateVoiceProfileOutboundCredentialData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -2580,13 +2832,13 @@ export const RotateWebhookSigningSecretInputSchema = /* @__PURE__ */ (() => z.st
     path: GeneratedZod.zRotateWebhookSigningSecretPath.strict(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zRotateWebhookSigningSecretHeaders.shape["Idempotency-Key"],
-    }),
+    }).optional(),
 }))();
 export type RotateWebhookSigningSecretInput = {
     body: WireTypes.RotateWebhookSigningSecretData["body"];
     path: NonNullable<WireTypes.RotateWebhookSigningSecretData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.RotateWebhookSigningSecretData["headers"]>["Idempotency-Key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.RotateWebhookSigningSecretData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -2600,14 +2852,14 @@ export const SendMessageInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zSendMessageBody,
     path: GeneratedZod.zSendMessagePath.strict(),
     headers: z.strictObject({
-        "idempotency-key": GeneratedZod.zSendMessageHeaders.shape["idempotency-key"],
-    }),
+        idempotencyKey: GeneratedZod.zSendMessageHeaders.shape["Idempotency-Key"],
+    }).optional(),
 }))();
 export type SendMessageInput = {
     body: WireTypes.SendMessageData["body"];
     path: NonNullable<WireTypes.SendMessageData["path"]>;
-    headers: {
-        "idempotency-key": NonNullable<WireTypes.SendMessageData["headers"]>["idempotency-key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.SendMessageData["headers"]>["Idempotency-Key"];
     };
 };
 
@@ -2711,16 +2963,10 @@ export const TriggerTenDlcBrandOtpOutputSchemas: OutputSchemas<TriggerTenDlcBran
 export const UnassignSmsLineCampaignInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zUnassignSmsLineCampaignPath.strict(),
     query: GeneratedZod.zUnassignSmsLineCampaignQuery.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zUnassignSmsLineCampaignHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type UnassignSmsLineCampaignInput = {
     path: NonNullable<WireTypes.UnassignSmsLineCampaignData["path"]>;
     query: NonNullable<WireTypes.UnassignSmsLineCampaignData["query"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.UnassignSmsLineCampaignData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const UnassignSmsLineCampaignOutputSchema = GeneratedZod.zOperation;
@@ -2767,16 +3013,10 @@ export const UpdateAccountOutputSchemas: OutputSchemas<UpdateAccountOutput> = /*
 export const UpdateAgentProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zUpdateAgentProfileBody,
     path: GeneratedZod.zUpdateAgentProfilePath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zUpdateAgentProfileHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type UpdateAgentProfileInput = {
     body: WireTypes.UpdateAgentProfileData["body"];
     path: NonNullable<WireTypes.UpdateAgentProfileData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.UpdateAgentProfileData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const UpdateAgentProfileOutputSchema = GeneratedZod.zAgentProfile;
@@ -2896,16 +3136,10 @@ export const UpdateOrganizationSsoPolicyOutputSchemas: OutputSchemas<UpdateOrgan
 export const UpdateProjectInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zUpdateProjectBody,
     path: GeneratedZod.zUpdateProjectPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zUpdateProjectHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type UpdateProjectInput = {
     body: WireTypes.UpdateProjectData["body"];
     path: NonNullable<WireTypes.UpdateProjectData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.UpdateProjectData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const UpdateProjectOutputSchema = GeneratedZod.zProject;
@@ -2917,16 +3151,10 @@ export const UpdateProjectOutputSchemas: OutputSchemas<UpdateProjectOutput> = /*
 export const UpdateProjectApiKeyInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zUpdateProjectApiKeyBody,
     path: GeneratedZod.zUpdateProjectApiKeyPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zUpdateProjectApiKeyHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type UpdateProjectApiKeyInput = {
     body: WireTypes.UpdateProjectApiKeyData["body"];
     path: NonNullable<WireTypes.UpdateProjectApiKeyData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.UpdateProjectApiKeyData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const UpdateProjectApiKeyOutputSchema = GeneratedZod.zProjectApiKeyResponse;
@@ -2954,6 +3182,50 @@ export const UpdateServiceIdentityOutputSchema = GeneratedZod.zUpdateServiceIden
 export type UpdateServiceIdentityOutput = z.output<typeof UpdateServiceIdentityOutputSchema>;
 export const UpdateServiceIdentityOutputSchemas: OutputSchemas<UpdateServiceIdentityOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zUpdateServiceIdentityResponse,
+}))();
+
+export const UpdateTenDlcBrandInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zUpdateTenDlcBrandBody,
+    path: GeneratedZod.zUpdateTenDlcBrandPath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zUpdateTenDlcBrandHeaders.shape["Idempotency-Key"],
+    }),
+}))();
+export type UpdateTenDlcBrandInput = {
+    body: WireTypes.UpdateTenDlcBrandData["body"];
+    path: NonNullable<WireTypes.UpdateTenDlcBrandData["path"]>;
+    headers: {
+        idempotencyKey: NonNullable<WireTypes.UpdateTenDlcBrandData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const UpdateTenDlcBrandOutputSchema = GeneratedZod.zUpdateTenDlcBrandResponse;
+export type UpdateTenDlcBrandOutput = z.output<typeof UpdateTenDlcBrandOutputSchema>;
+export const UpdateTenDlcBrandOutputSchemas: OutputSchemas<UpdateTenDlcBrandOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zUpdateTenDlcBrandResponse,
+    "202": GeneratedZod.zUpdateTenDlcBrandResponse,
+}))();
+
+export const UpdateTenDlcCampaignInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zUpdateTenDlcCampaignBody,
+    path: GeneratedZod.zUpdateTenDlcCampaignPath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zUpdateTenDlcCampaignHeaders.shape["Idempotency-Key"],
+    }),
+}))();
+export type UpdateTenDlcCampaignInput = {
+    body: WireTypes.UpdateTenDlcCampaignData["body"];
+    path: NonNullable<WireTypes.UpdateTenDlcCampaignData["path"]>;
+    headers: {
+        idempotencyKey: NonNullable<WireTypes.UpdateTenDlcCampaignData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const UpdateTenDlcCampaignOutputSchema = GeneratedZod.zUpdateTenDlcCampaignResponse;
+export type UpdateTenDlcCampaignOutput = z.output<typeof UpdateTenDlcCampaignOutputSchema>;
+export const UpdateTenDlcCampaignOutputSchemas: OutputSchemas<UpdateTenDlcCampaignOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zUpdateTenDlcCampaignResponse,
+    "202": GeneratedZod.zUpdateTenDlcCampaignResponse,
 }))();
 
 export const UpdateVoiceProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -3004,16 +3276,10 @@ export const UpdateVoiceProfileOutboundAuthenticationOutputSchemas: OutputSchema
 export const UpdateWebhookDestinationInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zUpdateWebhookDestinationBody,
     path: GeneratedZod.zUpdateWebhookDestinationPath.strict(),
-    headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zUpdateWebhookDestinationHeaders.shape["Idempotency-Key"],
-    }),
 }))();
 export type UpdateWebhookDestinationInput = {
     body: WireTypes.UpdateWebhookDestinationData["body"];
     path: NonNullable<WireTypes.UpdateWebhookDestinationData["path"]>;
-    headers: {
-        idempotencyKey: NonNullable<WireTypes.UpdateWebhookDestinationData["headers"]>["Idempotency-Key"];
-    };
 };
 
 export const UpdateWebhookDestinationOutputSchema = GeneratedZod.zWebhookDestination;
@@ -3024,16 +3290,19 @@ export const UpdateWebhookDestinationOutputSchemas: OutputSchemas<UpdateWebhookD
 
 export const UploadAttachmentInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zUploadAttachmentBody,
+    metadata: z.record(z.string(), z.unknown()).optional(),
     path: GeneratedZod.zUploadAttachmentPath.strict(),
     headers: z.strictObject({
-        "idempotency-key": GeneratedZod.zUploadAttachmentHeaders.shape["idempotency-key"],
-    }),
+        idempotencyKey: GeneratedZod.zUploadAttachmentHeaders.shape["Idempotency-Key"],
+    }).optional(),
 }))();
 export type UploadAttachmentInput = {
     body: WireTypes.UploadAttachmentData["body"];
+    /** JSON the API stores with the file. An empty object sends none. */
+    metadata?: { [key: string]: unknown };
     path: NonNullable<WireTypes.UploadAttachmentData["path"]>;
-    headers: {
-        "idempotency-key": NonNullable<WireTypes.UploadAttachmentData["headers"]>["idempotency-key"];
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.UploadAttachmentData["headers"]>["Idempotency-Key"];
     };
 };
 

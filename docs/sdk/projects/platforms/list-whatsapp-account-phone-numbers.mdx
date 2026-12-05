@@ -6,7 +6,7 @@ description: "List WhatsApp account phone numbers: listWhatsappAccountPhoneNumbe
 
 `GET /v1/projects/{projectId}/platforms/whatsapp-business/account/phone-numbers`
 
-Lists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Requires platforms:read on the path project.
+Lists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Numbers are ordered by phoneNumberId and paged: follow nextPageToken until it is absent before concluding a number is not in the WABA. Requires platforms:read on the path project.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.platforms.list_whatsapp_account_phone_numbers(input: ListWhatsap
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_whatsapp_account_phone_numbers(project_id: String).await -> Result<ResponseValue<types::ListWhatsappAccountPhoneNumbersResponse>, Error<ListWhatsappAccountPhoneNumbersError>>
+client.list_whatsapp_account_phone_numbers(project_id: String, params: Option<ListWhatsappAccountPhoneNumbersParams>).await -> Result<ResponseValue<types::ListWhatsappAccountPhoneNumbersResponse>, Error<ListWhatsappAccountPhoneNumbersError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_whatsapp_account_phone_numbers("projectId".to_owned())
+    .list_whatsapp_account_phone_numbers("projectId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -99,6 +99,7 @@ _ = result
 <ResponseExample>
 ```json 200
 {
+  "nextPageToken": "string",
   "phoneNumbers": [
     {
       "displayName": null,
@@ -123,12 +124,24 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 The project's ID, `pho_prj_…`.
 </ParamField>
 
+<ParamField query="pageSize" type={"integer"}>
+The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
+</ParamField>
+
 
 ## Returns
 
 **`200`** The current Meta number inventory for the connected WABA. ListWhatsappAccountPhoneNumbersResponse
 
 Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass it as `pageToken` to get the next page. Omitted on the last page.
+</ResponseField>
 
 <ResponseField name="phoneNumbers" type={"array of WhatsappAccountPhoneNumber"} required>
 

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.10.0 (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* update the public API from production (breaking)
+* update the public API from production (breaking)
+* **sdk:** in the Rust client, Error::Timeout wraps TimeoutError instead of TimeoutKind, and Error::UnexpectedStatus and Error::Decode gain an idempotency_key field.
+* **sdk:** auto-generate omitted Idempotency-Key and retry PUT/DELETE (ENG-6922)
+
+### Features
+
+* **public:** publish the Service Identity credential and OAuth client previous-secret operations (ENG-3548)
+* **sdk:** auto-generate omitted Idempotency-Key and retry PUT/DELETE (ENG-6922)
+* **sdk:** retry 409 IDEMPOTENCY_REQUEST_IN_PROGRESS and expose sent key (ENG-7055)
+* **sdk:** send attachment metadata from uploadAttachment (ENG-7150)
+* update the public API from production (breaking)
+* update the public API from production (breaking)
+
+
+### Bug Fixes
+
+* **naming:** accept Rust operation types that spell an acronym with a digit as one word (ENG-3984)
+* **release:** send the API date from Postman and name it in release notes (ENG-4931)
+
 ## 0.9.0 (2026-12-02)
 
 

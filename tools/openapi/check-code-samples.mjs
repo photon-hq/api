@@ -159,6 +159,9 @@ tokio = { version = "=${crateVersion("tokio")}", features = ["macros", "rt-multi
 
 [workspace]
 `);
+  // Start from this repository's lockfile so dependencies resolve to the tested
+  // versions, which CI has already compiled.
+  copyFileSync(join(root, "Cargo.lock"), join(work, "Cargo.lock"));
   // Samples run one after another; each must send exactly one request.
   let received = 0;
   const server = createServer((request, response) => {

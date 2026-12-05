@@ -14,6 +14,20 @@ photon.projects.listAttachments(input: ListAttachmentsInput, options?: RequestOp
 ```
 `GET /v1/projects/{id}/attachments`
 
+**[List Developer OTel log records](/api-client/sdk/projects/list-developer-otel-logs)**
+
+```typescript TypeScript
+photon.projects.listDeveloperOtelLogs(input: ListDeveloperOtelLogsInput, options?: RequestOptions): Promise<ListDeveloperOtelLogsOutput>
+```
+`GET /v1/projects/{projectId}/developer/otel/logs`
+
+**[List Developer traces](/api-client/sdk/projects/list-developer-traces)**
+
+```typescript TypeScript
+photon.projects.listDeveloperTraces(input: ListDeveloperTracesInput, options?: RequestOptions): Promise<ListDeveloperTracesOutput>
+```
+`GET /v1/projects/{projectId}/developer/otel/traces`
+
 **[List Messages](/api-client/sdk/projects/list-messages)**
 
 ```typescript TypeScript
@@ -111,6 +125,20 @@ photon.projects.get(input: GetProjectInput, options?: RequestOptions): Promise<G
 photon.projects.getAttachment(input: GetAttachmentInput, options?: RequestOptions): Promise<GetAttachmentOutput>
 ```
 `GET /v1/projects/{id}/attachments/{attachmentId}`
+
+**[Get the Developer OTel query schema](/api-client/sdk/projects/get-developer-otel-query-schema)**
+
+```typescript TypeScript
+photon.projects.getDeveloperOtelQuerySchema(input: GetDeveloperOtelQuerySchemaInput, options?: RequestOptions): Promise<GetDeveloperOtelQuerySchemaOutput>
+```
+`GET /v1/projects/{projectId}/developer/otel/query`
+
+**[Get a Developer trace](/api-client/sdk/projects/get-developer-trace)**
+
+```typescript TypeScript
+photon.projects.getDeveloperTrace(input: GetDeveloperTraceInput, options?: RequestOptions): Promise<GetDeveloperTraceOutput>
+```
+`GET /v1/projects/{projectId}/developer/otel/traces/{traceId}`
 
 **[Get a Message](/api-client/sdk/projects/get-message)**
 
@@ -296,6 +324,20 @@ photon.projects.list_attachments(input: ListAttachmentsInput, *, options: Reques
 ```
 `GET /v1/projects/{id}/attachments`
 
+**[List Developer OTel log records](/api-client/sdk/projects/list-developer-otel-logs)**
+
+```python Python
+photon.projects.list_developer_otel_logs(input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None) -> models.ListDeveloperOtelLogsResponse
+```
+`GET /v1/projects/{projectId}/developer/otel/logs`
+
+**[List Developer traces](/api-client/sdk/projects/list-developer-traces)**
+
+```python Python
+photon.projects.list_developer_traces(input: ListDeveloperTracesInput, *, options: RequestOptions | None = None) -> models.ListDeveloperTracesResponse
+```
+`GET /v1/projects/{projectId}/developer/otel/traces`
+
 **[List Messages](/api-client/sdk/projects/list-messages)**
 
 ```python Python
@@ -393,6 +435,20 @@ photon.projects.get(input: GetProjectInput, *, options: RequestOptions | None = 
 photon.projects.get_attachment(input: GetAttachmentInput, *, options: RequestOptions | None = None) -> models.Attachment
 ```
 `GET /v1/projects/{id}/attachments/{attachmentId}`
+
+**[Get the Developer OTel query schema](/api-client/sdk/projects/get-developer-otel-query-schema)**
+
+```python Python
+photon.projects.get_developer_otel_query_schema(input: GetDeveloperOtelQuerySchemaInput, *, options: RequestOptions | None = None) -> models.GetDeveloperOtelQuerySchemaResponse
+```
+`GET /v1/projects/{projectId}/developer/otel/query`
+
+**[Get a Developer trace](/api-client/sdk/projects/get-developer-trace)**
+
+```python Python
+photon.projects.get_developer_trace(input: GetDeveloperTraceInput, *, options: RequestOptions | None = None) -> models.GetDeveloperTraceResponse
+```
+`GET /v1/projects/{projectId}/developer/otel/traces/{traceId}`
 
 **[Get a Message](/api-client/sdk/projects/get-message)**
 
@@ -578,6 +634,20 @@ client.list_attachments(id: String, params: Option<ListAttachmentsParams>).await
 ```
 `GET /v1/projects/{id}/attachments`
 
+**[List Developer OTel log records](/api-client/sdk/projects/list-developer-otel-logs)**
+
+```rust Rust
+client.list_developer_otel_logs(project_id: String, from: DateTime, to: DateTime, params: Option<ListDeveloperOtelLogsParams>).await -> Result<ResponseValue<types::ListDeveloperOtelLogsResponse>, Error<ListDeveloperOtelLogsError>>
+```
+`GET /v1/projects/{projectId}/developer/otel/logs`
+
+**[List Developer traces](/api-client/sdk/projects/list-developer-traces)**
+
+```rust Rust
+client.list_developer_traces(project_id: String, from: DateTime, to: DateTime, params: Option<ListDeveloperTracesParams>).await -> Result<ResponseValue<types::ListDeveloperTracesResponse>, Error<ListDeveloperTracesError>>
+```
+`GET /v1/projects/{projectId}/developer/otel/traces`
+
 **[List Messages](/api-client/sdk/projects/list-messages)**
 
 ```rust Rust
@@ -676,6 +746,20 @@ client.get_attachment(attachment_id: String, id: String).await -> Result<Respons
 ```
 `GET /v1/projects/{id}/attachments/{attachmentId}`
 
+**[Get the Developer OTel query schema](/api-client/sdk/projects/get-developer-otel-query-schema)**
+
+```rust Rust
+client.get_developer_otel_query_schema(project_id: String).await -> Result<ResponseValue<types::GetDeveloperOtelQuerySchemaResponse>, Error<GetDeveloperOtelQuerySchemaError>>
+```
+`GET /v1/projects/{projectId}/developer/otel/query`
+
+**[Get a Developer trace](/api-client/sdk/projects/get-developer-trace)**
+
+```rust Rust
+client.get_developer_trace(project_id: String, trace_id: String).await -> Result<ResponseValue<types::GetDeveloperTraceResponse>, Error<GetDeveloperTraceError>>
+```
+`GET /v1/projects/{projectId}/developer/otel/traces/{traceId}`
+
 **[Get a Message](/api-client/sdk/projects/get-message)**
 
 ```rust Rust
@@ -728,7 +812,7 @@ client.get_webhook_event_schema(project_id: String, event_type: String, api_vers
 **[Create or get a Space](/api-client/sdk/projects/create-or-get-space)**
 
 ```rust Rust
-client.create_or_get_space(id: String, idempotency_key: String, body: &types::CreateOrGetSpaceRequest).await -> Result<ResponseValue<CreateOrGetSpaceResponse>, Error<CreateOrGetSpaceError>>
+client.create_or_get_space(id: String, params: Option<CreateOrGetSpaceParams>, body: &types::CreateOrGetSpaceRequest).await -> Result<ResponseValue<CreateOrGetSpaceResponse>, Error<CreateOrGetSpaceError>>
 ```
 `POST /v1/projects/{id}/spaces`
 
@@ -742,21 +826,21 @@ client.create_or_get_user(id: String, body: &types::CreateOrGetUserRequest).awai
 **[Create project API key](/api-client/sdk/projects/create-project-api-key)**
 
 ```rust Rust
-client.create_project_api_key(idempotency_key: String, project_id: String, body: &types::CreateProjectApiKeyRequest).await -> Result<ResponseValue<types::CreateProjectApiKeyResponse>, Error<CreateProjectApiKeyError>>
+client.create_project_api_key(project_id: String, params: Option<CreateProjectApiKeyParams>, body: &types::CreateProjectApiKeyRequest).await -> Result<ResponseValue<types::CreateProjectApiKeyResponse>, Error<CreateProjectApiKeyError>>
 ```
 `POST /v1/projects/{projectId}/api-keys`
 
 **[Create webhook destination](/api-client/sdk/projects/create-webhook-destination)**
 
 ```rust Rust
-client.create_webhook_destination(idempotency_key: String, project_id: String, body: &types::CreateWebhookDestinationRequest).await -> Result<ResponseValue<types::CreateWebhookDestinationResponse>, Error<CreateWebhookDestinationError>>
+client.create_webhook_destination(project_id: String, params: Option<CreateWebhookDestinationParams>, body: &types::CreateWebhookDestinationRequest).await -> Result<ResponseValue<types::CreateWebhookDestinationResponse>, Error<CreateWebhookDestinationError>>
 ```
 `POST /v1/projects/{projectId}/webhooks/destinations`
 
 **[Mark a Message as read](/api-client/sdk/projects/mark-message-read)**
 
 ```rust Rust
-client.mark_message_read(id: String, message_id: String, idempotency_key: String).await -> Result<ResponseValue<types::MarkMessageReadResponse>, Error<MarkMessageReadError>>
+client.mark_message_read(id: String, message_id: String, params: Option<MarkMessageReadParams>).await -> Result<ResponseValue<types::MarkMessageReadResponse>, Error<MarkMessageReadError>>
 ```
 `POST /v1/projects/{id}/messages/{messageId}/read`
 
@@ -770,21 +854,21 @@ client.query_message_metrics(project_id: String, body: &types::ClickHouseSqlQuer
 **[Retry webhook delivery](/api-client/sdk/projects/retry-webhook-delivery)**
 
 ```rust Rust
-client.retry_webhook_delivery(idempotency_key: String, destination_id: String, project_id: String, body: &types::RetryWebhookDeliveryRequest).await -> Result<ResponseValue<types::RetryWebhookDeliveryResponse>, Error<RetryWebhookDeliveryError>>
+client.retry_webhook_delivery(destination_id: String, project_id: String, body: &types::RetryWebhookDeliveryRequest).await -> Result<ResponseValue<types::RetryWebhookDeliveryResponse>, Error<RetryWebhookDeliveryError>>
 ```
 `POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/retries`
 
 **[Rotate webhook signing secret](/api-client/sdk/projects/rotate-webhook-signing-secret)**
 
 ```rust Rust
-client.rotate_webhook_signing_secret(idempotency_key: String, destination_id: String, project_id: String, body: &types::RotateWebhookSigningSecretRequest).await -> Result<ResponseValue<types::RotateWebhookSigningSecretResponse>, Error<RotateWebhookSigningSecretError>>
+client.rotate_webhook_signing_secret(destination_id: String, project_id: String, params: Option<RotateWebhookSigningSecretParams>, body: &types::RotateWebhookSigningSecretRequest).await -> Result<ResponseValue<types::RotateWebhookSigningSecretResponse>, Error<RotateWebhookSigningSecretError>>
 ```
 `POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/secret-rotations`
 
 **[Send a Message](/api-client/sdk/projects/send-message)**
 
 ```rust Rust
-client.send_message(id: String, idempotency_key: String, body: &types::SendMessageRequest).await -> Result<ResponseValue<types::SentMessage>, Error<SendMessageError>>
+client.send_message(id: String, params: Option<SendMessageParams>, body: &types::SendMessageRequest).await -> Result<ResponseValue<types::SentMessage>, Error<SendMessageError>>
 ```
 `POST /v1/projects/{id}/messages`
 
@@ -805,35 +889,35 @@ client.share_space_profile(id: String, space_id: String, body: &types::ShareSpac
 **[Upload attachment](/api-client/sdk/projects/upload-attachment)**
 
 ```rust Rust
-client.upload_attachment(id: String, idempotency_key: String, file: &UploadFile).await -> Result<ResponseValue<UploadAttachmentResponse>, Error<UploadAttachmentError>>
+client.upload_attachment(id: String, params: Option<UploadAttachmentParams>, file: &UploadFile).await -> Result<ResponseValue<UploadAttachmentResponse>, Error<UploadAttachmentError>>
 ```
 `POST /v1/projects/{id}/attachments`
 
 **[Update project](/api-client/sdk/projects/update)**
 
 ```rust Rust
-client.update_project(idempotency_key: String, project_id: String, body: &types::UpdateProjectRequest).await -> Result<ResponseValue<types::Project>, Error<UpdateProjectError>>
+client.update_project(project_id: String, body: &types::UpdateProjectRequest).await -> Result<ResponseValue<types::Project>, Error<UpdateProjectError>>
 ```
 `PATCH /v1/projects/{projectId}`
 
 **[Update project API key permissions](/api-client/sdk/projects/update-project-api-key)**
 
 ```rust Rust
-client.update_project_api_key(idempotency_key: String, api_key_id: String, project_id: String, body: &types::UpdateProjectApiKeyRequest).await -> Result<ResponseValue<types::ProjectApiKeyResponse>, Error<UpdateProjectApiKeyError>>
+client.update_project_api_key(api_key_id: String, project_id: String, body: &types::UpdateProjectApiKeyRequest).await -> Result<ResponseValue<types::ProjectApiKeyResponse>, Error<UpdateProjectApiKeyError>>
 ```
 `PATCH /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
 **[Update webhook destination](/api-client/sdk/projects/update-webhook-destination)**
 
 ```rust Rust
-client.update_webhook_destination(idempotency_key: String, destination_id: String, project_id: String, body: &types::UpdateWebhookDestinationRequest).await -> Result<ResponseValue<types::WebhookDestination>, Error<UpdateWebhookDestinationError>>
+client.update_webhook_destination(destination_id: String, project_id: String, body: &types::UpdateWebhookDestinationRequest).await -> Result<ResponseValue<types::WebhookDestination>, Error<UpdateWebhookDestinationError>>
 ```
 `PATCH /v1/projects/{projectId}/webhooks/destinations/{destinationId}`
 
 **[Delete project](/api-client/sdk/projects/delete)**
 
 ```rust Rust
-client.delete_project(idempotency_key: String, project_id: String).await -> Result<ResponseValue<types::Project>, Error<DeleteProjectError>>
+client.delete_project(project_id: String).await -> Result<ResponseValue<types::Project>, Error<DeleteProjectError>>
 ```
 `DELETE /v1/projects/{projectId}`
 
@@ -847,7 +931,7 @@ client.delete_webhook_destination(destination_id: String, project_id: String).aw
 **[Revoke project API key](/api-client/sdk/projects/revoke-project-api-key)**
 
 ```rust Rust
-client.revoke_project_api_key(idempotency_key: String, api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ProjectApiKeyResponse>, Error<RevokeProjectApiKeyError>>
+client.revoke_project_api_key(api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ProjectApiKeyResponse>, Error<RevokeProjectApiKeyError>>
 ```
 `DELETE /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
@@ -859,6 +943,20 @@ client.revoke_project_api_key(idempotency_key: String, api_key_id: String, proje
 client.Projects.ListAttachments(ctx context.Context, params *ListAttachmentsParams, opts ...RequestOption) (*AttachmentPage, error)
 ```
 `GET /v1/projects/{id}/attachments`
+
+**[List Developer OTel log records](/api-client/sdk/projects/list-developer-otel-logs)**
+
+```go Go
+client.Projects.ListDeveloperOtelLogs(ctx context.Context, params *ListDeveloperOtelLogsParams, opts ...RequestOption) (*ListDeveloperOtelLogsResponse, error)
+```
+`GET /v1/projects/{projectId}/developer/otel/logs`
+
+**[List Developer traces](/api-client/sdk/projects/list-developer-traces)**
+
+```go Go
+client.Projects.ListDeveloperTraces(ctx context.Context, params *ListDeveloperTracesParams, opts ...RequestOption) (*ListDeveloperTracesResponse, error)
+```
+`GET /v1/projects/{projectId}/developer/otel/traces`
 
 **[List Messages](/api-client/sdk/projects/list-messages)**
 
@@ -957,6 +1055,20 @@ client.Projects.Get(ctx context.Context, params *GetProjectParams, opts ...Reque
 client.Projects.GetAttachment(ctx context.Context, params *GetAttachmentParams, opts ...RequestOption) (*Attachment, error)
 ```
 `GET /v1/projects/{id}/attachments/{attachmentId}`
+
+**[Get the Developer OTel query schema](/api-client/sdk/projects/get-developer-otel-query-schema)**
+
+```go Go
+client.Projects.GetDeveloperOtelQuerySchema(ctx context.Context, params *GetDeveloperOtelQuerySchemaParams, opts ...RequestOption) (*GetDeveloperOtelQuerySchemaResponse, error)
+```
+`GET /v1/projects/{projectId}/developer/otel/query`
+
+**[Get a Developer trace](/api-client/sdk/projects/get-developer-trace)**
+
+```go Go
+client.Projects.GetDeveloperTrace(ctx context.Context, params *GetDeveloperTraceParams, opts ...RequestOption) (*GetDeveloperTraceResponse, error)
+```
+`GET /v1/projects/{projectId}/developer/otel/traces/{traceId}`
 
 **[Get a Message](/api-client/sdk/projects/get-message)**
 
@@ -1154,6 +1266,24 @@ client.Projects.RevokeProjectApiKey(ctx context.Context, params *RevokeProjectAp
 
 <ResponseField name="nextPageToken" type={"string"}>
 Continue with this token, even if items is empty. Omitted when no more pages remain.
+</ResponseField>
+
+
+### ListDeveloperOtelLogsResponse
+
+
+
+<ResponseField name="logs" type={"array of ListDeveloperOtelLogsResponseLogsItem"} required>
+
+</ResponseField>
+
+
+### ListDeveloperTracesResponse
+
+
+
+<ResponseField name="traces" type={"array of ListDeveloperTracesResponseTracesItem"} required>
+
 </ResponseField>
 
 
@@ -1446,6 +1576,36 @@ Lifecycle of this date's webhook payload contract. `preview`: selectable, but th
 </ResponseField>
 
 <ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+
+### GetDeveloperOtelQuerySchemaResponse
+
+
+
+<ResponseField name="capabilities" type={"GetDeveloperOtelQuerySchemaResponseCapabilities"} required>
+
+</ResponseField>
+
+<ResponseField name="limits" type={"GetDeveloperOtelQuerySchemaResponseLimits"} required>
+
+</ResponseField>
+
+<ResponseField name="projectScoped" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="tables" type={"array of GetDeveloperOtelQuerySchemaResponseTablesItem"} required>
+
+</ResponseField>
+
+
+### GetDeveloperTraceResponse
+
+
+
+<ResponseField name="resourceSpans" type={"array of OtlpResourceSpans"} required>
 
 </ResponseField>
 
@@ -2482,7 +2642,7 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
-<ResponseField name="secret" type={"string"} required>
+<ResponseField name="secret" type={"string | null"} required>
 
 </ResponseField>
 
@@ -2495,7 +2655,7 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
-<ResponseField name="signingSecret" type={"string"} required>
+<ResponseField name="signingSecret" type={"string | null"} required>
 
 </ResponseField>
 
@@ -3117,7 +3277,7 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
-<ResponseField name="signingSecret" type={"string"} required>
+<ResponseField name="signingSecret" type={"string | null"} required>
 
 </ResponseField>
 

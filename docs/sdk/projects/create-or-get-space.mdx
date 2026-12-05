@@ -6,7 +6,7 @@ description: "Create or get a Space: createOrGetSpace in the TypeScript, Python,
 
 `POST /v1/projects/{id}/spaces`
 
-Creates or returns a project Space. Idempotency-Key is required for every platform and binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for 24 hours after workflow completion. Concurrent matching requests join the same operation; conflicting reuse returns 422 once its outcome is available. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input.
+Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.create_or_get_space(input: CreateOrGetSpaceInput, *, options: Re
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_or_get_space(id: String, idempotency_key: String, body: &types::CreateOrGetSpaceRequest).await -> Result<ResponseValue<CreateOrGetSpaceResponse>, Error<CreateOrGetSpaceError>>
+client.create_or_get_space(id: String, params: Option<CreateOrGetSpaceParams>, body: &types::CreateOrGetSpaceRequest).await -> Result<ResponseValue<CreateOrGetSpaceResponse>, Error<CreateOrGetSpaceError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.projects.createOrGetSpace({
   path: {
     id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
-  headers: {
-    "idempotency-key": "idempotency-key",
-  },
   body: {
     participantIds: [],
     platform: "sms",
@@ -64,9 +61,6 @@ result = photon.projects.create_or_get_space(
         "path": {
             "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
-        "headers": {
-            "idempotency-key": "idempotency-key",
-        },
         "body": {
             "participantIds": [],
             "platform": "sms",
@@ -85,7 +79,7 @@ let client = PhotonClientBuilder::new()
 let result = client
     .create_or_get_space(
         "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
-        "idempotency-key".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "participantIds": [],
             "platform": "sms",
@@ -116,7 +110,6 @@ if err := json.Unmarshal([]byte(`{
 }
 result, err := client.Projects.CreateOrGetSpace(ctx, &photonapi.CreateOrGetSpaceParams{
 	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
-	IdempotencyKey: "idempotency-key",
 	Body: body,
 })
 if err != nil {
@@ -170,12 +163,12 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-ID of the Project that owns the Spaces.
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField header="idempotency-key" type={"string"} required>
-Required for every platform; 1-255 visible ASCII characters. Reuse for retries. For email, the same key and initial participants retrieve the same Space, and a new key starts a separate conversation. SMS identifies its Space by participants, even with a new key. iMessage binds the key to the first participant as creator and the remaining unordered User IDs. Existing matching Spaces are reused.
+<ParamField path="id" type={"string"} required>
+ID of the Project that owns the Spaces.
 </ParamField>
 
 
@@ -194,7 +187,7 @@ Platform of the Space. Every participant must be a User on this platform.
 
 **`200`** The Space already existed and is returned in its authoritative stored state. PlatformSpace
 
-Headers: `Cache-Control`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Cache-Control`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 **Fields shared by all variants**
 
@@ -304,7 +297,7 @@ When Photon last persisted a change to this resource's public state.
 
 **`201`** The Space was created. PlatformSpace
 
-Headers: `Cache-Control`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Cache-Control`, `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 **Fields shared by all variants**
 

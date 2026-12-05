@@ -6,7 +6,7 @@ description: "Connect email domain: connectEmailDomain in the TypeScript, Python
 
 `POST /v1/projects/{projectId}/platforms/email/domains`
 
-Reserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. The Idempotency-Key is required and permanent: replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`.
+Reserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.platforms.connect_email_domain(input: ConnectEmailDomainInput, *
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.connect_email_domain(idempotency_key: String, project_id: String, body: &types::ConnectEmailDomainRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectEmailDomainError>>
+client.connect_email_domain(project_id: String, params: Option<ConnectEmailDomainParams>, body: &types::ConnectEmailDomainRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectEmailDomainError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.projects.platforms.connectEmailDomain({
   path: {
     projectId: "projectId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     domain: "domain",
   },
@@ -63,9 +60,6 @@ result = photon.projects.platforms.connect_email_domain(
         "path": {
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "domain": "domain",
         },
@@ -82,8 +76,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .connect_email_domain(
-        "idempotencyKey".to_owned(),
         "projectId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "domain": "domain",
         }))?,
@@ -111,7 +105,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.Platforms.ConnectEmailDomain(ctx, &photonapi.ConnectEmailDomainParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "projectId",
 	Body: body,
 })
@@ -159,7 +152,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -179,7 +172,7 @@ The DNS domain to send email from, such as `mail.example.com`, without a scheme,
 
 **`202`** The domain was reserved and setup was dispatched. GET the Location after the Retry-After interval until the operation is terminal. Operation
 
-Headers: `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="cancellable" type={"boolean"} required>
 

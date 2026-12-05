@@ -376,3 +376,17 @@ test("every operation gets TypeScript, Python, Rust and Go samples", () => {
     /Rust client has no method for getProject/,
   );
 });
+
+test("Go samples omit optional Idempotency-Key even though the struct field is a non-pointer string", () => {
+  const optionalContract = structuredClone(document);
+  const parameters = (optionalContract.components as JsonObject).parameters as JsonObject;
+  parameters.IdempotencyKey = { name: "Idempotency-Key", in: "header", required: false, schema: { type: "string", minLength: 1, maxLength: 255 } };
+  const optionalCreate: ManifestOperation = {
+    ...createProject,
+    idempotencyKeyRequired: false,
+    parameters: createProject.parameters.map((parameter) =>
+      parameter.wireName === "Idempotency-Key" ? { ...parameter, required: false } : parameter),
+  };
+  const go = goSample(optionalContract, optionalCreate, goMethods(goClient).get("projects.Create")!);
+  assert.doesNotMatch(go, /IdempotencyKey:/);
+});

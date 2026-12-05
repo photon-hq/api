@@ -8,6 +8,14 @@ mod webhooks;
 mod generated {
     include!("generated.rs");
 
+    #[allow(clippy::result_large_err)]
+    async fn send_idempotent(
+        core: &support::ClientCore,
+        request: reqwest::Request,
+    ) -> Result<reqwest::Response, support::Error<std::convert::Infallible>> {
+        support::send(core, crate::client::mark_idempotent_operation(request)).await
+    }
+
     impl Client {
         /// A client that sends `options` with each of its calls, sharing this
         /// client's connection pool, retries and credentials. Use it for one
@@ -17,6 +25,10 @@ mod generated {
             let mut core = self.core.clone();
             core.set_backend(options.layer(core.backend().clone()));
             Self { core }
+        }
+
+        pub(crate) fn set_backend(&mut self, backend: std::sync::Arc<dyn HttpBackend>) {
+            self.core.set_backend(backend);
         }
     }
 }

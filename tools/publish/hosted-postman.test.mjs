@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { comparableCollection, compareVersions, hostedVersion, releaseCollection, updateCollection } from "./hosted-postman.mjs";
+import { comparableCollection, compareVersions, hostedVersion, postmanApi, releaseCollection, retryAfterMs, updateCollection, withRetries } from "./hosted-postman.mjs";
+
+const uid = `1-${"a".repeat(8)}-${"a".repeat(4)}-${"a".repeat(4)}-${"a".repeat(4)}-${"a".repeat(12)}`;
+const id = uid.slice(2);
+const workspaceId = "b".repeat(8) + "-" + "b".repeat(4) + "-" + "b".repeat(4) + "-" + "b".repeat(4) + "-" + "b".repeat(12);
 
 test("release versions compare numerically", () => {
   assert.equal(compareVersions("0.10.0", "0.9.1"), 1);
@@ -15,9 +19,6 @@ test("release versions compare numerically", () => {
 });
 
 test("the hosted collection never moves backwards and read-back must match", async () => {
-  const uid = `1-${"a".repeat(8)}-${"a".repeat(4)}-${"a".repeat(4)}-${"a".repeat(4)}-${"a".repeat(12)}`;
-  const id = uid.slice(2);
-  const workspaceId = "b".repeat(8) + "-" + "b".repeat(4) + "-" + "b".repeat(4) + "-" + "b".repeat(4) + "-" + "b".repeat(12);
   let hosted = { info: { _postman_id: id, description: "Photon API 0.3.0. Generated from the OpenAPI contract in https://github.com/photon-hq/api." }, item: [] };
   const api = async (path, { method = "GET", body } = {}) => {
     if (path.startsWith("/workspaces/")) return { workspace: { visibility: "public", collections: [{ id }] } };
@@ -71,4 +72,105 @@ test("a collection compares equal to Postman's stored copy of it", () => {
   const edited = structuredClone(stored);
   edited.item[0].item[0].request.description = "Changed.";
   assert.notDeepEqual(comparableCollection(edited), comparableCollection(sent));
+});
+
+/**
+ * A fetch stand-in for the Postman API. `failures` maps "METHOD /resource" to
+ * responses or errors returned before the normal answer; a PUT replaces the
+ * hosted collection even when its answer is a failure, as a server that
+ * applied the update before the client timed out does.
+ */
+function fakePostman({ hosted, failures = {} }) {
+  const calls = [];
+  const fetcher = async (url, { method, body }) => {
+    const request = `${method} /${new URL(url).pathname.split("/")[1]}`;
+    calls.push(request);
+    if (method === "PUT") hosted = JSON.parse(body).collection;
+    const failure = failures[request]?.shift();
+    if (failure instanceof Error) throw failure;
+    if (failure) return failure;
+    if (request === "GET /workspaces") return Response.json({ workspace: { visibility: "public", collections: [{ id }] } });
+    return Response.json(method === "PUT" ? {} : { collection: hosted });
+  };
+  return { calls, api: postmanApi({ key: "k", fetcher }) };
+}
+
+const timeout = () => new DOMException("The operation was aborted due to timeout", "TimeoutError");
+const status = (code, headers = {}) => new Response("{}", { status: code, headers });
+
+async function publish(postman, desired, options = {}) {
+  const waits = [];
+  const result = await withRetries(() => updateCollection({ desired, uid, workspaceId, api: postman.api }),
+    { wait: async (ms) => { waits.push(ms); }, random: () => 1, log: () => {}, ...options });
+  return { result, waits };
+}
+
+test("a timed-out update is retried, and the retry reads the collection again before writing", async () => {
+  const desired = releaseCollection({ info: {}, item: [] }, "0.2.0");
+  const postman = fakePostman({ hosted: { info: { _postman_id: id, version: "0.1.0" }, item: [] }, failures: { "PUT /collections": [timeout()] } });
+  assert.deepEqual(await publish(postman, desired), { result: "already-current", waits: [1000] });
+  assert.deepEqual(postman.calls, ["GET /workspaces", "GET /collections", "PUT /collections", "GET /workspaces", "GET /collections"]);
+});
+
+test("network errors, 429 and 5xx are retried; 429 waits for Retry-After", async () => {
+  const desired = releaseCollection({ info: {}, item: [] }, "0.2.0");
+  const postman = fakePostman({ hosted: { info: { _postman_id: id, version: "0.1.0" }, item: [] }, failures: {
+    "GET /workspaces": [new TypeError("fetch failed"), status(429, { "Retry-After": "7" })],
+    "GET /collections": [status(503)],
+  } });
+  assert.deepEqual(await publish(postman, desired), { result: "updated-and-verified", waits: [1000, 7000, 4000] });
+});
+
+test("other 4xx responses and unexpected edits are never retried", async () => {
+  const desired = releaseCollection({ info: {}, item: [] }, "0.2.0");
+  for (const code of [400, 401, 403, 404]) {
+    const postman = fakePostman({ hosted: { info: { _postman_id: id }, item: [] }, failures: { "GET /collections": [status(code)] } });
+    await assert.rejects(publish(postman, desired), new RegExp(`Postman GET /collections failed: HTTP ${code}`));
+    assert.deepEqual(postman.calls, ["GET /workspaces", "GET /collections"]);
+  }
+  const edited = fakePostman({ hosted: { info: { _postman_id: id, description: desired.info.description }, item: [{ name: "edited" }] } });
+  await assert.rejects(publish(edited, desired), /unexpected edits/);
+  assert.deepEqual(edited.calls, ["GET /workspaces", "GET /collections"]);
+});
+
+test("a failed response's body is cancelled before the error is thrown, and a failed cancel changes nothing", async () => {
+  for (const code of [503, 404]) {
+    const response = status(code);
+    await assert.rejects(postmanApi({ key: "k", fetcher: async () => response })("/collections/c"), new RegExp(`HTTP ${code}`));
+    assert.equal(response.bodyUsed, true);
+  }
+  const stuck = { ok: false, status: 429, headers: new Headers({ "Retry-After": "7" }), body: { cancel: async () => { throw new Error("cancel failed"); } } };
+  await assert.rejects(postmanApi({ key: "k", fetcher: async () => stuck })("/collections/c"),
+    (error) => error.message === "Postman GET /collections failed: HTTP 429" && error.transient === true && error.retryAfterMs === 7000);
+});
+
+test("retries stop after four attempts with capped, jittered backoff", async () => {
+  const desired = releaseCollection({ info: {}, item: [] }, "0.2.0");
+  const postman = fakePostman({ hosted: {}, failures: { "GET /workspaces": [status(502), status(502), status(502), status(502)] } });
+  const waits = [];
+  await assert.rejects(withRetries(() => updateCollection({ desired, uid, workspaceId, api: postman.api }),
+    { wait: async (ms) => { waits.push(ms); }, random: () => 1, maxDelayMs: 3000, log: () => {} }), /HTTP 502/);
+  assert.equal(postman.calls.length, 4);
+  assert.deepEqual(waits, [1000, 2000, 3000]);
+  const retryAfterWaits = [];
+  await assert.rejects(withRetries(async () => { throw Object.assign(new Error("busy"), { transient: true, retryAfterMs: 120_000 }); },
+    { wait: async (ms) => { retryAfterWaits.push(ms); }, random: () => 0.5, log: () => {} }), /busy/);
+  assert.deepEqual(retryAfterWaits, [60_000, 60_000, 60_000], "Retry-After is honoured up to a minute");
+});
+
+test("the collection PUT gets a longer timeout than the GETs", async () => {
+  const fetcher = (url, { signal }) => new Promise((resolveFetch, reject) => {
+    const timer = setTimeout(() => resolveFetch(Response.json({})), 200);
+    signal.addEventListener("abort", () => { clearTimeout(timer); reject(signal.reason); });
+  });
+  const api = postmanApi({ key: "k", fetcher, timeoutMs: 20, putTimeoutMs: 5000 });
+  await assert.rejects(api(`/collections/${uid}`), (error) => error.transient && /^Postman GET \/collections failed: .*timeout/.test(error.message));
+  assert.deepEqual(await api(`/collections/${uid}`, { method: "PUT", body: {} }), {});
+});
+
+test("Retry-After is read as seconds or as an HTTP date", () => {
+  assert.equal(retryAfterMs("3"), 3000);
+  assert.equal(retryAfterMs("Wed, 02 Dec 2026 10:43:40 GMT", Date.parse("2026-12-02T10:43:33Z")), 7000);
+  assert.equal(retryAfterMs(null), undefined);
+  assert.equal(retryAfterMs("soon"), undefined);
 });

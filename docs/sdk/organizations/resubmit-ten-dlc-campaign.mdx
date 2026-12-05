@@ -1,0 +1,191 @@
+---
+title: "Resubmit a rejected campaign"
+icon: arrow-up-right
+description: "Resubmit a rejected campaign: resubmitTenDlcCampaign in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
+
+Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.resubmitTenDlcCampaign(input: ResubmitTenDlcCampaignInput, options?: RequestOptions): Promise<ResubmitTenDlcCampaignOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.resubmit_ten_dlc_campaign(input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.ResubmitTenDlcCampaignResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.ResubmitTenDlcCampaign(ctx context.Context, params *ResubmitTenDlcCampaignParams, opts ...RequestOption) (*ResubmitTenDlcCampaignResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.resubmitTenDlcCampaign({
+  path: {
+    campaignId: "pho_cmp_e500008ao9za0300zzeatz7qaz",
+    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
+  },
+  headers: {
+    idempotencyKey: "idempotencyKey",
+  },
+  body: {
+    etag: "etag",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import ResubmitTenDlcCampaignInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.resubmit_ten_dlc_campaign(
+    ResubmitTenDlcCampaignInput.model_validate({
+        "path": {
+            "campaignId": "pho_cmp_e500008ao9za0300zzeatz7qaz",
+            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
+        },
+        "headers": {
+            "Idempotency-Key": "idempotencyKey",
+        },
+        "body": {
+            "etag": "etag",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .resubmit_ten_dlc_campaign(
+        "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
+        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        "idempotencyKey".to_owned(),
+        &serde_json::from_value(serde_json::json!({
+            "etag": "etag",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.ResubmitTenDlcCampaignRequest
+if err := json.Unmarshal([]byte(`{
+	"etag": "etag"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Organizations.ResubmitTenDlcCampaign(ctx, &photonapi.ResubmitTenDlcCampaignParams{
+	CampaignID: "pho_cmp_e500008ao9za0300zzeatz7qaz",
+	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
+	IdempotencyKey: "idempotencyKey",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 202
+{
+  "retryAfterSeconds": 1,
+  "status": "pending"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="campaignId" type={"string"} required>
+
+</ParamField>
+
+<ParamField path="organization_id" type={"string"} required>
+
+</ParamField>
+
+<ParamField header="Idempotency-Key" type={"string"} required>
+Identifies one campaign mutation across retries. UUIDs are recommended.
+</ParamField>
+
+
+## Body
+
+<ParamField body="appealReason" type={"string"}>
+
+</ParamField>
+
+<ParamField body="etag" type={"string"} required>
+
+</ParamField>
+
+
+## Returns
+
+**`202`** The resubmission is awaiting registration settlement, or a campaign snapshot is available. ResubmitTenDlcCampaignResponse
+
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**One of: TenDlcCampaignPending**
+
+<ResponseField name="retryAfterSeconds" type={"integer"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"pending\""} required>
+
+</ResponseField>
+
+**One of: TenDlcCampaignStarted**
+
+<ResponseField name="campaign" type={"TenDlcCampaign"} required>
+
+</ResponseField>
+

@@ -154,7 +154,11 @@ function rustRule(name: string, alias?: string): { rule: string; message: string
  * Rust: items Spargen emits in generated.rs. `types` items must be contract
  * components, spelled exactly (`OauthClient` for `OAuthClient` fails as
  * `component-case`); top-level items must be operation-derived (`<Op>Params`,
- * `<Op>Error`, `<Op>Response`, `<Op>Status<N>Headers`, `<Op>DefaultHeaders`) or the client. Hash
+ * `<Op>Error`, `<Op>Response`, `<Op>Status<N>Headers`, `<Op>DefaultHeaders`) or the client.
+ * Spargen spells `<Op>` from the operationId with an acronym and its digit as
+ * one word (`createServiceIdentityM2MClient` gives
+ * `CreateServiceIdentityM2mClientResponse`), so a top-level item may differ in
+ * case from the component of the same name, which `types` spells exactly. Hash
  * suffixes, `Variant{i}` names or variants, per-position scalar aliases and
  * `servers::Server{i}` fail.
  */
@@ -204,12 +208,11 @@ export function checkRustNaming(contract: JsonObject, source: string, file = "pa
     if (RUST_RUNTIME.has(name)) continue;
     const component = components.get(nameKey(name));
     if (component === name) continue;
+    if (operationFor(name, operations, RUST_OPERATION_SUFFIXES) !== undefined) continue;
     if (component !== undefined) {
       add(name, "component-case", `${name} changes the spelling of contract component ${component}`);
       continue;
     }
-    const operationId = operationFor(name, operations, RUST_OPERATION_SUFFIXES);
-    if (operationId !== undefined) continue;
     const { rule, message } = rustRule(name);
     add(name, rule, message);
   }

@@ -6,7 +6,7 @@ description: "Create project API key: createProjectApiKey in the TypeScript, Pyt
 
 `POST /v1/projects/{projectId}/api-keys`
 
-Creates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in this response and in idempotent replays of it; store it securely because other reads never return it. The key is scoped to this project and does not grant account-level access. Supply the required Idempotency-Key header.
+Creates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in the initial 201 response; idempotent replays within the non-sliding 24-hour Idempotency-Key retention window return 201 with secret set to null and Idempotent-Replayed: true, and a client that lost the first response must recreate the key because other reads never return it. Store it securely. The key is scoped to this project and does not grant account-level access.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.create_project_api_key(input: CreateProjectApiKeyInput, *, optio
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_project_api_key(idempotency_key: String, project_id: String, body: &types::CreateProjectApiKeyRequest).await -> Result<ResponseValue<types::CreateProjectApiKeyResponse>, Error<CreateProjectApiKeyError>>
+client.create_project_api_key(project_id: String, params: Option<CreateProjectApiKeyParams>, body: &types::CreateProjectApiKeyRequest).await -> Result<ResponseValue<types::CreateProjectApiKeyResponse>, Error<CreateProjectApiKeyError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -41,9 +41,6 @@ const photon = new Photon({
 const result = await photon.projects.createProjectApiKey({
   path: {
     projectId: "projectId",
-  },
-  headers: {
-    idempotencyKey: "idempotencyKey",
   },
   body: {
     name: "Example key",
@@ -66,9 +63,6 @@ result = photon.projects.create_project_api_key(
         "path": {
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "name": "Example key",
             "permissions": [
@@ -88,8 +82,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_project_api_key(
-        "idempotencyKey".to_owned(),
         "projectId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "name": "Example key",
             "permissions": [
@@ -123,7 +117,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.CreateProjectApiKey(ctx, &photonapi.CreateProjectApiKeyParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "projectId",
 	Body: body,
 })
@@ -151,7 +144,7 @@ _ = result
     "projectId": "string",
     "revokedAt": null
   },
-  "secret": "string"
+  "secret": null
 }
 ```
 
@@ -163,7 +156,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -189,15 +182,15 @@ What the key may do: one or more permissions from the list, where order and repe
 
 ## Returns
 
-**`201`** The created key, with its secret. The secret is returned only in this response and in idempotent replays of it, and cannot be recovered through any other operation. CreateProjectApiKeyResponse
+**`201`** The created key, with its display-once secret on initial creation or null on an idempotent replay. A client that lost the first response must recreate the key. CreateProjectApiKeyResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="apiKey" type={"ApiKey"} required>
 
 </ResponseField>
 
-<ResponseField name="secret" type={"string"} required>
+<ResponseField name="secret" type={"string | null"} required>
 
 </ResponseField>
 

@@ -146,7 +146,7 @@ Only operations that ended after this time, an RFC 3339 timestamp in UTC such as
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
@@ -173,7 +173,7 @@ Only operations of this type. Omit it for every type.
 Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+Pass it as `pageToken` to get the next page. Omitted on the last page.
 </ResponseField>
 
 <ResponseField name="operations" type={"array of Operation"} required>

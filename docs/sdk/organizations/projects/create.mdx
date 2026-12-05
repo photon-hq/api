@@ -6,7 +6,7 @@ description: "Create project: createProject in the TypeScript, Python, Rust and 
 
 `POST /v1/organizations/{organizationId}/projects`
 
-Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project.
+Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.projects.create(input: CreateProjectInput, *, options: Requ
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_project(idempotency_key: String, organization_id: String, body: &types::CreateProjectRequest).await -> Result<ResponseValue<CreateProjectResponse>, Error<CreateProjectError>>
+client.create_project(organization_id: String, params: Option<CreateProjectParams>, body: &types::CreateProjectRequest).await -> Result<ResponseValue<CreateProjectResponse>, Error<CreateProjectError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.organizations.projects.create({
   path: {
     organizationId: "organizationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     name: "name",
     slug: "slug",
@@ -64,9 +61,6 @@ result = photon.organizations.projects.create(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "name": "name",
             "slug": "slug",
@@ -84,8 +78,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_project(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "name": "name",
             "slug": "slug",
@@ -115,7 +109,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.Projects.Create(ctx, &photonapi.CreateProjectParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	Body: body,
 })
@@ -172,7 +165,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -196,7 +189,7 @@ Project's hostname label: 3 to 63 lowercase letters, digits and single hyphens, 
 
 **`201`** The created project, ready to use: its billingInitialization is completed or unknown. A replay after setup finished answers here too. Project
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="agentProfile" type={"AgentProfile"} required>
 
@@ -236,7 +229,7 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 
 **`202`** The project is created but its billing is still being set up. GET the Location after the Retry-After interval until billingInitialization is completed or unknown; retry_required means setup is being retried, so keep polling. Project
 
-Headers: `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="agentProfile" type={"AgentProfile"} required>
 

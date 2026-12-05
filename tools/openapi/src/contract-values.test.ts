@@ -75,6 +75,9 @@ test("a pattern's sample matches it and depends only on its key", () => {
     assert.equal(patternSample("key", pattern), text);
   }
   assert.equal(patternSample("key", "^[a-z]{3,}$", 5, 6)?.length, 5);
+  for (const size of [8, 16, 32]) {
+    assert.match(patternSample("spanId", "^[0-9a-f]+$", size, size) ?? "", new RegExp(`^[0-9a-f]{${size}}$`));
+  }
 });
 
 test("every component schema, and every parameter, request and response schema of an operation, has a value", () => {

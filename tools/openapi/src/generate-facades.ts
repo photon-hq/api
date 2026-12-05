@@ -136,6 +136,7 @@ export function operationSchema(operation: ManifestOperation): string {
       ? variants[0]!
       : `/* @__PURE__ */ (() => z.union([${variants.join(", ")}]))()`;
   const outputSchemas = `{\n${statusSchemas.map(([status, schema]) => `    ${JSON.stringify(status)}: ${schema},`).join("\n")}\n}`;
+  const fileUpload = operationMedia(operation).fileUpload;
   const fields: string[] = [];
   if (operation.requestBody) {
     fields.push(
@@ -145,6 +146,9 @@ export function operationSchema(operation: ManifestOperation): string {
         operation.requestBody.required,
       ),
     );
+  }
+  if (fileUpload) {
+    fields.push("    metadata: z.record(z.string(), z.unknown()).optional(),");
   }
   for (const location of ["path", "query"] as const) {
     const parameters = operation.parameters.filter(
@@ -186,6 +190,9 @@ export function operationSchema(operation: ManifestOperation): string {
     members.push(operation.requestBody.required
       ? `    body: ${data}["body"];`
       : `    body?: NonNullable<${data}["body"]>;`);
+  }
+  if (fileUpload) {
+    members.push("    /** JSON the API stores with the file. An empty object sends none. */\n    metadata?: { [key: string]: unknown };");
   }
   for (const location of ["path", "query"] as const) {
     const parameters = operation.parameters.filter((parameter) => parameter.location === location);
@@ -512,6 +519,9 @@ function pythonInputClasses(operation: ManifestOperation): string {
       ? "UploadFile"
       : `models.${bodyModel ?? (rawBytes ? "RootModel[bytes]" : "RootModel[Any]")}`;
     fields.push(`    body: ${bodyType}${operation.requestBody.required ? "" : " | None = None"}`);
+    if (operationMedia(operation).fileUpload) {
+      fields.push("    metadata: dict[str, Any] | None = None");
+    }
   }
   for (const location of ["path", "query", "header"] as const) {
     const parameters = operation.parameters.filter(
@@ -530,6 +540,14 @@ function pythonInputClasses(operation: ManifestOperation): string {
   return `${groups.join("\n")}\nclass ${typeName}Input(BaseModel):\n    model_config = ConfigDict(extra="forbid", populate_by_name=True)\n${fields.length ? `\n${fields.join("\n")}` : ""}\n`;
 }
 
+function declaresIdempotencyKey(operation: ManifestOperation): boolean {
+  return operation.parameters.some(
+    (parameter) =>
+      parameter.location === "header" &&
+      parameter.wireName.toLowerCase() === "idempotency-key",
+  );
+}
+
 function pythonOperationConstant(operation: ManifestOperation): string {
   const media = operationMedia(operation);
   return (
@@ -539,6 +557,7 @@ function pythonOperationConstant(operation: ManifestOperation): string {
     `    path=${JSON.stringify(operation.path)},\n` +
     `    safe=${operation.safe ? "True" : "False"},\n` +
     `    idempotency_key_required=${operation.idempotencyKeyRequired ? "True" : "False"},\n` +
+    (declaresIdempotencyKey(operation) ? "    idempotent=True,\n" : "") +
     (media.request
       ? `    request_media_type=${JSON.stringify(media.request)},\n`
       : "") +
@@ -716,6 +735,8 @@ export interface OperationMedia {
   rawRequest?: true;
   /** A file upload: the client builds its multipart/related body from the file (`isFileUpload` in media-types.ts). */
   fileUpload?: true;
+  /** The operation declares an Idempotency-Key header parameter. */
+  idempotent?: true;
   /** Selected success media types, one per documented success status. */
   responses: string[];
   /** Accept header values: the selected success types, then every declared error type. */
@@ -751,6 +772,7 @@ export function operationMedia(operation: ManifestOperation): OperationMedia {
     ...(request && !isJsonMediaType(request.mediaType)
       ? isMultipartRelated(request.mediaType) ? { fileUpload: true as const } : { rawRequest: true as const }
       : {}),
+    ...(declaresIdempotencyKey(operation) ? { idempotent: true as const } : {}),
     responses: success,
     accept: [...new Set([...success, ...[...new Set(errors)].sort()])],
     responseKinds: Object.fromEntries(
@@ -778,7 +800,7 @@ import type { ZodType } from "zod";
 import * as Sdk from "./generated/sdk.gen.js";
 import * as Schemas from "./schemas.js";
 
-export const operationMediaTypes: Record<string, { request?: string; rawRequest?: true; fileUpload?: true; responses: string[]; accept: string[]; responseKinds: Record<string, "binary" | "json" | "empty"> }> = {{{mediaTypes}}};
+export const operationMediaTypes: Record<string, { request?: string; rawRequest?: true; fileUpload?: true; idempotent?: true; responses: string[]; accept: string[]; responseKinds: Record<string, "binary" | "json" | "empty"> }> = {{{mediaTypes}}};
 
 export interface RequestOptions {
   signal?: AbortSignal;

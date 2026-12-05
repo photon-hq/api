@@ -3,9 +3,10 @@ import type { ZodType } from "zod";
 import * as Sdk from "./generated/sdk.gen.js";
 import * as Schemas from "./schemas.js";
 
-export const operationMediaTypes: Record<string, { request?: string; rawRequest?: true; fileUpload?: true; responses: string[]; accept: string[]; responseKinds: Record<string, "binary" | "json" | "empty"> }> = {
+export const operationMediaTypes: Record<string, { request?: string; rawRequest?: true; fileUpload?: true; idempotent?: true; responses: string[]; accept: string[]; responseKinds: Record<string, "binary" | "json" | "empty"> }> = {
   "acceptOrganizationInvitation": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -70,6 +71,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "cancelSsoSubscription": {
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -83,6 +85,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "changePlan": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -121,6 +124,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "closeOrganization": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [],
     "accept": [
       "application/problem+json"
@@ -131,6 +135,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "commitAccountProfilePicture": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -157,6 +162,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "commitOrganizationAvatar": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -170,6 +176,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "configureVoiceProfileOutbound": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -184,6 +191,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "connectEmailDomain": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -197,6 +205,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "connectTelegramBot": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -295,6 +304,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createAccountServiceKey": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -307,19 +317,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "createAgentProfileAvatarUpload": {
-    "request": "application/json",
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "201": "json"
-    }
-  },
-  "createAppInstallationRequest": {
     "request": "application/json",
     "responses": [
       "application/json"
@@ -348,6 +345,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createOrganization": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -374,6 +372,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createOrganizationInvitation": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -387,6 +386,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createOrganizationOauthClient": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -400,6 +400,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "createOrganizationPaymentMethodCheckout": {
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -426,6 +427,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createOrGetSpace": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -454,6 +456,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createProject": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -468,6 +471,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createProjectApiKey": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -481,6 +485,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createServiceIdentity": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -494,6 +499,22 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createServiceIdentityApiKey": {
     "request": "application/json",
+    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json",
+      "201": "json"
+    }
+  },
+  "createServiceIdentityM2MClient": {
+    "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -508,6 +529,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createSharedLineAssignment": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -517,6 +539,34 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     ],
     "responseKinds": {
       "201": "json"
+    }
+  },
+  "createTenDlcBrand": {
+    "request": "application/json",
+    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "202": "json"
+    }
+  },
+  "createTenDlcCampaign": {
+    "request": "application/json",
+    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "202": "json"
     }
   },
   "createVoiceProfile": {
@@ -534,6 +584,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createWebhookDestination": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -547,6 +598,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createWhatsappSharedLineAssignment": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -560,6 +612,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "createWhatsappVoipSender": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -602,6 +655,15 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     ],
     "responseKinds": {
       "200": "json"
+    }
+  },
+  "deleteServiceIdentityCredential": {
+    "responses": [],
+    "accept": [
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "204": "empty"
     }
   },
   "deleteVoiceProfile": {
@@ -676,6 +738,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "disableOrganizationSso": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -785,6 +848,30 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "getDefaultVoiceProfile": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getDeveloperOtelQuerySchema": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getDeveloperTrace": {
     "responses": [
       "application/json"
     ],
@@ -1061,6 +1148,18 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
+  "getServiceIdentityCredential": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "getSharedLineAssignment": {
     "responses": [
       "application/json"
@@ -1110,7 +1209,31 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
+  "getTenDlcBrand": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "getTenDlcBrandOtp": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getTenDlcCampaign": {
     "responses": [
       "application/json"
     ],
@@ -1221,6 +1344,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "leaveOrganization": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -1269,6 +1393,30 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "listCreditActivity": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "listDeveloperOtelLogs": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "listDeveloperTraces": {
     "responses": [
       "application/json"
     ],
@@ -1568,6 +1716,54 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
+  "listTenDlcBrands": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "listTenDlcCampaignReviewHistory": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "listTenDlcCampaigns": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "listTenDlcCampaignUseCases": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "listUsers": {
     "responses": [
       "application/json"
@@ -1665,6 +1861,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "markMessageRead": {
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -1717,6 +1914,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "provisionImessageDedicatedLine": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -1730,6 +1928,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "provisionWhatsappDedicatedLine": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -1743,6 +1942,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "purchaseSmsNumber": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -1755,19 +1955,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "queryMessageMetrics": {
-    "request": "application/json",
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json"
-    }
-  },
-  "redeemAppInstallationDelivery": {
     "request": "application/json",
     "responses": [
       "application/json"
@@ -1857,6 +2044,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "removeOrganizationAvatar": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -1870,6 +2058,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "removeOrganizationMember": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -1896,6 +2085,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "resendOrganizationInvitation": {
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -1908,6 +2098,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "resetAccountProfilePicture": {
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -1929,6 +2120,20 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     ],
     "responseKinds": {
       "200": "json"
+    }
+  },
+  "resubmitTenDlcCampaign": {
+    "request": "application/json",
+    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "202": "json"
     }
   },
   "retryOrganizationConnectionSync": {
@@ -1957,6 +2162,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "revokeAccountServiceKey": {
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -1978,6 +2184,19 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "revokeOrganizationInvitation": {
+    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "revokeOrganizationOauthClientPreviousSecret": {
     "responses": [
       "application/json"
     ],
@@ -2001,8 +2220,35 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
+  "revokeServiceIdentityCredentialPreviousSecret": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "rotateOrganizationOauthClientSecret": {
     "request": "application/json",
+    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "rotateServiceIdentityCredentialSecret": {
+    "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2016,6 +2262,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "rotateVoiceProfileOutboundCredential": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2029,6 +2276,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "rotateWebhookSigningSecret": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2042,6 +2290,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "sendMessage": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2081,6 +2330,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "subscribeSso": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2094,6 +2344,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "transferOrganizationOwnership": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2106,6 +2357,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "triggerTenDlcBrandOtp": {
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2141,6 +2393,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "updateAccount": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2193,6 +2446,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "updateOrganization": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2206,6 +2460,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "updateOrganizationMemberRole": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2271,6 +2526,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "updateServiceIdentity": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2280,6 +2536,36 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     ],
     "responseKinds": {
       "200": "json"
+    }
+  },
+  "updateTenDlcBrand": {
+    "request": "application/json",
+    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json",
+      "202": "json"
+    }
+  },
+  "updateTenDlcCampaign": {
+    "request": "application/json",
+    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json",
+      "202": "json"
     }
   },
   "updateVoiceProfile": {
@@ -2336,6 +2622,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "uploadAttachment": {
     "fileUpload": true,
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2350,6 +2637,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "verifyTenDlcBrandOtp": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2688,7 +2976,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Change plan
              *
-             * Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. Supply the required Idempotency-Key header. Supply both organizationId and projectId to select the project within its organization.
+             * Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization.
              */
             changePlan: (input: Schemas.ChangePlanInput, options?: RequestOptions) => invokers.data<Schemas.ChangePlanInput, Schemas.ChangePlanOutput>(
                 "changePlan",
@@ -2700,7 +2988,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Create payment method checkout
              *
-             * Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; supply one to make retries safe. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
+             * Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
              */
             createOrganizationPaymentMethodCheckout: (input: Schemas.CreateOrganizationPaymentMethodCheckoutInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrganizationPaymentMethodCheckoutInput, Schemas.CreateOrganizationPaymentMethodCheckoutOutput>(
                 "createOrganizationPaymentMethodCheckout",
@@ -2846,7 +3134,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Create project
              *
-             * Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project.
+             * Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
              */
             create: (input: Schemas.CreateProjectInput, options?: RequestOptions) => invokers.data<Schemas.CreateProjectInput, Schemas.CreateProjectOutput>(
                 "createProject",
@@ -3013,6 +3301,42 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Create a Service Identity M2M client
+         *
+         * Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+         */
+        createServiceIdentityM2MClient: (input: Schemas.CreateServiceIdentityM2MClientInput, options?: RequestOptions) => invokers.data<Schemas.CreateServiceIdentityM2MClientInput, Schemas.CreateServiceIdentityM2MClientOutput>(
+            "createServiceIdentityM2MClient",
+            Sdk.createServiceIdentityM2MClient,
+            Schemas.CreateServiceIdentityM2MClientOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Register a brand
+         *
+         * Registers an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted.
+         */
+        createTenDlcBrand: (input: Schemas.CreateTenDlcBrandInput, options?: RequestOptions) => invokers.data<Schemas.CreateTenDlcBrandInput, Schemas.CreateTenDlcBrandOutput>(
+            "createTenDlcBrand",
+            Sdk.createTenDlcBrand,
+            Schemas.CreateTenDlcBrandOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Register a campaign
+         *
+         * Creates a campaign for an organization-owned brand, charges the non-refundable registration amount, and submits automatically after brand verification and qualification. The selected use cases are immutable after submission. Replay a pending request with the same body and Idempotency-Key.
+         */
+        createTenDlcCampaign: (input: Schemas.CreateTenDlcCampaignInput, options?: RequestOptions) => invokers.data<Schemas.CreateTenDlcCampaignInput, Schemas.CreateTenDlcCampaignOutput>(
+            "createTenDlcCampaign",
+            Sdk.createTenDlcCampaign,
+            Schemas.CreateTenDlcCampaignOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Delete an organization OAuth client
          *
          * Deletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404.
@@ -3021,6 +3345,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "deleteOrganizationOauthClient",
             Sdk.deleteOrganizationOauthClient,
             Schemas.DeleteOrganizationOauthClientOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Delete a Service Identity credential
+         *
+         * Deletes an API key or M2M client; this can't be undone. Its secrets stop working, and the tokens an M2M client obtained stop being accepted at once. A later read or delete answers 404.
+         */
+        deleteServiceIdentityCredential: (input: Schemas.DeleteServiceIdentityCredentialInput, options?: RequestOptions) => invokers.data<Schemas.DeleteServiceIdentityCredentialInput, Schemas.DeleteServiceIdentityCredentialOutput>(
+            "deleteServiceIdentityCredential",
+            Sdk.deleteServiceIdentityCredential,
+            Schemas.DeleteServiceIdentityCredentialOutputSchemas,
             input,
             options,
         ),
@@ -3073,6 +3409,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Read a Service Identity credential
+         *
+         * Returns one API key or M2M client of a Service Identity, with its secret's last characters but never the secret. The ETag response header is the value its writes take in If-Match.
+         */
+        getServiceIdentityCredential: (input: Schemas.GetServiceIdentityCredentialInput, options?: RequestOptions) => invokers.data<Schemas.GetServiceIdentityCredentialInput, Schemas.GetServiceIdentityCredentialOutput>(
+            "getServiceIdentityCredential",
+            Sdk.getServiceIdentityCredential,
+            Schemas.GetServiceIdentityCredentialOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Read SSO subscription
          *
          * Returns the organization's SSO subscription: its state, the current monthly price and billing period, whether a payment method must be added first, and whether SSO can be set up (canConfigure). Only Owners and Admins can call it, with account credentials. Send its amount, currency and currentPeriodEnd as the quote when subscribing.
@@ -3085,6 +3433,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Get a redacted brand
+         *
+         * Returns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration.
+         */
+        getTenDlcBrand: (input: Schemas.GetTenDlcBrandInput, options?: RequestOptions) => invokers.data<Schemas.GetTenDlcBrandInput, Schemas.GetTenDlcBrandOutput>(
+            "getTenDlcBrand",
+            Sdk.getTenDlcBrand,
+            Schemas.GetTenDlcBrandOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Get sole-proprietor OTP status
          *
          * Returns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration.
@@ -3093,6 +3453,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "getTenDlcBrandOtp",
             Sdk.getTenDlcBrandOtp,
             Schemas.GetTenDlcBrandOtpOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Get a campaign
+         *
+         * Returns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration.
+         */
+        getTenDlcCampaign: (input: Schemas.GetTenDlcCampaignInput, options?: RequestOptions) => invokers.data<Schemas.GetTenDlcCampaignInput, Schemas.GetTenDlcCampaignOutput>(
+            "getTenDlcCampaign",
+            Sdk.getTenDlcCampaign,
+            Schemas.GetTenDlcCampaignOutputSchemas,
             input,
             options,
         ),
@@ -3193,6 +3565,54 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * List brands
+         *
+         * Lists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration.
+         */
+        listTenDlcBrands: (input: Schemas.ListTenDlcBrandsInput, options?: RequestOptions) => invokers.data<Schemas.ListTenDlcBrandsInput, Schemas.ListTenDlcBrandsOutput>(
+            "listTenDlcBrands",
+            Sdk.listTenDlcBrands,
+            Schemas.ListTenDlcBrandsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List campaign review history
+         *
+         * Returns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organization_id for the organization that owns the registration.
+         */
+        listTenDlcCampaignReviewHistory: (input: Schemas.ListTenDlcCampaignReviewHistoryInput, options?: RequestOptions) => invokers.data<Schemas.ListTenDlcCampaignReviewHistoryInput, Schemas.ListTenDlcCampaignReviewHistoryOutput>(
+            "listTenDlcCampaignReviewHistory",
+            Sdk.listTenDlcCampaignReviewHistory,
+            Schemas.ListTenDlcCampaignReviewHistoryOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List campaigns
+         *
+         * Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
+         */
+        listTenDlcCampaigns: (input: Schemas.ListTenDlcCampaignsInput, options?: RequestOptions) => invokers.data<Schemas.ListTenDlcCampaignsInput, Schemas.ListTenDlcCampaignsOutput>(
+            "listTenDlcCampaigns",
+            Sdk.listTenDlcCampaigns,
+            Schemas.ListTenDlcCampaignsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List campaign use cases
+         *
+         * Returns the selectable messaging purposes and the allowed selection count. Campaign registration types are derived automatically from the brand profile and selected purposes.
+         */
+        listTenDlcCampaignUseCases: (input: Schemas.ListTenDlcCampaignUseCasesInput, options?: RequestOptions) => invokers.data<Schemas.ListTenDlcCampaignUseCasesInput, Schemas.ListTenDlcCampaignUseCasesOutput>(
+            "listTenDlcCampaignUseCases",
+            Sdk.listTenDlcCampaignUseCases,
+            Schemas.ListTenDlcCampaignUseCasesOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Preview an organization invitation after sign-in
          *
          * Returns what an invitation offers to the signed-in account that holds its token: the organization, role, expiry, member count and inviter with masked email addresses, whether the account's verified email matches the invitation, and whether SSO is required to accept it. Call it with account credentials acting as the account itself; it changes nothing. An unknown token returns 404, and an expired or revoked invitation, or one accepted by another account, returns 409.
@@ -3241,6 +3661,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Resubmit a rejected campaign
+         *
+         * Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key.
+         */
+        resubmitTenDlcCampaign: (input: Schemas.ResubmitTenDlcCampaignInput, options?: RequestOptions) => invokers.data<Schemas.ResubmitTenDlcCampaignInput, Schemas.ResubmitTenDlcCampaignOutput>(
+            "resubmitTenDlcCampaign",
+            Sdk.resubmitTenDlcCampaign,
+            Schemas.ResubmitTenDlcCampaignOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Revoke an organization invitation
          *
          * Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds.
@@ -3253,6 +3685,30 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * End an organization OAuth client's previous secret
+         *
+         * Ends the previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing.
+         */
+        revokeOrganizationOauthClientPreviousSecret: (input: Schemas.RevokeOrganizationOauthClientPreviousSecretInput, options?: RequestOptions) => invokers.data<Schemas.RevokeOrganizationOauthClientPreviousSecretInput, Schemas.RevokeOrganizationOauthClientPreviousSecretOutput>(
+            "revokeOrganizationOauthClientPreviousSecret",
+            Sdk.revokeOrganizationOauthClientPreviousSecret,
+            Schemas.RevokeOrganizationOauthClientPreviousSecretOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * End a Service Identity M2M client's previous secret
+         *
+         * Ends an M2M client's previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing. An API key answers 409.
+         */
+        revokeServiceIdentityCredentialPreviousSecret: (input: Schemas.RevokeServiceIdentityCredentialPreviousSecretInput, options?: RequestOptions) => invokers.data<Schemas.RevokeServiceIdentityCredentialPreviousSecretInput, Schemas.RevokeServiceIdentityCredentialPreviousSecretOutput>(
+            "revokeServiceIdentityCredentialPreviousSecret",
+            Sdk.revokeServiceIdentityCredentialPreviousSecret,
+            Schemas.RevokeServiceIdentityCredentialPreviousSecretOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Rotate an organization OAuth client's secret
          *
          * Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced.
@@ -3261,6 +3717,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "rotateOrganizationOauthClientSecret",
             Sdk.rotateOrganizationOauthClientSecret,
             Schemas.RotateOrganizationOauthClientSecretOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Rotate a Service Identity M2M client's secret
+         *
+         * Gives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409.
+         */
+        rotateServiceIdentityCredentialSecret: (input: Schemas.RotateServiceIdentityCredentialSecretInput, options?: RequestOptions) => invokers.data<Schemas.RotateServiceIdentityCredentialSecretInput, Schemas.RotateServiceIdentityCredentialSecretOutput>(
+            "rotateServiceIdentityCredentialSecret",
+            Sdk.rotateServiceIdentityCredentialSecret,
+            Schemas.RotateServiceIdentityCredentialSecretOutputSchemas,
             input,
             options,
         ),
@@ -3349,6 +3817,30 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Correct a brand
+         *
+         * Updates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
+         */
+        updateTenDlcBrand: (input: Schemas.UpdateTenDlcBrandInput, options?: RequestOptions) => invokers.data<Schemas.UpdateTenDlcBrandInput, Schemas.UpdateTenDlcBrandOutput>(
+            "updateTenDlcBrand",
+            Sdk.updateTenDlcBrand,
+            Schemas.UpdateTenDlcBrandOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Update a campaign
+         *
+         * Updates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.
+         */
+        updateTenDlcCampaign: (input: Schemas.UpdateTenDlcCampaignInput, options?: RequestOptions) => invokers.data<Schemas.UpdateTenDlcCampaignInput, Schemas.UpdateTenDlcCampaignOutput>(
+            "updateTenDlcCampaign",
+            Sdk.updateTenDlcCampaign,
+            Schemas.UpdateTenDlcCampaignOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Verify sole-proprietor OTP
          *
          * Submits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration.
@@ -3366,7 +3858,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Commit agent avatar
              *
-             * Commits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile.
+             * Commits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile.
              */
             commitAvatar: (input: Schemas.CommitAgentProfileAvatarInput, options?: RequestOptions) => invokers.data<Schemas.CommitAgentProfileAvatarInput, Schemas.CommitAgentProfileAvatarOutput>(
                 "commitAgentProfileAvatar",
@@ -3402,7 +3894,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Reset agent avatar
              *
-             * Replaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture. Supply the required Idempotency-Key header.
+             * Replaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture.
              */
             resetAvatar: (input: Schemas.ResetAgentProfileAvatarInput, options?: RequestOptions) => invokers.data<Schemas.ResetAgentProfileAvatarInput, Schemas.ResetAgentProfileAvatarOutput>(
                 "resetAgentProfileAvatar",
@@ -3414,7 +3906,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Update agent profile
              *
-             * Updates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project. Supply the required Idempotency-Key header.
+             * Updates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project.
              */
             update: (input: Schemas.UpdateAgentProfileInput, options?: RequestOptions) => invokers.data<Schemas.UpdateAgentProfileInput, Schemas.UpdateAgentProfileOutput>(
                 "updateAgentProfile",
@@ -3480,7 +3972,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
                     /**
                      * Create shared line assignment
                      *
-                     * Maps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Requires the platforms:write permission bound to the project resource in the path.
+                     * Maps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path.
                      */
                     create: (input: Schemas.CreateSharedLineAssignmentInput, options?: RequestOptions) => invokers.data<Schemas.CreateSharedLineAssignmentInput, Schemas.CreateSharedLineAssignmentOutput>(
                         "createSharedLineAssignment",
@@ -3530,7 +4022,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Assign or replace SMS line campaign
              *
-             * Attach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires a permanent Idempotency-Key and the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
+             * Attach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
              */
             assignSmsLineCampaign: (input: Schemas.AssignSmsLineCampaignInput, options?: RequestOptions) => invokers.data<Schemas.AssignSmsLineCampaignInput, Schemas.AssignSmsLineCampaignOutput>(
                 "assignSmsLineCampaign",
@@ -3578,7 +4070,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Configure Voice outbound credential
              *
-             * Configures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project.
+             * Configures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable: an idempotent replay returns null for authentication.password, so if the initial response is lost the client must call POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project.
              */
             configureVoiceProfileOutbound: (input: Schemas.ConfigureVoiceProfileOutboundInput, options?: RequestOptions) => invokers.data<Schemas.ConfigureVoiceProfileOutboundInput, Schemas.ConfigureVoiceProfileOutboundOutput>(
                 "configureVoiceProfileOutbound",
@@ -3590,7 +4082,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Connect email domain
              *
-             * Reserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. The Idempotency-Key is required and permanent: replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`.
+             * Reserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`.
              */
             connectEmailDomain: (input: Schemas.ConnectEmailDomainInput, options?: RequestOptions) => invokers.data<Schemas.ConnectEmailDomainInput, Schemas.ConnectEmailDomainOutput>(
                 "connectEmailDomain",
@@ -3602,7 +4094,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Connect Telegram bot
              *
-             * Starts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. A matching Idempotency-Key replays its original operation before either conflict check, even after completion or while a newer setup is active. For a different key, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`.
+             * Starts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): a matching key replays its original operation before either conflict check, even after completion or while a newer setup is active. Otherwise, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`.
              */
             connectTelegramBot: (input: Schemas.ConnectTelegramBotInput, options?: RequestOptions) => invokers.data<Schemas.ConnectTelegramBotInput, Schemas.ConnectTelegramBotOutput>(
                 "connectTelegramBot",
@@ -3662,7 +4154,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Create WhatsApp shared line assignment
              *
-             * Maps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Requires the platforms:write permission bound to the project resource in the path.
+             * Maps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path.
              */
             createWhatsappSharedLineAssignment: (input: Schemas.CreateWhatsappSharedLineAssignmentInput, options?: RequestOptions) => invokers.data<Schemas.CreateWhatsappSharedLineAssignmentInput, Schemas.CreateWhatsappSharedLineAssignmentOutput>(
                 "createWhatsappSharedLineAssignment",
@@ -3674,7 +4166,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Create WhatsApp VoIP sender
              *
-             * Registers an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`.
+             * Registers an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and request parameters returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`.
              */
             createWhatsappVoipSender: (input: Schemas.CreateWhatsappVoipSenderInput, options?: RequestOptions) => invokers.data<Schemas.CreateWhatsappVoipSenderInput, Schemas.CreateWhatsappVoipSenderOutput>(
                 "createWhatsappVoipSender",
@@ -3722,7 +4214,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Disconnect WhatsApp Business account
              *
-             * Disconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Requires Idempotency-Key. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`.
+             * Disconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`.
              */
             disconnectWhatsappBusinessAccount: (input: Schemas.DisconnectWhatsappBusinessAccountInput, options?: RequestOptions) => invokers.data<Schemas.DisconnectWhatsappBusinessAccountInput, Schemas.DisconnectWhatsappBusinessAccountOutput>(
                 "disconnectWhatsappBusinessAccount",
@@ -3890,7 +4382,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * List email recommendations
              *
-             * Reads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until hasMore is false; observations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project.
+             * Reads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until it is absent; domainObservations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project.
              */
             listEmailRecommendations: (input: Schemas.ListEmailRecommendationsInput, options?: RequestOptions) => invokers.data<Schemas.ListEmailRecommendationsInput, Schemas.ListEmailRecommendationsOutput>(
                 "listEmailRecommendations",
@@ -3998,7 +4490,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * List WhatsApp account phone numbers
              *
-             * Lists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Requires platforms:read on the path project.
+             * Lists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Numbers are ordered by phoneNumberId and paged: follow nextPageToken until it is absent before concluding a number is not in the WABA. Requires platforms:read on the path project.
              */
             listWhatsappAccountPhoneNumbers: (input: Schemas.ListWhatsappAccountPhoneNumbersInput, options?: RequestOptions) => invokers.data<Schemas.ListWhatsappAccountPhoneNumbersInput, Schemas.ListWhatsappAccountPhoneNumbersOutput>(
                 "listWhatsappAccountPhoneNumbers",
@@ -4022,7 +4514,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Provision dedicated iMessage line
              *
-             * Claims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. The Idempotency-Key is required and permanent: repeating it returns the same operation forever. A further line always needs a NEW key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
+             * Claims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, and a further line needs a new key or no key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
              */
             provisionImessageDedicatedLine: (input: Schemas.ProvisionImessageDedicatedLineInput, options?: RequestOptions) => invokers.data<Schemas.ProvisionImessageDedicatedLineInput, Schemas.ProvisionImessageDedicatedLineOutput>(
                 "provisionImessageDedicatedLine",
@@ -4034,7 +4526,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Provision dedicated WhatsApp line
              *
-             * Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. The Idempotency-Key is required and permanent. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
+             * Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
              */
             provisionWhatsappDedicatedLine: (input: Schemas.ProvisionWhatsappDedicatedLineInput, options?: RequestOptions) => invokers.data<Schemas.ProvisionWhatsappDedicatedLineInput, Schemas.ProvisionWhatsappDedicatedLineOutput>(
                 "provisionWhatsappDedicatedLine",
@@ -4046,7 +4538,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Purchase SMS number
              *
-             * Buys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. The Idempotency-Key is required and permanent: repeating it returns the same operation forever, never a second number. A further number always needs a NEW key, including while others are still running. An optional promotionCode is redeemed with the number's charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.
+             * Buys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, never a second number. A further number needs a new key or no key, including while others are still running. An optional promotionCode is redeemed with the number's charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.
              */
             purchaseSmsNumber: (input: Schemas.PurchaseSmsNumberInput, options?: RequestOptions) => invokers.data<Schemas.PurchaseSmsNumberInput, Schemas.PurchaseSmsNumberOutput>(
                 "purchaseSmsNumber",
@@ -4118,7 +4610,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Rotate Voice outbound credential
              *
-             * Rotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project.
+             * Rotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable: an idempotent replay returns null for password, so if the initial response is lost the client must call this endpoint again with a new Idempotency-Key and the current expectedVersion to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project.
              */
             rotateVoiceProfileOutboundCredential: (input: Schemas.RotateVoiceProfileOutboundCredentialInput, options?: RequestOptions) => invokers.data<Schemas.RotateVoiceProfileOutboundCredentialInput, Schemas.RotateVoiceProfileOutboundCredentialOutput>(
                 "rotateVoiceProfileOutboundCredential",
@@ -4130,7 +4622,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Unassign SMS line campaign
              *
-             * Any project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires a permanent Idempotency-Key and expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
+             * Any project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
              */
             unassignSmsLineCampaign: (input: Schemas.UnassignSmsLineCampaignInput, options?: RequestOptions) => invokers.data<Schemas.UnassignSmsLineCampaignInput, Schemas.UnassignSmsLineCampaignOutput>(
                 "unassignSmsLineCampaign",
@@ -4239,7 +4731,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create or get a Space
          *
-         * Creates or returns a project Space. Idempotency-Key is required for every platform and binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for 24 hours after workflow completion. Concurrent matching requests join the same operation; conflicting reuse returns 422 once its outcome is available. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input.
+         * Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
          */
         createOrGetSpace: (input: Schemas.CreateOrGetSpaceInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrGetSpaceInput, Schemas.CreateOrGetSpaceOutput>(
             "createOrGetSpace",
@@ -4263,7 +4755,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create project API key
          *
-         * Creates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in this response and in idempotent replays of it; store it securely because other reads never return it. The key is scoped to this project and does not grant account-level access. Supply the required Idempotency-Key header.
+         * Creates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in the initial 201 response; idempotent replays within the non-sliding 24-hour Idempotency-Key retention window return 201 with secret set to null and Idempotent-Replayed: true, and a client that lost the first response must recreate the key because other reads never return it. Store it securely. The key is scoped to this project and does not grant account-level access.
          */
         createProjectApiKey: (input: Schemas.CreateProjectApiKeyInput, options?: RequestOptions) => invokers.data<Schemas.CreateProjectApiKeyInput, Schemas.CreateProjectApiKeyOutput>(
             "createProjectApiKey",
@@ -4275,7 +4767,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create webhook destination
          *
-         * Creates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The response includes the signing secret, which is returned only in this response and in idempotent replays of it, never by destination reads; store it securely for signature verification. The API version must be selectable and selected event types must belong to that version's catalog. Supply the required Idempotency-Key header.
+         * Creates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The initial 201 response includes the signing secret once, never in destination reads; store it securely for signature verification. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 201 with signingSecret set to null and Idempotent-Replayed: true without creating a second destination, and if the initial response is lost you must rotate the signing secret or recreate the destination. The API version must be selectable and selected event types must belong to that version's catalog.
          */
         createWebhookDestination: (input: Schemas.CreateWebhookDestinationInput, options?: RequestOptions) => invokers.data<Schemas.CreateWebhookDestinationInput, Schemas.CreateWebhookDestinationOutput>(
             "createWebhookDestination",
@@ -4341,6 +4833,30 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "getAttachment",
             Sdk.getAttachment,
             Schemas.GetAttachmentOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Get the Developer OTel query schema
+         *
+         * Returns the logical tables and columns the advanced query endpoint can read, together with the supported SQL capabilities and request limits. Callers, especially agents, should read this schema instead of guessing column names.
+         */
+        getDeveloperOtelQuerySchema: (input: Schemas.GetDeveloperOtelQuerySchemaInput, options?: RequestOptions) => invokers.data<Schemas.GetDeveloperOtelQuerySchemaInput, Schemas.GetDeveloperOtelQuerySchemaOutput>(
+            "getDeveloperOtelQuerySchema",
+            Sdk.getDeveloperOtelQuerySchema,
+            Schemas.GetDeveloperOtelQuerySchemaOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Get a Developer trace
+         *
+         * Returns the complete Project-visible stored OTLP trace without rewriting Span fields or attributes.
+         */
+        getDeveloperTrace: (input: Schemas.GetDeveloperTraceInput, options?: RequestOptions) => invokers.data<Schemas.GetDeveloperTraceInput, Schemas.GetDeveloperTraceOutput>(
+            "getDeveloperTrace",
+            Sdk.getDeveloperTrace,
+            Schemas.GetDeveloperTraceOutputSchemas,
             input,
             options,
         ),
@@ -4437,6 +4953,30 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "listAttachments",
             Sdk.listAttachments,
             Schemas.ListAttachmentsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List Developer OTel log records
+         *
+         * Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+         */
+        listDeveloperOtelLogs: (input: Schemas.ListDeveloperOtelLogsInput, options?: RequestOptions) => invokers.data<Schemas.ListDeveloperOtelLogsInput, Schemas.ListDeveloperOtelLogsOutput>(
+            "listDeveloperOtelLogs",
+            Sdk.listDeveloperOtelLogs,
+            Schemas.ListDeveloperOtelLogsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List Developer traces
+         *
+         * Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+         */
+        listDeveloperTraces: (input: Schemas.ListDeveloperTracesInput, options?: RequestOptions) => invokers.data<Schemas.ListDeveloperTracesInput, Schemas.ListDeveloperTracesOutput>(
+            "listDeveloperTraces",
+            Sdk.listDeveloperTraces,
+            Schemas.ListDeveloperTracesOutputSchemas,
             input,
             options,
         ),
@@ -4539,7 +5079,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Mark a Message as read
          *
-         * Persists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Requires Idempotency-Key. The returned action Message tracks its outcome; privacy settings may suppress remote visibility.
+         * Persists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility.
          */
         markMessageRead: (input: Schemas.MarkMessageReadInput, options?: RequestOptions) => invokers.data<Schemas.MarkMessageReadInput, Schemas.MarkMessageReadOutput>(
             "markMessageRead",
@@ -4551,7 +5091,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Query metrics
          *
-         * Runs read-only SQL over the Project's message_events or call_events table. Get the SQL schema for supported columns, capabilities, and limits.
+         * Runs one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.
+         *
+         * parameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total.
          */
         queryMessageMetrics: (input: Schemas.QueryMessageMetricsInput, options?: RequestOptions) => invokers.data<Schemas.QueryMessageMetricsInput, Schemas.QueryMessageMetricsOutput>(
             "queryMessageMetrics",
@@ -4563,7 +5105,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Retry webhook delivery
          *
-         * Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.
+         * Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery.
          */
         retryWebhookDelivery: (input: Schemas.RetryWebhookDeliveryInput, options?: RequestOptions) => invokers.data<Schemas.RetryWebhookDeliveryInput, Schemas.RetryWebhookDeliveryOutput>(
             "retryWebhookDelivery",
@@ -4575,7 +5117,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Revoke project API key
          *
-         * Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. Supply the required Idempotency-Key header.
+         * Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret.
          */
         revokeProjectApiKey: (input: Schemas.RevokeProjectApiKeyInput, options?: RequestOptions) => invokers.data<Schemas.RevokeProjectApiKeyInput, Schemas.RevokeProjectApiKeyOutput>(
             "revokeProjectApiKey",
@@ -4587,7 +5129,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Rotate webhook signing secret
          *
-         * Rotates the signing secret for the selected project's webhook destination and returns the new secret. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; it is returned only in this response and in idempotent replays of it, never by destination reads. Supply the required Idempotency-Key header.
+         * Rotates the signing secret for the selected project's webhook destination and returns the new secret once. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; destination reads never return it. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 200 with signingSecret set to null and Idempotent-Replayed: true without rotating again, and if the initial response is lost you must rotate the secret again with a new key.
          */
         rotateWebhookSigningSecret: (input: Schemas.RotateWebhookSigningSecretInput, options?: RequestOptions) => invokers.data<Schemas.RotateWebhookSigningSecretInput, Schemas.RotateWebhookSigningSecretOutput>(
             "rotateWebhookSigningSecret",
@@ -4599,7 +5141,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Send a Message
          *
-         * Sends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network.
+         * Sends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network. Accepts an optional Idempotency-Key scoped to the Project and sendMessage operation, retaining deduplication records for at least 24 hours; omitting it sends a new Message.
          */
         sendMessage: (input: Schemas.SendMessageInput, options?: RequestOptions) => invokers.data<Schemas.SendMessageInput, Schemas.SendMessageOutput>(
             "sendMessage",
@@ -4635,7 +5177,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update project
          *
-         * Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted. Supply the required Idempotency-Key header.
+         * Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted.
          */
         update: (input: Schemas.UpdateProjectInput, options?: RequestOptions) => invokers.data<Schemas.UpdateProjectInput, Schemas.UpdateProjectOutput>(
             "updateProject",
@@ -4647,7 +5189,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update project API key permissions
          *
-         * Replaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding. Supply the required Idempotency-Key header.
+         * Replaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding.
          */
         updateProjectApiKey: (input: Schemas.UpdateProjectApiKeyInput, options?: RequestOptions) => invokers.data<Schemas.UpdateProjectApiKeyInput, Schemas.UpdateProjectApiKeyOutput>(
             "updateProjectApiKey",
@@ -4659,7 +5201,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update webhook destination
          *
-         * Updates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation. Supply the required Idempotency-Key header.
+         * Updates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation.
          */
         updateWebhookDestination: (input: Schemas.UpdateWebhookDestinationInput, options?: RequestOptions) => invokers.data<Schemas.UpdateWebhookDestinationInput, Schemas.UpdateWebhookDestinationOutput>(
             "updateWebhookDestination",
@@ -4671,38 +5213,12 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Upload attachment
          *
-         * Uploads a file and returns its Attachment once ready to download.
+         * Uploads a file and returns its Attachment once ready to download. When supplied, Idempotency-Key deduplicates uploads within the Project over the declared metadata and file bytes, retaining completed records for at least 24 hours; omitting it starts an independent upload.
          */
         uploadAttachment: (input: Schemas.UploadAttachmentInput, options?: RequestOptions) => invokers.data<Schemas.UploadAttachmentInput, Schemas.UploadAttachmentOutput>(
             "uploadAttachment",
             Sdk.uploadAttachment,
             Schemas.UploadAttachmentOutputSchemas,
-            input,
-            options,
-        ),
-    },
-    system: {
-        /**
-         * Request app installation
-         *
-         * Authenticates a registered app backend using a short-lived signed client assertion. Creates request metadata only; customer approval is still required.
-         */
-        createAppInstallationRequest: (input: Schemas.CreateAppInstallationRequestInput, options?: RequestOptions) => invokers.data<Schemas.CreateAppInstallationRequestInput, Schemas.CreateAppInstallationRequestOutput>(
-            "createAppInstallationRequest",
-            Sdk.createAppInstallationRequest,
-            Schemas.CreateAppInstallationRequestOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Redeem installation code
-         *
-         * The App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion.
-         */
-        redeemAppInstallationDelivery: (input: Schemas.RedeemAppInstallationDeliveryInput, options?: RequestOptions) => invokers.data<Schemas.RedeemAppInstallationDeliveryInput, Schemas.RedeemAppInstallationDeliveryOutput>(
-            "redeemAppInstallationDelivery",
-            Sdk.redeemAppInstallationDelivery,
-            Schemas.RedeemAppInstallationDeliveryOutputSchemas,
             input,
             options,
         ),
@@ -4998,7 +5514,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Change plan
              *
-             * Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. Supply the required Idempotency-Key header. Supply both organizationId and projectId to select the project within its organization.
+             * Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization.
              */
             changePlan: (input: Schemas.ChangePlanInput, options?: RequestOptions) => invokers.raw<Schemas.ChangePlanInput, Schemas.ChangePlanOutput>(
                 "changePlan",
@@ -5010,7 +5526,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Create payment method checkout
              *
-             * Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; supply one to make retries safe. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
+             * Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
              */
             createOrganizationPaymentMethodCheckout: (input: Schemas.CreateOrganizationPaymentMethodCheckoutInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrganizationPaymentMethodCheckoutInput, Schemas.CreateOrganizationPaymentMethodCheckoutOutput>(
                 "createOrganizationPaymentMethodCheckout",
@@ -5156,7 +5672,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Create project
              *
-             * Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project.
+             * Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
              */
             create: (input: Schemas.CreateProjectInput, options?: RequestOptions) => invokers.raw<Schemas.CreateProjectInput, Schemas.CreateProjectOutput>(
                 "createProject",
@@ -5323,6 +5839,42 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Create a Service Identity M2M client
+         *
+         * Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+         */
+        createServiceIdentityM2MClient: (input: Schemas.CreateServiceIdentityM2MClientInput, options?: RequestOptions) => invokers.raw<Schemas.CreateServiceIdentityM2MClientInput, Schemas.CreateServiceIdentityM2MClientOutput>(
+            "createServiceIdentityM2MClient",
+            Sdk.createServiceIdentityM2MClient,
+            Schemas.CreateServiceIdentityM2MClientOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Register a brand
+         *
+         * Registers an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted.
+         */
+        createTenDlcBrand: (input: Schemas.CreateTenDlcBrandInput, options?: RequestOptions) => invokers.raw<Schemas.CreateTenDlcBrandInput, Schemas.CreateTenDlcBrandOutput>(
+            "createTenDlcBrand",
+            Sdk.createTenDlcBrand,
+            Schemas.CreateTenDlcBrandOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Register a campaign
+         *
+         * Creates a campaign for an organization-owned brand, charges the non-refundable registration amount, and submits automatically after brand verification and qualification. The selected use cases are immutable after submission. Replay a pending request with the same body and Idempotency-Key.
+         */
+        createTenDlcCampaign: (input: Schemas.CreateTenDlcCampaignInput, options?: RequestOptions) => invokers.raw<Schemas.CreateTenDlcCampaignInput, Schemas.CreateTenDlcCampaignOutput>(
+            "createTenDlcCampaign",
+            Sdk.createTenDlcCampaign,
+            Schemas.CreateTenDlcCampaignOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Delete an organization OAuth client
          *
          * Deletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404.
@@ -5331,6 +5883,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "deleteOrganizationOauthClient",
             Sdk.deleteOrganizationOauthClient,
             Schemas.DeleteOrganizationOauthClientOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Delete a Service Identity credential
+         *
+         * Deletes an API key or M2M client; this can't be undone. Its secrets stop working, and the tokens an M2M client obtained stop being accepted at once. A later read or delete answers 404.
+         */
+        deleteServiceIdentityCredential: (input: Schemas.DeleteServiceIdentityCredentialInput, options?: RequestOptions) => invokers.raw<Schemas.DeleteServiceIdentityCredentialInput, Schemas.DeleteServiceIdentityCredentialOutput>(
+            "deleteServiceIdentityCredential",
+            Sdk.deleteServiceIdentityCredential,
+            Schemas.DeleteServiceIdentityCredentialOutputSchemas,
             input,
             options,
         ),
@@ -5383,6 +5947,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Read a Service Identity credential
+         *
+         * Returns one API key or M2M client of a Service Identity, with its secret's last characters but never the secret. The ETag response header is the value its writes take in If-Match.
+         */
+        getServiceIdentityCredential: (input: Schemas.GetServiceIdentityCredentialInput, options?: RequestOptions) => invokers.raw<Schemas.GetServiceIdentityCredentialInput, Schemas.GetServiceIdentityCredentialOutput>(
+            "getServiceIdentityCredential",
+            Sdk.getServiceIdentityCredential,
+            Schemas.GetServiceIdentityCredentialOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Read SSO subscription
          *
          * Returns the organization's SSO subscription: its state, the current monthly price and billing period, whether a payment method must be added first, and whether SSO can be set up (canConfigure). Only Owners and Admins can call it, with account credentials. Send its amount, currency and currentPeriodEnd as the quote when subscribing.
@@ -5395,6 +5971,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Get a redacted brand
+         *
+         * Returns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration.
+         */
+        getTenDlcBrand: (input: Schemas.GetTenDlcBrandInput, options?: RequestOptions) => invokers.raw<Schemas.GetTenDlcBrandInput, Schemas.GetTenDlcBrandOutput>(
+            "getTenDlcBrand",
+            Sdk.getTenDlcBrand,
+            Schemas.GetTenDlcBrandOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Get sole-proprietor OTP status
          *
          * Returns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration.
@@ -5403,6 +5991,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "getTenDlcBrandOtp",
             Sdk.getTenDlcBrandOtp,
             Schemas.GetTenDlcBrandOtpOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Get a campaign
+         *
+         * Returns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration.
+         */
+        getTenDlcCampaign: (input: Schemas.GetTenDlcCampaignInput, options?: RequestOptions) => invokers.raw<Schemas.GetTenDlcCampaignInput, Schemas.GetTenDlcCampaignOutput>(
+            "getTenDlcCampaign",
+            Sdk.getTenDlcCampaign,
+            Schemas.GetTenDlcCampaignOutputSchemas,
             input,
             options,
         ),
@@ -5503,6 +6103,54 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * List brands
+         *
+         * Lists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration.
+         */
+        listTenDlcBrands: (input: Schemas.ListTenDlcBrandsInput, options?: RequestOptions) => invokers.raw<Schemas.ListTenDlcBrandsInput, Schemas.ListTenDlcBrandsOutput>(
+            "listTenDlcBrands",
+            Sdk.listTenDlcBrands,
+            Schemas.ListTenDlcBrandsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List campaign review history
+         *
+         * Returns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organization_id for the organization that owns the registration.
+         */
+        listTenDlcCampaignReviewHistory: (input: Schemas.ListTenDlcCampaignReviewHistoryInput, options?: RequestOptions) => invokers.raw<Schemas.ListTenDlcCampaignReviewHistoryInput, Schemas.ListTenDlcCampaignReviewHistoryOutput>(
+            "listTenDlcCampaignReviewHistory",
+            Sdk.listTenDlcCampaignReviewHistory,
+            Schemas.ListTenDlcCampaignReviewHistoryOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List campaigns
+         *
+         * Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
+         */
+        listTenDlcCampaigns: (input: Schemas.ListTenDlcCampaignsInput, options?: RequestOptions) => invokers.raw<Schemas.ListTenDlcCampaignsInput, Schemas.ListTenDlcCampaignsOutput>(
+            "listTenDlcCampaigns",
+            Sdk.listTenDlcCampaigns,
+            Schemas.ListTenDlcCampaignsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List campaign use cases
+         *
+         * Returns the selectable messaging purposes and the allowed selection count. Campaign registration types are derived automatically from the brand profile and selected purposes.
+         */
+        listTenDlcCampaignUseCases: (input: Schemas.ListTenDlcCampaignUseCasesInput, options?: RequestOptions) => invokers.raw<Schemas.ListTenDlcCampaignUseCasesInput, Schemas.ListTenDlcCampaignUseCasesOutput>(
+            "listTenDlcCampaignUseCases",
+            Sdk.listTenDlcCampaignUseCases,
+            Schemas.ListTenDlcCampaignUseCasesOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Preview an organization invitation after sign-in
          *
          * Returns what an invitation offers to the signed-in account that holds its token: the organization, role, expiry, member count and inviter with masked email addresses, whether the account's verified email matches the invitation, and whether SSO is required to accept it. Call it with account credentials acting as the account itself; it changes nothing. An unknown token returns 404, and an expired or revoked invitation, or one accepted by another account, returns 409.
@@ -5551,6 +6199,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Resubmit a rejected campaign
+         *
+         * Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key.
+         */
+        resubmitTenDlcCampaign: (input: Schemas.ResubmitTenDlcCampaignInput, options?: RequestOptions) => invokers.raw<Schemas.ResubmitTenDlcCampaignInput, Schemas.ResubmitTenDlcCampaignOutput>(
+            "resubmitTenDlcCampaign",
+            Sdk.resubmitTenDlcCampaign,
+            Schemas.ResubmitTenDlcCampaignOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Revoke an organization invitation
          *
          * Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds.
@@ -5563,6 +6223,30 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * End an organization OAuth client's previous secret
+         *
+         * Ends the previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing.
+         */
+        revokeOrganizationOauthClientPreviousSecret: (input: Schemas.RevokeOrganizationOauthClientPreviousSecretInput, options?: RequestOptions) => invokers.raw<Schemas.RevokeOrganizationOauthClientPreviousSecretInput, Schemas.RevokeOrganizationOauthClientPreviousSecretOutput>(
+            "revokeOrganizationOauthClientPreviousSecret",
+            Sdk.revokeOrganizationOauthClientPreviousSecret,
+            Schemas.RevokeOrganizationOauthClientPreviousSecretOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * End a Service Identity M2M client's previous secret
+         *
+         * Ends an M2M client's previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing. An API key answers 409.
+         */
+        revokeServiceIdentityCredentialPreviousSecret: (input: Schemas.RevokeServiceIdentityCredentialPreviousSecretInput, options?: RequestOptions) => invokers.raw<Schemas.RevokeServiceIdentityCredentialPreviousSecretInput, Schemas.RevokeServiceIdentityCredentialPreviousSecretOutput>(
+            "revokeServiceIdentityCredentialPreviousSecret",
+            Sdk.revokeServiceIdentityCredentialPreviousSecret,
+            Schemas.RevokeServiceIdentityCredentialPreviousSecretOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Rotate an organization OAuth client's secret
          *
          * Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced.
@@ -5571,6 +6255,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "rotateOrganizationOauthClientSecret",
             Sdk.rotateOrganizationOauthClientSecret,
             Schemas.RotateOrganizationOauthClientSecretOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Rotate a Service Identity M2M client's secret
+         *
+         * Gives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409.
+         */
+        rotateServiceIdentityCredentialSecret: (input: Schemas.RotateServiceIdentityCredentialSecretInput, options?: RequestOptions) => invokers.raw<Schemas.RotateServiceIdentityCredentialSecretInput, Schemas.RotateServiceIdentityCredentialSecretOutput>(
+            "rotateServiceIdentityCredentialSecret",
+            Sdk.rotateServiceIdentityCredentialSecret,
+            Schemas.RotateServiceIdentityCredentialSecretOutputSchemas,
             input,
             options,
         ),
@@ -5659,6 +6355,30 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Correct a brand
+         *
+         * Updates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
+         */
+        updateTenDlcBrand: (input: Schemas.UpdateTenDlcBrandInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateTenDlcBrandInput, Schemas.UpdateTenDlcBrandOutput>(
+            "updateTenDlcBrand",
+            Sdk.updateTenDlcBrand,
+            Schemas.UpdateTenDlcBrandOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Update a campaign
+         *
+         * Updates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.
+         */
+        updateTenDlcCampaign: (input: Schemas.UpdateTenDlcCampaignInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateTenDlcCampaignInput, Schemas.UpdateTenDlcCampaignOutput>(
+            "updateTenDlcCampaign",
+            Sdk.updateTenDlcCampaign,
+            Schemas.UpdateTenDlcCampaignOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Verify sole-proprietor OTP
          *
          * Submits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration.
@@ -5676,7 +6396,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Commit agent avatar
              *
-             * Commits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile.
+             * Commits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile.
              */
             commitAvatar: (input: Schemas.CommitAgentProfileAvatarInput, options?: RequestOptions) => invokers.raw<Schemas.CommitAgentProfileAvatarInput, Schemas.CommitAgentProfileAvatarOutput>(
                 "commitAgentProfileAvatar",
@@ -5712,7 +6432,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Reset agent avatar
              *
-             * Replaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture. Supply the required Idempotency-Key header.
+             * Replaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture.
              */
             resetAvatar: (input: Schemas.ResetAgentProfileAvatarInput, options?: RequestOptions) => invokers.raw<Schemas.ResetAgentProfileAvatarInput, Schemas.ResetAgentProfileAvatarOutput>(
                 "resetAgentProfileAvatar",
@@ -5724,7 +6444,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Update agent profile
              *
-             * Updates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project. Supply the required Idempotency-Key header.
+             * Updates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project.
              */
             update: (input: Schemas.UpdateAgentProfileInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateAgentProfileInput, Schemas.UpdateAgentProfileOutput>(
                 "updateAgentProfile",
@@ -5790,7 +6510,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
                     /**
                      * Create shared line assignment
                      *
-                     * Maps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Requires the platforms:write permission bound to the project resource in the path.
+                     * Maps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path.
                      */
                     create: (input: Schemas.CreateSharedLineAssignmentInput, options?: RequestOptions) => invokers.raw<Schemas.CreateSharedLineAssignmentInput, Schemas.CreateSharedLineAssignmentOutput>(
                         "createSharedLineAssignment",
@@ -5840,7 +6560,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Assign or replace SMS line campaign
              *
-             * Attach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires a permanent Idempotency-Key and the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
+             * Attach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
              */
             assignSmsLineCampaign: (input: Schemas.AssignSmsLineCampaignInput, options?: RequestOptions) => invokers.raw<Schemas.AssignSmsLineCampaignInput, Schemas.AssignSmsLineCampaignOutput>(
                 "assignSmsLineCampaign",
@@ -5888,7 +6608,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Configure Voice outbound credential
              *
-             * Configures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project.
+             * Configures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable: an idempotent replay returns null for authentication.password, so if the initial response is lost the client must call POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project.
              */
             configureVoiceProfileOutbound: (input: Schemas.ConfigureVoiceProfileOutboundInput, options?: RequestOptions) => invokers.raw<Schemas.ConfigureVoiceProfileOutboundInput, Schemas.ConfigureVoiceProfileOutboundOutput>(
                 "configureVoiceProfileOutbound",
@@ -5900,7 +6620,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Connect email domain
              *
-             * Reserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. The Idempotency-Key is required and permanent: replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`.
+             * Reserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`.
              */
             connectEmailDomain: (input: Schemas.ConnectEmailDomainInput, options?: RequestOptions) => invokers.raw<Schemas.ConnectEmailDomainInput, Schemas.ConnectEmailDomainOutput>(
                 "connectEmailDomain",
@@ -5912,7 +6632,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Connect Telegram bot
              *
-             * Starts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. A matching Idempotency-Key replays its original operation before either conflict check, even after completion or while a newer setup is active. For a different key, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`.
+             * Starts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): a matching key replays its original operation before either conflict check, even after completion or while a newer setup is active. Otherwise, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`.
              */
             connectTelegramBot: (input: Schemas.ConnectTelegramBotInput, options?: RequestOptions) => invokers.raw<Schemas.ConnectTelegramBotInput, Schemas.ConnectTelegramBotOutput>(
                 "connectTelegramBot",
@@ -5972,7 +6692,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Create WhatsApp shared line assignment
              *
-             * Maps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Requires the platforms:write permission bound to the project resource in the path.
+             * Maps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path.
              */
             createWhatsappSharedLineAssignment: (input: Schemas.CreateWhatsappSharedLineAssignmentInput, options?: RequestOptions) => invokers.raw<Schemas.CreateWhatsappSharedLineAssignmentInput, Schemas.CreateWhatsappSharedLineAssignmentOutput>(
                 "createWhatsappSharedLineAssignment",
@@ -5984,7 +6704,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Create WhatsApp VoIP sender
              *
-             * Registers an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`.
+             * Registers an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and request parameters returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`.
              */
             createWhatsappVoipSender: (input: Schemas.CreateWhatsappVoipSenderInput, options?: RequestOptions) => invokers.raw<Schemas.CreateWhatsappVoipSenderInput, Schemas.CreateWhatsappVoipSenderOutput>(
                 "createWhatsappVoipSender",
@@ -6032,7 +6752,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Disconnect WhatsApp Business account
              *
-             * Disconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Requires Idempotency-Key. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`.
+             * Disconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`.
              */
             disconnectWhatsappBusinessAccount: (input: Schemas.DisconnectWhatsappBusinessAccountInput, options?: RequestOptions) => invokers.raw<Schemas.DisconnectWhatsappBusinessAccountInput, Schemas.DisconnectWhatsappBusinessAccountOutput>(
                 "disconnectWhatsappBusinessAccount",
@@ -6200,7 +6920,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * List email recommendations
              *
-             * Reads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until hasMore is false; observations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project.
+             * Reads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until it is absent; domainObservations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project.
              */
             listEmailRecommendations: (input: Schemas.ListEmailRecommendationsInput, options?: RequestOptions) => invokers.raw<Schemas.ListEmailRecommendationsInput, Schemas.ListEmailRecommendationsOutput>(
                 "listEmailRecommendations",
@@ -6308,7 +7028,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * List WhatsApp account phone numbers
              *
-             * Lists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Requires platforms:read on the path project.
+             * Lists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Numbers are ordered by phoneNumberId and paged: follow nextPageToken until it is absent before concluding a number is not in the WABA. Requires platforms:read on the path project.
              */
             listWhatsappAccountPhoneNumbers: (input: Schemas.ListWhatsappAccountPhoneNumbersInput, options?: RequestOptions) => invokers.raw<Schemas.ListWhatsappAccountPhoneNumbersInput, Schemas.ListWhatsappAccountPhoneNumbersOutput>(
                 "listWhatsappAccountPhoneNumbers",
@@ -6332,7 +7052,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Provision dedicated iMessage line
              *
-             * Claims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. The Idempotency-Key is required and permanent: repeating it returns the same operation forever. A further line always needs a NEW key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
+             * Claims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, and a further line needs a new key or no key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
              */
             provisionImessageDedicatedLine: (input: Schemas.ProvisionImessageDedicatedLineInput, options?: RequestOptions) => invokers.raw<Schemas.ProvisionImessageDedicatedLineInput, Schemas.ProvisionImessageDedicatedLineOutput>(
                 "provisionImessageDedicatedLine",
@@ -6344,7 +7064,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Provision dedicated WhatsApp line
              *
-             * Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. The Idempotency-Key is required and permanent. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
+             * Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
              */
             provisionWhatsappDedicatedLine: (input: Schemas.ProvisionWhatsappDedicatedLineInput, options?: RequestOptions) => invokers.raw<Schemas.ProvisionWhatsappDedicatedLineInput, Schemas.ProvisionWhatsappDedicatedLineOutput>(
                 "provisionWhatsappDedicatedLine",
@@ -6356,7 +7076,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Purchase SMS number
              *
-             * Buys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. The Idempotency-Key is required and permanent: repeating it returns the same operation forever, never a second number. A further number always needs a NEW key, including while others are still running. An optional promotionCode is redeemed with the number's charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.
+             * Buys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, never a second number. A further number needs a new key or no key, including while others are still running. An optional promotionCode is redeemed with the number's charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.
              */
             purchaseSmsNumber: (input: Schemas.PurchaseSmsNumberInput, options?: RequestOptions) => invokers.raw<Schemas.PurchaseSmsNumberInput, Schemas.PurchaseSmsNumberOutput>(
                 "purchaseSmsNumber",
@@ -6428,7 +7148,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Rotate Voice outbound credential
              *
-             * Rotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project.
+             * Rotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable: an idempotent replay returns null for password, so if the initial response is lost the client must call this endpoint again with a new Idempotency-Key and the current expectedVersion to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project.
              */
             rotateVoiceProfileOutboundCredential: (input: Schemas.RotateVoiceProfileOutboundCredentialInput, options?: RequestOptions) => invokers.raw<Schemas.RotateVoiceProfileOutboundCredentialInput, Schemas.RotateVoiceProfileOutboundCredentialOutput>(
                 "rotateVoiceProfileOutboundCredential",
@@ -6440,7 +7160,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Unassign SMS line campaign
              *
-             * Any project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires a permanent Idempotency-Key and expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
+             * Any project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
              */
             unassignSmsLineCampaign: (input: Schemas.UnassignSmsLineCampaignInput, options?: RequestOptions) => invokers.raw<Schemas.UnassignSmsLineCampaignInput, Schemas.UnassignSmsLineCampaignOutput>(
                 "unassignSmsLineCampaign",
@@ -6549,7 +7269,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create or get a Space
          *
-         * Creates or returns a project Space. Idempotency-Key is required for every platform and binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for 24 hours after workflow completion. Concurrent matching requests join the same operation; conflicting reuse returns 422 once its outcome is available. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input.
+         * Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
          */
         createOrGetSpace: (input: Schemas.CreateOrGetSpaceInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrGetSpaceInput, Schemas.CreateOrGetSpaceOutput>(
             "createOrGetSpace",
@@ -6573,7 +7293,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create project API key
          *
-         * Creates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in this response and in idempotent replays of it; store it securely because other reads never return it. The key is scoped to this project and does not grant account-level access. Supply the required Idempotency-Key header.
+         * Creates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in the initial 201 response; idempotent replays within the non-sliding 24-hour Idempotency-Key retention window return 201 with secret set to null and Idempotent-Replayed: true, and a client that lost the first response must recreate the key because other reads never return it. Store it securely. The key is scoped to this project and does not grant account-level access.
          */
         createProjectApiKey: (input: Schemas.CreateProjectApiKeyInput, options?: RequestOptions) => invokers.raw<Schemas.CreateProjectApiKeyInput, Schemas.CreateProjectApiKeyOutput>(
             "createProjectApiKey",
@@ -6585,7 +7305,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create webhook destination
          *
-         * Creates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The response includes the signing secret, which is returned only in this response and in idempotent replays of it, never by destination reads; store it securely for signature verification. The API version must be selectable and selected event types must belong to that version's catalog. Supply the required Idempotency-Key header.
+         * Creates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The initial 201 response includes the signing secret once, never in destination reads; store it securely for signature verification. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 201 with signingSecret set to null and Idempotent-Replayed: true without creating a second destination, and if the initial response is lost you must rotate the signing secret or recreate the destination. The API version must be selectable and selected event types must belong to that version's catalog.
          */
         createWebhookDestination: (input: Schemas.CreateWebhookDestinationInput, options?: RequestOptions) => invokers.raw<Schemas.CreateWebhookDestinationInput, Schemas.CreateWebhookDestinationOutput>(
             "createWebhookDestination",
@@ -6651,6 +7371,30 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "getAttachment",
             Sdk.getAttachment,
             Schemas.GetAttachmentOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Get the Developer OTel query schema
+         *
+         * Returns the logical tables and columns the advanced query endpoint can read, together with the supported SQL capabilities and request limits. Callers, especially agents, should read this schema instead of guessing column names.
+         */
+        getDeveloperOtelQuerySchema: (input: Schemas.GetDeveloperOtelQuerySchemaInput, options?: RequestOptions) => invokers.raw<Schemas.GetDeveloperOtelQuerySchemaInput, Schemas.GetDeveloperOtelQuerySchemaOutput>(
+            "getDeveloperOtelQuerySchema",
+            Sdk.getDeveloperOtelQuerySchema,
+            Schemas.GetDeveloperOtelQuerySchemaOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Get a Developer trace
+         *
+         * Returns the complete Project-visible stored OTLP trace without rewriting Span fields or attributes.
+         */
+        getDeveloperTrace: (input: Schemas.GetDeveloperTraceInput, options?: RequestOptions) => invokers.raw<Schemas.GetDeveloperTraceInput, Schemas.GetDeveloperTraceOutput>(
+            "getDeveloperTrace",
+            Sdk.getDeveloperTrace,
+            Schemas.GetDeveloperTraceOutputSchemas,
             input,
             options,
         ),
@@ -6747,6 +7491,30 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "listAttachments",
             Sdk.listAttachments,
             Schemas.ListAttachmentsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List Developer OTel log records
+         *
+         * Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+         */
+        listDeveloperOtelLogs: (input: Schemas.ListDeveloperOtelLogsInput, options?: RequestOptions) => invokers.raw<Schemas.ListDeveloperOtelLogsInput, Schemas.ListDeveloperOtelLogsOutput>(
+            "listDeveloperOtelLogs",
+            Sdk.listDeveloperOtelLogs,
+            Schemas.ListDeveloperOtelLogsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List Developer traces
+         *
+         * Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+         */
+        listDeveloperTraces: (input: Schemas.ListDeveloperTracesInput, options?: RequestOptions) => invokers.raw<Schemas.ListDeveloperTracesInput, Schemas.ListDeveloperTracesOutput>(
+            "listDeveloperTraces",
+            Sdk.listDeveloperTraces,
+            Schemas.ListDeveloperTracesOutputSchemas,
             input,
             options,
         ),
@@ -6849,7 +7617,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Mark a Message as read
          *
-         * Persists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Requires Idempotency-Key. The returned action Message tracks its outcome; privacy settings may suppress remote visibility.
+         * Persists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility.
          */
         markMessageRead: (input: Schemas.MarkMessageReadInput, options?: RequestOptions) => invokers.raw<Schemas.MarkMessageReadInput, Schemas.MarkMessageReadOutput>(
             "markMessageRead",
@@ -6861,7 +7629,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Query metrics
          *
-         * Runs read-only SQL over the Project's message_events or call_events table. Get the SQL schema for supported columns, capabilities, and limits.
+         * Runs one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.
+         *
+         * parameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total.
          */
         queryMessageMetrics: (input: Schemas.QueryMessageMetricsInput, options?: RequestOptions) => invokers.raw<Schemas.QueryMessageMetricsInput, Schemas.QueryMessageMetricsOutput>(
             "queryMessageMetrics",
@@ -6873,7 +7643,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Retry webhook delivery
          *
-         * Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.
+         * Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery.
          */
         retryWebhookDelivery: (input: Schemas.RetryWebhookDeliveryInput, options?: RequestOptions) => invokers.raw<Schemas.RetryWebhookDeliveryInput, Schemas.RetryWebhookDeliveryOutput>(
             "retryWebhookDelivery",
@@ -6885,7 +7655,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Revoke project API key
          *
-         * Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. Supply the required Idempotency-Key header.
+         * Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret.
          */
         revokeProjectApiKey: (input: Schemas.RevokeProjectApiKeyInput, options?: RequestOptions) => invokers.raw<Schemas.RevokeProjectApiKeyInput, Schemas.RevokeProjectApiKeyOutput>(
             "revokeProjectApiKey",
@@ -6897,7 +7667,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Rotate webhook signing secret
          *
-         * Rotates the signing secret for the selected project's webhook destination and returns the new secret. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; it is returned only in this response and in idempotent replays of it, never by destination reads. Supply the required Idempotency-Key header.
+         * Rotates the signing secret for the selected project's webhook destination and returns the new secret once. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; destination reads never return it. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 200 with signingSecret set to null and Idempotent-Replayed: true without rotating again, and if the initial response is lost you must rotate the secret again with a new key.
          */
         rotateWebhookSigningSecret: (input: Schemas.RotateWebhookSigningSecretInput, options?: RequestOptions) => invokers.raw<Schemas.RotateWebhookSigningSecretInput, Schemas.RotateWebhookSigningSecretOutput>(
             "rotateWebhookSigningSecret",
@@ -6909,7 +7679,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Send a Message
          *
-         * Sends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network.
+         * Sends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network. Accepts an optional Idempotency-Key scoped to the Project and sendMessage operation, retaining deduplication records for at least 24 hours; omitting it sends a new Message.
          */
         sendMessage: (input: Schemas.SendMessageInput, options?: RequestOptions) => invokers.raw<Schemas.SendMessageInput, Schemas.SendMessageOutput>(
             "sendMessage",
@@ -6945,7 +7715,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update project
          *
-         * Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted. Supply the required Idempotency-Key header.
+         * Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted.
          */
         update: (input: Schemas.UpdateProjectInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateProjectInput, Schemas.UpdateProjectOutput>(
             "updateProject",
@@ -6957,7 +7727,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update project API key permissions
          *
-         * Replaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding. Supply the required Idempotency-Key header.
+         * Replaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding.
          */
         updateProjectApiKey: (input: Schemas.UpdateProjectApiKeyInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateProjectApiKeyInput, Schemas.UpdateProjectApiKeyOutput>(
             "updateProjectApiKey",
@@ -6969,7 +7739,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update webhook destination
          *
-         * Updates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation. Supply the required Idempotency-Key header.
+         * Updates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation.
          */
         updateWebhookDestination: (input: Schemas.UpdateWebhookDestinationInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateWebhookDestinationInput, Schemas.UpdateWebhookDestinationOutput>(
             "updateWebhookDestination",
@@ -6981,38 +7751,12 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Upload attachment
          *
-         * Uploads a file and returns its Attachment once ready to download.
+         * Uploads a file and returns its Attachment once ready to download. When supplied, Idempotency-Key deduplicates uploads within the Project over the declared metadata and file bytes, retaining completed records for at least 24 hours; omitting it starts an independent upload.
          */
         uploadAttachment: (input: Schemas.UploadAttachmentInput, options?: RequestOptions) => invokers.raw<Schemas.UploadAttachmentInput, Schemas.UploadAttachmentOutput>(
             "uploadAttachment",
             Sdk.uploadAttachment,
             Schemas.UploadAttachmentOutputSchemas,
-            input,
-            options,
-        ),
-    },
-    system: {
-        /**
-         * Request app installation
-         *
-         * Authenticates a registered app backend using a short-lived signed client assertion. Creates request metadata only; customer approval is still required.
-         */
-        createAppInstallationRequest: (input: Schemas.CreateAppInstallationRequestInput, options?: RequestOptions) => invokers.raw<Schemas.CreateAppInstallationRequestInput, Schemas.CreateAppInstallationRequestOutput>(
-            "createAppInstallationRequest",
-            Sdk.createAppInstallationRequest,
-            Schemas.CreateAppInstallationRequestOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Redeem installation code
-         *
-         * The App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion.
-         */
-        redeemAppInstallationDelivery: (input: Schemas.RedeemAppInstallationDeliveryInput, options?: RequestOptions) => invokers.raw<Schemas.RedeemAppInstallationDeliveryInput, Schemas.RedeemAppInstallationDeliveryOutput>(
-            "redeemAppInstallationDelivery",
-            Sdk.redeemAppInstallationDelivery,
-            Schemas.RedeemAppInstallationDeliveryOutputSchemas,
             input,
             options,
         ),

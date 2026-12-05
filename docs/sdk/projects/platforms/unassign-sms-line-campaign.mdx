@@ -6,7 +6,7 @@ description: "Unassign SMS line campaign: unassignSmsLineCampaign in the TypeScr
 
 `DELETE /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
-Any project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires a permanent Idempotency-Key and expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
+Any project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.platforms.unassign_sms_line_campaign(input: UnassignSmsLineCampa
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.unassign_sms_line_campaign(idempotency_key: String, project_id: String, resource_id: String, expected_version: f64).await -> Result<ResponseValue<UnassignSmsLineCampaignResponse>, Error<UnassignSmsLineCampaignError>>
+client.unassign_sms_line_campaign(project_id: String, resource_id: String, expected_version: f64).await -> Result<ResponseValue<UnassignSmsLineCampaignResponse>, Error<UnassignSmsLineCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -46,9 +46,6 @@ const result = await photon.projects.platforms.unassignSmsLineCampaign({
   query: {
     expectedVersion: 1,
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
 });
 ```
 
@@ -68,9 +65,6 @@ result = photon.projects.platforms.unassign_sms_line_campaign(
         "query": {
             "expectedVersion": 1,
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
     })
 )
 ```
@@ -83,12 +77,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .unassign_sms_line_campaign(
-        "idempotencyKey".to_owned(),
-        "projectId".to_owned(),
-        "resourceId".to_owned(),
-        1.0,
-    )
+    .unassign_sms_line_campaign("projectId".to_owned(), "resourceId".to_owned(), 1.0)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -105,7 +94,6 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.UnassignSmsLineCampaign(ctx, &photonapi.UnassignSmsLineCampaignParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "projectId",
 	ResourceID: "resourceId",
 	ExpectedVersion: 1,
@@ -181,10 +169,6 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
-</ParamField>
-
 <ParamField path="projectId" type={"string"} required>
 The project's ID, `pho_prj_…`.
 </ParamField>
@@ -200,7 +184,7 @@ The line's current campaign assignment `version`, as `GET /v1/projects/&#123;pro
 
 ## Returns
 
-**`200`** The original terminal operation on an authorized replay. No Retry-After is emitted. Operation
+**`200`** The terminal operation when the desired campaign state is already current. No Retry-After is emitted. Operation
 
 Headers: `Cache-Control`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

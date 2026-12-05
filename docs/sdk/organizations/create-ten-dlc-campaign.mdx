@@ -1,0 +1,335 @@
+---
+title: "Register a campaign"
+icon: arrow-up-right
+description: "Register a campaign: createTenDlcCampaign in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns`
+
+Creates a campaign for an organization-owned brand, charges the non-refundable registration amount, and submits automatically after brand verification and qualification. The selected use cases are immutable after submission. Replay a pending request with the same body and Idempotency-Key.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.createTenDlcCampaign(input: CreateTenDlcCampaignInput, options?: RequestOptions): Promise<CreateTenDlcCampaignOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.create_ten_dlc_campaign(input: CreateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.CreateTenDlcCampaignResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.create_ten_dlc_campaign(brand_id: String, organization_id: String, idempotency_key: String, body: &types::CreateTenDlcCampaignRequest).await -> Result<ResponseValue<types::CreateTenDlcCampaignResponse>, Error<CreateTenDlcCampaignError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.CreateTenDlcCampaign(ctx context.Context, params *CreateTenDlcCampaignParams, opts ...RequestOption) (*CreateTenDlcCampaignResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.createTenDlcCampaign({
+  path: {
+    brandId: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
+  },
+  headers: {
+    idempotencyKey: "idempotencyKey",
+  },
+  body: {
+    description: "descriptiondescriptiondescriptiondescription",
+    embeddedLinks: true,
+    embeddedPhoneNumbers: true,
+    messageFlow: "messageFlowmessageFlowmessageFlowmessageFlow",
+    privacyPolicyUrl: "https://example.com",
+    sampleMessages: [
+      "sampleMessagessampleMessages",
+      "sampleMessagessampleMessages",
+    ],
+    subscriberHelp: true,
+    subscriberOptIn: true,
+    subscriberOptOut: true,
+    termsAndConditionsAccepted: true,
+    termsAndConditionsUrl: "https://example.com",
+    useCases: [
+      "2FA",
+    ],
+    name: "name",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import CreateTenDlcCampaignInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.create_ten_dlc_campaign(
+    CreateTenDlcCampaignInput.model_validate({
+        "path": {
+            "brandId": "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
+        },
+        "headers": {
+            "Idempotency-Key": "idempotencyKey",
+        },
+        "body": {
+            "description": "descriptiondescriptiondescriptiondescription",
+            "embeddedLinks": True,
+            "embeddedPhoneNumbers": True,
+            "messageFlow": "messageFlowmessageFlowmessageFlowmessageFlow",
+            "privacyPolicyUrl": "https://example.com",
+            "sampleMessages": [
+                "sampleMessagessampleMessages",
+                "sampleMessagessampleMessages",
+            ],
+            "subscriberHelp": True,
+            "subscriberOptIn": True,
+            "subscriberOptOut": True,
+            "termsAndConditionsAccepted": True,
+            "termsAndConditionsUrl": "https://example.com",
+            "useCases": [
+                "2FA",
+            ],
+            "name": "name",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .create_ten_dlc_campaign(
+        "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
+        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        "idempotencyKey".to_owned(),
+        &serde_json::from_value(serde_json::json!({
+            "description": "descriptiondescriptiondescriptiondescription",
+            "embeddedLinks": true,
+            "embeddedPhoneNumbers": true,
+            "messageFlow": "messageFlowmessageFlowmessageFlowmessageFlow",
+            "privacyPolicyUrl": "https://example.com",
+            "sampleMessages": [
+                "sampleMessagessampleMessages",
+                "sampleMessagessampleMessages",
+            ],
+            "subscriberHelp": true,
+            "subscriberOptIn": true,
+            "subscriberOptOut": true,
+            "termsAndConditionsAccepted": true,
+            "termsAndConditionsUrl": "https://example.com",
+            "useCases": [
+                "2FA",
+            ],
+            "name": "name",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.CreateTenDlcCampaignRequest
+if err := json.Unmarshal([]byte(`{
+	"description": "descriptiondescriptiondescriptiondescription",
+	"embeddedLinks": true,
+	"embeddedPhoneNumbers": true,
+	"messageFlow": "messageFlowmessageFlowmessageFlowmessageFlow",
+	"privacyPolicyUrl": "https://example.com",
+	"sampleMessages": [
+		"sampleMessagessampleMessages",
+		"sampleMessagessampleMessages"
+	],
+	"subscriberHelp": true,
+	"subscriberOptIn": true,
+	"subscriberOptOut": true,
+	"termsAndConditionsAccepted": true,
+	"termsAndConditionsUrl": "https://example.com",
+	"useCases": [
+		"2FA"
+	],
+	"name": "name"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Organizations.CreateTenDlcCampaign(ctx, &photonapi.CreateTenDlcCampaignParams{
+	BrandID: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
+	IdempotencyKey: "idempotencyKey",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 202
+{
+  "retryAfterSeconds": 1,
+  "status": "pending"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="brandId" type={"string"} required>
+
+</ParamField>
+
+<ParamField path="organization_id" type={"string"} required>
+
+</ParamField>
+
+<ParamField header="Idempotency-Key" type={"string"} required>
+Identifies one campaign mutation across retries. UUIDs are recommended.
+</ParamField>
+
+
+## Body
+
+<ParamField body="description" type={"string"} required>
+
+</ParamField>
+
+<ParamField body="embeddedLinkSample" type={"string (uri)"}>
+
+</ParamField>
+
+<ParamField body="embeddedLinks" type={"boolean"} required>
+
+</ParamField>
+
+<ParamField body="embeddedPhoneNumbers" type={"boolean"} required>
+
+</ParamField>
+
+<ParamField body="helpKeywords" type={"array of string"}>
+
+</ParamField>
+
+<ParamField body="helpMessage" type={"string"}>
+
+</ParamField>
+
+<ParamField body="messageFlow" type={"string"} required>
+
+</ParamField>
+
+<ParamField body="name" type={"string"} required>
+
+</ParamField>
+
+<ParamField body="optInKeywords" type={"array of string"}>
+
+</ParamField>
+
+<ParamField body="optInMessage" type={"string"}>
+
+</ParamField>
+
+<ParamField body="optOutKeywords" type={"array of string"}>
+
+</ParamField>
+
+<ParamField body="optOutMessage" type={"string"}>
+
+</ParamField>
+
+<ParamField body="privacyPolicyUrl" type={"string (uri)"} required>
+
+</ParamField>
+
+<ParamField body="promotionCode" type={"string"}>
+A promotion code for the monthly campaign fee. It is checked now, and one billing refuses answers PROMOTION_CODE_REJECTED with nothing created. An accepted code applies from carrier approval, even if it expires meanwhile. The registration fee takes no code, and a resubmission keeps this one.
+</ParamField>
+
+<ParamField body="sampleMessages" type={"array of string"} required>
+
+</ParamField>
+
+<ParamField body="subscriberHelp" type={"true"} required>
+
+</ParamField>
+
+<ParamField body="subscriberOptIn" type={"true"} required>
+
+</ParamField>
+
+<ParamField body="subscriberOptOut" type={"true"} required>
+
+</ParamField>
+
+<ParamField body="termsAndConditionsAccepted" type={"true"} required>
+
+</ParamField>
+
+<ParamField body="termsAndConditionsUrl" type={"string (uri)"} required>
+
+</ParamField>
+
+<ParamField body="useCases" type={"array of TenDlcCampaignUseCase"} required>
+
+</ParamField>
+
+
+## Returns
+
+**`202`** The request is awaiting registration settlement, or the campaign has started submission. CreateTenDlcCampaignResponse
+
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**One of: TenDlcCampaignPending**
+
+<ResponseField name="retryAfterSeconds" type={"integer"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"pending\""} required>
+
+</ResponseField>
+
+**One of: TenDlcCampaignStarted**
+
+<ResponseField name="campaign" type={"TenDlcCampaign"} required>
+
+</ResponseField>
+

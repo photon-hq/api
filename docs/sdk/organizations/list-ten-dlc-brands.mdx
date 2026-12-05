@@ -1,0 +1,161 @@
+---
+title: "List brands"
+icon: arrow-down-left
+description: "List brands: listTenDlcBrands in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organization_id}/10dlc/brands`
+
+Lists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.listTenDlcBrands(input: ListTenDlcBrandsInput, options?: RequestOptions): Promise<ListTenDlcBrandsOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.list_ten_dlc_brands(input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None) -> models.ListTenDlcBrandsResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.list_ten_dlc_brands(organization_id: String, params: Option<ListTenDlcBrandsParams>).await -> Result<ResponseValue<types::ListTenDlcBrandsResponse>, Error<ListTenDlcBrandsError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.ListTenDlcBrands(ctx context.Context, params *ListTenDlcBrandsParams, opts ...RequestOption) (*ListTenDlcBrandsResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.listTenDlcBrands({
+  path: {
+    organization_id: "organization_id",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import ListTenDlcBrandsInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.list_ten_dlc_brands(
+    ListTenDlcBrandsInput.model_validate({
+        "path": {
+            "organization_id": "organization_id",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .list_ten_dlc_brands("organization_id".to_owned(), None)
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.ListTenDlcBrands(ctx, &photonapi.ListTenDlcBrandsParams{
+	OrganizationID: "organization_id",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "data": [
+    {
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "displayName": "string",
+      "entityType": "private_profit",
+      "id": "string",
+      "status": "submitting",
+      "type": "organization",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "page": {
+    "nextCursor": "string"
+  }
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField query="pageSize" type={"integer"}>
+
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+
+</ParamField>
+
+<ParamField query="status" type={"string"}>
+
+</ParamField>
+
+<ParamField path="organization_id" type={"string"} required>
+
+</ParamField>
+
+
+## Returns
+
+**`200`** A cursor-paginated brand page. ListTenDlcBrandsResponse
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="data" type={"array of ListTenDlcBrandsResponseDataItem"} required>
+
+</ResponseField>
+
+<ResponseField name="page" type={"ListTenDlcBrandsResponsePage"} required>
+
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

@@ -108,7 +108,7 @@ func (u CreateOrganizationOauthClientResult) AsCreateOrganizationOauthClientCrea
 // CreateOrganizationOauthClientParams holds the parameters of CreateOrganizationOauthClient.
 type CreateOrganizationOauthClientParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey *string
+	IdempotencyKey string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// Body is the request body.
@@ -158,7 +158,7 @@ func (u CreateServiceIdentityApiKeyResult) AsCreateServiceIdentityApiKeyCreatedR
 // CreateServiceIdentityApiKeyParams holds the parameters of CreateServiceIdentityApiKey.
 type CreateServiceIdentityApiKeyParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey *string
+	IdempotencyKey string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// ServiceIdentityID is the path parameter serviceIdentityId.
@@ -167,12 +167,88 @@ type CreateServiceIdentityApiKeyParams struct {
 	Body CreateServiceIdentityApiKeyRequest
 }
 
+// CreateServiceIdentityM2MClientResult is the body of CreateServiceIdentityM2MClient: one schema per success status.
+type CreateServiceIdentityM2MClientResult struct {
+	Union
+	status int
+}
+
+// Status returns the HTTP status that produced this body, or 0 when the
+// value was not decoded from a response.
+func (u CreateServiceIdentityM2MClientResult) Status() int { return u.status }
+
+func (u *CreateServiceIdentityM2MClientResult) setStatus(code int) { u.status = code }
+
+// AsCreateServiceIdentityM2MClientResponse decodes the value as CreateServiceIdentityM2MClientResponse, the body of status 200.
+func (u CreateServiceIdentityM2MClientResult) AsCreateServiceIdentityM2MClientResponse() (CreateServiceIdentityM2MClientResponse, error) {
+	if u.status != 0 && u.status != 200 {
+		var zero CreateServiceIdentityM2MClientResponse
+		return zero, fmt.Errorf("photonapi: the status %d body is not CreateServiceIdentityM2MClientResponse (status 200)", u.status)
+	}
+	return UnionAs[CreateServiceIdentityM2MClientResponse](u.Union)
+}
+
+// AsCreateServiceIdentityM2MClientCreatedResponse decodes the value as CreateServiceIdentityM2MClientCreatedResponse, the body of status 201.
+func (u CreateServiceIdentityM2MClientResult) AsCreateServiceIdentityM2MClientCreatedResponse() (CreateServiceIdentityM2MClientCreatedResponse, error) {
+	if u.status != 0 && u.status != 201 {
+		var zero CreateServiceIdentityM2MClientCreatedResponse
+		return zero, fmt.Errorf("photonapi: the status %d body is not CreateServiceIdentityM2MClientCreatedResponse (status 201)", u.status)
+	}
+	return UnionAs[CreateServiceIdentityM2MClientCreatedResponse](u.Union)
+}
+
+// CreateServiceIdentityM2MClientParams holds the parameters of CreateServiceIdentityM2MClient.
+type CreateServiceIdentityM2MClientParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// ServiceIdentityID is the path parameter serviceIdentityId.
+	ServiceIdentityID string
+	// Body is the request body.
+	Body CreateServiceIdentityM2MClientRequest
+}
+
+// CreateTenDlcBrandParams holds the parameters of CreateTenDlcBrand.
+type CreateTenDlcBrandParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
+	// Body is the request body.
+	Body CreateTenDlcBrandRequest
+}
+
+// CreateTenDlcCampaignParams holds the parameters of CreateTenDlcCampaign.
+type CreateTenDlcCampaignParams struct {
+	// BrandID is the path parameter brandId.
+	BrandID string
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// Body is the request body.
+	Body CreateTenDlcCampaignRequest
+}
+
 // DeleteOrganizationOauthClientParams holds the parameters of DeleteOrganizationOauthClient.
 type DeleteOrganizationOauthClientParams struct {
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// ClientID is the path parameter clientId.
 	ClientID string
+	// IfMatch is the header parameter if-match.
+	IfMatch *string
+}
+
+// DeleteServiceIdentityCredentialParams holds the parameters of DeleteServiceIdentityCredential.
+type DeleteServiceIdentityCredentialParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// ServiceIdentityID is the path parameter serviceIdentityId.
+	ServiceIdentityID string
+	// CredentialID is the path parameter credentialId.
+	CredentialID string
 	// IfMatch is the header parameter if-match.
 	IfMatch *string
 }
@@ -199,9 +275,27 @@ type GetServiceIdentityParams struct {
 	ServiceIdentityID string
 }
 
+// GetServiceIdentityCredentialParams holds the parameters of GetServiceIdentityCredential.
+type GetServiceIdentityCredentialParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// ServiceIdentityID is the path parameter serviceIdentityId.
+	ServiceIdentityID string
+	// CredentialID is the path parameter credentialId.
+	CredentialID string
+}
+
 // GetSsoSubscriptionParams holds the parameters of GetSsoSubscription.
 type GetSsoSubscriptionParams struct {
 	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+}
+
+// GetTenDlcBrandParams holds the parameters of GetTenDlcBrand.
+type GetTenDlcBrandParams struct {
+	// BrandID is the path parameter brandId.
+	BrandID string
+	// OrganizationID is the path parameter organization_id.
 	OrganizationID string
 }
 
@@ -209,6 +303,14 @@ type GetSsoSubscriptionParams struct {
 type GetTenDlcBrandOtpParams struct {
 	// BrandID is the path parameter brandId.
 	BrandID string
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
+}
+
+// GetTenDlcCampaignParams holds the parameters of GetTenDlcCampaign.
+type GetTenDlcCampaignParams struct {
+	// CampaignID is the path parameter campaignId.
+	CampaignID string
 	// OrganizationID is the path parameter organization_id.
 	OrganizationID string
 }
@@ -261,6 +363,52 @@ type ListServiceIdentityPermissionsParams struct {
 	OrganizationID string
 }
 
+// ListTenDlcBrandsParams holds the parameters of ListTenDlcBrands.
+type ListTenDlcBrandsParams struct {
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
+	// Status is the query parameter status.
+	Status *string
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
+}
+
+// ListTenDlcCampaignReviewHistoryParams holds the parameters of ListTenDlcCampaignReviewHistory.
+type ListTenDlcCampaignReviewHistoryParams struct {
+	// CampaignID is the path parameter campaignId.
+	CampaignID string
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
+}
+
+// ListTenDlcCampaignsParams holds the parameters of ListTenDlcCampaigns.
+type ListTenDlcCampaignsParams struct {
+	// BrandID is the query parameter brandId.
+	BrandID *string
+	// Cursor is the query parameter cursor.
+	Cursor *string
+	// Limit is the query parameter limit.
+	Limit *int64
+	// Status is the query parameter status.
+	Status *ListTenDlcCampaignsStatusParam
+	// UseCases is the query parameter useCases.
+	UseCases *string
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
+}
+
+// ListTenDlcCampaignUseCasesParams holds the parameters of ListTenDlcCampaignUseCases.
+type ListTenDlcCampaignUseCasesParams struct {
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
+}
+
 // PreviewOrganizationInvitationParams holds the parameters of PreviewOrganizationInvitation.
 type PreviewOrganizationInvitationParams struct {
 	// Body is the request body.
@@ -299,6 +447,18 @@ type ResendOrganizationInvitationParams struct {
 	InvitationID string
 }
 
+// ResubmitTenDlcCampaignParams holds the parameters of ResubmitTenDlcCampaign.
+type ResubmitTenDlcCampaignParams struct {
+	// CampaignID is the path parameter campaignId.
+	CampaignID string
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// Body is the request body.
+	Body ResubmitTenDlcCampaignRequest
+}
+
 // RevokeOrganizationInvitationParams holds the parameters of RevokeOrganizationInvitation.
 type RevokeOrganizationInvitationParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
@@ -307,6 +467,28 @@ type RevokeOrganizationInvitationParams struct {
 	OrganizationID string
 	// InvitationID is the path parameter invitationId.
 	InvitationID string
+}
+
+// RevokeOrganizationOauthClientPreviousSecretParams holds the parameters of RevokeOrganizationOauthClientPreviousSecret.
+type RevokeOrganizationOauthClientPreviousSecretParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// ClientID is the path parameter clientId.
+	ClientID string
+	// IfMatch is the header parameter if-match.
+	IfMatch *string
+}
+
+// RevokeServiceIdentityCredentialPreviousSecretParams holds the parameters of RevokeServiceIdentityCredentialPreviousSecret.
+type RevokeServiceIdentityCredentialPreviousSecretParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// ServiceIdentityID is the path parameter serviceIdentityId.
+	ServiceIdentityID string
+	// CredentialID is the path parameter credentialId.
+	CredentialID string
+	// IfMatch is the header parameter if-match.
+	IfMatch *string
 }
 
 // RotateOrganizationOauthClientSecretParams holds the parameters of RotateOrganizationOauthClientSecret.
@@ -321,6 +503,22 @@ type RotateOrganizationOauthClientSecretParams struct {
 	IfMatch *string
 	// Body is the request body.
 	Body RotateOrganizationOauthClientSecretRequest
+}
+
+// RotateServiceIdentityCredentialSecretParams holds the parameters of RotateServiceIdentityCredentialSecret.
+type RotateServiceIdentityCredentialSecretParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// ServiceIdentityID is the path parameter serviceIdentityId.
+	ServiceIdentityID string
+	// CredentialID is the path parameter credentialId.
+	CredentialID string
+	// IfMatch is the header parameter if-match.
+	IfMatch *string
+	// Body is the request body.
+	Body RotateServiceIdentityCredentialSecretRequest
 }
 
 // SubscribeSsoParams holds the parameters of SubscribeSso.
@@ -399,6 +597,30 @@ type UpdateServiceIdentityParams struct {
 	Body UpdateServiceIdentityRequest
 }
 
+// UpdateTenDlcBrandParams holds the parameters of UpdateTenDlcBrand.
+type UpdateTenDlcBrandParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// BrandID is the path parameter brandId.
+	BrandID string
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
+	// Body is the request body.
+	Body UpdateTenDlcBrandRequest
+}
+
+// UpdateTenDlcCampaignParams holds the parameters of UpdateTenDlcCampaign.
+type UpdateTenDlcCampaignParams struct {
+	// CampaignID is the path parameter campaignId.
+	CampaignID string
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// Body is the request body.
+	Body UpdateTenDlcCampaignRequest
+}
+
 // VerifyTenDlcBrandOtpParams holds the parameters of VerifyTenDlcBrandOtp.
 type VerifyTenDlcBrandOtpParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
@@ -456,7 +678,7 @@ type ChangePlanParams struct {
 // CreateOrganizationPaymentMethodCheckoutParams holds the parameters of CreateOrganizationPaymentMethodCheckout.
 type CreateOrganizationPaymentMethodCheckoutParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey *string
+	IdempotencyKey string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 }
@@ -681,10 +903,10 @@ type CountUsersParams struct {
 
 // CreateOrGetSpaceParams holds the parameters of CreateOrGetSpace.
 type CreateOrGetSpaceParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
 	// ID is the path parameter id.
 	ID string
-	// IdempotencyKey is the header parameter idempotency-key. Generated when empty.
-	IdempotencyKey string
 	// Body is the request body.
 	Body CreateOrGetSpaceRequest
 }
@@ -719,8 +941,6 @@ type CreateWebhookDestinationParams struct {
 
 // DeleteProjectParams holds the parameters of Delete.
 type DeleteProjectParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 }
@@ -747,6 +967,20 @@ type GetAttachmentParams struct {
 	AttachmentID string
 	// ID is the path parameter id.
 	ID string
+}
+
+// GetDeveloperOtelQuerySchemaParams holds the parameters of GetDeveloperOtelQuerySchema.
+type GetDeveloperOtelQuerySchemaParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
+// GetDeveloperTraceParams holds the parameters of GetDeveloperTrace.
+type GetDeveloperTraceParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// TraceID is the path parameter traceId.
+	TraceID string
 }
 
 // GetMessageParams holds the parameters of GetMessage.
@@ -835,6 +1069,62 @@ type ListAttachmentsParams struct {
 	UpdatedBefore *string
 	// UpdatedSince is the query parameter updatedSince.
 	UpdatedSince *string
+}
+
+// ListDeveloperOtelLogsParams holds the parameters of ListDeveloperOtelLogs.
+type ListDeveloperOtelLogsParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// From is the query parameter from.
+	From string
+	// To is the query parameter to.
+	To string
+	// SeverityText is the query parameter severityText.
+	SeverityText *string
+	// MinimumSeverityNumber is the query parameter minimumSeverityNumber.
+	MinimumSeverityNumber *int64
+	// BodyContains is the query parameter bodyContains.
+	BodyContains *string
+	// TraceID is the query parameter traceId.
+	TraceID *string
+	// SpanID is the query parameter spanId.
+	SpanID *string
+	// Limit is the query parameter limit.
+	Limit *int64
+	// Offset is the query parameter offset.
+	Offset *int64
+}
+
+// ListDeveloperTracesParams holds the parameters of ListDeveloperTraces.
+type ListDeveloperTracesParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// From is the query parameter from.
+	From string
+	// To is the query parameter to.
+	To string
+	// RequestID is the query parameter requestId.
+	RequestID *string
+	// APIKeyID is the query parameter apiKeyId.
+	APIKeyID *string
+	// Route is the query parameter route.
+	Route *string
+	// HTTPMethod is the query parameter httpMethod.
+	HTTPMethod *string
+	// HTTPStatusCode is the query parameter httpStatusCode.
+	HTTPStatusCode *int64
+	// HTTPStatusClass is the query parameter httpStatusClass.
+	HTTPStatusClass *ListDeveloperTracesHttpStatusClassParam
+	// Status is the query parameter status.
+	Status *ListDeveloperTracesStatusParam
+	// Type is the query parameter type.
+	Type *ListDeveloperTracesTypeParam
+	// MinimumDurationMs is the query parameter minimumDurationMs.
+	MinimumDurationMs *int64
+	// Limit is the query parameter limit.
+	Limit *int64
+	// Offset is the query parameter offset.
+	Offset *int64
 }
 
 // ListMessagesParams holds the parameters of ListMessages.
@@ -981,12 +1271,12 @@ type ListWebhookEventTypesParams struct {
 
 // MarkMessageReadParams holds the parameters of MarkMessageRead.
 type MarkMessageReadParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
 	// ID is the path parameter id.
 	ID string
 	// MessageID is the path parameter messageId.
 	MessageID string
-	// IdempotencyKey is the header parameter idempotency-key. Generated when empty.
-	IdempotencyKey string
 }
 
 // QueryMessageMetricsParams holds the parameters of QueryMessageMetrics.
@@ -999,8 +1289,6 @@ type QueryMessageMetricsParams struct {
 
 // RetryWebhookDeliveryParams holds the parameters of RetryWebhookDelivery.
 type RetryWebhookDeliveryParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// DestinationID is the path parameter destinationId.
 	DestinationID string
 	// ProjectID is the path parameter projectId.
@@ -1011,8 +1299,6 @@ type RetryWebhookDeliveryParams struct {
 
 // RevokeProjectApiKeyParams holds the parameters of RevokeProjectApiKey.
 type RevokeProjectApiKeyParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// APIKeyID is the path parameter apiKeyId.
 	APIKeyID string
 	// ProjectID is the path parameter projectId.
@@ -1033,10 +1319,10 @@ type RotateWebhookSigningSecretParams struct {
 
 // SendMessageParams holds the parameters of SendMessage.
 type SendMessageParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
 	// ID is the path parameter id.
 	ID string
-	// IdempotencyKey is the header parameter idempotency-key. Generated when empty.
-	IdempotencyKey string
 	// Body is the request body.
 	Body SendMessageRequest
 }
@@ -1063,8 +1349,6 @@ type ShareSpaceProfileParams struct {
 
 // UpdateProjectParams holds the parameters of Update.
 type UpdateProjectParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 	// Body is the request body.
@@ -1073,8 +1357,6 @@ type UpdateProjectParams struct {
 
 // UpdateProjectApiKeyParams holds the parameters of UpdateProjectApiKey.
 type UpdateProjectApiKeyParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// APIKeyID is the path parameter apiKeyId.
 	APIKeyID string
 	// ProjectID is the path parameter projectId.
@@ -1085,8 +1367,6 @@ type UpdateProjectApiKeyParams struct {
 
 // UpdateWebhookDestinationParams holds the parameters of UpdateWebhookDestination.
 type UpdateWebhookDestinationParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// DestinationID is the path parameter destinationId.
 	DestinationID string
 	// ProjectID is the path parameter projectId.
@@ -1097,18 +1377,18 @@ type UpdateWebhookDestinationParams struct {
 
 // UploadAttachmentParams holds the parameters of UploadAttachment.
 type UploadAttachmentParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
 	// ID is the path parameter id.
 	ID string
-	// IdempotencyKey is the header parameter idempotency-key. Generated when empty.
-	IdempotencyKey string
 	// Body is the request body.
 	Body *UploadFile
+	// Metadata is JSON the API stores with the file. Nil or empty sends none.
+	Metadata map[string]any
 }
 
 // AssignSmsLineCampaignParams holds the parameters of AssignSmsLineCampaign.
 type AssignSmsLineCampaignParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 	// ResourceID is the path parameter resourceId.
@@ -1271,8 +1551,6 @@ type DeleteVoiceProfileOutboundParams struct {
 
 // DisconnectWhatsappBusinessAccountParams holds the parameters of DisconnectWhatsappBusinessAccount.
 type DisconnectWhatsappBusinessAccountParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 }
@@ -1487,6 +1765,10 @@ type ListVoiceProfilesParams struct {
 type ListWhatsappAccountPhoneNumbersParams struct {
 	// ProjectID is the path parameter projectId.
 	ProjectID string
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
 }
 
 // ListWhatsappSharedLineAssignmentsParams holds the parameters of ListWhatsappSharedLineAssignments.
@@ -1587,8 +1869,6 @@ type RotateVoiceProfileOutboundCredentialParams struct {
 
 // UnassignSmsLineCampaignParams holds the parameters of UnassignSmsLineCampaign.
 type UnassignSmsLineCampaignParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 	// ResourceID is the path parameter resourceId.
@@ -1685,8 +1965,6 @@ type ReleaseSharedLineAssignmentParams struct {
 
 // CommitAgentProfileAvatarParams holds the parameters of CommitAvatar.
 type CommitAgentProfileAvatarParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 	// Body is the request body.
@@ -1709,16 +1987,12 @@ type GetAgentProfileParams struct {
 
 // ResetAgentProfileAvatarParams holds the parameters of ResetAvatar.
 type ResetAgentProfileAvatarParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 }
 
 // UpdateAgentProfileParams holds the parameters of Update.
 type UpdateAgentProfileParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 	// Body is the request body.
@@ -1823,18 +2097,6 @@ type UpdateOAuthGrantParams struct {
 	Body UpdateOAuthGrantRequest
 }
 
-// CreateAppInstallationRequestParams holds the parameters of CreateAppInstallationRequest.
-type CreateAppInstallationRequestParams struct {
-	// Body is the request body.
-	Body CreateAppInstallationRequestRequest
-}
-
-// RedeemAppInstallationDeliveryParams holds the parameters of RedeemAppInstallationDelivery.
-type RedeemAppInstallationDeliveryParams struct {
-	// Body is the request body.
-	Body RedeemAppInstallationDeliveryRequest
-}
-
 // CreateOrganizationSsoPortalLinkParams holds the parameters of CreateOrganizationSsoPortalLink.
 type CreateOrganizationSsoPortalLinkParams struct {
 	// OrganizationID is the path parameter organizationId.
@@ -1897,7 +2159,6 @@ type Client struct {
 	Organizations *OrganizationsService
 	Projects      *ProjectsService
 	Account       *AccountService
-	System        *SystemService
 	Auth          *AuthService
 }
 
@@ -1906,7 +2167,6 @@ func newClient(c *core) *Client {
 	client.Organizations = newOrganizationsService(c)
 	client.Projects = newProjectsService(c)
 	client.Account = newAccountService(c)
-	client.System = newSystemService(c)
 	client.Auth = newAuthService(c)
 	return client
 }
@@ -2074,6 +2334,7 @@ func (s *OrganizationsService) CreateOrganizationOauthClient(ctx context.Context
 		params = &CreateOrganizationOauthClientParams{}
 	}
 	spec := newSpec("createOrganizationOauthClient", "POST", "/v1/organizations/{organizationId}/oauth/clients")
+	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setJSON(params.Body)
@@ -2111,11 +2372,71 @@ func (s *OrganizationsService) CreateServiceIdentityApiKey(ctx context.Context, 
 		params = &CreateServiceIdentityApiKeyParams{}
 	}
 	spec := newSpec("createServiceIdentityApiKey", "POST", "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys")
+	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setPath("serviceIdentityId", params.ServiceIdentityID)
 	spec.setJSON(params.Body)
 	var out CreateServiceIdentityApiKeyResult
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create a Service Identity M2M client
+//
+// Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+func (s *OrganizationsService) CreateServiceIdentityM2MClient(ctx context.Context, params *CreateServiceIdentityM2MClientParams, opts ...RequestOption) (*CreateServiceIdentityM2MClientResult, error) {
+	if params == nil {
+		params = &CreateServiceIdentityM2MClientParams{}
+	}
+	spec := newSpec("createServiceIdentityM2MClient", "POST", "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/m2m-clients")
+	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setPath("serviceIdentityId", params.ServiceIdentityID)
+	spec.setJSON(params.Body)
+	var out CreateServiceIdentityM2MClientResult
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Register a brand
+//
+// Registers an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted.
+func (s *OrganizationsService) CreateTenDlcBrand(ctx context.Context, params *CreateTenDlcBrandParams, opts ...RequestOption) (*CreateTenDlcBrandResponse, error) {
+	if params == nil {
+		params = &CreateTenDlcBrandParams{}
+	}
+	spec := newSpec("createTenDlcBrand", "POST", "/v1/organizations/{organization_id}/10dlc/brands")
+	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setPath("organization_id", params.OrganizationID)
+	spec.setJSON(params.Body)
+	var out CreateTenDlcBrandResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Register a campaign
+//
+// Creates a campaign for an organization-owned brand, charges the non-refundable registration amount, and submits automatically after brand verification and qualification. The selected use cases are immutable after submission. Replay a pending request with the same body and Idempotency-Key.
+func (s *OrganizationsService) CreateTenDlcCampaign(ctx context.Context, params *CreateTenDlcCampaignParams, opts ...RequestOption) (*CreateTenDlcCampaignResponse, error) {
+	if params == nil {
+		params = &CreateTenDlcCampaignParams{}
+	}
+	spec := newSpec("createTenDlcCampaign", "POST", "/v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns")
+	spec.idempotent = true
+	spec.setPath("brandId", params.BrandID)
+	spec.setPath("organization_id", params.OrganizationID)
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setJSON(params.Body)
+	var out CreateTenDlcCampaignResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2132,6 +2453,21 @@ func (s *OrganizationsService) DeleteOrganizationOauthClient(ctx context.Context
 	spec := newSpec("deleteOrganizationOauthClient", "DELETE", "/v1/organizations/{organizationId}/oauth/clients/{clientId}")
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setPath("clientId", params.ClientID)
+	spec.setHeader("if-match", params.IfMatch)
+	return s.c.do(ctx, spec, nil, opts)
+}
+
+// Delete a Service Identity credential
+//
+// Deletes an API key or M2M client; this can't be undone. Its secrets stop working, and the tokens an M2M client obtained stop being accepted at once. A later read or delete answers 404.
+func (s *OrganizationsService) DeleteServiceIdentityCredential(ctx context.Context, params *DeleteServiceIdentityCredentialParams, opts ...RequestOption) error {
+	if params == nil {
+		params = &DeleteServiceIdentityCredentialParams{}
+	}
+	spec := newSpec("deleteServiceIdentityCredential", "DELETE", "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}")
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setPath("serviceIdentityId", params.ServiceIdentityID)
+	spec.setPath("credentialId", params.CredentialID)
 	spec.setHeader("if-match", params.IfMatch)
 	return s.c.do(ctx, spec, nil, opts)
 }
@@ -2202,6 +2538,25 @@ func (s *OrganizationsService) GetServiceIdentity(ctx context.Context, params *G
 	return &out, nil
 }
 
+// Read a Service Identity credential
+//
+// Returns one API key or M2M client of a Service Identity, with its secret's last characters but never the secret. The ETag response header is the value its writes take in If-Match.
+func (s *OrganizationsService) GetServiceIdentityCredential(ctx context.Context, params *GetServiceIdentityCredentialParams, opts ...RequestOption) (*GetServiceIdentityCredentialResponse, error) {
+	if params == nil {
+		params = &GetServiceIdentityCredentialParams{}
+	}
+	spec := newSpec("getServiceIdentityCredential", "GET", "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setPath("serviceIdentityId", params.ServiceIdentityID)
+	spec.setPath("credentialId", params.CredentialID)
+	var out GetServiceIdentityCredentialResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Read SSO subscription
 //
 // Returns the organization's SSO subscription: its state, the current monthly price and billing period, whether a payment method must be added first, and whether SSO can be set up (canConfigure). Only Owners and Admins can call it, with account credentials. Send its amount, currency and currentPeriodEnd as the quote when subscribing.
@@ -2213,6 +2568,24 @@ func (s *OrganizationsService) GetSsoSubscription(ctx context.Context, params *G
 	spec.safe = true
 	spec.setPath("organizationId", params.OrganizationID)
 	var out GetSsoSubscriptionResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get a redacted brand
+//
+// Returns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration.
+func (s *OrganizationsService) GetTenDlcBrand(ctx context.Context, params *GetTenDlcBrandParams, opts ...RequestOption) (*GetTenDlcBrandResponse, error) {
+	if params == nil {
+		params = &GetTenDlcBrandParams{}
+	}
+	spec := newSpec("getTenDlcBrand", "GET", "/v1/organizations/{organization_id}/10dlc/brands/{brandId}")
+	spec.safe = true
+	spec.setPath("brandId", params.BrandID)
+	spec.setPath("organization_id", params.OrganizationID)
+	var out GetTenDlcBrandResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2231,6 +2604,24 @@ func (s *OrganizationsService) GetTenDlcBrandOtp(ctx context.Context, params *Ge
 	spec.setPath("brandId", params.BrandID)
 	spec.setPath("organization_id", params.OrganizationID)
 	var out GetTenDlcBrandOtpResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get a campaign
+//
+// Returns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration.
+func (s *OrganizationsService) GetTenDlcCampaign(ctx context.Context, params *GetTenDlcCampaignParams, opts ...RequestOption) (*GetTenDlcCampaignResponse, error) {
+	if params == nil {
+		params = &GetTenDlcCampaignParams{}
+	}
+	spec := newSpec("getTenDlcCampaign", "GET", "/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}")
+	spec.safe = true
+	spec.setPath("campaignId", params.CampaignID)
+	spec.setPath("organization_id", params.OrganizationID)
+	var out GetTenDlcCampaignResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2372,6 +2763,85 @@ func (s *OrganizationsService) ListServiceIdentityPermissions(ctx context.Contex
 	return &out, nil
 }
 
+// List brands
+//
+// Lists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration.
+func (s *OrganizationsService) ListTenDlcBrands(ctx context.Context, params *ListTenDlcBrandsParams, opts ...RequestOption) (*ListTenDlcBrandsResponse, error) {
+	if params == nil {
+		params = &ListTenDlcBrandsParams{}
+	}
+	spec := newSpec("listTenDlcBrands", "GET", "/v1/organizations/{organization_id}/10dlc/brands")
+	spec.safe = true
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
+	spec.addQuery("status", params.Status)
+	spec.setPath("organization_id", params.OrganizationID)
+	var out ListTenDlcBrandsResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List campaign review history
+//
+// Returns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organization_id for the organization that owns the registration.
+func (s *OrganizationsService) ListTenDlcCampaignReviewHistory(ctx context.Context, params *ListTenDlcCampaignReviewHistoryParams, opts ...RequestOption) (*ListTenDlcCampaignReviewHistoryResponse, error) {
+	if params == nil {
+		params = &ListTenDlcCampaignReviewHistoryParams{}
+	}
+	spec := newSpec("listTenDlcCampaignReviewHistory", "GET", "/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history")
+	spec.safe = true
+	spec.setPath("campaignId", params.CampaignID)
+	spec.setPath("organization_id", params.OrganizationID)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
+	var out ListTenDlcCampaignReviewHistoryResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List campaigns
+//
+// Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
+func (s *OrganizationsService) ListTenDlcCampaigns(ctx context.Context, params *ListTenDlcCampaignsParams, opts ...RequestOption) (*ListTenDlcCampaignsResponse, error) {
+	if params == nil {
+		params = &ListTenDlcCampaignsParams{}
+	}
+	spec := newSpec("listTenDlcCampaigns", "GET", "/v1/organizations/{organization_id}/10dlc/campaigns")
+	spec.safe = true
+	spec.addQuery("brandId", params.BrandID)
+	spec.addQuery("cursor", params.Cursor)
+	spec.addQuery("limit", params.Limit)
+	spec.addQuery("status", params.Status)
+	spec.addQuery("useCases", params.UseCases)
+	spec.setPath("organization_id", params.OrganizationID)
+	var out ListTenDlcCampaignsResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List campaign use cases
+//
+// Returns the selectable messaging purposes and the allowed selection count. Campaign registration types are derived automatically from the brand profile and selected purposes.
+func (s *OrganizationsService) ListTenDlcCampaignUseCases(ctx context.Context, params *ListTenDlcCampaignUseCasesParams, opts ...RequestOption) (*ListTenDlcCampaignUseCasesResponse, error) {
+	if params == nil {
+		params = &ListTenDlcCampaignUseCasesParams{}
+	}
+	spec := newSpec("listTenDlcCampaignUseCases", "GET", "/v1/organizations/{organization_id}/10dlc/campaign-use-cases")
+	spec.safe = true
+	spec.setPath("organization_id", params.OrganizationID)
+	var out ListTenDlcCampaignUseCasesResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Preview an organization invitation after sign-in
 //
 // Returns what an invitation offers to the signed-in account that holds its token: the organization, role, expiry, member count and inviter with masked email addresses, whether the account's verified email matches the invitation, and whether SSO is required to accept it. Call it with account credentials acting as the account itself; it changes nothing. An unknown token returns 404, and an expired or revoked invitation, or one accepted by another account, returns 409.
@@ -2446,6 +2916,26 @@ func (s *OrganizationsService) ResendOrganizationInvitation(ctx context.Context,
 	return &out, nil
 }
 
+// Resubmit a rejected campaign
+//
+// Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key.
+func (s *OrganizationsService) ResubmitTenDlcCampaign(ctx context.Context, params *ResubmitTenDlcCampaignParams, opts ...RequestOption) (*ResubmitTenDlcCampaignResponse, error) {
+	if params == nil {
+		params = &ResubmitTenDlcCampaignParams{}
+	}
+	spec := newSpec("resubmitTenDlcCampaign", "POST", "/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit")
+	spec.idempotent = true
+	spec.setPath("campaignId", params.CampaignID)
+	spec.setPath("organization_id", params.OrganizationID)
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setJSON(params.Body)
+	var out ResubmitTenDlcCampaignResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Revoke an organization invitation
 //
 // Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds.
@@ -2459,6 +2949,43 @@ func (s *OrganizationsService) RevokeOrganizationInvitation(ctx context.Context,
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setPath("invitationId", params.InvitationID)
 	var out RevokeOrganizationInvitationResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// End an organization OAuth client's previous secret
+//
+// Ends the previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing.
+func (s *OrganizationsService) RevokeOrganizationOauthClientPreviousSecret(ctx context.Context, params *RevokeOrganizationOauthClientPreviousSecretParams, opts ...RequestOption) (*RevokeOrganizationOauthClientPreviousSecretResponse, error) {
+	if params == nil {
+		params = &RevokeOrganizationOauthClientPreviousSecretParams{}
+	}
+	spec := newSpec("revokeOrganizationOauthClientPreviousSecret", "POST", "/v1/organizations/{organizationId}/oauth/clients/{clientId}/revoke-previous-secret")
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setPath("clientId", params.ClientID)
+	spec.setHeader("if-match", params.IfMatch)
+	var out RevokeOrganizationOauthClientPreviousSecretResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// End a Service Identity M2M client's previous secret
+//
+// Ends an M2M client's previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing. An API key answers 409.
+func (s *OrganizationsService) RevokeServiceIdentityCredentialPreviousSecret(ctx context.Context, params *RevokeServiceIdentityCredentialPreviousSecretParams, opts ...RequestOption) (*RevokeServiceIdentityCredentialPreviousSecretResponse, error) {
+	if params == nil {
+		params = &RevokeServiceIdentityCredentialPreviousSecretParams{}
+	}
+	spec := newSpec("revokeServiceIdentityCredentialPreviousSecret", "POST", "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke-previous-secret")
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setPath("serviceIdentityId", params.ServiceIdentityID)
+	spec.setPath("credentialId", params.CredentialID)
+	spec.setHeader("if-match", params.IfMatch)
+	var out RevokeServiceIdentityCredentialPreviousSecretResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2480,6 +3007,28 @@ func (s *OrganizationsService) RotateOrganizationOauthClientSecret(ctx context.C
 	spec.setHeader("if-match", params.IfMatch)
 	spec.setJSON(params.Body)
 	var out RotateOrganizationOauthClientSecretResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Rotate a Service Identity M2M client's secret
+//
+// Gives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409.
+func (s *OrganizationsService) RotateServiceIdentityCredentialSecret(ctx context.Context, params *RotateServiceIdentityCredentialSecretParams, opts ...RequestOption) (*RotateServiceIdentityCredentialSecretResponse, error) {
+	if params == nil {
+		params = &RotateServiceIdentityCredentialSecretParams{}
+	}
+	spec := newSpec("rotateServiceIdentityCredentialSecret", "POST", "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret")
+	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setPath("serviceIdentityId", params.ServiceIdentityID)
+	spec.setPath("credentialId", params.CredentialID)
+	spec.setHeader("if-match", params.IfMatch)
+	spec.setJSON(params.Body)
+	var out RotateServiceIdentityCredentialSecretResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2621,6 +3170,46 @@ func (s *OrganizationsService) UpdateServiceIdentity(ctx context.Context, params
 	return &out, nil
 }
 
+// Correct a brand
+//
+// Updates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
+func (s *OrganizationsService) UpdateTenDlcBrand(ctx context.Context, params *UpdateTenDlcBrandParams, opts ...RequestOption) (*UpdateTenDlcBrandResponse, error) {
+	if params == nil {
+		params = &UpdateTenDlcBrandParams{}
+	}
+	spec := newSpec("updateTenDlcBrand", "PATCH", "/v1/organizations/{organization_id}/10dlc/brands/{brandId}")
+	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setPath("brandId", params.BrandID)
+	spec.setPath("organization_id", params.OrganizationID)
+	spec.setJSON(params.Body)
+	var out UpdateTenDlcBrandResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update a campaign
+//
+// Updates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.
+func (s *OrganizationsService) UpdateTenDlcCampaign(ctx context.Context, params *UpdateTenDlcCampaignParams, opts ...RequestOption) (*UpdateTenDlcCampaignResponse, error) {
+	if params == nil {
+		params = &UpdateTenDlcCampaignParams{}
+	}
+	spec := newSpec("updateTenDlcCampaign", "PATCH", "/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}")
+	spec.idempotent = true
+	spec.setPath("campaignId", params.CampaignID)
+	spec.setPath("organization_id", params.OrganizationID)
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setJSON(params.Body)
+	var out UpdateTenDlcCampaignResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Verify sole-proprietor OTP
 //
 // Submits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration.
@@ -2653,7 +3242,7 @@ func newOrganizationsBillingService(c *core) *OrganizationsBillingService {
 
 // Change plan
 //
-// Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. Supply the required Idempotency-Key header. Supply both organizationId and projectId to select the project within its organization.
+// Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization.
 func (s *OrganizationsBillingService) ChangePlan(ctx context.Context, params *ChangePlanParams, opts ...RequestOption) (*ChangePlanResponse, error) {
 	if params == nil {
 		params = &ChangePlanParams{}
@@ -2673,12 +3262,13 @@ func (s *OrganizationsBillingService) ChangePlan(ctx context.Context, params *Ch
 
 // Create payment method checkout
 //
-// Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; supply one to make retries safe. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
+// Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
 func (s *OrganizationsBillingService) CreateOrganizationPaymentMethodCheckout(ctx context.Context, params *CreateOrganizationPaymentMethodCheckoutParams, opts ...RequestOption) (*CreateOrganizationPaymentMethodCheckoutResponse, error) {
 	if params == nil {
 		params = &CreateOrganizationPaymentMethodCheckoutParams{}
 	}
 	spec := newSpec("createOrganizationPaymentMethodCheckout", "POST", "/v1/organizations/{organizationId}/billing/checkout")
+	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	var out CreateOrganizationPaymentMethodCheckoutResponse
@@ -2901,7 +3491,7 @@ func (s *OrganizationsProjectsService) Count(ctx context.Context, params *CountP
 
 // Create project
 //
-// Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project.
+// Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
 func (s *OrganizationsProjectsService) Create(ctx context.Context, params *CreateProjectParams, opts ...RequestOption) (*Project, error) {
 	if params == nil {
 		params = &CreateProjectParams{}
@@ -3061,15 +3651,15 @@ func (s *ProjectsService) CountUsers(ctx context.Context, params *CountUsersPara
 
 // Create or get a Space
 //
-// Creates or returns a project Space. Idempotency-Key is required for every platform and binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for 24 hours after workflow completion. Concurrent matching requests join the same operation; conflicting reuse returns 422 once its outcome is available. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input.
+// Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
 func (s *ProjectsService) CreateOrGetSpace(ctx context.Context, params *CreateOrGetSpaceParams, opts ...RequestOption) (*PlatformSpace, error) {
 	if params == nil {
 		params = &CreateOrGetSpaceParams{}
 	}
 	spec := newSpec("createOrGetSpace", "POST", "/v1/projects/{id}/spaces")
 	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("id", params.ID)
-	spec.setHeader("idempotency-key", params.IdempotencyKey)
 	spec.setJSON(params.Body)
 	var out PlatformSpace
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -3097,7 +3687,7 @@ func (s *ProjectsService) CreateOrGetUser(ctx context.Context, params *CreateOrG
 
 // Create project API key
 //
-// Creates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in this response and in idempotent replays of it; store it securely because other reads never return it. The key is scoped to this project and does not grant account-level access. Supply the required Idempotency-Key header.
+// Creates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in the initial 201 response; idempotent replays within the non-sliding 24-hour Idempotency-Key retention window return 201 with secret set to null and Idempotent-Replayed: true, and a client that lost the first response must recreate the key because other reads never return it. Store it securely. The key is scoped to this project and does not grant account-level access.
 func (s *ProjectsService) CreateProjectApiKey(ctx context.Context, params *CreateProjectApiKeyParams, opts ...RequestOption) (*CreateProjectApiKeyResponse, error) {
 	if params == nil {
 		params = &CreateProjectApiKeyParams{}
@@ -3116,7 +3706,7 @@ func (s *ProjectsService) CreateProjectApiKey(ctx context.Context, params *Creat
 
 // Create webhook destination
 //
-// Creates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The response includes the signing secret, which is returned only in this response and in idempotent replays of it, never by destination reads; store it securely for signature verification. The API version must be selectable and selected event types must belong to that version's catalog. Supply the required Idempotency-Key header.
+// Creates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The initial 201 response includes the signing secret once, never in destination reads; store it securely for signature verification. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 201 with signingSecret set to null and Idempotent-Replayed: true without creating a second destination, and if the initial response is lost you must rotate the signing secret or recreate the destination. The API version must be selectable and selected event types must belong to that version's catalog.
 func (s *ProjectsService) CreateWebhookDestination(ctx context.Context, params *CreateWebhookDestinationParams, opts ...RequestOption) (*CreateWebhookDestinationResponse, error) {
 	if params == nil {
 		params = &CreateWebhookDestinationParams{}
@@ -3141,8 +3731,6 @@ func (s *ProjectsService) Delete(ctx context.Context, params *DeleteProjectParam
 		params = &DeleteProjectParams{}
 	}
 	spec := newSpec("deleteProject", "DELETE", "/v1/projects/{projectId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("projectId", params.ProjectID)
 	var out Project
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -3199,6 +3787,41 @@ func (s *ProjectsService) GetAttachment(ctx context.Context, params *GetAttachme
 	spec.setPath("attachmentId", params.AttachmentID)
 	spec.setPath("id", params.ID)
 	var out Attachment
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get the Developer OTel query schema
+//
+// Returns the logical tables and columns the advanced query endpoint can read, together with the supported SQL capabilities and request limits. Callers, especially agents, should read this schema instead of guessing column names.
+func (s *ProjectsService) GetDeveloperOtelQuerySchema(ctx context.Context, params *GetDeveloperOtelQuerySchemaParams, opts ...RequestOption) (*GetDeveloperOtelQuerySchemaResponse, error) {
+	if params == nil {
+		params = &GetDeveloperOtelQuerySchemaParams{}
+	}
+	spec := newSpec("getDeveloperOtelQuerySchema", "GET", "/v1/projects/{projectId}/developer/otel/query")
+	spec.safe = true
+	spec.setPath("projectId", params.ProjectID)
+	var out GetDeveloperOtelQuerySchemaResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get a Developer trace
+//
+// Returns the complete Project-visible stored OTLP trace without rewriting Span fields or attributes.
+func (s *ProjectsService) GetDeveloperTrace(ctx context.Context, params *GetDeveloperTraceParams, opts ...RequestOption) (*GetDeveloperTraceResponse, error) {
+	if params == nil {
+		params = &GetDeveloperTraceParams{}
+	}
+	spec := newSpec("getDeveloperTrace", "GET", "/v1/projects/{projectId}/developer/otel/traces/{traceId}")
+	spec.safe = true
+	spec.setPath("projectId", params.ProjectID)
+	spec.setPath("traceId", params.TraceID)
+	var out GetDeveloperTraceResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -3372,6 +3995,62 @@ func (s *ProjectsService) ListAttachments(ctx context.Context, params *ListAttac
 	spec.addQuery("updatedBefore", params.UpdatedBefore)
 	spec.addQuery("updatedSince", params.UpdatedSince)
 	var out AttachmentPage
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List Developer OTel log records
+//
+// Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+func (s *ProjectsService) ListDeveloperOtelLogs(ctx context.Context, params *ListDeveloperOtelLogsParams, opts ...RequestOption) (*ListDeveloperOtelLogsResponse, error) {
+	if params == nil {
+		params = &ListDeveloperOtelLogsParams{}
+	}
+	spec := newSpec("listDeveloperOtelLogs", "GET", "/v1/projects/{projectId}/developer/otel/logs")
+	spec.safe = true
+	spec.setPath("projectId", params.ProjectID)
+	spec.addQuery("from", params.From)
+	spec.addQuery("to", params.To)
+	spec.addQuery("severityText", params.SeverityText)
+	spec.addQuery("minimumSeverityNumber", params.MinimumSeverityNumber)
+	spec.addQuery("bodyContains", params.BodyContains)
+	spec.addQuery("traceId", params.TraceID)
+	spec.addQuery("spanId", params.SpanID)
+	spec.addQuery("limit", params.Limit)
+	spec.addQuery("offset", params.Offset)
+	var out ListDeveloperOtelLogsResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List Developer traces
+//
+// Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+func (s *ProjectsService) ListDeveloperTraces(ctx context.Context, params *ListDeveloperTracesParams, opts ...RequestOption) (*ListDeveloperTracesResponse, error) {
+	if params == nil {
+		params = &ListDeveloperTracesParams{}
+	}
+	spec := newSpec("listDeveloperTraces", "GET", "/v1/projects/{projectId}/developer/otel/traces")
+	spec.safe = true
+	spec.setPath("projectId", params.ProjectID)
+	spec.addQuery("from", params.From)
+	spec.addQuery("to", params.To)
+	spec.addQuery("requestId", params.RequestID)
+	spec.addQuery("apiKeyId", params.APIKeyID)
+	spec.addQuery("route", params.Route)
+	spec.addQuery("httpMethod", params.HTTPMethod)
+	spec.addQuery("httpStatusCode", params.HTTPStatusCode)
+	spec.addQuery("httpStatusClass", params.HTTPStatusClass)
+	spec.addQuery("status", params.Status)
+	spec.addQuery("type", params.Type)
+	spec.addQuery("minimumDurationMs", params.MinimumDurationMs)
+	spec.addQuery("limit", params.Limit)
+	spec.addQuery("offset", params.Offset)
+	var out ListDeveloperTracesResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -3563,16 +4242,16 @@ func (s *ProjectsService) ListWebhookEventTypes(ctx context.Context, params *Lis
 
 // Mark a Message as read
 //
-// Persists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Requires Idempotency-Key. The returned action Message tracks its outcome; privacy settings may suppress remote visibility.
+// Persists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility.
 func (s *ProjectsService) MarkMessageRead(ctx context.Context, params *MarkMessageReadParams, opts ...RequestOption) (*MarkMessageReadResponse, error) {
 	if params == nil {
 		params = &MarkMessageReadParams{}
 	}
 	spec := newSpec("markMessageRead", "POST", "/v1/projects/{id}/messages/{messageId}/read")
 	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("id", params.ID)
 	spec.setPath("messageId", params.MessageID)
-	spec.setHeader("idempotency-key", params.IdempotencyKey)
 	var out MarkMessageReadResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -3582,7 +4261,9 @@ func (s *ProjectsService) MarkMessageRead(ctx context.Context, params *MarkMessa
 
 // Query metrics
 //
-// Runs read-only SQL over the Project's message_events or call_events table. Get the SQL schema for supported columns, capabilities, and limits.
+// Runs one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.
+//
+// parameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total.
 func (s *ProjectsService) QueryMessageMetrics(ctx context.Context, params *QueryMessageMetricsParams, opts ...RequestOption) (*QueryMessageMetricsResponse, error) {
 	if params == nil {
 		params = &QueryMessageMetricsParams{}
@@ -3599,14 +4280,12 @@ func (s *ProjectsService) QueryMessageMetrics(ctx context.Context, params *Query
 
 // Retry webhook delivery
 //
-// Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure.
+// Requests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery.
 func (s *ProjectsService) RetryWebhookDelivery(ctx context.Context, params *RetryWebhookDeliveryParams, opts ...RequestOption) (*RetryWebhookDeliveryResponse, error) {
 	if params == nil {
 		params = &RetryWebhookDeliveryParams{}
 	}
 	spec := newSpec("retryWebhookDelivery", "POST", "/v1/projects/{projectId}/webhooks/destinations/{destinationId}/retries")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("destinationId", params.DestinationID)
 	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
@@ -3619,14 +4298,12 @@ func (s *ProjectsService) RetryWebhookDelivery(ctx context.Context, params *Retr
 
 // Revoke project API key
 //
-// Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. Supply the required Idempotency-Key header.
+// Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret.
 func (s *ProjectsService) RevokeProjectApiKey(ctx context.Context, params *RevokeProjectApiKeyParams, opts ...RequestOption) (*ProjectApiKeyResponse, error) {
 	if params == nil {
 		params = &RevokeProjectApiKeyParams{}
 	}
 	spec := newSpec("revokeProjectApiKey", "DELETE", "/v1/projects/{projectId}/api-keys/{apiKeyId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("apiKeyId", params.APIKeyID)
 	spec.setPath("projectId", params.ProjectID)
 	var out ProjectApiKeyResponse
@@ -3638,7 +4315,7 @@ func (s *ProjectsService) RevokeProjectApiKey(ctx context.Context, params *Revok
 
 // Rotate webhook signing secret
 //
-// Rotates the signing secret for the selected project's webhook destination and returns the new secret. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; it is returned only in this response and in idempotent replays of it, never by destination reads. Supply the required Idempotency-Key header.
+// Rotates the signing secret for the selected project's webhook destination and returns the new secret once. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; destination reads never return it. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 200 with signingSecret set to null and Idempotent-Replayed: true without rotating again, and if the initial response is lost you must rotate the secret again with a new key.
 func (s *ProjectsService) RotateWebhookSigningSecret(ctx context.Context, params *RotateWebhookSigningSecretParams, opts ...RequestOption) (*RotateWebhookSigningSecretResponse, error) {
 	if params == nil {
 		params = &RotateWebhookSigningSecretParams{}
@@ -3658,15 +4335,15 @@ func (s *ProjectsService) RotateWebhookSigningSecret(ctx context.Context, params
 
 // Send a Message
 //
-// Sends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network.
+// Sends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network. Accepts an optional Idempotency-Key scoped to the Project and sendMessage operation, retaining deduplication records for at least 24 hours; omitting it sends a new Message.
 func (s *ProjectsService) SendMessage(ctx context.Context, params *SendMessageParams, opts ...RequestOption) (*SentMessage, error) {
 	if params == nil {
 		params = &SendMessageParams{}
 	}
 	spec := newSpec("sendMessage", "POST", "/v1/projects/{id}/messages")
 	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("id", params.ID)
-	spec.setHeader("idempotency-key", params.IdempotencyKey)
 	spec.setJSON(params.Body)
 	var out SentMessage
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -3713,14 +4390,12 @@ func (s *ProjectsService) ShareSpaceProfile(ctx context.Context, params *ShareSp
 
 // Update project
 //
-// Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted. Supply the required Idempotency-Key header.
+// Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted.
 func (s *ProjectsService) Update(ctx context.Context, params *UpdateProjectParams, opts ...RequestOption) (*Project, error) {
 	if params == nil {
 		params = &UpdateProjectParams{}
 	}
 	spec := newSpec("updateProject", "PATCH", "/v1/projects/{projectId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out Project
@@ -3732,14 +4407,12 @@ func (s *ProjectsService) Update(ctx context.Context, params *UpdateProjectParam
 
 // Update project API key permissions
 //
-// Replaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding. Supply the required Idempotency-Key header.
+// Replaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding.
 func (s *ProjectsService) UpdateProjectApiKey(ctx context.Context, params *UpdateProjectApiKeyParams, opts ...RequestOption) (*ProjectApiKeyResponse, error) {
 	if params == nil {
 		params = &UpdateProjectApiKeyParams{}
 	}
 	spec := newSpec("updateProjectApiKey", "PATCH", "/v1/projects/{projectId}/api-keys/{apiKeyId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("apiKeyId", params.APIKeyID)
 	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
@@ -3752,14 +4425,12 @@ func (s *ProjectsService) UpdateProjectApiKey(ctx context.Context, params *Updat
 
 // Update webhook destination
 //
-// Updates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation. Supply the required Idempotency-Key header.
+// Updates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation.
 func (s *ProjectsService) UpdateWebhookDestination(ctx context.Context, params *UpdateWebhookDestinationParams, opts ...RequestOption) (*WebhookDestination, error) {
 	if params == nil {
 		params = &UpdateWebhookDestinationParams{}
 	}
 	spec := newSpec("updateWebhookDestination", "PATCH", "/v1/projects/{projectId}/webhooks/destinations/{destinationId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("destinationId", params.DestinationID)
 	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
@@ -3772,16 +4443,16 @@ func (s *ProjectsService) UpdateWebhookDestination(ctx context.Context, params *
 
 // Upload attachment
 //
-// Uploads a file and returns its Attachment once ready to download.
+// Uploads a file and returns its Attachment once ready to download. When supplied, Idempotency-Key deduplicates uploads within the Project over the declared metadata and file bytes, retaining completed records for at least 24 hours; omitting it starts an independent upload.
 func (s *ProjectsService) UploadAttachment(ctx context.Context, params *UploadAttachmentParams, opts ...RequestOption) (*Attachment, error) {
 	if params == nil {
 		params = &UploadAttachmentParams{}
 	}
 	spec := newSpec("uploadAttachment", "POST", "/v1/projects/{id}/attachments")
 	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("id", params.ID)
-	spec.setHeader("idempotency-key", params.IdempotencyKey)
-	spec.setFile(params.Body)
+	spec.setFile(params.Body, params.Metadata)
 	var out Attachment
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -3803,14 +4474,12 @@ func newProjectsPlatformsService(c *core) *ProjectsPlatformsService {
 
 // Assign or replace SMS line campaign
 //
-// Attach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires a permanent Idempotency-Key and the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
+// Attach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
 func (s *ProjectsPlatformsService) AssignSmsLineCampaign(ctx context.Context, params *AssignSmsLineCampaignParams, opts ...RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &AssignSmsLineCampaignParams{}
 	}
 	spec := newSpec("assignSmsLineCampaign", "PUT", "/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	spec.setJSON(params.Body)
@@ -3875,7 +4544,7 @@ func (s *ProjectsPlatformsService) CancelOperation(ctx context.Context, params *
 
 // Configure Voice outbound credential
 //
-// Configures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project.
+// Configures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable: an idempotent replay returns null for authentication.password, so if the initial response is lost the client must call POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project.
 func (s *ProjectsPlatformsService) ConfigureVoiceProfileOutbound(ctx context.Context, params *ConfigureVoiceProfileOutboundParams, opts ...RequestOption) (*ConfigureVoiceProfileOutboundResponse, error) {
 	if params == nil {
 		params = &ConfigureVoiceProfileOutboundParams{}
@@ -3895,7 +4564,7 @@ func (s *ProjectsPlatformsService) ConfigureVoiceProfileOutbound(ctx context.Con
 
 // Connect email domain
 //
-// Reserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. The Idempotency-Key is required and permanent: replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`.
+// Reserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`.
 func (s *ProjectsPlatformsService) ConnectEmailDomain(ctx context.Context, params *ConnectEmailDomainParams, opts ...RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &ConnectEmailDomainParams{}
@@ -3914,7 +4583,7 @@ func (s *ProjectsPlatformsService) ConnectEmailDomain(ctx context.Context, param
 
 // Connect Telegram bot
 //
-// Starts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. A matching Idempotency-Key replays its original operation before either conflict check, even after completion or while a newer setup is active. For a different key, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`.
+// Starts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): a matching key replays its original operation before either conflict check, even after completion or while a newer setup is active. Otherwise, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`.
 func (s *ProjectsPlatformsService) ConnectTelegramBot(ctx context.Context, params *ConnectTelegramBotParams, opts ...RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &ConnectTelegramBotParams{}
@@ -4008,7 +4677,7 @@ func (s *ProjectsPlatformsService) CreateVoiceProfile(ctx context.Context, param
 
 // Create WhatsApp shared line assignment
 //
-// Maps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Requires the platforms:write permission bound to the project resource in the path.
+// Maps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path.
 func (s *ProjectsPlatformsService) CreateWhatsappSharedLineAssignment(ctx context.Context, params *CreateWhatsappSharedLineAssignmentParams, opts ...RequestOption) (*SharedLineAssignment, error) {
 	if params == nil {
 		params = &CreateWhatsappSharedLineAssignmentParams{}
@@ -4027,7 +4696,7 @@ func (s *ProjectsPlatformsService) CreateWhatsappSharedLineAssignment(ctx contex
 
 // Create WhatsApp VoIP sender
 //
-// Registers an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`.
+// Registers an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and request parameters returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`.
 func (s *ProjectsPlatformsService) CreateWhatsappVoipSender(ctx context.Context, params *CreateWhatsappVoipSenderParams, opts ...RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &CreateWhatsappVoipSenderParams{}
@@ -4097,14 +4766,12 @@ func (s *ProjectsPlatformsService) DeleteVoiceProfileOutbound(ctx context.Contex
 
 // Disconnect WhatsApp Business account
 //
-// Disconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Requires Idempotency-Key. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`.
+// Disconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`.
 func (s *ProjectsPlatformsService) DisconnectWhatsappBusinessAccount(ctx context.Context, params *DisconnectWhatsappBusinessAccountParams, opts ...RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &DisconnectWhatsappBusinessAccountParams{}
 	}
 	spec := newSpec("disconnectWhatsappBusinessAccount", "DELETE", "/v1/projects/{projectId}/platforms/whatsapp-business/account")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("projectId", params.ProjectID)
 	var out Operation
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -4345,7 +5012,7 @@ func (s *ProjectsPlatformsService) GetWhatsappSharedLineAssignment(ctx context.C
 
 // List email recommendations
 //
-// Reads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until hasMore is false; observations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project.
+// Reads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until it is absent; domainObservations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project.
 func (s *ProjectsPlatformsService) ListEmailRecommendations(ctx context.Context, params *ListEmailRecommendationsParams, opts ...RequestOption) (*EmailRecommendations, error) {
 	if params == nil {
 		params = &ListEmailRecommendationsParams{}
@@ -4526,7 +5193,7 @@ func (s *ProjectsPlatformsService) ListVoiceProfiles(ctx context.Context, params
 
 // List WhatsApp account phone numbers
 //
-// Lists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Requires platforms:read on the path project.
+// Lists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Numbers are ordered by phoneNumberId and paged: follow nextPageToken until it is absent before concluding a number is not in the WABA. Requires platforms:read on the path project.
 func (s *ProjectsPlatformsService) ListWhatsappAccountPhoneNumbers(ctx context.Context, params *ListWhatsappAccountPhoneNumbersParams, opts ...RequestOption) (*ListWhatsappAccountPhoneNumbersResponse, error) {
 	if params == nil {
 		params = &ListWhatsappAccountPhoneNumbersParams{}
@@ -4534,6 +5201,8 @@ func (s *ProjectsPlatformsService) ListWhatsappAccountPhoneNumbers(ctx context.C
 	spec := newSpec("listWhatsappAccountPhoneNumbers", "GET", "/v1/projects/{projectId}/platforms/whatsapp-business/account/phone-numbers")
 	spec.safe = true
 	spec.setPath("projectId", params.ProjectID)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
 	var out ListWhatsappAccountPhoneNumbersResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4563,7 +5232,7 @@ func (s *ProjectsPlatformsService) ListWhatsappSharedLineAssignments(ctx context
 
 // Provision dedicated iMessage line
 //
-// Claims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. The Idempotency-Key is required and permanent: repeating it returns the same operation forever. A further line always needs a NEW key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
+// Claims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, and a further line needs a new key or no key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
 func (s *ProjectsPlatformsService) ProvisionImessageDedicatedLine(ctx context.Context, params *ProvisionImessageDedicatedLineParams, opts ...RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &ProvisionImessageDedicatedLineParams{}
@@ -4582,7 +5251,7 @@ func (s *ProjectsPlatformsService) ProvisionImessageDedicatedLine(ctx context.Co
 
 // Provision dedicated WhatsApp line
 //
-// Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. The Idempotency-Key is required and permanent. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
+// Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
 func (s *ProjectsPlatformsService) ProvisionWhatsappDedicatedLine(ctx context.Context, params *ProvisionWhatsappDedicatedLineParams, opts ...RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &ProvisionWhatsappDedicatedLineParams{}
@@ -4601,7 +5270,7 @@ func (s *ProjectsPlatformsService) ProvisionWhatsappDedicatedLine(ctx context.Co
 
 // Purchase SMS number
 //
-// Buys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. The Idempotency-Key is required and permanent: repeating it returns the same operation forever, never a second number. A further number always needs a NEW key, including while others are still running. An optional promotionCode is redeemed with the number's charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.
+// Buys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, never a second number. A further number needs a new key or no key, including while others are still running. An optional promotionCode is redeemed with the number's charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.
 func (s *ProjectsPlatformsService) PurchaseSmsNumber(ctx context.Context, params *PurchaseSmsNumberParams, opts ...RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &PurchaseSmsNumberParams{}
@@ -4706,7 +5375,7 @@ func (s *ProjectsPlatformsService) ReplaceVoiceProfileInbound(ctx context.Contex
 
 // Rotate Voice outbound credential
 //
-// Rotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project.
+// Rotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable: an idempotent replay returns null for password, so if the initial response is lost the client must call this endpoint again with a new Idempotency-Key and the current expectedVersion to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project.
 func (s *ProjectsPlatformsService) RotateVoiceProfileOutboundCredential(ctx context.Context, params *RotateVoiceProfileOutboundCredentialParams, opts ...RequestOption) (*RotateVoiceProfileOutboundCredentialResponse, error) {
 	if params == nil {
 		params = &RotateVoiceProfileOutboundCredentialParams{}
@@ -4726,14 +5395,12 @@ func (s *ProjectsPlatformsService) RotateVoiceProfileOutboundCredential(ctx cont
 
 // Unassign SMS line campaign
 //
-// Any project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires a permanent Idempotency-Key and expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
+// Any project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`.
 func (s *ProjectsPlatformsService) UnassignSmsLineCampaign(ctx context.Context, params *UnassignSmsLineCampaignParams, opts ...RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &UnassignSmsLineCampaignParams{}
 	}
 	spec := newSpec("unassignSmsLineCampaign", "DELETE", "/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("projectId", params.ProjectID)
 	spec.setPath("resourceId", params.ResourceID)
 	spec.addQuery("expectedVersion", params.ExpectedVersion)
@@ -4853,7 +5520,7 @@ func newProjectsPlatformsImessageAssignmentsService(c *core) *ProjectsPlatformsI
 
 // Create shared line assignment
 //
-// Maps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Requires the platforms:write permission bound to the project resource in the path.
+// Maps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path.
 func (s *ProjectsPlatformsImessageAssignmentsService) Create(ctx context.Context, params *CreateSharedLineAssignmentParams, opts ...RequestOption) (*SharedLineAssignment, error) {
 	if params == nil {
 		params = &CreateSharedLineAssignmentParams{}
@@ -4937,14 +5604,12 @@ func newProjectsAgentProfileService(c *core) *ProjectsAgentProfileService {
 
 // Commit agent avatar
 //
-// Commits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile.
+// Commits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile.
 func (s *ProjectsAgentProfileService) CommitAvatar(ctx context.Context, params *CommitAgentProfileAvatarParams, opts ...RequestOption) (*AgentProfile, error) {
 	if params == nil {
 		params = &CommitAgentProfileAvatarParams{}
 	}
 	spec := newSpec("commitAgentProfileAvatar", "PUT", "/v1/projects/{projectId}/agent-profile/avatar")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out AgentProfile
@@ -4990,14 +5655,12 @@ func (s *ProjectsAgentProfileService) Get(ctx context.Context, params *GetAgentP
 
 // Reset agent avatar
 //
-// Replaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture. Supply the required Idempotency-Key header.
+// Replaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture.
 func (s *ProjectsAgentProfileService) ResetAvatar(ctx context.Context, params *ResetAgentProfileAvatarParams, opts ...RequestOption) (*AgentProfile, error) {
 	if params == nil {
 		params = &ResetAgentProfileAvatarParams{}
 	}
 	spec := newSpec("resetAgentProfileAvatar", "DELETE", "/v1/projects/{projectId}/agent-profile/avatar")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("projectId", params.ProjectID)
 	var out AgentProfile
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -5008,14 +5671,12 @@ func (s *ProjectsAgentProfileService) ResetAvatar(ctx context.Context, params *R
 
 // Update agent profile
 //
-// Updates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project. Supply the required Idempotency-Key header.
+// Updates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project.
 func (s *ProjectsAgentProfileService) Update(ctx context.Context, params *UpdateAgentProfileParams, opts ...RequestOption) (*AgentProfile, error) {
 	if params == nil {
 		params = &UpdateAgentProfileParams{}
 	}
 	spec := newSpec("updateAgentProfile", "PATCH", "/v1/projects/{projectId}/agent-profile")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
 	var out AgentProfile
@@ -5315,48 +5976,6 @@ func (s *AccountService) UpdateOAuthGrant(ctx context.Context, params *UpdateOAu
 	spec.setPath("grantId", params.GrantID)
 	spec.setJSON(params.Body)
 	var out OAuthGrant
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SystemService groups the system operations.
-type SystemService struct {
-	c *core
-}
-
-func newSystemService(c *core) *SystemService {
-	s := &SystemService{c: c}
-	return s
-}
-
-// Request app installation
-//
-// Authenticates a registered app backend using a short-lived signed client assertion. Creates request metadata only; customer approval is still required.
-func (s *SystemService) CreateAppInstallationRequest(ctx context.Context, params *CreateAppInstallationRequestParams, opts ...RequestOption) (*CreateAppInstallationRequestResponse, error) {
-	if params == nil {
-		params = &CreateAppInstallationRequestParams{}
-	}
-	spec := newSpec("createAppInstallationRequest", "POST", "/v1/installation-requests")
-	spec.setJSON(params.Body)
-	var out CreateAppInstallationRequestResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Redeem installation code
-//
-// The App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion.
-func (s *SystemService) RedeemAppInstallationDelivery(ctx context.Context, params *RedeemAppInstallationDeliveryParams, opts ...RequestOption) (*AppInstallationClient, error) {
-	if params == nil {
-		params = &RedeemAppInstallationDeliveryParams{}
-	}
-	spec := newSpec("redeemAppInstallationDelivery", "POST", "/v1/installation-requests/redeem")
-	spec.setJSON(params.Body)
-	var out AppInstallationClient
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}

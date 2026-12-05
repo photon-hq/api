@@ -22,14 +22,14 @@ Before an error reaches you, the client retries the requests it can retry. See
 
 <Tabs>
 <Tab title="TypeScript">
-Every error the client throws extends `PhotonError`, which has `operationId`
-and `requestId` when they are known.
+Every error the client throws extends `PhotonError`, which has `operationId`,
+`requestId`, and `idempotencyKey` when they are known.
 
 | Class | Thrown when | Fields |
 | --- | --- | --- |
-| `ApiError` | The API returns an error status. The message is the problem's `detail`, or `Photon API returned HTTP <status>`. | `status`, `headers`, `body` (the parsed JSON, or the text), `rawBody` (the body as text; for a JSON body, the parsed body serialized again), `requestId`, `attempts` |
-| `TransportError` | The request did not complete: a network failure or an attempt that exceeded `timeoutMs`, before or while the body arrived, or a call cancelled through its `signal`. | `cause`, the underlying error or the signal's abort reason; `attempts` |
-| `ResponseValidationError` | A successful response has a status the contract does not list or cannot be decoded, or, with `strictResponseValidation: true`, does not match its schema. | `status`, `issues` (Zod issues), `requestId`, `cause` |
+| `ApiError` | The API returns an error status. The message is the problem's `detail`, or `Photon API returned HTTP <status>`. | `status`, `headers`, `body` (the parsed JSON, or the text), `rawBody` (the body as text; for a JSON body, the parsed body serialized again), `requestId`, `idempotencyKey`, `attempts` |
+| `TransportError` | The request did not complete: a network failure or an attempt that exceeded `timeoutMs`, before or while the body arrived, or a call cancelled through its `signal`. | `cause`, the underlying error or the signal's abort reason; `idempotencyKey`; `attempts` |
+| `ResponseValidationError` | A successful response has a status the contract does not list or cannot be decoded, or, with `strictResponseValidation: true`, does not match its schema. | `status`, `issues` (Zod issues), `requestId`, `idempotencyKey`, `cause` |
 
 `attempts` is the number of attempts the client sent for the call, counting the
 first; a call cancelled through its `signal` has none.
@@ -39,14 +39,14 @@ the contract. The contract's error types are exported for reference, per
 operation, such as `GetProjectErrors`.
 </Tab>
 <Tab title="Python">
-Every error the client raises extends `PhotonError`, which has `operation_id`
-and `request_id` when they are known.
+Every error the client raises extends `PhotonError`, which has `operation_id`,
+`request_id`, and `idempotency_key` when they are known.
 
 | Class | Raised when | Attributes |
 | --- | --- | --- |
-| `ApiError` | The API returns an error status. The message is the problem's `detail`, or `Photon API returned HTTP <status>`. | `status`, `headers`, `body` (the parsed JSON, or `None`), `raw_body`, `request_id` |
-| `TransportError` | The request failed in `httpx`, for example a connection error or a timeout, on its last attempt. | the `httpx` error is in `__cause__` |
-| `ResponseValidationError` | A successful response has a status the contract does not list, is not empty when it should be, or cannot be parsed as the JSON the operation returns, or, with `strict_response_validation=True`, does not match its model. | `status`, `raw_body`, `request_id` |
+| `ApiError` | The API returns an error status. The message is the problem's `detail`, or `Photon API returned HTTP <status>`. | `status`, `headers`, `body` (the parsed JSON, or `None`), `raw_body`, `request_id`, `idempotency_key` |
+| `TransportError` | The request failed in `httpx`, for example a connection error or a timeout, on its last attempt. | `idempotency_key`; the `httpx` error is in `__cause__` |
+| `ResponseValidationError` | A successful response has a status the contract does not list, is not empty when it should be, or cannot be parsed as the JSON the operation returns, or, with `strict_response_validation=True`, does not match its model. | `status`, `raw_body`, `request_id`, `idempotency_key` |
 
 Building an input model with values of the wrong type raises
 `pydantic.ValidationError` before anything is sent.
@@ -59,10 +59,10 @@ status, such as `GetProjectError::Status404`. `Error` is non-exhaustive.
 | Variant | When |
 | --- | --- |
 | `Api(ResponseValue<E>)` | The API returned an error status the operation documents. The body is decoded into `E`, with the status and headers. |
-| `UnexpectedStatus { status, headers, body }` | The API returned a status the operation does not document. The raw body is kept. |
+| `UnexpectedStatus { status, headers, body, idempotency_key }` | The API returned a status the operation does not document. The raw body is kept. |
 | `Transport` | DNS, connection, or TLS failure. |
 | `Timeout` | The request timeout elapsed. |
-| `Decode { status, headers, path, body, truncated }` | A response body did not match its model. |
+| `Decode { status, headers, path, body, truncated, idempotency_key }` | A response body did not match its model. |
 | `RequestConstruction` | The request could not be built, for example because no registered credential matches the operation. Nothing was sent. |
 | `Protocol`, `Redirect`, `InterruptedBody` | Malformed HTTP, an exhausted redirect policy, or a connection dropped while reading the body. |
 
@@ -72,6 +72,8 @@ not on others. Check both variants when you act on a status code.
 
 `Error::is_transient()` reports whether a failure is a transport error, a
 timeout, an interrupted body, a `429`, or a `5xx`.
+`Error::idempotency_key()` returns the `Idempotency-Key` header the request
+sent, or `None` when none was sent or the request failed before sending.
 
 Operation error types implement `Debug` but not `Display` or
 `std::error::Error`, so `?` cannot turn `Error<E>` into
@@ -83,8 +85,8 @@ Operations return an `error`; inspect it with `errors.As`.
 
 | Type | Returned when | Fields |
 | --- | --- | --- |
-| `*APIError` | The API returns an error status. | `StatusCode`, `Problem` (the parsed problem document, `nil` when the body is not one), `RequestID`, `Header`, `Body` (the raw body, capped at 64 KiB). `Code()` returns the problem's code, or `""`. |
-| `*TransportError` | The request did not complete: a network failure, a cancelled context, or a timeout on the `http.Client`, on its last attempt. | `OperationID`, `Err` (the underlying error). |
+| `*APIError` | The API returns an error status. | `StatusCode`, `Problem` (the parsed problem document, `nil` when the body is not one), `RequestID`, `IdempotencyKey`, `Header`, `Body` (the raw body, capped at 64 KiB). `Code()` returns the problem's code, or `""`. |
+| `*TransportError` | The request did not complete: a network failure, a cancelled context, or a timeout on the `http.Client`, on its last attempt. | `OperationID`, `IdempotencyKey`, `Err` (the underlying error). |
 | `*ResponseDecodeError` | A successful response could not be read as the contract describes. | `OperationID`, `StatusCode`, `Body` (the full response body), `RequestID`, `Err`. |
 
 Problem documents are not generated as per-operation types: read

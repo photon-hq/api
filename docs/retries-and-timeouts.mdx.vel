@@ -5,18 +5,24 @@ description: "What the Photon API clients retry, how long they wait, and how to 
 ---
 
 The clients retry a request only when sending it again cannot repeat a change:
-`GET` requests, and requests that carry an `Idempotency-Key` header. Every other
-request is sent once.
+`GET`, `PUT`, and `DELETE` requests, and requests that carry an
+`Idempotency-Key` header. Every other request is sent once.
 
 ## What is retried
 
 | | TypeScript | Python | Rust | Go |
 | --- | --- | --- | --- | --- |
-| Requests retried | `GET`, and requests with an `Idempotency-Key` header | `GET`, and requests with an `Idempotency-Key` header | `GET`, and requests with an `Idempotency-Key` header whose body can be resent | `GET`, and requests with an `Idempotency-Key` header whose body can be resent: a one-shot reader body is buffered up to 8 MiB, larger ones are sent once (the client fills an empty key field itself) |
+| Requests retried | `GET`, `PUT`, `DELETE`, and requests with an `Idempotency-Key` header | `GET`, `PUT`, `DELETE`, and requests with an `Idempotency-Key` header | `GET`, `PUT`, `DELETE`, and requests with an `Idempotency-Key` header whose body can be resent | `GET`, `PUT`, `DELETE`, and requests with an `Idempotency-Key` header whose body can be resent: a one-shot reader body is buffered up to 8 MiB, larger ones are sent once |
 | Statuses retried | `408`, `429`, `502`, `503`, `504` (configurable) | `408`, `429`, `502`, `503`, `504` | `408`, `429`, `502`, `503`, `504` | `408`, `429`, `502`, `503`, `504` |
 | Network errors and timeouts, before or while the response body arrives | Retried | Retried | Not retried | Retried until the response arrives; a failure while reading the body is not |
 | Attempts | 3, including the first | 3, including the first | 3, including the first | 3, including the first |
 | Timeout | 30 seconds for each attempt | 30 seconds for each phase of an attempt: connecting, writing, reading, and waiting for a pooled connection | 30 seconds for each attempt | None of its own: cancel a call through its `context`, or set `Timeout` on the `http.Client` you pass in |
+
+A request that carries an `Idempotency-Key` is also retried, with the same key,
+when the API answers `409` with the problem code `IDEMPOTENCY_REQUEST_IN_PROGRESS`:
+the first request with that key is still running. No other `409` is retried,
+including other `*_IN_PROGRESS` codes, and neither is a `409` to a request
+without a key.
 
 `500` and other errors are not retried. The `Idempotency-Key` header can come
 from the call's input or from headers configured on the client. The clients
@@ -233,24 +239,30 @@ The Python, Rust, and Go clients have no retry callback.
 ## Idempotency keys
 
 Endpoints that create or change something often take an `Idempotency-Key`
-header, which identifies one logical change across retries. Most of them
-require it, and the API answers `400` with `IDEMPOTENCY_KEY_REQUIRED` when it is
-missing. The key is 1 to 255 visible ASCII characters, without spaces. When the API answers
-with a stored result for a key it has already seen, the response has
-`Idempotent-Replayed: true`.
+header, which identifies one logical change across retries. The key is 1 to 255
+visible ASCII characters, without spaces.
 
-The TypeScript, Python, and Rust clients do not create keys. Pass one in the
-call's input:
+The API keeps the outcome of a completed request for at least 24 hours. A retry
+with the same key and the same request within that window does not repeat the
+change: it returns a response consistent with the first outcome, which need not
+be byte-identical and need not carry `Idempotent-Replayed: true`. A request
+that mints a secret shown only once, such as an API key or a client secret,
+returns that secret only to the first request; a retry returns the same
+resource with the secret set to `null`. Keep the secret from the first
+response, and if you lose it, rotate it rather than retry. Reusing a key with a
+different request is rejected with `422` `IDEMPOTENCY_KEY_REUSED`.
 
-- **TypeScript**: `headers: { idempotencyKey }`, or `headers: { "idempotency-key": key }`
-  where the contract spells the header that way, as for `uploadAttachment`.
+When an endpoint declares an `Idempotency-Key` header and the caller omits it
+(where optional) or passes an empty string, all four clients generate a random
+UUIDv4 for that call and reuse it across the client's own retries. Pass your own
+key when you also retry the change outside the client:
+
+- **TypeScript**: `headers: { idempotencyKey }`.
 - **Python**: `"headers": { "Idempotency-Key": key }` in the input model, with the
   header name spelled as the contract spells it.
 - **Rust**: a positional argument when the endpoint requires the key, or the
   `idempotency_key` setter of the operation's `Params` when it is optional.
-- **Go**: the `IdempotencyKey` field of the operation's `Params`. Left empty,
-  the client generates a key and reuses it across its own retries; set it
-  yourself when you also retry the change outside the client.
+- **Go**: the `IdempotencyKey` field of the operation's `Params`.
 
 Use a new key for each change you make, such as a random UUID, and keep it
 while you retry that change yourself, for example after a timeout or a restart.
@@ -260,3 +272,15 @@ shows a complete call.
 
 Do not set `Idempotency-Key` in the client's `headers` option: every call would
 share one key.
+
+When a call that sent a key fails, its error carries the key, so you can retry
+the same change later with it:
+
+- **TypeScript**: `error.idempotencyKey` on `PhotonError` (`ApiError`,
+  `TransportError`, and `ResponseValidationError`).
+- **Python**: `error.idempotency_key` on `PhotonError` (`ApiError`,
+  `TransportError`, and `ResponseValidationError`).
+- **Rust**: `error.idempotency_key()` on `Error`.
+- **Go**: the `IdempotencyKey` field of `*APIError` and `*TransportError`.
+
+The value is empty (`undefined`, `None`, or `""`) when the request carried no key.

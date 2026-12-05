@@ -1,0 +1,195 @@
+---
+title: "Get a redacted brand"
+icon: arrow-down-left
+description: "Get a redacted brand: getTenDlcBrand in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+
+Returns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.getTenDlcBrand(input: GetTenDlcBrandInput, options?: RequestOptions): Promise<GetTenDlcBrandOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.get_ten_dlc_brand(input: GetTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.GetTenDlcBrandResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_ten_dlc_brand(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::GetTenDlcBrandResponse>, Error<GetTenDlcBrandError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.GetTenDlcBrand(ctx context.Context, params *GetTenDlcBrandParams, opts ...RequestOption) (*GetTenDlcBrandResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.getTenDlcBrand({
+  path: {
+    brandId: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import GetTenDlcBrandInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.get_ten_dlc_brand(
+    GetTenDlcBrandInput.model_validate({
+        "path": {
+            "brandId": "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_ten_dlc_brand(
+        "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
+        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.GetTenDlcBrand(ctx, &photonapi.GetTenDlcBrandParams{
+	BrandID: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "data": {
+    "capabilities": {
+      "canResubmit": true,
+      "editableFields": [
+        "string"
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "failureReasons": [
+      {
+        "fields": [
+          "profile.address"
+        ],
+        "message": "Street address is not valid"
+      },
+      {
+        "fields": [
+          "profile.phone"
+        ],
+        "message": "Mobile Phone Number not supported. Must be a Mobile Phone Number that can receive SMS messages."
+      }
+    ],
+    "feedback": [
+      {
+        "category": "tax_id",
+        "message": "string"
+      }
+    ],
+    "id": "string",
+    "profile": {
+      "address": {
+        "city": "string",
+        "postalCode": "string",
+        "state": "string",
+        "street": "string"
+      },
+      "companyName": "string",
+      "displayName": "string",
+      "einLast4": "string",
+      "email": "user@example.com",
+      "entityType": "private_profit",
+      "firstName": "string",
+      "lastName": "string",
+      "phoneLast4": "string",
+      "supportEmail": "user@example.com",
+      "type": "organization",
+      "vertical": "agriculture",
+      "website": "https://example.com"
+    },
+    "registeredAt": "2026-01-01T00:00:00.000Z",
+    "status": "submitting",
+    "submittedAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  }
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="brandId" type={"string"} required>
+The brand registration the request applies to.
+</ParamField>
+
+<ParamField path="organization_id" type={"string"} required>
+The organization that owns the brand registration.
+</ParamField>
+
+
+## Returns
+
+**`200`** The redacted brand. GetTenDlcBrandResponse
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="data" type={"TenDlcBrand"} required>
+
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

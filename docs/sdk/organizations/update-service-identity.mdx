@@ -190,7 +190,7 @@ disabled stops the identity's API keys and M2M tokens from authorizing requests 
 
 **`200`** Committed identity metadata; replay returns the original result. UpdateServiceIdentityResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="appInstallationManaged" type={"boolean"} required>
 

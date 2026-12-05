@@ -246,11 +246,16 @@ func TestSyntheticRoundTrip(t *testing.T) {
         for media_type in ("multipart/related", "Multipart/Related; type=application/json"):
             with self.subTest(media_type=media_type):
                 structure, code = upload({media_type: "#/components/schemas/ThingUpload"}, [key])
-                self.assertIn("\t// Body is the request body.\n\tBody *UploadFile\n}", structure)
-                self.assertIn("\tspec.setFile(params.Body)\n", code)
+                self.assertIn(
+                    "\t// Body is the request body.\n\tBody *UploadFile\n"
+                    "\t// Metadata is JSON the API stores with the file. Nil or empty sends none.\n\tMetadata map[string]any\n}",
+                    structure,
+                )
+                self.assertIn("\tspec.setFile(params.Body, params.Metadata)\n", code)
                 self.assertNotIn("rawBody", code)
         structure, code = upload({"application/octet-stream": {"type": "string", "format": "binary"}}, [length, key])
         self.assertIn("\t// Body is the request body.\n\tBody io.Reader\n}", structure)
+        self.assertNotIn("Metadata", structure)
         self.assertIn("\tContentLength int64\n", structure)
         self.assertIn("\tspec.length = params.ContentLength\n", code)
         self.assertIn("\tspec.rawBody = params.Body\n", code)
@@ -259,6 +264,57 @@ func TestSyntheticRoundTrip(t *testing.T) {
     def test_upload_file_is_reserved_for_the_runtime(self):
         self.assertIn("UploadFile", generate.HANDWRITTEN)
         self.assertEqual(generate.type_name("UploadFile"), "UploadFileModel")
+
+    def test_optional_idempotency_key_stays_string_and_marks_spec_idempotent(self):
+        for required in (True, False):
+            op = {
+                "operationId": "createThing",
+                "rpcMethod": "create",
+                "namespace": ["things"],
+                "httpMethod": "POST",
+                "path": "/v1/things",
+                "safe": False,
+                "idempotencyKeyRequired": required,
+                "parameters": [
+                    {
+                        "location": "header",
+                        "name": "idempotencyKey",
+                        "wireName": "Idempotency-Key",
+                        "required": required,
+                        "schema": {"type": "string"},
+                    },
+                    {
+                        "location": "header",
+                        "name": "xTraceNote",
+                        "wireName": "X-Trace-Note",
+                        "required": False,
+                        "schema": {"type": "string"},
+                    },
+                ],
+                "responses": {"204": {}},
+            }
+            with self.subTest(required=required), mock.patch.object(generate, "mapper", generate.Mapper()):
+                structure, code = generate.emit_op(generate.Node(("things",)), op)
+                self.assertIn("\t// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.\n\tIdempotencyKey string\n", structure)
+                self.assertNotIn("IdempotencyKey *string", structure)
+                self.assertIn("\tXTraceNote *string\n", structure)
+                self.assertIn("\tspec.idempotent = true\n", code)
+                self.assertIn('\tspec.setHeader("Idempotency-Key", params.IdempotencyKey)\n', code)
+
+        unkeyed = {
+            "operationId": "createPlain",
+            "rpcMethod": "createPlain",
+            "namespace": ["things"],
+            "httpMethod": "POST",
+            "path": "/v1/plain",
+            "safe": False,
+            "idempotencyKeyRequired": False,
+            "parameters": [],
+            "responses": {"204": {}},
+        }
+        with mock.patch.object(generate, "mapper", generate.Mapper()):
+            _, code = generate.emit_op(generate.Node(("things",)), unkeyed)
+            self.assertNotIn("spec.idempotent = true", code)
 
 
 if __name__ == "__main__":

@@ -440,10 +440,37 @@ test("a multipart/related request body is a file upload the client builds from t
   assert.deepEqual(operationMedia(upload), { fileUpload: true, responses: [], accept: [], responseKinds: { "204": "empty" } });
   const python = renderPython({ operations: [upload] });
   assert.match(python, /^from \.uploads import UploadFile$/m);
-  assert.match(python, /    body: UploadFile\n/);
+  assert.match(python, /    body: UploadFile\n    metadata: dict\[str, Any\] \| None = None\n/);
   assert.match(python, /    file_upload=True,\n/);
   assert.doesNotMatch(python, /raw_request=True/);
   assert.match(python, /        payload\["body"\] = input\.body\n/);
   assert.doesNotMatch(renderPython({ operations: [operation("plain", { "204": {} })] }), /uploads/);
   assert.match(renderTypeScript({ operations: [upload] }), /"upload": \{\n    "fileUpload": true,/);
+  const schema = operationSchema(upload);
+  assert.match(schema, /\n    metadata: z\.record\(z\.string\(\), z\.unknown\(\)\)\.optional\(\),\n/);
+  assert.match(schema, /\n    metadata\?: \{ \[key: string\]: unknown \};\n/);
+  assert.doesNotMatch(operationSchema(operation("plain", { "204": {} })), /metadata/);
+  assert.doesNotMatch(renderPython({ operations: [operation("plain", { "204": {} })] }), /metadata: dict/);
+});
+
+test("operations declaring required or optional Idempotency-Key emit idempotent transport metadata", () => {
+  for (const required of [true, false]) {
+    const keyed = operation("createSubscription", { "204": {} }, [
+      {
+        name: "idempotencyKey",
+        wireName: "Idempotency-Key",
+        location: "header",
+        required,
+        schema: { type: "string" },
+      },
+    ]);
+    keyed.idempotencyKeyRequired = required;
+    assert.equal(operationMedia(keyed).idempotent, true);
+    assert.match(renderTypeScript({ operations: [keyed] }), /"idempotent": true,/);
+    assert.match(renderPython({ operations: [keyed] }), /idempotent=True,/);
+  }
+  const unkeyed = operation("exchangeToken", { "204": {} });
+  assert.equal(operationMedia(unkeyed).idempotent, undefined);
+  assert.doesNotMatch(renderTypeScript({ operations: [unkeyed] }), /"idempotent"/);
+  assert.doesNotMatch(renderPython({ operations: [unkeyed] }), /idempotent=True/);
 });

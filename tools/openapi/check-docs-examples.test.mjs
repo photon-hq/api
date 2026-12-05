@@ -42,6 +42,18 @@ const projects = `/v1/organizations/${ENVIRONMENT.PHOTON_ORGANIZATION_ID}/projec
 const json = { "content-type": "application/json" };
 const createProject = (headers, body) => answer({ method: "POST", url: projects, headers: { ...json, ...headers }, body });
 
+/** createProject without an Idempotency-Key, against the contract with that header's `required` set as given. */
+const createProjectWithoutKey = (required) => {
+  const contract = readContract();
+  const operation = contract.paths["/v1/organizations/{organizationId}/projects"].post;
+  operation.parameters.find((parameter) => parameter.name === "Idempotency-Key").required = required;
+  const mock = createMock(contract);
+  return mock.answer({
+    method: "POST", url: `/v1/organizations/${mock.environment.PHOTON_ORGANIZATION_ID}/projects`,
+    headers: { ...json, ...bearer(mock.environment.PHOTON_API_KEY) }, body: '{"name":"Support","slug":"support"}',
+  });
+};
+
 test("every block of the language is checked, except other languages and skipped fragments", () => {
   assert.deepEqual(extractBlocks(page, "typescript"), [{ line: 6, code: 'console.log("ts");\n' }]);
   assert.deepEqual(extractBlocks(page, "python"), [{ line: 10, code: 'print("py")\n' }]);
@@ -66,8 +78,9 @@ test("the mock validates each request against its operation", () => {
   assert.equal(answer({ method: "GET", url: `${projects}?pageSize=0`, headers: accountKey }).unexpected, "listProjects request: query pageSize must be >= 1");
   assert.equal(answer({ method: "GET", url: `${projects}?limit=10`, headers: accountKey }).unexpected, "listProjects request: query limit is not a parameter");
   assert.equal(answer({ method: "GET", url: `${projects}?pageSize=100&pageSize=0`, headers: accountKey }).unexpected, "listProjects request: query pageSize is repeated");
+  assert.equal(createProjectWithoutKey(false).status, 201);
+  assert.equal(createProjectWithoutKey(true).unexpected, "createProject request: header Idempotency-Key is required");
   const body = '{"name":"Support","slug":"support"}';
-  assert.equal(createProject(accountKey, body).unexpected, "createProject request: header Idempotency-Key is required");
   const keyed = { ...accountKey, "idempotency-key": "k" };
   assert.equal(createProject(keyed, '{"name":"Support"}').unexpected, "createProject request: body/slug must have required property 'slug'");
   assert.equal(createProject(keyed, "{").unexpected, "createProject request: the body is not JSON");
@@ -139,7 +152,6 @@ test("receiver examples get a delivery signed with the check's secret and a tamp
   assert.throws(() => verifier.verify(tampered.body, tampered.headers), /signature/);
   const message = `/v1/projects/${event.data.projectId}/messages/${event.data.object.id}`;
   assert.equal(answer({ method: "GET", url: message, headers: projectKey }).body.id, event.data.object.id);
-  assert.match(answer({ method: "POST", url: `${message}/read`, headers: projectKey }).unexpected, /^markMessageRead request: header idempotency-key is required$/i);
   assert.equal(answer({ method: "POST", url: `${message}/read`, headers: { ...projectKey, "idempotency-key": "k" } }).status, 202);
   const other = `/v1/projects/${event.data.projectId}/messages/pho_msg_00000000000000000000000009`;
   assert.equal(answer({ method: "GET", url: other, headers: projectKey }).unexpected,

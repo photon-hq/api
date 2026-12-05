@@ -1,23 +1,33 @@
 //! File uploads: the bytes, media type and name of a file, sent as a
 //! `multipart/related` body (RFC 2387).
 
-use std::fmt::{self, Write as _};
+use std::{
+    collections::BTreeMap,
+    fmt::{self, Write as _},
+};
 
 use bytes::Bytes;
 use serde::Serialize;
 
 /// A file for an upload method, such as `Client::upload_attachment`: its bytes,
-/// media type and optional name.
+/// media type, optional name and optional metadata.
 ///
 /// The method sends it as a `multipart/related` body of two parts: a JSON part
-/// that describes the file (`contentType`, `filename` when set, and
-/// `sizeBytes`), then the file's bytes. The boundary comes from the file's
-/// SHA-256, so a retry with the same `Idempotency-Key` sends the same request.
+/// that describes the file (`contentType`, `filename` and `metadata` when set,
+/// and `sizeBytes`), then the file's bytes. The boundary comes from the file's
+/// SHA-256, taken over the JSON part as well when it carries metadata, so a
+/// retry with the same `Idempotency-Key` sends the same request.
 ///
 /// ```rust,ignore
-/// let file = UploadFile::new(b"Hello from Photon.\n".to_vec(), "text/plain").filename("hello.txt");
+/// let file = UploadFile::new(b"Hello from Photon.\n".to_vec(), "text/plain")
+///     .filename("hello.txt")
+///     .metadata([("orderId", serde_json::json!("1234"))]);
 /// let response = client
-///     .upload_attachment(project_id, "upload-hello-1".to_owned(), &file)
+///     .upload_attachment(
+///         project_id,
+///         Some(UploadAttachmentParams::default().idempotency_key("upload-hello-1".to_owned())),
+///         &file,
+///     )
 ///     .await?;
 /// ```
 #[derive(Clone)]
@@ -25,6 +35,7 @@ pub struct UploadFile {
     data: Bytes,
     content_type: String,
     filename: Option<String>,
+    metadata: BTreeMap<String, serde_json::Value>,
 }
 
 #[derive(Serialize)]
@@ -33,6 +44,8 @@ struct Metadata<'a> {
     content_type: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     filename: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    metadata: Option<&'a BTreeMap<String, serde_json::Value>>,
     size_bytes: usize,
 }
 
@@ -44,6 +57,7 @@ impl UploadFile {
             data: data.into(),
             content_type: content_type.into(),
             filename: None,
+            metadata: BTreeMap::new(),
         }
     }
 
@@ -51,6 +65,21 @@ impl UploadFile {
     #[must_use]
     pub fn filename(mut self, filename: impl Into<String>) -> Self {
         self.filename = Some(filename.into());
+        self
+    }
+
+    /// JSON the API stores with the file, such as `[("orderId", json!("1234"))]`
+    /// or a `serde_json::Map`. It replaces any metadata set before, and an
+    /// empty map sends none.
+    #[must_use]
+    pub fn metadata<K: Into<String>>(
+        mut self,
+        metadata: impl IntoIterator<Item = (K, serde_json::Value)>,
+    ) -> Self {
+        self.metadata = metadata
+            .into_iter()
+            .map(|(key, value)| (key.into(), value))
+            .collect();
         self
     }
 
@@ -64,16 +93,22 @@ impl UploadFile {
         if self.content_type.contains(['\r', '\n']) {
             return Err("the upload's content type must not contain CR or LF");
         }
-        let mut boundary = String::from("photon-");
-        for byte in &hmac_sha256::Hash::hash(&self.data)[..16] {
-            let _ = write!(boundary, "{byte:02x}");
-        }
         let metadata = serde_json::to_string(&Metadata {
             content_type: &self.content_type,
             filename: self.filename.as_deref().filter(|name| !name.is_empty()),
+            metadata: Some(&self.metadata).filter(|metadata| !metadata.is_empty()),
             size_bytes: self.data.len(),
         })
         .expect("upload metadata serializes to JSON");
+        let mut digest = hmac_sha256::Hash::new();
+        if !self.metadata.is_empty() {
+            digest.update(metadata.as_bytes());
+        }
+        digest.update(&self.data);
+        let mut boundary = String::from("photon-");
+        for byte in &digest.finalize()[..16] {
+            let _ = write!(boundary, "{byte:02x}");
+        }
         let head = format!(
             "--{boundary}\r\nContent-Type: application/json\r\n\r\n{metadata}\r\n--{boundary}\r\nContent-Type: {}\r\n\r\n",
             self.content_type
@@ -93,6 +128,7 @@ impl fmt::Debug for UploadFile {
             .debug_struct("UploadFile")
             .field("content_type", &self.content_type)
             .field("filename", &self.filename)
+            .field("metadata", &self.metadata)
             .field("size_bytes", &self.data.len())
             .finish()
     }

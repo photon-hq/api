@@ -16,7 +16,7 @@ func TestRedirectNotModified(t *testing.T) {
 		spec.redirect, spec.notModified = true, declared
 		resp := &http.Response{StatusCode: http.StatusNotModified, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(""))}
 		var out Redirect
-		err := (&core{}).finish(spec, resp, &out, nil)
+		err := (&core{}).finish(spec, resp, &out, nil, "")
 		return out, err
 	}
 	if out, err := respond(true); err != nil || out.StatusCode != http.StatusNotModified {
@@ -47,7 +47,7 @@ func TestResponseUnionStatus(t *testing.T) {
 		Body:       io.NopCloser(strings.NewReader(`{"operationId":"op_1"}`)),
 	}
 	var out statusUnionProbe
-	if err := (&core{}).finish(spec, resp, &out, nil); err != nil {
+	if err := (&core{}).finish(spec, resp, &out, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	if out.status != 202 {
@@ -61,7 +61,7 @@ func TestResponseUnionStatus(t *testing.T) {
 		OperationID string `json:"operationId"`
 	}
 	resp = &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(`{"operationId":"op_2"}`))}
-	if err := (&core{}).finish(spec, resp, &plain, nil); err != nil || plain.OperationID != "op_2" {
+	if err := (&core{}).finish(spec, resp, &plain, nil, ""); err != nil || plain.OperationID != "op_2" {
 		t.Fatalf("plain decode: %+v, %v", plain, err)
 	}
 }

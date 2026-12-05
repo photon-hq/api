@@ -217,7 +217,7 @@ client.get_organization_terms(organization_id: String).await -> Result<ResponseV
 **[Change plan](/api-client/sdk/organizations/billing/change-plan)**
 
 ```rust Rust
-client.change_plan(idempotency_key: String, organization_id: String, project_id: String, body: &types::ChangePlanRequest).await -> Result<ResponseValue<ChangePlanResponse>, Error<ChangePlanError>>
+client.change_plan(organization_id: String, project_id: String, params: Option<ChangePlanParams>, body: &types::ChangePlanRequest).await -> Result<ResponseValue<ChangePlanResponse>, Error<ChangePlanError>>
 ```
 `POST /v1/organizations/{organizationId}/billing/projects/{projectId}/purchase`
 

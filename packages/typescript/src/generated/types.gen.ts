@@ -413,60 +413,16 @@ export type ApiKeyRevokedProblem = {
     [key: string]: JsonValue | 'API_KEY_REVOKED' | string | never | 409 | 'API Key Revoked' | 'https://photon.codes/docs/problems/api-key-revoked' | undefined;
 };
 
-export type AppInstallationAssertionInvalidProblem = {
-    code: 'APP_INSTALLATION_ASSERTION_INVALID';
-    detail?: string;
-    instance?: string;
-    remediation?: never;
-    requestId?: string;
-    status: 401;
-    title: 'Invalid Installation Client Assertion';
-    type: 'https://photon.codes/docs/problems/app-installation-assertion-invalid';
-    [key: string]: JsonValue | 'APP_INSTALLATION_ASSERTION_INVALID' | string | never | 401 | 'Invalid Installation Client Assertion' | 'https://photon.codes/docs/problems/app-installation-assertion-invalid' | undefined;
-};
-
-export type AppInstallationAssertionReplayedProblem = {
-    code: 'APP_INSTALLATION_ASSERTION_REPLAYED';
+export type AppInstallationConflictProblem = {
+    code: 'APP_INSTALLATION_CONFLICT';
     detail?: string;
     instance?: string;
     remediation?: never;
     requestId?: string;
     status: 409;
-    title: 'Installation Assertion Already Used';
-    type: 'https://photon.codes/docs/problems/app-installation-assertion-replayed';
-    [key: string]: JsonValue | 'APP_INSTALLATION_ASSERTION_REPLAYED' | string | never | 409 | 'Installation Assertion Already Used' | 'https://photon.codes/docs/problems/app-installation-assertion-replayed' | undefined;
-};
-
-export type AppInstallationClient = {
-    /**
-     * The installation's OAuth client ID: the client_id of its token requests, and the iss and sub of the assertions that sign them.
-     */
-    clientId: string;
-    id: string;
-};
-
-export type AppInstallationConfigChangedProblem = {
-    code: 'APP_INSTALLATION_CONFIG_CHANGED';
-    detail?: string;
-    instance?: string;
-    remediation?: never;
-    requestId?: string;
-    status: 409;
-    title: 'Installation App Configuration Changed';
-    type: 'https://photon.codes/docs/problems/app-installation-config-changed';
-    [key: string]: JsonValue | 'APP_INSTALLATION_CONFIG_CHANGED' | string | never | 409 | 'Installation App Configuration Changed' | 'https://photon.codes/docs/problems/app-installation-config-changed' | undefined;
-};
-
-export type AppInstallationDeliveryUnavailableProblem = {
-    code: 'APP_INSTALLATION_DELIVERY_UNAVAILABLE';
-    detail?: string;
-    instance?: string;
-    remediation?: never;
-    requestId?: string;
-    status: 409;
-    title: 'Installation Delivery Unavailable';
-    type: 'https://photon.codes/docs/problems/app-installation-delivery-unavailable';
-    [key: string]: JsonValue | 'APP_INSTALLATION_DELIVERY_UNAVAILABLE' | string | never | 409 | 'Installation Delivery Unavailable' | 'https://photon.codes/docs/problems/app-installation-delivery-unavailable' | undefined;
+    title: 'App Installation Conflict';
+    type: 'https://photon.codes/docs/problems/app-installation-conflict';
+    [key: string]: JsonValue | 'APP_INSTALLATION_CONFLICT' | string | never | 409 | 'App Installation Conflict' | 'https://photon.codes/docs/problems/app-installation-conflict' | undefined;
 };
 
 export type AppInstallationManagedProblem = {
@@ -481,7 +437,7 @@ export type AppInstallationManagedProblem = {
     [key: string]: JsonValue | 'APP_INSTALLATION_MANAGED' | string | never | 409 | 'App Installation Managed' | 'https://photon.codes/docs/problems/app-installation-managed' | undefined;
 };
 
-export type AssignSmsLineCampaignBadRequestProblem = SmsCampaignInvalidRequestProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type AssignSmsLineCampaignBadRequestProblem = SmsCampaignInvalidRequestProblem | InvalidApiVersionProblem;
 
 export type AssignSmsLineCampaignConflictProblem = ProjectClosingProblem | SmsLineUnsupportedProblem | SmsCampaignNotReadyProblem | SmsCampaignVersionConflictProblem | SmsCampaignCapacityExceededProblem | SmsCampaignReconciliationRequiredProblem | SmsCampaignMutationInProgressProblem;
 
@@ -505,8 +461,6 @@ export type AssignSmsLineCampaignRequest = {
 };
 
 export type AssignSmsLineCampaignServiceUnavailableProblem = SmsCampaignContextUnavailableProblem | UpstreamUnavailableProblem;
-
-export type AssignSmsLineCampaignUnprocessableEntityProblem = IdempotencyKeyReusedProblem | ValidationFailedProblem;
 
 export type AssignVoiceLineProfileConflictProblem = ProjectClosingProblem | VoiceDefaultProfileAssignmentForbiddenProblem | VoiceProfileVersionConflictProblem;
 
@@ -564,18 +518,6 @@ export type Attachment = {
     projectId: string;
     sizeBytes: number;
     updatedAt: string;
-};
-
-export type AttachmentConflictProblem = {
-    code: 'ATTACHMENT_CONFLICT';
-    detail?: string;
-    instance?: string;
-    remediation?: never;
-    requestId?: string;
-    status: 409;
-    title: 'Attachment Conflict';
-    type: 'https://photon.codes/docs/problems/attachment-conflict';
-    [key: string]: JsonValue | 'ATTACHMENT_CONFLICT' | string | never | 409 | 'Attachment Conflict' | 'https://photon.codes/docs/problems/attachment-conflict' | undefined;
 };
 
 export type AttachmentContent = {
@@ -1046,6 +988,82 @@ export type BrandNotFoundProblem = {
     [key: string]: JsonValue | 'BRAND_NOT_FOUND' | string | never | 404 | 'Brand Not Found' | 'https://photon.codes/docs/problems/brand-not-found' | undefined;
 };
 
+export type BrandRegistrationRateLimitedProblem = {
+    code: 'BRAND_REGISTRATION_RATE_LIMITED';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 429;
+    title: 'Brand Registration Rate Limited';
+    type: 'https://photon.codes/docs/problems/brand-registration-rate-limited';
+    [key: string]: JsonValue | 'BRAND_REGISTRATION_RATE_LIMITED' | string | never | 429 | 'Brand Registration Rate Limited' | 'https://photon.codes/docs/problems/brand-registration-rate-limited' | undefined;
+};
+
+export type BrandVerificationRateLimitedProblem = {
+    code: 'BRAND_VERIFICATION_RATE_LIMITED';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 429;
+    title: 'Brand Verification Rate Limited';
+    type: 'https://photon.codes/docs/problems/brand-verification-rate-limited';
+    [key: string]: JsonValue | 'BRAND_VERIFICATION_RATE_LIMITED' | string | never | 429 | 'Brand Verification Rate Limited' | 'https://photon.codes/docs/problems/brand-verification-rate-limited' | undefined;
+};
+
+export type CampaignNotFoundProblem = {
+    code: 'CAMPAIGN_NOT_FOUND';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 404;
+    title: 'Campaign Not Found';
+    type: 'https://photon.codes/docs/problems/campaign-not-found';
+    [key: string]: JsonValue | 'CAMPAIGN_NOT_FOUND' | string | never | 404 | 'Campaign Not Found' | 'https://photon.codes/docs/problems/campaign-not-found' | undefined;
+};
+
+export type CampaignRegistrationPaymentFailedProblem = {
+    code: 'CAMPAIGN_REGISTRATION_PAYMENT_FAILED';
+    detail?: string;
+    /**
+     * Why billing could not collect the registration fee.
+     */
+    failureDetail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 402;
+    title: 'Campaign Registration Payment Failed';
+    type: 'https://photon.codes/docs/problems/campaign-registration-payment-failed';
+    [key: string]: JsonValue | 'CAMPAIGN_REGISTRATION_PAYMENT_FAILED' | string | never | 402 | 'Campaign Registration Payment Failed' | 'https://photon.codes/docs/problems/campaign-registration-payment-failed' | undefined;
+};
+
+export type CampaignRegistrationUnavailableProblem = {
+    code: 'CAMPAIGN_REGISTRATION_UNAVAILABLE';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'Campaign Registration Unavailable';
+    type: 'https://photon.codes/docs/problems/campaign-registration-unavailable';
+    [key: string]: JsonValue | 'CAMPAIGN_REGISTRATION_UNAVAILABLE' | string | never | 409 | 'Campaign Registration Unavailable' | 'https://photon.codes/docs/problems/campaign-registration-unavailable' | undefined;
+};
+
+export type CampaignValidationFailedProblem = {
+    code: 'CAMPAIGN_VALIDATION_FAILED';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 422;
+    title: 'Campaign Validation Failed';
+    type: 'https://photon.codes/docs/problems/campaign-validation-failed';
+    [key: string]: JsonValue | 'CAMPAIGN_VALIDATION_FAILED' | string | never | 422 | 'Campaign Validation Failed' | 'https://photon.codes/docs/problems/campaign-validation-failed' | undefined;
+};
+
 export type CancelOperationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type CancelOperationGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
@@ -1066,7 +1084,7 @@ export type CancelSsoSubscriptionResponse = {
 
 export type CancelSsoSubscriptionUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type ChangePlanBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type ChangePlanBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
 export type ChangePlanConflictProblem = FailedPreconditionProblem | IdempotencyRequestInProgressProblem;
 
@@ -1185,7 +1203,7 @@ export type CommitAccountProfilePictureRequest = {
 
 export type CommitAccountProfilePictureUnprocessableEntityProblem = IdempotencyKeyReusedProblem | ValidationFailedProblem;
 
-export type CommitAgentProfileAvatarBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
+export type CommitAgentProfileAvatarBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type CommitAgentProfileAvatarForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1199,8 +1217,6 @@ export type CommitAgentProfileAvatarRequest = {
      */
     uploadId: string;
 };
-
-export type CommitAgentProfileAvatarUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type CommitOrganizationAvatarBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
@@ -1233,9 +1249,9 @@ export type CommitOrganizationAvatarResponse = {
 
 export type CommitOrganizationAvatarUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type ConfigureVoiceProfileOutboundBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type ConfigureVoiceProfileOutboundBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type ConfigureVoiceProfileOutboundConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem | VoiceOutboundConfiguredProblem;
+export type ConfigureVoiceProfileOutboundConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem | VoiceOutboundConfiguredProblem | IdempotencyRequestInProgressProblem;
 
 export type ConfigureVoiceProfileOutboundForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1260,6 +1276,8 @@ export type ConfigureVoiceProfileOutboundResponse = {
     profileVersion: number;
 };
 
+export type ConfigureVoiceProfileOutboundServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
 export type ConfigureVoiceProfileOutboundUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type ConfirmedRecipient = {
@@ -1273,9 +1291,9 @@ export type ConfirmedRecipient = {
     userId: UserId;
 };
 
-export type ConnectEmailDomainBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type ConnectEmailDomainBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type ConnectEmailDomainConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | EmailDomainAlreadyConnectedProblem | EmailDomainCapExceededProblem | EmailOwnershipHandoffRequiredProblem;
+export type ConnectEmailDomainConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | EmailDomainAlreadyConnectedProblem | EmailDomainCapExceededProblem | EmailOwnershipHandoffRequiredProblem | IdempotencyRequestInProgressProblem;
 
 export type ConnectEmailDomainForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1290,13 +1308,13 @@ export type ConnectEmailDomainRequest = {
     domain: string;
 };
 
-export type ConnectEmailDomainServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | UpstreamUnavailableProblem;
+export type ConnectEmailDomainServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type ConnectEmailDomainUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type ConnectTelegramBotBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type ConnectTelegramBotBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type ConnectTelegramBotConflictProblem = TelegramBotAlreadyConnectedProblem | TelegramProjectDeletedProblem | ProjectClosingProblem | TelegramProvisionInProgressProblem;
+export type ConnectTelegramBotConflictProblem = TelegramBotAlreadyConnectedProblem | TelegramProjectDeletedProblem | ProjectClosingProblem | TelegramProvisionInProgressProblem | IdempotencyRequestInProgressProblem;
 
 export type ConnectTelegramBotForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1305,6 +1323,8 @@ export type ConnectTelegramBotGatewayTimeoutProblem = RequestTimeoutProblem | Up
 export type ConnectTelegramBotInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type ConnectTelegramBotRequest = Record<string, unknown>;
+
+export type ConnectTelegramBotServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type ConnectTelegramBotUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
@@ -1425,40 +1445,6 @@ export type CreateAgentProfileAvatarUploadRequest = {
     contentType: AgentProfileAvatarContentType;
 };
 
-export type CreateAppInstallationRequestBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
-
-export type CreateAppInstallationRequestConflictProblem = AppInstallationAssertionReplayedProblem | AppInstallationConfigChangedProblem;
-
-export type CreateAppInstallationRequestGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
-
-export type CreateAppInstallationRequestRequest = {
-    /**
-     * Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
-     */
-    appId: string;
-    /**
-     * A new JWT signed with one of your App's registered keys (ES256 or RS256, with its kid). iss and sub are the App ID, aud is this endpoint's absolute URL, iat isn't in the future, exp is at most five minutes after iat, and jti is unique and up to 256 characters. Each assertion is accepted once.
-     */
-    clientAssertion: string;
-    /**
-     * HTTPS callback that receives code and state after the customer approves. It must be one of the App's registered redirect URIs.
-     */
-    redirectUri: string;
-    /**
-     * Opaque value, up to 4096 characters, returned unchanged to redirectUri. Bind it to the signed-in session in your product and check it on the callback.
-     */
-    state: string;
-};
-
-export type CreateAppInstallationRequestResponse = {
-    appId: string;
-    appVersion: string;
-    createdAt: string;
-    id: string;
-    redirectUri: string;
-    state: string;
-};
-
 export type CreateDefaultVoiceProfileConflictProblem = ProjectClosingProblem | VoiceDefaultProfileExistsProblem;
 
 export type CreateDefaultVoiceProfileForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -1478,7 +1464,9 @@ export type CreateDefaultVoiceProfileRequest = {
     protocol: 'sip';
 };
 
-export type CreateOrGetSpaceBadRequestProblem = HttpErrorProblem | InvalidRequestProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CreateOrGetSpaceBadRequestProblem = HttpErrorProblem | InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type CreateOrGetSpaceConflictProblem = SpaceAmbiguousProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateOrGetSpaceForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1499,7 +1487,7 @@ export type CreateOrGetSpaceRequest = {
 
 export type CreateOrGetSpaceServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
-export type CreateOrGetSpaceUnprocessableEntityProblem = SpaceRequiresOwnedAgentProblem | IdempotencyKeyReusedProblem | OperationUnavailableProblem | ValidationFailedProblem;
+export type CreateOrGetSpaceUnprocessableEntityProblem = SpaceRequiresOwnedAgentProblem | OperationUnavailableProblem | ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type CreateOrGetUserBadRequestProblem = HttpErrorProblem | InvalidApiVersionProblem;
 
@@ -1663,7 +1651,9 @@ export type CreateOrganizationOauthClientResponse = {
     updatedAt: string;
 };
 
-export type CreateOrganizationPaymentMethodCheckoutBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CreateOrganizationPaymentMethodCheckoutBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type CreateOrganizationPaymentMethodCheckoutConflictProblem = FailedPreconditionProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateOrganizationPaymentMethodCheckoutForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1678,7 +1668,7 @@ export type CreateOrganizationPaymentMethodCheckoutResponse = {
     checkoutUrl: string;
 };
 
-export type CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem = PaymentProviderNotReadyProblem | UpstreamUnavailableProblem;
+export type CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem = IdempotencyUnavailableProblem | PaymentProviderNotReadyProblem | UpstreamUnavailableProblem;
 
 export type CreateOrganizationPaymentMethodCheckoutUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
@@ -1730,7 +1720,9 @@ export type CreateOrganizationSsoPortalLinkResponse = {
 
 export type CreateOrganizationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateProjectApiKeyBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
+export type CreateProjectApiKeyBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type CreateProjectApiKeyConflictProblem = ApiKeyLimitReachedProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateProjectApiKeyForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1753,12 +1745,16 @@ export type CreateProjectApiKeyRequest = {
 
 export type CreateProjectApiKeyResponse = {
     apiKey: ApiKey;
-    secret: string;
+    secret: string | null;
 };
+
+export type CreateProjectApiKeyServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateProjectApiKeyUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateProjectBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
+export type CreateProjectBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type CreateProjectConflictProblem = SlugTakenProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateProjectForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1774,6 +1770,8 @@ export type CreateProjectRequest = {
      */
     slug: string;
 };
+
+export type CreateProjectServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateProjectUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
@@ -1856,6 +1854,77 @@ export type CreateServiceIdentityForbiddenProblem = ForbiddenProblem | Insuffici
 
 export type CreateServiceIdentityGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
+export type CreateServiceIdentityM2MClientBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+
+export type CreateServiceIdentityM2MClientConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem | ServiceCredentialLimitReachedProblem;
+
+export type CreateServiceIdentityM2MClientCreatedResponse = {
+    /**
+     * The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+     */
+    clientId: string | null;
+    createdAt: string;
+    /**
+     * When an API key stops working; null when it does not.
+     */
+    expiresAt: string | null;
+    id: string;
+    kind: ServiceIdentityCredentialKind;
+    label: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
+    secret: string;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
+    serviceIdentityId: string;
+    updatedAt: string;
+};
+
+export type CreateServiceIdentityM2MClientForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type CreateServiceIdentityM2MClientGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type CreateServiceIdentityM2MClientRequest = {
+    /**
+     * The Service Identity's current version, from getServiceIdentity. A stale version returns 409.
+     */
+    expectedIdentityVersion: string;
+    /**
+     * Your name for the credential, shown in listServiceIdentityCredentials, 1 to 256 characters. Surrounding whitespace is trimmed.
+     */
+    label: string;
+};
+
+export type CreateServiceIdentityM2MClientResponse = {
+    /**
+     * The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+     */
+    clientId: string | null;
+    createdAt: string;
+    /**
+     * When an API key stops working; null when it does not.
+     */
+    expiresAt: string | null;
+    id: string;
+    kind: ServiceIdentityCredentialKind;
+    label: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
+    secret: null;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
+    serviceIdentityId: string;
+    updatedAt: string;
+};
+
 export type CreateServiceIdentityRequest = {
     /**
      * The Service Identity's name, 1 to 256 characters. Surrounding whitespace is trimmed.
@@ -1883,9 +1952,9 @@ export type CreateServiceIdentityResponse = {
 
 export type CreateServiceIdentityUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateSharedLineAssignmentBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CreateSharedLineAssignmentBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateSharedLineAssignmentConflictProblem = ProjectInitializingProblem | ProjectClosingProblem | ImessageModeDedicatedProblem | SharedLineCapExceededProblem | AssignmentExistsProblem;
+export type CreateSharedLineAssignmentConflictProblem = ProjectInitializingProblem | ProjectClosingProblem | ImessageModeDedicatedProblem | SharedLineCapExceededProblem | AssignmentExistsProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateSharedLineAssignmentForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1912,9 +1981,84 @@ export type CreateSharedLineAssignmentRequest = {
     lastName?: string;
 };
 
-export type CreateSharedLineAssignmentServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | SharedLinePoolExhaustedProblem | UpstreamUnavailableProblem;
+export type CreateSharedLineAssignmentServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | IdempotencyUnavailableProblem | SharedLinePoolExhaustedProblem | UpstreamUnavailableProblem;
 
 export type CreateSharedLineAssignmentUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+
+export type CreateTenDlcBrandBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type CreateTenDlcBrandBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+
+export type CreateTenDlcBrandConflictProblem = IdempotencyConflictProblem | InvalidLifecycleStateProblem | OrganizationClosingProblem;
+
+export type CreateTenDlcBrandForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type CreateTenDlcBrandGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type CreateTenDlcBrandInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type CreateTenDlcBrandRequest = {
+    profile: TenDlcBrandProfileInput;
+};
+
+export type CreateTenDlcBrandResponse = {
+    data: TenDlcBrand;
+};
+
+export type CreateTenDlcBrandServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type CreateTenDlcBrandTooManyRequestsProblem = RateLimitedProblem | BrandRegistrationRateLimitedProblem;
+
+export type CreateTenDlcBrandUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem | UnsupportedEntityTypeProblem | PhoneNotSmsCapableProblem;
+
+export type CreateTenDlcCampaignBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type CreateTenDlcCampaignBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+
+export type CreateTenDlcCampaignConflictProblem = IdempotencyConflictProblem | InvalidLifecycleStateProblem | OrganizationClosingProblem | InvalidCampaignStateProblem | CampaignRegistrationUnavailableProblem | PromotionCodeRejectedProblem;
+
+export type CreateTenDlcCampaignForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type CreateTenDlcCampaignGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type CreateTenDlcCampaignInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type CreateTenDlcCampaignNotFoundProblem = BrandNotFoundProblem | CampaignNotFoundProblem;
+
+export type CreateTenDlcCampaignPaymentRequiredProblem = CampaignRegistrationPaymentFailedProblem | EntitlementRequiredProblem;
+
+export type CreateTenDlcCampaignRequest = {
+    description: string;
+    embeddedLinkSample?: string;
+    embeddedLinks: boolean;
+    embeddedPhoneNumbers: boolean;
+    helpKeywords?: Array<string>;
+    helpMessage?: string;
+    messageFlow: string;
+    name: string;
+    optInKeywords?: Array<string>;
+    optInMessage?: string;
+    optOutKeywords?: Array<string>;
+    optOutMessage?: string;
+    privacyPolicyUrl: string;
+    /**
+     * A promotion code for the monthly campaign fee. It is checked now, and one billing refuses answers PROMOTION_CODE_REJECTED with nothing created. An accepted code applies from carrier approval, even if it expires meanwhile. The registration fee takes no code, and a resubmission keeps this one.
+     */
+    promotionCode?: string;
+    sampleMessages: Array<string>;
+    subscriberHelp: true;
+    subscriberOptIn: true;
+    subscriberOptOut: true;
+    termsAndConditionsAccepted: true;
+    termsAndConditionsUrl: string;
+    useCases: Array<TenDlcCampaignUseCase>;
+};
+
+export type CreateTenDlcCampaignResponse = TenDlcCampaignPending | TenDlcCampaignStarted;
+
+export type CreateTenDlcCampaignServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type CreateTenDlcCampaignUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem | CampaignValidationFailedProblem;
 
 export type CreateVoiceProfileConflictProblem = ProjectClosingProblem | VoiceDefaultProfileRequiredProblem;
 
@@ -1939,7 +2083,9 @@ export type CreateVoiceProfileRequest = {
     protocol: 'sip';
 };
 
-export type CreateWebhookDestinationBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
+export type CreateWebhookDestinationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type CreateWebhookDestinationConflictProblem = FailedPreconditionProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateWebhookDestinationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1976,14 +2122,16 @@ export type CreateWebhookDestinationRequest = {
 
 export type CreateWebhookDestinationResponse = {
     destination: WebhookDestination;
-    signingSecret: string;
+    signingSecret: string | null;
 };
+
+export type CreateWebhookDestinationServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateWebhookDestinationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateWhatsappSharedLineAssignmentBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CreateWhatsappSharedLineAssignmentBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateWhatsappSharedLineAssignmentConflictProblem = ProjectInitializingProblem | ProjectClosingProblem | WhatsappModeDedicatedProblem | SharedLineCapExceededProblem | AssignmentExistsProblem;
+export type CreateWhatsappSharedLineAssignmentConflictProblem = ProjectInitializingProblem | ProjectClosingProblem | WhatsappModeDedicatedProblem | SharedLineCapExceededProblem | AssignmentExistsProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateWhatsappSharedLineAssignmentForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem | WhatsappPersonalNotAvailableProblem;
 
@@ -2010,13 +2158,13 @@ export type CreateWhatsappSharedLineAssignmentRequest = {
     lastName?: string;
 };
 
-export type CreateWhatsappSharedLineAssignmentServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | SharedLinePoolExhaustedProblem | UpstreamUnavailableProblem;
+export type CreateWhatsappSharedLineAssignmentServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | IdempotencyUnavailableProblem | SharedLinePoolExhaustedProblem | UpstreamUnavailableProblem;
 
 export type CreateWhatsappSharedLineAssignmentUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateWhatsappVoipSenderBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CreateWhatsappVoipSenderBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateWhatsappVoipSenderConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | WhatsappAccountDisconnectingProblem | WhatsappAccountProvisioningProblem | WhatsappVoipSourceActivatingProblem | WhatsappSenderConnectedProblem | WhatsappSenderProvisioningProblem | WhatsappVoipSourceReleasingProblem;
+export type CreateWhatsappVoipSenderConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | WhatsappAccountDisconnectingProblem | WhatsappAccountProvisioningProblem | WhatsappVoipSourceActivatingProblem | WhatsappSenderConnectedProblem | WhatsappSenderProvisioningProblem | WhatsappVoipSourceReleasingProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateWhatsappVoipSenderForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -2037,7 +2185,7 @@ export type CreateWhatsappVoipSenderRequest = {
     voipResourceId: string;
 };
 
-export type CreateWhatsappVoipSenderServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | UpstreamUnavailableProblem;
+export type CreateWhatsappVoipSenderServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateWhatsappVoipSenderUnprocessableEntityProblem = ValidationFailedProblem | WhatsappDisplayNameUnavailableProblem | IdempotencyKeyReusedProblem;
 
@@ -2151,13 +2299,17 @@ export type DeleteOrganizationOauthClientGatewayTimeoutProblem = UpstreamTimeout
 
 export type DeleteOrganizationOauthClientInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type DeleteProjectBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
-
 export type DeleteProjectForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type DeleteProjectGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
-export type DeleteProjectUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+export type DeleteServiceIdentityCredentialBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type DeleteServiceIdentityCredentialConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem;
+
+export type DeleteServiceIdentityCredentialForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type DeleteServiceIdentityCredentialGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type DeleteVoiceProfileConflictProblem = VoiceProfileInUseProblem | VoiceDefaultProfileDeletionForbiddenProblem | VoiceProfileVersionConflictProblem;
 
@@ -2451,6 +2603,18 @@ export type DeprecatedWebhookEventCatalog = {
     successor: string | null;
 };
 
+export type DeveloperTraceNotFoundProblem = {
+    code: 'DEVELOPER_TRACE_NOT_FOUND';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 404;
+    title: 'Developer Trace Not Found';
+    type: 'https://photon.codes/docs/problems/developer-trace-not-found';
+    [key: string]: JsonValue | 'DEVELOPER_TRACE_NOT_FOUND' | string | never | 404 | 'Developer Trace Not Found' | 'https://photon.codes/docs/problems/developer-trace-not-found' | undefined;
+};
+
 export type DeviceAuthorizeResponse = {
     /**
      * Opaque device code to exchange at POST /v1/auth/device/token while waiting for the user to authorize.
@@ -2573,8 +2737,6 @@ export type DisableOrganizationSsoRequest = {
 
 export type DisableOrganizationSsoUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type DisconnectWhatsappBusinessAccountBadRequestProblem = IdempotencyKeyInvalidProblem | IdempotencyKeyRequiredProblem | InvalidApiVersionProblem;
-
 export type DisconnectWhatsappBusinessAccountConflictProblem = WhatsappAccountDisconnectingProblem | WhatsappAccountProvisioningProblem;
 
 export type DisconnectWhatsappBusinessAccountForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -2582,8 +2744,6 @@ export type DisconnectWhatsappBusinessAccountForbiddenProblem = ForbiddenProblem
 export type DisconnectWhatsappBusinessAccountGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
 export type DisconnectWhatsappBusinessAccountInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type DisconnectWhatsappBusinessAccountUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type DispatchedEmailMessage = {
     acceptance?: never;
@@ -3093,7 +3253,11 @@ export type EmailRecommendationSeverity = 'info' | 'warning' | (string & {});
 
 export type EmailRecommendations = {
     coverage: EmailRecommendationsCoverage;
-    domainPage: EmailRecommendationsDomainPage;
+    domainObservations: Array<EmailDomainObservation>;
+    /**
+     * Pass it as `pageToken` to get the next page of domain observations. Omitted on the last page.
+     */
+    nextPageToken?: string;
     readAt: string;
     recommendations: Array<EmailRecommendation>;
 };
@@ -3103,12 +3267,6 @@ export type EmailRecommendationsCoverage = {
     reputation: 'unavailable';
     sendingPolicies: 'available';
     sendingSetup: EmailSendingSetupCoverage;
-};
-
-export type EmailRecommendationsDomainPage = {
-    hasMore: boolean;
-    nextPageToken?: string;
-    observations: Array<EmailDomainObservation>;
 };
 
 export type EmailSendingPolicies = {
@@ -3254,6 +3412,18 @@ export type EntitlementRequiredProblem = {
     title: 'Entitlement Required';
     type: 'https://photon.codes/docs/problems/entitlement-required';
     [key: string]: JsonValue | 'ENTITLEMENT_REQUIRED' | string | EntitlementRejectionReason | never | 402 | 'Entitlement Required' | 'https://photon.codes/docs/problems/entitlement-required' | undefined;
+};
+
+export type ExecutionFailedProblem = {
+    code: 'EXECUTION_FAILED';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 502;
+    title: 'Developer OTel Query Execution Failed';
+    type: 'https://photon.codes/docs/problems/developer-otel-query-execution-failed';
+    [key: string]: JsonValue | 'EXECUTION_FAILED' | string | never | 502 | 'Developer OTel Query Execution Failed' | 'https://photon.codes/docs/problems/developer-otel-query-execution-failed' | undefined;
 };
 
 export type FailedBillingOperation = {
@@ -3496,6 +3666,9 @@ export type FilteredVerificationCodeCount = {
 
 export type FilteredVerificationCodePage = {
     filteredVerificationCodes: Array<FilteredVerificationCode>;
+    /**
+     * Pass it as `pageToken` to get the next page. Omitted on the last page.
+     */
     nextPageToken?: string;
 };
 
@@ -3580,6 +3753,18 @@ export type ForbiddenProblem = {
     [key: string]: JsonValue | 'FORBIDDEN' | string | never | 403 | 'Forbidden' | 'https://photon.codes/docs/problems/forbidden' | undefined;
 };
 
+export type ForbiddenSqlProblem = {
+    code: 'FORBIDDEN_SQL';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 400;
+    title: 'Forbidden Developer OTel SQL';
+    type: 'https://photon.codes/docs/problems/developer-otel-forbidden-sql';
+    [key: string]: JsonValue | 'FORBIDDEN_SQL' | string | never | 400 | 'Forbidden Developer OTel SQL' | 'https://photon.codes/docs/problems/developer-otel-forbidden-sql' | undefined;
+};
+
 export type GetAccountForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type GetAccountGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
@@ -3659,6 +3844,68 @@ export type GetDefaultVoiceProfileGatewayTimeoutProblem = RequestTimeoutProblem 
 
 export type GetDefaultVoiceProfileInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type GetDeveloperOtelQuerySchemaBadGatewayProblem = UpstreamFailureProblem | ExecutionFailedProblem;
+
+export type GetDeveloperOtelQuerySchemaBadRequestProblem = InvalidArgumentProblem | InvalidQueryProblem | ForbiddenSqlProblem | InvalidParameterProblem | InvalidApiVersionProblem;
+
+export type GetDeveloperOtelQuerySchemaForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetDeveloperOtelQuerySchemaGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem;
+
+export type GetDeveloperOtelQuerySchemaInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetDeveloperOtelQuerySchemaResponse = {
+    capabilities: GetDeveloperOtelQuerySchemaResponseCapabilities;
+    limits: GetDeveloperOtelQuerySchemaResponseLimits;
+    projectScoped: true;
+    tables: Array<GetDeveloperOtelQuerySchemaResponseTablesItem>;
+};
+
+export type GetDeveloperOtelQuerySchemaResponseCapabilities = {
+    arrayJoin: boolean;
+    ctes: boolean;
+    joins: boolean;
+    parameters: boolean;
+    subqueries: boolean;
+    unions: boolean;
+};
+
+export type GetDeveloperOtelQuerySchemaResponseLimits = {
+    maximumParameterValueBytes: number;
+    maximumParameters: number;
+    maximumSqlBytes: number;
+    maximumTotalParameterBytes: number;
+};
+
+export type GetDeveloperOtelQuerySchemaResponseTablesItem = {
+    columns: Array<GetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem>;
+    name: string;
+};
+
+export type GetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem = {
+    description: string;
+    name: string;
+    type: string;
+};
+
+export type GetDeveloperOtelQuerySchemaUnprocessableEntityProblem = ValidationFailedProblem | ResourceLimitProblem;
+
+export type GetDeveloperTraceBadGatewayProblem = UpstreamFailureProblem | ExecutionFailedProblem;
+
+export type GetDeveloperTraceBadRequestProblem = InvalidArgumentProblem | InvalidQueryProblem | ForbiddenSqlProblem | InvalidParameterProblem | InvalidApiVersionProblem;
+
+export type GetDeveloperTraceForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetDeveloperTraceGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem;
+
+export type GetDeveloperTraceInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetDeveloperTraceResponse = {
+    resourceSpans: Array<OtlpResourceSpans>;
+};
+
+export type GetDeveloperTraceUnprocessableEntityProblem = ValidationFailedProblem | ResourceLimitProblem;
+
 export type GetEffectiveTermsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type GetEffectiveTermsConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem;
@@ -3726,6 +3973,8 @@ export type GetMessageMetricsSqlSchemaResponse = {
 };
 
 export type GetOAuthGrantBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetOAuthGrantConflictProblem = OauthGrantConflictProblem | AppInstallationConflictProblem;
 
 export type GetOAuthGrantForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
 
@@ -3958,6 +4207,39 @@ export type GetServiceIdentityBadRequestProblem = InvalidArgumentProblem | Inval
 
 export type GetServiceIdentityConflictProblem = AccountClosingProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | AppInstallationManagedProblem | ServiceIdentityVersionConflictProblem;
 
+export type GetServiceIdentityCredentialBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetServiceIdentityCredentialConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem;
+
+export type GetServiceIdentityCredentialForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetServiceIdentityCredentialGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type GetServiceIdentityCredentialResponse = {
+    /**
+     * The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+     */
+    clientId: string | null;
+    createdAt: string;
+    /**
+     * When an API key stops working; null when it does not.
+     */
+    expiresAt: string | null;
+    id: string;
+    kind: ServiceIdentityCredentialKind;
+    label: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
+    serviceIdentityId: string;
+    updatedAt: string;
+};
+
 export type GetServiceIdentityForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type GetServiceIdentityGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
@@ -4037,6 +4319,14 @@ export type GetSsoSubscriptionResponse = {
 
 export type GetSsoSubscriptionResponseState = 'not_subscribed' | 'subscribing' | 'subscribed' | 'cancellation_pending' | 'cancel_scheduled' | 'cancelled' | 'needs_attention' | (string & {});
 
+export type GetTenDlcBrandBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type GetTenDlcBrandForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetTenDlcBrandGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type GetTenDlcBrandInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
 export type GetTenDlcBrandOtpBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
 
 export type GetTenDlcBrandOtpForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -4050,6 +4340,26 @@ export type GetTenDlcBrandOtpResponse = {
 };
 
 export type GetTenDlcBrandOtpServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type GetTenDlcBrandResponse = {
+    data: TenDlcBrand;
+};
+
+export type GetTenDlcBrandServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type GetTenDlcCampaignBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type GetTenDlcCampaignForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetTenDlcCampaignGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type GetTenDlcCampaignInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetTenDlcCampaignResponse = {
+    campaign: TenDlcCampaign;
+};
+
+export type GetTenDlcCampaignServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
 
 export type GetUserForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -4201,8 +4511,6 @@ export type IdempotencyUnavailableProblem = {
     type: 'https://photon.codes/docs/problems/idempotency-unavailable';
     [key: string]: JsonValue | 'IDEMPOTENCY_UNAVAILABLE' | string | never | 503 | 'Idempotency Unavailable' | 'https://photon.codes/docs/problems/idempotency-unavailable' | undefined;
 };
-
-export type IdempotentReplayedValue = 'true' | 'false' | (string & {});
 
 export type ImessageGroupContent = {
     metadata?: ContentMetadata;
@@ -4371,6 +4679,18 @@ export type InvalidAuthContextProblem = {
     [key: string]: JsonValue | 'INVALID_AUTH_CONTEXT' | string | never | 500 | 'Invalid Authentication Context' | 'https://photon.codes/docs/problems/invalid-auth-context' | undefined;
 };
 
+export type InvalidCampaignStateProblem = {
+    code: 'INVALID_CAMPAIGN_STATE';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'Invalid Campaign State';
+    type: 'https://photon.codes/docs/problems/invalid-campaign-state';
+    [key: string]: JsonValue | 'INVALID_CAMPAIGN_STATE' | string | never | 409 | 'Invalid Campaign State' | 'https://photon.codes/docs/problems/invalid-campaign-state' | undefined;
+};
+
 export type InvalidContentProblem = {
     code: 'INVALID_CONTENT';
     detail?: string;
@@ -4406,6 +4726,30 @@ export type InvalidPageTokenProblem = {
     title: 'Invalid Page Token';
     type: 'https://photon.codes/docs/problems/invalid-page-token';
     [key: string]: JsonValue | 'INVALID_PAGE_TOKEN' | string | never | 400 | 'Invalid Page Token' | 'https://photon.codes/docs/problems/invalid-page-token' | undefined;
+};
+
+export type InvalidParameterProblem = {
+    code: 'INVALID_PARAMETER';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 400;
+    title: 'Invalid Developer OTel Query Parameter';
+    type: 'https://photon.codes/docs/problems/developer-otel-invalid-parameter';
+    [key: string]: JsonValue | 'INVALID_PARAMETER' | string | never | 400 | 'Invalid Developer OTel Query Parameter' | 'https://photon.codes/docs/problems/developer-otel-invalid-parameter' | undefined;
+};
+
+export type InvalidQueryProblem = {
+    code: 'INVALID_QUERY';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 400;
+    title: 'Invalid Developer OTel Query';
+    type: 'https://photon.codes/docs/problems/developer-otel-invalid-query';
+    [key: string]: JsonValue | 'INVALID_QUERY' | string | never | 400 | 'Invalid Developer OTel Query' | 'https://photon.codes/docs/problems/developer-otel-invalid-query' | undefined;
 };
 
 export type InvalidRequestProblem = {
@@ -4699,11 +5043,83 @@ export type ListCreditActivityResponse = {
     nextPageToken?: string;
 };
 
+export type ListDeveloperOtelLogsBadGatewayProblem = UpstreamFailureProblem | ExecutionFailedProblem;
+
+export type ListDeveloperOtelLogsBadRequestProblem = InvalidArgumentProblem | InvalidQueryProblem | ForbiddenSqlProblem | InvalidParameterProblem | InvalidApiVersionProblem;
+
+export type ListDeveloperOtelLogsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type ListDeveloperOtelLogsGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem;
+
+export type ListDeveloperOtelLogsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListDeveloperOtelLogsResponse = {
+    logs: Array<ListDeveloperOtelLogsResponseLogsItem>;
+};
+
+export type ListDeveloperOtelLogsResponseLogsItem = {
+    attributes: Array<OtlpKeyValue>;
+    body: string;
+    eventName: string;
+    resource: ListDeveloperOtelLogsResponseLogsItemResource;
+    scope: ListDeveloperOtelLogsResponseLogsItemScope;
+    serviceName: string;
+    severityNumber: number;
+    severityText: string;
+    spanId: string;
+    timestamp: string;
+    traceFlags: number;
+    traceId: string;
+};
+
+export type ListDeveloperOtelLogsResponseLogsItemResource = {
+    attributes: Array<OtlpKeyValue>;
+};
+
+export type ListDeveloperOtelLogsResponseLogsItemScope = {
+    attributes?: Array<OtlpKeyValue>;
+    name: string;
+    version?: string;
+};
+
+export type ListDeveloperOtelLogsUnprocessableEntityProblem = ValidationFailedProblem | ResourceLimitProblem;
+
+export type ListDeveloperTracesBadGatewayProblem = UpstreamFailureProblem | ExecutionFailedProblem;
+
+export type ListDeveloperTracesBadRequestProblem = InvalidArgumentProblem | InvalidQueryProblem | ForbiddenSqlProblem | InvalidParameterProblem | InvalidApiVersionProblem;
+
+export type ListDeveloperTracesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type ListDeveloperTracesGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem;
+
+export type ListDeveloperTracesHttpStatusClassParam = '1xx' | '2xx' | '3xx' | '4xx' | '5xx' | (string & {});
+
+export type ListDeveloperTracesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListDeveloperTracesResponse = {
+    traces: Array<ListDeveloperTracesResponseTracesItem>;
+};
+
+export type ListDeveloperTracesResponseTracesItem = {
+    rootSpan: OtlpSpan;
+    traceId: string;
+};
+
+export type ListDeveloperTracesStatusParam = 'Ok' | 'Error' | 'Unset' | (string & {});
+
+export type ListDeveloperTracesTypeParam = 'request' | 'delivery' | (string & {});
+
+export type ListDeveloperTracesUnprocessableEntityProblem = ValidationFailedProblem | ResourceLimitProblem;
+
+export type ListEmailRecommendationsBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
+
 export type ListEmailRecommendationsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListEmailRecommendationsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
 export type ListEmailRecommendationsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListFilteredVerificationCodesBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListFilteredVerificationCodesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -4768,6 +5184,8 @@ export type ListNumberCountriesResponse = {
 
 export type ListOAuthGrantsBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
 
+export type ListOAuthGrantsConflictProblem = OauthGrantConflictProblem | AppInstallationConflictProblem;
+
 export type ListOAuthGrantsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
 
 export type ListOAuthGrantsGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
@@ -4795,6 +5213,8 @@ export type ListOAuthScopesResponse = {
      */
     scopes: Array<OAuthScope>;
 };
+
+export type ListOperationsBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListOperationsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -4945,11 +5365,13 @@ export type ListProjectSubscriptionsResponse = {
     subscriptions: Array<ProjectHeldPlan>;
 };
 
-export type ListProjectsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type ListProjectsBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListProjectsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListProjectsGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type ListResourceFilteredVerificationCodesBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListResourceFilteredVerificationCodesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -4958,6 +5380,8 @@ export type ListResourceFilteredVerificationCodesGatewayTimeoutProblem = Request
 export type ListResourceFilteredVerificationCodesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type ListResourcesAbility = 'email' | 'imessage' | 'pstn_voice' | 'sms' | 'telegram' | 'whatsapp_business' | 'whatsapp_personal' | (string & {});
+
+export type ListResourcesBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListResourcesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -5042,6 +5466,8 @@ export type ListServiceIdentityPermissionsResponse = {
     permissions: Array<string>;
 };
 
+export type ListSharedLineAssignmentsBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
+
 export type ListSharedLineAssignmentsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListSharedLineAssignmentsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
@@ -5056,6 +5482,126 @@ export type ListSpacesGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTi
 
 export type ListSpacesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type ListTenDlcBrandsBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type ListTenDlcBrandsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type ListTenDlcBrandsGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type ListTenDlcBrandsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListTenDlcBrandsResponse = {
+    data: Array<ListTenDlcBrandsResponseDataItem>;
+    page: ListTenDlcBrandsResponsePage;
+};
+
+export type ListTenDlcBrandsResponseDataItem = {
+    createdAt: string;
+    displayName: string;
+    entityType?: TenDlcBrandEntityType;
+    id: string;
+    status: TenDlcBrandStatus;
+    type: ListTenDlcBrandsResponseDataItemType;
+    updatedAt: string;
+};
+
+export type ListTenDlcBrandsResponseDataItemType = 'organization' | 'sole_proprietor' | (string & {});
+
+export type ListTenDlcBrandsResponsePage = {
+    nextCursor?: string;
+};
+
+export type ListTenDlcBrandsServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type ListTenDlcCampaignReviewHistoryBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type ListTenDlcCampaignReviewHistoryBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type ListTenDlcCampaignReviewHistoryForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type ListTenDlcCampaignReviewHistoryGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type ListTenDlcCampaignReviewHistoryInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListTenDlcCampaignReviewHistoryResponse = {
+    items: Array<ListTenDlcCampaignReviewHistoryResponseItemsItem>;
+    nextPageToken?: string;
+};
+
+export type ListTenDlcCampaignReviewHistoryResponseItemsItem = {
+    /**
+     * The local submission or resubmission attempt associated with this observation; null when unknown.
+     */
+    attemptNumber: number | null;
+    failureReasons: Array<TenDlcCampaignFailureReason>;
+    id: string;
+    /**
+     * When the event occurred, if reported; null when the original event time is unknown.
+     */
+    occurredAt: string | null;
+    /**
+     * When Photon recorded this observation.
+     */
+    recordedAt: string;
+    result: ListTenDlcCampaignReviewHistoryResponseItemsItemResult;
+    step: ListTenDlcCampaignReviewHistoryResponseItemsItemStep;
+    /**
+     * A description of this specific milestone.
+     */
+    title: string;
+};
+
+/**
+ * The result of this individual step, not overall campaign approval.
+ */
+export type ListTenDlcCampaignReviewHistoryResponseItemsItemResult = 'pending' | 'succeeded' | 'failed' | (string & {});
+
+/**
+ * The individual step observed in this history entry.
+ */
+export type ListTenDlcCampaignReviewHistoryResponseItemsItemStep = 'registration' | 'compliance_review' | 'carrier_processing' | 'carrier_activation' | (string & {});
+
+export type ListTenDlcCampaignReviewHistoryServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type ListTenDlcCampaignUseCasesBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type ListTenDlcCampaignUseCasesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type ListTenDlcCampaignUseCasesGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type ListTenDlcCampaignUseCasesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListTenDlcCampaignUseCasesResponse = {
+    items: Array<ListTenDlcCampaignUseCasesResponseItemsItem>;
+    maximumUseCases: 5;
+    minimumUseCases: 1;
+};
+
+export type ListTenDlcCampaignUseCasesResponseItemsItem = {
+    code: TenDlcCampaignUseCase;
+    description: string;
+    displayName: string;
+};
+
+export type ListTenDlcCampaignUseCasesServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type ListTenDlcCampaignsBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type ListTenDlcCampaignsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type ListTenDlcCampaignsGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type ListTenDlcCampaignsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListTenDlcCampaignsResponse = {
+    items: Array<TenDlcCampaign>;
+    nextCursor: string | null;
+};
+
+export type ListTenDlcCampaignsServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type ListTenDlcCampaignsStatusParam = 'awaiting_brand_verification' | 'awaiting_brand_qualification' | 'submitting' | 'reviewing' | 'activating' | 'ready' | 'action_required' | 'support_required' | 'suspended' | 'expired' | (string & {});
+
 export type ListUsersBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListUsersForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -5063,6 +5609,8 @@ export type ListUsersForbiddenProblem = ForbiddenProblem | InsufficientScopeProb
 export type ListUsersGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type ListUsersInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListVoiceProfilesBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListVoiceProfilesDefaultInput = 'true' | 'false' | (string & {});
 
@@ -5082,7 +5630,7 @@ export type ListWebhookApiVersionsResponse = {
     packageVersion: string;
 };
 
-export type ListWebhookDestinationsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type ListWebhookDestinationsBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListWebhookDestinationsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -5105,6 +5653,8 @@ export type ListWebhookEventTypesGatewayTimeoutProblem = RequestTimeoutProblem |
 
 export type ListWebhookEventTypesResponse = SelectableWebhookEventCatalog | DeprecatedWebhookEventCatalog;
 
+export type ListWhatsappAccountPhoneNumbersBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
+
 export type ListWhatsappAccountPhoneNumbersForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListWhatsappAccountPhoneNumbersGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
@@ -5112,9 +5662,15 @@ export type ListWhatsappAccountPhoneNumbersGatewayTimeoutProblem = RequestTimeou
 export type ListWhatsappAccountPhoneNumbersInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type ListWhatsappAccountPhoneNumbersResponse = {
+    /**
+     * Pass it as `pageToken` to get the next page. Omitted on the last page.
+     */
+    nextPageToken?: string;
     phoneNumbers: Array<WhatsappAccountPhoneNumber>;
     wabaId: string;
 };
+
+export type ListWhatsappSharedLineAssignmentsBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListWhatsappSharedLineAssignmentsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -5124,9 +5680,9 @@ export type ListWhatsappSharedLineAssignmentsInternalServerErrorProblem = Intern
 
 export type ManagerId = string;
 
-export type MarkMessageReadBadRequestProblem = InvalidRequestProblem | InvalidApiVersionProblem;
+export type MarkMessageReadBadRequestProblem = InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type MarkMessageReadConflictProblem = SenderNotSendableProblem | SpaceNotSendableProblem | MessageNotReadableProblem;
+export type MarkMessageReadConflictProblem = SenderNotSendableProblem | SpaceNotSendableProblem | MessageNotReadableProblem | IdempotencyRequestInProgressProblem;
 
 export type MarkMessageReadForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -5138,7 +5694,9 @@ export type MarkMessageReadNotFoundProblem = SenderNotFoundProblem | SpaceNotFou
 
 export type MarkMessageReadResponse = Message & SupportedPlatformConstraint & SentMessageConstraint;
 
-export type MarkMessageReadUnprocessableEntityProblem = IdempotencyKeyReusedProblem | OperationUnavailableProblem | ValidationFailedProblem;
+export type MarkMessageReadServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
+export type MarkMessageReadUnprocessableEntityProblem = OperationUnavailableProblem | ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type Message = SmsMessage | WhatsappMessage | WhatsappBusinessMessage | EmailMessage | ImessageMessage | TelegramMessage | {
     platform: 'UNKNOWN';
@@ -5603,7 +6161,7 @@ export type OAuthGrantClient = {
     websiteUrl: string | null;
 };
 
-export type OAuthGrantClientSource = 'first_party' | 'developer_app' | 'dcr' | 'cimd' | 'agent' | (string & {});
+export type OAuthGrantClientSource = 'first_party' | 'developer_app' | 'dcr' | 'cimd' | 'agent' | 'app' | (string & {});
 
 /**
  * Every current and future project of the organization (all), or only the listed projects (selected).
@@ -5766,6 +6324,9 @@ export type OperationNotFoundProblem = {
 };
 
 export type OperationPage = {
+    /**
+     * Pass it as `pageToken` to get the next page. Omitted on the last page.
+     */
     nextPageToken?: string;
     operations: Array<Operation>;
 };
@@ -5993,6 +6554,22 @@ export type OrganizationOwnerProtectedProblem = {
     title: 'Organization Owner Protected';
     type: 'https://photon.codes/docs/problems/organization-owner-protected';
     [key: string]: JsonValue | 'ORGANIZATION_OWNER_PROTECTED' | string | never | 409 | 'Organization Owner Protected' | 'https://photon.codes/docs/problems/organization-owner-protected' | undefined;
+};
+
+export type OrganizationProfileInput = {
+    address: TenDlcBrandAddress;
+    companyName: string;
+    displayName: string;
+    ein: string;
+    email: string;
+    entityType: TenDlcBrandEntityType;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    supportEmail: string;
+    type: 'organization';
+    vertical: TenDlcBrandVertical;
+    website: string;
 };
 
 export type OrganizationRecoveryRequiredProblem = {
@@ -6226,6 +6803,127 @@ export type OrganizationVersionConflictProblem = {
     title: 'Organization Version Conflict';
     type: 'https://photon.codes/docs/problems/organization-version-conflict';
     [key: string]: JsonValue | 'ORGANIZATION_VERSION_CONFLICT' | string | never | 409 | 'Organization Version Conflict' | 'https://photon.codes/docs/problems/organization-version-conflict' | undefined;
+};
+
+export type OtlpAnyValue = OtlpAnyValueString | OtlpAnyValueBool | OtlpAnyValueInt | OtlpAnyValueDouble | OtlpAnyValueArray | OtlpAnyValueKvlist | OtlpAnyValueBytes | OtlpAnyValueEmpty;
+
+export type OtlpAnyValueArray = {
+    arrayValue: OtlpArrayValue;
+};
+
+export type OtlpAnyValueBool = {
+    boolValue: boolean;
+};
+
+export type OtlpAnyValueBytes = {
+    bytesValue: string;
+};
+
+export type OtlpAnyValueDouble = {
+    doubleValue: OtlpDouble;
+};
+
+export type OtlpAnyValueEmpty = Record<string, unknown>;
+
+export type OtlpAnyValueInt = {
+    intValue: string;
+};
+
+export type OtlpAnyValueKvlist = {
+    kvlistValue: OtlpKeyValueList;
+};
+
+export type OtlpAnyValueString = {
+    stringValue: string;
+};
+
+export type OtlpArrayValue = {
+    values: Array<OtlpAnyValue>;
+};
+
+export type OtlpDouble = number | OtlpDoubleNonFinite;
+
+export type OtlpDoubleNonFinite = 'NaN' | 'Infinity' | '-Infinity' | (string & {});
+
+export type OtlpEntityRef = {
+    descriptionKeys?: Array<string>;
+    idKeys?: Array<string>;
+    schemaUrl?: string;
+    type: string;
+};
+
+export type OtlpInstrumentationScope = {
+    attributes: Array<OtlpKeyValue>;
+    droppedAttributesCount?: number;
+    name?: string;
+    version?: string;
+};
+
+export type OtlpKeyValue = {
+    key: string;
+    value?: OtlpAnyValue;
+};
+
+export type OtlpKeyValueList = {
+    values: Array<OtlpKeyValue>;
+};
+
+export type OtlpResource = {
+    attributes: Array<OtlpKeyValue>;
+    droppedAttributesCount?: number;
+    entityRefs?: Array<OtlpEntityRef>;
+};
+
+export type OtlpResourceSpans = {
+    resource?: OtlpResource;
+    schemaUrl?: string;
+    scopeSpans: Array<OtlpScopeSpans>;
+};
+
+export type OtlpScopeSpans = {
+    schemaUrl?: string;
+    scope?: OtlpInstrumentationScope;
+    spans: Array<OtlpSpan>;
+};
+
+export type OtlpSpan = {
+    attributes: Array<OtlpKeyValue>;
+    droppedAttributesCount?: number;
+    droppedEventsCount?: number;
+    droppedLinksCount?: number;
+    endTimeUnixNano: string;
+    events: Array<OtlpSpanEvent>;
+    flags?: number;
+    kind: number;
+    links: Array<OtlpSpanLink>;
+    name: string;
+    parentSpanId?: string;
+    spanId: string;
+    startTimeUnixNano: string;
+    status?: OtlpStatus;
+    traceId: string;
+    traceState?: string;
+};
+
+export type OtlpSpanEvent = {
+    attributes: Array<OtlpKeyValue>;
+    droppedAttributesCount?: number;
+    name: string;
+    timeUnixNano: string;
+};
+
+export type OtlpSpanLink = {
+    attributes: Array<OtlpKeyValue>;
+    droppedAttributesCount?: number;
+    flags?: number;
+    spanId: string;
+    traceId: string;
+    traceState?: string;
+};
+
+export type OtlpStatus = {
+    code: number;
+    message?: string;
 };
 
 export type OtpLockedProblem = {
@@ -6709,6 +7407,9 @@ export type ProjectNotFoundProblem = {
 };
 
 export type ProjectPage = {
+    /**
+     * Pass as pageToken to read the next page. Omitted on the last page.
+     */
     nextPageToken?: string;
     projects: Array<Project>;
 };
@@ -6788,9 +7489,9 @@ export type PromotionCodeRejectedProblem = {
     [key: string]: JsonValue | 'PROMOTION_CODE_REJECTED' | string | ProblemRemediation | 409 | 'Promotion Code Rejected' | 'https://photon.codes/docs/problems/promotion-code-rejected' | undefined;
 };
 
-export type ProvisionImessageDedicatedLineBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type ProvisionImessageDedicatedLineBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type ProvisionImessageDedicatedLineConflictProblem = PromotionCodeRejectedProblem | ProjectClosingProblem | ProjectInitializingProblem;
+export type ProvisionImessageDedicatedLineConflictProblem = PromotionCodeRejectedProblem | ProjectClosingProblem | ProjectInitializingProblem | IdempotencyRequestInProgressProblem;
 
 export type ProvisionImessageDedicatedLineForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -6807,13 +7508,13 @@ export type ProvisionImessageDedicatedLineRequest = {
     promotionCode?: string;
 };
 
-export type ProvisionImessageDedicatedLineServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | UpstreamUnavailableProblem;
+export type ProvisionImessageDedicatedLineServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type ProvisionImessageDedicatedLineUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type ProvisionWhatsappDedicatedLineBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type ProvisionWhatsappDedicatedLineBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type ProvisionWhatsappDedicatedLineConflictProblem = PromotionCodeRejectedProblem | ProjectClosingProblem | ProjectInitializingProblem;
+export type ProvisionWhatsappDedicatedLineConflictProblem = PromotionCodeRejectedProblem | ProjectClosingProblem | ProjectInitializingProblem | IdempotencyRequestInProgressProblem;
 
 export type ProvisionWhatsappDedicatedLineForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -6830,15 +7531,15 @@ export type ProvisionWhatsappDedicatedLineRequest = {
     promotionCode?: string;
 };
 
-export type ProvisionWhatsappDedicatedLineServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | UpstreamUnavailableProblem;
+export type ProvisionWhatsappDedicatedLineServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type ProvisionWhatsappDedicatedLineUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type PurchaseRefusal = 'payment_method_required' | 'billing_not_ready' | (string & {});
 
-export type PurchaseSmsNumberBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type PurchaseSmsNumberBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type PurchaseSmsNumberConflictProblem = ProjectClosingProblem | ProjectInitializingProblem;
+export type PurchaseSmsNumberConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | IdempotencyRequestInProgressProblem;
 
 export type PurchaseSmsNumberForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -6861,7 +7562,7 @@ export type PurchaseSmsNumberRequest = {
     promotionCode?: string;
 };
 
-export type PurchaseSmsNumberServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | UpstreamUnavailableProblem;
+export type PurchaseSmsNumberServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type PurchaseSmsNumberUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
@@ -7139,29 +7840,6 @@ export type RecipientUnreachableFailure = {
     message: string;
 };
 
-export type RedeemAppInstallationDeliveryBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
-
-export type RedeemAppInstallationDeliveryGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
-
-export type RedeemAppInstallationDeliveryRequest = {
-    /**
-     * Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
-     */
-    appId: string;
-    /**
-     * A new JWT signed with one of your App's registered keys, with the same claims as the installation request's assertion and aud set to this endpoint's absolute URL. Don't reuse that assertion.
-     */
-    clientAssertion: string;
-    /**
-     * Code that Photon sent to redirectUri, with state, after the customer approved the installation. Redeeming it returns the installation's ID and client ID and nothing secret, so redeeming the same code again gives the same answer until the code expires. Each call needs a new clientAssertion.
-     */
-    code: string;
-    /**
-     * PKCE code verifier (RFC 7636), 43 to 128 characters of letters, digits, period, underscore, tilde and hyphen. Send it when the installation request was opened with an S256 code challenge. Omit it when the request was opened without one, such as a request your App created with a signed assertion. A missing or wrong verifier, or one sent for a request without a challenge, returns 401 APP_INSTALLATION_ASSERTION_INVALID.
-     */
-    codeVerifier?: string;
-};
-
 export type RefreshOrganizationSsoConnectionBadRequestProblem = InvalidReturnToProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type RefreshOrganizationSsoConnectionForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
@@ -7181,6 +7859,18 @@ export type RefreshTokenGrantRequest = {
      * Most recently issued refresh token. Required for a refresh grant; replace it with the returned refresh_token after success.
      */
     refresh_token: string;
+};
+
+export type RegistrationDetailsUnchangedProblem = {
+    code: 'REGISTRATION_DETAILS_UNCHANGED';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'Registration Details Unchanged';
+    type: 'https://photon.codes/docs/problems/registration-details-unchanged';
+    [key: string]: JsonValue | 'REGISTRATION_DETAILS_UNCHANGED' | string | never | 409 | 'Registration Details Unchanged' | 'https://photon.codes/docs/problems/registration-details-unchanged' | undefined;
 };
 
 export type ReleaseImessageDedicatedLineForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -7344,15 +8034,11 @@ export type ResetAccountProfilePictureInternalServerErrorProblem = InternalError
 
 export type ResetAccountProfilePictureUnprocessableEntityProblem = IdempotencyKeyReusedProblem | ValidationFailedProblem;
 
-export type ResetAgentProfileAvatarBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
-
 export type ResetAgentProfileAvatarForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ResetAgentProfileAvatarGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type ResetAgentProfileAvatarGoneProblem = ProjectDeletedProblem | RetiredApiVersionProblem;
-
-export type ResetAgentProfileAvatarUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type Resource = {
     abilities: Array<string>;
@@ -7372,6 +8058,18 @@ export type Resource = {
 };
 
 export type ResourceId = string;
+
+export type ResourceLimitProblem = {
+    code: 'RESOURCE_LIMIT';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 422;
+    title: 'Developer OTel Query Resource Limit';
+    type: 'https://photon.codes/docs/problems/developer-otel-query-resource-limit';
+    [key: string]: JsonValue | 'RESOURCE_LIMIT' | string | never | 422 | 'Developer OTel Query Resource Limit' | 'https://photon.codes/docs/problems/developer-otel-query-resource-limit' | undefined;
+};
 
 export type ResourceMetadata = {
     displayName?: string;
@@ -7405,11 +8103,41 @@ export type ResourceNotFoundProblem = {
 };
 
 export type ResourcePage = {
+    /**
+     * Pass it as `pageToken` to get the next page. Omitted on the last page.
+     */
     nextPageToken?: string;
     resources: Array<Resource>;
 };
 
 export type ResourceState = 'unallocated' | 'active' | 'retired' | (string & {});
+
+export type ResubmitTenDlcCampaignBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type ResubmitTenDlcCampaignBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+
+export type ResubmitTenDlcCampaignConflictProblem = IdempotencyConflictProblem | InvalidLifecycleStateProblem | OrganizationClosingProblem | InvalidCampaignStateProblem | CampaignRegistrationUnavailableProblem;
+
+export type ResubmitTenDlcCampaignForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type ResubmitTenDlcCampaignGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type ResubmitTenDlcCampaignInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ResubmitTenDlcCampaignNotFoundProblem = BrandNotFoundProblem | CampaignNotFoundProblem;
+
+export type ResubmitTenDlcCampaignPaymentRequiredProblem = CampaignRegistrationPaymentFailedProblem | EntitlementRequiredProblem;
+
+export type ResubmitTenDlcCampaignRequest = {
+    appealReason?: string;
+    etag: string;
+};
+
+export type ResubmitTenDlcCampaignResponse = TenDlcCampaignPending | TenDlcCampaignStarted;
+
+export type ResubmitTenDlcCampaignServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type ResubmitTenDlcCampaignUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem | CampaignValidationFailedProblem;
 
 export type RetiredApiVersionProblem = {
     code: 'RETIRED_API_VERSION';
@@ -7431,8 +8159,6 @@ export type RetryOrganizationConnectionSyncForbiddenProblem = ForbiddenProblem |
 export type RetryOrganizationConnectionSyncGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type RetryOrganizationConnectionSyncInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type RetryWebhookDeliveryBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
 export type RetryWebhookDeliveryForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -7468,6 +8194,8 @@ export type RevokeAccountServiceKeyUnprocessableEntityProblem = IdempotencyKeyRe
 
 export type RevokeOAuthGrantBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
+export type RevokeOAuthGrantConflictProblem = OauthGrantConflictProblem | AppInstallationConflictProblem;
+
 export type RevokeOAuthGrantForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
 
 export type RevokeOAuthGrantGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
@@ -7501,7 +8229,36 @@ export type RevokeOrganizationInvitationResponse = {
 
 export type RevokeOrganizationInvitationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type RevokeProjectApiKeyBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
+export type RevokeOrganizationOauthClientPreviousSecretBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type RevokeOrganizationOauthClientPreviousSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type RevokeOrganizationOauthClientPreviousSecretGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type RevokeOrganizationOauthClientPreviousSecretInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type RevokeOrganizationOauthClientPreviousSecretResponse = {
+    createdAt: string;
+    description: string | null;
+    /**
+     * The OAuth client ID (client_...) the application authenticates with.
+     */
+    id: string;
+    name: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
+    redirectUris: Array<string>;
+    scopes: Array<string>;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
+    updatedAt: string;
+};
+
+export type RevokeProjectApiKeyBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type RevokeProjectApiKeyForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -7509,7 +8266,38 @@ export type RevokeProjectApiKeyGoneProblem = ProjectDeletedProblem | RetiredApiV
 
 export type RevokeProjectApiKeyNotFoundProblem = ProjectNotFoundProblem | ApiKeyNotFoundProblem;
 
-export type RevokeProjectApiKeyUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+export type RevokeServiceIdentityCredentialPreviousSecretBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type RevokeServiceIdentityCredentialPreviousSecretConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem;
+
+export type RevokeServiceIdentityCredentialPreviousSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type RevokeServiceIdentityCredentialPreviousSecretGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type RevokeServiceIdentityCredentialPreviousSecretResponse = {
+    /**
+     * The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+     */
+    clientId: string | null;
+    createdAt: string;
+    /**
+     * When an API key stops working; null when it does not.
+     */
+    expiresAt: string | null;
+    id: string;
+    kind: ServiceIdentityCredentialKind;
+    label: string;
+    /**
+     * The secret the latest rotation replaced, while it still works; null when there is none.
+     */
+    previousSecret: PreviousSecret | null;
+    /**
+     * The current secret's last characters.
+     */
+    secretHint: string | null;
+    serviceIdentityId: string;
+    updatedAt: string;
+};
 
 export type RotateOrganizationOauthClientSecretBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
@@ -7535,9 +8323,31 @@ export type RotateOrganizationOauthClientSecretResponse = {
     secret: string | null;
 };
 
-export type RotateVoiceProfileOutboundCredentialBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type RotateServiceIdentityCredentialSecretBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
-export type RotateVoiceProfileOutboundCredentialConflictProblem = ProjectClosingProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem | VoiceOutboundNotConfiguredProblem;
+export type RotateServiceIdentityCredentialSecretConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem;
+
+export type RotateServiceIdentityCredentialSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type RotateServiceIdentityCredentialSecretGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type RotateServiceIdentityCredentialSecretRequest = {
+    /**
+     * Seconds the replaced secret goes on working, 0 to 604800 (seven days). 0 ends it with the rotation. A previous secret that still works ends at once either way.
+     */
+    expirePreviousSecretIn: number;
+};
+
+export type RotateServiceIdentityCredentialSecretResponse = {
+    /**
+     * The new secret, returned once; null on a retry under the same Idempotency-Key.
+     */
+    secret: string | null;
+};
+
+export type RotateVoiceProfileOutboundCredentialBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type RotateVoiceProfileOutboundCredentialConflictProblem = ProjectClosingProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem | VoiceOutboundNotConfiguredProblem | IdempotencyRequestInProgressProblem;
 
 export type RotateVoiceProfileOutboundCredentialForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -7562,9 +8372,11 @@ export type RotateVoiceProfileOutboundCredentialResponse = {
     profileVersion: number;
 };
 
+export type RotateVoiceProfileOutboundCredentialServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
 export type RotateVoiceProfileOutboundCredentialUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type RotateWebhookSigningSecretBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
+export type RotateWebhookSigningSecretBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
 export type RotateWebhookSigningSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -7583,8 +8395,10 @@ export type RotateWebhookSigningSecretRequest = {
 
 export type RotateWebhookSigningSecretResponse = {
     previousSecretExpiresAt: string | null;
-    signingSecret: string;
+    signingSecret: string | null;
 };
+
+export type RotateWebhookSigningSecretServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type RotateWebhookSigningSecretUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
@@ -7675,9 +8489,9 @@ export type SendGroupContent = {
     type: 'group';
 };
 
-export type SendMessageBadRequestProblem = InvalidRequestProblem | InvalidApiVersionProblem;
+export type SendMessageBadRequestProblem = InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type SendMessageConflictProblem = AttachmentNotReadyProblem | SenderNotSendableProblem | SmsCampaignNotEligibleProblem | EmailAdmissionEndedProblem | SpaceNotSendableProblem;
+export type SendMessageConflictProblem = AttachmentNotReadyProblem | SenderNotSendableProblem | SmsCampaignNotEligibleProblem | EmailAdmissionEndedProblem | SpaceNotSendableProblem | IdempotencyRequestInProgressProblem;
 
 export type SendMessageDeleteContent = {
     reason?: string;
@@ -7723,6 +8537,8 @@ export type SendMessageRequest = {
      */
     telegram?: SendTelegramOptions;
 };
+
+export type SendMessageServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type SendMessageUnprocessableEntityProblem = EmailRecipientSuppressedProblem | OperationUnavailableProblem | SharedLineGroupUnsupportedProblem | ValidationFailedProblem | InvalidContentProblem | UnsupportedContentProblem | MessageTooLongProblem | IdempotencyKeyReusedProblem;
 
@@ -8069,6 +8885,9 @@ export type SharedLineAssignmentOptInState = 'pending' | 'received' | (string & 
 
 export type SharedLineAssignmentPage = {
     assignments: Array<SharedLineAssignment>;
+    /**
+     * Pass it as `pageToken` to get the next page. Omitted on the last page.
+     */
     nextPageToken?: string;
 };
 
@@ -8464,6 +9283,18 @@ export type SmsUserSnapshot = {
     platform: 'sms';
     projectId: ProjectId;
     updatedAt?: never;
+};
+
+export type SoleProprietorProfileInput = {
+    address: TenDlcBrandAddress;
+    displayName: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    supportEmail: string;
+    type: 'sole_proprietor';
+    vertical: TenDlcBrandVertical;
 };
 
 export type SortOrder = 'asc' | 'desc' | (string & {});
@@ -8910,6 +9741,60 @@ export type TelegramUserSnapshot = {
     updatedAt?: never;
 };
 
+export type TenDlcBrand = {
+    capabilities: TenDlcBrandCapabilities;
+    createdAt: string;
+    /**
+     * Why the registration was not accepted, while the brand is action_required because of it. PATCH the named fields to fix and resubmit in one request. Empty otherwise.
+     */
+    failureReasons: Array<TenDlcBrandFailureReason>;
+    feedback: Array<TenDlcBrandFeedback>;
+    id: string;
+    profile: TenDlcBrandProfile;
+    registeredAt?: string;
+    status: TenDlcBrandStatus;
+    submittedAt?: string;
+    updatedAt: string;
+};
+
+export type TenDlcBrandAddress = {
+    city: string;
+    postalCode: string;
+    state: string;
+    street: string;
+};
+
+export type TenDlcBrandCapabilities = {
+    /**
+     * Whether a PATCH would now be accepted to fix and resubmit a registration that was not accepted.
+     */
+    canResubmit: boolean;
+    /**
+     * The updateMask paths such a PATCH accepts for this profile type. Empty unless canResubmit.
+     */
+    editableFields: Array<string>;
+};
+
+export type TenDlcBrandEntityType = 'private_profit' | 'non_profit' | (string & {});
+
+export type TenDlcBrandFailureReason = {
+    /**
+     * The updateMask paths this reason points at. Empty when it names no single field.
+     */
+    fields: Array<string>;
+    /**
+     * Why the registration was not accepted.
+     */
+    message: string;
+};
+
+export type TenDlcBrandFeedback = {
+    category: TenDlcBrandFeedbackCategory;
+    message: string;
+};
+
+export type TenDlcBrandFeedbackCategory = 'tax_id' | 'nonprofit' | 'other' | (string & {});
+
 export type TenDlcBrandOtp = {
     attemptsRemaining?: number;
     brandId: string;
@@ -8921,6 +9806,130 @@ export type TenDlcBrandOtp = {
 
 export type TenDlcBrandOtpStatus = 'not_requested' | 'delivery_pending' | 'sent' | 'verified' | 'expired' | 'failed' | 'locked' | (string & {});
 
+export type TenDlcBrandProfile = TenDlcBrandProfileOrganization | TenDlcBrandProfileSoleProprietor;
+
+export type TenDlcBrandProfileInput = ({
+    type: 'organization';
+} & OrganizationProfileInput) | ({
+    type: 'sole_proprietor';
+} & SoleProprietorProfileInput);
+
+export type TenDlcBrandProfileOrganization = {
+    address: TenDlcBrandAddress;
+    companyName: string;
+    displayName: string;
+    einLast4: string;
+    email: string;
+    entityType: TenDlcBrandEntityType;
+    firstName: string;
+    lastName: string;
+    phoneLast4: string;
+    supportEmail: string;
+    type: 'organization';
+    vertical: TenDlcBrandVertical;
+    website: string;
+};
+
+export type TenDlcBrandProfileSoleProprietor = {
+    address: TenDlcBrandAddress;
+    displayName: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phoneLast4: string;
+    supportEmail: string;
+    type: 'sole_proprietor';
+    vertical: TenDlcBrandVertical;
+};
+
+export type TenDlcBrandStatus = 'submitting' | 'submitted' | 'action_required' | 'otp_required' | 'verified' | 'vetted_verified' | 'manual_review' | (string & {});
+
+export type TenDlcBrandVertical = 'agriculture' | 'communication' | 'construction' | 'education' | 'energy' | 'entertainment' | 'financial' | 'gambling' | 'government' | 'healthcare' | 'hospitality' | 'human_resources' | 'insurance' | 'legal' | 'manufacturing' | 'ngo' | 'political' | 'postal' | 'professional' | 'real_estate' | 'retail' | 'technology' | 'transportation' | (string & {});
+
+export type TenDlcCampaign = {
+    brandId: string;
+    capabilities: TenDlcCampaignCapabilities;
+    createdAt: string;
+    /**
+     * The current or blocked step; null when no active step is known.
+     */
+    currentStep: TenDlcCampaignCurrentStep | null;
+    description: string;
+    embeddedLinkSample?: string;
+    embeddedLinks: boolean;
+    embeddedPhoneNumbers: boolean;
+    etag: string;
+    /**
+     * Photon review failure explanations. Empty when none are available for the current attempt.
+     */
+    failureReasons: Array<TenDlcCampaignFailureReason>;
+    hasUnsubmittedChanges: boolean;
+    helpKeywords: Array<string>;
+    helpMessage: string;
+    id: string;
+    messageFlow: string;
+    name: string;
+    optInKeywords: Array<string>;
+    optInMessage: string;
+    optOutKeywords: Array<string>;
+    optOutMessage: string;
+    privacyPolicyUrl: string;
+    readyAt?: string;
+    reviewRevision: number | null;
+    revision: number;
+    sampleMessages: Array<string>;
+    status: TenDlcCampaignStatus;
+    /**
+     * A plain-language explanation of the current campaign state.
+     */
+    statusMessage: string;
+    statusReason?: TenDlcCampaignStatusReason;
+    submittedAt?: string;
+    submittedRevision: number | null;
+    subscriberHelp: true;
+    subscriberOptIn: true;
+    subscriberOptOut: true;
+    termsAndConditionsAccepted: true;
+    termsAndConditionsUrl: string;
+    updatedAt: string;
+    useCases: Array<TenDlcCampaignUseCase>;
+};
+
+export type TenDlcCampaignCapabilities = {
+    canResubmit: boolean;
+    editableFields: Array<string>;
+};
+
+export type TenDlcCampaignCurrentStep = 'brand_verification' | 'brand_qualification' | 'submission' | 'registration' | 'compliance_review' | 'carrier_processing' | 'carrier_activation' | 'billing_activation' | (string & {});
+
+export type TenDlcCampaignFailureReason = {
+    /**
+     * Photon guidance for this campaign failure. Unrecognized failures receive a generic Photon support message.
+     */
+    message: string;
+};
+
+export type TenDlcCampaignPending = {
+    retryAfterSeconds: number;
+    status: 'pending';
+};
+
+export type TenDlcCampaignStarted = {
+    campaign: TenDlcCampaign;
+};
+
+/**
+ * Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
+ */
+export type TenDlcCampaignStatus = 'awaiting_brand_verification' | 'awaiting_brand_qualification' | 'submitting' | 'reviewing' | 'activating' | 'ready' | 'action_required' | 'support_required' | 'suspended' | 'expired' | (string & {});
+
+export type TenDlcCampaignStatusReason = {
+    code: string;
+    message: string;
+};
+
+export type TenDlcCampaignUseCase = '2FA' | 'ACCOUNT_NOTIFICATION' | 'CUSTOMER_CARE' | 'DELIVERY_NOTIFICATION' | 'FRAUD_ALERT' | 'HIGHER_EDUCATION' | 'MARKETING' | 'POLLING_VOTING' | 'PUBLIC_SERVICE_ANNOUNCEMENT' | 'SECURITY_ALERT' | (string & {});
+
 export type TerminalBillingOperation = SucceededBillingOperation | FailedBillingOperation;
 
 export type TextContent = {
@@ -8928,6 +9937,18 @@ export type TextContent = {
     metadata?: ContentMetadata;
     text: string;
     type: 'text';
+};
+
+export type TimeoutProblem = {
+    code: 'TIMEOUT';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 504;
+    title: 'Developer OTel Query Timeout';
+    type: 'https://photon.codes/docs/problems/developer-otel-query-timeout';
+    [key: string]: JsonValue | 'TIMEOUT' | string | never | 504 | 'Developer OTel Query Timeout' | 'https://photon.codes/docs/problems/developer-otel-query-timeout' | undefined;
 };
 
 export type TimestampOrderBy = 'created_at' | 'updated_at' | (string & {});
@@ -8981,7 +10002,7 @@ export type TriggerTenDlcBrandOtpTooManyRequestsProblem = RateLimitedProblem | O
 
 export type TriggerTenDlcBrandOtpUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem | UnsupportedEntityTypeProblem | PhoneNotSmsCapableProblem;
 
-export type UnassignSmsLineCampaignBadRequestProblem = SmsCampaignInvalidRequestProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type UnassignSmsLineCampaignBadRequestProblem = SmsCampaignInvalidRequestProblem | InvalidApiVersionProblem;
 
 export type UnassignSmsLineCampaignConflictProblem = ProjectClosingProblem | SmsLineUnsupportedProblem | SmsCampaignNotReadyProblem | SmsCampaignVersionConflictProblem | SmsCampaignCapacityExceededProblem | SmsCampaignReconciliationRequiredProblem | SmsCampaignMutationInProgressProblem;
 
@@ -9130,8 +10151,6 @@ export type UpdateAccountRequest = {
 
 export type UpdateAccountUnprocessableEntityProblem = IdempotencyKeyReusedProblem | ValidationFailedProblem;
 
-export type UpdateAgentProfileBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
-
 export type UpdateAgentProfileForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type UpdateAgentProfileGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
@@ -9148,8 +10167,6 @@ export type UpdateAgentProfileRequest = {
      */
     lastName?: string | null;
 };
-
-export type UpdateAgentProfileUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type UpdateDefaultVoiceProfileConflictProblem = ProjectClosingProblem | VoiceProfileDirectionConfiguredProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem;
 
@@ -9175,6 +10192,8 @@ export type UpdateDefaultVoiceProfileRequest = {
 };
 
 export type UpdateOAuthGrantBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type UpdateOAuthGrantConflictProblem = OauthGrantConflictProblem | AppInstallationConflictProblem;
 
 export type UpdateOAuthGrantForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
 
@@ -9324,7 +10343,7 @@ export type UpdateOrganizationSsoPolicyRequest = {
 
 export type UpdateOrganizationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type UpdateProjectApiKeyBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
+export type UpdateProjectApiKeyBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type UpdateProjectApiKeyForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -9339,10 +10358,6 @@ export type UpdateProjectApiKeyRequest = {
     permissions?: Array<ApiKeyPermission>;
 };
 
-export type UpdateProjectApiKeyUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
-
-export type UpdateProjectBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
-
 export type UpdateProjectForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type UpdateProjectGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
@@ -9355,8 +10370,6 @@ export type UpdateProjectRequest = {
      */
     name?: string;
 };
-
-export type UpdateProjectUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type UpdateServiceIdentityBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
 
@@ -9400,6 +10413,116 @@ export type UpdateServiceIdentityResponse = {
 };
 
 export type UpdateServiceIdentityUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+
+export type UpdateTenDlcBrandBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type UpdateTenDlcBrandBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+
+export type UpdateTenDlcBrandConflictProblem = IdempotencyConflictProblem | InvalidLifecycleStateProblem | OrganizationClosingProblem | RegistrationDetailsUnchangedProblem;
+
+export type UpdateTenDlcBrandForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type UpdateTenDlcBrandGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type UpdateTenDlcBrandInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type UpdateTenDlcBrandRequest = UpdateTenDlcBrandRequestReplaceInput | UpdateTenDlcBrandRequestPartialInput;
+
+export type UpdateTenDlcBrandRequestPartialInput = {
+    profile: UpdateTenDlcBrandRequestPartialProfileInput;
+    updateMask: Array<UpdateTenDlcBrandRequestPartialUpdateMaskItem>;
+};
+
+export type UpdateTenDlcBrandRequestPartialProfileInput = UpdateTenDlcBrandRequestPartialProfileOrganizationInput | UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput;
+
+export type UpdateTenDlcBrandRequestPartialProfileOrganizationInput = {
+    address?: TenDlcBrandAddress;
+    companyName?: string;
+    displayName?: string;
+    ein?: string;
+    email?: string;
+    entityType?: TenDlcBrandEntityType;
+    firstName?: string;
+    lastName?: string;
+    phone?: string;
+    supportEmail?: string;
+    type: 'organization';
+    vertical?: TenDlcBrandVertical;
+    website?: string;
+};
+
+export type UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput = {
+    address?: TenDlcBrandAddress;
+    displayName?: string;
+    email?: string;
+    firstName?: string;
+    lastName?: string;
+    phone?: string;
+    supportEmail?: string;
+    type: 'sole_proprietor';
+    vertical?: TenDlcBrandVertical;
+};
+
+export type UpdateTenDlcBrandRequestPartialUpdateMaskItem = 'profile.address' | 'profile.companyName' | 'profile.displayName' | 'profile.ein' | 'profile.email' | 'profile.entityType' | 'profile.firstName' | 'profile.lastName' | 'profile.phone' | 'profile.supportEmail' | 'profile.vertical' | 'profile.website' | (string & {});
+
+export type UpdateTenDlcBrandRequestReplaceInput = {
+    profile: TenDlcBrandProfileInput;
+    updateMask: Array<unknown>;
+};
+
+export type UpdateTenDlcBrandResponse = {
+    data: TenDlcBrand;
+};
+
+export type UpdateTenDlcBrandServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type UpdateTenDlcBrandTooManyRequestsProblem = RateLimitedProblem | BrandVerificationRateLimitedProblem;
+
+export type UpdateTenDlcBrandUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem | UnsupportedEntityTypeProblem | PhoneNotSmsCapableProblem;
+
+export type UpdateTenDlcCampaignBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
+
+export type UpdateTenDlcCampaignBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+
+export type UpdateTenDlcCampaignConflictProblem = IdempotencyConflictProblem | InvalidLifecycleStateProblem | OrganizationClosingProblem | InvalidCampaignStateProblem | CampaignRegistrationUnavailableProblem;
+
+export type UpdateTenDlcCampaignForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type UpdateTenDlcCampaignGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
+
+export type UpdateTenDlcCampaignInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type UpdateTenDlcCampaignNotFoundProblem = BrandNotFoundProblem | CampaignNotFoundProblem;
+
+export type UpdateTenDlcCampaignRequest = {
+    description?: string;
+    embeddedLinkSample?: string | null;
+    embeddedLinks?: boolean;
+    embeddedPhoneNumbers?: boolean;
+    etag: string;
+    helpKeywords?: Array<string>;
+    helpMessage?: string;
+    messageFlow?: string;
+    name?: string;
+    optInKeywords?: Array<string>;
+    optInMessage?: string;
+    optOutKeywords?: Array<string>;
+    optOutMessage?: string;
+    privacyPolicyUrl?: string;
+    sampleMessages?: Array<string>;
+    termsAndConditionsUrl?: string;
+    updateMask: Array<UpdateTenDlcCampaignRequestUpdateMaskItemInput>;
+};
+
+export type UpdateTenDlcCampaignRequestUpdateMaskItemInput = 'name' | 'description' | 'messageFlow' | 'sampleMessages' | 'optInMessage' | 'optOutMessage' | 'helpMessage' | 'optInKeywords' | 'optOutKeywords' | 'helpKeywords' | 'privacyPolicyUrl' | 'termsAndConditionsUrl' | 'embeddedLinks' | 'embeddedPhoneNumbers' | 'embeddedLinkSample' | (string & {});
+
+export type UpdateTenDlcCampaignResponse = {
+    campaign: TenDlcCampaign;
+};
+
+export type UpdateTenDlcCampaignServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
+
+export type UpdateTenDlcCampaignUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem | CampaignValidationFailedProblem;
 
 export type UpdateVoiceProfileConflictProblem = ProjectClosingProblem | VoiceProfileDirectionConfiguredProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem | VoiceDefaultProfileMetadataForbiddenProblem;
 
@@ -9475,7 +10598,7 @@ export type UpdateVoiceProfileRequest = {
     protocol?: 'sip';
 };
 
-export type UpdateWebhookDestinationBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
+export type UpdateWebhookDestinationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type UpdateWebhookDestinationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -9506,17 +10629,19 @@ export type UpdateWebhookDestinationRequest = {
     url?: string;
 };
 
-export type UpdateWebhookDestinationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+export type UploadAttachmentBadRequestProblem = HttpErrorProblem | InvalidAttachmentRequestProblem | IdempotencyKeyInvalidProblem;
 
-export type UploadAttachmentBadRequestProblem = HttpErrorProblem | InvalidAttachmentRequestProblem;
-
-export type UploadAttachmentConflictProblem = AttachmentConflictProblem | AttachmentUploadNotReadyProblem;
+export type UploadAttachmentConflictProblem = AttachmentUploadNotReadyProblem | IdempotencyRequestInProgressProblem;
 
 export type UploadAttachmentForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type UploadAttachmentGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type UploadAttachmentInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type UploadAttachmentServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
+export type UploadAttachmentUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type UpstreamFailureProblem = {
     code: 'UPSTREAM_FAILURE';
@@ -9914,6 +11039,9 @@ export type VoiceProfileNotFoundProblem = {
 };
 
 export type VoiceProfilePage = {
+    /**
+     * Pass it as `pageToken` to get the next page. Omitted on the last page.
+     */
     nextPageToken?: string;
     profiles: Array<VoiceProfile>;
 };
@@ -10912,9 +12040,9 @@ export type ListOAuthGrantsErrors = {
      */
     404: ListOAuthGrantsNotFoundProblem;
     /**
-     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict
+     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict; APP_INSTALLATION_CONFLICT: App Installation Conflict
      */
-    409: OauthGrantConflictProblem;
+    409: ListOAuthGrantsConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -10986,9 +12114,9 @@ export type RevokeOAuthGrantErrors = {
      */
     404: RevokeOAuthGrantNotFoundProblem;
     /**
-     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict
+     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict; APP_INSTALLATION_CONFLICT: App Installation Conflict
      */
-    409: OauthGrantConflictProblem;
+    409: RevokeOAuthGrantConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -11060,9 +12188,9 @@ export type GetOAuthGrantErrors = {
      */
     404: GetOAuthGrantNotFoundProblem;
     /**
-     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict
+     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict; APP_INSTALLATION_CONFLICT: App Installation Conflict
      */
-    409: OauthGrantConflictProblem;
+    409: GetOAuthGrantConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -11134,9 +12262,9 @@ export type UpdateOAuthGrantErrors = {
      */
     404: UpdateOAuthGrantNotFoundProblem;
     /**
-     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict
+     * OAUTH_GRANT_CONFLICT: OAuth Grant Conflict; APP_INSTALLATION_CONFLICT: App Installation Conflict
      */
-    409: OauthGrantConflictProblem;
+    409: UpdateOAuthGrantConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -12255,112 +13383,6 @@ export type RefreshOrganizationSsoConnectionResponses = {
 
 export type RefreshOrganizationSsoConnectionResult = RefreshOrganizationSsoConnectionResponses[keyof RefreshOrganizationSsoConnectionResponses];
 
-export type CreateAppInstallationRequestData = {
-    body: CreateAppInstallationRequestRequest;
-    path?: never;
-    query?: never;
-    url: '/v1/installation-requests';
-};
-
-export type CreateAppInstallationRequestErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
-     */
-    400: CreateAppInstallationRequestBadRequestProblem;
-    /**
-     * APP_INSTALLATION_ASSERTION_INVALID: Invalid Installation Client Assertion
-     */
-    401: AppInstallationAssertionInvalidProblem;
-    /**
-     * APP_INSTALLATION_ASSERTION_REPLAYED: Installation Assertion Already Used; APP_INSTALLATION_CONFIG_CHANGED: Installation App Configuration Changed
-     */
-    409: CreateAppInstallationRequestConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
-     */
-    504: CreateAppInstallationRequestGatewayTimeoutProblem;
-};
-
-export type CreateAppInstallationRequestError = CreateAppInstallationRequestErrors[keyof CreateAppInstallationRequestErrors];
-
-export type CreateAppInstallationRequestResponses = {
-    /**
-     * Installation request metadata. No customer credential or access is issued.
-     */
-    201: CreateAppInstallationRequestResponse;
-};
-
-export type CreateAppInstallationRequestResult = CreateAppInstallationRequestResponses[keyof CreateAppInstallationRequestResponses];
-
-export type RedeemAppInstallationDeliveryData = {
-    body: RedeemAppInstallationDeliveryRequest;
-    path?: never;
-    query?: never;
-    url: '/v1/installation-requests/redeem';
-};
-
-export type RedeemAppInstallationDeliveryErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
-     */
-    400: RedeemAppInstallationDeliveryBadRequestProblem;
-    /**
-     * APP_INSTALLATION_ASSERTION_INVALID: Invalid Installation Client Assertion
-     */
-    401: AppInstallationAssertionInvalidProblem;
-    /**
-     * APP_INSTALLATION_DELIVERY_UNAVAILABLE: Installation Delivery Unavailable
-     */
-    409: AppInstallationDeliveryUnavailableProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
-     */
-    504: RedeemAppInstallationDeliveryGatewayTimeoutProblem;
-};
-
-export type RedeemAppInstallationDeliveryError = RedeemAppInstallationDeliveryErrors[keyof RedeemAppInstallationDeliveryErrors];
-
-export type RedeemAppInstallationDeliveryResponses = {
-    /**
-     * The installation the code was issued for.
-     */
-    200: AppInstallationClient;
-};
-
-export type RedeemAppInstallationDeliveryResult = RedeemAppInstallationDeliveryResponses[keyof RedeemAppInstallationDeliveryResponses];
-
 export type ListOrganizationsData = {
     body?: never;
     path?: never;
@@ -13272,7 +14294,7 @@ export type CreateOrganizationPaymentMethodCheckoutData = {
 
 export type CreateOrganizationPaymentMethodCheckoutErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateOrganizationPaymentMethodCheckoutBadRequestProblem;
     /**
@@ -13286,9 +14308,9 @@ export type CreateOrganizationPaymentMethodCheckoutErrors = {
      */
     403: CreateOrganizationPaymentMethodCheckoutForbiddenProblem;
     /**
-     * FAILED_PRECONDITION: Failed Precondition
+     * FAILED_PRECONDITION: Failed Precondition; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
-    409: FailedPreconditionProblem;
+    409: CreateOrganizationPaymentMethodCheckoutConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -13308,7 +14330,7 @@ export type CreateOrganizationPaymentMethodCheckoutErrors = {
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; PAYMENT_PROVIDER_NOT_READY: Payment Provider Not Ready
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; PAYMENT_PROVIDER_NOT_READY: Payment Provider Not Ready; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -13796,11 +14818,11 @@ export type PreviewProjectChangeResult = PreviewProjectChangeResponses[keyof Pre
 
 export type ChangePlanData = {
     body: ChangePlanRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -13818,7 +14840,7 @@ export type ChangePlanData = {
 
 export type ChangePlanErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: ChangePlanBadRequestProblem;
     /**
@@ -15168,6 +16190,94 @@ export type UpdateOrganizationOauthClientResponses = {
 
 export type UpdateOrganizationOauthClientResult = UpdateOrganizationOauthClientResponses[keyof UpdateOrganizationOauthClientResponses];
 
+export type RevokeOrganizationOauthClientPreviousSecretData = {
+    body?: never;
+    headers?: {
+        /**
+         * The ETag from the latest response that returned this client, quotes included. Without it the request acts on the current client; a stale value returns 412.
+         */
+        'if-match'?: string;
+    };
+    path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
+        organizationId: string;
+        /**
+         * The OAuth client's ID (client_...), as listOrganizationOauthClients returns it.
+         */
+        clientId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/oauth/clients/{clientId}/revoke-previous-secret';
+};
+
+export type RevokeOrganizationOauthClientPreviousSecretErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: RevokeOrganizationOauthClientPreviousSecretBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: RevokeOrganizationOauthClientPreviousSecretForbiddenProblem;
+    /**
+     * OAUTH_CLIENT_NOT_FOUND: OAuth Client Not Found
+     */
+    404: OauthClientNotFoundProblem;
+    /**
+     * ORGANIZATION_UNAVAILABLE: Organization Unavailable
+     */
+    409: OrganizationUnavailableProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * OAUTH_CLIENT_PRECONDITION_FAILED: OAuth Client Precondition Failed
+     */
+    412: OauthClientPreconditionFailedProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: RevokeOrganizationOauthClientPreviousSecretInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: RevokeOrganizationOauthClientPreviousSecretGatewayTimeoutProblem;
+};
+
+export type RevokeOrganizationOauthClientPreviousSecretError = RevokeOrganizationOauthClientPreviousSecretErrors[keyof RevokeOrganizationOauthClientPreviousSecretErrors];
+
+export type RevokeOrganizationOauthClientPreviousSecretResponses = {
+    /**
+     * The application without a previous secret.
+     */
+    200: RevokeOrganizationOauthClientPreviousSecretResponse;
+};
+
+export type RevokeOrganizationOauthClientPreviousSecretResult = RevokeOrganizationOauthClientPreviousSecretResponses[keyof RevokeOrganizationOauthClientPreviousSecretResponses];
+
 export type RotateOrganizationOauthClientSecretData = {
     body: RotateOrganizationOauthClientSecretRequest;
     headers: {
@@ -15282,11 +16392,11 @@ export type ListProjectsData = {
          */
         query?: string;
         /**
-         * Items per page, from 1 to 100. Defaults to 50 on the first page; with pageToken, it defaults to the first page's size. A different size than the first page's returns 400 INVALID_ARGUMENT.
+         * Items per page, from 1 to 100. Defaults to 50. May change from one page to the next.
          */
         pageSize?: number;
         /**
-         * Token from nextPageToken in the previous response. Send the same filters on every page; a different filter returns 400 INVALID_ARGUMENT.
+         * Token from nextPageToken in the previous response. Send the same filters on every page; a different filter, or a token that is malformed or expired, returns 400 INVALID_PAGE_TOKEN.
          */
         pageToken?: string;
     };
@@ -15295,7 +16405,7 @@ export type ListProjectsData = {
 
 export type ListProjectsErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
     400: ListProjectsBadRequestProblem;
     /**
@@ -15347,11 +16457,11 @@ export type ListProjectsResult = ListProjectsResponses[keyof ListProjectsRespons
 
 export type CreateProjectData = {
     body: CreateProjectRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -15365,7 +16475,7 @@ export type CreateProjectData = {
 
 export type CreateProjectErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateProjectBadRequestProblem;
     /**
@@ -15379,9 +16489,9 @@ export type CreateProjectErrors = {
      */
     403: CreateProjectForbiddenProblem;
     /**
-     * SLUG_TAKEN: Slug Already Taken
+     * SLUG_TAKEN: Slug Already Taken; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
-    409: SlugTakenProblem;
+    409: CreateProjectConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -15403,9 +16513,11 @@ export type CreateProjectErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateProjectServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -16196,6 +17308,454 @@ export type CreateServiceIdentityApiKeyResponses = {
 
 export type CreateServiceIdentityApiKeyResult = CreateServiceIdentityApiKeyResponses[keyof CreateServiceIdentityApiKeyResponses];
 
+export type CreateServiceIdentityM2MClientData = {
+    body: CreateServiceIdentityM2MClientRequest;
+    headers?: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
+        organizationId: string;
+        /**
+         * The Service Identity's ID (pho_si_...).
+         */
+        serviceIdentityId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/m2m-clients';
+};
+
+export type CreateServiceIdentityM2MClientErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: CreateServiceIdentityM2MClientBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CreateServiceIdentityM2MClientForbiddenProblem;
+    /**
+     * SERVICE_CREDENTIAL_NOT_FOUND: Service Credential Not Found
+     */
+    404: ServiceCredentialNotFoundProblem;
+    /**
+     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict; SERVICE_CREDENTIAL_LIMIT_REACHED: Service Credential Limit Reached
+     */
+    409: CreateServiceIdentityM2MClientConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * SERVICE_CREDENTIAL_PRECONDITION_FAILED: Service Credential Precondition Failed
+     */
+    412: ServiceCredentialPreconditionFailedProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: InternalErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: CreateServiceIdentityM2MClientGatewayTimeoutProblem;
+};
+
+export type CreateServiceIdentityM2MClientError = CreateServiceIdentityM2MClientErrors[keyof CreateServiceIdentityM2MClientErrors];
+
+export type CreateServiceIdentityM2MClientResponses = {
+    /**
+     * Replay under the same Idempotency-Key: the M2M client, and `secret: null`.
+     */
+    200: CreateServiceIdentityM2MClientResponse;
+    /**
+     * The M2M client, with its secret returned once.
+     */
+    201: CreateServiceIdentityM2MClientCreatedResponse;
+};
+
+export type CreateServiceIdentityM2MClientResult = CreateServiceIdentityM2MClientResponses[keyof CreateServiceIdentityM2MClientResponses];
+
+export type DeleteServiceIdentityCredentialData = {
+    body?: never;
+    headers?: {
+        /**
+         * The ETag from the latest response that returned this credential, quotes included. Without it the request acts on the current credential; a stale value returns 412.
+         */
+        'if-match'?: string;
+    };
+    path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
+        organizationId: string;
+        /**
+         * The Service Identity's ID (pho_si_...).
+         */
+        serviceIdentityId: string;
+        /**
+         * The credential's ID (pho_scred_...), as listServiceIdentityCredentials returns it.
+         */
+        credentialId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}';
+};
+
+export type DeleteServiceIdentityCredentialErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: DeleteServiceIdentityCredentialBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: DeleteServiceIdentityCredentialForbiddenProblem;
+    /**
+     * SERVICE_CREDENTIAL_NOT_FOUND: Service Credential Not Found
+     */
+    404: ServiceCredentialNotFoundProblem;
+    /**
+     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict
+     */
+    409: DeleteServiceIdentityCredentialConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * SERVICE_CREDENTIAL_PRECONDITION_FAILED: Service Credential Precondition Failed
+     */
+    412: ServiceCredentialPreconditionFailedProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: InternalErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: DeleteServiceIdentityCredentialGatewayTimeoutProblem;
+};
+
+export type DeleteServiceIdentityCredentialError = DeleteServiceIdentityCredentialErrors[keyof DeleteServiceIdentityCredentialErrors];
+
+export type DeleteServiceIdentityCredentialResponses = {
+    /**
+     * The credential is gone.
+     */
+    204: void;
+};
+
+export type DeleteServiceIdentityCredentialResult = DeleteServiceIdentityCredentialResponses[keyof DeleteServiceIdentityCredentialResponses];
+
+export type GetServiceIdentityCredentialData = {
+    body?: never;
+    path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
+        organizationId: string;
+        /**
+         * The Service Identity's ID (pho_si_...).
+         */
+        serviceIdentityId: string;
+        /**
+         * The credential's ID (pho_scred_...), as listServiceIdentityCredentials returns it.
+         */
+        credentialId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}';
+};
+
+export type GetServiceIdentityCredentialErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetServiceIdentityCredentialBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetServiceIdentityCredentialForbiddenProblem;
+    /**
+     * SERVICE_CREDENTIAL_NOT_FOUND: Service Credential Not Found
+     */
+    404: ServiceCredentialNotFoundProblem;
+    /**
+     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict
+     */
+    409: GetServiceIdentityCredentialConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * SERVICE_CREDENTIAL_PRECONDITION_FAILED: Service Credential Precondition Failed
+     */
+    412: ServiceCredentialPreconditionFailedProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: InternalErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: GetServiceIdentityCredentialGatewayTimeoutProblem;
+};
+
+export type GetServiceIdentityCredentialError = GetServiceIdentityCredentialErrors[keyof GetServiceIdentityCredentialErrors];
+
+export type GetServiceIdentityCredentialResponses = {
+    /**
+     * The credential.
+     */
+    200: GetServiceIdentityCredentialResponse;
+};
+
+export type GetServiceIdentityCredentialResult = GetServiceIdentityCredentialResponses[keyof GetServiceIdentityCredentialResponses];
+
+export type RevokeServiceIdentityCredentialPreviousSecretData = {
+    body?: never;
+    headers?: {
+        /**
+         * The ETag from the latest response that returned this credential, quotes included. Without it the request acts on the current credential; a stale value returns 412.
+         */
+        'if-match'?: string;
+    };
+    path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
+        organizationId: string;
+        /**
+         * The Service Identity's ID (pho_si_...).
+         */
+        serviceIdentityId: string;
+        /**
+         * The credential's ID (pho_scred_...), as listServiceIdentityCredentials returns it.
+         */
+        credentialId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke-previous-secret';
+};
+
+export type RevokeServiceIdentityCredentialPreviousSecretErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: RevokeServiceIdentityCredentialPreviousSecretBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: RevokeServiceIdentityCredentialPreviousSecretForbiddenProblem;
+    /**
+     * SERVICE_CREDENTIAL_NOT_FOUND: Service Credential Not Found
+     */
+    404: ServiceCredentialNotFoundProblem;
+    /**
+     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict
+     */
+    409: RevokeServiceIdentityCredentialPreviousSecretConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * SERVICE_CREDENTIAL_PRECONDITION_FAILED: Service Credential Precondition Failed
+     */
+    412: ServiceCredentialPreconditionFailedProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: InternalErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: RevokeServiceIdentityCredentialPreviousSecretGatewayTimeoutProblem;
+};
+
+export type RevokeServiceIdentityCredentialPreviousSecretError = RevokeServiceIdentityCredentialPreviousSecretErrors[keyof RevokeServiceIdentityCredentialPreviousSecretErrors];
+
+export type RevokeServiceIdentityCredentialPreviousSecretResponses = {
+    /**
+     * The M2M client without a previous secret.
+     */
+    200: RevokeServiceIdentityCredentialPreviousSecretResponse;
+};
+
+export type RevokeServiceIdentityCredentialPreviousSecretResult = RevokeServiceIdentityCredentialPreviousSecretResponses[keyof RevokeServiceIdentityCredentialPreviousSecretResponses];
+
+export type RotateServiceIdentityCredentialSecretData = {
+    body: RotateServiceIdentityCredentialSecretRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+        /**
+         * The ETag from the latest response that returned this credential, quotes included. Without it the request acts on the current credential; a stale value returns 412.
+         */
+        'if-match'?: string;
+    };
+    path: {
+        /**
+         * The organization's ID (pho_org_...).
+         */
+        organizationId: string;
+        /**
+         * The Service Identity's ID (pho_si_...).
+         */
+        serviceIdentityId: string;
+        /**
+         * The credential's ID (pho_scred_...), as listServiceIdentityCredentials returns it.
+         */
+        credentialId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret';
+};
+
+export type RotateServiceIdentityCredentialSecretErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: RotateServiceIdentityCredentialSecretBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: RotateServiceIdentityCredentialSecretForbiddenProblem;
+    /**
+     * SERVICE_CREDENTIAL_NOT_FOUND: Service Credential Not Found
+     */
+    404: ServiceCredentialNotFoundProblem;
+    /**
+     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict
+     */
+    409: RotateServiceIdentityCredentialSecretConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * SERVICE_CREDENTIAL_PRECONDITION_FAILED: Service Credential Precondition Failed
+     */
+    412: ServiceCredentialPreconditionFailedProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: InternalErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: RotateServiceIdentityCredentialSecretGatewayTimeoutProblem;
+};
+
+export type RotateServiceIdentityCredentialSecretError = RotateServiceIdentityCredentialSecretErrors[keyof RotateServiceIdentityCredentialSecretErrors];
+
+export type RotateServiceIdentityCredentialSecretResponses = {
+    /**
+     * The new secret, returned once as `secret`. Read the M2M client for its new state and ETag.
+     */
+    200: RotateServiceIdentityCredentialSecretResponse;
+};
+
+export type RotateServiceIdentityCredentialSecretResult = RotateServiceIdentityCredentialSecretResponses[keyof RotateServiceIdentityCredentialSecretResponses];
+
 export type GetSsoSubscriptionData = {
     body?: never;
     path: {
@@ -16490,6 +18050,440 @@ export type TransferOrganizationOwnershipResponses = {
 
 export type TransferOrganizationOwnershipResult = TransferOrganizationOwnershipResponses[keyof TransferOrganizationOwnershipResponses];
 
+export type ListTenDlcBrandsData = {
+    body?: never;
+    path: {
+        organization_id: string;
+    };
+    query?: {
+        pageSize?: number;
+        pageToken?: string;
+        status?: string;
+    };
+    url: '/v1/organizations/{organization_id}/10dlc/brands';
+};
+
+export type ListTenDlcBrandsErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListTenDlcBrandsForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListTenDlcBrandsInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: ListTenDlcBrandsBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: ListTenDlcBrandsServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: ListTenDlcBrandsGatewayTimeoutProblem;
+};
+
+export type ListTenDlcBrandsError = ListTenDlcBrandsErrors[keyof ListTenDlcBrandsErrors];
+
+export type ListTenDlcBrandsResponses = {
+    /**
+     * A cursor-paginated brand page.
+     */
+    200: ListTenDlcBrandsResponse;
+};
+
+export type ListTenDlcBrandsResult = ListTenDlcBrandsResponses[keyof ListTenDlcBrandsResponses];
+
+export type CreateTenDlcBrandData = {
+    body: CreateTenDlcBrandRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        organization_id: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organization_id}/10dlc/brands';
+};
+
+export type CreateTenDlcBrandErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: CreateTenDlcBrandBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * ENTITLEMENT_REQUIRED: Entitlement Required
+     */
+    402: EntitlementRequiredProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CreateTenDlcBrandForbiddenProblem;
+    /**
+     * BRAND_NOT_FOUND: Brand Not Found
+     */
+    404: BrandNotFoundProblem;
+    /**
+     * IDEMPOTENCY_CONFLICT: Idempotency Conflict; INVALID_LIFECYCLE_STATE: Invalid Lifecycle State; ORGANIZATION_CLOSING: Organization is closing
+     */
+    409: CreateTenDlcBrandConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; UNSUPPORTED_ENTITY_TYPE: Unsupported Entity Type; PHONE_NOT_SMS_CAPABLE: Phone Is Not SMS Capable
+     */
+    422: CreateTenDlcBrandUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests; BRAND_REGISTRATION_RATE_LIMITED: Brand Registration Rate Limited
+     */
+    429: CreateTenDlcBrandTooManyRequestsProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CreateTenDlcBrandInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: CreateTenDlcBrandBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: CreateTenDlcBrandServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: CreateTenDlcBrandGatewayTimeoutProblem;
+};
+
+export type CreateTenDlcBrandError = CreateTenDlcBrandErrors[keyof CreateTenDlcBrandErrors];
+
+export type CreateTenDlcBrandResponses = {
+    /**
+     * The redacted brand while registration is in progress.
+     */
+    202: CreateTenDlcBrandResponse;
+};
+
+export type CreateTenDlcBrandResult = CreateTenDlcBrandResponses[keyof CreateTenDlcBrandResponses];
+
+export type GetTenDlcBrandData = {
+    body?: never;
+    path: {
+        /**
+         * The brand registration the request applies to.
+         */
+        brandId: string;
+        /**
+         * The organization that owns the brand registration.
+         */
+        organization_id: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organization_id}/10dlc/brands/{brandId}';
+};
+
+export type GetTenDlcBrandErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetTenDlcBrandForbiddenProblem;
+    /**
+     * BRAND_NOT_FOUND: Brand Not Found
+     */
+    404: BrandNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetTenDlcBrandInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: GetTenDlcBrandBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: GetTenDlcBrandServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: GetTenDlcBrandGatewayTimeoutProblem;
+};
+
+export type GetTenDlcBrandError = GetTenDlcBrandErrors[keyof GetTenDlcBrandErrors];
+
+export type GetTenDlcBrandResponses = {
+    /**
+     * The redacted brand.
+     */
+    200: GetTenDlcBrandResponse;
+};
+
+export type GetTenDlcBrandResult = GetTenDlcBrandResponses[keyof GetTenDlcBrandResponses];
+
+export type UpdateTenDlcBrandData = {
+    body: UpdateTenDlcBrandRequest;
+    headers: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The brand registration the request applies to.
+         */
+        brandId: string;
+        /**
+         * The organization that owns the brand registration.
+         */
+        organization_id: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organization_id}/10dlc/brands/{brandId}';
+};
+
+export type UpdateTenDlcBrandErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: UpdateTenDlcBrandBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: UpdateTenDlcBrandForbiddenProblem;
+    /**
+     * BRAND_NOT_FOUND: Brand Not Found
+     */
+    404: BrandNotFoundProblem;
+    /**
+     * IDEMPOTENCY_CONFLICT: Idempotency Conflict; INVALID_LIFECYCLE_STATE: Invalid Lifecycle State; ORGANIZATION_CLOSING: Organization is closing; REGISTRATION_DETAILS_UNCHANGED: Registration Details Unchanged
+     */
+    409: UpdateTenDlcBrandConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; UNSUPPORTED_ENTITY_TYPE: Unsupported Entity Type; PHONE_NOT_SMS_CAPABLE: Phone Is Not SMS Capable
+     */
+    422: UpdateTenDlcBrandUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests; BRAND_VERIFICATION_RATE_LIMITED: Brand Verification Rate Limited
+     */
+    429: UpdateTenDlcBrandTooManyRequestsProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: UpdateTenDlcBrandInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpdateTenDlcBrandBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpdateTenDlcBrandServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: UpdateTenDlcBrandGatewayTimeoutProblem;
+};
+
+export type UpdateTenDlcBrandError = UpdateTenDlcBrandErrors[keyof UpdateTenDlcBrandErrors];
+
+export type UpdateTenDlcBrandResponses = {
+    /**
+     * The updated brand after a local messaging-compliance-only change.
+     */
+    200: UpdateTenDlcBrandResponse;
+    /**
+     * The redacted brand while its correction is in progress.
+     */
+    202: UpdateTenDlcBrandResponse;
+};
+
+export type UpdateTenDlcBrandResult = UpdateTenDlcBrandResponses[keyof UpdateTenDlcBrandResponses];
+
+export type CreateTenDlcCampaignData = {
+    body: CreateTenDlcCampaignRequest;
+    headers: {
+        /**
+         * Identifies one campaign mutation across retries. UUIDs are recommended.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        brandId: string;
+        organization_id: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns';
+};
+
+export type CreateTenDlcCampaignErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: CreateTenDlcCampaignBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * CAMPAIGN_REGISTRATION_PAYMENT_FAILED: Campaign Registration Payment Failed; ENTITLEMENT_REQUIRED: Entitlement Required
+     */
+    402: CreateTenDlcCampaignPaymentRequiredProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CreateTenDlcCampaignForbiddenProblem;
+    /**
+     * BRAND_NOT_FOUND: Brand Not Found; CAMPAIGN_NOT_FOUND: Campaign Not Found
+     */
+    404: CreateTenDlcCampaignNotFoundProblem;
+    /**
+     * IDEMPOTENCY_CONFLICT: Idempotency Conflict; INVALID_LIFECYCLE_STATE: Invalid Lifecycle State; ORGANIZATION_CLOSING: Organization is closing; INVALID_CAMPAIGN_STATE: Invalid Campaign State; CAMPAIGN_REGISTRATION_UNAVAILABLE: Campaign Registration Unavailable; PROMOTION_CODE_REJECTED: Promotion Code Rejected
+     */
+    409: CreateTenDlcCampaignConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; CAMPAIGN_VALIDATION_FAILED: Campaign Validation Failed
+     */
+    422: CreateTenDlcCampaignUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CreateTenDlcCampaignInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: CreateTenDlcCampaignBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: CreateTenDlcCampaignServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: CreateTenDlcCampaignGatewayTimeoutProblem;
+};
+
+export type CreateTenDlcCampaignError = CreateTenDlcCampaignErrors[keyof CreateTenDlcCampaignErrors];
+
+export type CreateTenDlcCampaignResponses = {
+    /**
+     * The request is awaiting registration settlement, or the campaign has started submission.
+     */
+    202: CreateTenDlcCampaignResponse;
+};
+
+export type CreateTenDlcCampaignResult = CreateTenDlcCampaignResponses[keyof CreateTenDlcCampaignResponses];
+
 export type GetTenDlcBrandOtpData = {
     body?: never;
     path: {
@@ -16758,6 +18752,495 @@ export type VerifyTenDlcBrandOtpResponses = {
 
 export type VerifyTenDlcBrandOtpResult = VerifyTenDlcBrandOtpResponses[keyof VerifyTenDlcBrandOtpResponses];
 
+export type ListTenDlcCampaignUseCasesData = {
+    body?: never;
+    path: {
+        organization_id: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organization_id}/10dlc/campaign-use-cases';
+};
+
+export type ListTenDlcCampaignUseCasesErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListTenDlcCampaignUseCasesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListTenDlcCampaignUseCasesInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: ListTenDlcCampaignUseCasesBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: ListTenDlcCampaignUseCasesServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: ListTenDlcCampaignUseCasesGatewayTimeoutProblem;
+};
+
+export type ListTenDlcCampaignUseCasesError = ListTenDlcCampaignUseCasesErrors[keyof ListTenDlcCampaignUseCasesErrors];
+
+export type ListTenDlcCampaignUseCasesResponses = {
+    /**
+     * The current campaign use-case catalog.
+     */
+    200: ListTenDlcCampaignUseCasesResponse;
+};
+
+export type ListTenDlcCampaignUseCasesResult = ListTenDlcCampaignUseCasesResponses[keyof ListTenDlcCampaignUseCasesResponses];
+
+export type ListTenDlcCampaignsData = {
+    body?: never;
+    path: {
+        organization_id: string;
+    };
+    query?: {
+        brandId?: string;
+        cursor?: string;
+        /**
+         * @default 25
+         */
+        limit?: number;
+        /**
+         * Filter by overall campaign status.
+         */
+        status?: ListTenDlcCampaignsStatusParam;
+        useCases?: string;
+    };
+    url: '/v1/organizations/{organization_id}/10dlc/campaigns';
+};
+
+export type ListTenDlcCampaignsErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListTenDlcCampaignsForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListTenDlcCampaignsInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: ListTenDlcCampaignsBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: ListTenDlcCampaignsServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: ListTenDlcCampaignsGatewayTimeoutProblem;
+};
+
+export type ListTenDlcCampaignsError = ListTenDlcCampaignsErrors[keyof ListTenDlcCampaignsErrors];
+
+export type ListTenDlcCampaignsResponses = {
+    /**
+     * A cursor-paginated campaign page.
+     */
+    200: ListTenDlcCampaignsResponse;
+};
+
+export type ListTenDlcCampaignsResult = ListTenDlcCampaignsResponses[keyof ListTenDlcCampaignsResponses];
+
+export type GetTenDlcCampaignData = {
+    body?: never;
+    path: {
+        campaignId: string;
+        organization_id: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}';
+};
+
+export type GetTenDlcCampaignErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetTenDlcCampaignForbiddenProblem;
+    /**
+     * CAMPAIGN_NOT_FOUND: Campaign Not Found
+     */
+    404: CampaignNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetTenDlcCampaignInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: GetTenDlcCampaignBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: GetTenDlcCampaignServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: GetTenDlcCampaignGatewayTimeoutProblem;
+};
+
+export type GetTenDlcCampaignError = GetTenDlcCampaignErrors[keyof GetTenDlcCampaignErrors];
+
+export type GetTenDlcCampaignResponses = {
+    /**
+     * The campaign.
+     */
+    200: GetTenDlcCampaignResponse;
+};
+
+export type GetTenDlcCampaignResult = GetTenDlcCampaignResponses[keyof GetTenDlcCampaignResponses];
+
+export type UpdateTenDlcCampaignData = {
+    body: UpdateTenDlcCampaignRequest;
+    headers: {
+        /**
+         * Identifies one campaign mutation across retries. UUIDs are recommended.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        campaignId: string;
+        organization_id: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}';
+};
+
+export type UpdateTenDlcCampaignErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: UpdateTenDlcCampaignBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * CAMPAIGN_REGISTRATION_PAYMENT_FAILED: Campaign Registration Payment Failed
+     */
+    402: CampaignRegistrationPaymentFailedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: UpdateTenDlcCampaignForbiddenProblem;
+    /**
+     * BRAND_NOT_FOUND: Brand Not Found; CAMPAIGN_NOT_FOUND: Campaign Not Found
+     */
+    404: UpdateTenDlcCampaignNotFoundProblem;
+    /**
+     * IDEMPOTENCY_CONFLICT: Idempotency Conflict; INVALID_LIFECYCLE_STATE: Invalid Lifecycle State; ORGANIZATION_CLOSING: Organization is closing; INVALID_CAMPAIGN_STATE: Invalid Campaign State; CAMPAIGN_REGISTRATION_UNAVAILABLE: Campaign Registration Unavailable
+     */
+    409: UpdateTenDlcCampaignConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; CAMPAIGN_VALIDATION_FAILED: Campaign Validation Failed
+     */
+    422: UpdateTenDlcCampaignUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: UpdateTenDlcCampaignInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpdateTenDlcCampaignBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpdateTenDlcCampaignServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: UpdateTenDlcCampaignGatewayTimeoutProblem;
+};
+
+export type UpdateTenDlcCampaignError = UpdateTenDlcCampaignErrors[keyof UpdateTenDlcCampaignErrors];
+
+export type UpdateTenDlcCampaignResponses = {
+    /**
+     * The campaign after a local save or a completed sample update.
+     */
+    200: UpdateTenDlcCampaignResponse;
+    /**
+     * The revised samples were accepted and are being applied at the registry. The campaign stays live on its current samples until they are.
+     */
+    202: UpdateTenDlcCampaignResponse;
+};
+
+export type UpdateTenDlcCampaignResult = UpdateTenDlcCampaignResponses[keyof UpdateTenDlcCampaignResponses];
+
+export type ResubmitTenDlcCampaignData = {
+    body: ResubmitTenDlcCampaignRequest;
+    headers: {
+        /**
+         * Identifies one campaign mutation across retries. UUIDs are recommended.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        campaignId: string;
+        organization_id: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit';
+};
+
+export type ResubmitTenDlcCampaignErrors = {
+    /**
+     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ResubmitTenDlcCampaignBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * CAMPAIGN_REGISTRATION_PAYMENT_FAILED: Campaign Registration Payment Failed; ENTITLEMENT_REQUIRED: Entitlement Required
+     */
+    402: ResubmitTenDlcCampaignPaymentRequiredProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ResubmitTenDlcCampaignForbiddenProblem;
+    /**
+     * BRAND_NOT_FOUND: Brand Not Found; CAMPAIGN_NOT_FOUND: Campaign Not Found
+     */
+    404: ResubmitTenDlcCampaignNotFoundProblem;
+    /**
+     * IDEMPOTENCY_CONFLICT: Idempotency Conflict; INVALID_LIFECYCLE_STATE: Invalid Lifecycle State; ORGANIZATION_CLOSING: Organization is closing; INVALID_CAMPAIGN_STATE: Invalid Campaign State; CAMPAIGN_REGISTRATION_UNAVAILABLE: Campaign Registration Unavailable
+     */
+    409: ResubmitTenDlcCampaignConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; CAMPAIGN_VALIDATION_FAILED: Campaign Validation Failed
+     */
+    422: ResubmitTenDlcCampaignUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ResubmitTenDlcCampaignInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: ResubmitTenDlcCampaignBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: ResubmitTenDlcCampaignServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: ResubmitTenDlcCampaignGatewayTimeoutProblem;
+};
+
+export type ResubmitTenDlcCampaignError = ResubmitTenDlcCampaignErrors[keyof ResubmitTenDlcCampaignErrors];
+
+export type ResubmitTenDlcCampaignResponses = {
+    /**
+     * The resubmission is awaiting registration settlement, or a campaign snapshot is available.
+     */
+    202: ResubmitTenDlcCampaignResponse;
+};
+
+export type ResubmitTenDlcCampaignResult = ResubmitTenDlcCampaignResponses[keyof ResubmitTenDlcCampaignResponses];
+
+export type ListTenDlcCampaignReviewHistoryData = {
+    body?: never;
+    path: {
+        campaignId: string;
+        organization_id: string;
+    };
+    query?: {
+        pageSize?: number;
+        pageToken?: string;
+    };
+    url: '/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history';
+};
+
+export type ListTenDlcCampaignReviewHistoryErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ListTenDlcCampaignReviewHistoryBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListTenDlcCampaignReviewHistoryForbiddenProblem;
+    /**
+     * CAMPAIGN_NOT_FOUND: Campaign Not Found
+     */
+    404: CampaignNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListTenDlcCampaignReviewHistoryInternalServerErrorProblem;
+    /**
+     * SERVICE_FAILURE: Service Failure; UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: ListTenDlcCampaignReviewHistoryBadGatewayProblem;
+    /**
+     * SERVICE_UNAVAILABLE: Service Temporarily Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: ListTenDlcCampaignReviewHistoryServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; SERVICE_TIMEOUT: Service Timeout
+     */
+    504: ListTenDlcCampaignReviewHistoryGatewayTimeoutProblem;
+};
+
+export type ListTenDlcCampaignReviewHistoryError = ListTenDlcCampaignReviewHistoryErrors[keyof ListTenDlcCampaignReviewHistoryErrors];
+
+export type ListTenDlcCampaignReviewHistoryResponses = {
+    /**
+     * A page of observed campaign review changes, newest first.
+     */
+    200: ListTenDlcCampaignReviewHistoryResponse;
+};
+
+export type ListTenDlcCampaignReviewHistoryResult = ListTenDlcCampaignReviewHistoryResponses[keyof ListTenDlcCampaignReviewHistoryResponses];
+
 export type ListAttachmentsData = {
     body?: never;
     path: {
@@ -16862,11 +19345,11 @@ export type UploadAttachmentData = {
      * Exactly two parts: JSON with contentType, sizeBytes, and optional filename and metadata, followed by the file bytes. sizeBytes must match the file length.
      */
     body: Blob | File;
-    headers: {
+    headers?: {
         /**
-         * Reuse the same key and request for retries.
+         * Identifies one logical mutation across retries.
          */
-        'idempotency-key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -16880,7 +19363,7 @@ export type UploadAttachmentData = {
 
 export type UploadAttachmentErrors = {
     /**
-     * HTTP_ERROR: Request Failed; INVALID_ATTACHMENT_REQUEST: Invalid Attachment Request
+     * HTTP_ERROR: Request Failed; INVALID_ATTACHMENT_REQUEST: Invalid Attachment Request; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: UploadAttachmentBadRequestProblem;
     /**
@@ -16894,7 +19377,7 @@ export type UploadAttachmentErrors = {
      */
     403: UploadAttachmentForbiddenProblem;
     /**
-     * ATTACHMENT_CONFLICT: Attachment Conflict; ATTACHMENT_UPLOAD_NOT_READY: Attachment Upload Not Ready
+     * ATTACHMENT_UPLOAD_NOT_READY: Attachment Upload Not Ready; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: UploadAttachmentConflictProblem;
     /**
@@ -16902,9 +19385,9 @@ export type UploadAttachmentErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
-    422: ValidationFailedProblem;
+    422: UploadAttachmentUnprocessableEntityProblem;
     /**
      * INVALID_AUTH_CONTEXT: Invalid Authentication Context
      *
@@ -16916,9 +19399,11 @@ export type UploadAttachmentErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: UploadAttachmentServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -17213,11 +19698,11 @@ export type ListMessagesResult = ListMessagesResponses[keyof ListMessagesRespons
 
 export type SendMessageData = {
     body: SendMessageRequest;
-    headers: {
+    headers?: {
         /**
-         * 1-255 visible ASCII characters. A retry with the same key and request returns the Message the first request saved, with Idempotent-Replayed: true, and saves nothing new. Within the same Space, the same key with a different request returns IDEMPOTENCY_KEY_REUSED.
+         * Identifies one logical mutation across retries.
          */
-        'idempotency-key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -17231,7 +19716,7 @@ export type SendMessageData = {
 
 export type SendMessageErrors = {
     /**
-     * INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version
+     * INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: SendMessageBadRequestProblem;
     /**
@@ -17253,7 +19738,7 @@ export type SendMessageErrors = {
      */
     404: SendMessageNotFoundProblem;
     /**
-     * ATTACHMENT_NOT_READY: Attachment Not Ready; SENDER_NOT_SENDABLE: Sender Not Sendable; SMS_CAMPAIGN_NOT_ELIGIBLE: SMS Campaign Not Eligible; EMAIL_ADMISSION_ENDED: Email Admission Ended; SPACE_NOT_SENDABLE: Space Not Sendable
+     * ATTACHMENT_NOT_READY: Attachment Not Ready; SENDER_NOT_SENDABLE: Sender Not Sendable; SMS_CAMPAIGN_NOT_ELIGIBLE: SMS Campaign Not Eligible; EMAIL_ADMISSION_ENDED: Email Admission Ended; SPACE_NOT_SENDABLE: Space Not Sendable; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: SendMessageConflictProblem;
     /**
@@ -17279,9 +19764,11 @@ export type SendMessageErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: SendMessageServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -17496,11 +19983,11 @@ export type GetMessageResult = GetMessageResponses[keyof GetMessageResponses];
 
 export type MarkMessageReadData = {
     body?: never;
-    headers: {
+    headers?: {
         /**
-         * 1-255 visible ASCII characters. A retry with the same key and request returns the Message the first request saved, with Idempotent-Replayed: true, and saves nothing new. Within the same Space, the same key with a different request returns IDEMPOTENCY_KEY_REUSED.
+         * Identifies one logical mutation across retries.
          */
-        'idempotency-key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -17518,7 +20005,7 @@ export type MarkMessageReadData = {
 
 export type MarkMessageReadErrors = {
     /**
-     * INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version
+     * INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: MarkMessageReadBadRequestProblem;
     /**
@@ -17536,7 +20023,7 @@ export type MarkMessageReadErrors = {
      */
     404: MarkMessageReadNotFoundProblem;
     /**
-     * SENDER_NOT_SENDABLE: Sender Not Sendable; SPACE_NOT_SENDABLE: Space Not Sendable; MESSAGE_NOT_READABLE: Message Not Readable
+     * SENDER_NOT_SENDABLE: Sender Not Sendable; SPACE_NOT_SENDABLE: Space Not Sendable; MESSAGE_NOT_READABLE: Message Not Readable; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: MarkMessageReadConflictProblem;
     /**
@@ -17548,7 +20035,7 @@ export type MarkMessageReadErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed
+     * OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
     422: MarkMessageReadUnprocessableEntityProblem;
     /**
@@ -17562,9 +20049,11 @@ export type MarkMessageReadErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: MarkMessageReadServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
@@ -17715,11 +20204,11 @@ export type ListSpacesResult = ListSpacesResponses[keyof ListSpacesResponses];
 
 export type CreateOrGetSpaceData = {
     body: CreateOrGetSpaceRequest;
-    headers: {
+    headers?: {
         /**
-         * Required for every platform; 1-255 visible ASCII characters. Reuse for retries. For email, the same key and initial participants retrieve the same Space, and a new key starts a separate conversation. SMS identifies its Space by participants, even with a new key. iMessage binds the key to the first participant as creator and the remaining unordered User IDs. Existing matching Spaces are reused.
+         * Identifies one logical mutation across retries.
          */
-        'idempotency-key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -17733,7 +20222,7 @@ export type CreateOrGetSpaceData = {
 
 export type CreateOrGetSpaceErrors = {
     /**
-     * HTTP_ERROR: Request Failed; INVALID_REQUEST: Invalid Request; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * HTTP_ERROR: Request Failed; INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateOrGetSpaceBadRequestProblem;
     /**
@@ -17751,9 +20240,9 @@ export type CreateOrGetSpaceErrors = {
      */
     404: UserNotFoundProblem;
     /**
-     * SPACE_AMBIGUOUS: Multiple Matching Spaces
+     * SPACE_AMBIGUOUS: Multiple Matching Spaces; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
-    409: SpaceAmbiguousProblem;
+    409: CreateOrGetSpaceConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -17763,7 +20252,7 @@ export type CreateOrGetSpaceErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * SPACE_REQUIRES_OWNED_AGENT: Space Requires Owned Agent; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed
+     * SPACE_REQUIRES_OWNED_AGENT: Space Requires Owned Agent; OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
     422: CreateOrGetSpaceUnprocessableEntityProblem;
     /**
@@ -17777,7 +20266,7 @@ export type CreateOrGetSpaceErrors = {
      */
     502: UpstreamFailureProblem;
     /**
-     * IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable; UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -18552,12 +21041,6 @@ export type GetUserResult = GetUserResponses[keyof GetUserResponses];
 
 export type DeleteProjectData = {
     body?: never;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * Project ID, prefixed with pho_prj_.
@@ -18570,9 +21053,9 @@ export type DeleteProjectData = {
 
 export type DeleteProjectErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version
      */
-    400: DeleteProjectBadRequestProblem;
+    400: InvalidApiVersionProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -18592,13 +21075,9 @@ export type DeleteProjectErrors = {
      */
     410: RetiredApiVersionProblem;
     /**
-     * PAYLOAD_TOO_LARGE: Payload Too Large
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    413: PayloadTooLargeProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: DeleteProjectUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -18698,12 +21177,6 @@ export type GetProjectResult = GetProjectResponses[keyof GetProjectResponses];
 
 export type UpdateProjectData = {
     body: UpdateProjectRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * Project ID, prefixed with pho_prj_.
@@ -18716,9 +21189,9 @@ export type UpdateProjectData = {
 
 export type UpdateProjectErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version
      */
-    400: UpdateProjectBadRequestProblem;
+    400: InvalidApiVersionProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -18742,9 +21215,9 @@ export type UpdateProjectErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: UpdateProjectUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -18844,12 +21317,6 @@ export type GetAgentProfileResult = GetAgentProfileResponses[keyof GetAgentProfi
 
 export type UpdateAgentProfileData = {
     body: UpdateAgentProfileRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * Project ID, prefixed with pho_prj_.
@@ -18862,9 +21329,9 @@ export type UpdateAgentProfileData = {
 
 export type UpdateAgentProfileErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version
      */
-    400: UpdateAgentProfileBadRequestProblem;
+    400: InvalidApiVersionProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -18888,9 +21355,9 @@ export type UpdateAgentProfileErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: UpdateAgentProfileUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -18922,12 +21389,6 @@ export type UpdateAgentProfileResult = UpdateAgentProfileResponses[keyof UpdateA
 
 export type ResetAgentProfileAvatarData = {
     body?: never;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * Project ID, prefixed with pho_prj_.
@@ -18940,9 +21401,9 @@ export type ResetAgentProfileAvatarData = {
 
 export type ResetAgentProfileAvatarErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version
      */
-    400: ResetAgentProfileAvatarBadRequestProblem;
+    400: InvalidApiVersionProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -18962,9 +21423,9 @@ export type ResetAgentProfileAvatarErrors = {
      */
     410: ResetAgentProfileAvatarGoneProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: ResetAgentProfileAvatarUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -18996,12 +21457,6 @@ export type ResetAgentProfileAvatarResult = ResetAgentProfileAvatarResponses[key
 
 export type CommitAgentProfileAvatarData = {
     body: CommitAgentProfileAvatarRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * Project ID, prefixed with pho_prj_.
@@ -19014,7 +21469,7 @@ export type CommitAgentProfileAvatarData = {
 
 export type CommitAgentProfileAvatarErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: CommitAgentProfileAvatarBadRequestProblem;
     /**
@@ -19040,9 +21495,9 @@ export type CommitAgentProfileAvatarErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: CommitAgentProfileAvatarUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -19210,11 +21665,11 @@ export type ListProjectApiKeysResult = ListProjectApiKeysResponses[keyof ListPro
 
 export type CreateProjectApiKeyData = {
     body: CreateProjectApiKeyRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -19228,7 +21683,7 @@ export type CreateProjectApiKeyData = {
 
 export type CreateProjectApiKeyErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateProjectApiKeyBadRequestProblem;
     /**
@@ -19246,9 +21701,9 @@ export type CreateProjectApiKeyErrors = {
      */
     404: ProjectNotFoundProblem;
     /**
-     * API_KEY_LIMIT_REACHED: API Key Limit Reached
+     * API_KEY_LIMIT_REACHED: API Key Limit Reached; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
-    409: ApiKeyLimitReachedProblem;
+    409: CreateProjectApiKeyConflictProblem;
     /**
      * PROJECT_DELETED: Project Deleted; RETIRED_API_VERSION: Retired API Version
      */
@@ -19270,9 +21725,11 @@ export type CreateProjectApiKeyErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateProjectApiKeyServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout
      */
@@ -19283,7 +21740,7 @@ export type CreateProjectApiKeyError = CreateProjectApiKeyErrors[keyof CreatePro
 
 export type CreateProjectApiKeyResponses = {
     /**
-     * The created key, with its secret. The secret is returned only in this response and in idempotent replays of it, and cannot be recovered through any other operation.
+     * The created key, with its display-once secret on initial creation or null on an idempotent replay. A client that lost the first response must recreate the key.
      */
     201: CreateProjectApiKeyResponse;
 };
@@ -19292,12 +21749,6 @@ export type CreateProjectApiKeyResult = CreateProjectApiKeyResponses[keyof Creat
 
 export type RevokeProjectApiKeyData = {
     body?: never;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * API key ID, prefixed with pho_sk_.
@@ -19314,7 +21765,7 @@ export type RevokeProjectApiKeyData = {
 
 export type RevokeProjectApiKeyErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: RevokeProjectApiKeyBadRequestProblem;
     /**
@@ -19336,9 +21787,9 @@ export type RevokeProjectApiKeyErrors = {
      */
     410: RevokeProjectApiKeyGoneProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: RevokeProjectApiKeyUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -19370,12 +21821,6 @@ export type RevokeProjectApiKeyResult = RevokeProjectApiKeyResponses[keyof Revok
 
 export type UpdateProjectApiKeyData = {
     body: UpdateProjectApiKeyRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * API key ID, prefixed with pho_sk_.
@@ -19392,7 +21837,7 @@ export type UpdateProjectApiKeyData = {
 
 export type UpdateProjectApiKeyErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: UpdateProjectApiKeyBadRequestProblem;
     /**
@@ -19422,9 +21867,9 @@ export type UpdateProjectApiKeyErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: UpdateProjectApiKeyUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -19744,9 +22189,337 @@ export type ListProjectSubscriptionsResponses = {
 
 export type ListProjectSubscriptionsResult = ListProjectSubscriptionsResponses[keyof ListProjectSubscriptionsResponses];
 
+export type ListDeveloperOtelLogsData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query: {
+        /**
+         * RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+         */
+        from: string;
+        /**
+         * RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+         */
+        to: string;
+        severityText?: string;
+        minimumSeverityNumber?: number;
+        bodyContains?: string;
+        traceId?: string;
+        spanId?: string;
+        limit?: number;
+        offset?: number;
+    };
+    url: '/v1/projects/{projectId}/developer/otel/logs';
+};
+
+export type ListDeveloperOtelLogsErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_QUERY: Invalid Developer OTel Query; FORBIDDEN_SQL: Forbidden Developer OTel SQL; INVALID_PARAMETER: Invalid Developer OTel Query Parameter; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ListDeveloperOtelLogsBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListDeveloperOtelLogsForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; RESOURCE_LIMIT: Developer OTel Query Resource Limit
+     */
+    422: ListDeveloperOtelLogsUnprocessableEntityProblem;
+    /**
+     * QUERY_CONCURRENCY_LIMIT: Query Concurrency Limit
+     */
+    429: QueryConcurrencyLimitProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListDeveloperOtelLogsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure; EXECUTION_FAILED: Developer OTel Query Execution Failed
+     */
+    502: ListDeveloperOtelLogsBadGatewayProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout; TIMEOUT: Developer OTel Query Timeout
+     */
+    504: ListDeveloperOtelLogsGatewayTimeoutProblem;
+};
+
+export type ListDeveloperOtelLogsError = ListDeveloperOtelLogsErrors[keyof ListDeveloperOtelLogsErrors];
+
+export type ListDeveloperOtelLogsResponses = {
+    /**
+     * A bounded page of Developer LogRecords.
+     */
+    200: ListDeveloperOtelLogsResponse;
+};
+
+export type ListDeveloperOtelLogsResult = ListDeveloperOtelLogsResponses[keyof ListDeveloperOtelLogsResponses];
+
+export type GetDeveloperOtelQuerySchemaData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/developer/otel/query';
+};
+
+export type GetDeveloperOtelQuerySchemaErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_QUERY: Invalid Developer OTel Query; FORBIDDEN_SQL: Forbidden Developer OTel SQL; INVALID_PARAMETER: Invalid Developer OTel Query Parameter; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetDeveloperOtelQuerySchemaBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetDeveloperOtelQuerySchemaForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; RESOURCE_LIMIT: Developer OTel Query Resource Limit
+     */
+    422: GetDeveloperOtelQuerySchemaUnprocessableEntityProblem;
+    /**
+     * QUERY_CONCURRENCY_LIMIT: Query Concurrency Limit
+     */
+    429: QueryConcurrencyLimitProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetDeveloperOtelQuerySchemaInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure; EXECUTION_FAILED: Developer OTel Query Execution Failed
+     */
+    502: GetDeveloperOtelQuerySchemaBadGatewayProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout; TIMEOUT: Developer OTel Query Timeout
+     */
+    504: GetDeveloperOtelQuerySchemaGatewayTimeoutProblem;
+};
+
+export type GetDeveloperOtelQuerySchemaError = GetDeveloperOtelQuerySchemaErrors[keyof GetDeveloperOtelQuerySchemaErrors];
+
+export type GetDeveloperOtelQuerySchemaResponses = {
+    /**
+     * The advanced query schema.
+     */
+    200: GetDeveloperOtelQuerySchemaResponse;
+};
+
+export type GetDeveloperOtelQuerySchemaResult = GetDeveloperOtelQuerySchemaResponses[keyof GetDeveloperOtelQuerySchemaResponses];
+
+export type ListDeveloperTracesData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query: {
+        /**
+         * RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+         */
+        from: string;
+        /**
+         * RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+         */
+        to: string;
+        requestId?: string;
+        apiKeyId?: string;
+        route?: string;
+        httpMethod?: string;
+        httpStatusCode?: number;
+        httpStatusClass?: ListDeveloperTracesHttpStatusClassParam;
+        status?: ListDeveloperTracesStatusParam;
+        type?: ListDeveloperTracesTypeParam;
+        minimumDurationMs?: number;
+        limit?: number;
+        offset?: number;
+    };
+    url: '/v1/projects/{projectId}/developer/otel/traces';
+};
+
+export type ListDeveloperTracesErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_QUERY: Invalid Developer OTel Query; FORBIDDEN_SQL: Forbidden Developer OTel SQL; INVALID_PARAMETER: Invalid Developer OTel Query Parameter; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ListDeveloperTracesBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListDeveloperTracesForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; RESOURCE_LIMIT: Developer OTel Query Resource Limit
+     */
+    422: ListDeveloperTracesUnprocessableEntityProblem;
+    /**
+     * QUERY_CONCURRENCY_LIMIT: Query Concurrency Limit
+     */
+    429: QueryConcurrencyLimitProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListDeveloperTracesInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure; EXECUTION_FAILED: Developer OTel Query Execution Failed
+     */
+    502: ListDeveloperTracesBadGatewayProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout; TIMEOUT: Developer OTel Query Timeout
+     */
+    504: ListDeveloperTracesGatewayTimeoutProblem;
+};
+
+export type ListDeveloperTracesError = ListDeveloperTracesErrors[keyof ListDeveloperTracesErrors];
+
+export type ListDeveloperTracesResponses = {
+    /**
+     * A bounded page of Developer trace summaries.
+     */
+    200: ListDeveloperTracesResponse;
+};
+
+export type ListDeveloperTracesResult = ListDeveloperTracesResponses[keyof ListDeveloperTracesResponses];
+
+export type GetDeveloperTraceData = {
+    body?: never;
+    path: {
+        projectId: string;
+        traceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/developer/otel/traces/{traceId}';
+};
+
+export type GetDeveloperTraceErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_QUERY: Invalid Developer OTel Query; FORBIDDEN_SQL: Forbidden Developer OTel SQL; INVALID_PARAMETER: Invalid Developer OTel Query Parameter; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetDeveloperTraceBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetDeveloperTraceForbiddenProblem;
+    /**
+     * DEVELOPER_TRACE_NOT_FOUND: Developer Trace Not Found
+     */
+    404: DeveloperTraceNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; RESOURCE_LIMIT: Developer OTel Query Resource Limit
+     */
+    422: GetDeveloperTraceUnprocessableEntityProblem;
+    /**
+     * QUERY_CONCURRENCY_LIMIT: Query Concurrency Limit
+     */
+    429: QueryConcurrencyLimitProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetDeveloperTraceInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure; EXECUTION_FAILED: Developer OTel Query Execution Failed
+     */
+    502: GetDeveloperTraceBadGatewayProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout; TIMEOUT: Developer OTel Query Timeout
+     */
+    504: GetDeveloperTraceGatewayTimeoutProblem;
+};
+
+export type GetDeveloperTraceError = GetDeveloperTraceErrors[keyof GetDeveloperTraceErrors];
+
+export type GetDeveloperTraceResponses = {
+    /**
+     * The stored OTLP trace.
+     */
+    200: GetDeveloperTraceResponse;
+};
+
+export type GetDeveloperTraceResult = GetDeveloperTraceResponses[keyof GetDeveloperTraceResponses];
+
 export type GetMessageMetricsBackfillData = {
     body?: never;
     path: {
+        /**
+         * The project whose metrics to read.
+         */
         projectId: string;
     };
     query?: never;
@@ -19800,6 +22573,9 @@ export type GetMessageMetricsBackfillResult = GetMessageMetricsBackfillResponses
 export type GetMessageMetricsSqlSchemaData = {
     body?: never;
     path: {
+        /**
+         * The project whose metrics to read.
+         */
         projectId: string;
     };
     query?: never;
@@ -19853,6 +22629,9 @@ export type GetMessageMetricsSqlSchemaResult = GetMessageMetricsSqlSchemaRespons
 export type QueryMessageMetricsData = {
     body: ClickHouseSqlQueryRequest;
     path: {
+        /**
+         * The project whose metrics to read.
+         */
         projectId: string;
     };
     query?: never;
@@ -19983,11 +22762,11 @@ export type ListProjectPlatformsResult = ListProjectPlatformsResponses[keyof Lis
 
 export type ConnectEmailDomainData = {
     body: ConnectEmailDomainRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -20001,7 +22780,7 @@ export type ConnectEmailDomainData = {
 
 export type ConnectEmailDomainErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: ConnectEmailDomainBadRequestProblem;
     /**
@@ -20023,7 +22802,7 @@ export type ConnectEmailDomainErrors = {
      */
     404: ProjectNotFoundProblem;
     /**
-     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; EMAIL_DOMAIN_ALREADY_CONNECTED: Email Domain Already Connected; EMAIL_DOMAIN_CAP_EXCEEDED: Email Domain Cap Exceeded; EMAIL_OWNERSHIP_HANDOFF_REQUIRED: Email Ownership Handoff Required
+     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; EMAIL_DOMAIN_ALREADY_CONNECTED: Email Domain Already Connected; EMAIL_DOMAIN_CAP_EXCEEDED: Email Domain Cap Exceeded; EMAIL_OWNERSHIP_HANDOFF_REQUIRED: Email Ownership Handoff Required; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: ConnectEmailDomainConflictProblem;
     /**
@@ -20049,7 +22828,7 @@ export type ConnectEmailDomainErrors = {
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -20156,11 +22935,11 @@ export type ListEmailRecommendationsData = {
     };
     query?: {
         /**
-         * The most domain observations to return in one page, from 1 to 200. Project and organization recommendations repeat on every page.
+         * The most domain observations to return in one page, from 1 to 200. Defaults to 50. Project and organization recommendations repeat on every page.
          */
         pageSize?: number;
         /**
-         * The `domainPage.nextPageToken` from the previous page. Omit it to get the first page.
+         * The `nextPageToken` from the previous page. Omit it to get the first page.
          */
         pageToken?: string;
     };
@@ -20169,9 +22948,9 @@ export type ListEmailRecommendationsData = {
 
 export type ListEmailRecommendationsErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListEmailRecommendationsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -20317,7 +23096,7 @@ export type ListFilteredVerificationCodesData = {
          */
         receivedBefore?: string;
         /**
-         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         * The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
          */
         pageSize?: number;
         /**
@@ -20330,9 +23109,9 @@ export type ListFilteredVerificationCodesData = {
 
 export type ListFilteredVerificationCodesErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListFilteredVerificationCodesBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -20555,7 +23334,7 @@ export type ListSharedLineAssignmentsData = {
          */
         includeReleased?: string;
         /**
-         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         * The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
          */
         pageSize?: number;
         /**
@@ -20568,9 +23347,9 @@ export type ListSharedLineAssignmentsData = {
 
 export type ListSharedLineAssignmentsErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListSharedLineAssignmentsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -20626,11 +23405,11 @@ export type ListSharedLineAssignmentsResult = ListSharedLineAssignmentsResponses
 
 export type CreateSharedLineAssignmentData = {
     body: CreateSharedLineAssignmentRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -20644,7 +23423,7 @@ export type CreateSharedLineAssignmentData = {
 
 export type CreateSharedLineAssignmentErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateSharedLineAssignmentBadRequestProblem;
     /**
@@ -20658,7 +23437,7 @@ export type CreateSharedLineAssignmentErrors = {
      */
     403: CreateSharedLineAssignmentForbiddenProblem;
     /**
-     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; IMESSAGE_MODE_DEDICATED: iMessage Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; ASSIGNMENT_EXISTS: Assignment Exists
+     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; IMESSAGE_MODE_DEDICATED: iMessage Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; ASSIGNMENT_EXISTS: Assignment Exists; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateSharedLineAssignmentConflictProblem;
     /**
@@ -20684,7 +23463,7 @@ export type CreateSharedLineAssignmentErrors = {
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; SHARED_LINE_POOL_EXHAUSTED: Shared Line Pool Exhausted
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; SHARED_LINE_POOL_EXHAUSTED: Shared Line Pool Exhausted; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -20864,11 +23643,11 @@ export type GetSharedLineAssignmentResult = GetSharedLineAssignmentResponses[key
 
 export type ProvisionImessageDedicatedLineData = {
     body: ProvisionImessageDedicatedLineRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -20882,7 +23661,7 @@ export type ProvisionImessageDedicatedLineData = {
 
 export type ProvisionImessageDedicatedLineErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: ProvisionImessageDedicatedLineBadRequestProblem;
     /**
@@ -20900,7 +23679,7 @@ export type ProvisionImessageDedicatedLineErrors = {
      */
     403: ProvisionImessageDedicatedLineForbiddenProblem;
     /**
-     * PROMOTION_CODE_REJECTED: Promotion Code Rejected; PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing
+     * PROMOTION_CODE_REJECTED: Promotion Code Rejected; PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: ProvisionImessageDedicatedLineConflictProblem;
     /**
@@ -20926,7 +23705,7 @@ export type ProvisionImessageDedicatedLineErrors = {
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -21044,7 +23823,7 @@ export type ListOperationsData = {
          */
         endedAfter?: string;
         /**
-         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         * The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
          */
         pageSize?: number;
         /**
@@ -21069,9 +23848,9 @@ export type ListOperationsData = {
 
 export type ListOperationsErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListOperationsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -21299,7 +24078,7 @@ export type ListResourcesData = {
          */
         ability?: ListResourcesAbility;
         /**
-         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         * The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
          */
         pageSize?: number;
         /**
@@ -21320,9 +24099,9 @@ export type ListResourcesData = {
 
 export type ListResourcesErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListResourcesBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -21566,7 +24345,7 @@ export type ListResourceFilteredVerificationCodesData = {
          */
         receivedBefore?: string;
         /**
-         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         * The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
          */
         pageSize?: number;
         /**
@@ -21579,9 +24358,9 @@ export type ListResourceFilteredVerificationCodesData = {
 
 export type ListResourceFilteredVerificationCodesErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListResourceFilteredVerificationCodesBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -21732,12 +24511,6 @@ export type CountResourceFilteredVerificationCodesResult = CountResourceFiltered
 
 export type UnassignSmsLineCampaignData = {
     body?: never;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * The project's ID, `pho_prj_…`.
@@ -21759,7 +24532,7 @@ export type UnassignSmsLineCampaignData = {
 
 export type UnassignSmsLineCampaignErrors = {
     /**
-     * SMS_CAMPAIGN_INVALID_REQUEST: Invalid SMS campaign request; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * SMS_CAMPAIGN_INVALID_REQUEST: Invalid SMS campaign request; INVALID_API_VERSION: Invalid API Version
      */
     400: UnassignSmsLineCampaignBadRequestProblem;
     /**
@@ -21784,10 +24557,6 @@ export type UnassignSmsLineCampaignErrors = {
      * RETIRED_API_VERSION: Retired API Version
      */
     410: RetiredApiVersionProblem;
-    /**
-     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: IdempotencyKeyReusedProblem;
     /**
      * RATE_LIMITED: Too Many Requests
      */
@@ -21818,7 +24587,7 @@ export type UnassignSmsLineCampaignError = UnassignSmsLineCampaignErrors[keyof U
 
 export type UnassignSmsLineCampaignResponses = {
     /**
-     * The original terminal operation on an authorized replay. No Retry-After is emitted.
+     * The terminal operation when the desired campaign state is already current. No Retry-After is emitted.
      */
     200: Operation;
     /**
@@ -21911,12 +24680,6 @@ export type GetSmsLineCampaignAssignmentResult = GetSmsLineCampaignAssignmentRes
 
 export type AssignSmsLineCampaignData = {
     body: AssignSmsLineCampaignRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * The project's ID, `pho_prj_…`.
@@ -21933,7 +24696,7 @@ export type AssignSmsLineCampaignData = {
 
 export type AssignSmsLineCampaignErrors = {
     /**
-     * SMS_CAMPAIGN_INVALID_REQUEST: Invalid SMS campaign request; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * SMS_CAMPAIGN_INVALID_REQUEST: Invalid SMS campaign request; INVALID_API_VERSION: Invalid API Version
      */
     400: AssignSmsLineCampaignBadRequestProblem;
     /**
@@ -21959,9 +24722,9 @@ export type AssignSmsLineCampaignErrors = {
      */
     410: RetiredApiVersionProblem;
     /**
-     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: AssignSmsLineCampaignUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * RATE_LIMITED: Too Many Requests
      */
@@ -21992,7 +24755,7 @@ export type AssignSmsLineCampaignError = AssignSmsLineCampaignErrors[keyof Assig
 
 export type AssignSmsLineCampaignResponses = {
     /**
-     * The original terminal operation on an authorized replay. No Retry-After is emitted.
+     * The terminal operation when the desired campaign state is already current. No Retry-After is emitted.
      */
     200: Operation;
     /**
@@ -22005,11 +24768,11 @@ export type AssignSmsLineCampaignResult = AssignSmsLineCampaignResponses[keyof A
 
 export type PurchaseSmsNumberData = {
     body: PurchaseSmsNumberRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -22023,7 +24786,7 @@ export type PurchaseSmsNumberData = {
 
 export type PurchaseSmsNumberErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: PurchaseSmsNumberBadRequestProblem;
     /**
@@ -22041,7 +24804,7 @@ export type PurchaseSmsNumberErrors = {
      */
     403: PurchaseSmsNumberForbiddenProblem;
     /**
-     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing
+     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: PurchaseSmsNumberConflictProblem;
     /**
@@ -22067,7 +24830,7 @@ export type PurchaseSmsNumberErrors = {
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -22236,11 +24999,11 @@ export type ListNumberCountriesResult = ListNumberCountriesResponses[keyof ListN
 
 export type ConnectTelegramBotData = {
     body: ConnectTelegramBotRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -22254,7 +25017,7 @@ export type ConnectTelegramBotData = {
 
 export type ConnectTelegramBotErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: ConnectTelegramBotBadRequestProblem;
     /**
@@ -22268,7 +25031,7 @@ export type ConnectTelegramBotErrors = {
      */
     403: ConnectTelegramBotForbiddenProblem;
     /**
-     * TELEGRAM_BOT_ALREADY_CONNECTED: Telegram Bot Already Connected; TELEGRAM_PROJECT_DELETED: Telegram Project Deleted; PROJECT_CLOSING: Project Is Closing; TELEGRAM_PROVISION_IN_PROGRESS: Telegram Provision In Progress
+     * TELEGRAM_BOT_ALREADY_CONNECTED: Telegram Bot Already Connected; TELEGRAM_PROJECT_DELETED: Telegram Project Deleted; PROJECT_CLOSING: Project Is Closing; TELEGRAM_PROVISION_IN_PROGRESS: Telegram Provision In Progress; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: ConnectTelegramBotConflictProblem;
     /**
@@ -22294,9 +25057,11 @@ export type ConnectTelegramBotErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: ConnectTelegramBotServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
@@ -22653,7 +25418,7 @@ export type ListVoiceProfilesData = {
          */
         default?: ListVoiceProfilesDefaultInput;
         /**
-         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         * The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
          */
         pageSize?: number;
         /**
@@ -22666,9 +25431,9 @@ export type ListVoiceProfilesData = {
 
 export type ListVoiceProfilesErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListVoiceProfilesBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -23703,11 +26468,11 @@ export type UpdateVoiceProfileOutboundAuthenticationResult = UpdateVoiceProfileO
 
 export type ConfigureVoiceProfileOutboundData = {
     body: ConfigureVoiceProfileOutboundRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -23725,7 +26490,7 @@ export type ConfigureVoiceProfileOutboundData = {
 
 export type ConfigureVoiceProfileOutboundErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: ConfigureVoiceProfileOutboundBadRequestProblem;
     /**
@@ -23747,7 +26512,7 @@ export type ConfigureVoiceProfileOutboundErrors = {
      */
     404: VoiceProfileNotFoundProblem;
     /**
-     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_OUTBOUND_CONFIGURED: Voice Outbound Already Configured
+     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_OUTBOUND_CONFIGURED: Voice Outbound Already Configured; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: ConfigureVoiceProfileOutboundConflictProblem;
     /**
@@ -23773,9 +26538,11 @@ export type ConfigureVoiceProfileOutboundErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: ConfigureVoiceProfileOutboundServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
@@ -23799,11 +26566,11 @@ export type ConfigureVoiceProfileOutboundResult = ConfigureVoiceProfileOutboundR
 
 export type RotateVoiceProfileOutboundCredentialData = {
     body: RotateVoiceProfileOutboundCredentialRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -23821,7 +26588,7 @@ export type RotateVoiceProfileOutboundCredentialData = {
 
 export type RotateVoiceProfileOutboundCredentialErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: RotateVoiceProfileOutboundCredentialBadRequestProblem;
     /**
@@ -23839,7 +26606,7 @@ export type RotateVoiceProfileOutboundCredentialErrors = {
      */
     404: VoiceProfileNotFoundProblem;
     /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_OUTBOUND_NOT_CONFIGURED: Voice Outbound Not Configured
+     * PROJECT_CLOSING: Project Is Closing; VOICE_PROFILE_VERSION_CONFLICT: Voice Profile Version Conflict; VOICE_OUTBOUND_OPERATION_PENDING: Voice Outbound Operation Pending; VOICE_OUTBOUND_NOT_CONFIGURED: Voice Outbound Not Configured; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: RotateVoiceProfileOutboundCredentialConflictProblem;
     /**
@@ -23865,9 +26632,11 @@ export type RotateVoiceProfileOutboundCredentialErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: RotateVoiceProfileOutboundCredentialServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
@@ -23878,7 +26647,7 @@ export type RotateVoiceProfileOutboundCredentialError = RotateVoiceProfileOutbou
 
 export type RotateVoiceProfileOutboundCredentialResponses = {
     /**
-     * The rotated password result and next profile version.
+     * The rotated password result and next profile version; an idempotent replay returns null for password.
      */
     200: RotateVoiceProfileOutboundCredentialResponse;
 };
@@ -23959,12 +26728,6 @@ export type GetProjectWhatsappPlatformResult = GetProjectWhatsappPlatformRespons
 
 export type DisconnectWhatsappBusinessAccountData = {
     body?: never;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * The project's ID, `pho_prj_…`.
@@ -23977,9 +26740,9 @@ export type DisconnectWhatsappBusinessAccountData = {
 
 export type DisconnectWhatsappBusinessAccountErrors = {
     /**
-     * IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version
      */
-    400: DisconnectWhatsappBusinessAccountBadRequestProblem;
+    400: InvalidApiVersionProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -24003,9 +26766,9 @@ export type DisconnectWhatsappBusinessAccountErrors = {
      */
     410: RetiredApiVersionProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: DisconnectWhatsappBusinessAccountUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * RATE_LIMITED: Too Many Requests
      */
@@ -24034,7 +26797,7 @@ export type DisconnectWhatsappBusinessAccountError = DisconnectWhatsappBusinessA
 
 export type DisconnectWhatsappBusinessAccountResponses = {
     /**
-     * The replayed disconnect operation is terminal.
+     * The disconnect operation is terminal.
      */
     200: Operation;
     /**
@@ -24127,15 +26890,24 @@ export type ListWhatsappAccountPhoneNumbersData = {
          */
         projectId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         */
+        pageSize?: number;
+        /**
+         * The `nextPageToken` from the previous page, sent with the same filters as that request. Omit it to get the first page.
+         */
+        pageToken?: string;
+    };
     url: '/v1/projects/{projectId}/platforms/whatsapp-business/account/phone-numbers';
 };
 
 export type ListWhatsappAccountPhoneNumbersErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListWhatsappAccountPhoneNumbersBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -24195,11 +26967,11 @@ export type ListWhatsappAccountPhoneNumbersResult = ListWhatsappAccountPhoneNumb
 
 export type CreateWhatsappVoipSenderData = {
     body: CreateWhatsappVoipSenderRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -24213,7 +26985,7 @@ export type CreateWhatsappVoipSenderData = {
 
 export type CreateWhatsappVoipSenderErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateWhatsappVoipSenderBadRequestProblem;
     /**
@@ -24235,7 +27007,7 @@ export type CreateWhatsappVoipSenderErrors = {
      */
     404: CreateWhatsappVoipSenderNotFoundProblem;
     /**
-     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; WHATSAPP_ACCOUNT_DISCONNECTING: WhatsApp Business Account Disconnecting; WHATSAPP_ACCOUNT_PROVISIONING: WhatsApp Business Account Has Provisioning Numbers; WHATSAPP_VOIP_SOURCE_ACTIVATING: WhatsApp VoIP Source Activating; WHATSAPP_SENDER_CONNECTED: WhatsApp Sender Connected; WHATSAPP_SENDER_PROVISIONING: WhatsApp Sender Provisioning; WHATSAPP_VOIP_SOURCE_RELEASING: WhatsApp VoIP Source Releasing
+     * PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; WHATSAPP_ACCOUNT_DISCONNECTING: WhatsApp Business Account Disconnecting; WHATSAPP_ACCOUNT_PROVISIONING: WhatsApp Business Account Has Provisioning Numbers; WHATSAPP_VOIP_SOURCE_ACTIVATING: WhatsApp VoIP Source Activating; WHATSAPP_SENDER_CONNECTED: WhatsApp Sender Connected; WHATSAPP_SENDER_PROVISIONING: WhatsApp Sender Provisioning; WHATSAPP_VOIP_SOURCE_RELEASING: WhatsApp VoIP Source Releasing; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateWhatsappVoipSenderConflictProblem;
     /**
@@ -24261,7 +27033,7 @@ export type CreateWhatsappVoipSenderErrors = {
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -24380,7 +27152,7 @@ export type ListWhatsappSharedLineAssignmentsData = {
          */
         includeReleased?: string;
         /**
-         * The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+         * The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
          */
         pageSize?: number;
         /**
@@ -24393,9 +27165,9 @@ export type ListWhatsappSharedLineAssignmentsData = {
 
 export type ListWhatsappSharedLineAssignmentsErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListWhatsappSharedLineAssignmentsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -24451,11 +27223,11 @@ export type ListWhatsappSharedLineAssignmentsResult = ListWhatsappSharedLineAssi
 
 export type CreateWhatsappSharedLineAssignmentData = {
     body: CreateWhatsappSharedLineAssignmentRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -24469,7 +27241,7 @@ export type CreateWhatsappSharedLineAssignmentData = {
 
 export type CreateWhatsappSharedLineAssignmentErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateWhatsappSharedLineAssignmentBadRequestProblem;
     /**
@@ -24483,7 +27255,7 @@ export type CreateWhatsappSharedLineAssignmentErrors = {
      */
     403: CreateWhatsappSharedLineAssignmentForbiddenProblem;
     /**
-     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; WHATSAPP_MODE_DEDICATED: WhatsApp Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; ASSIGNMENT_EXISTS: Assignment Exists
+     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; WHATSAPP_MODE_DEDICATED: WhatsApp Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; ASSIGNMENT_EXISTS: Assignment Exists; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateWhatsappSharedLineAssignmentConflictProblem;
     /**
@@ -24509,7 +27281,7 @@ export type CreateWhatsappSharedLineAssignmentErrors = {
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; SHARED_LINE_POOL_EXHAUSTED: Shared Line Pool Exhausted
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; SHARED_LINE_POOL_EXHAUSTED: Shared Line Pool Exhausted; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -24689,11 +27461,11 @@ export type GetWhatsappSharedLineAssignmentResult = GetWhatsappSharedLineAssignm
 
 export type ProvisionWhatsappDedicatedLineData = {
     body: ProvisionWhatsappDedicatedLineRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -24707,7 +27479,7 @@ export type ProvisionWhatsappDedicatedLineData = {
 
 export type ProvisionWhatsappDedicatedLineErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: ProvisionWhatsappDedicatedLineBadRequestProblem;
     /**
@@ -24725,7 +27497,7 @@ export type ProvisionWhatsappDedicatedLineErrors = {
      */
     403: ProvisionWhatsappDedicatedLineForbiddenProblem;
     /**
-     * PROMOTION_CODE_REJECTED: Promotion Code Rejected; PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing
+     * PROMOTION_CODE_REJECTED: Promotion Code Rejected; PROJECT_CLOSING: Project Is Closing; PROJECT_INITIALIZING: Project Initializing; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: ProvisionWhatsappDedicatedLineConflictProblem;
     /**
@@ -24751,7 +27523,7 @@ export type ProvisionWhatsappDedicatedLineErrors = {
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
@@ -24933,7 +27705,7 @@ export type ListWebhookDestinationsData = {
          */
         pageSize?: number;
         /**
-         * `nextPageToken` from the previous page. Omit it for the first page. Keep the same `pageSize`, or leave it out.
+         * `nextPageToken` from the previous page. Omit it for the first page. `pageSize` may change between pages.
          */
         pageToken?: string;
     };
@@ -24942,7 +27714,7 @@ export type ListWebhookDestinationsData = {
 
 export type ListWebhookDestinationsErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
     400: ListWebhookDestinationsBadRequestProblem;
     /**
@@ -24994,11 +27766,11 @@ export type ListWebhookDestinationsResult = ListWebhookDestinationsResponses[key
 
 export type CreateWebhookDestinationData = {
     body: CreateWebhookDestinationRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -25012,7 +27784,7 @@ export type CreateWebhookDestinationData = {
 
 export type CreateWebhookDestinationErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateWebhookDestinationBadRequestProblem;
     /**
@@ -25026,9 +27798,9 @@ export type CreateWebhookDestinationErrors = {
      */
     403: CreateWebhookDestinationForbiddenProblem;
     /**
-     * FAILED_PRECONDITION: Failed Precondition
+     * FAILED_PRECONDITION: Failed Precondition; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
-    409: FailedPreconditionProblem;
+    409: CreateWebhookDestinationConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -25050,9 +27822,11 @@ export type CreateWebhookDestinationErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateWebhookDestinationServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
@@ -25063,7 +27837,7 @@ export type CreateWebhookDestinationError = CreateWebhookDestinationErrors[keyof
 
 export type CreateWebhookDestinationResponses = {
     /**
-     * The created destination and its signing secret.
+     * The created destination and its one-time signing secret, or a null signing secret on an idempotent replay.
      */
     201: CreateWebhookDestinationResponse;
 };
@@ -25216,12 +27990,6 @@ export type GetWebhookDestinationResult = GetWebhookDestinationResponses[keyof G
 
 export type UpdateWebhookDestinationData = {
     body: UpdateWebhookDestinationRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * ID of the webhook destination.
@@ -25238,7 +28006,7 @@ export type UpdateWebhookDestinationData = {
 
 export type UpdateWebhookDestinationErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: UpdateWebhookDestinationBadRequestProblem;
     /**
@@ -25264,9 +28032,9 @@ export type UpdateWebhookDestinationErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: UpdateWebhookDestinationUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -25298,12 +28066,6 @@ export type UpdateWebhookDestinationResult = UpdateWebhookDestinationResponses[k
 
 export type RetryWebhookDeliveryData = {
     body: RetryWebhookDeliveryRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * ID of the webhook destination.
@@ -25320,9 +28082,9 @@ export type RetryWebhookDeliveryData = {
 
 export type RetryWebhookDeliveryErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version
      */
-    400: RetryWebhookDeliveryBadRequestProblem;
+    400: InvalidApiVersionProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -25380,11 +28142,11 @@ export type RetryWebhookDeliveryResult = RetryWebhookDeliveryResponses[keyof Ret
 
 export type RotateWebhookSigningSecretData = {
     body: RotateWebhookSigningSecretRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -25402,7 +28164,7 @@ export type RotateWebhookSigningSecretData = {
 
 export type RotateWebhookSigningSecretErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: RotateWebhookSigningSecretBadRequestProblem;
     /**
@@ -25419,6 +28181,10 @@ export type RotateWebhookSigningSecretErrors = {
      * WEBHOOK_DESTINATION_NOT_FOUND: Webhook Destination Not Found
      */
     404: WebhookDestinationNotFoundProblem;
+    /**
+     * IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     */
+    409: IdempotencyRequestInProgressProblem;
     /**
      * WEBHOOK_DESTINATION_DELETED: Webhook Destination Deleted; RETIRED_API_VERSION: Retired API Version
      */
@@ -25440,9 +28206,11 @@ export type RotateWebhookSigningSecretErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: RotateWebhookSigningSecretServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
@@ -25453,7 +28221,7 @@ export type RotateWebhookSigningSecretError = RotateWebhookSigningSecretErrors[k
 
 export type RotateWebhookSigningSecretResponses = {
     /**
-     * The new signing secret.
+     * The rotated signing secret, or a null signing secret on an idempotent replay.
      */
     200: RotateWebhookSigningSecretResponse;
 };

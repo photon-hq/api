@@ -15,13 +15,14 @@ rust-version = "1.88"
 anyhow = "=1.0.105"
 bytes = "1.12.1"
 hmac-sha256 = "1.1.15"
+http = "1.2"
 httpdate = "1.0.3"
 rand = "0.10.2"
 reqwest = { version = "0.13.4", default-features = false, features = ["json", "query", "rustls"] }
 secrecy = "0.10.3"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.151", features = ["float_roundtrip"] }
-spargen = { git = "https://github.com/photon-hq/spargen.git", rev = "55d80f1f870dbf4758b92c035001e829ca357eeb", default-features = false }
+spargen = { git = "https://github.com/photon-hq/spargen.git", rev = "6c47ee97693a475618a4e0f092977c662fe1e0c4", default-features = false }
 standardwebhooks = "1.0.1"
 syn = { version = "=3.0.10", features = ["full", "extra-traits", "visit-mut"] }
 proc-macro2 = { version = "=1.0.107", features = ["span-locations"] }

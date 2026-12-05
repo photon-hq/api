@@ -136,8 +136,7 @@ members the endpoint declares:
 - `query`: query parameters, such as `{ pageSize: 10 }`.
 - `headers`: header parameters, under the contract's names. Where the contract
   spells the header `Idempotency-Key`, write it `idempotencyKey`; other header
-  names are written as the contract spells them, such as
-  `"idempotency-key"` for `uploadAttachment`.
+  names are written as the contract spells them.
 - `body`: the request body.
 
 Other names are the contract's own, which are camelCase. A method resolves to the response
@@ -152,8 +151,7 @@ Each method takes one input model from `photon_api.rpc_generated`, named
 after the operation: `ListProjectsInput` for `listProjects`. Build it with
 `model_validate` from a dictionary that uses the contract's names, with
 `path`, `query`, `headers`, and `body` keys as the endpoint declares. Header
-names are spelled as the contract spells them, such as `"Idempotency-Key"`, or
-`"idempotency-key"` for `uploadAttachment`.
+names are spelled as the contract spells them, such as `"Idempotency-Key"`.
 
 Building the input checks types and required fields and raises
 `pydantic.ValidationError` if they do not match. Responses are Pydantic models
@@ -288,7 +286,10 @@ with Photon(headers={"Authorization": f"Bearer {api_key}"}) as photon:
 ```
 
 ```rust Rust
-use photon_ai_api::{CreateProjectResponse, Credential, PhotonClientBuilder, SecretString, types};
+use photon_ai_api::{
+    CreateProjectParams, CreateProjectResponse, Credential, PhotonClientBuilder, SecretString,
+    types,
+};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -306,8 +307,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     // Any unique key works; this one is 32 random hex digits.
     let idempotency_key = format!("{:032x}", rand::random::<u128>());
+    let params = CreateProjectParams::default().idempotency_key(idempotency_key);
     let response = client
-        .create_project(idempotency_key, organization_id, &body)
+        .create_project(organization_id, Some(params), &body)
         .await
         .map_err(|error| format!("{error:?}"))?
         .into_inner();
@@ -377,6 +379,23 @@ sends the same request.
   `UploadFile::new(data, content_type)` and an optional `.filename(name)`.
 - **Go**: `Body` is a `*photonapi.UploadFile` with `Data`, `ContentType`, and an
   optional `Filename`.
+
+An upload can also carry `metadata`: a JSON object of your own keys, such as an
+order ID, that the API stores with the attachment and returns on it. The
+upload is the only time to set it. The client sends it in the JSON part, and
+derives the boundary from that part as well, so a retry with the same
+idempotency key and metadata still sends the same request. An empty object
+sends no metadata.
+
+- **TypeScript**: `metadata` is an object beside `body`, such as
+  `metadata: { orderId: "A-1234" }`.
+- **Python**: `metadata` is a `dict` beside `body` in the input, such as
+  `"metadata": {"orderId": "A-1234"}`.
+- **Rust**: `.metadata(entries)` on the `UploadFile` takes `(key, value)` pairs
+  with `serde_json::Value` values, or a `serde_json::Map`, such as
+  `.metadata([("orderId", json!("A-1234"))])`.
+- **Go**: `Metadata` is a `map[string]any` beside `Body` in the params, such as
+  `Metadata: map[string]any{"orderId": "A-1234"}`.
 
 The Upload attachment page of the SDK reference shows a complete call in each
 language.

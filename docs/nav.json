@@ -80,13 +80,20 @@
             "api-client/sdk/organizations/list-service-identities",
             "api-client/sdk/organizations/list-service-identity-credentials",
             "api-client/sdk/organizations/list-service-identity-permissions",
+            "api-client/sdk/organizations/list-ten-dlc-brands",
+            "api-client/sdk/organizations/list-ten-dlc-campaign-review-history",
+            "api-client/sdk/organizations/list-ten-dlc-campaigns",
+            "api-client/sdk/organizations/list-ten-dlc-campaign-use-cases",
             "api-client/sdk/organizations/check-organization-deletion",
             "api-client/sdk/organizations/get-current-organization",
             "api-client/sdk/organizations/get-organization",
             "api-client/sdk/organizations/get-organization-oauth-client",
             "api-client/sdk/organizations/get-service-identity",
+            "api-client/sdk/organizations/get-service-identity-credential",
             "api-client/sdk/organizations/get-sso-subscription",
+            "api-client/sdk/organizations/get-ten-dlc-brand",
             "api-client/sdk/organizations/get-ten-dlc-brand-otp",
+            "api-client/sdk/organizations/get-ten-dlc-campaign",
             "api-client/sdk/organizations/accept-organization-invitation",
             "api-client/sdk/organizations/cancel-sso-subscription",
             "api-client/sdk/organizations/commit-organization-avatar",
@@ -96,11 +103,18 @@
             "api-client/sdk/organizations/create-organization-oauth-client",
             "api-client/sdk/organizations/create-service-identity",
             "api-client/sdk/organizations/create-service-identity-api-key",
+            "api-client/sdk/organizations/create-service-identity-m2m-client",
+            "api-client/sdk/organizations/create-ten-dlc-brand",
+            "api-client/sdk/organizations/create-ten-dlc-campaign",
             "api-client/sdk/organizations/leave-organization",
             "api-client/sdk/organizations/preview-organization-invitation",
             "api-client/sdk/organizations/resend-organization-invitation",
+            "api-client/sdk/organizations/resubmit-ten-dlc-campaign",
             "api-client/sdk/organizations/revoke-organization-invitation",
+            "api-client/sdk/organizations/revoke-organization-oauth-client-previous-secret",
+            "api-client/sdk/organizations/revoke-service-identity-credential-previous-secret",
             "api-client/sdk/organizations/rotate-organization-oauth-client-secret",
+            "api-client/sdk/organizations/rotate-service-identity-credential-secret",
             "api-client/sdk/organizations/subscribe-sso",
             "api-client/sdk/organizations/transfer-organization-ownership",
             "api-client/sdk/organizations/trigger-ten-dlc-brand-otp",
@@ -108,9 +122,12 @@
             "api-client/sdk/organizations/update-organization-member-role",
             "api-client/sdk/organizations/update-organization-oauth-client",
             "api-client/sdk/organizations/update-service-identity",
+            "api-client/sdk/organizations/update-ten-dlc-brand",
+            "api-client/sdk/organizations/update-ten-dlc-campaign",
             "api-client/sdk/organizations/verify-ten-dlc-brand-otp",
             "api-client/sdk/organizations/close-organization",
             "api-client/sdk/organizations/delete-organization-oauth-client",
+            "api-client/sdk/organizations/delete-service-identity-credential",
             "api-client/sdk/organizations/remove-organization-avatar",
             "api-client/sdk/organizations/remove-organization-member",
             {
@@ -148,6 +165,8 @@
           "root": "api-client/sdk/projects/index",
           "pages": [
             "api-client/sdk/projects/list-attachments",
+            "api-client/sdk/projects/list-developer-otel-logs",
+            "api-client/sdk/projects/list-developer-traces",
             "api-client/sdk/projects/list-messages",
             "api-client/sdk/projects/list-project-api-keys",
             "api-client/sdk/projects/list-spaces",
@@ -162,6 +181,8 @@
             "api-client/sdk/projects/download-attachment",
             "api-client/sdk/projects/get",
             "api-client/sdk/projects/get-attachment",
+            "api-client/sdk/projects/get-developer-otel-query-schema",
+            "api-client/sdk/projects/get-developer-trace",
             "api-client/sdk/projects/get-message",
             "api-client/sdk/projects/get-message-metrics-backfill",
             "api-client/sdk/projects/get-message-metrics-sql-schema",
@@ -286,14 +307,6 @@
                 }
               ]
             }
-          ]
-        },
-        {
-          "group": "System",
-          "root": "api-client/sdk/system/index",
-          "pages": [
-            "api-client/sdk/system/create-app-installation-request",
-            "api-client/sdk/system/redeem-app-installation-delivery"
           ]
         }
       ]

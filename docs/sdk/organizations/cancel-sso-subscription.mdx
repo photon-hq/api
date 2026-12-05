@@ -131,7 +131,7 @@ The organization's ID (pho_org_...).
 
 **`202`** SSO cancellation request accepted. It ends the subscription right away; the unused days after today become organization credit, never a card refund. Refused while SSO is still required. CancelSsoSubscriptionResponse
 
-Headers: `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="accepted" type={"boolean"} required>
 

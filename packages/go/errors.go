@@ -52,17 +52,19 @@ type APIError struct {
 	OperationID string
 	StatusCode  int
 	// Problem is nil when the body is not a problem document.
-	Problem   *Problem
-	Header    http.Header
-	RequestID string
+	Problem        *Problem
+	Header         http.Header
+	RequestID      string
+	IdempotencyKey string
 	// Body is the response body, capped at 64 KiB.
 	Body []byte
 }
 
-func newAPIError(operationID string, resp *http.Response, body []byte, requestID string) *APIError {
+func newAPIError(operationID string, resp *http.Response, body []byte, requestID, idempotencyKey string) *APIError {
 	e := &APIError{
 		OperationID: operationID, StatusCode: resp.StatusCode,
-		Header: resp.Header.Clone(), RequestID: requestID, Body: body,
+		Header: resp.Header.Clone(), RequestID: requestID,
+		IdempotencyKey: idempotencyKey, Body: body,
 	}
 	var problem Problem
 	if json.Unmarshal(body, &problem) == nil && (problem.Code != "" || problem.Title != "" || problem.Type != "") {
@@ -102,8 +104,9 @@ func (e *APIError) Code() string {
 
 // TransportError wraps a failure to send a request or read its response.
 type TransportError struct {
-	OperationID string
-	Err         error
+	OperationID    string
+	IdempotencyKey string
+	Err            error
 }
 
 func (e *TransportError) Error() string {

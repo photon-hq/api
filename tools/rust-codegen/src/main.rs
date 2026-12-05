@@ -8,6 +8,7 @@ use anyhow::{Context, Result, bail, ensure};
 use spargen::{Build, CargoIntegration, Code, Diagnostic, Outcome, Report, Severity, Spec};
 
 mod file_upload;
+mod idempotency;
 mod share_models;
 
 const SPEC_PATH: &str = "openapi/sdk.json";
@@ -108,6 +109,7 @@ impl Drop for Scratch {
 struct SpargenInput {
     scratch: Scratch,
     uploads: Vec<String>,
+    idempotent_ops: Vec<String>,
 }
 
 impl SpargenInput {
@@ -116,10 +118,12 @@ impl SpargenInput {
             &fs::read_to_string(SPEC_PATH).context("failed to read the SDK input")?,
         )
         .context("the SDK input is not JSON")?;
+        let idempotent_ops = idempotency::operations(&document)?;
         let uploads = file_upload::restore_content_type(&mut document)?;
         let input = Self {
             scratch: Scratch::new()?,
             uploads,
+            idempotent_ops,
         };
         let spec = input.scratch.0.join(SPEC_PATH);
         fs::create_dir(spec.parent().context("the spec path has a directory")?)?;
@@ -190,6 +194,31 @@ fn add_backend_setter(source: &str) -> Result<String> {
     ))
 }
 
+const CLIENT_ASSEMBLE: &str = "            fn assemble(
+                http: reqwest::Client,
+                backend: Arc<dyn HttpBackend>,
+                base_url: &str,
+            ) -> Result<Self, Error<Infallible>> {
+                let base_url = Url::parse(base_url)";
+
+fn wrap_assemble_backend(source: &str) -> Result<String> {
+    ensure!(
+        source.matches(CLIENT_ASSEMBLE).count() == 1,
+        "expected one ClientCore::assemble in Spargen's output"
+    );
+    Ok(source.replacen(
+        CLIENT_ASSEMBLE,
+        "            fn assemble(
+                http: reqwest::Client,
+                backend: Arc<dyn HttpBackend>,
+                base_url: &str,
+            ) -> Result<Self, Error<Infallible>> {
+                let backend = crate::client::wrap_idempotent_fallback(backend);
+                let base_url = Url::parse(base_url)",
+        1,
+    ))
+}
+
 /// Generate the Rust client and post-process it in the scratch directory, and
 /// return its source. Nothing is written to the committed client here, so a
 /// step that fails leaves it unchanged.
@@ -214,6 +243,8 @@ fn generate() -> Result<(Report, String)> {
         "Self::with_client(crate::client::build_default_client(reqwest::Client::builder()).map_err(crate::Error::request_construction)?, base_url)",
     );
     let source = file_upload::rewrite(&source, &input.uploads)?;
+    let source = idempotency::rewrite(&source, &input.idempotent_ops)?;
+    let source = wrap_assemble_backend(&source)?;
     let source = remove_unexpected_cfgs_allowance(&add_backend_setter(&source)?)?;
     println!(
         "shared {} of {} Rust model definitions in {} passes; kept {} request models distinct; shared {} of {} header definitions",

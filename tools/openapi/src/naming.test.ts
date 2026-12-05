@@ -351,6 +351,27 @@ test("TypeScript names must be components, their read-only splits or operation-d
   ]);
 });
 
+test("a top-level Rust item named after its operation passes beside a component spelled with the operation's acronym", () => {
+  const contract: JsonObject = {
+    openapi: "3.1.0",
+    paths: { "/clients": { post: { operationId: "createM2MClient" } } },
+    components: { schemas: { CreateM2MClientResponse: { type: "object" } } },
+  };
+  const source = [
+    "pub mod types {",
+    "    pub struct CreateM2MClientResponse {}",
+    "}",
+    "pub struct CreateM2mClientParams {}",
+    "pub enum CreateM2mClientResponse {}",
+    "pub enum CreateM2mClientError {}",
+  ].join("\n");
+  assert.deepEqual(checkRustNaming(contract, source), []);
+  const recased = source.replace("    pub struct CreateM2MClientResponse {}", "    pub struct CreateM2mClientResponse {}");
+  assert.deepEqual(checkRustNaming(contract, recased).map(({ rule, name }) => [rule, name]), [
+    ["component-case", "CreateM2mClientResponse"],
+  ]);
+});
+
 test("Rust names must be components or operation-derived; positional items fail", () => {
   const named = fixture("named");
   const clean = [

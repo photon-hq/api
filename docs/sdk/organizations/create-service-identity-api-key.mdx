@@ -193,7 +193,7 @@ Your name for the credential, shown in listServiceIdentityCredentials, 1 to 256 
 
 **`200`** Replay under the same Idempotency-Key: the key, and `secret: null`. CreateServiceIdentityApiKeyResponse
 
-Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="clientId" type={"string | null"} required>
 The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
@@ -241,7 +241,7 @@ The current secret's last characters.
 
 **`201`** The key, returned once as `secret`. CreateServiceIdentityApiKeyCreatedResponse
 
-Headers: `ETag`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="clientId" type={"string | null"} required>
 The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.

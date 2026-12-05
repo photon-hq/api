@@ -6,7 +6,7 @@ description: "Create payment method checkout: createOrganizationPaymentMethodChe
 
 `POST /v1/organizations/{organizationId}/billing/checkout`
 
-Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; supply one to make retries safe. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
+Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -124,7 +124,7 @@ The organization being billed.
 
 **`200`** Hosted card-capture page for the organization. CreateOrganizationPaymentMethodCheckoutResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="checkoutUrl" type={"string (uri)"} required>
 Hosted Stripe page; send the user here.

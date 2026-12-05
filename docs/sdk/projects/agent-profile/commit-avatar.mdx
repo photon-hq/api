@@ -6,7 +6,7 @@ description: "Commit agent avatar: commitAgentProfileAvatar in the TypeScript, P
 
 `PUT /v1/projects/{projectId}/agent-profile/avatar`
 
-Commits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile.
+Commits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.agent_profile.commit_avatar(input: CommitAgentProfileAvatarInput
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.commit_agent_profile_avatar(idempotency_key: String, project_id: String, body: &types::CommitAgentProfileAvatarRequest).await -> Result<ResponseValue<types::AgentProfile>, Error<CommitAgentProfileAvatarError>>
+client.commit_agent_profile_avatar(project_id: String, body: &types::CommitAgentProfileAvatarRequest).await -> Result<ResponseValue<types::AgentProfile>, Error<CommitAgentProfileAvatarError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.projects.agentProfile.commitAvatar({
   path: {
     projectId: "projectId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     uploadId: "uploadId",
   },
@@ -63,9 +60,6 @@ result = photon.projects.agent_profile.commit_avatar(
         "path": {
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "uploadId": "uploadId",
         },
@@ -82,7 +76,6 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .commit_agent_profile_avatar(
-        "idempotencyKey".to_owned(),
         "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "uploadId": "uploadId",
@@ -111,7 +104,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.AgentProfile.CommitAvatar(ctx, &photonapi.CommitAgentProfileAvatarParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "projectId",
 	Body: body,
 })
@@ -138,10 +130,6 @@ _ = result
 
 <ParamField header="Photon-Version" type={"PhotonVersion"}>
 Selects the API contract date. Without it, the request is served as 2026-07-01.
-</ParamField>
-
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>

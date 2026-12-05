@@ -138,7 +138,7 @@ The project's ID, `pho_prj_…`.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-The most items to return in one page, from 1 to 200. A page may hold fewer; only an absent `nextPageToken` marks the last page.
+The most items to return in one page, from 1 to 200. Defaults to 50. A page may hold fewer; only an absent `nextPageToken` marks the last page.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
@@ -153,7 +153,7 @@ The `nextPageToken` from the previous page, sent with the same filters as that r
 Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+Pass it as `pageToken` to get the next page. Omitted on the last page.
 </ResponseField>
 
 <ResponseField name="profiles" type={"array of VoiceProfile"} required>

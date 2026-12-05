@@ -6,7 +6,7 @@ description: "Configure Voice outbound credential: configureVoiceProfileOutbound
 
 `POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
 
-Configures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project.
+Configures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable: an idempotent replay returns null for authentication.password, so if the initial response is lost the client must call POST /v1/projects/&#123;projectId&#125;/platforms/voice/profiles/&#123;profileId&#125;/outbound/rotate to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.platforms.configure_voice_profile_outbound(input: ConfigureVoice
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.configure_voice_profile_outbound(idempotency_key: String, profile_id: String, project_id: String, body: &types::ConfigureVoiceProfileOutboundRequest).await -> Result<ResponseValue<ConfigureVoiceProfileOutboundResponse>, Error<ConfigureVoiceProfileOutboundError>>
+client.configure_voice_profile_outbound(profile_id: String, project_id: String, params: Option<ConfigureVoiceProfileOutboundParams>, body: &types::ConfigureVoiceProfileOutboundRequest).await -> Result<ResponseValue<ConfigureVoiceProfileOutboundResponse>, Error<ConfigureVoiceProfileOutboundError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.projects.platforms.configureVoiceProfileOutbound({
   path: {
     profileId: "profileId",
     projectId: "projectId",
-  },
-  headers: {
-    idempotencyKey: "idempotencyKey",
   },
   body: {
     authentication: {
@@ -68,9 +65,6 @@ result = photon.projects.platforms.configure_voice_profile_outbound(
             "profileId": "profileId",
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "authentication": {
                 "algorithm": "sha-256",
@@ -90,9 +84,9 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .configure_voice_profile_outbound(
-        "idempotencyKey".to_owned(),
         "profileId".to_owned(),
         "projectId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "authentication": {
                 "algorithm": "sha-256",
@@ -126,7 +120,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.Platforms.ConfigureVoiceProfileOutbound(ctx, &photonapi.ConfigureVoiceProfileOutboundParams{
-	IdempotencyKey: "idempotencyKey",
 	ProfileID: "profileId",
 	ProjectID: "projectId",
 	Body: body,
@@ -198,7 +191,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -226,7 +219,7 @@ The profile's current `version`. Refused if the profile has changed since.
 
 **`200`** An idempotent replay with an explicit null password. ConfigureVoiceProfileOutboundResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="outbound" type={"SipOutboundConfiguration"} required>
 
@@ -242,7 +235,7 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 
 **`201`** The configured outbound connection and display-once password. ConfigureVoiceProfileOutboundResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="outbound" type={"SipOutboundConfiguration"} required>
 

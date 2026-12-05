@@ -10,6 +10,7 @@ import platform
 import random
 import sys
 import time
+import uuid
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -42,6 +43,7 @@ class RequestOptions(TypedDict, total=False):
 
 
 RETRYABLE_STATUSES = frozenset({408, 429, 502, 503, 504})
+IDEMPOTENT_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE"})
 DEFAULT_MAX_RETRY_AFTER = 60.0
 
 
@@ -81,6 +83,7 @@ class OperationSpec:
     raw_request: bool = False
     file_upload: bool = False
     accept_media_types: tuple[str, ...] = ()
+    idempotent: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,16 +142,40 @@ def _retry_delay(
     return random.uniform(0.0, ceiling)
 
 
-def _retryable(operation: OperationSpec, headers: Mapping[str, str]) -> bool:
-    return operation.safe or any(
-        name.lower() == "idempotency-key" and value for name, value in headers.items()
+def _retryable(
+    operation: OperationSpec,
+    headers: Mapping[str, str],
+    client_headers: httpx.Headers | None = None,
+) -> bool:
+    return (
+        operation.safe
+        or operation.method.upper() in IDEMPOTENT_METHODS
+        or _effective_idempotency_key(headers, client_headers) is not None
     )
+
+
+def _retryable_response(
+    response: httpx.Response,
+    *,
+    idempotency_key: str | None,
+) -> bool:
+    if response.status_code in RETRYABLE_STATUSES:
+        return True
+    if response.status_code == 409 and idempotency_key is not None:
+        try:
+            body = response.json()
+        except ValueError:
+            return False
+        return isinstance(body, dict) and body.get("code") == "IDEMPOTENCY_REQUEST_IN_PROGRESS"
+    return False
 
 
 def _response_data(
     response: httpx.Response,
     operation: OperationSpec,
     strict_response_validation: bool,
+    *,
+    idempotency_key: str | None = None,
 ) -> Any:
     request_id = response.headers.get("x-request-id")
     status_key = str(response.status_code)
@@ -173,6 +200,7 @@ def _response_data(
             raw_body=raw_body,
             operation_id=operation.operation_id,
             request_id=request_id,
+            idempotency_key=idempotency_key,
         )
 
     if status_key in operation.success_responses:
@@ -186,6 +214,7 @@ def _response_data(
             raw_body=response.text,
             operation_id=operation.operation_id,
             request_id=request_id,
+            idempotency_key=idempotency_key,
         )
 
     if output_adapter is bytes:
@@ -199,6 +228,7 @@ def _response_data(
                 raw_body=response.text,
                 operation_id=operation.operation_id,
                 request_id=request_id,
+                idempotency_key=idempotency_key,
             )
         return None
     try:
@@ -220,6 +250,7 @@ def _response_data(
         raw_body=response.text,
         operation_id=operation.operation_id,
         request_id=request_id,
+        idempotency_key=idempotency_key,
     ) from failure
 
 
@@ -242,7 +273,13 @@ def _request_parts(
     call_headers = (options or {}).get("headers") or {}
     headers.update({str(key): str(value) for key, value in call_headers.items()})
     declared_headers = payload.get("headers") or {}
-    headers.update({str(key): str(value) for key, value in declared_headers.items()})
+    headers.update(
+        {
+            str(key): str(value)
+            for key, value in declared_headers.items()
+            if not (str(key).lower() == "idempotency-key" and value == "")
+        }
+    )
     if user_agent is not None:
         headers.setdefault("User-Agent", user_agent)
     if (
@@ -254,10 +291,140 @@ def _request_parts(
     if operation.request_media_type:
         headers["Content-Type"] = operation.request_media_type
     if operation.file_upload:
-        body, headers["Content-Type"] = multipart_related(body)
+        body, headers["Content-Type"] = multipart_related(body, payload.get("metadata"))
     if operation.accept_media_types:
         headers["Accept"] = ", ".join(operation.accept_media_types)
     return path, query, body, dict(headers)
+
+
+def _effective_idempotency_key(
+    headers: Mapping[str, str],
+    client_headers: httpx.Headers | None = None,
+) -> str | None:
+    for name, value in headers.items():
+        if name.lower() == "idempotency-key":
+            return value or None
+    if client_headers is not None:
+        return client_headers.get("idempotency-key") or None
+    return None
+
+
+def _apply_idempotency_key(
+    operation: OperationSpec,
+    headers: dict[str, str],
+    client_headers: httpx.Headers,
+    selected_key: str | None,
+    attempt: int,
+) -> str | None:
+    if attempt == 1:
+        existing = _effective_idempotency_key(headers, client_headers)
+        if existing is not None:
+            return existing
+        if not (operation.idempotent or operation.idempotency_key_required):
+            return None
+        selected_key = str(uuid.uuid4())
+    if selected_key is not None:
+        for existing_name in [name for name in headers if name.lower() == "idempotency-key"]:
+            del headers[existing_name]
+        headers["Idempotency-Key"] = selected_key
+    return selected_key
+
+
+@dataclass(slots=True)
+class _CallState:
+    operation: OperationSpec
+    payload: Mapping[str, Any]
+    options: RequestOptions | None
+    base_url: str
+    user_agent: str
+    timeout: float
+    max_attempts: int
+    max_retry_after: float
+    strict_response_validation: bool
+    attempts: int = 1
+    attempt: int = 0
+    idempotency_key: str | None = None
+    sent_idempotency_key: str | None = None
+    last_error: Exception | None = None
+
+    def next_request(
+        self, configured: HeaderMap, client: httpx.Client | httpx.AsyncClient
+    ) -> dict[str, Any]:
+        self.attempt += 1
+        path, query, body, headers = _request_parts(
+            self.operation,
+            self.payload,
+            configured,
+            self.options,
+            client.headers,
+            _default_user_agent(client, self.user_agent),
+        )
+        self.idempotency_key = _apply_idempotency_key(
+            self.operation, headers, client.headers, self.idempotency_key, self.attempt
+        )
+        if self.attempt == 1 and _retryable(self.operation, headers, client.headers):
+            # Decided once configured headers are merged, so a client-wide
+            # Idempotency-Key enables retries too.
+            self.attempts = self.max_attempts
+        self.sent_idempotency_key = _effective_idempotency_key(headers, client.headers)
+        self.idempotency_key = self.idempotency_key or self.sent_idempotency_key
+        return {
+            "method": self.operation.method,
+            "url": f"{self.base_url}{path}",
+            "params": query,
+            **({"content": body} if _raw_body(self.operation) else {"json": body}),
+            "headers": headers,
+            "timeout": self.timeout,
+        }
+
+    def retry_delay(self, response: httpx.Response) -> float | None:
+        self.sent_idempotency_key = response.request.headers.get("idempotency-key") or None
+        if self.sent_idempotency_key is not None:
+            self.idempotency_key = self.idempotency_key or self.sent_idempotency_key
+            self.attempts = self.max_attempts
+        if self.attempt >= self.attempts:
+            return None
+        retry_after = _retry_after(response)
+        if retry_after is not None and retry_after > self.max_retry_after:
+            return None
+        if not _retryable_response(response, idempotency_key=self.sent_idempotency_key):
+            return None
+        return _retry_delay(response, self.attempt, self.max_retry_after)
+
+    def finish_response(self, response: httpx.Response) -> RawResponse[Any]:
+        data = _response_data(
+            response,
+            self.operation,
+            self.strict_response_validation,
+            idempotency_key=self.sent_idempotency_key,
+        )
+        return RawResponse(
+            data=data,
+            status=response.status_code,
+            headers=dict(response.headers),
+            request_id=response.headers.get("x-request-id"),
+        )
+
+    def error_delay(self, error: httpx.HTTPError) -> float | None:
+        self.last_error = error
+        try:
+            hook_key = error.request.headers.get("idempotency-key") or None
+        except RuntimeError:
+            hook_key = None
+        if hook_key is not None:
+            self.sent_idempotency_key = hook_key
+            self.idempotency_key = self.idempotency_key or hook_key
+            self.attempts = self.max_attempts
+        if self.attempt >= self.attempts:
+            return None
+        return _retry_delay(None, self.attempt) or 0.0
+
+    def transport_error(self) -> TransportError:
+        return TransportError(
+            "Photon request failed",
+            operation_id=self.operation.operation_id,
+            idempotency_key=self.sent_idempotency_key,
+        )
 
 
 class SyncTransport:
@@ -293,62 +460,35 @@ class SyncTransport:
         payload: Mapping[str, Any],
         options: RequestOptions | None = None,
     ) -> RawResponse[Any]:
-        attempts = 1
-        last_error: Exception | None = None
-        attempt = 0
-
-        while attempt < attempts:
-            attempt += 1
+        call = _CallState(
+            operation,
+            payload,
+            options,
+            self._base_url,
+            self._user_agent,
+            self._timeout,
+            self._max_attempts,
+            self._max_retry_after,
+            self._strict_response_validation,
+        )
+        while call.attempt < call.attempts:
             configured = self._headers() if callable(self._headers) else self._headers or {}
             if inspect.isawaitable(configured):
                 raise TypeError("Photon sync header providers cannot be async")
-            path, query, body, headers = _request_parts(
-                operation,
-                payload,
-                configured,
-                options,
-                self._client.headers,
-                _default_user_agent(self._client, self._user_agent),
-            )
-            if attempt == 1:
-                # Decided once the configured headers are merged, so an
-                # Idempotency-Key from the client-wide headers enables retries too.
-                attempts = self._max_attempts if _retryable(operation, headers) else 1
-            response: httpx.Response | None = None
+            request_kwargs = call.next_request(configured, self._client)
             try:
-                response = self._client.request(
-                    operation.method,
-                    f"{self._base_url}{path}",
-                    params=query,
-                    **({"content": body} if _raw_body(operation) else {"json": body}),
-                    headers=headers,
-                    timeout=self._timeout,
-                )
-                delay = (
-                    _retry_delay(response, attempt, self._max_retry_after)
-                    if response.status_code in RETRYABLE_STATUSES and attempt < attempts
-                    else None
-                )
+                response = self._client.request(**request_kwargs)
+                delay = call.retry_delay(response)
                 if delay is not None:
                     time.sleep(delay)
                     continue
-                data = _response_data(response, operation, self._strict_response_validation)
-                return RawResponse(
-                    data=data,
-                    status=response.status_code,
-                    headers=dict(response.headers),
-                    request_id=response.headers.get("x-request-id"),
-                )
+                return call.finish_response(response)
             except httpx.HTTPError as error:
-                last_error = error
-                if attempt >= attempts:
+                delay = call.error_delay(error)
+                if delay is None:
                     break
-                time.sleep(_retry_delay(None, attempt) or 0.0)
-
-        raise TransportError(
-            "Photon request failed",
-            operation_id=operation.operation_id,
-        ) from last_error
+                time.sleep(delay)
+        raise call.transport_error() from call.last_error
 
 
 class AsyncTransport:
@@ -384,59 +524,32 @@ class AsyncTransport:
         payload: Mapping[str, Any],
         options: RequestOptions | None = None,
     ) -> RawResponse[Any]:
-        attempts = 1
-        last_error: Exception | None = None
-        attempt = 0
-
-        while attempt < attempts:
-            attempt += 1
+        call = _CallState(
+            operation,
+            payload,
+            options,
+            self._base_url,
+            self._user_agent,
+            self._timeout,
+            self._max_attempts,
+            self._max_retry_after,
+            self._strict_response_validation,
+        )
+        while call.attempt < call.attempts:
             configured = self._headers() if callable(self._headers) else self._headers or {}
             if inspect.isawaitable(configured):
                 configured = await configured
-            path, query, body, headers = _request_parts(
-                operation,
-                payload,
-                configured,
-                options,
-                self._client.headers,
-                _default_user_agent(self._client, self._user_agent),
-            )
-            if attempt == 1:
-                # Decided once the configured headers are merged, so an
-                # Idempotency-Key from the client-wide headers enables retries too.
-                attempts = self._max_attempts if _retryable(operation, headers) else 1
-            response: httpx.Response | None = None
+            request_kwargs = call.next_request(configured, self._client)
             try:
-                response = await self._client.request(
-                    operation.method,
-                    f"{self._base_url}{path}",
-                    params=query,
-                    **({"content": body} if _raw_body(operation) else {"json": body}),
-                    headers=headers,
-                    timeout=self._timeout,
-                )
-                delay = (
-                    _retry_delay(response, attempt, self._max_retry_after)
-                    if response.status_code in RETRYABLE_STATUSES and attempt < attempts
-                    else None
-                )
+                response = await self._client.request(**request_kwargs)
+                delay = call.retry_delay(response)
                 if delay is not None:
                     await asyncio.sleep(delay)
                     continue
-                data = _response_data(response, operation, self._strict_response_validation)
-                return RawResponse(
-                    data=data,
-                    status=response.status_code,
-                    headers=dict(response.headers),
-                    request_id=response.headers.get("x-request-id"),
-                )
+                return call.finish_response(response)
             except httpx.HTTPError as error:
-                last_error = error
-                if attempt >= attempts:
+                delay = call.error_delay(error)
+                if delay is None:
                     break
-                await asyncio.sleep(_retry_delay(None, attempt) or 0.0)
-
-        raise TransportError(
-            "Photon request failed",
-            operation_id=operation.operation_id,
-        ) from last_error
+                await asyncio.sleep(delay)
+        raise call.transport_error() from call.last_error

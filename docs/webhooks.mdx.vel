@@ -86,7 +86,9 @@ with Photon(headers={"Authorization": f"Bearer {api_key}"}) as photon:
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString, types};
+use photon_ai_api::{
+    CreateWebhookDestinationParams, Credential, PhotonClientBuilder, SecretString, types,
+};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -105,8 +107,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "enabledEvents": ["message.received"],
     }))?;
     let idempotency_key = format!("{:032x}", rand::random::<u128>());
+    let params = CreateWebhookDestinationParams::default().idempotency_key(idempotency_key);
     let created = client
-        .create_webhook_destination(idempotency_key, project_id, &body)
+        .create_webhook_destination(project_id, Some(params), &body)
         .await
         .map_err(|error| format!("{error:?}"))?
         .into_inner();
@@ -221,7 +224,7 @@ export const handleDelivery = async (request: Request): Promise<Response> => {
     await photon.projects.markMessageRead({
       path,
       // One key per event, so a retried delivery repeats this request.
-      headers: { "idempotency-key": `read-${event.id}` },
+      headers: { idempotencyKey: `read-${event.id}` },
     });
   }
   return new Response(null, { status: 204 });
@@ -260,7 +263,7 @@ def handle_delivery(body: bytes, headers: Mapping[str, str]) -> int:
         photon.projects.mark_message_read(
             MarkMessageReadInput.model_validate(
                 # One key per event, so a retried delivery repeats this request.
-                {"path": path, "headers": {"idempotency-key": f"read-{event['id']}"}}
+                {"path": path, "headers": {"Idempotency-Key": f"read-{event['id']}"}}
             )
         )
     return 204
@@ -271,8 +274,8 @@ use std::error::Error;
 
 use http::HeaderMap;
 use photon_ai_api::{
-    Client, Credential, GetMessageResponse, PhotonClientBuilder, SecretString, WebhookSecret,
-    verify_webhook,
+    Client, Credential, GetMessageResponse, MarkMessageReadParams, PhotonClientBuilder,
+    SecretString, WebhookSecret, verify_webhook,
 };
 
 struct Receiver {
@@ -334,7 +337,7 @@ impl Receiver {
             .mark_message_read(
                 project_id.to_owned(),
                 message_id.to_owned(),
-                format!("read-{event_id}"),
+                Some(MarkMessageReadParams::default().idempotency_key(format!("read-{event_id}"))),
             )
             .await
             .map_err(|error| format!("{error:?}"))?;

@@ -12,7 +12,9 @@ use reqwest::{
     header::{HeaderMap, HeaderValue, IntoHeaderName, RETRY_AFTER, USER_AGENT},
 };
 
-use crate::{Client, Credential, Error, ExecuteFuture, HttpBackend, TransportError};
+use crate::{
+    Client, Credential, Error, ExecuteFuture, HttpBackend, SentIdempotencyKey, TransportError,
+};
 
 pub use crate::config_generated::{DEFAULT_API_VERSION, DEFAULT_BASE_URL, SOURCE_SHA256};
 
@@ -84,9 +86,123 @@ impl fmt::Debug for PhotonBackend {
     }
 }
 
+pub(crate) const IDEMPOTENT_OPERATION_HEADER: &str = "x-photon-idempotent-operation";
+
+pub(crate) fn mark_idempotent_operation(mut request: Request) -> Request {
+    if request
+        .headers()
+        .get("idempotency-key")
+        .is_some_and(|value| value.is_empty())
+    {
+        request.headers_mut().remove("idempotency-key");
+    }
+    request
+        .headers_mut()
+        .insert(IDEMPOTENT_OPERATION_HEADER, HeaderValue::from_static("1"));
+    request
+}
+
+pub(crate) fn new_idempotency_key() -> HeaderValue {
+    let mut b: [u8; 16] = rand::random();
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    let uuid = format!(
+        "{:02x}{:02x}{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
+        b[0],
+        b[1],
+        b[2],
+        b[3],
+        b[4],
+        b[5],
+        b[6],
+        b[7],
+        b[8],
+        b[9],
+        b[10],
+        b[11],
+        b[12],
+        b[13],
+        b[14],
+        b[15],
+    );
+    HeaderValue::from_str(&uuid).expect("UUIDv4 is a valid ASCII header value")
+}
+
+fn keyed(error: TransportError, key: Option<String>) -> TransportError {
+    match key {
+        Some(key) => error.with_idempotency_key(key),
+        None => error,
+    }
+}
+
+fn is_idempotency_in_progress(body: &[u8]) -> bool {
+    serde_json::from_slice::<serde_json::Value>(body).is_ok_and(|problem| {
+        problem.get("code").and_then(serde_json::Value::as_str)
+            == Some("IDEMPOTENCY_REQUEST_IN_PROGRESS")
+    })
+}
+
+struct IdempotentFallbackBackend {
+    inner: Arc<dyn HttpBackend>,
+}
+
+impl fmt::Debug for IdempotentFallbackBackend {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("IdempotentFallbackBackend")
+            .field("inner", &self.inner)
+            .finish()
+    }
+}
+
+impl HttpBackend for IdempotentFallbackBackend {
+    fn execute(&self, mut request: Request) -> ExecuteFuture<'_> {
+        let idempotent = request
+            .headers_mut()
+            .remove(IDEMPOTENT_OPERATION_HEADER)
+            .is_some();
+        if idempotent && !has_idempotency_key(request.headers()) {
+            request
+                .headers_mut()
+                .insert("Idempotency-Key", new_idempotency_key());
+        }
+        let sent_key = request
+            .headers()
+            .get("idempotency-key")
+            .and_then(|value| value.to_str().ok())
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned);
+        let inner = self.inner.clone();
+        Box::pin(async move {
+            match inner.execute(request).await {
+                Ok(mut response) => {
+                    if let Some(key) = sent_key
+                        && response.extensions().get::<SentIdempotencyKey>().is_none()
+                    {
+                        response
+                            .extensions_mut()
+                            .insert(SentIdempotencyKey::new(key));
+                    }
+                    Ok(response)
+                }
+                Err(error) => Err(keyed(error, sent_key)),
+            }
+        })
+    }
+}
+
+pub(crate) fn wrap_idempotent_fallback(inner: Arc<dyn HttpBackend>) -> Arc<dyn HttpBackend> {
+    Arc::new(IdempotentFallbackBackend { inner })
+}
+
 impl PhotonBackend {
-    async fn execute_request(self, request: Request) -> Result<Response, TransportError> {
+    async fn execute_request(self, mut request: Request) -> Result<Response, TransportError> {
+        let idempotent_operation = request
+            .headers_mut()
+            .remove(IDEMPOTENT_OPERATION_HEADER)
+            .is_some();
         let template = request.try_clone();
+        let mut selected_idempotency_key: Option<HeaderValue> = None;
         let mut attempts = 1;
         let mut first = Some(request);
         let mut attempt = 0;
@@ -107,30 +223,79 @@ impl PhotonBackend {
                 .headers_mut()
                 .entry(USER_AGENT)
                 .or_insert_with(|| self.user_agent.clone());
+            if attempt == 1 {
+                selected_idempotency_key = request
+                    .headers()
+                    .get("idempotency-key")
+                    .filter(|value| !value.is_empty())
+                    .cloned()
+                    .or_else(|| idempotent_operation.then(new_idempotency_key));
+            }
+            if let Some(key) = &selected_idempotency_key {
+                request.headers_mut().insert("Idempotency-Key", key.clone());
+            }
+            let sent_key = request
+                .headers()
+                .get("idempotency-key")
+                .and_then(|value| value.to_str().ok())
+                .filter(|value| !value.is_empty())
+                .map(str::to_owned);
+            if selected_idempotency_key.is_none() {
+                selected_idempotency_key = request
+                    .headers()
+                    .get("idempotency-key")
+                    .filter(|value| !value.is_empty())
+                    .cloned();
+            }
             if attempt == 1 && template.is_some() && can_retry(&request) {
                 // Decided once configured headers are merged, so an
                 // Idempotency-Key from the client-wide headers enables retries too.
                 attempts = self.max_attempts;
             }
 
-            let result = self.client.execute(request).await;
-            let retry =
-                attempt < attempts && retryable_outcome(result.as_ref().ok().map(Response::status));
-            match result {
-                Ok(response) if retry => {
-                    let Some(delay) =
-                        retry_delay(retry_after(&response), self.maximum_retry_after, || {
-                            jitter(&self, attempt)
-                        })
-                    else {
-                        return Ok(response);
-                    };
+            let mut response = match self.client.execute(request).await {
+                Ok(response) => response,
+                Err(source) => {
+                    return Err(keyed(TransportError::new(source), sent_key));
+                }
+            };
+            if attempt < attempts
+                && (retryable_outcome(Some(response.status()))
+                    || (sent_key.is_some() && response.status() == StatusCode::CONFLICT))
+                && let Some(delay) =
+                    retry_delay(retry_after(&response), self.maximum_retry_after, || {
+                        jitter(&self, attempt)
+                    })
+            {
+                if response.status() != StatusCode::CONFLICT {
                     let _ = response.bytes().await;
                     tokio::time::sleep(delay).await;
+                    continue;
                 }
-                Ok(response) => return Ok(response),
-                Err(source) => return Err(TransportError::new(source)),
+                let url = response.url().clone();
+                let status = response.status();
+                let version = response.version();
+                let headers = response.headers().clone();
+                let bytes = response
+                    .bytes()
+                    .await
+                    .map_err(|source| keyed(TransportError::new(source), sent_key.clone()))?;
+                if is_idempotency_in_progress(&bytes) {
+                    tokio::time::sleep(delay).await;
+                    continue;
+                }
+                let mut builder = reqwest::ResponseBuilderExt::url(http::Response::builder(), url)
+                    .status(status)
+                    .version(version);
+                *builder.headers_mut().expect("fresh builder has headers") = headers;
+                response = Response::from(builder.body(bytes).expect("buffered response builds"));
             }
+            if let Some(key) = sent_key {
+                response
+                    .extensions_mut()
+                    .insert(SentIdempotencyKey::new(key));
+            }
+            return Ok(response);
         }
 
         unreachable!("the first attempt always returns or advances to a retry")
@@ -283,7 +448,9 @@ impl PhotonClientBuilder {
             maximum_delay: self.maximum_delay,
             maximum_retry_after: self.maximum_retry_after,
         };
-        let mut client = Client::with_backend(Arc::new(backend), &self.base_url)?;
+        let backend: Arc<dyn HttpBackend> = Arc::new(backend);
+        let mut client = Client::with_backend(backend.clone(), &self.base_url)?;
+        client.set_backend(backend);
         for (scheme, credential) in self.credentials {
             client = client.with_credential(&scheme, credential);
         }
@@ -291,11 +458,17 @@ impl PhotonClientBuilder {
     }
 }
 
+fn has_idempotency_key(headers: &HeaderMap) -> bool {
+    headers
+        .get("idempotency-key")
+        .is_some_and(|value| !value.is_empty())
+}
+
 fn can_retry(request: &Request) -> bool {
     matches!(
         *request.method(),
-        Method::GET | Method::HEAD | Method::OPTIONS | Method::TRACE
-    ) || request.headers().contains_key("idempotency-key")
+        Method::GET | Method::HEAD | Method::OPTIONS | Method::TRACE | Method::PUT | Method::DELETE
+    ) || has_idempotency_key(request.headers())
 }
 
 fn retryable_status(status: StatusCode) -> bool {
@@ -374,7 +547,9 @@ impl HttpBackend for RequestOptionsBackend {
 
 fn merge_configured_headers(request: &mut Request, configured: &HeaderMap) {
     for (name, value) in configured {
-        if !request.headers().contains_key(name) {
+        let absent_or_empty_key = !request.headers().contains_key(name)
+            || (name == "idempotency-key" && !has_idempotency_key(request.headers()));
+        if absent_or_empty_key {
             request.headers_mut().insert(name, value.clone());
         }
     }
@@ -447,13 +622,45 @@ mod tests {
 
     use super::*;
 
+    fn is_uuid_v4(value: &str) -> bool {
+        let parts: Vec<&str> = value.split('-').collect();
+        parts.len() == 5
+            && parts[0].len() == 8
+            && parts[1].len() == 4
+            && parts[2].len() == 4
+            && parts[2].starts_with('4')
+            && parts[3].len() == 4
+            && matches!(parts[3].as_bytes()[0], b'8' | b'9' | b'a' | b'b')
+            && parts[4].len() == 12
+            && parts
+                .iter()
+                .all(|part| part.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
+    }
+
     #[test]
     fn retries_safe_requests_and_idempotent_mutations_only() {
-        let get = Request::new(Method::GET, "https://example.test".parse().unwrap());
-        assert!(can_retry(&get));
+        for method in [
+            Method::GET,
+            Method::HEAD,
+            Method::OPTIONS,
+            Method::TRACE,
+            Method::PUT,
+            Method::DELETE,
+        ] {
+            let request = Request::new(method, "https://example.test".parse().unwrap());
+            assert!(can_retry(&request));
+        }
 
-        let post = Request::new(Method::POST, "https://example.test".parse().unwrap());
-        assert!(!can_retry(&post));
+        for method in [Method::POST, Method::PATCH] {
+            let request = Request::new(method.clone(), "https://example.test".parse().unwrap());
+            assert!(!can_retry(&request));
+
+            let mut empty_key = Request::new(method, "https://example.test".parse().unwrap());
+            empty_key
+                .headers_mut()
+                .insert("idempotency-key", HeaderValue::from_static(""));
+            assert!(!can_retry(&empty_key));
+        }
 
         let mut idempotent_post =
             Request::new(Method::POST, "https://example.test".parse().unwrap());
@@ -461,6 +668,78 @@ mod tests {
             .headers_mut()
             .insert("idempotency-key", "stable-key".parse().unwrap());
         assert!(can_retry(&idempotent_post));
+    }
+
+    #[tokio::test]
+    async fn idempotent_fallback_populates_uuid_v4_without_leaking_marker_header() {
+        struct RecordingBackend {
+            seen: std::sync::Mutex<Vec<(Option<String>, bool)>>,
+        }
+        impl fmt::Debug for RecordingBackend {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("RecordingBackend")
+            }
+        }
+        impl HttpBackend for RecordingBackend {
+            fn execute(&self, request: Request) -> ExecuteFuture<'_> {
+                let key = request
+                    .headers()
+                    .get("idempotency-key")
+                    .and_then(|v| v.to_str().ok())
+                    .map(str::to_owned);
+                let marker = request.headers().contains_key(IDEMPOTENT_OPERATION_HEADER);
+                self.seen.lock().unwrap().push((key, marker));
+                Box::pin(async {
+                    let err = reqwest::Client::new()
+                        .get("http://[::1]:0")
+                        .send()
+                        .await
+                        .unwrap_err();
+                    Err(TransportError::new(err))
+                })
+            }
+        }
+
+        let recorder = Arc::new(RecordingBackend {
+            seen: std::sync::Mutex::new(Vec::new()),
+        });
+        let wrapped = wrap_idempotent_fallback(recorder.clone());
+
+        let omitted = mark_idempotent_operation(Request::new(
+            Method::POST,
+            "https://example.test".parse().unwrap(),
+        ));
+        let _ = wrapped.execute(omitted).await;
+
+        let mut explicit = Request::new(Method::POST, "https://example.test".parse().unwrap());
+        explicit
+            .headers_mut()
+            .insert("Idempotency-Key", HeaderValue::from_static("caller-key"));
+        let _ = wrapped.execute(mark_idempotent_operation(explicit)).await;
+
+        let unkeyed = Request::new(Method::POST, "https://example.test".parse().unwrap());
+        let _ = wrapped.execute(unkeyed).await;
+
+        let seen = recorder.seen.lock().unwrap();
+        assert_eq!(seen.len(), 3);
+        assert!(seen.iter().all(|(_, marker)| !marker));
+        assert!(is_uuid_v4(seen[0].0.as_deref().unwrap()));
+        assert_eq!(seen[1].0.as_deref(), Some("caller-key"));
+        assert_eq!(seen[2].0, None);
+    }
+
+    #[test]
+    fn only_a_problem_object_with_the_in_progress_code_is_retried() {
+        assert!(is_idempotency_in_progress(
+            br#"{"code":"IDEMPOTENCY_REQUEST_IN_PROGRESS","status":409}"#
+        ));
+        assert!(!is_idempotency_in_progress(
+            br#"["IDEMPOTENCY_REQUEST_IN_PROGRESS"]"#
+        ));
+        assert!(!is_idempotency_in_progress(
+            br#"{"code":"WIDGET_CONFLICT"}"#
+        ));
+        assert!(!is_idempotency_in_progress(b"not json"));
     }
 
     #[test]

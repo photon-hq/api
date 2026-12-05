@@ -6,7 +6,7 @@ description: "Upload attachment: uploadAttachment in the TypeScript, Python, Rus
 
 `POST /v1/projects/{id}/attachments`
 
-Uploads a file and returns its Attachment once ready to download.
+Uploads a file and returns its Attachment once ready to download. When supplied, Idempotency-Key deduplicates uploads within the Project over the declared metadata and file bytes, retaining completed records for at least 24 hours; omitting it starts an independent upload.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.upload_attachment(input: UploadAttachmentInput, *, options: Requ
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.upload_attachment(id: String, idempotency_key: String, file: &UploadFile).await -> Result<ResponseValue<UploadAttachmentResponse>, Error<UploadAttachmentError>>
+client.upload_attachment(id: String, params: Option<UploadAttachmentParams>, file: &UploadFile).await -> Result<ResponseValue<UploadAttachmentResponse>, Error<UploadAttachmentError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.projects.uploadAttachment({
   path: {
     id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
-  headers: {
-    "idempotency-key": "idempotency-key",
-  },
   body: new File(["Hello from Photon."], "hello.txt", { type: "text/plain" }),
 });
 ```
@@ -61,9 +58,6 @@ result = photon.projects.upload_attachment(
         "path": {
             "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
-        "headers": {
-            "idempotency-key": "idempotency-key",
-        },
         "body": UploadFile(data=b"Hello from Photon.", content_type="text/plain", filename="hello.txt"),
     })
 )
@@ -79,7 +73,7 @@ let client = PhotonClientBuilder::new()
 let result = client
     .upload_attachment(
         "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
-        "idempotency-key".to_owned(),
+        None,
         &UploadFile::new("Hello from Photon.", "text/plain").filename("hello.txt"),
     )
     .await
@@ -99,7 +93,6 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.UploadAttachment(ctx, &photonapi.UploadAttachmentParams{
 	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
-	IdempotencyKey: "idempotency-key",
 	Body: &photonapi.UploadFile{Data: []byte("Hello from Photon."), ContentType: "text/plain", Filename: "hello.txt"},
 })
 if err != nil {
@@ -141,6 +134,10 @@ _ = result
 
 ## Parameters
 
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
 <ParamField path="id" type={"string"} required>
 ID of the Project that owns the Attachments.
 </ParamField>
@@ -153,14 +150,12 @@ Size of the whole multipart/related request body, in bytes.
 multipart/related with only a boundary parameter, for example multipart/related; boundary=photon-part.
 </ParamField>
 
-<ParamField header="idempotency-key" type={"string"} required>
-Reuse the same key and request for retries.
-</ParamField>
-
 
 ## Returns
 
 **`200`** The attachment upload had already been committed. Attachment
+
+Headers: `Idempotent-Replayed`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="contentType" type={"string"} required>
 
@@ -196,7 +191,7 @@ Reuse the same key and request for retries.
 
 **`201`** The attachment was uploaded and committed. Attachment
 
-Headers: `Location`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Location`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="contentType" type={"string"} required>
 
