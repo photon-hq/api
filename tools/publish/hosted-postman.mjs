@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Update the hosted Postman collection to a release and read it back. Never
 // moves it to an older release or overwrites unexpected edits to the same
-// release. Usage:
+// release. Timeouts, network errors, 429 and 5xx are retried with backoff, and
+// every retry reads the hosted collection again before it writes. Usage:
 //   POSTMAN_API_KEY=... POSTMAN_COLLECTION_UID=... POSTMAN_WORKSPACE_ID=... \
 //     node tools/publish/hosted-postman.mjs postman/collection.json VERSION
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
@@ -93,19 +95,70 @@ export async function updateCollection({ desired, uid, workspaceId, api }) {
   return "updated-and-verified";
 }
 
+const transient = (error, retryAfterMs) => Object.assign(error, { transient: true, retryAfterMs });
+
+/** Milliseconds a Retry-After header asks for: delay-seconds or an HTTP-date (RFC 9110, section 10.2.3). */
+export function retryAfterMs(value, now = Date.now()) {
+  if (!value) return undefined;
+  if (/^\d+$/.test(value.trim())) return Number(value.trim()) * 1000;
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? undefined : Math.max(0, date - now);
+}
+
+/**
+ * Calls the Postman API. The PUT carries the whole collection (about 15 MB),
+ * so it gets a longer timeout than the GETs. Timeouts, network errors, 429 and
+ * 5xx throw errors marked `transient`, with the server's Retry-After; any
+ * other failure is final. A failed response's body is cancelled first, so a
+ * retry does not leave the previous response holding its connection.
+ */
+export function postmanApi({ key, fetcher = fetch, timeoutMs = 30_000, putTimeoutMs = 120_000 }) {
+  return async (path, { method = "GET", body } = {}) => {
+    const request = `Postman ${method} /${path.split("/")[1]}`;
+    let response;
+    try {
+      response = await fetcher(`https://api.getpostman.com${path}`, {
+        method, redirect: "error", signal: AbortSignal.timeout(method === "PUT" ? putTimeoutMs : timeoutMs),
+        headers: { "X-Api-Key": key, "Content-Type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      if (response.ok) return await response.json();
+    } catch (error) {
+      if (error instanceof SyntaxError) throw error;
+      throw transient(new Error(`${request} failed: ${error.message}`, { cause: error }));
+    }
+    await response.body?.cancel().catch(() => {});
+    const failure = new Error(`${request} failed: HTTP ${response.status}`);
+    if (response.status === 429 || response.status >= 500) throw transient(failure, retryAfterMs(response.headers.get("retry-after")));
+    throw failure;
+  };
+}
+
+/**
+ * Runs `operation` up to `attempts` times while it fails with a transient
+ * error. Before each retry it waits a random time between 0 and
+ * min(maxDelayMs, baseDelayMs * 2^(retry - 1)) ("full jitter"), or the
+ * server's Retry-After when that is longer, up to maxRetryAfterMs.
+ */
+export async function withRetries(operation, { attempts = 4, baseDelayMs = 1000, maxDelayMs = 20_000, maxRetryAfterMs = 60_000, wait = sleep, random = Math.random, log = console.error } = {}) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (!error.transient || attempt >= attempts) throw error;
+      const backoff = random() * Math.min(maxDelayMs, baseDelayMs * 2 ** (attempt - 1));
+      const delay = Math.round(Math.max(backoff, Math.min(error.retryAfterMs ?? 0, maxRetryAfterMs)));
+      log(`${error.message}; attempt ${attempt + 1} of ${attempts} in ${(delay / 1000).toFixed(1)} s`);
+      await wait(delay);
+    }
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const [file, version] = process.argv.slice(2);
   assert.ok(file && version, "Usage: hosted-postman.mjs COLLECTION_FILE VERSION");
   const desired = releaseCollection(JSON.parse(await readFile(file, "utf8")), version);
   const key = process.env.POSTMAN_API_KEY;
   assert.ok(key, "POSTMAN_API_KEY is required");
-  const api = async (path, { method = "GET", body } = {}) => {
-    const response = await fetch(`https://api.getpostman.com${path}`, {
-      method, redirect: "error", signal: AbortSignal.timeout(30000), headers: { "X-Api-Key": key, "Content-Type": "application/json" },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    assert.ok(response.ok, `Postman ${method} failed: HTTP ${response.status}`);
-    return response.json();
-  };
-  console.log(await updateCollection({ desired, uid: process.env.POSTMAN_COLLECTION_UID, workspaceId: process.env.POSTMAN_WORKSPACE_ID, api }));
+  const api = postmanApi({ key });
+  console.log(await withRetries(() => updateCollection({ desired, uid: process.env.POSTMAN_COLLECTION_UID, workspaceId: process.env.POSTMAN_WORKSPACE_ID, api })));
 }

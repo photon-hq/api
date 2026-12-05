@@ -190,7 +190,7 @@ Account ID (pho_acc_...) of the active member who becomes the Owner.
 
 **`200`** Committed transfer; expectedVersion is the organization version. TransferOrganizationOwnershipResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="newOwner" type={"OrganizationMembership"} required>
 

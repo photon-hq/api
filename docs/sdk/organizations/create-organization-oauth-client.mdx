@@ -211,7 +211,7 @@ Scopes the application may request, up to 20, each from listOauthScopes. An empt
 
 **`200`** Replay under the same Idempotency-Key: the application, and `secret: null`. CreateOrganizationOauthClientResponse
 
-Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 
@@ -255,7 +255,7 @@ The current secret's last characters.
 
 **`201`** The application, with its first secret returned once as `secret`. CreateOrganizationOauthClientCreatedResponse
 
-Headers: `ETag`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 

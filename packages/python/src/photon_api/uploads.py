@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
@@ -12,8 +14,9 @@ class UploadFile(BaseModel):
     """A file to upload: its bytes, its media type and an optional name.
 
     The client sends it as the two parts of a ``multipart/related`` body: JSON
-    with the file's ``contentType``, ``filename`` and ``sizeBytes``, then the
-    bytes. It sets the request's Content-Type and Content-Length itself.
+    with the file's ``contentType``, ``filename`` and ``sizeBytes``, plus the
+    input's ``metadata`` when it has a key, then the bytes. It sets the
+    request's Content-Type and Content-Length itself.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -23,11 +26,15 @@ class UploadFile(BaseModel):
     filename: str | None = None
 
 
-def multipart_related(file: UploadFile) -> tuple[bytes, str]:
+def multipart_related(
+    file: UploadFile, metadata: Mapping[str, Any] | None = None
+) -> tuple[bytes, str]:
     """Return the request body for ``file`` and its Content-Type.
 
-    The boundary is derived from the file's bytes, so a retry with the same
-    Idempotency-Key sends the same request.
+    ``metadata`` goes in the JSON part when it has a key. The boundary is
+    derived from the file's bytes, and from the JSON part too when it carries
+    metadata, so a retry with the same Idempotency-Key and metadata sends the
+    same request.
     """
     if not file.content_type.strip():
         raise ValueError(
@@ -35,14 +42,21 @@ def multipart_related(file: UploadFile) -> tuple[bytes, str]:
         )
     if "\r" in file.content_type or "\n" in file.content_type:
         raise ValueError("An UploadFile's content_type must not contain CR or LF")
-    boundary = "photon-" + hashlib.sha256(file.data).hexdigest()[:32]
-    metadata: dict[str, str | int] = {"contentType": file.content_type}
+    description: dict[str, Any] = {"contentType": file.content_type}
     if file.filename:
-        metadata["filename"] = file.filename
-    metadata["sizeBytes"] = len(file.data)
+        description["filename"] = file.filename
+    if metadata:
+        description["metadata"] = dict(metadata)
+    description["sizeBytes"] = len(file.data)
+    part = json.dumps(description, ensure_ascii=False, separators=(",", ":"))
+    digest = hashlib.sha256()
+    if metadata:
+        digest.update(part.encode())
+    digest.update(file.data)
+    boundary = "photon-" + digest.hexdigest()[:32]
     head = (
         f"--{boundary}\r\nContent-Type: application/json\r\n\r\n"
-        f"{json.dumps(metadata, ensure_ascii=False, separators=(',', ':'))}\r\n"
+        f"{part}\r\n"
         f"--{boundary}\r\nContent-Type: {file.content_type}\r\n\r\n"
     )
     body = head.encode() + file.data + f"\r\n--{boundary}--\r\n".encode()

@@ -153,7 +153,7 @@ The invitation's ID (pho_oinv_...), as listOrganizationInvitations returns it.
 
 **`200`** The invitation after the operation; no token is returned. RevokeOrganizationInvitationResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="acceptedAt" type={"string (date-time) | null"} required>
 

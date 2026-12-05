@@ -8,7 +8,7 @@ use std::{
     thread,
 };
 
-use photon_ai_api::{BlockingClient, Credential, SecretString, UploadFile};
+use photon_ai_api::{BlockingClient, Credential, SecretString, UploadAttachmentParams, UploadFile};
 
 #[test]
 fn blocking_client_builds_on_a_plain_thread() {
@@ -65,7 +65,7 @@ fn blocking_upload_sends_the_multipart_related_body() {
     let response = client
         .upload_attachment(
             "pho_prj_00000000000000000000000000".to_owned(),
-            "upload-hello-1".to_owned(),
+            Some(UploadAttachmentParams::default().idempotency_key("upload-hello-1".to_owned())),
             &file,
         )
         .unwrap();

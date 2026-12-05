@@ -6,7 +6,7 @@ description: "Send a Message: sendMessage in the TypeScript, Python, Rust and Go
 
 `POST /v1/projects/{id}/messages`
 
-Sends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network.
+Sends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network. Accepts an optional Idempotency-Key scoped to the Project and sendMessage operation, retaining deduplication records for at least 24 hours; omitting it sends a new Message.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.send_message(input: SendMessageInput, *, options: RequestOptions
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.send_message(id: String, idempotency_key: String, body: &types::SendMessageRequest).await -> Result<ResponseValue<types::SentMessage>, Error<SendMessageError>>
+client.send_message(id: String, params: Option<SendMessageParams>, body: &types::SendMessageRequest).await -> Result<ResponseValue<types::SentMessage>, Error<SendMessageError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -41,9 +41,6 @@ const photon = new Photon({
 const result = await photon.projects.sendMessage({
   path: {
     id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
-  },
-  headers: {
-    "idempotency-key": "idempotency-key",
   },
   body: {
     content: {
@@ -69,9 +66,6 @@ result = photon.projects.send_message(
         "path": {
             "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
-        "headers": {
-            "idempotency-key": "idempotency-key",
-        },
         "body": {
             "content": {
                 "type": "text",
@@ -95,7 +89,7 @@ let client = PhotonClientBuilder::new()
 let result = client
     .send_message(
         "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
-        "idempotency-key".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "content": {
                 "type": "text",
@@ -136,7 +130,6 @@ if err := json.Unmarshal([]byte(`{
 }
 result, err := client.Projects.SendMessage(ctx, &photonapi.SendMessageParams{
 	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
-	IdempotencyKey: "idempotency-key",
 	Body: body,
 })
 if err != nil {
@@ -200,12 +193,12 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-ID of the Project that owns the Messages.
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField header="idempotency-key" type={"string"} required>
-1-255 visible ASCII characters. A retry with the same key and request returns the Message the first request saved, with Idempotent-Replayed: true, and saves nothing new. Within the same Space, the same key with a different request returns IDEMPOTENCY_KEY_REUSED.
+<ParamField path="id" type={"string"} required>
+ID of the Project that owns the Messages.
 </ParamField>
 
 
@@ -240,7 +233,7 @@ Options for Spaces whose platform is telegram. A send to any other Space with th
 
 **`202`** The Message was persisted for asynchronous delivery. Idempotent-Replayed indicates that this request reused an existing Message. SentMessage
 
-Headers: `Cache-Control`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Cache-Control`, `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 **Fields shared by all variants**
 

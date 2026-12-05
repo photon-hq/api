@@ -289,3 +289,32 @@ test("malformed or absent response JSON and schemas are reported with the operat
   delete operation.responses[200].content["application/json"].schema;
   assert.throws(() => checkCollectionResponsesSource(schema, collection), /Missing source response schema/);
 });
+
+test("with the SDKs' API date, every request and saved request must send it in one enabled Photon-Version header", () => {
+  const apiVersion = "2026-07-01";
+  const schema = { openapi: "3.1.0", paths: { "/items": { get: { operationId: "listItems",
+    parameters: [{ in: "header", name: "Photon-Version", schema: { enum: [apiVersion, "2026-10-28"] } }],
+    responses: { 200: { description: "Items" } },
+  } } } };
+  const pin = () => ({ key: "Photon-Version", value: apiVersion });
+  const request = { method: "GET", url: { path: ["items"] }, header: [pin()] };
+  const saved = { method: "GET", url: { path: ["items"] }, header: [pin()] };
+  const collection = { item: [{ request, response: [{ code: 200, originalRequest: saved }] }] };
+  assert.equal(checkCollectionSource(schema, collection, { apiVersion }).headers, 1);
+  request.header[0].disabled = true;
+  assert.throws(() => checkCollectionSource(schema, collection, { apiVersion }), /listItems: request: needs one enabled Photon-Version: 2026-07-01 header/);
+  assert.equal(checkCollectionSource(schema, collection).operations, 1, "only a release check passes the date");
+  request.header[0].disabled = false;
+  saved.header = [];
+  assert.throws(() => checkCollectionSource(schema, collection, { apiVersion }), /saved request: needs one enabled Photon-Version/);
+  saved.header = [pin(), { key: "photon-version", value: apiVersion }];
+  assert.throws(() => checkCollectionSource(schema, collection, { apiVersion }), /saved request: needs one enabled Photon-Version/);
+  saved.header = [pin()];
+  request.header[0].value = "2026-10-28";
+  assert.throws(() => checkCollectionSource(schema, collection, { apiVersion }), /request: needs one enabled Photon-Version: 2026-07-01/);
+  delete schema.paths["/items"].get.parameters;
+  request.header[0].value = apiVersion;
+  assert.equal(checkCollectionSource(schema, collection, { apiVersion }).headers, 0, "also where the operation does not declare the header");
+  request.header = [];
+  assert.throws(() => checkCollectionSource(schema, collection, { apiVersion }), /request: needs one enabled Photon-Version/);
+});

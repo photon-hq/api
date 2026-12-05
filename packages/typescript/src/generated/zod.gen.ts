@@ -158,15 +158,6 @@ export type ApiKeyPermissionZodInput = z.input<typeof zApiKeyPermission>;
 
 export type ApiKeyPermissionZodOutput = z.output<typeof zApiKeyPermission>;
 
-export const zAppInstallationClient = /* @__PURE__ */ (() => z.looseObject({
-    clientId: z.string(),
-    id: z.string()
-}))();
-
-export type AppInstallationClientZodInput = z.input<typeof zAppInstallationClient>;
-
-export type AppInstallationClientZodOutput = z.output<typeof zAppInstallationClient>;
-
 export const zAssignSmsLineCampaignRequest = z.looseObject({
     campaignId: z.string(),
     expectedVersion: z.number().refine(Number.isInteger, { message: 'Expected an integer' })
@@ -674,30 +665,6 @@ export type CreateAgentProfileAvatarUploadRequestZodInput = z.input<typeof zCrea
 
 export type CreateAgentProfileAvatarUploadRequestZodOutput = z.output<typeof zCreateAgentProfileAvatarUploadRequest>;
 
-export const zCreateAppInstallationRequestRequest = /* @__PURE__ */ (() => z.looseObject({
-    appId: z.string(),
-    clientAssertion: z.string(),
-    redirectUri: z.string(),
-    state: z.string()
-}))();
-
-export type CreateAppInstallationRequestRequestZodInput = z.input<typeof zCreateAppInstallationRequestRequest>;
-
-export type CreateAppInstallationRequestRequestZodOutput = z.output<typeof zCreateAppInstallationRequestRequest>;
-
-export const zCreateAppInstallationRequestResponse = /* @__PURE__ */ (() => z.looseObject({
-    appId: z.string(),
-    appVersion: z.string(),
-    createdAt: z.string(),
-    id: z.string(),
-    redirectUri: z.string(),
-    state: z.string()
-}))();
-
-export type CreateAppInstallationRequestResponseZodInput = z.input<typeof zCreateAppInstallationRequestResponse>;
-
-export type CreateAppInstallationRequestResponseZodOutput = z.output<typeof zCreateAppInstallationRequestResponse>;
-
 /**
  * Media type of the image to upload.
  */
@@ -786,7 +753,7 @@ export type CreateProjectApiKeyRequestZodOutput = z.output<typeof zCreateProject
 
 export const zCreateProjectApiKeyResponse = /* @__PURE__ */ (() => z.looseObject({
     apiKey: zApiKey,
-    secret: z.string()
+    secret: z.string().nullable()
 }))();
 
 export type CreateProjectApiKeyResponseZodInput = z.input<typeof zCreateProjectApiKeyResponse>;
@@ -810,6 +777,15 @@ export const zCreateServiceIdentityApiKeyRequest = /* @__PURE__ */ (() => z.loos
 export type CreateServiceIdentityApiKeyRequestZodInput = z.input<typeof zCreateServiceIdentityApiKeyRequest>;
 
 export type CreateServiceIdentityApiKeyRequestZodOutput = z.output<typeof zCreateServiceIdentityApiKeyRequest>;
+
+export const zCreateServiceIdentityM2MClientRequest = /* @__PURE__ */ (() => z.looseObject({
+    expectedIdentityVersion: z.string(),
+    label: z.string()
+}))();
+
+export type CreateServiceIdentityM2MClientRequestZodInput = z.input<typeof zCreateServiceIdentityM2MClientRequest>;
+
+export type CreateServiceIdentityM2MClientRequestZodOutput = z.output<typeof zCreateServiceIdentityM2MClientRequest>;
 
 export const zCreateServiceIdentityRequest = /* @__PURE__ */ (() => z.looseObject({
     name: z.string(),
@@ -1327,16 +1303,6 @@ export type EmailRecommendationZodInput = z.input<typeof zEmailRecommendation>;
 
 export type EmailRecommendationZodOutput = z.output<typeof zEmailRecommendation>;
 
-export const zEmailRecommendationsDomainPage = /* @__PURE__ */ (() => z.looseObject({
-    hasMore: z.boolean(),
-    nextPageToken: z.string().optional(),
-    observations: z.array(zEmailDomainObservation)
-}))();
-
-export type EmailRecommendationsDomainPageZodInput = z.input<typeof zEmailRecommendationsDomainPage>;
-
-export type EmailRecommendationsDomainPageZodOutput = z.output<typeof zEmailRecommendationsDomainPage>;
-
 export const zEmailSendingPolicyReviewStatus = /* @__PURE__ */ (() => openEnum(['new', 'reviewed']))();
 
 export type EmailSendingPolicyReviewStatusZodInput = z.input<typeof zEmailSendingPolicyReviewStatus>;
@@ -1396,7 +1362,8 @@ export type EmailRecommendationsCoverageZodOutput = z.output<typeof zEmailRecomm
 
 export const zEmailRecommendations = /* @__PURE__ */ (() => z.looseObject({
     coverage: zEmailRecommendationsCoverage,
-    domainPage: zEmailRecommendationsDomainPage,
+    domainObservations: z.array(zEmailDomainObservation),
+    nextPageToken: z.string().optional(),
     readAt: z.string(),
     recommendations: z.array(zEmailRecommendation)
 }))();
@@ -1614,6 +1581,60 @@ export type FixedChargeZodInput = z.input<typeof zFixedCharge>;
 
 export type FixedChargeZodOutput = z.output<typeof zFixedCharge>;
 
+export const zGetDeveloperOtelQuerySchemaResponseCapabilities = /* @__PURE__ */ (() => z.looseObject({
+    arrayJoin: z.boolean(),
+    ctes: z.boolean(),
+    joins: z.boolean(),
+    parameters: z.boolean(),
+    subqueries: z.boolean(),
+    unions: z.boolean()
+}))();
+
+export type GetDeveloperOtelQuerySchemaResponseCapabilitiesZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaResponseCapabilities>;
+
+export type GetDeveloperOtelQuerySchemaResponseCapabilitiesZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaResponseCapabilities>;
+
+export const zGetDeveloperOtelQuerySchemaResponseLimits = z.looseObject({
+    maximumParameterValueBytes: z.number().refine(Number.isInteger, { message: 'Expected an integer' }),
+    maximumParameters: z.number().refine(Number.isInteger, { message: 'Expected an integer' }),
+    maximumSqlBytes: z.number().refine(Number.isInteger, { message: 'Expected an integer' }),
+    maximumTotalParameterBytes: z.number().refine(Number.isInteger, { message: 'Expected an integer' })
+});
+
+export type GetDeveloperOtelQuerySchemaResponseLimitsZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaResponseLimits>;
+
+export type GetDeveloperOtelQuerySchemaResponseLimitsZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaResponseLimits>;
+
+export const zGetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem = /* @__PURE__ */ (() => z.looseObject({
+    description: z.string(),
+    name: z.string(),
+    type: z.string()
+}))();
+
+export type GetDeveloperOtelQuerySchemaResponseTablesItemColumnsItemZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem>;
+
+export type GetDeveloperOtelQuerySchemaResponseTablesItemColumnsItemZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem>;
+
+export const zGetDeveloperOtelQuerySchemaResponseTablesItem = /* @__PURE__ */ (() => z.looseObject({
+    columns: z.array(zGetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem),
+    name: z.string()
+}))();
+
+export type GetDeveloperOtelQuerySchemaResponseTablesItemZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaResponseTablesItem>;
+
+export type GetDeveloperOtelQuerySchemaResponseTablesItemZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaResponseTablesItem>;
+
+export const zGetDeveloperOtelQuerySchemaResponse = /* @__PURE__ */ (() => z.looseObject({
+    capabilities: zGetDeveloperOtelQuerySchemaResponseCapabilities,
+    limits: zGetDeveloperOtelQuerySchemaResponseLimits,
+    projectScoped: z.literal(true),
+    tables: z.array(zGetDeveloperOtelQuerySchemaResponseTablesItem)
+}))();
+
+export type GetDeveloperOtelQuerySchemaResponseZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaResponse>;
+
+export type GetDeveloperOtelQuerySchemaResponseZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaResponse>;
+
 export const zGetOrganizationCreditResponse = z.looseObject({
     balanceCents: z.number().refine(Number.isInteger, { message: 'Expected an integer' }),
     currency: z.string()
@@ -1664,12 +1685,6 @@ export const zGetWhatsappBusinessVerificationCodeResponse = /* @__PURE__ */ (() 
 export type GetWhatsappBusinessVerificationCodeResponseZodInput = z.input<typeof zGetWhatsappBusinessVerificationCodeResponse>;
 
 export type GetWhatsappBusinessVerificationCodeResponseZodOutput = z.output<typeof zGetWhatsappBusinessVerificationCodeResponse>;
-
-export const zIdempotentReplayedValue = /* @__PURE__ */ (() => openEnum(['true', 'false']))();
-
-export type IdempotentReplayedValueZodInput = z.input<typeof zIdempotentReplayedValue>;
-
-export type IdempotentReplayedValueZodOutput = z.output<typeof zIdempotentReplayedValue>;
 
 export const zImessageHandle = /* @__PURE__ */ (() => z.string())();
 
@@ -1882,65 +1897,20 @@ export type ApiKeyRevokedProblemZodInput = z.input<typeof zApiKeyRevokedProblem>
 
 export type ApiKeyRevokedProblemZodOutput = z.output<typeof zApiKeyRevokedProblem>;
 
-export const zAppInstallationAssertionInvalidProblem = /* @__PURE__ */ (() => z.object({
-    code: z.literal('APP_INSTALLATION_ASSERTION_INVALID'),
-    detail: z.string().optional(),
-    instance: z.string().optional(),
-    remediation: absent().optional(),
-    requestId: z.string().optional(),
-    status: z.literal(401),
-    title: z.literal('Invalid Installation Client Assertion'),
-    type: z.literal('https://photon.codes/docs/problems/app-installation-assertion-invalid')
-}).catchall(zJsonValue))();
-
-export type AppInstallationAssertionInvalidProblemZodInput = z.input<typeof zAppInstallationAssertionInvalidProblem>;
-
-export type AppInstallationAssertionInvalidProblemZodOutput = z.output<typeof zAppInstallationAssertionInvalidProblem>;
-
-export const zAppInstallationAssertionReplayedProblem = /* @__PURE__ */ (() => z.object({
-    code: z.literal('APP_INSTALLATION_ASSERTION_REPLAYED'),
+export const zAppInstallationConflictProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('APP_INSTALLATION_CONFLICT'),
     detail: z.string().optional(),
     instance: z.string().optional(),
     remediation: absent().optional(),
     requestId: z.string().optional(),
     status: z.literal(409),
-    title: z.literal('Installation Assertion Already Used'),
-    type: z.literal('https://photon.codes/docs/problems/app-installation-assertion-replayed')
+    title: z.literal('App Installation Conflict'),
+    type: z.literal('https://photon.codes/docs/problems/app-installation-conflict')
 }).catchall(zJsonValue))();
 
-export type AppInstallationAssertionReplayedProblemZodInput = z.input<typeof zAppInstallationAssertionReplayedProblem>;
+export type AppInstallationConflictProblemZodInput = z.input<typeof zAppInstallationConflictProblem>;
 
-export type AppInstallationAssertionReplayedProblemZodOutput = z.output<typeof zAppInstallationAssertionReplayedProblem>;
-
-export const zAppInstallationConfigChangedProblem = /* @__PURE__ */ (() => z.object({
-    code: z.literal('APP_INSTALLATION_CONFIG_CHANGED'),
-    detail: z.string().optional(),
-    instance: z.string().optional(),
-    remediation: absent().optional(),
-    requestId: z.string().optional(),
-    status: z.literal(409),
-    title: z.literal('Installation App Configuration Changed'),
-    type: z.literal('https://photon.codes/docs/problems/app-installation-config-changed')
-}).catchall(zJsonValue))();
-
-export type AppInstallationConfigChangedProblemZodInput = z.input<typeof zAppInstallationConfigChangedProblem>;
-
-export type AppInstallationConfigChangedProblemZodOutput = z.output<typeof zAppInstallationConfigChangedProblem>;
-
-export const zAppInstallationDeliveryUnavailableProblem = /* @__PURE__ */ (() => z.object({
-    code: z.literal('APP_INSTALLATION_DELIVERY_UNAVAILABLE'),
-    detail: z.string().optional(),
-    instance: z.string().optional(),
-    remediation: absent().optional(),
-    requestId: z.string().optional(),
-    status: z.literal(409),
-    title: z.literal('Installation Delivery Unavailable'),
-    type: z.literal('https://photon.codes/docs/problems/app-installation-delivery-unavailable')
-}).catchall(zJsonValue))();
-
-export type AppInstallationDeliveryUnavailableProblemZodInput = z.input<typeof zAppInstallationDeliveryUnavailableProblem>;
-
-export type AppInstallationDeliveryUnavailableProblemZodOutput = z.output<typeof zAppInstallationDeliveryUnavailableProblem>;
+export type AppInstallationConflictProblemZodOutput = z.output<typeof zAppInstallationConflictProblem>;
 
 export const zAppInstallationManagedProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('APP_INSTALLATION_MANAGED'),
@@ -1986,21 +1956,6 @@ export const zAssignmentNotFoundProblem = /* @__PURE__ */ (() => z.object({
 export type AssignmentNotFoundProblemZodInput = z.input<typeof zAssignmentNotFoundProblem>;
 
 export type AssignmentNotFoundProblemZodOutput = z.output<typeof zAssignmentNotFoundProblem>;
-
-export const zAttachmentConflictProblem = /* @__PURE__ */ (() => z.object({
-    code: z.literal('ATTACHMENT_CONFLICT'),
-    detail: z.string().optional(),
-    instance: z.string().optional(),
-    remediation: absent().optional(),
-    requestId: z.string().optional(),
-    status: z.literal(409),
-    title: z.literal('Attachment Conflict'),
-    type: z.literal('https://photon.codes/docs/problems/attachment-conflict')
-}).catchall(zJsonValue))();
-
-export type AttachmentConflictProblemZodInput = z.input<typeof zAttachmentConflictProblem>;
-
-export type AttachmentConflictProblemZodOutput = z.output<typeof zAttachmentConflictProblem>;
 
 export const zAttachmentNotFoundProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('ATTACHMENT_NOT_FOUND'),
@@ -2107,6 +2062,97 @@ export type BrandNotFoundProblemZodInput = z.input<typeof zBrandNotFoundProblem>
 
 export type BrandNotFoundProblemZodOutput = z.output<typeof zBrandNotFoundProblem>;
 
+export const zBrandRegistrationRateLimitedProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('BRAND_REGISTRATION_RATE_LIMITED'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(429),
+    title: z.literal('Brand Registration Rate Limited'),
+    type: z.literal('https://photon.codes/docs/problems/brand-registration-rate-limited')
+}).catchall(zJsonValue))();
+
+export type BrandRegistrationRateLimitedProblemZodInput = z.input<typeof zBrandRegistrationRateLimitedProblem>;
+
+export type BrandRegistrationRateLimitedProblemZodOutput = z.output<typeof zBrandRegistrationRateLimitedProblem>;
+
+export const zBrandVerificationRateLimitedProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('BRAND_VERIFICATION_RATE_LIMITED'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(429),
+    title: z.literal('Brand Verification Rate Limited'),
+    type: z.literal('https://photon.codes/docs/problems/brand-verification-rate-limited')
+}).catchall(zJsonValue))();
+
+export type BrandVerificationRateLimitedProblemZodInput = z.input<typeof zBrandVerificationRateLimitedProblem>;
+
+export type BrandVerificationRateLimitedProblemZodOutput = z.output<typeof zBrandVerificationRateLimitedProblem>;
+
+export const zCampaignNotFoundProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('CAMPAIGN_NOT_FOUND'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(404),
+    title: z.literal('Campaign Not Found'),
+    type: z.literal('https://photon.codes/docs/problems/campaign-not-found')
+}).catchall(zJsonValue))();
+
+export type CampaignNotFoundProblemZodInput = z.input<typeof zCampaignNotFoundProblem>;
+
+export type CampaignNotFoundProblemZodOutput = z.output<typeof zCampaignNotFoundProblem>;
+
+export const zCampaignRegistrationPaymentFailedProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('CAMPAIGN_REGISTRATION_PAYMENT_FAILED'),
+    detail: z.string().optional(),
+    failureDetail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(402),
+    title: z.literal('Campaign Registration Payment Failed'),
+    type: z.literal('https://photon.codes/docs/problems/campaign-registration-payment-failed')
+}).catchall(zJsonValue))();
+
+export type CampaignRegistrationPaymentFailedProblemZodInput = z.input<typeof zCampaignRegistrationPaymentFailedProblem>;
+
+export type CampaignRegistrationPaymentFailedProblemZodOutput = z.output<typeof zCampaignRegistrationPaymentFailedProblem>;
+
+export const zCampaignRegistrationUnavailableProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('CAMPAIGN_REGISTRATION_UNAVAILABLE'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(409),
+    title: z.literal('Campaign Registration Unavailable'),
+    type: z.literal('https://photon.codes/docs/problems/campaign-registration-unavailable')
+}).catchall(zJsonValue))();
+
+export type CampaignRegistrationUnavailableProblemZodInput = z.input<typeof zCampaignRegistrationUnavailableProblem>;
+
+export type CampaignRegistrationUnavailableProblemZodOutput = z.output<typeof zCampaignRegistrationUnavailableProblem>;
+
+export const zCampaignValidationFailedProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('CAMPAIGN_VALIDATION_FAILED'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(422),
+    title: z.literal('Campaign Validation Failed'),
+    type: z.literal('https://photon.codes/docs/problems/campaign-validation-failed')
+}).catchall(zJsonValue))();
+
+export type CampaignValidationFailedProblemZodInput = z.input<typeof zCampaignValidationFailedProblem>;
+
+export type CampaignValidationFailedProblemZodOutput = z.output<typeof zCampaignValidationFailedProblem>;
+
 export const zClosureBlockedProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('CLOSURE_BLOCKED'),
     detail: z.string().optional(),
@@ -2122,14 +2168,29 @@ export type ClosureBlockedProblemZodInput = z.input<typeof zClosureBlockedProble
 
 export type ClosureBlockedProblemZodOutput = z.output<typeof zClosureBlockedProblem>;
 
-export const zCreateAppInstallationRequestConflictProblem: z.ZodType<PhotonWireTypes.CreateAppInstallationRequestConflictProblem, PhotonWireTypes.CreateAppInstallationRequestConflictProblem> = /* @__PURE__ */ (() => z.union([
-    zAppInstallationAssertionReplayedProblem,
-    zAppInstallationConfigChangedProblem
+export const zCreateTenDlcCampaignNotFoundProblem: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignNotFoundProblem, PhotonWireTypes.CreateTenDlcCampaignNotFoundProblem> = /* @__PURE__ */ (() => z.union([
+    zBrandNotFoundProblem,
+    zCampaignNotFoundProblem
 ]))();
 
-export type CreateAppInstallationRequestConflictProblemZodInput = z.input<typeof zCreateAppInstallationRequestConflictProblem>;
+export type CreateTenDlcCampaignNotFoundProblemZodInput = z.input<typeof zCreateTenDlcCampaignNotFoundProblem>;
 
-export type CreateAppInstallationRequestConflictProblemZodOutput = z.output<typeof zCreateAppInstallationRequestConflictProblem>;
+export type CreateTenDlcCampaignNotFoundProblemZodOutput = z.output<typeof zCreateTenDlcCampaignNotFoundProblem>;
+
+export const zDeveloperTraceNotFoundProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('DEVELOPER_TRACE_NOT_FOUND'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(404),
+    title: z.literal('Developer Trace Not Found'),
+    type: z.literal('https://photon.codes/docs/problems/developer-trace-not-found')
+}).catchall(zJsonValue))();
+
+export type DeveloperTraceNotFoundProblemZodInput = z.input<typeof zDeveloperTraceNotFoundProblem>;
+
+export type DeveloperTraceNotFoundProblemZodOutput = z.output<typeof zDeveloperTraceNotFoundProblem>;
 
 export const zEmailDomainAlreadyConnectedProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('EMAIL_DOMAIN_ALREADY_CONNECTED'),
@@ -2178,6 +2239,30 @@ export type EntitlementRequiredProblemZodInput = z.input<typeof zEntitlementRequ
 
 export type EntitlementRequiredProblemZodOutput = z.output<typeof zEntitlementRequiredProblem>;
 
+export const zCreateTenDlcCampaignPaymentRequiredProblem: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignPaymentRequiredProblem, PhotonWireTypes.CreateTenDlcCampaignPaymentRequiredProblem> = /* @__PURE__ */ (() => z.union([
+    zCampaignRegistrationPaymentFailedProblem,
+    zEntitlementRequiredProblem
+]))();
+
+export type CreateTenDlcCampaignPaymentRequiredProblemZodInput = z.input<typeof zCreateTenDlcCampaignPaymentRequiredProblem>;
+
+export type CreateTenDlcCampaignPaymentRequiredProblemZodOutput = z.output<typeof zCreateTenDlcCampaignPaymentRequiredProblem>;
+
+export const zExecutionFailedProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('EXECUTION_FAILED'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(502),
+    title: z.literal('Developer OTel Query Execution Failed'),
+    type: z.literal('https://photon.codes/docs/problems/developer-otel-query-execution-failed')
+}).catchall(zJsonValue))();
+
+export type ExecutionFailedProblemZodInput = z.input<typeof zExecutionFailedProblem>;
+
+export type ExecutionFailedProblemZodOutput = z.output<typeof zExecutionFailedProblem>;
+
 export const zFailedPreconditionProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('FAILED_PRECONDITION'),
     detail: z.string().optional(),
@@ -2207,6 +2292,21 @@ export const zForbiddenProblem = /* @__PURE__ */ (() => z.object({
 export type ForbiddenProblemZodInput = z.input<typeof zForbiddenProblem>;
 
 export type ForbiddenProblemZodOutput = z.output<typeof zForbiddenProblem>;
+
+export const zForbiddenSqlProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('FORBIDDEN_SQL'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(400),
+    title: z.literal('Forbidden Developer OTel SQL'),
+    type: z.literal('https://photon.codes/docs/problems/developer-otel-forbidden-sql')
+}).catchall(zJsonValue))();
+
+export type ForbiddenSqlProblemZodInput = z.input<typeof zForbiddenSqlProblem>;
+
+export type ForbiddenSqlProblemZodOutput = z.output<typeof zForbiddenSqlProblem>;
 
 export const zHttpErrorProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('HTTP_ERROR'),
@@ -2307,6 +2407,33 @@ export type ChangePlanConflictProblemZodInput = z.input<typeof zChangePlanConfli
 
 export type ChangePlanConflictProblemZodOutput = z.output<typeof zChangePlanConflictProblem>;
 
+export const zCreateOrganizationPaymentMethodCheckoutConflictProblem: z.ZodType<PhotonWireTypes.CreateOrganizationPaymentMethodCheckoutConflictProblem, PhotonWireTypes.CreateOrganizationPaymentMethodCheckoutConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zFailedPreconditionProblem,
+    zIdempotencyRequestInProgressProblem
+]))();
+
+export type CreateOrganizationPaymentMethodCheckoutConflictProblemZodInput = z.input<typeof zCreateOrganizationPaymentMethodCheckoutConflictProblem>;
+
+export type CreateOrganizationPaymentMethodCheckoutConflictProblemZodOutput = z.output<typeof zCreateOrganizationPaymentMethodCheckoutConflictProblem>;
+
+export const zCreateProjectApiKeyConflictProblem: z.ZodType<PhotonWireTypes.CreateProjectApiKeyConflictProblem, PhotonWireTypes.CreateProjectApiKeyConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zApiKeyLimitReachedProblem,
+    zIdempotencyRequestInProgressProblem
+]))();
+
+export type CreateProjectApiKeyConflictProblemZodInput = z.input<typeof zCreateProjectApiKeyConflictProblem>;
+
+export type CreateProjectApiKeyConflictProblemZodOutput = z.output<typeof zCreateProjectApiKeyConflictProblem>;
+
+export const zCreateWebhookDestinationConflictProblem: z.ZodType<PhotonWireTypes.CreateWebhookDestinationConflictProblem, PhotonWireTypes.CreateWebhookDestinationConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zFailedPreconditionProblem,
+    zIdempotencyRequestInProgressProblem
+]))();
+
+export type CreateWebhookDestinationConflictProblemZodInput = z.input<typeof zCreateWebhookDestinationConflictProblem>;
+
+export type CreateWebhookDestinationConflictProblemZodOutput = z.output<typeof zCreateWebhookDestinationConflictProblem>;
+
 export const zIdempotencyUnavailableProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('IDEMPOTENCY_UNAVAILABLE'),
     detail: z.string().optional(),
@@ -2384,9 +2511,8 @@ export type InvalidApiVersionProblemZodInput = z.input<typeof zInvalidApiVersion
 export type InvalidApiVersionProblemZodOutput = z.output<typeof zInvalidApiVersionProblem>;
 
 export const zConfigureVoiceProfileOutboundBadRequestProblem: z.ZodType<PhotonWireTypes.ConfigureVoiceProfileOutboundBadRequestProblem, PhotonWireTypes.ConfigureVoiceProfileOutboundBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type ConfigureVoiceProfileOutboundBadRequestProblemZodInput = z.input<typeof zConfigureVoiceProfileOutboundBadRequestProblem>;
@@ -2394,9 +2520,8 @@ export type ConfigureVoiceProfileOutboundBadRequestProblemZodInput = z.input<typ
 export type ConfigureVoiceProfileOutboundBadRequestProblemZodOutput = z.output<typeof zConfigureVoiceProfileOutboundBadRequestProblem>;
 
 export const zConnectEmailDomainBadRequestProblem: z.ZodType<PhotonWireTypes.ConnectEmailDomainBadRequestProblem, PhotonWireTypes.ConnectEmailDomainBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type ConnectEmailDomainBadRequestProblemZodInput = z.input<typeof zConnectEmailDomainBadRequestProblem>;
@@ -2404,9 +2529,8 @@ export type ConnectEmailDomainBadRequestProblemZodInput = z.input<typeof zConnec
 export type ConnectEmailDomainBadRequestProblemZodOutput = z.output<typeof zConnectEmailDomainBadRequestProblem>;
 
 export const zConnectTelegramBotBadRequestProblem: z.ZodType<PhotonWireTypes.ConnectTelegramBotBadRequestProblem, PhotonWireTypes.ConnectTelegramBotBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type ConnectTelegramBotBadRequestProblemZodInput = z.input<typeof zConnectTelegramBotBadRequestProblem>;
@@ -2423,19 +2547,37 @@ export type CreateOrGetUserBadRequestProblemZodInput = z.input<typeof zCreateOrG
 export type CreateOrGetUserBadRequestProblemZodOutput = z.output<typeof zCreateOrGetUserBadRequestProblem>;
 
 export const zCreateSharedLineAssignmentBadRequestProblem: z.ZodType<PhotonWireTypes.CreateSharedLineAssignmentBadRequestProblem, PhotonWireTypes.CreateSharedLineAssignmentBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type CreateSharedLineAssignmentBadRequestProblemZodInput = z.input<typeof zCreateSharedLineAssignmentBadRequestProblem>;
 
 export type CreateSharedLineAssignmentBadRequestProblemZodOutput = z.output<typeof zCreateSharedLineAssignmentBadRequestProblem>;
 
-export const zCreateWhatsappSharedLineAssignmentBadRequestProblem: z.ZodType<PhotonWireTypes.CreateWhatsappSharedLineAssignmentBadRequestProblem, PhotonWireTypes.CreateWhatsappSharedLineAssignmentBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+export const zCreateTenDlcBrandBadRequestProblem: z.ZodType<PhotonWireTypes.CreateTenDlcBrandBadRequestProblem, PhotonWireTypes.CreateTenDlcBrandBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zIdempotencyKeyRequiredProblem,
     zIdempotencyKeyInvalidProblem,
     zInvalidApiVersionProblem
+]))();
+
+export type CreateTenDlcBrandBadRequestProblemZodInput = z.input<typeof zCreateTenDlcBrandBadRequestProblem>;
+
+export type CreateTenDlcBrandBadRequestProblemZodOutput = z.output<typeof zCreateTenDlcBrandBadRequestProblem>;
+
+export const zCreateTenDlcCampaignBadRequestProblem: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignBadRequestProblem, PhotonWireTypes.CreateTenDlcCampaignBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyKeyRequiredProblem,
+    zIdempotencyKeyInvalidProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type CreateTenDlcCampaignBadRequestProblemZodInput = z.input<typeof zCreateTenDlcCampaignBadRequestProblem>;
+
+export type CreateTenDlcCampaignBadRequestProblemZodOutput = z.output<typeof zCreateTenDlcCampaignBadRequestProblem>;
+
+export const zCreateWhatsappSharedLineAssignmentBadRequestProblem: z.ZodType<PhotonWireTypes.CreateWhatsappSharedLineAssignmentBadRequestProblem, PhotonWireTypes.CreateWhatsappSharedLineAssignmentBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type CreateWhatsappSharedLineAssignmentBadRequestProblemZodInput = z.input<typeof zCreateWhatsappSharedLineAssignmentBadRequestProblem>;
@@ -2443,34 +2585,13 @@ export type CreateWhatsappSharedLineAssignmentBadRequestProblemZodInput = z.inpu
 export type CreateWhatsappSharedLineAssignmentBadRequestProblemZodOutput = z.output<typeof zCreateWhatsappSharedLineAssignmentBadRequestProblem>;
 
 export const zCreateWhatsappVoipSenderBadRequestProblem: z.ZodType<PhotonWireTypes.CreateWhatsappVoipSenderBadRequestProblem, PhotonWireTypes.CreateWhatsappVoipSenderBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type CreateWhatsappVoipSenderBadRequestProblemZodInput = z.input<typeof zCreateWhatsappVoipSenderBadRequestProblem>;
 
 export type CreateWhatsappVoipSenderBadRequestProblemZodOutput = z.output<typeof zCreateWhatsappVoipSenderBadRequestProblem>;
-
-export const zDeleteProjectBadRequestProblem: z.ZodType<PhotonWireTypes.DeleteProjectBadRequestProblem, PhotonWireTypes.DeleteProjectBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
-]))();
-
-export type DeleteProjectBadRequestProblemZodInput = z.input<typeof zDeleteProjectBadRequestProblem>;
-
-export type DeleteProjectBadRequestProblemZodOutput = z.output<typeof zDeleteProjectBadRequestProblem>;
-
-export const zDisconnectWhatsappBusinessAccountBadRequestProblem: z.ZodType<PhotonWireTypes.DisconnectWhatsappBusinessAccountBadRequestProblem, PhotonWireTypes.DisconnectWhatsappBusinessAccountBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyInvalidProblem,
-    zIdempotencyKeyRequiredProblem,
-    zInvalidApiVersionProblem
-]))();
-
-export type DisconnectWhatsappBusinessAccountBadRequestProblemZodInput = z.input<typeof zDisconnectWhatsappBusinessAccountBadRequestProblem>;
-
-export type DisconnectWhatsappBusinessAccountBadRequestProblemZodOutput = z.output<typeof zDisconnectWhatsappBusinessAccountBadRequestProblem>;
 
 export const zInvalidArgumentProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('INVALID_ARGUMENT'),
@@ -2511,9 +2632,8 @@ export type CancelSsoSubscriptionBadRequestProblemZodOutput = z.output<typeof zC
 
 export const zChangePlanBadRequestProblem: z.ZodType<PhotonWireTypes.ChangePlanBadRequestProblem, PhotonWireTypes.ChangePlanBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidArgumentProblem,
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type ChangePlanBadRequestProblemZodInput = z.input<typeof zChangePlanBadRequestProblem>;
@@ -2562,8 +2682,6 @@ export type CommitAccountProfilePictureBadRequestProblemZodInput = z.input<typeo
 export type CommitAccountProfilePictureBadRequestProblemZodOutput = z.output<typeof zCommitAccountProfilePictureBadRequestProblem>;
 
 export const zCommitAgentProfileAvatarBadRequestProblem: z.ZodType<PhotonWireTypes.CommitAgentProfileAvatarBadRequestProblem, PhotonWireTypes.CommitAgentProfileAvatarBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
     zInvalidArgumentProblem,
     zInvalidApiVersionProblem
 ]))();
@@ -2614,15 +2732,6 @@ export type CreateAccountServiceKeyBadRequestProblemZodInput = z.input<typeof zC
 
 export type CreateAccountServiceKeyBadRequestProblemZodOutput = z.output<typeof zCreateAccountServiceKeyBadRequestProblem>;
 
-export const zCreateAppInstallationRequestBadRequestProblem: z.ZodType<PhotonWireTypes.CreateAppInstallationRequestBadRequestProblem, PhotonWireTypes.CreateAppInstallationRequestBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zInvalidArgumentProblem,
-    zInvalidApiVersionProblem
-]))();
-
-export type CreateAppInstallationRequestBadRequestProblemZodInput = z.input<typeof zCreateAppInstallationRequestBadRequestProblem>;
-
-export type CreateAppInstallationRequestBadRequestProblemZodOutput = z.output<typeof zCreateAppInstallationRequestBadRequestProblem>;
-
 export const zCreateOrganizationAvatarUploadBadRequestProblem: z.ZodType<PhotonWireTypes.CreateOrganizationAvatarUploadBadRequestProblem, PhotonWireTypes.CreateOrganizationAvatarUploadBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidArgumentProblem,
     zInvalidApiVersionProblem
@@ -2667,9 +2776,8 @@ export type CreateOrganizationOauthClientBadRequestProblemZodOutput = z.output<t
 
 export const zCreateOrganizationPaymentMethodCheckoutBadRequestProblem: z.ZodType<PhotonWireTypes.CreateOrganizationPaymentMethodCheckoutBadRequestProblem, PhotonWireTypes.CreateOrganizationPaymentMethodCheckoutBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidArgumentProblem,
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type CreateOrganizationPaymentMethodCheckoutBadRequestProblemZodInput = z.input<typeof zCreateOrganizationPaymentMethodCheckoutBadRequestProblem>;
@@ -2677,10 +2785,9 @@ export type CreateOrganizationPaymentMethodCheckoutBadRequestProblemZodInput = z
 export type CreateOrganizationPaymentMethodCheckoutBadRequestProblemZodOutput = z.output<typeof zCreateOrganizationPaymentMethodCheckoutBadRequestProblem>;
 
 export const zCreateProjectApiKeyBadRequestProblem: z.ZodType<PhotonWireTypes.CreateProjectApiKeyBadRequestProblem, PhotonWireTypes.CreateProjectApiKeyBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
     zInvalidArgumentProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type CreateProjectApiKeyBadRequestProblemZodInput = z.input<typeof zCreateProjectApiKeyBadRequestProblem>;
@@ -2688,10 +2795,9 @@ export type CreateProjectApiKeyBadRequestProblemZodInput = z.input<typeof zCreat
 export type CreateProjectApiKeyBadRequestProblemZodOutput = z.output<typeof zCreateProjectApiKeyBadRequestProblem>;
 
 export const zCreateProjectBadRequestProblem: z.ZodType<PhotonWireTypes.CreateProjectBadRequestProblem, PhotonWireTypes.CreateProjectBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
     zInvalidArgumentProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type CreateProjectBadRequestProblemZodInput = z.input<typeof zCreateProjectBadRequestProblem>;
@@ -2720,11 +2826,21 @@ export type CreateServiceIdentityBadRequestProblemZodInput = z.input<typeof zCre
 
 export type CreateServiceIdentityBadRequestProblemZodOutput = z.output<typeof zCreateServiceIdentityBadRequestProblem>;
 
-export const zCreateWebhookDestinationBadRequestProblem: z.ZodType<PhotonWireTypes.CreateWebhookDestinationBadRequestProblem, PhotonWireTypes.CreateWebhookDestinationBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+export const zCreateServiceIdentityM2MClientBadRequestProblem: z.ZodType<PhotonWireTypes.CreateServiceIdentityM2MClientBadRequestProblem, PhotonWireTypes.CreateServiceIdentityM2MClientBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
     zIdempotencyKeyRequiredProblem,
     zIdempotencyKeyInvalidProblem,
-    zInvalidArgumentProblem,
     zInvalidApiVersionProblem
+]))();
+
+export type CreateServiceIdentityM2MClientBadRequestProblemZodInput = z.input<typeof zCreateServiceIdentityM2MClientBadRequestProblem>;
+
+export type CreateServiceIdentityM2MClientBadRequestProblemZodOutput = z.output<typeof zCreateServiceIdentityM2MClientBadRequestProblem>;
+
+export const zCreateWebhookDestinationBadRequestProblem: z.ZodType<PhotonWireTypes.CreateWebhookDestinationBadRequestProblem, PhotonWireTypes.CreateWebhookDestinationBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type CreateWebhookDestinationBadRequestProblemZodInput = z.input<typeof zCreateWebhookDestinationBadRequestProblem>;
@@ -2739,6 +2855,15 @@ export const zDeleteOrganizationOauthClientBadRequestProblem: z.ZodType<PhotonWi
 export type DeleteOrganizationOauthClientBadRequestProblemZodInput = z.input<typeof zDeleteOrganizationOauthClientBadRequestProblem>;
 
 export type DeleteOrganizationOauthClientBadRequestProblemZodOutput = z.output<typeof zDeleteOrganizationOauthClientBadRequestProblem>;
+
+export const zDeleteServiceIdentityCredentialBadRequestProblem: z.ZodType<PhotonWireTypes.DeleteServiceIdentityCredentialBadRequestProblem, PhotonWireTypes.DeleteServiceIdentityCredentialBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type DeleteServiceIdentityCredentialBadRequestProblemZodInput = z.input<typeof zDeleteServiceIdentityCredentialBadRequestProblem>;
+
+export type DeleteServiceIdentityCredentialBadRequestProblemZodOutput = z.output<typeof zDeleteServiceIdentityCredentialBadRequestProblem>;
 
 export const zGetBillingOperationBadRequestProblem: z.ZodType<PhotonWireTypes.GetBillingOperationBadRequestProblem, PhotonWireTypes.GetBillingOperationBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidArgumentProblem,
@@ -2883,6 +3008,15 @@ export const zGetServiceIdentityBadRequestProblem: z.ZodType<PhotonWireTypes.Get
 export type GetServiceIdentityBadRequestProblemZodInput = z.input<typeof zGetServiceIdentityBadRequestProblem>;
 
 export type GetServiceIdentityBadRequestProblemZodOutput = z.output<typeof zGetServiceIdentityBadRequestProblem>;
+
+export const zGetServiceIdentityCredentialBadRequestProblem: z.ZodType<PhotonWireTypes.GetServiceIdentityCredentialBadRequestProblem, PhotonWireTypes.GetServiceIdentityCredentialBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type GetServiceIdentityCredentialBadRequestProblemZodInput = z.input<typeof zGetServiceIdentityCredentialBadRequestProblem>;
+
+export type GetServiceIdentityCredentialBadRequestProblemZodOutput = z.output<typeof zGetServiceIdentityCredentialBadRequestProblem>;
 
 export const zGetSsoSubscriptionBadRequestProblem: z.ZodType<PhotonWireTypes.GetSsoSubscriptionBadRequestProblem, PhotonWireTypes.GetSsoSubscriptionBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidArgumentProblem,
@@ -3139,6 +3273,24 @@ export type CreateSharedLineAssignmentInternalServerErrorProblemZodInput = z.inp
 
 export type CreateSharedLineAssignmentInternalServerErrorProblemZodOutput = z.output<typeof zCreateSharedLineAssignmentInternalServerErrorProblem>;
 
+export const zCreateTenDlcBrandInternalServerErrorProblem: z.ZodType<PhotonWireTypes.CreateTenDlcBrandInternalServerErrorProblem, PhotonWireTypes.CreateTenDlcBrandInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type CreateTenDlcBrandInternalServerErrorProblemZodInput = z.input<typeof zCreateTenDlcBrandInternalServerErrorProblem>;
+
+export type CreateTenDlcBrandInternalServerErrorProblemZodOutput = z.output<typeof zCreateTenDlcBrandInternalServerErrorProblem>;
+
+export const zCreateTenDlcCampaignInternalServerErrorProblem: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignInternalServerErrorProblem, PhotonWireTypes.CreateTenDlcCampaignInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type CreateTenDlcCampaignInternalServerErrorProblemZodInput = z.input<typeof zCreateTenDlcCampaignInternalServerErrorProblem>;
+
+export type CreateTenDlcCampaignInternalServerErrorProblemZodOutput = z.output<typeof zCreateTenDlcCampaignInternalServerErrorProblem>;
+
 export const zCreateVoiceProfileInternalServerErrorProblem: z.ZodType<PhotonWireTypes.CreateVoiceProfileInternalServerErrorProblem, PhotonWireTypes.CreateVoiceProfileInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
@@ -3282,6 +3434,24 @@ export const zGetDefaultVoiceProfileInternalServerErrorProblem: z.ZodType<Photon
 export type GetDefaultVoiceProfileInternalServerErrorProblemZodInput = z.input<typeof zGetDefaultVoiceProfileInternalServerErrorProblem>;
 
 export type GetDefaultVoiceProfileInternalServerErrorProblemZodOutput = z.output<typeof zGetDefaultVoiceProfileInternalServerErrorProblem>;
+
+export const zGetDeveloperOtelQuerySchemaInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetDeveloperOtelQuerySchemaInternalServerErrorProblem, PhotonWireTypes.GetDeveloperOtelQuerySchemaInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type GetDeveloperOtelQuerySchemaInternalServerErrorProblemZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaInternalServerErrorProblem>;
+
+export type GetDeveloperOtelQuerySchemaInternalServerErrorProblemZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaInternalServerErrorProblem>;
+
+export const zGetDeveloperTraceInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetDeveloperTraceInternalServerErrorProblem, PhotonWireTypes.GetDeveloperTraceInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type GetDeveloperTraceInternalServerErrorProblemZodInput = z.input<typeof zGetDeveloperTraceInternalServerErrorProblem>;
+
+export type GetDeveloperTraceInternalServerErrorProblemZodOutput = z.output<typeof zGetDeveloperTraceInternalServerErrorProblem>;
 
 export const zGetEffectiveTermsInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetEffectiveTermsInternalServerErrorProblem, PhotonWireTypes.GetEffectiveTermsInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -3454,6 +3624,15 @@ export type GetSpaceInternalServerErrorProblemZodInput = z.input<typeof zGetSpac
 
 export type GetSpaceInternalServerErrorProblemZodOutput = z.output<typeof zGetSpaceInternalServerErrorProblem>;
 
+export const zGetTenDlcBrandInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandInternalServerErrorProblem, PhotonWireTypes.GetTenDlcBrandInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type GetTenDlcBrandInternalServerErrorProblemZodInput = z.input<typeof zGetTenDlcBrandInternalServerErrorProblem>;
+
+export type GetTenDlcBrandInternalServerErrorProblemZodOutput = z.output<typeof zGetTenDlcBrandInternalServerErrorProblem>;
+
 export const zGetTenDlcBrandOtpInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandOtpInternalServerErrorProblem, PhotonWireTypes.GetTenDlcBrandOtpInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
@@ -3462,6 +3641,15 @@ export const zGetTenDlcBrandOtpInternalServerErrorProblem: z.ZodType<PhotonWireT
 export type GetTenDlcBrandOtpInternalServerErrorProblemZodInput = z.input<typeof zGetTenDlcBrandOtpInternalServerErrorProblem>;
 
 export type GetTenDlcBrandOtpInternalServerErrorProblemZodOutput = z.output<typeof zGetTenDlcBrandOtpInternalServerErrorProblem>;
+
+export const zGetTenDlcCampaignInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetTenDlcCampaignInternalServerErrorProblem, PhotonWireTypes.GetTenDlcCampaignInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type GetTenDlcCampaignInternalServerErrorProblemZodInput = z.input<typeof zGetTenDlcCampaignInternalServerErrorProblem>;
+
+export type GetTenDlcCampaignInternalServerErrorProblemZodOutput = z.output<typeof zGetTenDlcCampaignInternalServerErrorProblem>;
 
 export const zGetUserInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetUserInternalServerErrorProblem, PhotonWireTypes.GetUserInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -3517,6 +3705,21 @@ export type GetWhatsappSharedLineAssignmentInternalServerErrorProblemZodInput = 
 
 export type GetWhatsappSharedLineAssignmentInternalServerErrorProblemZodOutput = z.output<typeof zGetWhatsappSharedLineAssignmentInternalServerErrorProblem>;
 
+export const zInvalidCampaignStateProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('INVALID_CAMPAIGN_STATE'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(409),
+    title: z.literal('Invalid Campaign State'),
+    type: z.literal('https://photon.codes/docs/problems/invalid-campaign-state')
+}).catchall(zJsonValue))();
+
+export type InvalidCampaignStateProblemZodInput = z.input<typeof zInvalidCampaignStateProblem>;
+
+export type InvalidCampaignStateProblemZodOutput = z.output<typeof zInvalidCampaignStateProblem>;
+
 export const zInvalidContentProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('INVALID_CONTENT'),
     detail: z.string().optional(),
@@ -3563,6 +3766,60 @@ export type InvalidPageTokenProblemZodInput = z.input<typeof zInvalidPageTokenPr
 
 export type InvalidPageTokenProblemZodOutput = z.output<typeof zInvalidPageTokenProblem>;
 
+export const zInvalidParameterProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('INVALID_PARAMETER'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(400),
+    title: z.literal('Invalid Developer OTel Query Parameter'),
+    type: z.literal('https://photon.codes/docs/problems/developer-otel-invalid-parameter')
+}).catchall(zJsonValue))();
+
+export type InvalidParameterProblemZodInput = z.input<typeof zInvalidParameterProblem>;
+
+export type InvalidParameterProblemZodOutput = z.output<typeof zInvalidParameterProblem>;
+
+export const zInvalidQueryProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('INVALID_QUERY'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(400),
+    title: z.literal('Invalid Developer OTel Query'),
+    type: z.literal('https://photon.codes/docs/problems/developer-otel-invalid-query')
+}).catchall(zJsonValue))();
+
+export type InvalidQueryProblemZodInput = z.input<typeof zInvalidQueryProblem>;
+
+export type InvalidQueryProblemZodOutput = z.output<typeof zInvalidQueryProblem>;
+
+export const zGetDeveloperOtelQuerySchemaBadRequestProblem: z.ZodType<PhotonWireTypes.GetDeveloperOtelQuerySchemaBadRequestProblem, PhotonWireTypes.GetDeveloperOtelQuerySchemaBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
+    zInvalidQueryProblem,
+    zForbiddenSqlProblem,
+    zInvalidParameterProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type GetDeveloperOtelQuerySchemaBadRequestProblemZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaBadRequestProblem>;
+
+export type GetDeveloperOtelQuerySchemaBadRequestProblemZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaBadRequestProblem>;
+
+export const zGetDeveloperTraceBadRequestProblem: z.ZodType<PhotonWireTypes.GetDeveloperTraceBadRequestProblem, PhotonWireTypes.GetDeveloperTraceBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
+    zInvalidQueryProblem,
+    zForbiddenSqlProblem,
+    zInvalidParameterProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type GetDeveloperTraceBadRequestProblemZodInput = z.input<typeof zGetDeveloperTraceBadRequestProblem>;
+
+export type GetDeveloperTraceBadRequestProblemZodOutput = z.output<typeof zGetDeveloperTraceBadRequestProblem>;
+
 export const zInvalidRequestProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('INVALID_REQUEST'),
     detail: z.string().optional(),
@@ -3581,9 +3838,8 @@ export type InvalidRequestProblemZodOutput = z.output<typeof zInvalidRequestProb
 export const zCreateOrGetSpaceBadRequestProblem: z.ZodType<PhotonWireTypes.CreateOrGetSpaceBadRequestProblem, PhotonWireTypes.CreateOrGetSpaceBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zHttpErrorProblem,
     zInvalidRequestProblem,
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type CreateOrGetSpaceBadRequestProblemZodInput = z.input<typeof zCreateOrGetSpaceBadRequestProblem>;
@@ -3838,6 +4094,85 @@ export type ListCreditActivityInternalServerErrorProblemZodInput = z.input<typeo
 
 export type ListCreditActivityInternalServerErrorProblemZodOutput = z.output<typeof zListCreditActivityInternalServerErrorProblem>;
 
+export const zListDeveloperOtelLogsBadRequestProblem: z.ZodType<PhotonWireTypes.ListDeveloperOtelLogsBadRequestProblem, PhotonWireTypes.ListDeveloperOtelLogsBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
+    zInvalidQueryProblem,
+    zForbiddenSqlProblem,
+    zInvalidParameterProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListDeveloperOtelLogsBadRequestProblemZodInput = z.input<typeof zListDeveloperOtelLogsBadRequestProblem>;
+
+export type ListDeveloperOtelLogsBadRequestProblemZodOutput = z.output<typeof zListDeveloperOtelLogsBadRequestProblem>;
+
+export const zListDeveloperOtelLogsInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListDeveloperOtelLogsInternalServerErrorProblem, PhotonWireTypes.ListDeveloperOtelLogsInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type ListDeveloperOtelLogsInternalServerErrorProblemZodInput = z.input<typeof zListDeveloperOtelLogsInternalServerErrorProblem>;
+
+export type ListDeveloperOtelLogsInternalServerErrorProblemZodOutput = z.output<typeof zListDeveloperOtelLogsInternalServerErrorProblem>;
+
+export const zListDeveloperTracesBadRequestProblem: z.ZodType<PhotonWireTypes.ListDeveloperTracesBadRequestProblem, PhotonWireTypes.ListDeveloperTracesBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
+    zInvalidQueryProblem,
+    zForbiddenSqlProblem,
+    zInvalidParameterProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListDeveloperTracesBadRequestProblemZodInput = z.input<typeof zListDeveloperTracesBadRequestProblem>;
+
+export type ListDeveloperTracesBadRequestProblemZodOutput = z.output<typeof zListDeveloperTracesBadRequestProblem>;
+
+export const zListDeveloperTracesHttpStatusClassParam = /* @__PURE__ */ (() => openEnum([
+    '1xx',
+    '2xx',
+    '3xx',
+    '4xx',
+    '5xx'
+]))();
+
+export type ListDeveloperTracesHttpStatusClassParamZodInput = z.input<typeof zListDeveloperTracesHttpStatusClassParam>;
+
+export type ListDeveloperTracesHttpStatusClassParamZodOutput = z.output<typeof zListDeveloperTracesHttpStatusClassParam>;
+
+export const zListDeveloperTracesInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListDeveloperTracesInternalServerErrorProblem, PhotonWireTypes.ListDeveloperTracesInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type ListDeveloperTracesInternalServerErrorProblemZodInput = z.input<typeof zListDeveloperTracesInternalServerErrorProblem>;
+
+export type ListDeveloperTracesInternalServerErrorProblemZodOutput = z.output<typeof zListDeveloperTracesInternalServerErrorProblem>;
+
+export const zListDeveloperTracesStatusParam = /* @__PURE__ */ (() => openEnum([
+    'Ok',
+    'Error',
+    'Unset'
+]))();
+
+export type ListDeveloperTracesStatusParamZodInput = z.input<typeof zListDeveloperTracesStatusParam>;
+
+export type ListDeveloperTracesStatusParamZodOutput = z.output<typeof zListDeveloperTracesStatusParam>;
+
+export const zListDeveloperTracesTypeParam = /* @__PURE__ */ (() => openEnum(['request', 'delivery']))();
+
+export type ListDeveloperTracesTypeParamZodInput = z.input<typeof zListDeveloperTracesTypeParam>;
+
+export type ListDeveloperTracesTypeParamZodOutput = z.output<typeof zListDeveloperTracesTypeParam>;
+
+export const zListEmailRecommendationsBadRequestProblem: z.ZodType<PhotonWireTypes.ListEmailRecommendationsBadRequestProblem, PhotonWireTypes.ListEmailRecommendationsBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidPageTokenProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListEmailRecommendationsBadRequestProblemZodInput = z.input<typeof zListEmailRecommendationsBadRequestProblem>;
+
+export type ListEmailRecommendationsBadRequestProblemZodOutput = z.output<typeof zListEmailRecommendationsBadRequestProblem>;
+
 export const zListEmailRecommendationsInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListEmailRecommendationsInternalServerErrorProblem, PhotonWireTypes.ListEmailRecommendationsInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
@@ -3846,6 +4181,15 @@ export const zListEmailRecommendationsInternalServerErrorProblem: z.ZodType<Phot
 export type ListEmailRecommendationsInternalServerErrorProblemZodInput = z.input<typeof zListEmailRecommendationsInternalServerErrorProblem>;
 
 export type ListEmailRecommendationsInternalServerErrorProblemZodOutput = z.output<typeof zListEmailRecommendationsInternalServerErrorProblem>;
+
+export const zListFilteredVerificationCodesBadRequestProblem: z.ZodType<PhotonWireTypes.ListFilteredVerificationCodesBadRequestProblem, PhotonWireTypes.ListFilteredVerificationCodesBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidPageTokenProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListFilteredVerificationCodesBadRequestProblemZodInput = z.input<typeof zListFilteredVerificationCodesBadRequestProblem>;
+
+export type ListFilteredVerificationCodesBadRequestProblemZodOutput = z.output<typeof zListFilteredVerificationCodesBadRequestProblem>;
 
 export const zListFilteredVerificationCodesInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListFilteredVerificationCodesInternalServerErrorProblem, PhotonWireTypes.ListFilteredVerificationCodesInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -3953,6 +4297,15 @@ export type ListOAuthGrantsInternalServerErrorProblemZodInput = z.input<typeof z
 
 export type ListOAuthGrantsInternalServerErrorProblemZodOutput = z.output<typeof zListOAuthGrantsInternalServerErrorProblem>;
 
+export const zListOperationsBadRequestProblem: z.ZodType<PhotonWireTypes.ListOperationsBadRequestProblem, PhotonWireTypes.ListOperationsBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidPageTokenProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListOperationsBadRequestProblemZodInput = z.input<typeof zListOperationsBadRequestProblem>;
+
+export type ListOperationsBadRequestProblemZodOutput = z.output<typeof zListOperationsBadRequestProblem>;
+
 export const zListOperationsInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListOperationsInternalServerErrorProblem, PhotonWireTypes.ListOperationsInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
@@ -4056,12 +4409,22 @@ export type ListProjectSubscriptionsInternalServerErrorProblemZodOutput = z.outp
 
 export const zListProjectsBadRequestProblem: z.ZodType<PhotonWireTypes.ListProjectsBadRequestProblem, PhotonWireTypes.ListProjectsBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidArgumentProblem,
+    zInvalidPageTokenProblem,
     zInvalidApiVersionProblem
 ]))();
 
 export type ListProjectsBadRequestProblemZodInput = z.input<typeof zListProjectsBadRequestProblem>;
 
 export type ListProjectsBadRequestProblemZodOutput = z.output<typeof zListProjectsBadRequestProblem>;
+
+export const zListResourceFilteredVerificationCodesBadRequestProblem: z.ZodType<PhotonWireTypes.ListResourceFilteredVerificationCodesBadRequestProblem, PhotonWireTypes.ListResourceFilteredVerificationCodesBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidPageTokenProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListResourceFilteredVerificationCodesBadRequestProblemZodInput = z.input<typeof zListResourceFilteredVerificationCodesBadRequestProblem>;
+
+export type ListResourceFilteredVerificationCodesBadRequestProblemZodOutput = z.output<typeof zListResourceFilteredVerificationCodesBadRequestProblem>;
 
 export const zListResourceFilteredVerificationCodesInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListResourceFilteredVerificationCodesInternalServerErrorProblem, PhotonWireTypes.ListResourceFilteredVerificationCodesInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -4085,6 +4448,15 @@ export const zListResourcesAbility = /* @__PURE__ */ (() => openEnum([
 export type ListResourcesAbilityZodInput = z.input<typeof zListResourcesAbility>;
 
 export type ListResourcesAbilityZodOutput = z.output<typeof zListResourcesAbility>;
+
+export const zListResourcesBadRequestProblem: z.ZodType<PhotonWireTypes.ListResourcesBadRequestProblem, PhotonWireTypes.ListResourcesBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidPageTokenProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListResourcesBadRequestProblemZodInput = z.input<typeof zListResourcesBadRequestProblem>;
+
+export type ListResourcesBadRequestProblemZodOutput = z.output<typeof zListResourcesBadRequestProblem>;
 
 export const zListResourcesInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListResourcesInternalServerErrorProblem, PhotonWireTypes.ListResourcesInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -4142,6 +4514,15 @@ export type ListServiceIdentityPermissionsResponseZodInput = z.input<typeof zLis
 
 export type ListServiceIdentityPermissionsResponseZodOutput = z.output<typeof zListServiceIdentityPermissionsResponse>;
 
+export const zListSharedLineAssignmentsBadRequestProblem: z.ZodType<PhotonWireTypes.ListSharedLineAssignmentsBadRequestProblem, PhotonWireTypes.ListSharedLineAssignmentsBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidPageTokenProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListSharedLineAssignmentsBadRequestProblemZodInput = z.input<typeof zListSharedLineAssignmentsBadRequestProblem>;
+
+export type ListSharedLineAssignmentsBadRequestProblemZodOutput = z.output<typeof zListSharedLineAssignmentsBadRequestProblem>;
+
 export const zListSharedLineAssignmentsInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListSharedLineAssignmentsInternalServerErrorProblem, PhotonWireTypes.ListSharedLineAssignmentsInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
@@ -4169,6 +4550,109 @@ export type ListSpacesInternalServerErrorProblemZodInput = z.input<typeof zListS
 
 export type ListSpacesInternalServerErrorProblemZodOutput = z.output<typeof zListSpacesInternalServerErrorProblem>;
 
+export const zListTenDlcBrandsInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListTenDlcBrandsInternalServerErrorProblem, PhotonWireTypes.ListTenDlcBrandsInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type ListTenDlcBrandsInternalServerErrorProblemZodInput = z.input<typeof zListTenDlcBrandsInternalServerErrorProblem>;
+
+export type ListTenDlcBrandsInternalServerErrorProblemZodOutput = z.output<typeof zListTenDlcBrandsInternalServerErrorProblem>;
+
+export const zListTenDlcBrandsResponseDataItemType = /* @__PURE__ */ (() => openEnum(['organization', 'sole_proprietor']))();
+
+export type ListTenDlcBrandsResponseDataItemTypeZodInput = z.input<typeof zListTenDlcBrandsResponseDataItemType>;
+
+export type ListTenDlcBrandsResponseDataItemTypeZodOutput = z.output<typeof zListTenDlcBrandsResponseDataItemType>;
+
+export const zListTenDlcBrandsResponsePage = /* @__PURE__ */ (() => z.looseObject({
+    nextCursor: z.string().optional()
+}))();
+
+export type ListTenDlcBrandsResponsePageZodInput = z.input<typeof zListTenDlcBrandsResponsePage>;
+
+export type ListTenDlcBrandsResponsePageZodOutput = z.output<typeof zListTenDlcBrandsResponsePage>;
+
+export const zListTenDlcCampaignReviewHistoryBadRequestProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignReviewHistoryBadRequestProblem, PhotonWireTypes.ListTenDlcCampaignReviewHistoryBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListTenDlcCampaignReviewHistoryBadRequestProblemZodInput = z.input<typeof zListTenDlcCampaignReviewHistoryBadRequestProblem>;
+
+export type ListTenDlcCampaignReviewHistoryBadRequestProblemZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryBadRequestProblem>;
+
+export const zListTenDlcCampaignReviewHistoryInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignReviewHistoryInternalServerErrorProblem, PhotonWireTypes.ListTenDlcCampaignReviewHistoryInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type ListTenDlcCampaignReviewHistoryInternalServerErrorProblemZodInput = z.input<typeof zListTenDlcCampaignReviewHistoryInternalServerErrorProblem>;
+
+export type ListTenDlcCampaignReviewHistoryInternalServerErrorProblemZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryInternalServerErrorProblem>;
+
+/**
+ * The result of this individual step, not overall campaign approval.
+ */
+export const zListTenDlcCampaignReviewHistoryResponseItemsItemResult = /* @__PURE__ */ (() => openEnum([
+    'pending',
+    'succeeded',
+    'failed'
+]))();
+
+export type ListTenDlcCampaignReviewHistoryResponseItemsItemResultZodInput = z.input<typeof zListTenDlcCampaignReviewHistoryResponseItemsItemResult>;
+
+export type ListTenDlcCampaignReviewHistoryResponseItemsItemResultZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryResponseItemsItemResult>;
+
+/**
+ * The individual step observed in this history entry.
+ */
+export const zListTenDlcCampaignReviewHistoryResponseItemsItemStep = /* @__PURE__ */ (() => openEnum([
+    'registration',
+    'compliance_review',
+    'carrier_processing',
+    'carrier_activation'
+]))();
+
+export type ListTenDlcCampaignReviewHistoryResponseItemsItemStepZodInput = z.input<typeof zListTenDlcCampaignReviewHistoryResponseItemsItemStep>;
+
+export type ListTenDlcCampaignReviewHistoryResponseItemsItemStepZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryResponseItemsItemStep>;
+
+export const zListTenDlcCampaignUseCasesInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignUseCasesInternalServerErrorProblem, PhotonWireTypes.ListTenDlcCampaignUseCasesInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type ListTenDlcCampaignUseCasesInternalServerErrorProblemZodInput = z.input<typeof zListTenDlcCampaignUseCasesInternalServerErrorProblem>;
+
+export type ListTenDlcCampaignUseCasesInternalServerErrorProblemZodOutput = z.output<typeof zListTenDlcCampaignUseCasesInternalServerErrorProblem>;
+
+export const zListTenDlcCampaignsInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignsInternalServerErrorProblem, PhotonWireTypes.ListTenDlcCampaignsInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type ListTenDlcCampaignsInternalServerErrorProblemZodInput = z.input<typeof zListTenDlcCampaignsInternalServerErrorProblem>;
+
+export type ListTenDlcCampaignsInternalServerErrorProblemZodOutput = z.output<typeof zListTenDlcCampaignsInternalServerErrorProblem>;
+
+export const zListTenDlcCampaignsStatusParam = /* @__PURE__ */ (() => openEnum([
+    'awaiting_brand_verification',
+    'awaiting_brand_qualification',
+    'submitting',
+    'reviewing',
+    'activating',
+    'ready',
+    'action_required',
+    'support_required',
+    'suspended',
+    'expired'
+]))();
+
+export type ListTenDlcCampaignsStatusParamZodInput = z.input<typeof zListTenDlcCampaignsStatusParam>;
+
+export type ListTenDlcCampaignsStatusParamZodOutput = z.output<typeof zListTenDlcCampaignsStatusParam>;
+
 export const zListUsersBadRequestProblem: z.ZodType<PhotonWireTypes.ListUsersBadRequestProblem, PhotonWireTypes.ListUsersBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidPageTokenProblem,
     zInvalidApiVersionProblem
@@ -4187,6 +4671,15 @@ export type ListUsersInternalServerErrorProblemZodInput = z.input<typeof zListUs
 
 export type ListUsersInternalServerErrorProblemZodOutput = z.output<typeof zListUsersInternalServerErrorProblem>;
 
+export const zListVoiceProfilesBadRequestProblem: z.ZodType<PhotonWireTypes.ListVoiceProfilesBadRequestProblem, PhotonWireTypes.ListVoiceProfilesBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidPageTokenProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListVoiceProfilesBadRequestProblemZodInput = z.input<typeof zListVoiceProfilesBadRequestProblem>;
+
+export type ListVoiceProfilesBadRequestProblemZodOutput = z.output<typeof zListVoiceProfilesBadRequestProblem>;
+
 export const zListVoiceProfilesDefaultInput = /* @__PURE__ */ (() => openEnum(['true', 'false']))();
 
 export type ListVoiceProfilesDefaultInputZodInput = z.input<typeof zListVoiceProfilesDefaultInput>;
@@ -4203,7 +4696,7 @@ export type ListVoiceProfilesInternalServerErrorProblemZodInput = z.input<typeof
 export type ListVoiceProfilesInternalServerErrorProblemZodOutput = z.output<typeof zListVoiceProfilesInternalServerErrorProblem>;
 
 export const zListWebhookDestinationsBadRequestProblem: z.ZodType<PhotonWireTypes.ListWebhookDestinationsBadRequestProblem, PhotonWireTypes.ListWebhookDestinationsBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zInvalidArgumentProblem,
+    zInvalidPageTokenProblem,
     zInvalidApiVersionProblem
 ]))();
 
@@ -4220,6 +4713,15 @@ export type ListWebhookEventTypesBadRequestProblemZodInput = z.input<typeof zLis
 
 export type ListWebhookEventTypesBadRequestProblemZodOutput = z.output<typeof zListWebhookEventTypesBadRequestProblem>;
 
+export const zListWhatsappAccountPhoneNumbersBadRequestProblem: z.ZodType<PhotonWireTypes.ListWhatsappAccountPhoneNumbersBadRequestProblem, PhotonWireTypes.ListWhatsappAccountPhoneNumbersBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidPageTokenProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListWhatsappAccountPhoneNumbersBadRequestProblemZodInput = z.input<typeof zListWhatsappAccountPhoneNumbersBadRequestProblem>;
+
+export type ListWhatsappAccountPhoneNumbersBadRequestProblemZodOutput = z.output<typeof zListWhatsappAccountPhoneNumbersBadRequestProblem>;
+
 export const zListWhatsappAccountPhoneNumbersInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListWhatsappAccountPhoneNumbersInternalServerErrorProblem, PhotonWireTypes.ListWhatsappAccountPhoneNumbersInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
@@ -4228,6 +4730,15 @@ export const zListWhatsappAccountPhoneNumbersInternalServerErrorProblem: z.ZodTy
 export type ListWhatsappAccountPhoneNumbersInternalServerErrorProblemZodInput = z.input<typeof zListWhatsappAccountPhoneNumbersInternalServerErrorProblem>;
 
 export type ListWhatsappAccountPhoneNumbersInternalServerErrorProblemZodOutput = z.output<typeof zListWhatsappAccountPhoneNumbersInternalServerErrorProblem>;
+
+export const zListWhatsappSharedLineAssignmentsBadRequestProblem: z.ZodType<PhotonWireTypes.ListWhatsappSharedLineAssignmentsBadRequestProblem, PhotonWireTypes.ListWhatsappSharedLineAssignmentsBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidPageTokenProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ListWhatsappSharedLineAssignmentsBadRequestProblemZodInput = z.input<typeof zListWhatsappSharedLineAssignmentsBadRequestProblem>;
+
+export type ListWhatsappSharedLineAssignmentsBadRequestProblemZodOutput = z.output<typeof zListWhatsappSharedLineAssignmentsBadRequestProblem>;
 
 export const zListWhatsappSharedLineAssignmentsInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListWhatsappSharedLineAssignmentsInternalServerErrorProblem, PhotonWireTypes.ListWhatsappSharedLineAssignmentsInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -4246,7 +4757,8 @@ export type ManagerIdZodOutput = z.output<typeof zManagerId>;
 
 export const zMarkMessageReadBadRequestProblem: z.ZodType<PhotonWireTypes.MarkMessageReadBadRequestProblem, PhotonWireTypes.MarkMessageReadBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidRequestProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type MarkMessageReadBadRequestProblemZodInput = z.input<typeof zMarkMessageReadBadRequestProblem>;
@@ -4810,7 +5322,8 @@ export const zOAuthGrantClientSource = /* @__PURE__ */ (() => openEnum([
     'developer_app',
     'dcr',
     'cimd',
-    'agent'
+    'agent',
+    'app'
 ]))();
 
 export type OAuthGrantClientSourceZodInput = z.input<typeof zOAuthGrantClientSource>;
@@ -4939,6 +5452,24 @@ export const zOauthGrantConflictProblem = /* @__PURE__ */ (() => z.object({
 export type OauthGrantConflictProblemZodInput = z.input<typeof zOauthGrantConflictProblem>;
 
 export type OauthGrantConflictProblemZodOutput = z.output<typeof zOauthGrantConflictProblem>;
+
+export const zGetOAuthGrantConflictProblem: z.ZodType<PhotonWireTypes.GetOAuthGrantConflictProblem, PhotonWireTypes.GetOAuthGrantConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zOauthGrantConflictProblem,
+    zAppInstallationConflictProblem
+]))();
+
+export type GetOAuthGrantConflictProblemZodInput = z.input<typeof zGetOAuthGrantConflictProblem>;
+
+export type GetOAuthGrantConflictProblemZodOutput = z.output<typeof zGetOAuthGrantConflictProblem>;
+
+export const zListOAuthGrantsConflictProblem: z.ZodType<PhotonWireTypes.ListOAuthGrantsConflictProblem, PhotonWireTypes.ListOAuthGrantsConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zOauthGrantConflictProblem,
+    zAppInstallationConflictProblem
+]))();
+
+export type ListOAuthGrantsConflictProblemZodInput = z.input<typeof zListOAuthGrantsConflictProblem>;
+
+export type ListOAuthGrantsConflictProblemZodOutput = z.output<typeof zListOAuthGrantsConflictProblem>;
 
 export const zOauthGrantNotFoundProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('OAUTH_GRANT_NOT_FOUND'),
@@ -5201,6 +5732,16 @@ export const zOrganizationClosingProblem = /* @__PURE__ */ (() => z.object({
 export type OrganizationClosingProblemZodInput = z.input<typeof zOrganizationClosingProblem>;
 
 export type OrganizationClosingProblemZodOutput = z.output<typeof zOrganizationClosingProblem>;
+
+export const zCreateTenDlcBrandConflictProblem: z.ZodType<PhotonWireTypes.CreateTenDlcBrandConflictProblem, PhotonWireTypes.CreateTenDlcBrandConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyConflictProblem,
+    zInvalidLifecycleStateProblem,
+    zOrganizationClosingProblem
+]))();
+
+export type CreateTenDlcBrandConflictProblemZodInput = z.input<typeof zCreateTenDlcBrandConflictProblem>;
+
+export type CreateTenDlcBrandConflictProblemZodOutput = z.output<typeof zCreateTenDlcBrandConflictProblem>;
 
 export const zOrganizationConnectionNotFoundProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('ORGANIZATION_CONNECTION_NOT_FOUND'),
@@ -6027,6 +6568,91 @@ export const zListOrganizationMembersConflictProblem: z.ZodType<PhotonWireTypes.
 export type ListOrganizationMembersConflictProblemZodInput = z.input<typeof zListOrganizationMembersConflictProblem>;
 
 export type ListOrganizationMembersConflictProblemZodOutput = z.output<typeof zListOrganizationMembersConflictProblem>;
+
+export const zOtlpAnyValueBool = /* @__PURE__ */ (() => z.looseObject({
+    boolValue: z.boolean()
+}))();
+
+export type OtlpAnyValueBoolZodInput = z.input<typeof zOtlpAnyValueBool>;
+
+export type OtlpAnyValueBoolZodOutput = z.output<typeof zOtlpAnyValueBool>;
+
+export const zOtlpAnyValueBytes = /* @__PURE__ */ (() => z.looseObject({
+    bytesValue: z.string()
+}))();
+
+export type OtlpAnyValueBytesZodInput = z.input<typeof zOtlpAnyValueBytes>;
+
+export type OtlpAnyValueBytesZodOutput = z.output<typeof zOtlpAnyValueBytes>;
+
+export const zOtlpAnyValueEmpty = /* @__PURE__ */ (() => z.looseObject({}))();
+
+export type OtlpAnyValueEmptyZodInput = z.input<typeof zOtlpAnyValueEmpty>;
+
+export type OtlpAnyValueEmptyZodOutput = z.output<typeof zOtlpAnyValueEmpty>;
+
+export const zOtlpAnyValueInt = /* @__PURE__ */ (() => z.looseObject({
+    intValue: z.string()
+}))();
+
+export type OtlpAnyValueIntZodInput = z.input<typeof zOtlpAnyValueInt>;
+
+export type OtlpAnyValueIntZodOutput = z.output<typeof zOtlpAnyValueInt>;
+
+export const zOtlpAnyValueString = /* @__PURE__ */ (() => z.looseObject({
+    stringValue: z.string()
+}))();
+
+export type OtlpAnyValueStringZodInput = z.input<typeof zOtlpAnyValueString>;
+
+export type OtlpAnyValueStringZodOutput = z.output<typeof zOtlpAnyValueString>;
+
+export const zOtlpDoubleNonFinite = /* @__PURE__ */ (() => openEnum([
+    'NaN',
+    'Infinity',
+    '-Infinity'
+]))();
+
+export type OtlpDoubleNonFiniteZodInput = z.input<typeof zOtlpDoubleNonFinite>;
+
+export type OtlpDoubleNonFiniteZodOutput = z.output<typeof zOtlpDoubleNonFinite>;
+
+export const zOtlpDouble: z.ZodType<PhotonWireTypes.OtlpDouble, PhotonWireTypes.OtlpDouble> = /* @__PURE__ */ (() => z.union([
+    z.number(),
+    zOtlpDoubleNonFinite
+]))();
+
+export type OtlpDoubleZodInput = z.input<typeof zOtlpDouble>;
+
+export type OtlpDoubleZodOutput = z.output<typeof zOtlpDouble>;
+
+export const zOtlpAnyValueDouble = /* @__PURE__ */ (() => z.looseObject({
+    doubleValue: zOtlpDouble
+}))();
+
+export type OtlpAnyValueDoubleZodInput = z.input<typeof zOtlpAnyValueDouble>;
+
+export type OtlpAnyValueDoubleZodOutput = z.output<typeof zOtlpAnyValueDouble>;
+
+export const zOtlpEntityRef = /* @__PURE__ */ (() => z.looseObject({
+    descriptionKeys: z.array(z.string()).optional(),
+    idKeys: z.array(z.string()).optional(),
+    schemaUrl: z.string().optional(),
+    type: z.string()
+}))();
+
+export type OtlpEntityRefZodInput = z.input<typeof zOtlpEntityRef>;
+
+export type OtlpEntityRefZodOutput = z.output<typeof zOtlpEntityRef>;
+
+export const zOtlpStatus = z.looseObject({
+    code: z.number().refine(Number.isInteger, { message: 'Expected an integer' }),
+    message: z.string().optional()
+});
+
+export type OtlpStatusZodInput = z.input<typeof zOtlpStatus>;
+
+export type OtlpStatusZodOutput = z.output<typeof zOtlpStatus>;
 
 export const zOtpLockedProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('OTP_LOCKED'),
@@ -6948,7 +7574,8 @@ export const zConnectEmailDomainConflictProblem: z.ZodType<PhotonWireTypes.Conne
     zProjectInitializingProblem,
     zEmailDomainAlreadyConnectedProblem,
     zEmailDomainCapExceededProblem,
-    zEmailOwnershipHandoffRequiredProblem
+    zEmailOwnershipHandoffRequiredProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type ConnectEmailDomainConflictProblemZodInput = z.input<typeof zConnectEmailDomainConflictProblem>;
@@ -7106,6 +7733,19 @@ export type PromotionCodeRejectedProblemZodInput = z.input<typeof zPromotionCode
 
 export type PromotionCodeRejectedProblemZodOutput = z.output<typeof zPromotionCodeRejectedProblem>;
 
+export const zCreateTenDlcCampaignConflictProblem: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignConflictProblem, PhotonWireTypes.CreateTenDlcCampaignConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyConflictProblem,
+    zInvalidLifecycleStateProblem,
+    zOrganizationClosingProblem,
+    zInvalidCampaignStateProblem,
+    zCampaignRegistrationUnavailableProblem,
+    zPromotionCodeRejectedProblem
+]))();
+
+export type CreateTenDlcCampaignConflictProblemZodInput = z.input<typeof zCreateTenDlcCampaignConflictProblem>;
+
+export type CreateTenDlcCampaignConflictProblemZodOutput = z.output<typeof zCreateTenDlcCampaignConflictProblem>;
+
 export const zPreviewOrganizationChangeConflictProblem: z.ZodType<PhotonWireTypes.PreviewOrganizationChangeConflictProblem, PhotonWireTypes.PreviewOrganizationChangeConflictProblem> = /* @__PURE__ */ (() => z.union([
     zFailedPreconditionProblem,
     zPromotionCodeRejectedProblem
@@ -7125,9 +7765,8 @@ export type PreviewProjectChangeConflictProblemZodInput = z.input<typeof zPrevie
 export type PreviewProjectChangeConflictProblemZodOutput = z.output<typeof zPreviewProjectChangeConflictProblem>;
 
 export const zProvisionImessageDedicatedLineBadRequestProblem: z.ZodType<PhotonWireTypes.ProvisionImessageDedicatedLineBadRequestProblem, PhotonWireTypes.ProvisionImessageDedicatedLineBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type ProvisionImessageDedicatedLineBadRequestProblemZodInput = z.input<typeof zProvisionImessageDedicatedLineBadRequestProblem>;
@@ -7137,7 +7776,8 @@ export type ProvisionImessageDedicatedLineBadRequestProblemZodOutput = z.output<
 export const zProvisionImessageDedicatedLineConflictProblem: z.ZodType<PhotonWireTypes.ProvisionImessageDedicatedLineConflictProblem, PhotonWireTypes.ProvisionImessageDedicatedLineConflictProblem> = /* @__PURE__ */ (() => z.union([
     zPromotionCodeRejectedProblem,
     zProjectClosingProblem,
-    zProjectInitializingProblem
+    zProjectInitializingProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type ProvisionImessageDedicatedLineConflictProblemZodInput = z.input<typeof zProvisionImessageDedicatedLineConflictProblem>;
@@ -7171,9 +7811,8 @@ export type ProvisionImessageDedicatedLineRequestZodInput = z.input<typeof zProv
 export type ProvisionImessageDedicatedLineRequestZodOutput = z.output<typeof zProvisionImessageDedicatedLineRequest>;
 
 export const zProvisionWhatsappDedicatedLineBadRequestProblem: z.ZodType<PhotonWireTypes.ProvisionWhatsappDedicatedLineBadRequestProblem, PhotonWireTypes.ProvisionWhatsappDedicatedLineBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type ProvisionWhatsappDedicatedLineBadRequestProblemZodInput = z.input<typeof zProvisionWhatsappDedicatedLineBadRequestProblem>;
@@ -7183,7 +7822,8 @@ export type ProvisionWhatsappDedicatedLineBadRequestProblemZodOutput = z.output<
 export const zProvisionWhatsappDedicatedLineConflictProblem: z.ZodType<PhotonWireTypes.ProvisionWhatsappDedicatedLineConflictProblem, PhotonWireTypes.ProvisionWhatsappDedicatedLineConflictProblem> = /* @__PURE__ */ (() => z.union([
     zPromotionCodeRejectedProblem,
     zProjectClosingProblem,
-    zProjectInitializingProblem
+    zProjectInitializingProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type ProvisionWhatsappDedicatedLineConflictProblemZodInput = z.input<typeof zProvisionWhatsappDedicatedLineConflictProblem>;
@@ -7223,9 +7863,8 @@ export type PurchaseRefusalZodInput = z.input<typeof zPurchaseRefusal>;
 export type PurchaseRefusalZodOutput = z.output<typeof zPurchaseRefusal>;
 
 export const zPurchaseSmsNumberBadRequestProblem: z.ZodType<PhotonWireTypes.PurchaseSmsNumberBadRequestProblem, PhotonWireTypes.PurchaseSmsNumberBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type PurchaseSmsNumberBadRequestProblemZodInput = z.input<typeof zPurchaseSmsNumberBadRequestProblem>;
@@ -7234,7 +7873,8 @@ export type PurchaseSmsNumberBadRequestProblemZodOutput = z.output<typeof zPurch
 
 export const zPurchaseSmsNumberConflictProblem: z.ZodType<PhotonWireTypes.PurchaseSmsNumberConflictProblem, PhotonWireTypes.PurchaseSmsNumberConflictProblem> = /* @__PURE__ */ (() => z.union([
     zProjectClosingProblem,
-    zProjectInitializingProblem
+    zProjectInitializingProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type PurchaseSmsNumberConflictProblemZodInput = z.input<typeof zPurchaseSmsNumberConflictProblem>;
@@ -7324,6 +7964,15 @@ export type RateLimitedProblemZodInput = z.input<typeof zRateLimitedProblem>;
 
 export type RateLimitedProblemZodOutput = z.output<typeof zRateLimitedProblem>;
 
+export const zCreateTenDlcBrandTooManyRequestsProblem: z.ZodType<PhotonWireTypes.CreateTenDlcBrandTooManyRequestsProblem, PhotonWireTypes.CreateTenDlcBrandTooManyRequestsProblem> = /* @__PURE__ */ (() => z.union([
+    zRateLimitedProblem,
+    zBrandRegistrationRateLimitedProblem
+]))();
+
+export type CreateTenDlcBrandTooManyRequestsProblemZodInput = z.input<typeof zCreateTenDlcBrandTooManyRequestsProblem>;
+
+export type CreateTenDlcBrandTooManyRequestsProblemZodOutput = z.output<typeof zCreateTenDlcBrandTooManyRequestsProblem>;
+
 export const zReceivedMessageTimestamps = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
     deliveredAt: absent().optional(),
@@ -7372,26 +8021,6 @@ export type RecipientUnreachableFailureZodInput = z.input<typeof zRecipientUnrea
 
 export type RecipientUnreachableFailureZodOutput = z.output<typeof zRecipientUnreachableFailure>;
 
-export const zRedeemAppInstallationDeliveryBadRequestProblem: z.ZodType<PhotonWireTypes.RedeemAppInstallationDeliveryBadRequestProblem, PhotonWireTypes.RedeemAppInstallationDeliveryBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zInvalidArgumentProblem,
-    zInvalidApiVersionProblem
-]))();
-
-export type RedeemAppInstallationDeliveryBadRequestProblemZodInput = z.input<typeof zRedeemAppInstallationDeliveryBadRequestProblem>;
-
-export type RedeemAppInstallationDeliveryBadRequestProblemZodOutput = z.output<typeof zRedeemAppInstallationDeliveryBadRequestProblem>;
-
-export const zRedeemAppInstallationDeliveryRequest = /* @__PURE__ */ (() => z.looseObject({
-    appId: z.string(),
-    clientAssertion: z.string(),
-    code: z.string(),
-    codeVerifier: z.string().optional()
-}))();
-
-export type RedeemAppInstallationDeliveryRequestZodInput = z.input<typeof zRedeemAppInstallationDeliveryRequest>;
-
-export type RedeemAppInstallationDeliveryRequestZodOutput = z.output<typeof zRedeemAppInstallationDeliveryRequest>;
-
 export const zRefreshOrganizationSsoConnectionBadRequestProblem: z.ZodType<PhotonWireTypes.RefreshOrganizationSsoConnectionBadRequestProblem, PhotonWireTypes.RefreshOrganizationSsoConnectionBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidReturnToProblem,
     zInvalidArgumentProblem,
@@ -7438,6 +8067,21 @@ export const zDeviceTokenRequest: z.ZodType<PhotonWireTypes.DeviceTokenRequest, 
 export type DeviceTokenRequestZodInput = z.input<typeof zDeviceTokenRequest>;
 
 export type DeviceTokenRequestZodOutput = z.output<typeof zDeviceTokenRequest>;
+
+export const zRegistrationDetailsUnchangedProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('REGISTRATION_DETAILS_UNCHANGED'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(409),
+    title: z.literal('Registration Details Unchanged'),
+    type: z.literal('https://photon.codes/docs/problems/registration-details-unchanged')
+}).catchall(zJsonValue))();
+
+export type RegistrationDetailsUnchangedProblemZodInput = z.input<typeof zRegistrationDetailsUnchangedProblem>;
+
+export type RegistrationDetailsUnchangedProblemZodOutput = z.output<typeof zRegistrationDetailsUnchangedProblem>;
 
 export const zReleaseImessageDedicatedLineInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ReleaseImessageDedicatedLineInternalServerErrorProblem, PhotonWireTypes.ReleaseImessageDedicatedLineInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -7670,16 +8314,6 @@ export type ResetAccountProfilePictureInternalServerErrorProblemZodInput = z.inp
 
 export type ResetAccountProfilePictureInternalServerErrorProblemZodOutput = z.output<typeof zResetAccountProfilePictureInternalServerErrorProblem>;
 
-export const zResetAgentProfileAvatarBadRequestProblem: z.ZodType<PhotonWireTypes.ResetAgentProfileAvatarBadRequestProblem, PhotonWireTypes.ResetAgentProfileAvatarBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
-]))();
-
-export type ResetAgentProfileAvatarBadRequestProblemZodInput = z.input<typeof zResetAgentProfileAvatarBadRequestProblem>;
-
-export type ResetAgentProfileAvatarBadRequestProblemZodOutput = z.output<typeof zResetAgentProfileAvatarBadRequestProblem>;
-
 export const zResourceId = /* @__PURE__ */ (() => z.string())();
 
 export type ResourceIdZodInput = z.input<typeof zResourceId>;
@@ -7694,6 +8328,21 @@ export const zEmailUserDetails = /* @__PURE__ */ (() => z.looseObject({
 export type EmailUserDetailsZodInput = z.input<typeof zEmailUserDetails>;
 
 export type EmailUserDetailsZodOutput = z.output<typeof zEmailUserDetails>;
+
+export const zResourceLimitProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('RESOURCE_LIMIT'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(422),
+    title: z.literal('Developer OTel Query Resource Limit'),
+    type: z.literal('https://photon.codes/docs/problems/developer-otel-query-resource-limit')
+}).catchall(zJsonValue))();
+
+export type ResourceLimitProblemZodInput = z.input<typeof zResourceLimitProblem>;
+
+export type ResourceLimitProblemZodOutput = z.output<typeof zResourceLimitProblem>;
 
 export const zResourceMismatchProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('RESOURCE_MISMATCH'),
@@ -8099,6 +8748,17 @@ export type CreateServiceIdentityForbiddenProblemZodInput = z.input<typeof zCrea
 
 export type CreateServiceIdentityForbiddenProblemZodOutput = z.output<typeof zCreateServiceIdentityForbiddenProblem>;
 
+export const zCreateServiceIdentityM2MClientForbiddenProblem: z.ZodType<PhotonWireTypes.CreateServiceIdentityM2MClientForbiddenProblem, PhotonWireTypes.CreateServiceIdentityM2MClientForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type CreateServiceIdentityM2MClientForbiddenProblemZodInput = z.input<typeof zCreateServiceIdentityM2MClientForbiddenProblem>;
+
+export type CreateServiceIdentityM2MClientForbiddenProblemZodOutput = z.output<typeof zCreateServiceIdentityM2MClientForbiddenProblem>;
+
 export const zCreateSharedLineAssignmentForbiddenProblem: z.ZodType<PhotonWireTypes.CreateSharedLineAssignmentForbiddenProblem, PhotonWireTypes.CreateSharedLineAssignmentForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -8109,6 +8769,28 @@ export const zCreateSharedLineAssignmentForbiddenProblem: z.ZodType<PhotonWireTy
 export type CreateSharedLineAssignmentForbiddenProblemZodInput = z.input<typeof zCreateSharedLineAssignmentForbiddenProblem>;
 
 export type CreateSharedLineAssignmentForbiddenProblemZodOutput = z.output<typeof zCreateSharedLineAssignmentForbiddenProblem>;
+
+export const zCreateTenDlcBrandForbiddenProblem: z.ZodType<PhotonWireTypes.CreateTenDlcBrandForbiddenProblem, PhotonWireTypes.CreateTenDlcBrandForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type CreateTenDlcBrandForbiddenProblemZodInput = z.input<typeof zCreateTenDlcBrandForbiddenProblem>;
+
+export type CreateTenDlcBrandForbiddenProblemZodOutput = z.output<typeof zCreateTenDlcBrandForbiddenProblem>;
+
+export const zCreateTenDlcCampaignForbiddenProblem: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignForbiddenProblem, PhotonWireTypes.CreateTenDlcCampaignForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type CreateTenDlcCampaignForbiddenProblemZodInput = z.input<typeof zCreateTenDlcCampaignForbiddenProblem>;
+
+export type CreateTenDlcCampaignForbiddenProblemZodOutput = z.output<typeof zCreateTenDlcCampaignForbiddenProblem>;
 
 export const zCreateVoiceProfileForbiddenProblem: z.ZodType<PhotonWireTypes.CreateVoiceProfileForbiddenProblem, PhotonWireTypes.CreateVoiceProfileForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -8175,6 +8857,17 @@ export const zDeleteProjectForbiddenProblem: z.ZodType<PhotonWireTypes.DeletePro
 export type DeleteProjectForbiddenProblemZodInput = z.input<typeof zDeleteProjectForbiddenProblem>;
 
 export type DeleteProjectForbiddenProblemZodOutput = z.output<typeof zDeleteProjectForbiddenProblem>;
+
+export const zDeleteServiceIdentityCredentialForbiddenProblem: z.ZodType<PhotonWireTypes.DeleteServiceIdentityCredentialForbiddenProblem, PhotonWireTypes.DeleteServiceIdentityCredentialForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type DeleteServiceIdentityCredentialForbiddenProblemZodInput = z.input<typeof zDeleteServiceIdentityCredentialForbiddenProblem>;
+
+export type DeleteServiceIdentityCredentialForbiddenProblemZodOutput = z.output<typeof zDeleteServiceIdentityCredentialForbiddenProblem>;
 
 export const zDeleteVoiceProfileForbiddenProblem: z.ZodType<PhotonWireTypes.DeleteVoiceProfileForbiddenProblem, PhotonWireTypes.DeleteVoiceProfileForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -8318,6 +9011,28 @@ export const zGetDefaultVoiceProfileForbiddenProblem: z.ZodType<PhotonWireTypes.
 export type GetDefaultVoiceProfileForbiddenProblemZodInput = z.input<typeof zGetDefaultVoiceProfileForbiddenProblem>;
 
 export type GetDefaultVoiceProfileForbiddenProblemZodOutput = z.output<typeof zGetDefaultVoiceProfileForbiddenProblem>;
+
+export const zGetDeveloperOtelQuerySchemaForbiddenProblem: z.ZodType<PhotonWireTypes.GetDeveloperOtelQuerySchemaForbiddenProblem, PhotonWireTypes.GetDeveloperOtelQuerySchemaForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type GetDeveloperOtelQuerySchemaForbiddenProblemZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaForbiddenProblem>;
+
+export type GetDeveloperOtelQuerySchemaForbiddenProblemZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaForbiddenProblem>;
+
+export const zGetDeveloperTraceForbiddenProblem: z.ZodType<PhotonWireTypes.GetDeveloperTraceForbiddenProblem, PhotonWireTypes.GetDeveloperTraceForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type GetDeveloperTraceForbiddenProblemZodInput = z.input<typeof zGetDeveloperTraceForbiddenProblem>;
+
+export type GetDeveloperTraceForbiddenProblemZodOutput = z.output<typeof zGetDeveloperTraceForbiddenProblem>;
 
 export const zGetEffectiveTermsForbiddenProblem: z.ZodType<PhotonWireTypes.GetEffectiveTermsForbiddenProblem, PhotonWireTypes.GetEffectiveTermsForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -8517,6 +9232,17 @@ export type GetResourceForbiddenProblemZodInput = z.input<typeof zGetResourceFor
 
 export type GetResourceForbiddenProblemZodOutput = z.output<typeof zGetResourceForbiddenProblem>;
 
+export const zGetServiceIdentityCredentialForbiddenProblem: z.ZodType<PhotonWireTypes.GetServiceIdentityCredentialForbiddenProblem, PhotonWireTypes.GetServiceIdentityCredentialForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type GetServiceIdentityCredentialForbiddenProblemZodInput = z.input<typeof zGetServiceIdentityCredentialForbiddenProblem>;
+
+export type GetServiceIdentityCredentialForbiddenProblemZodOutput = z.output<typeof zGetServiceIdentityCredentialForbiddenProblem>;
+
 export const zGetServiceIdentityForbiddenProblem: z.ZodType<PhotonWireTypes.GetServiceIdentityForbiddenProblem, PhotonWireTypes.GetServiceIdentityForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -8550,6 +9276,17 @@ export type GetSpaceForbiddenProblemZodInput = z.input<typeof zGetSpaceForbidden
 
 export type GetSpaceForbiddenProblemZodOutput = z.output<typeof zGetSpaceForbiddenProblem>;
 
+export const zGetTenDlcBrandForbiddenProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandForbiddenProblem, PhotonWireTypes.GetTenDlcBrandForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type GetTenDlcBrandForbiddenProblemZodInput = z.input<typeof zGetTenDlcBrandForbiddenProblem>;
+
+export type GetTenDlcBrandForbiddenProblemZodOutput = z.output<typeof zGetTenDlcBrandForbiddenProblem>;
+
 export const zGetTenDlcBrandOtpForbiddenProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandOtpForbiddenProblem, PhotonWireTypes.GetTenDlcBrandOtpForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -8560,6 +9297,17 @@ export const zGetTenDlcBrandOtpForbiddenProblem: z.ZodType<PhotonWireTypes.GetTe
 export type GetTenDlcBrandOtpForbiddenProblemZodInput = z.input<typeof zGetTenDlcBrandOtpForbiddenProblem>;
 
 export type GetTenDlcBrandOtpForbiddenProblemZodOutput = z.output<typeof zGetTenDlcBrandOtpForbiddenProblem>;
+
+export const zGetTenDlcCampaignForbiddenProblem: z.ZodType<PhotonWireTypes.GetTenDlcCampaignForbiddenProblem, PhotonWireTypes.GetTenDlcCampaignForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type GetTenDlcCampaignForbiddenProblemZodInput = z.input<typeof zGetTenDlcCampaignForbiddenProblem>;
+
+export type GetTenDlcCampaignForbiddenProblemZodOutput = z.output<typeof zGetTenDlcCampaignForbiddenProblem>;
 
 export const zGetUserForbiddenProblem: z.ZodType<PhotonWireTypes.GetUserForbiddenProblem, PhotonWireTypes.GetUserForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -8703,6 +9451,28 @@ export const zListCreditActivityForbiddenProblem: z.ZodType<PhotonWireTypes.List
 export type ListCreditActivityForbiddenProblemZodInput = z.input<typeof zListCreditActivityForbiddenProblem>;
 
 export type ListCreditActivityForbiddenProblemZodOutput = z.output<typeof zListCreditActivityForbiddenProblem>;
+
+export const zListDeveloperOtelLogsForbiddenProblem: z.ZodType<PhotonWireTypes.ListDeveloperOtelLogsForbiddenProblem, PhotonWireTypes.ListDeveloperOtelLogsForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type ListDeveloperOtelLogsForbiddenProblemZodInput = z.input<typeof zListDeveloperOtelLogsForbiddenProblem>;
+
+export type ListDeveloperOtelLogsForbiddenProblemZodOutput = z.output<typeof zListDeveloperOtelLogsForbiddenProblem>;
+
+export const zListDeveloperTracesForbiddenProblem: z.ZodType<PhotonWireTypes.ListDeveloperTracesForbiddenProblem, PhotonWireTypes.ListDeveloperTracesForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type ListDeveloperTracesForbiddenProblemZodInput = z.input<typeof zListDeveloperTracesForbiddenProblem>;
+
+export type ListDeveloperTracesForbiddenProblemZodOutput = z.output<typeof zListDeveloperTracesForbiddenProblem>;
 
 export const zListEmailRecommendationsForbiddenProblem: z.ZodType<PhotonWireTypes.ListEmailRecommendationsForbiddenProblem, PhotonWireTypes.ListEmailRecommendationsForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -8947,6 +9717,50 @@ export const zListSpacesForbiddenProblem: z.ZodType<PhotonWireTypes.ListSpacesFo
 export type ListSpacesForbiddenProblemZodInput = z.input<typeof zListSpacesForbiddenProblem>;
 
 export type ListSpacesForbiddenProblemZodOutput = z.output<typeof zListSpacesForbiddenProblem>;
+
+export const zListTenDlcBrandsForbiddenProblem: z.ZodType<PhotonWireTypes.ListTenDlcBrandsForbiddenProblem, PhotonWireTypes.ListTenDlcBrandsForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type ListTenDlcBrandsForbiddenProblemZodInput = z.input<typeof zListTenDlcBrandsForbiddenProblem>;
+
+export type ListTenDlcBrandsForbiddenProblemZodOutput = z.output<typeof zListTenDlcBrandsForbiddenProblem>;
+
+export const zListTenDlcCampaignReviewHistoryForbiddenProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignReviewHistoryForbiddenProblem, PhotonWireTypes.ListTenDlcCampaignReviewHistoryForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type ListTenDlcCampaignReviewHistoryForbiddenProblemZodInput = z.input<typeof zListTenDlcCampaignReviewHistoryForbiddenProblem>;
+
+export type ListTenDlcCampaignReviewHistoryForbiddenProblemZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryForbiddenProblem>;
+
+export const zListTenDlcCampaignUseCasesForbiddenProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignUseCasesForbiddenProblem, PhotonWireTypes.ListTenDlcCampaignUseCasesForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type ListTenDlcCampaignUseCasesForbiddenProblemZodInput = z.input<typeof zListTenDlcCampaignUseCasesForbiddenProblem>;
+
+export type ListTenDlcCampaignUseCasesForbiddenProblemZodOutput = z.output<typeof zListTenDlcCampaignUseCasesForbiddenProblem>;
+
+export const zListTenDlcCampaignsForbiddenProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignsForbiddenProblem, PhotonWireTypes.ListTenDlcCampaignsForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type ListTenDlcCampaignsForbiddenProblemZodInput = z.input<typeof zListTenDlcCampaignsForbiddenProblem>;
+
+export type ListTenDlcCampaignsForbiddenProblemZodOutput = z.output<typeof zListTenDlcCampaignsForbiddenProblem>;
 
 export const zListUsersForbiddenProblem: z.ZodType<PhotonWireTypes.ListUsersForbiddenProblem, PhotonWireTypes.ListUsersForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -9299,6 +10113,75 @@ export type ResourcePageZodInput = z.input<typeof zResourcePage>;
 
 export type ResourcePageZodOutput = z.output<typeof zResourcePage>;
 
+export const zResubmitTenDlcCampaignBadRequestProblem: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignBadRequestProblem, PhotonWireTypes.ResubmitTenDlcCampaignBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyKeyRequiredProblem,
+    zIdempotencyKeyInvalidProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type ResubmitTenDlcCampaignBadRequestProblemZodInput = z.input<typeof zResubmitTenDlcCampaignBadRequestProblem>;
+
+export type ResubmitTenDlcCampaignBadRequestProblemZodOutput = z.output<typeof zResubmitTenDlcCampaignBadRequestProblem>;
+
+export const zResubmitTenDlcCampaignConflictProblem: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignConflictProblem, PhotonWireTypes.ResubmitTenDlcCampaignConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyConflictProblem,
+    zInvalidLifecycleStateProblem,
+    zOrganizationClosingProblem,
+    zInvalidCampaignStateProblem,
+    zCampaignRegistrationUnavailableProblem
+]))();
+
+export type ResubmitTenDlcCampaignConflictProblemZodInput = z.input<typeof zResubmitTenDlcCampaignConflictProblem>;
+
+export type ResubmitTenDlcCampaignConflictProblemZodOutput = z.output<typeof zResubmitTenDlcCampaignConflictProblem>;
+
+export const zResubmitTenDlcCampaignForbiddenProblem: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignForbiddenProblem, PhotonWireTypes.ResubmitTenDlcCampaignForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type ResubmitTenDlcCampaignForbiddenProblemZodInput = z.input<typeof zResubmitTenDlcCampaignForbiddenProblem>;
+
+export type ResubmitTenDlcCampaignForbiddenProblemZodOutput = z.output<typeof zResubmitTenDlcCampaignForbiddenProblem>;
+
+export const zResubmitTenDlcCampaignInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignInternalServerErrorProblem, PhotonWireTypes.ResubmitTenDlcCampaignInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type ResubmitTenDlcCampaignInternalServerErrorProblemZodInput = z.input<typeof zResubmitTenDlcCampaignInternalServerErrorProblem>;
+
+export type ResubmitTenDlcCampaignInternalServerErrorProblemZodOutput = z.output<typeof zResubmitTenDlcCampaignInternalServerErrorProblem>;
+
+export const zResubmitTenDlcCampaignNotFoundProblem: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignNotFoundProblem, PhotonWireTypes.ResubmitTenDlcCampaignNotFoundProblem> = /* @__PURE__ */ (() => z.union([
+    zBrandNotFoundProblem,
+    zCampaignNotFoundProblem
+]))();
+
+export type ResubmitTenDlcCampaignNotFoundProblemZodInput = z.input<typeof zResubmitTenDlcCampaignNotFoundProblem>;
+
+export type ResubmitTenDlcCampaignNotFoundProblemZodOutput = z.output<typeof zResubmitTenDlcCampaignNotFoundProblem>;
+
+export const zResubmitTenDlcCampaignPaymentRequiredProblem: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignPaymentRequiredProblem, PhotonWireTypes.ResubmitTenDlcCampaignPaymentRequiredProblem> = /* @__PURE__ */ (() => z.union([
+    zCampaignRegistrationPaymentFailedProblem,
+    zEntitlementRequiredProblem
+]))();
+
+export type ResubmitTenDlcCampaignPaymentRequiredProblemZodInput = z.input<typeof zResubmitTenDlcCampaignPaymentRequiredProblem>;
+
+export type ResubmitTenDlcCampaignPaymentRequiredProblemZodOutput = z.output<typeof zResubmitTenDlcCampaignPaymentRequiredProblem>;
+
+export const zResubmitTenDlcCampaignRequest = /* @__PURE__ */ (() => z.looseObject({
+    appealReason: z.string().optional(),
+    etag: z.string()
+}))();
+
+export type ResubmitTenDlcCampaignRequestZodInput = z.input<typeof zResubmitTenDlcCampaignRequest>;
+
+export type ResubmitTenDlcCampaignRequestZodOutput = z.output<typeof zResubmitTenDlcCampaignRequest>;
+
 export const zRetiredApiVersionProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('RETIRED_API_VERSION'),
     detail: z.string().optional(),
@@ -9460,16 +10343,6 @@ export type RetryOrganizationConnectionSyncInternalServerErrorProblemZodInput = 
 
 export type RetryOrganizationConnectionSyncInternalServerErrorProblemZodOutput = z.output<typeof zRetryOrganizationConnectionSyncInternalServerErrorProblem>;
 
-export const zRetryWebhookDeliveryBadRequestProblem: z.ZodType<PhotonWireTypes.RetryWebhookDeliveryBadRequestProblem, PhotonWireTypes.RetryWebhookDeliveryBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
-]))();
-
-export type RetryWebhookDeliveryBadRequestProblemZodInput = z.input<typeof zRetryWebhookDeliveryBadRequestProblem>;
-
-export type RetryWebhookDeliveryBadRequestProblemZodOutput = z.output<typeof zRetryWebhookDeliveryBadRequestProblem>;
-
 export const zRetryWebhookDeliveryForbiddenProblem: z.ZodType<PhotonWireTypes.RetryWebhookDeliveryForbiddenProblem, PhotonWireTypes.RetryWebhookDeliveryForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -9564,6 +10437,15 @@ export type RevokeOAuthGrantBadRequestProblemZodInput = z.input<typeof zRevokeOA
 
 export type RevokeOAuthGrantBadRequestProblemZodOutput = z.output<typeof zRevokeOAuthGrantBadRequestProblem>;
 
+export const zRevokeOAuthGrantConflictProblem: z.ZodType<PhotonWireTypes.RevokeOAuthGrantConflictProblem, PhotonWireTypes.RevokeOAuthGrantConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zOauthGrantConflictProblem,
+    zAppInstallationConflictProblem
+]))();
+
+export type RevokeOAuthGrantConflictProblemZodInput = z.input<typeof zRevokeOAuthGrantConflictProblem>;
+
+export type RevokeOAuthGrantConflictProblemZodOutput = z.output<typeof zRevokeOAuthGrantConflictProblem>;
+
 export const zRevokeOAuthGrantForbiddenProblem: z.ZodType<PhotonWireTypes.RevokeOAuthGrantForbiddenProblem, PhotonWireTypes.RevokeOAuthGrantForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -9650,9 +10532,52 @@ export type RevokeOrganizationInvitationResponseZodInput = z.input<typeof zRevok
 
 export type RevokeOrganizationInvitationResponseZodOutput = z.output<typeof zRevokeOrganizationInvitationResponse>;
 
+export const zRevokeOrganizationOauthClientPreviousSecretBadRequestProblem: z.ZodType<PhotonWireTypes.RevokeOrganizationOauthClientPreviousSecretBadRequestProblem, PhotonWireTypes.RevokeOrganizationOauthClientPreviousSecretBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type RevokeOrganizationOauthClientPreviousSecretBadRequestProblemZodInput = z.input<typeof zRevokeOrganizationOauthClientPreviousSecretBadRequestProblem>;
+
+export type RevokeOrganizationOauthClientPreviousSecretBadRequestProblemZodOutput = z.output<typeof zRevokeOrganizationOauthClientPreviousSecretBadRequestProblem>;
+
+export const zRevokeOrganizationOauthClientPreviousSecretForbiddenProblem: z.ZodType<PhotonWireTypes.RevokeOrganizationOauthClientPreviousSecretForbiddenProblem, PhotonWireTypes.RevokeOrganizationOauthClientPreviousSecretForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type RevokeOrganizationOauthClientPreviousSecretForbiddenProblemZodInput = z.input<typeof zRevokeOrganizationOauthClientPreviousSecretForbiddenProblem>;
+
+export type RevokeOrganizationOauthClientPreviousSecretForbiddenProblemZodOutput = z.output<typeof zRevokeOrganizationOauthClientPreviousSecretForbiddenProblem>;
+
+export const zRevokeOrganizationOauthClientPreviousSecretInternalServerErrorProblem: z.ZodType<PhotonWireTypes.RevokeOrganizationOauthClientPreviousSecretInternalServerErrorProblem, PhotonWireTypes.RevokeOrganizationOauthClientPreviousSecretInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type RevokeOrganizationOauthClientPreviousSecretInternalServerErrorProblemZodInput = z.input<typeof zRevokeOrganizationOauthClientPreviousSecretInternalServerErrorProblem>;
+
+export type RevokeOrganizationOauthClientPreviousSecretInternalServerErrorProblemZodOutput = z.output<typeof zRevokeOrganizationOauthClientPreviousSecretInternalServerErrorProblem>;
+
+export const zRevokeOrganizationOauthClientPreviousSecretResponse = /* @__PURE__ */ (() => z.looseObject({
+    createdAt: z.string(),
+    description: z.string().nullable(),
+    id: z.string(),
+    name: z.string(),
+    previousSecret: zPreviousSecret.nullable(),
+    redirectUris: z.array(z.string()),
+    scopes: z.array(z.string()),
+    secretHint: z.string().nullable(),
+    updatedAt: z.string()
+}))();
+
+export type RevokeOrganizationOauthClientPreviousSecretResponseZodInput = z.input<typeof zRevokeOrganizationOauthClientPreviousSecretResponse>;
+
+export type RevokeOrganizationOauthClientPreviousSecretResponseZodOutput = z.output<typeof zRevokeOrganizationOauthClientPreviousSecretResponse>;
+
 export const zRevokeProjectApiKeyBadRequestProblem: z.ZodType<PhotonWireTypes.RevokeProjectApiKeyBadRequestProblem, PhotonWireTypes.RevokeProjectApiKeyBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
     zInvalidArgumentProblem,
     zInvalidApiVersionProblem
 ]))();
@@ -9689,6 +10614,26 @@ export const zRevokeProjectApiKeyNotFoundProblem: z.ZodType<PhotonWireTypes.Revo
 export type RevokeProjectApiKeyNotFoundProblemZodInput = z.input<typeof zRevokeProjectApiKeyNotFoundProblem>;
 
 export type RevokeProjectApiKeyNotFoundProblemZodOutput = z.output<typeof zRevokeProjectApiKeyNotFoundProblem>;
+
+export const zRevokeServiceIdentityCredentialPreviousSecretBadRequestProblem: z.ZodType<PhotonWireTypes.RevokeServiceIdentityCredentialPreviousSecretBadRequestProblem, PhotonWireTypes.RevokeServiceIdentityCredentialPreviousSecretBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type RevokeServiceIdentityCredentialPreviousSecretBadRequestProblemZodInput = z.input<typeof zRevokeServiceIdentityCredentialPreviousSecretBadRequestProblem>;
+
+export type RevokeServiceIdentityCredentialPreviousSecretBadRequestProblemZodOutput = z.output<typeof zRevokeServiceIdentityCredentialPreviousSecretBadRequestProblem>;
+
+export const zRevokeServiceIdentityCredentialPreviousSecretForbiddenProblem: z.ZodType<PhotonWireTypes.RevokeServiceIdentityCredentialPreviousSecretForbiddenProblem, PhotonWireTypes.RevokeServiceIdentityCredentialPreviousSecretForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type RevokeServiceIdentityCredentialPreviousSecretForbiddenProblemZodInput = z.input<typeof zRevokeServiceIdentityCredentialPreviousSecretForbiddenProblem>;
+
+export type RevokeServiceIdentityCredentialPreviousSecretForbiddenProblemZodOutput = z.output<typeof zRevokeServiceIdentityCredentialPreviousSecretForbiddenProblem>;
 
 export const zRotateOrganizationOauthClientSecretBadRequestProblem: z.ZodType<PhotonWireTypes.RotateOrganizationOauthClientSecretBadRequestProblem, PhotonWireTypes.RotateOrganizationOauthClientSecretBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidArgumentProblem,
@@ -9746,10 +10691,47 @@ export type RotateOrganizationOauthClientSecretResponseZodInput = z.input<typeof
 
 export type RotateOrganizationOauthClientSecretResponseZodOutput = z.output<typeof zRotateOrganizationOauthClientSecretResponse>;
 
-export const zRotateVoiceProfileOutboundCredentialBadRequestProblem: z.ZodType<PhotonWireTypes.RotateVoiceProfileOutboundCredentialBadRequestProblem, PhotonWireTypes.RotateVoiceProfileOutboundCredentialBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+export const zRotateServiceIdentityCredentialSecretBadRequestProblem: z.ZodType<PhotonWireTypes.RotateServiceIdentityCredentialSecretBadRequestProblem, PhotonWireTypes.RotateServiceIdentityCredentialSecretBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidArgumentProblem,
     zIdempotencyKeyRequiredProblem,
     zIdempotencyKeyInvalidProblem,
     zInvalidApiVersionProblem
+]))();
+
+export type RotateServiceIdentityCredentialSecretBadRequestProblemZodInput = z.input<typeof zRotateServiceIdentityCredentialSecretBadRequestProblem>;
+
+export type RotateServiceIdentityCredentialSecretBadRequestProblemZodOutput = z.output<typeof zRotateServiceIdentityCredentialSecretBadRequestProblem>;
+
+export const zRotateServiceIdentityCredentialSecretForbiddenProblem: z.ZodType<PhotonWireTypes.RotateServiceIdentityCredentialSecretForbiddenProblem, PhotonWireTypes.RotateServiceIdentityCredentialSecretForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type RotateServiceIdentityCredentialSecretForbiddenProblemZodInput = z.input<typeof zRotateServiceIdentityCredentialSecretForbiddenProblem>;
+
+export type RotateServiceIdentityCredentialSecretForbiddenProblemZodOutput = z.output<typeof zRotateServiceIdentityCredentialSecretForbiddenProblem>;
+
+export const zRotateServiceIdentityCredentialSecretRequest = z.looseObject({
+    expirePreviousSecretIn: z.number().refine(Number.isInteger, { message: 'Expected an integer' })
+});
+
+export type RotateServiceIdentityCredentialSecretRequestZodInput = z.input<typeof zRotateServiceIdentityCredentialSecretRequest>;
+
+export type RotateServiceIdentityCredentialSecretRequestZodOutput = z.output<typeof zRotateServiceIdentityCredentialSecretRequest>;
+
+export const zRotateServiceIdentityCredentialSecretResponse = /* @__PURE__ */ (() => z.looseObject({
+    secret: z.string().nullable()
+}))();
+
+export type RotateServiceIdentityCredentialSecretResponseZodInput = z.input<typeof zRotateServiceIdentityCredentialSecretResponse>;
+
+export type RotateServiceIdentityCredentialSecretResponseZodOutput = z.output<typeof zRotateServiceIdentityCredentialSecretResponse>;
+
+export const zRotateVoiceProfileOutboundCredentialBadRequestProblem: z.ZodType<PhotonWireTypes.RotateVoiceProfileOutboundCredentialBadRequestProblem, PhotonWireTypes.RotateVoiceProfileOutboundCredentialBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type RotateVoiceProfileOutboundCredentialBadRequestProblemZodInput = z.input<typeof zRotateVoiceProfileOutboundCredentialBadRequestProblem>;
@@ -9787,10 +10769,9 @@ export type RotateVoiceProfileOutboundCredentialResponseZodInput = z.input<typeo
 export type RotateVoiceProfileOutboundCredentialResponseZodOutput = z.output<typeof zRotateVoiceProfileOutboundCredentialResponse>;
 
 export const zRotateWebhookSigningSecretBadRequestProblem: z.ZodType<PhotonWireTypes.RotateWebhookSigningSecretBadRequestProblem, PhotonWireTypes.RotateWebhookSigningSecretBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
     zInvalidArgumentProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type RotateWebhookSigningSecretBadRequestProblemZodInput = z.input<typeof zRotateWebhookSigningSecretBadRequestProblem>;
@@ -9818,7 +10799,7 @@ export type RotateWebhookSigningSecretRequestZodOutput = z.output<typeof zRotate
 
 export const zRotateWebhookSigningSecretResponse = /* @__PURE__ */ (() => z.looseObject({
     previousSecretExpiresAt: z.string().nullable(),
-    signingSecret: z.string()
+    signingSecret: z.string().nullable()
 }))();
 
 export type RotateWebhookSigningSecretResponseZodInput = z.input<typeof zRotateWebhookSigningSecretResponse>;
@@ -9974,7 +10955,8 @@ export type SendEmailOptionsZodOutput = z.output<typeof zSendEmailOptions>;
 
 export const zSendMessageBadRequestProblem: z.ZodType<PhotonWireTypes.SendMessageBadRequestProblem, PhotonWireTypes.SendMessageBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidRequestProblem,
-    zInvalidApiVersionProblem
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type SendMessageBadRequestProblemZodInput = z.input<typeof zSendMessageBadRequestProblem>;
@@ -10247,6 +11229,24 @@ export type ServiceCredentialConflictProblemZodInput = z.input<typeof zServiceCr
 
 export type ServiceCredentialConflictProblemZodOutput = z.output<typeof zServiceCredentialConflictProblem>;
 
+export const zDeleteServiceIdentityCredentialConflictProblem: z.ZodType<PhotonWireTypes.DeleteServiceIdentityCredentialConflictProblem, PhotonWireTypes.DeleteServiceIdentityCredentialConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zAppInstallationManagedProblem,
+    zServiceCredentialConflictProblem
+]))();
+
+export type DeleteServiceIdentityCredentialConflictProblemZodInput = z.input<typeof zDeleteServiceIdentityCredentialConflictProblem>;
+
+export type DeleteServiceIdentityCredentialConflictProblemZodOutput = z.output<typeof zDeleteServiceIdentityCredentialConflictProblem>;
+
+export const zGetServiceIdentityCredentialConflictProblem: z.ZodType<PhotonWireTypes.GetServiceIdentityCredentialConflictProblem, PhotonWireTypes.GetServiceIdentityCredentialConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zAppInstallationManagedProblem,
+    zServiceCredentialConflictProblem
+]))();
+
+export type GetServiceIdentityCredentialConflictProblemZodInput = z.input<typeof zGetServiceIdentityCredentialConflictProblem>;
+
+export type GetServiceIdentityCredentialConflictProblemZodOutput = z.output<typeof zGetServiceIdentityCredentialConflictProblem>;
+
 export const zListServiceIdentityCredentialsConflictProblem: z.ZodType<PhotonWireTypes.ListServiceIdentityCredentialsConflictProblem, PhotonWireTypes.ListServiceIdentityCredentialsConflictProblem> = /* @__PURE__ */ (() => z.union([
     zAppInstallationManagedProblem,
     zServiceCredentialConflictProblem
@@ -10255,6 +11255,24 @@ export const zListServiceIdentityCredentialsConflictProblem: z.ZodType<PhotonWir
 export type ListServiceIdentityCredentialsConflictProblemZodInput = z.input<typeof zListServiceIdentityCredentialsConflictProblem>;
 
 export type ListServiceIdentityCredentialsConflictProblemZodOutput = z.output<typeof zListServiceIdentityCredentialsConflictProblem>;
+
+export const zRevokeServiceIdentityCredentialPreviousSecretConflictProblem: z.ZodType<PhotonWireTypes.RevokeServiceIdentityCredentialPreviousSecretConflictProblem, PhotonWireTypes.RevokeServiceIdentityCredentialPreviousSecretConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zAppInstallationManagedProblem,
+    zServiceCredentialConflictProblem
+]))();
+
+export type RevokeServiceIdentityCredentialPreviousSecretConflictProblemZodInput = z.input<typeof zRevokeServiceIdentityCredentialPreviousSecretConflictProblem>;
+
+export type RevokeServiceIdentityCredentialPreviousSecretConflictProblemZodOutput = z.output<typeof zRevokeServiceIdentityCredentialPreviousSecretConflictProblem>;
+
+export const zRotateServiceIdentityCredentialSecretConflictProblem: z.ZodType<PhotonWireTypes.RotateServiceIdentityCredentialSecretConflictProblem, PhotonWireTypes.RotateServiceIdentityCredentialSecretConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zAppInstallationManagedProblem,
+    zServiceCredentialConflictProblem
+]))();
+
+export type RotateServiceIdentityCredentialSecretConflictProblemZodInput = z.input<typeof zRotateServiceIdentityCredentialSecretConflictProblem>;
+
+export type RotateServiceIdentityCredentialSecretConflictProblemZodOutput = z.output<typeof zRotateServiceIdentityCredentialSecretConflictProblem>;
 
 export const zServiceCredentialLimitReachedProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('SERVICE_CREDENTIAL_LIMIT_REACHED'),
@@ -10280,6 +11298,16 @@ export const zCreateServiceIdentityApiKeyConflictProblem: z.ZodType<PhotonWireTy
 export type CreateServiceIdentityApiKeyConflictProblemZodInput = z.input<typeof zCreateServiceIdentityApiKeyConflictProblem>;
 
 export type CreateServiceIdentityApiKeyConflictProblemZodOutput = z.output<typeof zCreateServiceIdentityApiKeyConflictProblem>;
+
+export const zCreateServiceIdentityM2MClientConflictProblem: z.ZodType<PhotonWireTypes.CreateServiceIdentityM2MClientConflictProblem, PhotonWireTypes.CreateServiceIdentityM2MClientConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zAppInstallationManagedProblem,
+    zServiceCredentialConflictProblem,
+    zServiceCredentialLimitReachedProblem
+]))();
+
+export type CreateServiceIdentityM2MClientConflictProblemZodInput = z.input<typeof zCreateServiceIdentityM2MClientConflictProblem>;
+
+export type CreateServiceIdentityM2MClientConflictProblemZodOutput = z.output<typeof zCreateServiceIdentityM2MClientConflictProblem>;
 
 export const zServiceCredentialNotFoundProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('SERVICE_CREDENTIAL_NOT_FOUND'),
@@ -10368,6 +11396,59 @@ export type CreateServiceIdentityApiKeyResponseZodInput = z.input<typeof zCreate
 
 export type CreateServiceIdentityApiKeyResponseZodOutput = z.output<typeof zCreateServiceIdentityApiKeyResponse>;
 
+export const zCreateServiceIdentityM2MClientCreatedResponse = /* @__PURE__ */ (() => z.looseObject({
+    clientId: z.string().nullable(),
+    createdAt: z.string(),
+    expiresAt: z.string().nullable(),
+    id: z.string(),
+    kind: zServiceIdentityCredentialKind,
+    label: z.string(),
+    previousSecret: zPreviousSecret.nullable(),
+    secret: z.string(),
+    secretHint: z.string().nullable(),
+    serviceIdentityId: z.string(),
+    updatedAt: z.string()
+}))();
+
+export type CreateServiceIdentityM2MClientCreatedResponseZodInput = z.input<typeof zCreateServiceIdentityM2MClientCreatedResponse>;
+
+export type CreateServiceIdentityM2MClientCreatedResponseZodOutput = z.output<typeof zCreateServiceIdentityM2MClientCreatedResponse>;
+
+export const zCreateServiceIdentityM2MClientResponse = /* @__PURE__ */ (() => z.looseObject({
+    clientId: z.string().nullable(),
+    createdAt: z.string(),
+    expiresAt: z.string().nullable(),
+    id: z.string(),
+    kind: zServiceIdentityCredentialKind,
+    label: z.string(),
+    previousSecret: zPreviousSecret.nullable(),
+    secret: z.null(),
+    secretHint: z.string().nullable(),
+    serviceIdentityId: z.string(),
+    updatedAt: z.string()
+}))();
+
+export type CreateServiceIdentityM2MClientResponseZodInput = z.input<typeof zCreateServiceIdentityM2MClientResponse>;
+
+export type CreateServiceIdentityM2MClientResponseZodOutput = z.output<typeof zCreateServiceIdentityM2MClientResponse>;
+
+export const zGetServiceIdentityCredentialResponse = /* @__PURE__ */ (() => z.looseObject({
+    clientId: z.string().nullable(),
+    createdAt: z.string(),
+    expiresAt: z.string().nullable(),
+    id: z.string(),
+    kind: zServiceIdentityCredentialKind,
+    label: z.string(),
+    previousSecret: zPreviousSecret.nullable(),
+    secretHint: z.string().nullable(),
+    serviceIdentityId: z.string(),
+    updatedAt: z.string()
+}))();
+
+export type GetServiceIdentityCredentialResponseZodInput = z.input<typeof zGetServiceIdentityCredentialResponse>;
+
+export type GetServiceIdentityCredentialResponseZodOutput = z.output<typeof zGetServiceIdentityCredentialResponse>;
+
 export const zListServiceIdentityCredentialsResponseCredentialsItem = /* @__PURE__ */ (() => z.looseObject({
     clientId: z.string().nullable(),
     createdAt: z.string(),
@@ -10392,6 +11473,23 @@ export const zListServiceIdentityCredentialsResponse = /* @__PURE__ */ (() => z.
 export type ListServiceIdentityCredentialsResponseZodInput = z.input<typeof zListServiceIdentityCredentialsResponse>;
 
 export type ListServiceIdentityCredentialsResponseZodOutput = z.output<typeof zListServiceIdentityCredentialsResponse>;
+
+export const zRevokeServiceIdentityCredentialPreviousSecretResponse = /* @__PURE__ */ (() => z.looseObject({
+    clientId: z.string().nullable(),
+    createdAt: z.string(),
+    expiresAt: z.string().nullable(),
+    id: z.string(),
+    kind: zServiceIdentityCredentialKind,
+    label: z.string(),
+    previousSecret: zPreviousSecret.nullable(),
+    secretHint: z.string().nullable(),
+    serviceIdentityId: z.string(),
+    updatedAt: z.string()
+}))();
+
+export type RevokeServiceIdentityCredentialPreviousSecretResponseZodInput = z.input<typeof zRevokeServiceIdentityCredentialPreviousSecretResponse>;
+
+export type RevokeServiceIdentityCredentialPreviousSecretResponseZodOutput = z.output<typeof zRevokeServiceIdentityCredentialPreviousSecretResponse>;
 
 export const zServiceIdentityNotFoundProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('SERVICE_IDENTITY_NOT_FOUND'),
@@ -10554,6 +11652,33 @@ export type ServiceTimeoutProblemZodInput = z.input<typeof zServiceTimeoutProble
 
 export type ServiceTimeoutProblemZodOutput = z.output<typeof zServiceTimeoutProblem>;
 
+export const zCreateTenDlcBrandGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.CreateTenDlcBrandGatewayTimeoutProblem, PhotonWireTypes.CreateTenDlcBrandGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type CreateTenDlcBrandGatewayTimeoutProblemZodInput = z.input<typeof zCreateTenDlcBrandGatewayTimeoutProblem>;
+
+export type CreateTenDlcBrandGatewayTimeoutProblemZodOutput = z.output<typeof zCreateTenDlcBrandGatewayTimeoutProblem>;
+
+export const zCreateTenDlcCampaignGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignGatewayTimeoutProblem, PhotonWireTypes.CreateTenDlcCampaignGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type CreateTenDlcCampaignGatewayTimeoutProblemZodInput = z.input<typeof zCreateTenDlcCampaignGatewayTimeoutProblem>;
+
+export type CreateTenDlcCampaignGatewayTimeoutProblemZodOutput = z.output<typeof zCreateTenDlcCampaignGatewayTimeoutProblem>;
+
+export const zGetTenDlcBrandGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandGatewayTimeoutProblem, PhotonWireTypes.GetTenDlcBrandGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type GetTenDlcBrandGatewayTimeoutProblemZodInput = z.input<typeof zGetTenDlcBrandGatewayTimeoutProblem>;
+
+export type GetTenDlcBrandGatewayTimeoutProblemZodOutput = z.output<typeof zGetTenDlcBrandGatewayTimeoutProblem>;
+
 export const zGetTenDlcBrandOtpGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandOtpGatewayTimeoutProblem, PhotonWireTypes.GetTenDlcBrandOtpGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
     zServiceTimeoutProblem
@@ -10562,6 +11687,60 @@ export const zGetTenDlcBrandOtpGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.
 export type GetTenDlcBrandOtpGatewayTimeoutProblemZodInput = z.input<typeof zGetTenDlcBrandOtpGatewayTimeoutProblem>;
 
 export type GetTenDlcBrandOtpGatewayTimeoutProblemZodOutput = z.output<typeof zGetTenDlcBrandOtpGatewayTimeoutProblem>;
+
+export const zGetTenDlcCampaignGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetTenDlcCampaignGatewayTimeoutProblem, PhotonWireTypes.GetTenDlcCampaignGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type GetTenDlcCampaignGatewayTimeoutProblemZodInput = z.input<typeof zGetTenDlcCampaignGatewayTimeoutProblem>;
+
+export type GetTenDlcCampaignGatewayTimeoutProblemZodOutput = z.output<typeof zGetTenDlcCampaignGatewayTimeoutProblem>;
+
+export const zListTenDlcBrandsGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ListTenDlcBrandsGatewayTimeoutProblem, PhotonWireTypes.ListTenDlcBrandsGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type ListTenDlcBrandsGatewayTimeoutProblemZodInput = z.input<typeof zListTenDlcBrandsGatewayTimeoutProblem>;
+
+export type ListTenDlcBrandsGatewayTimeoutProblemZodOutput = z.output<typeof zListTenDlcBrandsGatewayTimeoutProblem>;
+
+export const zListTenDlcCampaignReviewHistoryGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignReviewHistoryGatewayTimeoutProblem, PhotonWireTypes.ListTenDlcCampaignReviewHistoryGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type ListTenDlcCampaignReviewHistoryGatewayTimeoutProblemZodInput = z.input<typeof zListTenDlcCampaignReviewHistoryGatewayTimeoutProblem>;
+
+export type ListTenDlcCampaignReviewHistoryGatewayTimeoutProblemZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryGatewayTimeoutProblem>;
+
+export const zListTenDlcCampaignUseCasesGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignUseCasesGatewayTimeoutProblem, PhotonWireTypes.ListTenDlcCampaignUseCasesGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type ListTenDlcCampaignUseCasesGatewayTimeoutProblemZodInput = z.input<typeof zListTenDlcCampaignUseCasesGatewayTimeoutProblem>;
+
+export type ListTenDlcCampaignUseCasesGatewayTimeoutProblemZodOutput = z.output<typeof zListTenDlcCampaignUseCasesGatewayTimeoutProblem>;
+
+export const zListTenDlcCampaignsGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignsGatewayTimeoutProblem, PhotonWireTypes.ListTenDlcCampaignsGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type ListTenDlcCampaignsGatewayTimeoutProblemZodInput = z.input<typeof zListTenDlcCampaignsGatewayTimeoutProblem>;
+
+export type ListTenDlcCampaignsGatewayTimeoutProblemZodOutput = z.output<typeof zListTenDlcCampaignsGatewayTimeoutProblem>;
+
+export const zResubmitTenDlcCampaignGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignGatewayTimeoutProblem, PhotonWireTypes.ResubmitTenDlcCampaignGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type ResubmitTenDlcCampaignGatewayTimeoutProblemZodInput = z.input<typeof zResubmitTenDlcCampaignGatewayTimeoutProblem>;
+
+export type ResubmitTenDlcCampaignGatewayTimeoutProblemZodOutput = z.output<typeof zResubmitTenDlcCampaignGatewayTimeoutProblem>;
 
 export const zServiceUnavailableProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('SERVICE_UNAVAILABLE'),
@@ -10737,7 +11916,8 @@ export const zCreateSharedLineAssignmentConflictProblem: z.ZodType<PhotonWireTyp
     zProjectClosingProblem,
     zImessageModeDedicatedProblem,
     zSharedLineCapExceededProblem,
-    zAssignmentExistsProblem
+    zAssignmentExistsProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type CreateSharedLineAssignmentConflictProblemZodInput = z.input<typeof zCreateSharedLineAssignmentConflictProblem>;
@@ -10970,6 +12150,15 @@ export type SlugTakenProblemZodInput = z.input<typeof zSlugTakenProblem>;
 
 export type SlugTakenProblemZodOutput = z.output<typeof zSlugTakenProblem>;
 
+export const zCreateProjectConflictProblem: z.ZodType<PhotonWireTypes.CreateProjectConflictProblem, PhotonWireTypes.CreateProjectConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zSlugTakenProblem,
+    zIdempotencyRequestInProgressProblem
+]))();
+
+export type CreateProjectConflictProblemZodInput = z.input<typeof zCreateProjectConflictProblem>;
+
+export type CreateProjectConflictProblemZodOutput = z.output<typeof zCreateProjectConflictProblem>;
+
 export const zSmsCampaignCapacityExceededProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('SMS_CAMPAIGN_CAPACITY_EXCEEDED'),
     detail: z.string().optional(),
@@ -11017,8 +12206,6 @@ export type SmsCampaignInvalidRequestProblemZodOutput = z.output<typeof zSmsCamp
 
 export const zAssignSmsLineCampaignBadRequestProblem: z.ZodType<PhotonWireTypes.AssignSmsLineCampaignBadRequestProblem, PhotonWireTypes.AssignSmsLineCampaignBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zSmsCampaignInvalidRequestProblem,
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
     zInvalidApiVersionProblem
 ]))();
 
@@ -11342,6 +12529,15 @@ export type SpaceAmbiguousProblemZodInput = z.input<typeof zSpaceAmbiguousProble
 
 export type SpaceAmbiguousProblemZodOutput = z.output<typeof zSpaceAmbiguousProblem>;
 
+export const zCreateOrGetSpaceConflictProblem: z.ZodType<PhotonWireTypes.CreateOrGetSpaceConflictProblem, PhotonWireTypes.CreateOrGetSpaceConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zSpaceAmbiguousProblem,
+    zIdempotencyRequestInProgressProblem
+]))();
+
+export type CreateOrGetSpaceConflictProblemZodInput = z.input<typeof zCreateOrGetSpaceConflictProblem>;
+
+export type CreateOrGetSpaceConflictProblemZodOutput = z.output<typeof zCreateOrGetSpaceConflictProblem>;
+
 export const zSpaceBackgroundImage = /* @__PURE__ */ (() => z.looseObject({
     attachmentId: zAttachmentId,
     type: z.literal('image')
@@ -11492,7 +12688,8 @@ export type SpaceNotSendableProblemZodOutput = z.output<typeof zSpaceNotSendable
 export const zMarkMessageReadConflictProblem: z.ZodType<PhotonWireTypes.MarkMessageReadConflictProblem, PhotonWireTypes.MarkMessageReadConflictProblem> = /* @__PURE__ */ (() => z.union([
     zSenderNotSendableProblem,
     zSpaceNotSendableProblem,
-    zMessageNotReadableProblem
+    zMessageNotReadableProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type MarkMessageReadConflictProblemZodInput = z.input<typeof zMarkMessageReadConflictProblem>;
@@ -11875,7 +13072,8 @@ export const zSendMessageConflictProblem: z.ZodType<PhotonWireTypes.SendMessageC
     zSenderNotSendableProblem,
     zSmsCampaignNotEligibleProblem,
     zEmailAdmissionEndedProblem,
-    zSpaceNotSendableProblem
+    zSpaceNotSendableProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type SendMessageConflictProblemZodInput = z.input<typeof zSendMessageConflictProblem>;
@@ -11949,7 +13147,8 @@ export const zConnectTelegramBotConflictProblem: z.ZodType<PhotonWireTypes.Conne
     zTelegramBotAlreadyConnectedProblem,
     zTelegramProjectDeletedProblem,
     zProjectClosingProblem,
-    zTelegramProvisionInProgressProblem
+    zTelegramProvisionInProgressProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type ConnectTelegramBotConflictProblemZodInput = z.input<typeof zConnectTelegramBotConflictProblem>;
@@ -12003,6 +13202,60 @@ export type TelegramUserDetailsZodInput = z.input<typeof zTelegramUserDetails>;
 
 export type TelegramUserDetailsZodOutput = z.output<typeof zTelegramUserDetails>;
 
+export const zTenDlcBrandAddress = /* @__PURE__ */ (() => z.looseObject({
+    city: z.string(),
+    postalCode: z.string(),
+    state: z.string(),
+    street: z.string()
+}))();
+
+export type TenDlcBrandAddressZodInput = z.input<typeof zTenDlcBrandAddress>;
+
+export type TenDlcBrandAddressZodOutput = z.output<typeof zTenDlcBrandAddress>;
+
+export const zTenDlcBrandCapabilities = /* @__PURE__ */ (() => z.looseObject({
+    canResubmit: z.boolean(),
+    editableFields: z.array(z.string())
+}))();
+
+export type TenDlcBrandCapabilitiesZodInput = z.input<typeof zTenDlcBrandCapabilities>;
+
+export type TenDlcBrandCapabilitiesZodOutput = z.output<typeof zTenDlcBrandCapabilities>;
+
+export const zTenDlcBrandEntityType = /* @__PURE__ */ (() => openEnum(['private_profit', 'non_profit']))();
+
+export type TenDlcBrandEntityTypeZodInput = z.input<typeof zTenDlcBrandEntityType>;
+
+export type TenDlcBrandEntityTypeZodOutput = z.output<typeof zTenDlcBrandEntityType>;
+
+export const zTenDlcBrandFailureReason = /* @__PURE__ */ (() => z.looseObject({
+    fields: z.array(z.string()),
+    message: z.string()
+}))();
+
+export type TenDlcBrandFailureReasonZodInput = z.input<typeof zTenDlcBrandFailureReason>;
+
+export type TenDlcBrandFailureReasonZodOutput = z.output<typeof zTenDlcBrandFailureReason>;
+
+export const zTenDlcBrandFeedbackCategory = /* @__PURE__ */ (() => openEnum([
+    'tax_id',
+    'nonprofit',
+    'other'
+]))();
+
+export type TenDlcBrandFeedbackCategoryZodInput = z.input<typeof zTenDlcBrandFeedbackCategory>;
+
+export type TenDlcBrandFeedbackCategoryZodOutput = z.output<typeof zTenDlcBrandFeedbackCategory>;
+
+export const zTenDlcBrandFeedback = /* @__PURE__ */ (() => z.looseObject({
+    category: zTenDlcBrandFeedbackCategory,
+    message: z.string()
+}))();
+
+export type TenDlcBrandFeedbackZodInput = z.input<typeof zTenDlcBrandFeedback>;
+
+export type TenDlcBrandFeedbackZodOutput = z.output<typeof zTenDlcBrandFeedback>;
+
 export const zTenDlcBrandOtpStatus = /* @__PURE__ */ (() => openEnum([
     'not_requested',
     'delivery_pending',
@@ -12038,6 +13291,450 @@ export type GetTenDlcBrandOtpResponseZodInput = z.input<typeof zGetTenDlcBrandOt
 
 export type GetTenDlcBrandOtpResponseZodOutput = z.output<typeof zGetTenDlcBrandOtpResponse>;
 
+export const zTenDlcBrandStatus = /* @__PURE__ */ (() => openEnum([
+    'submitting',
+    'submitted',
+    'action_required',
+    'otp_required',
+    'verified',
+    'vetted_verified',
+    'manual_review'
+]))();
+
+export type TenDlcBrandStatusZodInput = z.input<typeof zTenDlcBrandStatus>;
+
+export type TenDlcBrandStatusZodOutput = z.output<typeof zTenDlcBrandStatus>;
+
+export const zListTenDlcBrandsResponseDataItem = /* @__PURE__ */ (() => z.looseObject({
+    createdAt: z.string(),
+    displayName: z.string(),
+    entityType: zTenDlcBrandEntityType.optional(),
+    id: z.string(),
+    status: zTenDlcBrandStatus,
+    type: zListTenDlcBrandsResponseDataItemType,
+    updatedAt: z.string()
+}))();
+
+export type ListTenDlcBrandsResponseDataItemZodInput = z.input<typeof zListTenDlcBrandsResponseDataItem>;
+
+export type ListTenDlcBrandsResponseDataItemZodOutput = z.output<typeof zListTenDlcBrandsResponseDataItem>;
+
+export const zListTenDlcBrandsResponse = /* @__PURE__ */ (() => z.looseObject({
+    data: z.array(zListTenDlcBrandsResponseDataItem),
+    page: zListTenDlcBrandsResponsePage
+}))();
+
+export type ListTenDlcBrandsResponseZodInput = z.input<typeof zListTenDlcBrandsResponse>;
+
+export type ListTenDlcBrandsResponseZodOutput = z.output<typeof zListTenDlcBrandsResponse>;
+
+export const zTenDlcBrandVertical = /* @__PURE__ */ (() => openEnum([
+    'agriculture',
+    'communication',
+    'construction',
+    'education',
+    'energy',
+    'entertainment',
+    'financial',
+    'gambling',
+    'government',
+    'healthcare',
+    'hospitality',
+    'human_resources',
+    'insurance',
+    'legal',
+    'manufacturing',
+    'ngo',
+    'political',
+    'postal',
+    'professional',
+    'real_estate',
+    'retail',
+    'technology',
+    'transportation'
+]))();
+
+export type TenDlcBrandVerticalZodInput = z.input<typeof zTenDlcBrandVertical>;
+
+export type TenDlcBrandVerticalZodOutput = z.output<typeof zTenDlcBrandVertical>;
+
+export const zOrganizationProfileInput = /* @__PURE__ */ (() => z.looseObject({
+    address: zTenDlcBrandAddress,
+    companyName: z.string(),
+    displayName: z.string(),
+    ein: z.string(),
+    email: z.string(),
+    entityType: zTenDlcBrandEntityType,
+    firstName: z.string(),
+    lastName: z.string(),
+    phone: z.string(),
+    supportEmail: z.string(),
+    type: z.literal('organization'),
+    vertical: zTenDlcBrandVertical,
+    website: z.string()
+}))();
+
+export type OrganizationProfileInputZodInput = z.input<typeof zOrganizationProfileInput>;
+
+export type OrganizationProfileInputZodOutput = z.output<typeof zOrganizationProfileInput>;
+
+export const zSoleProprietorProfileInput = /* @__PURE__ */ (() => z.looseObject({
+    address: zTenDlcBrandAddress,
+    displayName: z.string(),
+    email: z.string(),
+    firstName: z.string(),
+    lastName: z.string(),
+    phone: z.string(),
+    supportEmail: z.string(),
+    type: z.literal('sole_proprietor'),
+    vertical: zTenDlcBrandVertical
+}))();
+
+export type SoleProprietorProfileInputZodInput = z.input<typeof zSoleProprietorProfileInput>;
+
+export type SoleProprietorProfileInputZodOutput = z.output<typeof zSoleProprietorProfileInput>;
+
+export const zTenDlcBrandProfileInput = /* @__PURE__ */ (() => z.discriminatedUnion('type', [
+    zOrganizationProfileInput,
+    zSoleProprietorProfileInput
+]))();
+
+export type TenDlcBrandProfileInputZodInput = z.input<typeof zTenDlcBrandProfileInput>;
+
+export type TenDlcBrandProfileInputZodOutput = z.output<typeof zTenDlcBrandProfileInput>;
+
+export const zCreateTenDlcBrandRequest = /* @__PURE__ */ (() => z.looseObject({
+    profile: zTenDlcBrandProfileInput
+}))();
+
+export type CreateTenDlcBrandRequestZodInput = z.input<typeof zCreateTenDlcBrandRequest>;
+
+export type CreateTenDlcBrandRequestZodOutput = z.output<typeof zCreateTenDlcBrandRequest>;
+
+export const zTenDlcBrandProfileOrganization = /* @__PURE__ */ (() => z.looseObject({
+    address: zTenDlcBrandAddress,
+    companyName: z.string(),
+    displayName: z.string(),
+    einLast4: z.string(),
+    email: z.string(),
+    entityType: zTenDlcBrandEntityType,
+    firstName: z.string(),
+    lastName: z.string(),
+    phoneLast4: z.string(),
+    supportEmail: z.string(),
+    type: z.literal('organization'),
+    vertical: zTenDlcBrandVertical,
+    website: z.string()
+}))();
+
+export type TenDlcBrandProfileOrganizationZodInput = z.input<typeof zTenDlcBrandProfileOrganization>;
+
+export type TenDlcBrandProfileOrganizationZodOutput = z.output<typeof zTenDlcBrandProfileOrganization>;
+
+export const zTenDlcBrandProfileSoleProprietor = /* @__PURE__ */ (() => z.looseObject({
+    address: zTenDlcBrandAddress,
+    displayName: z.string(),
+    email: z.string(),
+    firstName: z.string(),
+    lastName: z.string(),
+    phoneLast4: z.string(),
+    supportEmail: z.string(),
+    type: z.literal('sole_proprietor'),
+    vertical: zTenDlcBrandVertical
+}))();
+
+export type TenDlcBrandProfileSoleProprietorZodInput = z.input<typeof zTenDlcBrandProfileSoleProprietor>;
+
+export type TenDlcBrandProfileSoleProprietorZodOutput = z.output<typeof zTenDlcBrandProfileSoleProprietor>;
+
+export const zTenDlcBrandProfile: z.ZodType<PhotonWireTypes.TenDlcBrandProfile, PhotonWireTypes.TenDlcBrandProfile> = /* @__PURE__ */ (() => z.union([
+    zTenDlcBrandProfileOrganization,
+    zTenDlcBrandProfileSoleProprietor
+]))();
+
+export type TenDlcBrandProfileZodInput = z.input<typeof zTenDlcBrandProfile>;
+
+export type TenDlcBrandProfileZodOutput = z.output<typeof zTenDlcBrandProfile>;
+
+export const zTenDlcBrand = /* @__PURE__ */ (() => z.looseObject({
+    capabilities: zTenDlcBrandCapabilities,
+    createdAt: z.string(),
+    failureReasons: z.array(zTenDlcBrandFailureReason),
+    feedback: z.array(zTenDlcBrandFeedback),
+    id: z.string(),
+    profile: zTenDlcBrandProfile,
+    registeredAt: z.string().optional(),
+    status: zTenDlcBrandStatus,
+    submittedAt: z.string().optional(),
+    updatedAt: z.string()
+}))();
+
+export type TenDlcBrandZodInput = z.input<typeof zTenDlcBrand>;
+
+export type TenDlcBrandZodOutput = z.output<typeof zTenDlcBrand>;
+
+export const zCreateTenDlcBrandResponse = /* @__PURE__ */ (() => z.looseObject({
+    data: zTenDlcBrand
+}))();
+
+export type CreateTenDlcBrandResponseZodInput = z.input<typeof zCreateTenDlcBrandResponse>;
+
+export type CreateTenDlcBrandResponseZodOutput = z.output<typeof zCreateTenDlcBrandResponse>;
+
+export const zGetTenDlcBrandResponse = /* @__PURE__ */ (() => z.looseObject({
+    data: zTenDlcBrand
+}))();
+
+export type GetTenDlcBrandResponseZodInput = z.input<typeof zGetTenDlcBrandResponse>;
+
+export type GetTenDlcBrandResponseZodOutput = z.output<typeof zGetTenDlcBrandResponse>;
+
+export const zTenDlcCampaignCapabilities = /* @__PURE__ */ (() => z.looseObject({
+    canResubmit: z.boolean(),
+    editableFields: z.array(z.string())
+}))();
+
+export type TenDlcCampaignCapabilitiesZodInput = z.input<typeof zTenDlcCampaignCapabilities>;
+
+export type TenDlcCampaignCapabilitiesZodOutput = z.output<typeof zTenDlcCampaignCapabilities>;
+
+export const zTenDlcCampaignCurrentStep = /* @__PURE__ */ (() => openEnum([
+    'brand_verification',
+    'brand_qualification',
+    'submission',
+    'registration',
+    'compliance_review',
+    'carrier_processing',
+    'carrier_activation',
+    'billing_activation'
+]))();
+
+export type TenDlcCampaignCurrentStepZodInput = z.input<typeof zTenDlcCampaignCurrentStep>;
+
+export type TenDlcCampaignCurrentStepZodOutput = z.output<typeof zTenDlcCampaignCurrentStep>;
+
+export const zTenDlcCampaignFailureReason = /* @__PURE__ */ (() => z.looseObject({
+    message: z.string()
+}))();
+
+export type TenDlcCampaignFailureReasonZodInput = z.input<typeof zTenDlcCampaignFailureReason>;
+
+export type TenDlcCampaignFailureReasonZodOutput = z.output<typeof zTenDlcCampaignFailureReason>;
+
+export const zListTenDlcCampaignReviewHistoryResponseItemsItem = z.looseObject({
+    attemptNumber: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).nullable(),
+    failureReasons: z.array(zTenDlcCampaignFailureReason),
+    id: z.string(),
+    occurredAt: z.string().nullable(),
+    recordedAt: z.string(),
+    result: zListTenDlcCampaignReviewHistoryResponseItemsItemResult,
+    step: zListTenDlcCampaignReviewHistoryResponseItemsItemStep,
+    title: z.string()
+});
+
+export type ListTenDlcCampaignReviewHistoryResponseItemsItemZodInput = z.input<typeof zListTenDlcCampaignReviewHistoryResponseItemsItem>;
+
+export type ListTenDlcCampaignReviewHistoryResponseItemsItemZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryResponseItemsItem>;
+
+export const zListTenDlcCampaignReviewHistoryResponse = /* @__PURE__ */ (() => z.looseObject({
+    items: z.array(zListTenDlcCampaignReviewHistoryResponseItemsItem),
+    nextPageToken: z.string().optional()
+}))();
+
+export type ListTenDlcCampaignReviewHistoryResponseZodInput = z.input<typeof zListTenDlcCampaignReviewHistoryResponse>;
+
+export type ListTenDlcCampaignReviewHistoryResponseZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryResponse>;
+
+export const zTenDlcCampaignPending = z.looseObject({
+    retryAfterSeconds: z.number().refine(Number.isInteger, { message: 'Expected an integer' }),
+    status: z.literal('pending')
+});
+
+export type TenDlcCampaignPendingZodInput = z.input<typeof zTenDlcCampaignPending>;
+
+export type TenDlcCampaignPendingZodOutput = z.output<typeof zTenDlcCampaignPending>;
+
+/**
+ * Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
+ */
+export const zTenDlcCampaignStatus = /* @__PURE__ */ (() => openEnum([
+    'awaiting_brand_verification',
+    'awaiting_brand_qualification',
+    'submitting',
+    'reviewing',
+    'activating',
+    'ready',
+    'action_required',
+    'support_required',
+    'suspended',
+    'expired'
+]))();
+
+export type TenDlcCampaignStatusZodInput = z.input<typeof zTenDlcCampaignStatus>;
+
+export type TenDlcCampaignStatusZodOutput = z.output<typeof zTenDlcCampaignStatus>;
+
+export const zTenDlcCampaignStatusReason = /* @__PURE__ */ (() => z.looseObject({
+    code: z.string(),
+    message: z.string()
+}))();
+
+export type TenDlcCampaignStatusReasonZodInput = z.input<typeof zTenDlcCampaignStatusReason>;
+
+export type TenDlcCampaignStatusReasonZodOutput = z.output<typeof zTenDlcCampaignStatusReason>;
+
+export const zTenDlcCampaignUseCase = /* @__PURE__ */ (() => openEnum([
+    '2FA',
+    'ACCOUNT_NOTIFICATION',
+    'CUSTOMER_CARE',
+    'DELIVERY_NOTIFICATION',
+    'FRAUD_ALERT',
+    'HIGHER_EDUCATION',
+    'MARKETING',
+    'POLLING_VOTING',
+    'PUBLIC_SERVICE_ANNOUNCEMENT',
+    'SECURITY_ALERT'
+]))();
+
+export type TenDlcCampaignUseCaseZodInput = z.input<typeof zTenDlcCampaignUseCase>;
+
+export type TenDlcCampaignUseCaseZodOutput = z.output<typeof zTenDlcCampaignUseCase>;
+
+export const zCreateTenDlcCampaignRequest = /* @__PURE__ */ (() => z.looseObject({
+    description: z.string(),
+    embeddedLinkSample: z.string().optional(),
+    embeddedLinks: z.boolean(),
+    embeddedPhoneNumbers: z.boolean(),
+    helpKeywords: z.array(z.string()).optional(),
+    helpMessage: z.string().optional(),
+    messageFlow: z.string(),
+    name: z.string(),
+    optInKeywords: z.array(z.string()).optional(),
+    optInMessage: z.string().optional(),
+    optOutKeywords: z.array(z.string()).optional(),
+    optOutMessage: z.string().optional(),
+    privacyPolicyUrl: z.string(),
+    promotionCode: z.string().optional(),
+    sampleMessages: z.array(z.string()),
+    subscriberHelp: z.literal(true),
+    subscriberOptIn: z.literal(true),
+    subscriberOptOut: z.literal(true),
+    termsAndConditionsAccepted: z.literal(true),
+    termsAndConditionsUrl: z.string(),
+    useCases: z.array(zTenDlcCampaignUseCase)
+}))();
+
+export type CreateTenDlcCampaignRequestZodInput = z.input<typeof zCreateTenDlcCampaignRequest>;
+
+export type CreateTenDlcCampaignRequestZodOutput = z.output<typeof zCreateTenDlcCampaignRequest>;
+
+export const zListTenDlcCampaignUseCasesResponseItemsItem = /* @__PURE__ */ (() => z.looseObject({
+    code: zTenDlcCampaignUseCase,
+    description: z.string(),
+    displayName: z.string()
+}))();
+
+export type ListTenDlcCampaignUseCasesResponseItemsItemZodInput = z.input<typeof zListTenDlcCampaignUseCasesResponseItemsItem>;
+
+export type ListTenDlcCampaignUseCasesResponseItemsItemZodOutput = z.output<typeof zListTenDlcCampaignUseCasesResponseItemsItem>;
+
+export const zListTenDlcCampaignUseCasesResponse = /* @__PURE__ */ (() => z.looseObject({
+    items: z.array(zListTenDlcCampaignUseCasesResponseItemsItem),
+    maximumUseCases: z.literal(5),
+    minimumUseCases: z.literal(1)
+}))();
+
+export type ListTenDlcCampaignUseCasesResponseZodInput = z.input<typeof zListTenDlcCampaignUseCasesResponse>;
+
+export type ListTenDlcCampaignUseCasesResponseZodOutput = z.output<typeof zListTenDlcCampaignUseCasesResponse>;
+
+export const zTenDlcCampaign = z.looseObject({
+    brandId: z.string(),
+    capabilities: zTenDlcCampaignCapabilities,
+    createdAt: z.string(),
+    currentStep: zTenDlcCampaignCurrentStep.nullable(),
+    description: z.string(),
+    embeddedLinkSample: z.string().optional(),
+    embeddedLinks: z.boolean(),
+    embeddedPhoneNumbers: z.boolean(),
+    etag: z.string(),
+    failureReasons: z.array(zTenDlcCampaignFailureReason),
+    hasUnsubmittedChanges: z.boolean(),
+    helpKeywords: z.array(z.string()),
+    helpMessage: z.string(),
+    id: z.string(),
+    messageFlow: z.string(),
+    name: z.string(),
+    optInKeywords: z.array(z.string()),
+    optInMessage: z.string(),
+    optOutKeywords: z.array(z.string()),
+    optOutMessage: z.string(),
+    privacyPolicyUrl: z.string(),
+    readyAt: z.string().optional(),
+    reviewRevision: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).nullable(),
+    revision: z.number().refine(Number.isInteger, { message: 'Expected an integer' }),
+    sampleMessages: z.array(z.string()),
+    status: zTenDlcCampaignStatus,
+    statusMessage: z.string(),
+    statusReason: zTenDlcCampaignStatusReason.optional(),
+    submittedAt: z.string().optional(),
+    submittedRevision: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).nullable(),
+    subscriberHelp: z.literal(true),
+    subscriberOptIn: z.literal(true),
+    subscriberOptOut: z.literal(true),
+    termsAndConditionsAccepted: z.literal(true),
+    termsAndConditionsUrl: z.string(),
+    updatedAt: z.string(),
+    useCases: z.array(zTenDlcCampaignUseCase)
+});
+
+export type TenDlcCampaignZodInput = z.input<typeof zTenDlcCampaign>;
+
+export type TenDlcCampaignZodOutput = z.output<typeof zTenDlcCampaign>;
+
+export const zGetTenDlcCampaignResponse = /* @__PURE__ */ (() => z.looseObject({
+    campaign: zTenDlcCampaign
+}))();
+
+export type GetTenDlcCampaignResponseZodInput = z.input<typeof zGetTenDlcCampaignResponse>;
+
+export type GetTenDlcCampaignResponseZodOutput = z.output<typeof zGetTenDlcCampaignResponse>;
+
+export const zListTenDlcCampaignsResponse = /* @__PURE__ */ (() => z.looseObject({
+    items: z.array(zTenDlcCampaign),
+    nextCursor: z.string().nullable()
+}))();
+
+export type ListTenDlcCampaignsResponseZodInput = z.input<typeof zListTenDlcCampaignsResponse>;
+
+export type ListTenDlcCampaignsResponseZodOutput = z.output<typeof zListTenDlcCampaignsResponse>;
+
+export const zTenDlcCampaignStarted = /* @__PURE__ */ (() => z.looseObject({
+    campaign: zTenDlcCampaign
+}))();
+
+export type TenDlcCampaignStartedZodInput = z.input<typeof zTenDlcCampaignStarted>;
+
+export type TenDlcCampaignStartedZodOutput = z.output<typeof zTenDlcCampaignStarted>;
+
+export const zCreateTenDlcCampaignResponse: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignResponse, PhotonWireTypes.CreateTenDlcCampaignResponse> = /* @__PURE__ */ (() => z.union([
+    zTenDlcCampaignPending,
+    zTenDlcCampaignStarted
+]))();
+
+export type CreateTenDlcCampaignResponseZodInput = z.input<typeof zCreateTenDlcCampaignResponse>;
+
+export type CreateTenDlcCampaignResponseZodOutput = z.output<typeof zCreateTenDlcCampaignResponse>;
+
+export const zResubmitTenDlcCampaignResponse: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignResponse, PhotonWireTypes.ResubmitTenDlcCampaignResponse> = /* @__PURE__ */ (() => z.union([
+    zTenDlcCampaignPending,
+    zTenDlcCampaignStarted
+]))();
+
+export type ResubmitTenDlcCampaignResponseZodInput = z.input<typeof zResubmitTenDlcCampaignResponse>;
+
+export type ResubmitTenDlcCampaignResponseZodOutput = z.output<typeof zResubmitTenDlcCampaignResponse>;
+
 export const zTerminalBillingOperation: z.ZodType<PhotonWireTypes.TerminalBillingOperation, PhotonWireTypes.TerminalBillingOperation> = /* @__PURE__ */ (() => z.union([
     zSucceededBillingOperation,
     zFailedBillingOperation
@@ -12046,6 +13743,21 @@ export const zTerminalBillingOperation: z.ZodType<PhotonWireTypes.TerminalBillin
 export type TerminalBillingOperationZodInput = z.input<typeof zTerminalBillingOperation>;
 
 export type TerminalBillingOperationZodOutput = z.output<typeof zTerminalBillingOperation>;
+
+export const zTimeoutProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('TIMEOUT'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(504),
+    title: z.literal('Developer OTel Query Timeout'),
+    type: z.literal('https://photon.codes/docs/problems/developer-otel-query-timeout')
+}).catchall(zJsonValue))();
+
+export type TimeoutProblemZodInput = z.input<typeof zTimeoutProblem>;
+
+export type TimeoutProblemZodOutput = z.output<typeof zTimeoutProblem>;
 
 export const zTimestampOrderBy = /* @__PURE__ */ (() => openEnum(['created_at', 'updated_at']))();
 
@@ -12180,8 +13892,6 @@ export type TriggerTenDlcBrandOtpTooManyRequestsProblemZodOutput = z.output<type
 
 export const zUnassignSmsLineCampaignBadRequestProblem: z.ZodType<PhotonWireTypes.UnassignSmsLineCampaignBadRequestProblem, PhotonWireTypes.UnassignSmsLineCampaignBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zSmsCampaignInvalidRequestProblem,
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
     zInvalidApiVersionProblem
 ]))();
 
@@ -12364,16 +14074,6 @@ export type UpdateAccountRequestZodInput = z.input<typeof zUpdateAccountRequest>
 
 export type UpdateAccountRequestZodOutput = z.output<typeof zUpdateAccountRequest>;
 
-export const zUpdateAgentProfileBadRequestProblem: z.ZodType<PhotonWireTypes.UpdateAgentProfileBadRequestProblem, PhotonWireTypes.UpdateAgentProfileBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
-]))();
-
-export type UpdateAgentProfileBadRequestProblemZodInput = z.input<typeof zUpdateAgentProfileBadRequestProblem>;
-
-export type UpdateAgentProfileBadRequestProblemZodOutput = z.output<typeof zUpdateAgentProfileBadRequestProblem>;
-
 export const zUpdateAgentProfileForbiddenProblem: z.ZodType<PhotonWireTypes.UpdateAgentProfileForbiddenProblem, PhotonWireTypes.UpdateAgentProfileForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -12431,6 +14131,15 @@ export const zUpdateOAuthGrantBadRequestProblem: z.ZodType<PhotonWireTypes.Updat
 export type UpdateOAuthGrantBadRequestProblemZodInput = z.input<typeof zUpdateOAuthGrantBadRequestProblem>;
 
 export type UpdateOAuthGrantBadRequestProblemZodOutput = z.output<typeof zUpdateOAuthGrantBadRequestProblem>;
+
+export const zUpdateOAuthGrantConflictProblem: z.ZodType<PhotonWireTypes.UpdateOAuthGrantConflictProblem, PhotonWireTypes.UpdateOAuthGrantConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zOauthGrantConflictProblem,
+    zAppInstallationConflictProblem
+]))();
+
+export type UpdateOAuthGrantConflictProblemZodInput = z.input<typeof zUpdateOAuthGrantConflictProblem>;
+
+export type UpdateOAuthGrantConflictProblemZodOutput = z.output<typeof zUpdateOAuthGrantConflictProblem>;
 
 export const zUpdateOAuthGrantForbiddenProblem: z.ZodType<PhotonWireTypes.UpdateOAuthGrantForbiddenProblem, PhotonWireTypes.UpdateOAuthGrantForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -12706,8 +14415,6 @@ export type UpdateOrganizationSsoPolicyRequestZodInput = z.input<typeof zUpdateO
 export type UpdateOrganizationSsoPolicyRequestZodOutput = z.output<typeof zUpdateOrganizationSsoPolicyRequest>;
 
 export const zUpdateProjectApiKeyBadRequestProblem: z.ZodType<PhotonWireTypes.UpdateProjectApiKeyBadRequestProblem, PhotonWireTypes.UpdateProjectApiKeyBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
     zInvalidArgumentProblem,
     zInvalidApiVersionProblem
 ]))();
@@ -12752,16 +14459,6 @@ export const zUpdateProjectApiKeyRequest = /* @__PURE__ */ (() => z.looseObject(
 export type UpdateProjectApiKeyRequestZodInput = z.input<typeof zUpdateProjectApiKeyRequest>;
 
 export type UpdateProjectApiKeyRequestZodOutput = z.output<typeof zUpdateProjectApiKeyRequest>;
-
-export const zUpdateProjectBadRequestProblem: z.ZodType<PhotonWireTypes.UpdateProjectBadRequestProblem, PhotonWireTypes.UpdateProjectBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
-    zInvalidApiVersionProblem
-]))();
-
-export type UpdateProjectBadRequestProblemZodInput = z.input<typeof zUpdateProjectBadRequestProblem>;
-
-export type UpdateProjectBadRequestProblemZodOutput = z.output<typeof zUpdateProjectBadRequestProblem>;
 
 export const zUpdateProjectForbiddenProblem: z.ZodType<PhotonWireTypes.UpdateProjectForbiddenProblem, PhotonWireTypes.UpdateProjectForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -12854,6 +14551,278 @@ export type UpdateServiceIdentityResponseZodInput = z.input<typeof zUpdateServic
 
 export type UpdateServiceIdentityResponseZodOutput = z.output<typeof zUpdateServiceIdentityResponse>;
 
+export const zUpdateTenDlcBrandBadRequestProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandBadRequestProblem, PhotonWireTypes.UpdateTenDlcBrandBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyKeyRequiredProblem,
+    zIdempotencyKeyInvalidProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type UpdateTenDlcBrandBadRequestProblemZodInput = z.input<typeof zUpdateTenDlcBrandBadRequestProblem>;
+
+export type UpdateTenDlcBrandBadRequestProblemZodOutput = z.output<typeof zUpdateTenDlcBrandBadRequestProblem>;
+
+export const zUpdateTenDlcBrandConflictProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandConflictProblem, PhotonWireTypes.UpdateTenDlcBrandConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyConflictProblem,
+    zInvalidLifecycleStateProblem,
+    zOrganizationClosingProblem,
+    zRegistrationDetailsUnchangedProblem
+]))();
+
+export type UpdateTenDlcBrandConflictProblemZodInput = z.input<typeof zUpdateTenDlcBrandConflictProblem>;
+
+export type UpdateTenDlcBrandConflictProblemZodOutput = z.output<typeof zUpdateTenDlcBrandConflictProblem>;
+
+export const zUpdateTenDlcBrandForbiddenProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandForbiddenProblem, PhotonWireTypes.UpdateTenDlcBrandForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type UpdateTenDlcBrandForbiddenProblemZodInput = z.input<typeof zUpdateTenDlcBrandForbiddenProblem>;
+
+export type UpdateTenDlcBrandForbiddenProblemZodOutput = z.output<typeof zUpdateTenDlcBrandForbiddenProblem>;
+
+export const zUpdateTenDlcBrandGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandGatewayTimeoutProblem, PhotonWireTypes.UpdateTenDlcBrandGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type UpdateTenDlcBrandGatewayTimeoutProblemZodInput = z.input<typeof zUpdateTenDlcBrandGatewayTimeoutProblem>;
+
+export type UpdateTenDlcBrandGatewayTimeoutProblemZodOutput = z.output<typeof zUpdateTenDlcBrandGatewayTimeoutProblem>;
+
+export const zUpdateTenDlcBrandInternalServerErrorProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandInternalServerErrorProblem, PhotonWireTypes.UpdateTenDlcBrandInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type UpdateTenDlcBrandInternalServerErrorProblemZodInput = z.input<typeof zUpdateTenDlcBrandInternalServerErrorProblem>;
+
+export type UpdateTenDlcBrandInternalServerErrorProblemZodOutput = z.output<typeof zUpdateTenDlcBrandInternalServerErrorProblem>;
+
+export const zUpdateTenDlcBrandRequestPartialProfileOrganizationInput = /* @__PURE__ */ (() => z.looseObject({
+    address: zTenDlcBrandAddress.optional(),
+    companyName: z.string().optional(),
+    displayName: z.string().optional(),
+    ein: z.string().optional(),
+    email: z.string().optional(),
+    entityType: zTenDlcBrandEntityType.optional(),
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+    phone: z.string().optional(),
+    supportEmail: z.string().optional(),
+    type: z.literal('organization'),
+    vertical: zTenDlcBrandVertical.optional(),
+    website: z.string().optional()
+}))();
+
+export type UpdateTenDlcBrandRequestPartialProfileOrganizationInputZodInput = z.input<typeof zUpdateTenDlcBrandRequestPartialProfileOrganizationInput>;
+
+export type UpdateTenDlcBrandRequestPartialProfileOrganizationInputZodOutput = z.output<typeof zUpdateTenDlcBrandRequestPartialProfileOrganizationInput>;
+
+export const zUpdateTenDlcBrandRequestPartialProfileSoleProprietorInput = /* @__PURE__ */ (() => z.looseObject({
+    address: zTenDlcBrandAddress.optional(),
+    displayName: z.string().optional(),
+    email: z.string().optional(),
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+    phone: z.string().optional(),
+    supportEmail: z.string().optional(),
+    type: z.literal('sole_proprietor'),
+    vertical: zTenDlcBrandVertical.optional()
+}))();
+
+export type UpdateTenDlcBrandRequestPartialProfileSoleProprietorInputZodInput = z.input<typeof zUpdateTenDlcBrandRequestPartialProfileSoleProprietorInput>;
+
+export type UpdateTenDlcBrandRequestPartialProfileSoleProprietorInputZodOutput = z.output<typeof zUpdateTenDlcBrandRequestPartialProfileSoleProprietorInput>;
+
+export const zUpdateTenDlcBrandRequestPartialProfileInput: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandRequestPartialProfileInput, PhotonWireTypes.UpdateTenDlcBrandRequestPartialProfileInput> = /* @__PURE__ */ (() => z.union([
+    zUpdateTenDlcBrandRequestPartialProfileOrganizationInput,
+    zUpdateTenDlcBrandRequestPartialProfileSoleProprietorInput
+]))();
+
+export type UpdateTenDlcBrandRequestPartialProfileInputZodInput = z.input<typeof zUpdateTenDlcBrandRequestPartialProfileInput>;
+
+export type UpdateTenDlcBrandRequestPartialProfileInputZodOutput = z.output<typeof zUpdateTenDlcBrandRequestPartialProfileInput>;
+
+export const zUpdateTenDlcBrandRequestPartialUpdateMaskItem = /* @__PURE__ */ (() => openEnum([
+    'profile.address',
+    'profile.companyName',
+    'profile.displayName',
+    'profile.ein',
+    'profile.email',
+    'profile.entityType',
+    'profile.firstName',
+    'profile.lastName',
+    'profile.phone',
+    'profile.supportEmail',
+    'profile.vertical',
+    'profile.website'
+]))();
+
+export type UpdateTenDlcBrandRequestPartialUpdateMaskItemZodInput = z.input<typeof zUpdateTenDlcBrandRequestPartialUpdateMaskItem>;
+
+export type UpdateTenDlcBrandRequestPartialUpdateMaskItemZodOutput = z.output<typeof zUpdateTenDlcBrandRequestPartialUpdateMaskItem>;
+
+export const zUpdateTenDlcBrandRequestPartialInput = /* @__PURE__ */ (() => z.looseObject({
+    profile: zUpdateTenDlcBrandRequestPartialProfileInput,
+    updateMask: z.array(zUpdateTenDlcBrandRequestPartialUpdateMaskItem)
+}))();
+
+export type UpdateTenDlcBrandRequestPartialInputZodInput = z.input<typeof zUpdateTenDlcBrandRequestPartialInput>;
+
+export type UpdateTenDlcBrandRequestPartialInputZodOutput = z.output<typeof zUpdateTenDlcBrandRequestPartialInput>;
+
+export const zUpdateTenDlcBrandRequestReplaceInput = z.looseObject({
+    profile: zTenDlcBrandProfileInput,
+    updateMask: z.array(z.unknown()).refine(prefixItems([z.literal('profile')]), { message: 'Items do not match their positions' })
+});
+
+export type UpdateTenDlcBrandRequestReplaceInputZodInput = z.input<typeof zUpdateTenDlcBrandRequestReplaceInput>;
+
+export type UpdateTenDlcBrandRequestReplaceInputZodOutput = z.output<typeof zUpdateTenDlcBrandRequestReplaceInput>;
+
+export const zUpdateTenDlcBrandRequest: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandRequest, PhotonWireTypes.UpdateTenDlcBrandRequest> = /* @__PURE__ */ (() => z.union([
+    zUpdateTenDlcBrandRequestReplaceInput,
+    zUpdateTenDlcBrandRequestPartialInput
+]))();
+
+export type UpdateTenDlcBrandRequestZodInput = z.input<typeof zUpdateTenDlcBrandRequest>;
+
+export type UpdateTenDlcBrandRequestZodOutput = z.output<typeof zUpdateTenDlcBrandRequest>;
+
+export const zUpdateTenDlcBrandResponse = /* @__PURE__ */ (() => z.looseObject({
+    data: zTenDlcBrand
+}))();
+
+export type UpdateTenDlcBrandResponseZodInput = z.input<typeof zUpdateTenDlcBrandResponse>;
+
+export type UpdateTenDlcBrandResponseZodOutput = z.output<typeof zUpdateTenDlcBrandResponse>;
+
+export const zUpdateTenDlcBrandTooManyRequestsProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandTooManyRequestsProblem, PhotonWireTypes.UpdateTenDlcBrandTooManyRequestsProblem> = /* @__PURE__ */ (() => z.union([
+    zRateLimitedProblem,
+    zBrandVerificationRateLimitedProblem
+]))();
+
+export type UpdateTenDlcBrandTooManyRequestsProblemZodInput = z.input<typeof zUpdateTenDlcBrandTooManyRequestsProblem>;
+
+export type UpdateTenDlcBrandTooManyRequestsProblemZodOutput = z.output<typeof zUpdateTenDlcBrandTooManyRequestsProblem>;
+
+export const zUpdateTenDlcCampaignBadRequestProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcCampaignBadRequestProblem, PhotonWireTypes.UpdateTenDlcCampaignBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyKeyRequiredProblem,
+    zIdempotencyKeyInvalidProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type UpdateTenDlcCampaignBadRequestProblemZodInput = z.input<typeof zUpdateTenDlcCampaignBadRequestProblem>;
+
+export type UpdateTenDlcCampaignBadRequestProblemZodOutput = z.output<typeof zUpdateTenDlcCampaignBadRequestProblem>;
+
+export const zUpdateTenDlcCampaignConflictProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcCampaignConflictProblem, PhotonWireTypes.UpdateTenDlcCampaignConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyConflictProblem,
+    zInvalidLifecycleStateProblem,
+    zOrganizationClosingProblem,
+    zInvalidCampaignStateProblem,
+    zCampaignRegistrationUnavailableProblem
+]))();
+
+export type UpdateTenDlcCampaignConflictProblemZodInput = z.input<typeof zUpdateTenDlcCampaignConflictProblem>;
+
+export type UpdateTenDlcCampaignConflictProblemZodOutput = z.output<typeof zUpdateTenDlcCampaignConflictProblem>;
+
+export const zUpdateTenDlcCampaignForbiddenProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcCampaignForbiddenProblem, PhotonWireTypes.UpdateTenDlcCampaignForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type UpdateTenDlcCampaignForbiddenProblemZodInput = z.input<typeof zUpdateTenDlcCampaignForbiddenProblem>;
+
+export type UpdateTenDlcCampaignForbiddenProblemZodOutput = z.output<typeof zUpdateTenDlcCampaignForbiddenProblem>;
+
+export const zUpdateTenDlcCampaignGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcCampaignGatewayTimeoutProblem, PhotonWireTypes.UpdateTenDlcCampaignGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zServiceTimeoutProblem
+]))();
+
+export type UpdateTenDlcCampaignGatewayTimeoutProblemZodInput = z.input<typeof zUpdateTenDlcCampaignGatewayTimeoutProblem>;
+
+export type UpdateTenDlcCampaignGatewayTimeoutProblemZodOutput = z.output<typeof zUpdateTenDlcCampaignGatewayTimeoutProblem>;
+
+export const zUpdateTenDlcCampaignInternalServerErrorProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcCampaignInternalServerErrorProblem, PhotonWireTypes.UpdateTenDlcCampaignInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type UpdateTenDlcCampaignInternalServerErrorProblemZodInput = z.input<typeof zUpdateTenDlcCampaignInternalServerErrorProblem>;
+
+export type UpdateTenDlcCampaignInternalServerErrorProblemZodOutput = z.output<typeof zUpdateTenDlcCampaignInternalServerErrorProblem>;
+
+export const zUpdateTenDlcCampaignNotFoundProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcCampaignNotFoundProblem, PhotonWireTypes.UpdateTenDlcCampaignNotFoundProblem> = /* @__PURE__ */ (() => z.union([
+    zBrandNotFoundProblem,
+    zCampaignNotFoundProblem
+]))();
+
+export type UpdateTenDlcCampaignNotFoundProblemZodInput = z.input<typeof zUpdateTenDlcCampaignNotFoundProblem>;
+
+export type UpdateTenDlcCampaignNotFoundProblemZodOutput = z.output<typeof zUpdateTenDlcCampaignNotFoundProblem>;
+
+export const zUpdateTenDlcCampaignRequestUpdateMaskItemInput = /* @__PURE__ */ (() => openEnum([
+    'name',
+    'description',
+    'messageFlow',
+    'sampleMessages',
+    'optInMessage',
+    'optOutMessage',
+    'helpMessage',
+    'optInKeywords',
+    'optOutKeywords',
+    'helpKeywords',
+    'privacyPolicyUrl',
+    'termsAndConditionsUrl',
+    'embeddedLinks',
+    'embeddedPhoneNumbers',
+    'embeddedLinkSample'
+]))();
+
+export type UpdateTenDlcCampaignRequestUpdateMaskItemInputZodInput = z.input<typeof zUpdateTenDlcCampaignRequestUpdateMaskItemInput>;
+
+export type UpdateTenDlcCampaignRequestUpdateMaskItemInputZodOutput = z.output<typeof zUpdateTenDlcCampaignRequestUpdateMaskItemInput>;
+
+export const zUpdateTenDlcCampaignRequest = /* @__PURE__ */ (() => z.looseObject({
+    description: z.string().optional(),
+    embeddedLinkSample: z.string().nullish(),
+    embeddedLinks: z.boolean().optional(),
+    embeddedPhoneNumbers: z.boolean().optional(),
+    etag: z.string(),
+    helpKeywords: z.array(z.string()).optional(),
+    helpMessage: z.string().optional(),
+    messageFlow: z.string().optional(),
+    name: z.string().optional(),
+    optInKeywords: z.array(z.string()).optional(),
+    optInMessage: z.string().optional(),
+    optOutKeywords: z.array(z.string()).optional(),
+    optOutMessage: z.string().optional(),
+    privacyPolicyUrl: z.string().optional(),
+    sampleMessages: z.array(z.string()).optional(),
+    termsAndConditionsUrl: z.string().optional(),
+    updateMask: z.array(zUpdateTenDlcCampaignRequestUpdateMaskItemInput)
+}))();
+
+export type UpdateTenDlcCampaignRequestZodInput = z.input<typeof zUpdateTenDlcCampaignRequest>;
+
+export type UpdateTenDlcCampaignRequestZodOutput = z.output<typeof zUpdateTenDlcCampaignRequest>;
+
+export const zUpdateTenDlcCampaignResponse = /* @__PURE__ */ (() => z.looseObject({
+    campaign: zTenDlcCampaign
+}))();
+
+export type UpdateTenDlcCampaignResponseZodInput = z.input<typeof zUpdateTenDlcCampaignResponse>;
+
+export type UpdateTenDlcCampaignResponseZodOutput = z.output<typeof zUpdateTenDlcCampaignResponse>;
+
 export const zUpdateVoiceProfileForbiddenProblem: z.ZodType<PhotonWireTypes.UpdateVoiceProfileForbiddenProblem, PhotonWireTypes.UpdateVoiceProfileForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -12943,8 +14912,6 @@ export type UpdateVoiceProfileOutboundAuthenticationResponseZodInput = z.input<t
 export type UpdateVoiceProfileOutboundAuthenticationResponseZodOutput = z.output<typeof zUpdateVoiceProfileOutboundAuthenticationResponse>;
 
 export const zUpdateWebhookDestinationBadRequestProblem: z.ZodType<PhotonWireTypes.UpdateWebhookDestinationBadRequestProblem, PhotonWireTypes.UpdateWebhookDestinationBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyRequiredProblem,
-    zIdempotencyKeyInvalidProblem,
     zInvalidArgumentProblem,
     zInvalidApiVersionProblem
 ]))();
@@ -12966,7 +14933,8 @@ export type UpdateWebhookDestinationForbiddenProblemZodOutput = z.output<typeof 
 
 export const zUploadAttachmentBadRequestProblem: z.ZodType<PhotonWireTypes.UploadAttachmentBadRequestProblem, PhotonWireTypes.UploadAttachmentBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zHttpErrorProblem,
-    zInvalidAttachmentRequestProblem
+    zInvalidAttachmentRequestProblem,
+    zIdempotencyKeyInvalidProblem
 ]))();
 
 export type UploadAttachmentBadRequestProblemZodInput = z.input<typeof zUploadAttachmentBadRequestProblem>;
@@ -12974,8 +14942,8 @@ export type UploadAttachmentBadRequestProblemZodInput = z.input<typeof zUploadAt
 export type UploadAttachmentBadRequestProblemZodOutput = z.output<typeof zUploadAttachmentBadRequestProblem>;
 
 export const zUploadAttachmentConflictProblem: z.ZodType<PhotonWireTypes.UploadAttachmentConflictProblem, PhotonWireTypes.UploadAttachmentConflictProblem> = /* @__PURE__ */ (() => z.union([
-    zAttachmentConflictProblem,
-    zAttachmentUploadNotReadyProblem
+    zAttachmentUploadNotReadyProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type UploadAttachmentConflictProblemZodInput = z.input<typeof zUploadAttachmentConflictProblem>;
@@ -13017,6 +14985,51 @@ export type UpstreamFailureProblemZodInput = z.input<typeof zUpstreamFailureProb
 
 export type UpstreamFailureProblemZodOutput = z.output<typeof zUpstreamFailureProblem>;
 
+export const zCreateTenDlcBrandBadGatewayProblem: z.ZodType<PhotonWireTypes.CreateTenDlcBrandBadGatewayProblem, PhotonWireTypes.CreateTenDlcBrandBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type CreateTenDlcBrandBadGatewayProblemZodInput = z.input<typeof zCreateTenDlcBrandBadGatewayProblem>;
+
+export type CreateTenDlcBrandBadGatewayProblemZodOutput = z.output<typeof zCreateTenDlcBrandBadGatewayProblem>;
+
+export const zCreateTenDlcCampaignBadGatewayProblem: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignBadGatewayProblem, PhotonWireTypes.CreateTenDlcCampaignBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type CreateTenDlcCampaignBadGatewayProblemZodInput = z.input<typeof zCreateTenDlcCampaignBadGatewayProblem>;
+
+export type CreateTenDlcCampaignBadGatewayProblemZodOutput = z.output<typeof zCreateTenDlcCampaignBadGatewayProblem>;
+
+export const zGetDeveloperOtelQuerySchemaBadGatewayProblem: z.ZodType<PhotonWireTypes.GetDeveloperOtelQuerySchemaBadGatewayProblem, PhotonWireTypes.GetDeveloperOtelQuerySchemaBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamFailureProblem,
+    zExecutionFailedProblem
+]))();
+
+export type GetDeveloperOtelQuerySchemaBadGatewayProblemZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaBadGatewayProblem>;
+
+export type GetDeveloperOtelQuerySchemaBadGatewayProblemZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaBadGatewayProblem>;
+
+export const zGetDeveloperTraceBadGatewayProblem: z.ZodType<PhotonWireTypes.GetDeveloperTraceBadGatewayProblem, PhotonWireTypes.GetDeveloperTraceBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamFailureProblem,
+    zExecutionFailedProblem
+]))();
+
+export type GetDeveloperTraceBadGatewayProblemZodInput = z.input<typeof zGetDeveloperTraceBadGatewayProblem>;
+
+export type GetDeveloperTraceBadGatewayProblemZodOutput = z.output<typeof zGetDeveloperTraceBadGatewayProblem>;
+
+export const zGetTenDlcBrandBadGatewayProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandBadGatewayProblem, PhotonWireTypes.GetTenDlcBrandBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type GetTenDlcBrandBadGatewayProblemZodInput = z.input<typeof zGetTenDlcBrandBadGatewayProblem>;
+
+export type GetTenDlcBrandBadGatewayProblemZodOutput = z.output<typeof zGetTenDlcBrandBadGatewayProblem>;
+
 export const zGetTenDlcBrandOtpBadGatewayProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandOtpBadGatewayProblem, PhotonWireTypes.GetTenDlcBrandOtpBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
     zServiceFailureProblem,
     zUpstreamFailureProblem
@@ -13026,6 +15039,78 @@ export type GetTenDlcBrandOtpBadGatewayProblemZodInput = z.input<typeof zGetTenD
 
 export type GetTenDlcBrandOtpBadGatewayProblemZodOutput = z.output<typeof zGetTenDlcBrandOtpBadGatewayProblem>;
 
+export const zGetTenDlcCampaignBadGatewayProblem: z.ZodType<PhotonWireTypes.GetTenDlcCampaignBadGatewayProblem, PhotonWireTypes.GetTenDlcCampaignBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type GetTenDlcCampaignBadGatewayProblemZodInput = z.input<typeof zGetTenDlcCampaignBadGatewayProblem>;
+
+export type GetTenDlcCampaignBadGatewayProblemZodOutput = z.output<typeof zGetTenDlcCampaignBadGatewayProblem>;
+
+export const zListDeveloperOtelLogsBadGatewayProblem: z.ZodType<PhotonWireTypes.ListDeveloperOtelLogsBadGatewayProblem, PhotonWireTypes.ListDeveloperOtelLogsBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamFailureProblem,
+    zExecutionFailedProblem
+]))();
+
+export type ListDeveloperOtelLogsBadGatewayProblemZodInput = z.input<typeof zListDeveloperOtelLogsBadGatewayProblem>;
+
+export type ListDeveloperOtelLogsBadGatewayProblemZodOutput = z.output<typeof zListDeveloperOtelLogsBadGatewayProblem>;
+
+export const zListDeveloperTracesBadGatewayProblem: z.ZodType<PhotonWireTypes.ListDeveloperTracesBadGatewayProblem, PhotonWireTypes.ListDeveloperTracesBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamFailureProblem,
+    zExecutionFailedProblem
+]))();
+
+export type ListDeveloperTracesBadGatewayProblemZodInput = z.input<typeof zListDeveloperTracesBadGatewayProblem>;
+
+export type ListDeveloperTracesBadGatewayProblemZodOutput = z.output<typeof zListDeveloperTracesBadGatewayProblem>;
+
+export const zListTenDlcBrandsBadGatewayProblem: z.ZodType<PhotonWireTypes.ListTenDlcBrandsBadGatewayProblem, PhotonWireTypes.ListTenDlcBrandsBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type ListTenDlcBrandsBadGatewayProblemZodInput = z.input<typeof zListTenDlcBrandsBadGatewayProblem>;
+
+export type ListTenDlcBrandsBadGatewayProblemZodOutput = z.output<typeof zListTenDlcBrandsBadGatewayProblem>;
+
+export const zListTenDlcCampaignReviewHistoryBadGatewayProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignReviewHistoryBadGatewayProblem, PhotonWireTypes.ListTenDlcCampaignReviewHistoryBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type ListTenDlcCampaignReviewHistoryBadGatewayProblemZodInput = z.input<typeof zListTenDlcCampaignReviewHistoryBadGatewayProblem>;
+
+export type ListTenDlcCampaignReviewHistoryBadGatewayProblemZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryBadGatewayProblem>;
+
+export const zListTenDlcCampaignUseCasesBadGatewayProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignUseCasesBadGatewayProblem, PhotonWireTypes.ListTenDlcCampaignUseCasesBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type ListTenDlcCampaignUseCasesBadGatewayProblemZodInput = z.input<typeof zListTenDlcCampaignUseCasesBadGatewayProblem>;
+
+export type ListTenDlcCampaignUseCasesBadGatewayProblemZodOutput = z.output<typeof zListTenDlcCampaignUseCasesBadGatewayProblem>;
+
+export const zListTenDlcCampaignsBadGatewayProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignsBadGatewayProblem, PhotonWireTypes.ListTenDlcCampaignsBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type ListTenDlcCampaignsBadGatewayProblemZodInput = z.input<typeof zListTenDlcCampaignsBadGatewayProblem>;
+
+export type ListTenDlcCampaignsBadGatewayProblemZodOutput = z.output<typeof zListTenDlcCampaignsBadGatewayProblem>;
+
+export const zResubmitTenDlcCampaignBadGatewayProblem: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignBadGatewayProblem, PhotonWireTypes.ResubmitTenDlcCampaignBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type ResubmitTenDlcCampaignBadGatewayProblemZodInput = z.input<typeof zResubmitTenDlcCampaignBadGatewayProblem>;
+
+export type ResubmitTenDlcCampaignBadGatewayProblemZodOutput = z.output<typeof zResubmitTenDlcCampaignBadGatewayProblem>;
+
 export const zTriggerTenDlcBrandOtpBadGatewayProblem: z.ZodType<PhotonWireTypes.TriggerTenDlcBrandOtpBadGatewayProblem, PhotonWireTypes.TriggerTenDlcBrandOtpBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
     zServiceFailureProblem,
     zUpstreamFailureProblem
@@ -13034,6 +15119,24 @@ export const zTriggerTenDlcBrandOtpBadGatewayProblem: z.ZodType<PhotonWireTypes.
 export type TriggerTenDlcBrandOtpBadGatewayProblemZodInput = z.input<typeof zTriggerTenDlcBrandOtpBadGatewayProblem>;
 
 export type TriggerTenDlcBrandOtpBadGatewayProblemZodOutput = z.output<typeof zTriggerTenDlcBrandOtpBadGatewayProblem>;
+
+export const zUpdateTenDlcBrandBadGatewayProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandBadGatewayProblem, PhotonWireTypes.UpdateTenDlcBrandBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type UpdateTenDlcBrandBadGatewayProblemZodInput = z.input<typeof zUpdateTenDlcBrandBadGatewayProblem>;
+
+export type UpdateTenDlcBrandBadGatewayProblemZodOutput = z.output<typeof zUpdateTenDlcBrandBadGatewayProblem>;
+
+export const zUpdateTenDlcCampaignBadGatewayProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcCampaignBadGatewayProblem, PhotonWireTypes.UpdateTenDlcCampaignBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceFailureProblem,
+    zUpstreamFailureProblem
+]))();
+
+export type UpdateTenDlcCampaignBadGatewayProblemZodInput = z.input<typeof zUpdateTenDlcCampaignBadGatewayProblem>;
+
+export type UpdateTenDlcCampaignBadGatewayProblemZodOutput = z.output<typeof zUpdateTenDlcCampaignBadGatewayProblem>;
 
 export const zUpstreamTimeoutProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('UPSTREAM_TIMEOUT'),
@@ -13275,15 +15378,6 @@ export type CreateAgentProfileAvatarUploadGatewayTimeoutProblemZodInput = z.inpu
 
 export type CreateAgentProfileAvatarUploadGatewayTimeoutProblemZodOutput = z.output<typeof zCreateAgentProfileAvatarUploadGatewayTimeoutProblem>;
 
-export const zCreateAppInstallationRequestGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.CreateAppInstallationRequestGatewayTimeoutProblem, PhotonWireTypes.CreateAppInstallationRequestGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
-    zUpstreamTimeoutProblem,
-    zRequestTimeoutProblem
-]))();
-
-export type CreateAppInstallationRequestGatewayTimeoutProblemZodInput = z.input<typeof zCreateAppInstallationRequestGatewayTimeoutProblem>;
-
-export type CreateAppInstallationRequestGatewayTimeoutProblemZodOutput = z.output<typeof zCreateAppInstallationRequestGatewayTimeoutProblem>;
-
 export const zCreateDefaultVoiceProfileGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.CreateDefaultVoiceProfileGatewayTimeoutProblem, PhotonWireTypes.CreateDefaultVoiceProfileGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
     zUpstreamTimeoutProblem
@@ -13392,6 +15486,15 @@ export type CreateServiceIdentityGatewayTimeoutProblemZodInput = z.input<typeof 
 
 export type CreateServiceIdentityGatewayTimeoutProblemZodOutput = z.output<typeof zCreateServiceIdentityGatewayTimeoutProblem>;
 
+export const zCreateServiceIdentityM2MClientGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.CreateServiceIdentityM2MClientGatewayTimeoutProblem, PhotonWireTypes.CreateServiceIdentityM2MClientGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type CreateServiceIdentityM2MClientGatewayTimeoutProblemZodInput = z.input<typeof zCreateServiceIdentityM2MClientGatewayTimeoutProblem>;
+
+export type CreateServiceIdentityM2MClientGatewayTimeoutProblemZodOutput = z.output<typeof zCreateServiceIdentityM2MClientGatewayTimeoutProblem>;
+
 export const zCreateSharedLineAssignmentGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.CreateSharedLineAssignmentGatewayTimeoutProblem, PhotonWireTypes.CreateSharedLineAssignmentGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
     zUpstreamTimeoutProblem
@@ -13463,6 +15566,15 @@ export const zDeleteProjectGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.Dele
 export type DeleteProjectGatewayTimeoutProblemZodInput = z.input<typeof zDeleteProjectGatewayTimeoutProblem>;
 
 export type DeleteProjectGatewayTimeoutProblemZodOutput = z.output<typeof zDeleteProjectGatewayTimeoutProblem>;
+
+export const zDeleteServiceIdentityCredentialGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.DeleteServiceIdentityCredentialGatewayTimeoutProblem, PhotonWireTypes.DeleteServiceIdentityCredentialGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type DeleteServiceIdentityCredentialGatewayTimeoutProblemZodInput = z.input<typeof zDeleteServiceIdentityCredentialGatewayTimeoutProblem>;
+
+export type DeleteServiceIdentityCredentialGatewayTimeoutProblemZodOutput = z.output<typeof zDeleteServiceIdentityCredentialGatewayTimeoutProblem>;
 
 export const zDeleteVoiceProfileGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.DeleteVoiceProfileGatewayTimeoutProblem, PhotonWireTypes.DeleteVoiceProfileGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
@@ -13589,6 +15701,26 @@ export const zGetDefaultVoiceProfileGatewayTimeoutProblem: z.ZodType<PhotonWireT
 export type GetDefaultVoiceProfileGatewayTimeoutProblemZodInput = z.input<typeof zGetDefaultVoiceProfileGatewayTimeoutProblem>;
 
 export type GetDefaultVoiceProfileGatewayTimeoutProblemZodOutput = z.output<typeof zGetDefaultVoiceProfileGatewayTimeoutProblem>;
+
+export const zGetDeveloperOtelQuerySchemaGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetDeveloperOtelQuerySchemaGatewayTimeoutProblem, PhotonWireTypes.GetDeveloperOtelQuerySchemaGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem,
+    zTimeoutProblem
+]))();
+
+export type GetDeveloperOtelQuerySchemaGatewayTimeoutProblemZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaGatewayTimeoutProblem>;
+
+export type GetDeveloperOtelQuerySchemaGatewayTimeoutProblemZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaGatewayTimeoutProblem>;
+
+export const zGetDeveloperTraceGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetDeveloperTraceGatewayTimeoutProblem, PhotonWireTypes.GetDeveloperTraceGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem,
+    zTimeoutProblem
+]))();
+
+export type GetDeveloperTraceGatewayTimeoutProblemZodInput = z.input<typeof zGetDeveloperTraceGatewayTimeoutProblem>;
+
+export type GetDeveloperTraceGatewayTimeoutProblemZodOutput = z.output<typeof zGetDeveloperTraceGatewayTimeoutProblem>;
 
 export const zGetEffectiveTermsGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetEffectiveTermsGatewayTimeoutProblem, PhotonWireTypes.GetEffectiveTermsGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
@@ -13761,6 +15893,15 @@ export type GetResourceGatewayTimeoutProblemZodInput = z.input<typeof zGetResour
 
 export type GetResourceGatewayTimeoutProblemZodOutput = z.output<typeof zGetResourceGatewayTimeoutProblem>;
 
+export const zGetServiceIdentityCredentialGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetServiceIdentityCredentialGatewayTimeoutProblem, PhotonWireTypes.GetServiceIdentityCredentialGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type GetServiceIdentityCredentialGatewayTimeoutProblemZodInput = z.input<typeof zGetServiceIdentityCredentialGatewayTimeoutProblem>;
+
+export type GetServiceIdentityCredentialGatewayTimeoutProblemZodOutput = z.output<typeof zGetServiceIdentityCredentialGatewayTimeoutProblem>;
+
 export const zGetServiceIdentityGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetServiceIdentityGatewayTimeoutProblem, PhotonWireTypes.GetServiceIdentityGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zUpstreamTimeoutProblem,
     zRequestTimeoutProblem
@@ -13922,6 +16063,26 @@ export const zListCreditActivityGatewayTimeoutProblem: z.ZodType<PhotonWireTypes
 export type ListCreditActivityGatewayTimeoutProblemZodInput = z.input<typeof zListCreditActivityGatewayTimeoutProblem>;
 
 export type ListCreditActivityGatewayTimeoutProblemZodOutput = z.output<typeof zListCreditActivityGatewayTimeoutProblem>;
+
+export const zListDeveloperOtelLogsGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ListDeveloperOtelLogsGatewayTimeoutProblem, PhotonWireTypes.ListDeveloperOtelLogsGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem,
+    zTimeoutProblem
+]))();
+
+export type ListDeveloperOtelLogsGatewayTimeoutProblemZodInput = z.input<typeof zListDeveloperOtelLogsGatewayTimeoutProblem>;
+
+export type ListDeveloperOtelLogsGatewayTimeoutProblemZodOutput = z.output<typeof zListDeveloperOtelLogsGatewayTimeoutProblem>;
+
+export const zListDeveloperTracesGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ListDeveloperTracesGatewayTimeoutProblem, PhotonWireTypes.ListDeveloperTracesGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem,
+    zTimeoutProblem
+]))();
+
+export type ListDeveloperTracesGatewayTimeoutProblemZodInput = z.input<typeof zListDeveloperTracesGatewayTimeoutProblem>;
+
+export type ListDeveloperTracesGatewayTimeoutProblemZodOutput = z.output<typeof zListDeveloperTracesGatewayTimeoutProblem>;
 
 export const zListEmailRecommendationsGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ListEmailRecommendationsGatewayTimeoutProblem, PhotonWireTypes.ListEmailRecommendationsGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
@@ -14256,15 +16417,6 @@ export type QueryMessageMetricsGatewayTimeoutProblemZodInput = z.input<typeof zQ
 
 export type QueryMessageMetricsGatewayTimeoutProblemZodOutput = z.output<typeof zQueryMessageMetricsGatewayTimeoutProblem>;
 
-export const zRedeemAppInstallationDeliveryGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.RedeemAppInstallationDeliveryGatewayTimeoutProblem, PhotonWireTypes.RedeemAppInstallationDeliveryGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
-    zUpstreamTimeoutProblem,
-    zRequestTimeoutProblem
-]))();
-
-export type RedeemAppInstallationDeliveryGatewayTimeoutProblemZodInput = z.input<typeof zRedeemAppInstallationDeliveryGatewayTimeoutProblem>;
-
-export type RedeemAppInstallationDeliveryGatewayTimeoutProblemZodOutput = z.output<typeof zRedeemAppInstallationDeliveryGatewayTimeoutProblem>;
-
 export const zRefreshOrganizationSsoConnectionGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.RefreshOrganizationSsoConnectionGatewayTimeoutProblem, PhotonWireTypes.RefreshOrganizationSsoConnectionGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zUpstreamTimeoutProblem,
     zRequestTimeoutProblem
@@ -14409,6 +16561,24 @@ export type RevokeOrganizationInvitationGatewayTimeoutProblemZodInput = z.input<
 
 export type RevokeOrganizationInvitationGatewayTimeoutProblemZodOutput = z.output<typeof zRevokeOrganizationInvitationGatewayTimeoutProblem>;
 
+export const zRevokeOrganizationOauthClientPreviousSecretGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.RevokeOrganizationOauthClientPreviousSecretGatewayTimeoutProblem, PhotonWireTypes.RevokeOrganizationOauthClientPreviousSecretGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type RevokeOrganizationOauthClientPreviousSecretGatewayTimeoutProblemZodInput = z.input<typeof zRevokeOrganizationOauthClientPreviousSecretGatewayTimeoutProblem>;
+
+export type RevokeOrganizationOauthClientPreviousSecretGatewayTimeoutProblemZodOutput = z.output<typeof zRevokeOrganizationOauthClientPreviousSecretGatewayTimeoutProblem>;
+
+export const zRevokeServiceIdentityCredentialPreviousSecretGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.RevokeServiceIdentityCredentialPreviousSecretGatewayTimeoutProblem, PhotonWireTypes.RevokeServiceIdentityCredentialPreviousSecretGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type RevokeServiceIdentityCredentialPreviousSecretGatewayTimeoutProblemZodInput = z.input<typeof zRevokeServiceIdentityCredentialPreviousSecretGatewayTimeoutProblem>;
+
+export type RevokeServiceIdentityCredentialPreviousSecretGatewayTimeoutProblemZodOutput = z.output<typeof zRevokeServiceIdentityCredentialPreviousSecretGatewayTimeoutProblem>;
+
 export const zRotateOrganizationOauthClientSecretGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.RotateOrganizationOauthClientSecretGatewayTimeoutProblem, PhotonWireTypes.RotateOrganizationOauthClientSecretGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zUpstreamTimeoutProblem,
     zRequestTimeoutProblem
@@ -14417,6 +16587,15 @@ export const zRotateOrganizationOauthClientSecretGatewayTimeoutProblem: z.ZodTyp
 export type RotateOrganizationOauthClientSecretGatewayTimeoutProblemZodInput = z.input<typeof zRotateOrganizationOauthClientSecretGatewayTimeoutProblem>;
 
 export type RotateOrganizationOauthClientSecretGatewayTimeoutProblemZodOutput = z.output<typeof zRotateOrganizationOauthClientSecretGatewayTimeoutProblem>;
+
+export const zRotateServiceIdentityCredentialSecretGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.RotateServiceIdentityCredentialSecretGatewayTimeoutProblem, PhotonWireTypes.RotateServiceIdentityCredentialSecretGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type RotateServiceIdentityCredentialSecretGatewayTimeoutProblemZodInput = z.input<typeof zRotateServiceIdentityCredentialSecretGatewayTimeoutProblem>;
+
+export type RotateServiceIdentityCredentialSecretGatewayTimeoutProblemZodOutput = z.output<typeof zRotateServiceIdentityCredentialSecretGatewayTimeoutProblem>;
 
 export const zRotateVoiceProfileOutboundCredentialGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.RotateVoiceProfileOutboundCredentialGatewayTimeoutProblem, PhotonWireTypes.RotateVoiceProfileOutboundCredentialGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
@@ -14667,15 +16846,34 @@ export type ChangePlanServiceUnavailableProblemZodInput = z.input<typeof zChange
 
 export type ChangePlanServiceUnavailableProblemZodOutput = z.output<typeof zChangePlanServiceUnavailableProblem>;
 
+export const zConfigureVoiceProfileOutboundServiceUnavailableProblem: z.ZodType<PhotonWireTypes.ConfigureVoiceProfileOutboundServiceUnavailableProblem, PhotonWireTypes.ConfigureVoiceProfileOutboundServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type ConfigureVoiceProfileOutboundServiceUnavailableProblemZodInput = z.input<typeof zConfigureVoiceProfileOutboundServiceUnavailableProblem>;
+
+export type ConfigureVoiceProfileOutboundServiceUnavailableProblemZodOutput = z.output<typeof zConfigureVoiceProfileOutboundServiceUnavailableProblem>;
+
 export const zConnectEmailDomainServiceUnavailableProblem: z.ZodType<PhotonWireTypes.ConnectEmailDomainServiceUnavailableProblem, PhotonWireTypes.ConnectEmailDomainServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zBillingEntitlementsPendingProblem,
     zBillingNotProvisionedProblem,
+    zIdempotencyUnavailableProblem,
     zUpstreamUnavailableProblem
 ]))();
 
 export type ConnectEmailDomainServiceUnavailableProblemZodInput = z.input<typeof zConnectEmailDomainServiceUnavailableProblem>;
 
 export type ConnectEmailDomainServiceUnavailableProblemZodOutput = z.output<typeof zConnectEmailDomainServiceUnavailableProblem>;
+
+export const zConnectTelegramBotServiceUnavailableProblem: z.ZodType<PhotonWireTypes.ConnectTelegramBotServiceUnavailableProblem, PhotonWireTypes.ConnectTelegramBotServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type ConnectTelegramBotServiceUnavailableProblemZodInput = z.input<typeof zConnectTelegramBotServiceUnavailableProblem>;
+
+export type ConnectTelegramBotServiceUnavailableProblemZodOutput = z.output<typeof zConnectTelegramBotServiceUnavailableProblem>;
 
 export const zCreateOrGetSpaceServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateOrGetSpaceServiceUnavailableProblem, PhotonWireTypes.CreateOrGetSpaceServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zIdempotencyUnavailableProblem,
@@ -14687,6 +16885,7 @@ export type CreateOrGetSpaceServiceUnavailableProblemZodInput = z.input<typeof z
 export type CreateOrGetSpaceServiceUnavailableProblemZodOutput = z.output<typeof zCreateOrGetSpaceServiceUnavailableProblem>;
 
 export const zCreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem, PhotonWireTypes.CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
     zPaymentProviderNotReadyProblem,
     zUpstreamUnavailableProblem
 ]))();
@@ -14695,9 +16894,28 @@ export type CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblemZodI
 
 export type CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblemZodOutput = z.output<typeof zCreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem>;
 
+export const zCreateProjectApiKeyServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateProjectApiKeyServiceUnavailableProblem, PhotonWireTypes.CreateProjectApiKeyServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type CreateProjectApiKeyServiceUnavailableProblemZodInput = z.input<typeof zCreateProjectApiKeyServiceUnavailableProblem>;
+
+export type CreateProjectApiKeyServiceUnavailableProblemZodOutput = z.output<typeof zCreateProjectApiKeyServiceUnavailableProblem>;
+
+export const zCreateProjectServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateProjectServiceUnavailableProblem, PhotonWireTypes.CreateProjectServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type CreateProjectServiceUnavailableProblemZodInput = z.input<typeof zCreateProjectServiceUnavailableProblem>;
+
+export type CreateProjectServiceUnavailableProblemZodOutput = z.output<typeof zCreateProjectServiceUnavailableProblem>;
+
 export const zCreateSharedLineAssignmentServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateSharedLineAssignmentServiceUnavailableProblem, PhotonWireTypes.CreateSharedLineAssignmentServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zBillingEntitlementsPendingProblem,
     zBillingNotProvisionedProblem,
+    zIdempotencyUnavailableProblem,
     zSharedLinePoolExhaustedProblem,
     zUpstreamUnavailableProblem
 ]))();
@@ -14706,9 +16924,37 @@ export type CreateSharedLineAssignmentServiceUnavailableProblemZodInput = z.inpu
 
 export type CreateSharedLineAssignmentServiceUnavailableProblemZodOutput = z.output<typeof zCreateSharedLineAssignmentServiceUnavailableProblem>;
 
+export const zCreateTenDlcBrandServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateTenDlcBrandServiceUnavailableProblem, PhotonWireTypes.CreateTenDlcBrandServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type CreateTenDlcBrandServiceUnavailableProblemZodInput = z.input<typeof zCreateTenDlcBrandServiceUnavailableProblem>;
+
+export type CreateTenDlcBrandServiceUnavailableProblemZodOutput = z.output<typeof zCreateTenDlcBrandServiceUnavailableProblem>;
+
+export const zCreateTenDlcCampaignServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignServiceUnavailableProblem, PhotonWireTypes.CreateTenDlcCampaignServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type CreateTenDlcCampaignServiceUnavailableProblemZodInput = z.input<typeof zCreateTenDlcCampaignServiceUnavailableProblem>;
+
+export type CreateTenDlcCampaignServiceUnavailableProblemZodOutput = z.output<typeof zCreateTenDlcCampaignServiceUnavailableProblem>;
+
+export const zCreateWebhookDestinationServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateWebhookDestinationServiceUnavailableProblem, PhotonWireTypes.CreateWebhookDestinationServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type CreateWebhookDestinationServiceUnavailableProblemZodInput = z.input<typeof zCreateWebhookDestinationServiceUnavailableProblem>;
+
+export type CreateWebhookDestinationServiceUnavailableProblemZodOutput = z.output<typeof zCreateWebhookDestinationServiceUnavailableProblem>;
+
 export const zCreateWhatsappSharedLineAssignmentServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateWhatsappSharedLineAssignmentServiceUnavailableProblem, PhotonWireTypes.CreateWhatsappSharedLineAssignmentServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zBillingEntitlementsPendingProblem,
     zBillingNotProvisionedProblem,
+    zIdempotencyUnavailableProblem,
     zSharedLinePoolExhaustedProblem,
     zUpstreamUnavailableProblem
 ]))();
@@ -14720,6 +16966,7 @@ export type CreateWhatsappSharedLineAssignmentServiceUnavailableProblemZodOutput
 export const zCreateWhatsappVoipSenderServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateWhatsappVoipSenderServiceUnavailableProblem, PhotonWireTypes.CreateWhatsappVoipSenderServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zBillingEntitlementsPendingProblem,
     zBillingNotProvisionedProblem,
+    zIdempotencyUnavailableProblem,
     zUpstreamUnavailableProblem
 ]))();
 
@@ -14801,9 +17048,73 @@ export type GetTenDlcBrandOtpServiceUnavailableProblemZodInput = z.input<typeof 
 
 export type GetTenDlcBrandOtpServiceUnavailableProblemZodOutput = z.output<typeof zGetTenDlcBrandOtpServiceUnavailableProblem>;
 
+export const zGetTenDlcBrandServiceUnavailableProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandServiceUnavailableProblem, PhotonWireTypes.GetTenDlcBrandServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type GetTenDlcBrandServiceUnavailableProblemZodInput = z.input<typeof zGetTenDlcBrandServiceUnavailableProblem>;
+
+export type GetTenDlcBrandServiceUnavailableProblemZodOutput = z.output<typeof zGetTenDlcBrandServiceUnavailableProblem>;
+
+export const zGetTenDlcCampaignServiceUnavailableProblem: z.ZodType<PhotonWireTypes.GetTenDlcCampaignServiceUnavailableProblem, PhotonWireTypes.GetTenDlcCampaignServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type GetTenDlcCampaignServiceUnavailableProblemZodInput = z.input<typeof zGetTenDlcCampaignServiceUnavailableProblem>;
+
+export type GetTenDlcCampaignServiceUnavailableProblemZodOutput = z.output<typeof zGetTenDlcCampaignServiceUnavailableProblem>;
+
+export const zListTenDlcBrandsServiceUnavailableProblem: z.ZodType<PhotonWireTypes.ListTenDlcBrandsServiceUnavailableProblem, PhotonWireTypes.ListTenDlcBrandsServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type ListTenDlcBrandsServiceUnavailableProblemZodInput = z.input<typeof zListTenDlcBrandsServiceUnavailableProblem>;
+
+export type ListTenDlcBrandsServiceUnavailableProblemZodOutput = z.output<typeof zListTenDlcBrandsServiceUnavailableProblem>;
+
+export const zListTenDlcCampaignReviewHistoryServiceUnavailableProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignReviewHistoryServiceUnavailableProblem, PhotonWireTypes.ListTenDlcCampaignReviewHistoryServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type ListTenDlcCampaignReviewHistoryServiceUnavailableProblemZodInput = z.input<typeof zListTenDlcCampaignReviewHistoryServiceUnavailableProblem>;
+
+export type ListTenDlcCampaignReviewHistoryServiceUnavailableProblemZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryServiceUnavailableProblem>;
+
+export const zListTenDlcCampaignUseCasesServiceUnavailableProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignUseCasesServiceUnavailableProblem, PhotonWireTypes.ListTenDlcCampaignUseCasesServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type ListTenDlcCampaignUseCasesServiceUnavailableProblemZodInput = z.input<typeof zListTenDlcCampaignUseCasesServiceUnavailableProblem>;
+
+export type ListTenDlcCampaignUseCasesServiceUnavailableProblemZodOutput = z.output<typeof zListTenDlcCampaignUseCasesServiceUnavailableProblem>;
+
+export const zListTenDlcCampaignsServiceUnavailableProblem: z.ZodType<PhotonWireTypes.ListTenDlcCampaignsServiceUnavailableProblem, PhotonWireTypes.ListTenDlcCampaignsServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type ListTenDlcCampaignsServiceUnavailableProblemZodInput = z.input<typeof zListTenDlcCampaignsServiceUnavailableProblem>;
+
+export type ListTenDlcCampaignsServiceUnavailableProblemZodOutput = z.output<typeof zListTenDlcCampaignsServiceUnavailableProblem>;
+
+export const zMarkMessageReadServiceUnavailableProblem: z.ZodType<PhotonWireTypes.MarkMessageReadServiceUnavailableProblem, PhotonWireTypes.MarkMessageReadServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type MarkMessageReadServiceUnavailableProblemZodInput = z.input<typeof zMarkMessageReadServiceUnavailableProblem>;
+
+export type MarkMessageReadServiceUnavailableProblemZodOutput = z.output<typeof zMarkMessageReadServiceUnavailableProblem>;
+
 export const zProvisionImessageDedicatedLineServiceUnavailableProblem: z.ZodType<PhotonWireTypes.ProvisionImessageDedicatedLineServiceUnavailableProblem, PhotonWireTypes.ProvisionImessageDedicatedLineServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zBillingEntitlementsPendingProblem,
     zBillingNotProvisionedProblem,
+    zIdempotencyUnavailableProblem,
     zUpstreamUnavailableProblem
 ]))();
 
@@ -14814,6 +17125,7 @@ export type ProvisionImessageDedicatedLineServiceUnavailableProblemZodOutput = z
 export const zProvisionWhatsappDedicatedLineServiceUnavailableProblem: z.ZodType<PhotonWireTypes.ProvisionWhatsappDedicatedLineServiceUnavailableProblem, PhotonWireTypes.ProvisionWhatsappDedicatedLineServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zBillingEntitlementsPendingProblem,
     zBillingNotProvisionedProblem,
+    zIdempotencyUnavailableProblem,
     zUpstreamUnavailableProblem
 ]))();
 
@@ -14824,12 +17136,49 @@ export type ProvisionWhatsappDedicatedLineServiceUnavailableProblemZodOutput = z
 export const zPurchaseSmsNumberServiceUnavailableProblem: z.ZodType<PhotonWireTypes.PurchaseSmsNumberServiceUnavailableProblem, PhotonWireTypes.PurchaseSmsNumberServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zBillingEntitlementsPendingProblem,
     zBillingNotProvisionedProblem,
+    zIdempotencyUnavailableProblem,
     zUpstreamUnavailableProblem
 ]))();
 
 export type PurchaseSmsNumberServiceUnavailableProblemZodInput = z.input<typeof zPurchaseSmsNumberServiceUnavailableProblem>;
 
 export type PurchaseSmsNumberServiceUnavailableProblemZodOutput = z.output<typeof zPurchaseSmsNumberServiceUnavailableProblem>;
+
+export const zResubmitTenDlcCampaignServiceUnavailableProblem: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignServiceUnavailableProblem, PhotonWireTypes.ResubmitTenDlcCampaignServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type ResubmitTenDlcCampaignServiceUnavailableProblemZodInput = z.input<typeof zResubmitTenDlcCampaignServiceUnavailableProblem>;
+
+export type ResubmitTenDlcCampaignServiceUnavailableProblemZodOutput = z.output<typeof zResubmitTenDlcCampaignServiceUnavailableProblem>;
+
+export const zRotateVoiceProfileOutboundCredentialServiceUnavailableProblem: z.ZodType<PhotonWireTypes.RotateVoiceProfileOutboundCredentialServiceUnavailableProblem, PhotonWireTypes.RotateVoiceProfileOutboundCredentialServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type RotateVoiceProfileOutboundCredentialServiceUnavailableProblemZodInput = z.input<typeof zRotateVoiceProfileOutboundCredentialServiceUnavailableProblem>;
+
+export type RotateVoiceProfileOutboundCredentialServiceUnavailableProblemZodOutput = z.output<typeof zRotateVoiceProfileOutboundCredentialServiceUnavailableProblem>;
+
+export const zRotateWebhookSigningSecretServiceUnavailableProblem: z.ZodType<PhotonWireTypes.RotateWebhookSigningSecretServiceUnavailableProblem, PhotonWireTypes.RotateWebhookSigningSecretServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type RotateWebhookSigningSecretServiceUnavailableProblemZodInput = z.input<typeof zRotateWebhookSigningSecretServiceUnavailableProblem>;
+
+export type RotateWebhookSigningSecretServiceUnavailableProblemZodOutput = z.output<typeof zRotateWebhookSigningSecretServiceUnavailableProblem>;
+
+export const zSendMessageServiceUnavailableProblem: z.ZodType<PhotonWireTypes.SendMessageServiceUnavailableProblem, PhotonWireTypes.SendMessageServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type SendMessageServiceUnavailableProblemZodInput = z.input<typeof zSendMessageServiceUnavailableProblem>;
+
+export type SendMessageServiceUnavailableProblemZodOutput = z.output<typeof zSendMessageServiceUnavailableProblem>;
 
 export const zTriggerTenDlcBrandOtpServiceUnavailableProblem: z.ZodType<PhotonWireTypes.TriggerTenDlcBrandOtpServiceUnavailableProblem, PhotonWireTypes.TriggerTenDlcBrandOtpServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zServiceUnavailableProblem,
@@ -14848,6 +17197,33 @@ export const zUnassignSmsLineCampaignServiceUnavailableProblem: z.ZodType<Photon
 export type UnassignSmsLineCampaignServiceUnavailableProblemZodInput = z.input<typeof zUnassignSmsLineCampaignServiceUnavailableProblem>;
 
 export type UnassignSmsLineCampaignServiceUnavailableProblemZodOutput = z.output<typeof zUnassignSmsLineCampaignServiceUnavailableProblem>;
+
+export const zUpdateTenDlcBrandServiceUnavailableProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandServiceUnavailableProblem, PhotonWireTypes.UpdateTenDlcBrandServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type UpdateTenDlcBrandServiceUnavailableProblemZodInput = z.input<typeof zUpdateTenDlcBrandServiceUnavailableProblem>;
+
+export type UpdateTenDlcBrandServiceUnavailableProblemZodOutput = z.output<typeof zUpdateTenDlcBrandServiceUnavailableProblem>;
+
+export const zUpdateTenDlcCampaignServiceUnavailableProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcCampaignServiceUnavailableProblem, PhotonWireTypes.UpdateTenDlcCampaignServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zServiceUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type UpdateTenDlcCampaignServiceUnavailableProblemZodInput = z.input<typeof zUpdateTenDlcCampaignServiceUnavailableProblem>;
+
+export type UpdateTenDlcCampaignServiceUnavailableProblemZodOutput = z.output<typeof zUpdateTenDlcCampaignServiceUnavailableProblem>;
+
+export const zUploadAttachmentServiceUnavailableProblem: z.ZodType<PhotonWireTypes.UploadAttachmentServiceUnavailableProblem, PhotonWireTypes.UploadAttachmentServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type UploadAttachmentServiceUnavailableProblemZodInput = z.input<typeof zUploadAttachmentServiceUnavailableProblem>;
+
+export type UploadAttachmentServiceUnavailableProblemZodOutput = z.output<typeof zUploadAttachmentServiceUnavailableProblem>;
 
 export const zUsageChargeFilterValue = /* @__PURE__ */ (() => z.looseObject({
     key: z.string(),
@@ -15533,15 +17909,6 @@ export type AcceptOrganizationInvitationUnprocessableEntityProblemZodInput = z.i
 
 export type AcceptOrganizationInvitationUnprocessableEntityProblemZodOutput = z.output<typeof zAcceptOrganizationInvitationUnprocessableEntityProblem>;
 
-export const zAssignSmsLineCampaignUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.AssignSmsLineCampaignUnprocessableEntityProblem, PhotonWireTypes.AssignSmsLineCampaignUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyReusedProblem,
-    zValidationFailedProblem
-]))();
-
-export type AssignSmsLineCampaignUnprocessableEntityProblemZodInput = z.input<typeof zAssignSmsLineCampaignUnprocessableEntityProblem>;
-
-export type AssignSmsLineCampaignUnprocessableEntityProblemZodOutput = z.output<typeof zAssignSmsLineCampaignUnprocessableEntityProblem>;
-
 export const zCancelSsoSubscriptionUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CancelSsoSubscriptionUnprocessableEntityProblem, PhotonWireTypes.CancelSsoSubscriptionUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
     zIdempotencyKeyReusedProblem
@@ -15577,15 +17944,6 @@ export const zCommitAccountProfilePictureUnprocessableEntityProblem: z.ZodType<P
 export type CommitAccountProfilePictureUnprocessableEntityProblemZodInput = z.input<typeof zCommitAccountProfilePictureUnprocessableEntityProblem>;
 
 export type CommitAccountProfilePictureUnprocessableEntityProblemZodOutput = z.output<typeof zCommitAccountProfilePictureUnprocessableEntityProblem>;
-
-export const zCommitAgentProfileAvatarUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CommitAgentProfileAvatarUnprocessableEntityProblem, PhotonWireTypes.CommitAgentProfileAvatarUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zValidationFailedProblem,
-    zIdempotencyKeyReusedProblem
-]))();
-
-export type CommitAgentProfileAvatarUnprocessableEntityProblemZodInput = z.input<typeof zCommitAgentProfileAvatarUnprocessableEntityProblem>;
-
-export type CommitAgentProfileAvatarUnprocessableEntityProblemZodOutput = z.output<typeof zCommitAgentProfileAvatarUnprocessableEntityProblem>;
 
 export const zCommitOrganizationAvatarUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CommitOrganizationAvatarUnprocessableEntityProblem, PhotonWireTypes.CommitOrganizationAvatarUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
@@ -15634,9 +17992,9 @@ export type CreateAccountServiceKeyUnprocessableEntityProblemZodOutput = z.outpu
 
 export const zCreateOrGetSpaceUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CreateOrGetSpaceUnprocessableEntityProblem, PhotonWireTypes.CreateOrGetSpaceUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zSpaceRequiresOwnedAgentProblem,
-    zIdempotencyKeyReusedProblem,
     zOperationUnavailableProblem,
-    zValidationFailedProblem
+    zValidationFailedProblem,
+    zIdempotencyKeyReusedProblem
 ]))();
 
 export type CreateOrGetSpaceUnprocessableEntityProblemZodInput = z.input<typeof zCreateOrGetSpaceUnprocessableEntityProblem>;
@@ -15715,6 +18073,27 @@ export type CreateSharedLineAssignmentUnprocessableEntityProblemZodInput = z.inp
 
 export type CreateSharedLineAssignmentUnprocessableEntityProblemZodOutput = z.output<typeof zCreateSharedLineAssignmentUnprocessableEntityProblem>;
 
+export const zCreateTenDlcBrandUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CreateTenDlcBrandUnprocessableEntityProblem, PhotonWireTypes.CreateTenDlcBrandUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zValidationFailedProblem,
+    zIdempotencyKeyReusedProblem,
+    zUnsupportedEntityTypeProblem,
+    zPhoneNotSmsCapableProblem
+]))();
+
+export type CreateTenDlcBrandUnprocessableEntityProblemZodInput = z.input<typeof zCreateTenDlcBrandUnprocessableEntityProblem>;
+
+export type CreateTenDlcBrandUnprocessableEntityProblemZodOutput = z.output<typeof zCreateTenDlcBrandUnprocessableEntityProblem>;
+
+export const zCreateTenDlcCampaignUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CreateTenDlcCampaignUnprocessableEntityProblem, PhotonWireTypes.CreateTenDlcCampaignUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zValidationFailedProblem,
+    zIdempotencyKeyReusedProblem,
+    zCampaignValidationFailedProblem
+]))();
+
+export type CreateTenDlcCampaignUnprocessableEntityProblemZodInput = z.input<typeof zCreateTenDlcCampaignUnprocessableEntityProblem>;
+
+export type CreateTenDlcCampaignUnprocessableEntityProblemZodOutput = z.output<typeof zCreateTenDlcCampaignUnprocessableEntityProblem>;
+
 export const zCreateWebhookDestinationUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CreateWebhookDestinationUnprocessableEntityProblem, PhotonWireTypes.CreateWebhookDestinationUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
     zIdempotencyKeyReusedProblem
@@ -15733,15 +18112,6 @@ export type CreateWhatsappSharedLineAssignmentUnprocessableEntityProblemZodInput
 
 export type CreateWhatsappSharedLineAssignmentUnprocessableEntityProblemZodOutput = z.output<typeof zCreateWhatsappSharedLineAssignmentUnprocessableEntityProblem>;
 
-export const zDeleteProjectUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.DeleteProjectUnprocessableEntityProblem, PhotonWireTypes.DeleteProjectUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zValidationFailedProblem,
-    zIdempotencyKeyReusedProblem
-]))();
-
-export type DeleteProjectUnprocessableEntityProblemZodInput = z.input<typeof zDeleteProjectUnprocessableEntityProblem>;
-
-export type DeleteProjectUnprocessableEntityProblemZodOutput = z.output<typeof zDeleteProjectUnprocessableEntityProblem>;
-
 export const zDisableOrganizationSsoUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.DisableOrganizationSsoUnprocessableEntityProblem, PhotonWireTypes.DisableOrganizationSsoUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
     zIdempotencyKeyReusedProblem
@@ -15751,14 +18121,23 @@ export type DisableOrganizationSsoUnprocessableEntityProblemZodInput = z.input<t
 
 export type DisableOrganizationSsoUnprocessableEntityProblemZodOutput = z.output<typeof zDisableOrganizationSsoUnprocessableEntityProblem>;
 
-export const zDisconnectWhatsappBusinessAccountUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.DisconnectWhatsappBusinessAccountUnprocessableEntityProblem, PhotonWireTypes.DisconnectWhatsappBusinessAccountUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+export const zGetDeveloperOtelQuerySchemaUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.GetDeveloperOtelQuerySchemaUnprocessableEntityProblem, PhotonWireTypes.GetDeveloperOtelQuerySchemaUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
-    zIdempotencyKeyReusedProblem
+    zResourceLimitProblem
 ]))();
 
-export type DisconnectWhatsappBusinessAccountUnprocessableEntityProblemZodInput = z.input<typeof zDisconnectWhatsappBusinessAccountUnprocessableEntityProblem>;
+export type GetDeveloperOtelQuerySchemaUnprocessableEntityProblemZodInput = z.input<typeof zGetDeveloperOtelQuerySchemaUnprocessableEntityProblem>;
 
-export type DisconnectWhatsappBusinessAccountUnprocessableEntityProblemZodOutput = z.output<typeof zDisconnectWhatsappBusinessAccountUnprocessableEntityProblem>;
+export type GetDeveloperOtelQuerySchemaUnprocessableEntityProblemZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaUnprocessableEntityProblem>;
+
+export const zGetDeveloperTraceUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.GetDeveloperTraceUnprocessableEntityProblem, PhotonWireTypes.GetDeveloperTraceUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zValidationFailedProblem,
+    zResourceLimitProblem
+]))();
+
+export type GetDeveloperTraceUnprocessableEntityProblemZodInput = z.input<typeof zGetDeveloperTraceUnprocessableEntityProblem>;
+
+export type GetDeveloperTraceUnprocessableEntityProblemZodOutput = z.output<typeof zGetDeveloperTraceUnprocessableEntityProblem>;
 
 export const zGetSpaceUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.GetSpaceUnprocessableEntityProblem, PhotonWireTypes.GetSpaceUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zOperationUnavailableProblem,
@@ -15787,10 +18166,28 @@ export type LeaveOrganizationUnprocessableEntityProblemZodInput = z.input<typeof
 
 export type LeaveOrganizationUnprocessableEntityProblemZodOutput = z.output<typeof zLeaveOrganizationUnprocessableEntityProblem>;
 
+export const zListDeveloperOtelLogsUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.ListDeveloperOtelLogsUnprocessableEntityProblem, PhotonWireTypes.ListDeveloperOtelLogsUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zValidationFailedProblem,
+    zResourceLimitProblem
+]))();
+
+export type ListDeveloperOtelLogsUnprocessableEntityProblemZodInput = z.input<typeof zListDeveloperOtelLogsUnprocessableEntityProblem>;
+
+export type ListDeveloperOtelLogsUnprocessableEntityProblemZodOutput = z.output<typeof zListDeveloperOtelLogsUnprocessableEntityProblem>;
+
+export const zListDeveloperTracesUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.ListDeveloperTracesUnprocessableEntityProblem, PhotonWireTypes.ListDeveloperTracesUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zValidationFailedProblem,
+    zResourceLimitProblem
+]))();
+
+export type ListDeveloperTracesUnprocessableEntityProblemZodInput = z.input<typeof zListDeveloperTracesUnprocessableEntityProblem>;
+
+export type ListDeveloperTracesUnprocessableEntityProblemZodOutput = z.output<typeof zListDeveloperTracesUnprocessableEntityProblem>;
+
 export const zMarkMessageReadUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.MarkMessageReadUnprocessableEntityProblem, PhotonWireTypes.MarkMessageReadUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zIdempotencyKeyReusedProblem,
     zOperationUnavailableProblem,
-    zValidationFailedProblem
+    zValidationFailedProblem,
+    zIdempotencyKeyReusedProblem
 ]))();
 
 export type MarkMessageReadUnprocessableEntityProblemZodInput = z.input<typeof zMarkMessageReadUnprocessableEntityProblem>;
@@ -15869,14 +18266,15 @@ export type ResetAccountProfilePictureUnprocessableEntityProblemZodInput = z.inp
 
 export type ResetAccountProfilePictureUnprocessableEntityProblemZodOutput = z.output<typeof zResetAccountProfilePictureUnprocessableEntityProblem>;
 
-export const zResetAgentProfileAvatarUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.ResetAgentProfileAvatarUnprocessableEntityProblem, PhotonWireTypes.ResetAgentProfileAvatarUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+export const zResubmitTenDlcCampaignUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.ResubmitTenDlcCampaignUnprocessableEntityProblem, PhotonWireTypes.ResubmitTenDlcCampaignUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
-    zIdempotencyKeyReusedProblem
+    zIdempotencyKeyReusedProblem,
+    zCampaignValidationFailedProblem
 ]))();
 
-export type ResetAgentProfileAvatarUnprocessableEntityProblemZodInput = z.input<typeof zResetAgentProfileAvatarUnprocessableEntityProblem>;
+export type ResubmitTenDlcCampaignUnprocessableEntityProblemZodInput = z.input<typeof zResubmitTenDlcCampaignUnprocessableEntityProblem>;
 
-export type ResetAgentProfileAvatarUnprocessableEntityProblemZodOutput = z.output<typeof zResetAgentProfileAvatarUnprocessableEntityProblem>;
+export type ResubmitTenDlcCampaignUnprocessableEntityProblemZodOutput = z.output<typeof zResubmitTenDlcCampaignUnprocessableEntityProblem>;
 
 export const zRevokeAccountServiceKeyUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.RevokeAccountServiceKeyUnprocessableEntityProblem, PhotonWireTypes.RevokeAccountServiceKeyUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zIdempotencyKeyReusedProblem,
@@ -15895,15 +18293,6 @@ export const zRevokeOrganizationInvitationUnprocessableEntityProblem: z.ZodType<
 export type RevokeOrganizationInvitationUnprocessableEntityProblemZodInput = z.input<typeof zRevokeOrganizationInvitationUnprocessableEntityProblem>;
 
 export type RevokeOrganizationInvitationUnprocessableEntityProblemZodOutput = z.output<typeof zRevokeOrganizationInvitationUnprocessableEntityProblem>;
-
-export const zRevokeProjectApiKeyUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.RevokeProjectApiKeyUnprocessableEntityProblem, PhotonWireTypes.RevokeProjectApiKeyUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zValidationFailedProblem,
-    zIdempotencyKeyReusedProblem
-]))();
-
-export type RevokeProjectApiKeyUnprocessableEntityProblemZodInput = z.input<typeof zRevokeProjectApiKeyUnprocessableEntityProblem>;
-
-export type RevokeProjectApiKeyUnprocessableEntityProblemZodOutput = z.output<typeof zRevokeProjectApiKeyUnprocessableEntityProblem>;
 
 export const zRotateVoiceProfileOutboundCredentialUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.RotateVoiceProfileOutboundCredentialUnprocessableEntityProblem, PhotonWireTypes.RotateVoiceProfileOutboundCredentialUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
@@ -15994,15 +18383,6 @@ export type UpdateAccountUnprocessableEntityProblemZodInput = z.input<typeof zUp
 
 export type UpdateAccountUnprocessableEntityProblemZodOutput = z.output<typeof zUpdateAccountUnprocessableEntityProblem>;
 
-export const zUpdateAgentProfileUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UpdateAgentProfileUnprocessableEntityProblem, PhotonWireTypes.UpdateAgentProfileUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zValidationFailedProblem,
-    zIdempotencyKeyReusedProblem
-]))();
-
-export type UpdateAgentProfileUnprocessableEntityProblemZodInput = z.input<typeof zUpdateAgentProfileUnprocessableEntityProblem>;
-
-export type UpdateAgentProfileUnprocessableEntityProblemZodOutput = z.output<typeof zUpdateAgentProfileUnprocessableEntityProblem>;
-
 export const zUpdateOrganizationMemberRoleUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UpdateOrganizationMemberRoleUnprocessableEntityProblem, PhotonWireTypes.UpdateOrganizationMemberRoleUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
     zIdempotencyKeyReusedProblem
@@ -16021,24 +18401,6 @@ export type UpdateOrganizationUnprocessableEntityProblemZodInput = z.input<typeo
 
 export type UpdateOrganizationUnprocessableEntityProblemZodOutput = z.output<typeof zUpdateOrganizationUnprocessableEntityProblem>;
 
-export const zUpdateProjectApiKeyUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UpdateProjectApiKeyUnprocessableEntityProblem, PhotonWireTypes.UpdateProjectApiKeyUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zValidationFailedProblem,
-    zIdempotencyKeyReusedProblem
-]))();
-
-export type UpdateProjectApiKeyUnprocessableEntityProblemZodInput = z.input<typeof zUpdateProjectApiKeyUnprocessableEntityProblem>;
-
-export type UpdateProjectApiKeyUnprocessableEntityProblemZodOutput = z.output<typeof zUpdateProjectApiKeyUnprocessableEntityProblem>;
-
-export const zUpdateProjectUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UpdateProjectUnprocessableEntityProblem, PhotonWireTypes.UpdateProjectUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zValidationFailedProblem,
-    zIdempotencyKeyReusedProblem
-]))();
-
-export type UpdateProjectUnprocessableEntityProblemZodInput = z.input<typeof zUpdateProjectUnprocessableEntityProblem>;
-
-export type UpdateProjectUnprocessableEntityProblemZodOutput = z.output<typeof zUpdateProjectUnprocessableEntityProblem>;
-
 export const zUpdateServiceIdentityUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UpdateServiceIdentityUnprocessableEntityProblem, PhotonWireTypes.UpdateServiceIdentityUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
     zIdempotencyKeyReusedProblem
@@ -16048,14 +18410,35 @@ export type UpdateServiceIdentityUnprocessableEntityProblemZodInput = z.input<ty
 
 export type UpdateServiceIdentityUnprocessableEntityProblemZodOutput = z.output<typeof zUpdateServiceIdentityUnprocessableEntityProblem>;
 
-export const zUpdateWebhookDestinationUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UpdateWebhookDestinationUnprocessableEntityProblem, PhotonWireTypes.UpdateWebhookDestinationUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+export const zUpdateTenDlcBrandUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandUnprocessableEntityProblem, PhotonWireTypes.UpdateTenDlcBrandUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zValidationFailedProblem,
+    zIdempotencyKeyReusedProblem,
+    zUnsupportedEntityTypeProblem,
+    zPhoneNotSmsCapableProblem
+]))();
+
+export type UpdateTenDlcBrandUnprocessableEntityProblemZodInput = z.input<typeof zUpdateTenDlcBrandUnprocessableEntityProblem>;
+
+export type UpdateTenDlcBrandUnprocessableEntityProblemZodOutput = z.output<typeof zUpdateTenDlcBrandUnprocessableEntityProblem>;
+
+export const zUpdateTenDlcCampaignUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcCampaignUnprocessableEntityProblem, PhotonWireTypes.UpdateTenDlcCampaignUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zValidationFailedProblem,
+    zIdempotencyKeyReusedProblem,
+    zCampaignValidationFailedProblem
+]))();
+
+export type UpdateTenDlcCampaignUnprocessableEntityProblemZodInput = z.input<typeof zUpdateTenDlcCampaignUnprocessableEntityProblem>;
+
+export type UpdateTenDlcCampaignUnprocessableEntityProblemZodOutput = z.output<typeof zUpdateTenDlcCampaignUnprocessableEntityProblem>;
+
+export const zUploadAttachmentUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UploadAttachmentUnprocessableEntityProblem, PhotonWireTypes.UploadAttachmentUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
     zIdempotencyKeyReusedProblem
 ]))();
 
-export type UpdateWebhookDestinationUnprocessableEntityProblemZodInput = z.input<typeof zUpdateWebhookDestinationUnprocessableEntityProblem>;
+export type UploadAttachmentUnprocessableEntityProblemZodInput = z.input<typeof zUploadAttachmentUnprocessableEntityProblem>;
 
-export type UpdateWebhookDestinationUnprocessableEntityProblemZodOutput = z.output<typeof zUpdateWebhookDestinationUnprocessableEntityProblem>;
+export type UploadAttachmentUnprocessableEntityProblemZodOutput = z.output<typeof zUploadAttachmentUnprocessableEntityProblem>;
 
 export const zVerifyTenDlcBrandOtpBadGatewayProblem: z.ZodType<PhotonWireTypes.VerifyTenDlcBrandOtpBadGatewayProblem, PhotonWireTypes.VerifyTenDlcBrandOtpBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
     zServiceFailureProblem,
@@ -16833,7 +19216,8 @@ export const zConfigureVoiceProfileOutboundConflictProblem: z.ZodType<PhotonWire
     zProjectInitializingProblem,
     zVoiceProfileVersionConflictProblem,
     zVoiceOutboundOperationPendingProblem,
-    zVoiceOutboundConfiguredProblem
+    zVoiceOutboundConfiguredProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type ConfigureVoiceProfileOutboundConflictProblemZodInput = z.input<typeof zConfigureVoiceProfileOutboundConflictProblem>;
@@ -16882,7 +19266,8 @@ export const zRotateVoiceProfileOutboundCredentialConflictProblem: z.ZodType<Pho
     zProjectClosingProblem,
     zVoiceProfileVersionConflictProblem,
     zVoiceOutboundOperationPendingProblem,
-    zVoiceOutboundNotConfiguredProblem
+    zVoiceOutboundNotConfiguredProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type RotateVoiceProfileOutboundCredentialConflictProblemZodInput = z.input<typeof zRotateVoiceProfileOutboundCredentialConflictProblem>;
@@ -17282,7 +19667,7 @@ export type WebhookDestinationZodOutput = z.output<typeof zWebhookDestination>;
 
 export const zCreateWebhookDestinationResponse = /* @__PURE__ */ (() => z.looseObject({
     destination: zWebhookDestination,
-    signingSecret: z.string()
+    signingSecret: z.string().nullable()
 }))();
 
 export type CreateWebhookDestinationResponseZodInput = z.input<typeof zCreateWebhookDestinationResponse>;
@@ -17611,7 +19996,8 @@ export const zCreateWhatsappSharedLineAssignmentConflictProblem: z.ZodType<Photo
     zProjectClosingProblem,
     zWhatsappModeDedicatedProblem,
     zSharedLineCapExceededProblem,
-    zAssignmentExistsProblem
+    zAssignmentExistsProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type CreateWhatsappSharedLineAssignmentConflictProblemZodInput = z.input<typeof zCreateWhatsappSharedLineAssignmentConflictProblem>;
@@ -17709,6 +20095,7 @@ export type WhatsappAccountPhoneNumberZodInput = z.input<typeof zWhatsappAccount
 export type WhatsappAccountPhoneNumberZodOutput = z.output<typeof zWhatsappAccountPhoneNumber>;
 
 export const zListWhatsappAccountPhoneNumbersResponse = /* @__PURE__ */ (() => z.looseObject({
+    nextPageToken: z.string().optional(),
     phoneNumbers: z.array(zWhatsappAccountPhoneNumber),
     wabaId: z.string()
 }))();
@@ -19534,7 +21921,8 @@ export const zCreateWhatsappVoipSenderConflictProblem: z.ZodType<PhotonWireTypes
     zWhatsappVoipSourceActivatingProblem,
     zWhatsappSenderConnectedProblem,
     zWhatsappSenderProvisioningProblem,
-    zWhatsappVoipSourceReleasingProblem
+    zWhatsappVoipSourceReleasingProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type CreateWhatsappVoipSenderConflictProblemZodInput = z.input<typeof zCreateWhatsappVoipSenderConflictProblem>;
@@ -19673,6 +22061,220 @@ export const zCreateWhatsappVoipSenderNotFoundProblem: z.ZodType<PhotonWireTypes
 export type CreateWhatsappVoipSenderNotFoundProblemZodInput = z.input<typeof zCreateWhatsappVoipSenderNotFoundProblem>;
 
 export type CreateWhatsappVoipSenderNotFoundProblemZodOutput = z.output<typeof zCreateWhatsappVoipSenderNotFoundProblem>;
+
+export const zGetDeveloperTraceResponse = /* @__PURE__ */ (() => z.looseObject({
+    resourceSpans: z.array(z.lazy((): any => zOtlpResourceSpans))
+}))();
+
+export type GetDeveloperTraceResponseZodInput = z.input<typeof zGetDeveloperTraceResponse>;
+
+export type GetDeveloperTraceResponseZodOutput = z.output<typeof zGetDeveloperTraceResponse>;
+
+export const zListDeveloperOtelLogsResponse = /* @__PURE__ */ (() => z.looseObject({
+    logs: z.array(z.lazy((): any => zListDeveloperOtelLogsResponseLogsItem))
+}))();
+
+export type ListDeveloperOtelLogsResponseZodInput = z.input<typeof zListDeveloperOtelLogsResponse>;
+
+export type ListDeveloperOtelLogsResponseZodOutput = z.output<typeof zListDeveloperOtelLogsResponse>;
+
+export const zListDeveloperOtelLogsResponseLogsItem = z.looseObject({
+    attributes: z.array(z.lazy((): any => zOtlpKeyValue)),
+    body: z.string(),
+    eventName: z.string(),
+    resource: z.lazy((): any => zListDeveloperOtelLogsResponseLogsItemResource),
+    scope: z.lazy((): any => zListDeveloperOtelLogsResponseLogsItemScope),
+    serviceName: z.string(),
+    severityNumber: z.number().refine(Number.isInteger, { message: 'Expected an integer' }),
+    severityText: z.string(),
+    spanId: z.string(),
+    timestamp: z.string(),
+    traceFlags: z.number().refine(Number.isInteger, { message: 'Expected an integer' }),
+    traceId: z.string()
+});
+
+export type ListDeveloperOtelLogsResponseLogsItemZodInput = z.input<typeof zListDeveloperOtelLogsResponseLogsItem>;
+
+export type ListDeveloperOtelLogsResponseLogsItemZodOutput = z.output<typeof zListDeveloperOtelLogsResponseLogsItem>;
+
+export const zListDeveloperOtelLogsResponseLogsItemResource = /* @__PURE__ */ (() => z.looseObject({
+    attributes: z.array(z.lazy((): any => zOtlpKeyValue))
+}))();
+
+export type ListDeveloperOtelLogsResponseLogsItemResourceZodInput = z.input<typeof zListDeveloperOtelLogsResponseLogsItemResource>;
+
+export type ListDeveloperOtelLogsResponseLogsItemResourceZodOutput = z.output<typeof zListDeveloperOtelLogsResponseLogsItemResource>;
+
+export const zListDeveloperOtelLogsResponseLogsItemScope = /* @__PURE__ */ (() => z.looseObject({
+    attributes: z.array(z.lazy((): any => zOtlpKeyValue)).optional(),
+    name: z.string(),
+    version: z.string().optional()
+}))();
+
+export type ListDeveloperOtelLogsResponseLogsItemScopeZodInput = z.input<typeof zListDeveloperOtelLogsResponseLogsItemScope>;
+
+export type ListDeveloperOtelLogsResponseLogsItemScopeZodOutput = z.output<typeof zListDeveloperOtelLogsResponseLogsItemScope>;
+
+export const zListDeveloperTracesResponse = /* @__PURE__ */ (() => z.looseObject({
+    traces: z.array(z.lazy((): any => zListDeveloperTracesResponseTracesItem))
+}))();
+
+export type ListDeveloperTracesResponseZodInput = z.input<typeof zListDeveloperTracesResponse>;
+
+export type ListDeveloperTracesResponseZodOutput = z.output<typeof zListDeveloperTracesResponse>;
+
+export const zListDeveloperTracesResponseTracesItem = /* @__PURE__ */ (() => z.looseObject({
+    rootSpan: z.lazy((): any => zOtlpSpan),
+    traceId: z.string()
+}))();
+
+export type ListDeveloperTracesResponseTracesItemZodInput = z.input<typeof zListDeveloperTracesResponseTracesItem>;
+
+export type ListDeveloperTracesResponseTracesItemZodOutput = z.output<typeof zListDeveloperTracesResponseTracesItem>;
+
+export const zOtlpAnyValue: z.ZodType<PhotonWireTypes.OtlpAnyValue, PhotonWireTypes.OtlpAnyValue> = /* @__PURE__ */ (() => z.union([
+    zOtlpAnyValueString,
+    zOtlpAnyValueBool,
+    zOtlpAnyValueInt,
+    zOtlpAnyValueDouble,
+    z.lazy((): any => zOtlpAnyValueArray),
+    z.lazy((): any => zOtlpAnyValueKvlist),
+    zOtlpAnyValueBytes,
+    zOtlpAnyValueEmpty
+]))();
+
+export type OtlpAnyValueZodInput = z.input<typeof zOtlpAnyValue>;
+
+export type OtlpAnyValueZodOutput = z.output<typeof zOtlpAnyValue>;
+
+export const zOtlpAnyValueArray = /* @__PURE__ */ (() => z.looseObject({
+    arrayValue: z.lazy((): any => zOtlpArrayValue)
+}))();
+
+export type OtlpAnyValueArrayZodInput = z.input<typeof zOtlpAnyValueArray>;
+
+export type OtlpAnyValueArrayZodOutput = z.output<typeof zOtlpAnyValueArray>;
+
+export const zOtlpAnyValueKvlist = /* @__PURE__ */ (() => z.looseObject({
+    kvlistValue: z.lazy((): any => zOtlpKeyValueList)
+}))();
+
+export type OtlpAnyValueKvlistZodInput = z.input<typeof zOtlpAnyValueKvlist>;
+
+export type OtlpAnyValueKvlistZodOutput = z.output<typeof zOtlpAnyValueKvlist>;
+
+export const zOtlpArrayValue = /* @__PURE__ */ (() => z.looseObject({
+    values: z.array(zOtlpAnyValue)
+}))();
+
+export type OtlpArrayValueZodInput = z.input<typeof zOtlpArrayValue>;
+
+export type OtlpArrayValueZodOutput = z.output<typeof zOtlpArrayValue>;
+
+export const zOtlpInstrumentationScope = z.looseObject({
+    attributes: z.array(z.lazy((): any => zOtlpKeyValue)),
+    droppedAttributesCount: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    name: z.string().optional(),
+    version: z.string().optional()
+});
+
+export type OtlpInstrumentationScopeZodInput = z.input<typeof zOtlpInstrumentationScope>;
+
+export type OtlpInstrumentationScopeZodOutput = z.output<typeof zOtlpInstrumentationScope>;
+
+export const zOtlpKeyValue = /* @__PURE__ */ (() => z.looseObject({
+    key: z.string(),
+    value: zOtlpAnyValue.optional()
+}))();
+
+export type OtlpKeyValueZodInput = z.input<typeof zOtlpKeyValue>;
+
+export type OtlpKeyValueZodOutput = z.output<typeof zOtlpKeyValue>;
+
+export const zOtlpKeyValueList = /* @__PURE__ */ (() => z.looseObject({
+    values: z.array(zOtlpKeyValue)
+}))();
+
+export type OtlpKeyValueListZodInput = z.input<typeof zOtlpKeyValueList>;
+
+export type OtlpKeyValueListZodOutput = z.output<typeof zOtlpKeyValueList>;
+
+export const zOtlpResource = z.looseObject({
+    attributes: z.array(zOtlpKeyValue),
+    droppedAttributesCount: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    entityRefs: z.array(zOtlpEntityRef).optional()
+});
+
+export type OtlpResourceZodInput = z.input<typeof zOtlpResource>;
+
+export type OtlpResourceZodOutput = z.output<typeof zOtlpResource>;
+
+export const zOtlpResourceSpans = z.looseObject({
+    resource: zOtlpResource.optional(),
+    schemaUrl: z.string().optional(),
+    scopeSpans: z.array(z.lazy((): any => zOtlpScopeSpans))
+});
+
+export type OtlpResourceSpansZodInput = z.input<typeof zOtlpResourceSpans>;
+
+export type OtlpResourceSpansZodOutput = z.output<typeof zOtlpResourceSpans>;
+
+export const zOtlpScopeSpans = z.looseObject({
+    schemaUrl: z.string().optional(),
+    scope: zOtlpInstrumentationScope.optional(),
+    spans: z.array(z.lazy((): any => zOtlpSpan))
+});
+
+export type OtlpScopeSpansZodInput = z.input<typeof zOtlpScopeSpans>;
+
+export type OtlpScopeSpansZodOutput = z.output<typeof zOtlpScopeSpans>;
+
+export const zOtlpSpan = z.looseObject({
+    attributes: z.array(zOtlpKeyValue),
+    droppedAttributesCount: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    droppedEventsCount: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    droppedLinksCount: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    endTimeUnixNano: z.string(),
+    events: z.array(z.lazy((): any => zOtlpSpanEvent)),
+    flags: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    kind: z.number().refine(Number.isInteger, { message: 'Expected an integer' }),
+    links: z.array(z.lazy((): any => zOtlpSpanLink)),
+    name: z.string(),
+    parentSpanId: z.string().optional(),
+    spanId: z.string(),
+    startTimeUnixNano: z.string(),
+    status: zOtlpStatus.optional(),
+    traceId: z.string(),
+    traceState: z.string().optional()
+});
+
+export type OtlpSpanZodInput = z.input<typeof zOtlpSpan>;
+
+export type OtlpSpanZodOutput = z.output<typeof zOtlpSpan>;
+
+export const zOtlpSpanEvent = z.looseObject({
+    attributes: z.array(zOtlpKeyValue),
+    droppedAttributesCount: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    name: z.string(),
+    timeUnixNano: z.string()
+});
+
+export type OtlpSpanEventZodInput = z.input<typeof zOtlpSpanEvent>;
+
+export type OtlpSpanEventZodOutput = z.output<typeof zOtlpSpanEvent>;
+
+export const zOtlpSpanLink = z.looseObject({
+    attributes: z.array(zOtlpKeyValue),
+    droppedAttributesCount: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    flags: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    spanId: z.string(),
+    traceId: z.string(),
+    traceState: z.string().optional()
+});
+
+export type OtlpSpanLinkZodInput = z.input<typeof zOtlpSpanLink>;
+
+export type OtlpSpanLinkZodOutput = z.output<typeof zOtlpSpanLink>;
 
 /**
  * The deleted account tombstone.
@@ -19929,24 +22531,6 @@ export const zRefreshOrganizationSsoConnectionResult = zOrganizationSsoConfigura
 
 export type refreshOrganizationSsoConnectionResultZodOutput = z.output<typeof zRefreshOrganizationSsoConnectionResult>;
 
-export const zCreateAppInstallationRequestBody = zCreateAppInstallationRequestRequest;
-
-/**
- * Installation request metadata. No customer credential or access is issued.
- */
-export const zCreateAppInstallationRequestResult = zCreateAppInstallationRequestResponse;
-
-export type createAppInstallationRequestResultZodOutput = z.output<typeof zCreateAppInstallationRequestResult>;
-
-export const zRedeemAppInstallationDeliveryBody = zRedeemAppInstallationDeliveryRequest;
-
-/**
- * The installation the code was issued for.
- */
-export const zRedeemAppInstallationDeliveryResult = zAppInstallationClient;
-
-export type redeemAppInstallationDeliveryResultZodOutput = z.output<typeof zRedeemAppInstallationDeliveryResult>;
-
 /**
  * The account's accessible organizations.
  */
@@ -20202,7 +22786,7 @@ export type previewProjectChangeResultZodOutput = z.output<typeof zPreviewProjec
 export const zChangePlanBody = zChangePlanRequest;
 
 export const zChangePlanHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zChangePlanPath = /* @__PURE__ */ (() => z.looseObject({
@@ -20449,6 +23033,22 @@ export const zUpdateOrganizationOauthClientResult = zUpdateOrganizationOauthClie
 
 export type updateOrganizationOauthClientResultZodOutput = z.output<typeof zUpdateOrganizationOauthClientResult>;
 
+export const zRevokeOrganizationOauthClientPreviousSecretHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'if-match': z.string().optional()
+}))();
+
+export const zRevokeOrganizationOauthClientPreviousSecretPath = /* @__PURE__ */ (() => z.looseObject({
+    organizationId: z.string(),
+    clientId: z.string()
+}))();
+
+/**
+ * The application without a previous secret.
+ */
+export const zRevokeOrganizationOauthClientPreviousSecretResult = zRevokeOrganizationOauthClientPreviousSecretResponse;
+
+export type revokeOrganizationOauthClientPreviousSecretResultZodOutput = z.output<typeof zRevokeOrganizationOauthClientPreviousSecretResult>;
+
 export const zRotateOrganizationOauthClientSecretBody = zRotateOrganizationOauthClientSecretRequest;
 
 export const zRotateOrganizationOauthClientSecretHeaders = /* @__PURE__ */ (() => z.looseObject({
@@ -20490,7 +23090,7 @@ export type listProjectsResultZodOutput = z.output<typeof zListProjectsResult>;
 export const zCreateProjectBody = zCreateProjectRequest;
 
 export const zCreateProjectHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zCreateProjectPath = /* @__PURE__ */ (() => z.looseObject({
@@ -20650,6 +23250,91 @@ export const zCreateServiceIdentityApiKeyResult: z.ZodType<PhotonWireTypes.Creat
 
 export type createServiceIdentityApiKeyResultZodOutput = z.output<typeof zCreateServiceIdentityApiKeyResult>;
 
+export const zCreateServiceIdentityM2MClientBody = zCreateServiceIdentityM2MClientRequest;
+
+export const zCreateServiceIdentityM2MClientHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'Idempotency-Key': z.string().optional()
+}))();
+
+export const zCreateServiceIdentityM2MClientPath = /* @__PURE__ */ (() => z.looseObject({
+    organizationId: z.string(),
+    serviceIdentityId: z.string()
+}))();
+
+export const zCreateServiceIdentityM2MClientResult: z.ZodType<PhotonWireTypes.CreateServiceIdentityM2MClientResult, PhotonWireTypes.CreateServiceIdentityM2MClientResult> = /* @__PURE__ */ (() => z.union([
+    zCreateServiceIdentityM2MClientResponse,
+    zCreateServiceIdentityM2MClientCreatedResponse
+]))();
+
+export type createServiceIdentityM2MClientResultZodOutput = z.output<typeof zCreateServiceIdentityM2MClientResult>;
+
+export const zDeleteServiceIdentityCredentialHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'if-match': z.string().optional()
+}))();
+
+export const zDeleteServiceIdentityCredentialPath = /* @__PURE__ */ (() => z.looseObject({
+    organizationId: z.string(),
+    serviceIdentityId: z.string(),
+    credentialId: z.string()
+}))();
+
+/**
+ * The credential is gone.
+ */
+export const zDeleteServiceIdentityCredentialResult = /* @__PURE__ */ (() => z.void())();
+
+export type deleteServiceIdentityCredentialResultZodOutput = z.output<typeof zDeleteServiceIdentityCredentialResult>;
+
+export const zGetServiceIdentityCredentialPath = /* @__PURE__ */ (() => z.looseObject({
+    organizationId: z.string(),
+    serviceIdentityId: z.string(),
+    credentialId: z.string()
+}))();
+
+/**
+ * The credential.
+ */
+export const zGetServiceIdentityCredentialResult = zGetServiceIdentityCredentialResponse;
+
+export type getServiceIdentityCredentialResultZodOutput = z.output<typeof zGetServiceIdentityCredentialResult>;
+
+export const zRevokeServiceIdentityCredentialPreviousSecretHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'if-match': z.string().optional()
+}))();
+
+export const zRevokeServiceIdentityCredentialPreviousSecretPath = /* @__PURE__ */ (() => z.looseObject({
+    organizationId: z.string(),
+    serviceIdentityId: z.string(),
+    credentialId: z.string()
+}))();
+
+/**
+ * The M2M client without a previous secret.
+ */
+export const zRevokeServiceIdentityCredentialPreviousSecretResult = zRevokeServiceIdentityCredentialPreviousSecretResponse;
+
+export type revokeServiceIdentityCredentialPreviousSecretResultZodOutput = z.output<typeof zRevokeServiceIdentityCredentialPreviousSecretResult>;
+
+export const zRotateServiceIdentityCredentialSecretBody = zRotateServiceIdentityCredentialSecretRequest;
+
+export const zRotateServiceIdentityCredentialSecretHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'Idempotency-Key': z.string(),
+    'if-match': z.string().optional()
+}))();
+
+export const zRotateServiceIdentityCredentialSecretPath = /* @__PURE__ */ (() => z.looseObject({
+    organizationId: z.string(),
+    serviceIdentityId: z.string(),
+    credentialId: z.string()
+}))();
+
+/**
+ * The new secret, returned once as `secret`. Read the M2M client for its new state and ETag.
+ */
+export const zRotateServiceIdentityCredentialSecretResult = zRotateServiceIdentityCredentialSecretResponse;
+
+export type rotateServiceIdentityCredentialSecretResultZodOutput = z.output<typeof zRotateServiceIdentityCredentialSecretResult>;
+
 export const zGetSsoSubscriptionPath = /* @__PURE__ */ (() => z.looseObject({
     organizationId: z.string()
 }))();
@@ -20710,6 +23395,88 @@ export const zTransferOrganizationOwnershipResult = zTransferOrganizationOwnersh
 
 export type transferOrganizationOwnershipResultZodOutput = z.output<typeof zTransferOrganizationOwnershipResult>;
 
+export const zListTenDlcBrandsPath = /* @__PURE__ */ (() => z.looseObject({
+    organization_id: z.string()
+}))();
+
+export const zListTenDlcBrandsQuery = z.looseObject({
+    pageSize: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    pageToken: z.string().optional(),
+    status: z.string().optional()
+});
+
+/**
+ * A cursor-paginated brand page.
+ */
+export const zListTenDlcBrandsResult = zListTenDlcBrandsResponse;
+
+export type listTenDlcBrandsResultZodOutput = z.output<typeof zListTenDlcBrandsResult>;
+
+export const zCreateTenDlcBrandBody = zCreateTenDlcBrandRequest;
+
+export const zCreateTenDlcBrandHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'Idempotency-Key': z.string()
+}))();
+
+export const zCreateTenDlcBrandPath = /* @__PURE__ */ (() => z.looseObject({
+    organization_id: z.string()
+}))();
+
+/**
+ * The redacted brand while registration is in progress.
+ */
+export const zCreateTenDlcBrandResult = zCreateTenDlcBrandResponse;
+
+export type createTenDlcBrandResultZodOutput = z.output<typeof zCreateTenDlcBrandResult>;
+
+export const zGetTenDlcBrandPath = /* @__PURE__ */ (() => z.looseObject({
+    brandId: z.string(),
+    organization_id: z.string()
+}))();
+
+/**
+ * The redacted brand.
+ */
+export const zGetTenDlcBrandResult = zGetTenDlcBrandResponse;
+
+export type getTenDlcBrandResultZodOutput = z.output<typeof zGetTenDlcBrandResult>;
+
+export const zUpdateTenDlcBrandBody = zUpdateTenDlcBrandRequest;
+
+export const zUpdateTenDlcBrandHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'Idempotency-Key': z.string()
+}))();
+
+export const zUpdateTenDlcBrandPath = /* @__PURE__ */ (() => z.looseObject({
+    brandId: z.string(),
+    organization_id: z.string()
+}))();
+
+/**
+ * The updated brand after a local messaging-compliance-only change.
+ */
+export const zUpdateTenDlcBrandResult = zUpdateTenDlcBrandResponse;
+
+export type updateTenDlcBrandResultZodOutput = z.output<typeof zUpdateTenDlcBrandResult>;
+
+export const zCreateTenDlcCampaignBody = zCreateTenDlcCampaignRequest;
+
+export const zCreateTenDlcCampaignHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'Idempotency-Key': z.string()
+}))();
+
+export const zCreateTenDlcCampaignPath = /* @__PURE__ */ (() => z.looseObject({
+    brandId: z.string(),
+    organization_id: z.string()
+}))();
+
+/**
+ * The request is awaiting registration settlement, or the campaign has started submission.
+ */
+export const zCreateTenDlcCampaignResult = zCreateTenDlcCampaignResponse;
+
+export type createTenDlcCampaignResultZodOutput = z.output<typeof zCreateTenDlcCampaignResult>;
+
 export const zGetTenDlcBrandOtpPath = /* @__PURE__ */ (() => z.looseObject({
     brandId: z.string(),
     organization_id: z.string()
@@ -20756,6 +23523,101 @@ export const zVerifyTenDlcBrandOtpResult = zVerifyTenDlcBrandOtpResponse;
 
 export type verifyTenDlcBrandOtpResultZodOutput = z.output<typeof zVerifyTenDlcBrandOtpResult>;
 
+export const zListTenDlcCampaignUseCasesPath = /* @__PURE__ */ (() => z.looseObject({
+    organization_id: z.string()
+}))();
+
+/**
+ * The current campaign use-case catalog.
+ */
+export const zListTenDlcCampaignUseCasesResult = zListTenDlcCampaignUseCasesResponse;
+
+export type listTenDlcCampaignUseCasesResultZodOutput = z.output<typeof zListTenDlcCampaignUseCasesResult>;
+
+export const zListTenDlcCampaignsPath = /* @__PURE__ */ (() => z.looseObject({
+    organization_id: z.string()
+}))();
+
+export const zListTenDlcCampaignsQuery = z.looseObject({
+    brandId: z.string().optional(),
+    cursor: z.string().optional(),
+    limit: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    status: zListTenDlcCampaignsStatusParam.optional(),
+    useCases: z.string().optional()
+});
+
+/**
+ * A cursor-paginated campaign page.
+ */
+export const zListTenDlcCampaignsResult = zListTenDlcCampaignsResponse;
+
+export type listTenDlcCampaignsResultZodOutput = z.output<typeof zListTenDlcCampaignsResult>;
+
+export const zGetTenDlcCampaignPath = /* @__PURE__ */ (() => z.looseObject({
+    campaignId: z.string(),
+    organization_id: z.string()
+}))();
+
+/**
+ * The campaign.
+ */
+export const zGetTenDlcCampaignResult = zGetTenDlcCampaignResponse;
+
+export type getTenDlcCampaignResultZodOutput = z.output<typeof zGetTenDlcCampaignResult>;
+
+export const zUpdateTenDlcCampaignBody = zUpdateTenDlcCampaignRequest;
+
+export const zUpdateTenDlcCampaignHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'Idempotency-Key': z.string()
+}))();
+
+export const zUpdateTenDlcCampaignPath = /* @__PURE__ */ (() => z.looseObject({
+    campaignId: z.string(),
+    organization_id: z.string()
+}))();
+
+/**
+ * The campaign after a local save or a completed sample update.
+ */
+export const zUpdateTenDlcCampaignResult = zUpdateTenDlcCampaignResponse;
+
+export type updateTenDlcCampaignResultZodOutput = z.output<typeof zUpdateTenDlcCampaignResult>;
+
+export const zResubmitTenDlcCampaignBody = zResubmitTenDlcCampaignRequest;
+
+export const zResubmitTenDlcCampaignHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'Idempotency-Key': z.string()
+}))();
+
+export const zResubmitTenDlcCampaignPath = /* @__PURE__ */ (() => z.looseObject({
+    campaignId: z.string(),
+    organization_id: z.string()
+}))();
+
+/**
+ * The resubmission is awaiting registration settlement, or a campaign snapshot is available.
+ */
+export const zResubmitTenDlcCampaignResult = zResubmitTenDlcCampaignResponse;
+
+export type resubmitTenDlcCampaignResultZodOutput = z.output<typeof zResubmitTenDlcCampaignResult>;
+
+export const zListTenDlcCampaignReviewHistoryPath = /* @__PURE__ */ (() => z.looseObject({
+    campaignId: z.string(),
+    organization_id: z.string()
+}))();
+
+export const zListTenDlcCampaignReviewHistoryQuery = z.looseObject({
+    pageSize: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    pageToken: z.string().optional()
+});
+
+/**
+ * A page of observed campaign review changes, newest first.
+ */
+export const zListTenDlcCampaignReviewHistoryResult = zListTenDlcCampaignReviewHistoryResponse;
+
+export type listTenDlcCampaignReviewHistoryResultZodOutput = z.output<typeof zListTenDlcCampaignReviewHistoryResult>;
+
 export const zListAttachmentsPath = /* @__PURE__ */ (() => z.looseObject({
     id: z.string()
 }))();
@@ -20784,7 +23646,7 @@ export type listAttachmentsResultZodOutput = z.output<typeof zListAttachmentsRes
 export const zUploadAttachmentBody = /* @__PURE__ */ (() => z.instanceof(Blob))();
 
 export const zUploadAttachmentHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'idempotency-key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zUploadAttachmentPath = /* @__PURE__ */ (() => z.looseObject({
@@ -20853,7 +23715,7 @@ export type listMessagesResultZodOutput = z.output<typeof zListMessagesResult>;
 export const zSendMessageBody = zSendMessageRequest;
 
 export const zSendMessageHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'idempotency-key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zSendMessagePath = /* @__PURE__ */ (() => z.looseObject({
@@ -20910,7 +23772,7 @@ export const zGetMessageResult = zPlatformMessage;
 export type getMessageResultZodOutput = z.output<typeof zGetMessageResult>;
 
 export const zMarkMessageReadHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'idempotency-key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zMarkMessageReadPath = /* @__PURE__ */ (() => z.looseObject({
@@ -20958,7 +23820,7 @@ export type listSpacesResultZodOutput = z.output<typeof zListSpacesResult>;
 export const zCreateOrGetSpaceBody = zCreateOrGetSpaceRequest;
 
 export const zCreateOrGetSpaceHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'idempotency-key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zCreateOrGetSpacePath = /* @__PURE__ */ (() => z.looseObject({
@@ -21123,10 +23985,6 @@ export const zGetUserResult = zPlatformUser;
 
 export type getUserResultZodOutput = z.output<typeof zGetUserResult>;
 
-export const zDeleteProjectHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
-
 export const zDeleteProjectPath = /* @__PURE__ */ (() => z.looseObject({
     projectId: z.string()
 }))();
@@ -21150,10 +24008,6 @@ export const zGetProjectResult = zProject;
 export type getProjectResultZodOutput = z.output<typeof zGetProjectResult>;
 
 export const zUpdateProjectBody = zUpdateProjectRequest;
-
-export const zUpdateProjectHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
 
 export const zUpdateProjectPath = /* @__PURE__ */ (() => z.looseObject({
     projectId: z.string()
@@ -21179,10 +24033,6 @@ export type getAgentProfileResultZodOutput = z.output<typeof zGetAgentProfileRes
 
 export const zUpdateAgentProfileBody = zUpdateAgentProfileRequest;
 
-export const zUpdateAgentProfileHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
-
 export const zUpdateAgentProfilePath = /* @__PURE__ */ (() => z.looseObject({
     projectId: z.string()
 }))();
@@ -21193,10 +24043,6 @@ export const zUpdateAgentProfilePath = /* @__PURE__ */ (() => z.looseObject({
 export const zUpdateAgentProfileResult = zAgentProfile;
 
 export type updateAgentProfileResultZodOutput = z.output<typeof zUpdateAgentProfileResult>;
-
-export const zResetAgentProfileAvatarHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
 
 export const zResetAgentProfileAvatarPath = /* @__PURE__ */ (() => z.looseObject({
     projectId: z.string()
@@ -21210,10 +24056,6 @@ export const zResetAgentProfileAvatarResult = zAgentProfile;
 export type resetAgentProfileAvatarResultZodOutput = z.output<typeof zResetAgentProfileAvatarResult>;
 
 export const zCommitAgentProfileAvatarBody = zCommitAgentProfileAvatarRequest;
-
-export const zCommitAgentProfileAvatarHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
 
 export const zCommitAgentProfileAvatarPath = /* @__PURE__ */ (() => z.looseObject({
     projectId: z.string()
@@ -21253,7 +24095,7 @@ export type listProjectApiKeysResultZodOutput = z.output<typeof zListProjectApiK
 export const zCreateProjectApiKeyBody = zCreateProjectApiKeyRequest;
 
 export const zCreateProjectApiKeyHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zCreateProjectApiKeyPath = /* @__PURE__ */ (() => z.looseObject({
@@ -21261,15 +24103,11 @@ export const zCreateProjectApiKeyPath = /* @__PURE__ */ (() => z.looseObject({
 }))();
 
 /**
- * The created key, with its secret. The secret is returned only in this response and in idempotent replays of it, and cannot be recovered through any other operation.
+ * The created key, with its display-once secret on initial creation or null on an idempotent replay. A client that lost the first response must recreate the key.
  */
 export const zCreateProjectApiKeyResult = zCreateProjectApiKeyResponse;
 
 export type createProjectApiKeyResultZodOutput = z.output<typeof zCreateProjectApiKeyResult>;
-
-export const zRevokeProjectApiKeyHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
 
 export const zRevokeProjectApiKeyPath = /* @__PURE__ */ (() => z.looseObject({
     apiKeyId: z.string(),
@@ -21284,10 +24122,6 @@ export const zRevokeProjectApiKeyResult = zProjectApiKeyResponse;
 export type revokeProjectApiKeyResultZodOutput = z.output<typeof zRevokeProjectApiKeyResult>;
 
 export const zUpdateProjectApiKeyBody = zUpdateProjectApiKeyRequest;
-
-export const zUpdateProjectApiKeyHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
 
 export const zUpdateProjectApiKeyPath = /* @__PURE__ */ (() => z.looseObject({
     apiKeyId: z.string(),
@@ -21346,6 +24180,17 @@ export const zListProjectSubscriptionsResult = zListProjectSubscriptionsResponse
 
 export type listProjectSubscriptionsResultZodOutput = z.output<typeof zListProjectSubscriptionsResult>;
 
+export const zGetDeveloperOtelQuerySchemaPath = /* @__PURE__ */ (() => z.looseObject({
+    projectId: z.string()
+}))();
+
+/**
+ * The advanced query schema.
+ */
+export const zGetDeveloperOtelQuerySchemaResult = zGetDeveloperOtelQuerySchemaResponse;
+
+export type getDeveloperOtelQuerySchemaResultZodOutput = z.output<typeof zGetDeveloperOtelQuerySchemaResult>;
+
 export const zGetMessageMetricsBackfillPath = /* @__PURE__ */ (() => z.looseObject({
     projectId: z.string()
 }))();
@@ -21395,7 +24240,7 @@ export type listProjectPlatformsResultZodOutput = z.output<typeof zListProjectPl
 export const zConnectEmailDomainBody = zConnectEmailDomainRequest;
 
 export const zConnectEmailDomainHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zConnectEmailDomainPath = /* @__PURE__ */ (() => z.looseObject({
@@ -21518,7 +24363,7 @@ export type listSharedLineAssignmentsResultZodOutput = z.output<typeof zListShar
 export const zCreateSharedLineAssignmentBody = zCreateSharedLineAssignmentRequest;
 
 export const zCreateSharedLineAssignmentHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zCreateSharedLineAssignmentPath = /* @__PURE__ */ (() => z.looseObject({
@@ -21559,7 +24404,7 @@ export type getSharedLineAssignmentResultZodOutput = z.output<typeof zGetSharedL
 export const zProvisionImessageDedicatedLineBody = zProvisionImessageDedicatedLineRequest;
 
 export const zProvisionImessageDedicatedLineHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zProvisionImessageDedicatedLinePath = /* @__PURE__ */ (() => z.looseObject({
@@ -21710,10 +24555,6 @@ export const zCountResourceFilteredVerificationCodesResult = zFilteredVerificati
 
 export type countResourceFilteredVerificationCodesResultZodOutput = z.output<typeof zCountResourceFilteredVerificationCodesResult>;
 
-export const zUnassignSmsLineCampaignHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
-
 export const zUnassignSmsLineCampaignPath = /* @__PURE__ */ (() => z.looseObject({
     projectId: z.string(),
     resourceId: z.string()
@@ -21724,7 +24565,7 @@ export const zUnassignSmsLineCampaignQuery = /* @__PURE__ */ (() => z.looseObjec
 }))();
 
 /**
- * The original terminal operation on an authorized replay. No Retry-After is emitted.
+ * The terminal operation when the desired campaign state is already current. No Retry-After is emitted.
  */
 export const zUnassignSmsLineCampaignResult = zOperation;
 
@@ -21744,17 +24585,13 @@ export type getSmsLineCampaignAssignmentResultZodOutput = z.output<typeof zGetSm
 
 export const zAssignSmsLineCampaignBody = zAssignSmsLineCampaignRequest;
 
-export const zAssignSmsLineCampaignHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
-
 export const zAssignSmsLineCampaignPath = /* @__PURE__ */ (() => z.looseObject({
     projectId: z.string(),
     resourceId: z.string()
 }))();
 
 /**
- * The original terminal operation on an authorized replay. No Retry-After is emitted.
+ * The terminal operation when the desired campaign state is already current. No Retry-After is emitted.
  */
 export const zAssignSmsLineCampaignResult = zOperation;
 
@@ -21763,7 +24600,7 @@ export type assignSmsLineCampaignResultZodOutput = z.output<typeof zAssignSmsLin
 export const zPurchaseSmsNumberBody = zPurchaseSmsNumberRequest;
 
 export const zPurchaseSmsNumberHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zPurchaseSmsNumberPath = /* @__PURE__ */ (() => z.looseObject({
@@ -21806,7 +24643,7 @@ export type listNumberCountriesResultZodOutput = z.output<typeof zListNumberCoun
 export const zConnectTelegramBotBody = zConnectTelegramBotRequest;
 
 export const zConnectTelegramBotHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zConnectTelegramBotPath = /* @__PURE__ */ (() => z.looseObject({
@@ -22062,7 +24899,7 @@ export type updateVoiceProfileOutboundAuthenticationResultZodOutput = z.output<t
 export const zConfigureVoiceProfileOutboundBody = zConfigureVoiceProfileOutboundRequest;
 
 export const zConfigureVoiceProfileOutboundHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zConfigureVoiceProfileOutboundPath = /* @__PURE__ */ (() => z.looseObject({
@@ -22080,7 +24917,7 @@ export type configureVoiceProfileOutboundResultZodOutput = z.output<typeof zConf
 export const zRotateVoiceProfileOutboundCredentialBody = zRotateVoiceProfileOutboundCredentialRequest;
 
 export const zRotateVoiceProfileOutboundCredentialHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zRotateVoiceProfileOutboundCredentialPath = /* @__PURE__ */ (() => z.looseObject({
@@ -22089,7 +24926,7 @@ export const zRotateVoiceProfileOutboundCredentialPath = /* @__PURE__ */ (() => 
 }))();
 
 /**
- * The rotated password result and next profile version.
+ * The rotated password result and next profile version; an idempotent replay returns null for password.
  */
 export const zRotateVoiceProfileOutboundCredentialResult = zRotateVoiceProfileOutboundCredentialResponse;
 
@@ -22106,16 +24943,12 @@ export const zGetProjectWhatsappPlatformResult = zProjectPlatformSettings;
 
 export type getProjectWhatsappPlatformResultZodOutput = z.output<typeof zGetProjectWhatsappPlatformResult>;
 
-export const zDisconnectWhatsappBusinessAccountHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
-
 export const zDisconnectWhatsappBusinessAccountPath = /* @__PURE__ */ (() => z.looseObject({
     projectId: z.string()
 }))();
 
 /**
- * The replayed disconnect operation is terminal.
+ * The disconnect operation is terminal.
  */
 export const zDisconnectWhatsappBusinessAccountResult = zOperation;
 
@@ -22136,6 +24969,11 @@ export const zListWhatsappAccountPhoneNumbersPath = /* @__PURE__ */ (() => z.loo
     projectId: z.string()
 }))();
 
+export const zListWhatsappAccountPhoneNumbersQuery = z.looseObject({
+    pageSize: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    pageToken: z.string().optional()
+});
+
 /**
  * The current Meta number inventory for the connected WABA.
  */
@@ -22146,7 +24984,7 @@ export type listWhatsappAccountPhoneNumbersResultZodOutput = z.output<typeof zLi
 export const zCreateWhatsappVoipSenderBody = zCreateWhatsappVoipSenderRequest;
 
 export const zCreateWhatsappVoipSenderHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zCreateWhatsappVoipSenderPath = /* @__PURE__ */ (() => z.looseObject({
@@ -22196,7 +25034,7 @@ export type listWhatsappSharedLineAssignmentsResultZodOutput = z.output<typeof z
 export const zCreateWhatsappSharedLineAssignmentBody = zCreateWhatsappSharedLineAssignmentRequest;
 
 export const zCreateWhatsappSharedLineAssignmentHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zCreateWhatsappSharedLineAssignmentPath = /* @__PURE__ */ (() => z.looseObject({
@@ -22237,7 +25075,7 @@ export type getWhatsappSharedLineAssignmentResultZodOutput = z.output<typeof zGe
 export const zProvisionWhatsappDedicatedLineBody = zProvisionWhatsappDedicatedLineRequest;
 
 export const zProvisionWhatsappDedicatedLineHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zProvisionWhatsappDedicatedLinePath = /* @__PURE__ */ (() => z.looseObject({
@@ -22293,7 +25131,7 @@ export type listWebhookDestinationsResultZodOutput = z.output<typeof zListWebhoo
 export const zCreateWebhookDestinationBody = zCreateWebhookDestinationRequest;
 
 export const zCreateWebhookDestinationHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zCreateWebhookDestinationPath = /* @__PURE__ */ (() => z.looseObject({
@@ -22301,7 +25139,7 @@ export const zCreateWebhookDestinationPath = /* @__PURE__ */ (() => z.looseObjec
 }))();
 
 /**
- * The created destination and its signing secret.
+ * The created destination and its one-time signing secret, or a null signing secret on an idempotent replay.
  */
 export const zCreateWebhookDestinationResult = zCreateWebhookDestinationResponse;
 
@@ -22333,10 +25171,6 @@ export type getWebhookDestinationResultZodOutput = z.output<typeof zGetWebhookDe
 
 export const zUpdateWebhookDestinationBody = zUpdateWebhookDestinationRequest;
 
-export const zUpdateWebhookDestinationHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
-
 export const zUpdateWebhookDestinationPath = /* @__PURE__ */ (() => z.looseObject({
     destinationId: z.string(),
     projectId: z.string()
@@ -22350,10 +25184,6 @@ export const zUpdateWebhookDestinationResult = zWebhookDestination;
 export type updateWebhookDestinationResultZodOutput = z.output<typeof zUpdateWebhookDestinationResult>;
 
 export const zRetryWebhookDeliveryBody = zRetryWebhookDeliveryRequest;
-
-export const zRetryWebhookDeliveryHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
-}))();
 
 export const zRetryWebhookDeliveryPath = /* @__PURE__ */ (() => z.looseObject({
     destinationId: z.string(),
@@ -22370,7 +25200,7 @@ export type retryWebhookDeliveryResultZodOutput = z.output<typeof zRetryWebhookD
 export const zRotateWebhookSigningSecretBody = zRotateWebhookSigningSecretRequest;
 
 export const zRotateWebhookSigningSecretHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string()
+    'Idempotency-Key': z.string().optional()
 }))();
 
 export const zRotateWebhookSigningSecretPath = /* @__PURE__ */ (() => z.looseObject({
@@ -22379,7 +25209,7 @@ export const zRotateWebhookSigningSecretPath = /* @__PURE__ */ (() => z.looseObj
 }))();
 
 /**
- * The new signing secret.
+ * The rotated signing secret, or a null signing secret on an idempotent replay.
  */
 export const zRotateWebhookSigningSecretResult = zRotateWebhookSigningSecretResponse;
 
@@ -22426,3 +25256,65 @@ export const zGetWebhookEventSchemaQuery = /* @__PURE__ */ (() => z.looseObject(
 export const zGetWebhookEventSchemaResult = zWebhookEventSchema;
 
 export type getWebhookEventSchemaResultZodOutput = z.output<typeof zGetWebhookEventSchemaResult>;
+
+export const zListDeveloperOtelLogsPath = /* @__PURE__ */ (() => z.looseObject({
+    projectId: z.string()
+}))();
+
+export const zListDeveloperOtelLogsQuery = z.looseObject({
+    from: z.string(),
+    to: z.string(),
+    severityText: z.string().optional(),
+    minimumSeverityNumber: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    bodyContains: z.string().optional(),
+    traceId: z.string().optional(),
+    spanId: z.string().optional(),
+    limit: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    offset: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional()
+});
+
+/**
+ * A bounded page of Developer LogRecords.
+ */
+export const zListDeveloperOtelLogsResult = zListDeveloperOtelLogsResponse;
+
+export type listDeveloperOtelLogsResultZodOutput = z.output<typeof zListDeveloperOtelLogsResult>;
+
+export const zListDeveloperTracesPath = /* @__PURE__ */ (() => z.looseObject({
+    projectId: z.string()
+}))();
+
+export const zListDeveloperTracesQuery = z.looseObject({
+    from: z.string(),
+    to: z.string(),
+    requestId: z.string().optional(),
+    apiKeyId: z.string().optional(),
+    route: z.string().optional(),
+    httpMethod: z.string().optional(),
+    httpStatusCode: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    httpStatusClass: zListDeveloperTracesHttpStatusClassParam.optional(),
+    status: zListDeveloperTracesStatusParam.optional(),
+    type: zListDeveloperTracesTypeParam.optional(),
+    minimumDurationMs: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    limit: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    offset: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional()
+});
+
+/**
+ * A bounded page of Developer trace summaries.
+ */
+export const zListDeveloperTracesResult = zListDeveloperTracesResponse;
+
+export type listDeveloperTracesResultZodOutput = z.output<typeof zListDeveloperTracesResult>;
+
+export const zGetDeveloperTracePath = /* @__PURE__ */ (() => z.looseObject({
+    projectId: z.string(),
+    traceId: z.string()
+}))();
+
+/**
+ * The stored OTLP trace.
+ */
+export const zGetDeveloperTraceResult = zGetDeveloperTraceResponse;
+
+export type getDeveloperTraceResultZodOutput = z.output<typeof zGetDeveloperTraceResult>;

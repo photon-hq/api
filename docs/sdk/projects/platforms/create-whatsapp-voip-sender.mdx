@@ -6,7 +6,7 @@ description: "Create WhatsApp VoIP sender: createWhatsappVoipSender in the TypeS
 
 `POST /v1/projects/{projectId}/platforms/whatsapp-business/account/senders`
 
-Registers an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`.
+Registers an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and request parameters returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.platforms.create_whatsapp_voip_sender(input: CreateWhatsappVoipS
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_whatsapp_voip_sender(idempotency_key: String, project_id: String, body: &types::CreateWhatsappVoipSenderRequest).await -> Result<ResponseValue<types::Operation>, Error<CreateWhatsappVoipSenderError>>
+client.create_whatsapp_voip_sender(project_id: String, params: Option<CreateWhatsappVoipSenderParams>, body: &types::CreateWhatsappVoipSenderRequest).await -> Result<ResponseValue<types::Operation>, Error<CreateWhatsappVoipSenderError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.projects.platforms.createWhatsappVoipSender({
   path: {
     projectId: "projectId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     voipResourceId: "voipResourceId",
   },
@@ -63,9 +60,6 @@ result = photon.projects.platforms.create_whatsapp_voip_sender(
         "path": {
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "voipResourceId": "voipResourceId",
         },
@@ -82,8 +76,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_whatsapp_voip_sender(
-        "idempotencyKey".to_owned(),
         "projectId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "voipResourceId": "voipResourceId",
         }))?,
@@ -111,7 +105,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.Platforms.CreateWhatsappVoipSender(ctx, &photonapi.CreateWhatsappVoipSenderParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "projectId",
 	Body: body,
 })
@@ -159,7 +152,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -183,7 +176,7 @@ The Photon VoIP line to register as a sender, `pho_res_…`. It must be active a
 
 **`202`** The sender provision was accepted. Poll the Location after Retry-After until the operation is terminal. Operation
 
-Headers: `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="cancellable" type={"boolean"} required>
 

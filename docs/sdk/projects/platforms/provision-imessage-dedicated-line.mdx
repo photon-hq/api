@@ -6,7 +6,7 @@ description: "Provision dedicated iMessage line: provisionImessageDedicatedLine 
 
 `POST /v1/projects/{projectId}/platforms/imessage/dedicated`
 
-Claims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. The Idempotency-Key is required and permanent: repeating it returns the same operation forever. A further line always needs a NEW key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
+Claims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, and a further line needs a new key or no key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.platforms.provision_imessage_dedicated_line(input: ProvisionImes
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.provision_imessage_dedicated_line(idempotency_key: String, project_id: String, body: &types::ProvisionImessageDedicatedLineRequest).await -> Result<ResponseValue<types::Operation>, Error<ProvisionImessageDedicatedLineError>>
+client.provision_imessage_dedicated_line(project_id: String, params: Option<ProvisionImessageDedicatedLineParams>, body: &types::ProvisionImessageDedicatedLineRequest).await -> Result<ResponseValue<types::Operation>, Error<ProvisionImessageDedicatedLineError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.projects.platforms.provisionImessageDedicatedLine({
   path: {
     projectId: "projectId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {},
 });
 ```
@@ -61,9 +58,6 @@ result = photon.projects.platforms.provision_imessage_dedicated_line(
         "path": {
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {},
     })
 )
@@ -78,8 +72,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .provision_imessage_dedicated_line(
-        "idempotencyKey".to_owned(),
         "projectId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({}))?,
     )
     .await
@@ -103,7 +97,6 @@ if err := json.Unmarshal([]byte(`{}`), &body); err != nil {
 	return err
 }
 result, err := client.Projects.Platforms.ProvisionImessageDedicatedLine(ctx, &photonapi.ProvisionImessageDedicatedLineParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "projectId",
 	Body: body,
 })
@@ -151,7 +144,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -171,7 +164,7 @@ A promotion code to apply to this line's charge. Billing takes a fixed amount of
 
 **`202`** The provision was accepted and is running. GET the Location after the Retry-After interval until `state` is terminal; the response there carries the line once one is claimed. Operation
 
-Headers: `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="cancellable" type={"boolean"} required>
 

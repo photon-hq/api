@@ -71,7 +71,9 @@ current token.
   takes `Body: &photonapi.UploadFile{Data: data, ContentType: "text/plain", Filename: "hello.txt"}`
   (`Filename` is optional). The client sends a `multipart/related` body, a
   JSON part that describes the file and then the file, sets Content-Type and
-  Content-Length, and sends the same bytes again on a retry.
+  Content-Length, and sends the same bytes again on a retry. `Metadata`, a
+  `map[string]any` beside `Body`, is JSON the API stores with the file; the
+  JSON part carries it, and nil or empty sends none.
 - **Forward compatibility**: enums are plain string types (unknown values
   pass through), unknown response members are ignored, and unions are
   `Union` values that keep the raw JSON; branch on `Kind()` and decode with
@@ -90,9 +92,13 @@ cannot hold.
 ## Retries and timeouts
 
 Requests that fail with 408, 429, 502, 503 or 504, or with a transport error,
-are retried for reads and for writes that carry an `Idempotency-Key`; the
-client generates the key when the params field is empty and reuses it across
-retries. `Retry-After` is honoured up to `WithMaxRetryAfter` (60 seconds by
+are retried for reads, `PUT` and `DELETE` requests, and writes that carry an
+`Idempotency-Key`; the client generates a UUIDv4 key when the params field is
+empty and reuses it across retries. A request with a key is also retried, with
+the same key, after a `409` whose problem `code` is
+`IDEMPOTENCY_REQUEST_IN_PROGRESS`; no other `409` is. When such a call fails,
+the `IdempotencyKey` field of `*APIError` and `*TransportError` holds the key
+it sent. `Retry-After` is honoured up to `WithMaxRetryAfter` (60 seconds by
 default). `WithMaxRetries` and `WithRetryDelay` adjust the policy, and
 `WithHTTPClient` supplies your own `*http.Client` with its own timeout.
 

@@ -193,7 +193,7 @@ type requestSpec struct {
 	method      string
 	path        string
 	safe        bool
-	idempotent  bool // an Idempotency-Key is required
+	idempotent  bool // the operation declares an Idempotency-Key header
 	accept      string
 	redirect    bool
 	notModified bool // the operation declares 304 Not Modified
@@ -204,6 +204,7 @@ type requestSpec struct {
 	jsonBody   any
 	hasJSON    bool
 	file       *UploadFile
+	metadata   map[string]any
 	hasFile    bool
 	rawBody    io.Reader
 	length     int64
@@ -221,6 +222,9 @@ func (r *requestSpec) setPath(name string, v any) { r.pathValues[name] = formatV
 
 func (r *requestSpec) setHeader(name string, v any) {
 	if s, ok := formatOptional(v); ok {
+		if strings.EqualFold(name, "Idempotency-Key") && s == "" {
+			return
+		}
 		r.header.Set(name, s)
 	}
 }
@@ -247,7 +251,9 @@ func (r *requestSpec) addQuery(name string, v any) {
 
 func (r *requestSpec) setJSON(body any) { r.jsonBody, r.hasJSON = body, true }
 
-func (r *requestSpec) setFile(file *UploadFile) { r.file, r.hasFile = file, true }
+func (r *requestSpec) setFile(file *UploadFile, metadata map[string]any) {
+	r.file, r.metadata, r.hasFile = file, metadata, true
+}
 
 func formatOptional(v any) (string, bool) {
 	rv := reflect.ValueOf(v)
@@ -322,7 +328,7 @@ func (c *core) do(ctx context.Context, spec *requestSpec, out any, opts []Reques
 			return fmt.Errorf("photonapi: %s: no file to upload: Body is nil", spec.operationID)
 		}
 		var err error
-		if payload, contentType, err = spec.file.encode(); err != nil {
+		if payload, contentType, err = spec.file.encode(spec.metadata); err != nil {
 			return fmt.Errorf("photonapi: %s: encode request body: %w", spec.operationID, err)
 		}
 	}
@@ -359,8 +365,9 @@ func (c *core) do(ctx context.Context, spec *requestSpec, out any, opts []Reques
 	if spec.idempotent && header.Get("Idempotency-Key") == "" {
 		header.Set("Idempotency-Key", newIdempotencyKey())
 	}
+	idempotencyKey := header.Get("Idempotency-Key")
 
-	retryable := spec.safe || header.Get("Idempotency-Key") != ""
+	retryable := spec.safe || isIdempotentMethod(spec.method) || idempotencyKey != ""
 	attempts := 1
 	if retryable {
 		attempts += c.maxRetries
@@ -430,17 +437,18 @@ func (c *core) do(ctx context.Context, spec *requestSpec, out any, opts []Reques
 	}
 
 	var lastErr error
+	sentIdempotencyKey := ""
 	for attempt := 1; attempt <= attempts; attempt++ {
 		var body io.Reader
 		if replay != nil {
 			var err error
 			if body, err = replay(); err != nil {
-				return &TransportError{OperationID: spec.operationID, Err: err}
+				return &TransportError{OperationID: spec.operationID, IdempotencyKey: sentIdempotencyKey, Err: err}
 			}
 		}
 		req, err := http.NewRequestWithContext(ctx, spec.method, target, body)
 		if err != nil {
-			return &TransportError{OperationID: spec.operationID, Err: err}
+			return &TransportError{OperationID: spec.operationID, IdempotencyKey: sentIdempotencyKey, Err: err}
 		}
 		req.Header = header.Clone()
 		if spec.length > 0 {
@@ -450,14 +458,15 @@ func (c *core) do(ctx context.Context, spec *requestSpec, out any, opts []Reques
 		if c.token != nil && req.Header.Get("Authorization") == "" {
 			token, err := c.token(ctx)
 			if err != nil {
-				return &TransportError{OperationID: spec.operationID, Err: err}
+				return &TransportError{OperationID: spec.operationID, IdempotencyKey: sentIdempotencyKey, Err: err}
 			}
 			req.Header.Set("Authorization", "Bearer "+token)
 		}
 
+		sentIdempotencyKey = idempotencyKey
 		resp, err := httpClient.Do(req)
 		if err != nil {
-			lastErr = &TransportError{OperationID: spec.operationID, Err: err}
+			lastErr = &TransportError{OperationID: spec.operationID, IdempotencyKey: sentIdempotencyKey, Err: err}
 			if attempt < attempts && ctx.Err() == nil {
 				delay, _ := c.backoff(attempt, nil)
 				if sleepErr := sleep(ctx, delay); sleepErr != nil {
@@ -467,26 +476,42 @@ func (c *core) do(ctx context.Context, spec *requestSpec, out any, opts []Reques
 			}
 			return lastErr
 		}
-		if retryableStatuses[resp.StatusCode] && attempt < attempts {
+		if attempt < attempts && (retryableStatuses[resp.StatusCode] || (resp.StatusCode == http.StatusConflict && sentIdempotencyKey != "")) {
 			delay, ok := c.backoff(attempt, resp)
-			if !ok {
-				// The server asked for longer than we will wait: retrying
-				// sooner would only hit the same limit.
-				return c.finish(spec, resp, out, cfg.info)
+			shouldRetry := ok && retryableStatuses[resp.StatusCode]
+			if ok && !shouldRetry {
+				raw, readErr := io.ReadAll(io.LimitReader(resp.Body, errorBodyCap))
+				if readErr == nil && isIdempotencyInProgress(raw) {
+					shouldRetry = true
+				} else {
+					resp.Body = struct {
+						io.Reader
+						io.Closer
+					}{io.MultiReader(bytes.NewReader(raw), resp.Body), resp.Body}
+				}
 			}
-			_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, errorBodyCap))
-			resp.Body.Close()
-			if sleepErr := sleep(ctx, delay); sleepErr != nil {
-				return &TransportError{OperationID: spec.operationID, Err: sleepErr}
+			if shouldRetry {
+				_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, errorBodyCap))
+				resp.Body.Close()
+				if sleepErr := sleep(ctx, delay); sleepErr != nil {
+					return &TransportError{OperationID: spec.operationID, IdempotencyKey: sentIdempotencyKey, Err: sleepErr}
+				}
+				continue
 			}
-			continue
 		}
-		return c.finish(spec, resp, out, cfg.info)
+		return c.finish(spec, resp, out, cfg.info, sentIdempotencyKey)
 	}
 	return lastErr
 }
 
-func (c *core) finish(spec *requestSpec, resp *http.Response, out any, info *ResponseInfo) error {
+func isIdempotencyInProgress(body []byte) bool {
+	var problem struct {
+		Code string `json:"code"`
+	}
+	return json.Unmarshal(body, &problem) == nil && problem.Code == "IDEMPOTENCY_REQUEST_IN_PROGRESS"
+}
+
+func (c *core) finish(spec *requestSpec, resp *http.Response, out any, info *ResponseInfo, idempotencyKey string) error {
 	requestID := resp.Header.Get("X-Request-ID")
 	if info != nil {
 		*info = ResponseInfo{
@@ -515,7 +540,7 @@ func (c *core) finish(spec *requestSpec, resp *http.Response, out any, info *Res
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		defer resp.Body.Close()
 		raw, _ := io.ReadAll(io.LimitReader(resp.Body, errorBodyCap))
-		return newAPIError(spec.operationID, resp, raw, requestID)
+		return newAPIError(spec.operationID, resp, raw, requestID, idempotencyKey)
 	}
 
 	if binary, ok := out.(*BinaryResponse); ok {
@@ -530,7 +555,7 @@ func (c *core) finish(spec *requestSpec, resp *http.Response, out any, info *Res
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return &TransportError{OperationID: spec.operationID, Err: err}
+		return &TransportError{OperationID: spec.operationID, IdempotencyKey: idempotencyKey, Err: err}
 	}
 	if out == nil || resp.StatusCode == http.StatusNoContent || len(bytes.TrimSpace(raw)) == 0 {
 		return nil
@@ -590,6 +615,15 @@ func sleep(ctx context.Context, d time.Duration) error {
 		return ctx.Err()
 	case <-timer.C:
 		return nil
+	}
+}
+
+func isIdempotentMethod(method string) bool {
+	switch method {
+	case http.MethodGet, http.MethodHead, http.MethodOptions, http.MethodTrace, http.MethodPut, http.MethodDelete:
+		return true
+	default:
+		return false
 	}
 }
 

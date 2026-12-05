@@ -91,7 +91,10 @@ in your application's own authentication flow, then supply the current token.
   method sends the `multipart/related` body the API takes (JSON that describes
   the file, then the file) and sets Content-Type and Content-Length; the
   boundary comes from the file's bytes, so a retry with the same
-  `Idempotency-Key` sends the same request.
+  `Idempotency-Key` sends the same request. `.metadata(entries)` adds JSON
+  the API stores with the file, as `(key, serde_json::Value)` pairs or a
+  `serde_json::Map`; the JSON part carries it, and the boundary then covers
+  that part too. An empty map sends none.
 - A successful call returns `ResponseValue<T>`: `inner()` / `into_inner()` give
   the body, `status()` and `headers()` the response metadata. Operations with
   several success statuses return status-tagged variants.
@@ -168,12 +171,14 @@ a unit variant such as `Status400` for a status documented without a body.
 | `Protocol` | Malformed HTTP or decompression failure. |
 | `Redirect` | The redirect policy was exhausted. |
 | `Api(ResponseValue<E>)` | A documented error status, decoded into `E`, with status and headers. |
-| `UnexpectedStatus { status, headers, body }` | An undocumented status; the raw body is kept. |
-| `Decode { path, body, truncated }` | A response body did not match its model. Error bodies are kept up to 64 KiB. |
+| `UnexpectedStatus { status, headers, body, idempotency_key }` | An undocumented status; the raw body is kept. |
+| `Decode { status, headers, path, body, truncated, idempotency_key }` | A response body did not match its model. Error bodies are kept up to 64 KiB. |
 | `InterruptedBody` | The connection dropped while a streamed body was read. |
 
 `Error::is_transient()` reports whether a failure is a transport error, timeout,
-interrupted body, 429 or 5xx.
+interrupted body, 429 or 5xx. `Error::idempotency_key()` returns the
+`Idempotency-Key` header the request sent, or `None` when none was sent or the
+request failed before sending.
 
 ## Retries and timeouts
 
@@ -185,11 +190,17 @@ These apply to clients built with `PhotonClientBuilder`.
 | `max_attempts(usize)` | `3` | Total attempts, including the first. Values are clamped to 1 to 3; `1` disables retries. |
 | `maximum_retry_after(Duration)` | 60 seconds | Longest `Retry-After` the client waits for. |
 
-- Only `GET`, `HEAD`, `OPTIONS` and `TRACE` requests, and requests that carry an
-  `Idempotency-Key` header (from the operation or from configured headers), are
-  retried. Other mutations are sent once. A request whose body cannot be cloned
-  is sent once.
-- Retries happen only after status 408, 429, 502, 503 or 504. Transport failures
+- Only `GET`, `HEAD`, `OPTIONS`, `TRACE`, `PUT` and `DELETE` requests, and
+  requests that carry an `Idempotency-Key` header, are retried. When an
+  operation declares `Idempotency-Key` and the caller omits it (where optional) or passes `""`, the client
+  generates a UUIDv4 once per call and reuses it across retries. Other mutations
+  are sent once. A request whose body cannot be cloned is sent once.
+- A request that carries an `Idempotency-Key` is also retried, with the same
+  key, after a `409` whose problem `code` is `IDEMPOTENCY_REQUEST_IN_PROGRESS`.
+  No other `409` is retried. When such a call fails, `Error::idempotency_key()`
+  returns the key it sent.
+- Apart from that `409`, retries happen only after status 408, 429, 502, 503 or
+  504. Transport failures
   and timeouts are not retried. The status list is not configurable.
 - Without `Retry-After`, the delay is random between 0 and
   `min(2 s, 250 ms * 2^(attempt - 1))`. The backoff is not configurable.

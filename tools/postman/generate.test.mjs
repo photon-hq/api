@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { exampleName, generateCollection, maxNameLength } from "./generate.mjs";
+const apiVersion = "2026-07-01";
 const schema = {
   openapi: "3.1.0", info: { title: "Fixture", version: "1.0.0" },
   servers: [{ url: "https://api.example.test" }],
@@ -11,8 +12,8 @@ const schema = {
 
 test("converter output is reproducible and credentials are empty", async () => {
   const converter = (await import("openapi-to-postmanv2")).default;
-  const first = await generateCollection(schema, converter);
-  const second = await generateCollection(schema, converter);
+  const first = await generateCollection(schema, converter, apiVersion);
+  const second = await generateCollection(schema, converter, apiVersion);
   assert.deepEqual(first, second);
   assert.equal(first.info.version, schema.info.version);
   assert.equal(first.variable.find((item) => item.key === "apiToken").value, "");
@@ -35,7 +36,7 @@ test("every Idempotency-Key header sends a new {{$guid}}, in requests and saved 
     "/v1/clients": { post: { operationId: "createClient", summary: "Create a client", parameters: [{ name: "idempotency-key", in: "header", required: true, schema: uuid }], responses: responses("201") } },
     "/v1/spaces": { put: { operationId: "putSpace", summary: "Put a space", parameters: [{ name: "Idempotency-Key", in: "header", required: false, schema: printable }], responses: responses("200") } },
   };
-  const output = await generateCollection(input, (await import("openapi-to-postmanv2")).default);
+  const output = await generateCollection(input, (await import("openapi-to-postmanv2")).default, apiVersion);
   const items = (list) => list.flatMap((item) => item.item ? items(item.item) : [item]);
   const keys = items(output.item).flatMap((item) => [item.request, ...item.response.map((response) => response.originalRequest)])
     .flatMap((request) => request.header.filter((header) => /^idempotency-key$/i.test(header.key)));
@@ -49,14 +50,36 @@ test("every Idempotency-Key header sends a new {{$guid}}, in requests and saved 
 });
 
 test("the collection description explains the setup, new keys and deliberate retries", async () => {
-  const output = await generateCollection(schema, (await import("openapi-to-postmanv2")).default);
+  const output = await generateCollection(schema, (await import("openapi-to-postmanv2")).default, apiVersion);
   const { content, type } = output.info.description;
   assert.equal(type, "text/plain");
   assert.ok(content.includes(`\`baseUrl\` collection variable, ${schema.servers[0].url}.`));
   assert.match(content, /`apiToken` collection variable.*current value/s);
   assert.match(content, /each Send uses a new key/);
   assert.match(content, /Postman Console, copy the key the earlier Send used, and paste it in place of `\{\{\$guid\}\}`/);
+  assert.ok(content.includes(`Every request sends \`Photon-Version: ${apiVersion}\``));
   assert.doesNotMatch(content, /Photon API \d/, "the release step adds the release line");
+});
+
+test("every request and saved request sends the SDKs' Photon-Version, also where the operation doesn't declare it", async () => {
+  const converter = (await import("openapi-to-postmanv2")).default;
+  const input = structuredClone(schema);
+  input.components.schemas = { PhotonVersion: { type: "string", enum: [apiVersion] } };
+  const count = input.paths["/v1/projects/count"].get;
+  count.parameters = [{ name: "Photon-Version", in: "header", required: false, description: "Selects the API contract date.", schema: { $ref: "#/components/schemas/PhotonVersion" } }];
+  input.paths["/v1/projects/total"] = { get: { ...structuredClone(count), operationId: "totalProjects", parameters: [] } };
+  const output = await generateCollection(input, converter, apiVersion);
+  const items = (list) => list.flatMap((item) => item.item ? items(item.item) : [item]);
+  const requests = items(output.item).flatMap((item) => [item.request, ...item.response.map((response) => response.originalRequest)]);
+  assert.equal(requests.length, 4, "2 requests and 2 saved examples");
+  for (const request of requests) {
+    const pins = request.header.filter((header) => /^photon-version$/i.test(header.key));
+    assert.equal(pins.length, 1);
+    assert.equal(pins[0].key, "Photon-Version");
+    assert.equal(pins[0].value, apiVersion);
+    assert.ok(!pins[0].disabled, "enabled, although the contract makes the header optional");
+  }
+  await assert.rejects(generateCollection(input, converter), /API date the SDKs send/);
 });
 
 test("conversion does not call the advisory's Faker template evaluator", async () => {
@@ -68,7 +91,7 @@ test("conversion does not call the advisory's Faker template evaluator", async (
   faker.fake = () => { throw new Error("Faker template evaluation is not permitted"); };
   try {
     const converter = (await import("openapi-to-postmanv2")).default;
-    await generateCollection(schema, converter);
+    await generateCollection(schema, converter, apiVersion);
   } finally { faker.fake = original; }
 });
 
@@ -76,11 +99,11 @@ test("anonymous endpoints stay anonymous and unsupported credentials fail", asyn
   const converter = (await import("openapi-to-postmanv2")).default;
   const anonymous = structuredClone(schema);
   anonymous.paths["/v1/projects/count"].get.security = [];
-  const output = await generateCollection(anonymous, converter);
+  const output = await generateCollection(anonymous, converter, apiVersion);
   assert.deepEqual(output.item[0].request.auth, { type: "noauth" });
   const unsupported = structuredClone(schema);
   unsupported.components.securitySchemes.accountServiceKey = { type: "apiKey", in: "query", name: "secret" };
-  await assert.rejects(generateCollection(unsupported, converter), /credential handling/);
+  await assert.rejects(generateCollection(unsupported, converter, apiVersion), /credential handling/);
 });
 
 test("credentials in URL variables and JSON examples are empty", async () => {
@@ -92,7 +115,7 @@ test("credentials in URL variables and JSON examples are empty", async () => {
   operation.parameters = [{ name: "serviceKey", in: "path", required: true, schema: { type: "string" }, example: `pho_ask_${"a".repeat(32)}` }];
   operation.responses["200"].content["application/json"].example = { count: 2, nested: { clientSecret: "synthetic-secret", value: `pho_sk_${"b".repeat(32)}` } };
   const before = structuredClone(input);
-  const output = await generateCollection(input, converter);
+  const output = await generateCollection(input, converter, apiVersion);
   const item = output.item[0];
   assert.equal(item.request.url.variable[0].value, "");
   assert.equal(item.response[0].originalRequest.url.variable[0].value, "");
@@ -131,7 +154,7 @@ test("examples honor constants and tuples and optional parameters start disabled
   } } } };
   const before = structuredClone(input);
   const converter = (await import("openapi-to-postmanv2")).default;
-  const output = await generateCollection(input, converter);
+  const output = await generateCollection(input, converter, apiVersion);
   const request = output.item[0].request;
   const body = JSON.parse(request.body.raw);
   assert.equal(body.kind, "sms");
@@ -163,7 +186,7 @@ test("tuple entries that reference a component get that component's example", as
   } } } };
   const before = structuredClone(input);
   const converter = (await import("openapi-to-postmanv2")).default;
-  const body = JSON.parse((await generateCollection(input, converter)).item[0].request.body.raw);
+  const body = JSON.parse((await generateCollection(input, converter, apiVersion)).item[0].request.body.raw);
   assert.deepEqual(body.events, ["*"]);
   assert.deepEqual(body.direct, ["*"]);
   assert.deepEqual(input, before);
@@ -178,7 +201,7 @@ test("email examples satisfy lookaheads without overriding authored values or co
   } } } };
   const before = structuredClone(input);
   const converter = (await import("openapi-to-postmanv2")).default;
-  const output = await generateCollection(input, converter);
+  const output = await generateCollection(input, converter, apiVersion);
   const example = JSON.parse(output.item[0].request.body.raw).email;
   assert.equal(example, "person@example.com");
   assert.match(example, new RegExp(email.pattern));
@@ -209,7 +232,7 @@ test("response examples omit forbidden properties and use valid date-time and ur
   };
   input.paths["/v1/projects/count"].get.responses["200"].content["application/json"] = { schema: { $ref: "#/components/schemas/Problem" } };
   const before = structuredClone(input);
-  const output = await generateCollection(input, (await import("openapi-to-postmanv2")).default);
+  const output = await generateCollection(input, (await import("openapi-to-postmanv2")).default, apiVersion);
   const body = JSON.parse(output.item[0].response[0].body);
   assert.deepEqual(Object.keys(body).sort(), ["code", "createdAt", "schemaUrl"]);
   assert.equal(body.createdAt, "2000-01-01T00:00:00Z");
@@ -251,7 +274,7 @@ test("allOf examples use a union alternative compatible with sibling branches", 
     } },
   ] } };
   const before = structuredClone(input);
-  const output = await generateCollection(input, (await import("openapi-to-postmanv2")).default);
+  const output = await generateCollection(input, (await import("openapi-to-postmanv2")).default, apiVersion);
   const body = JSON.parse(output.item[0].response[0].body);
   // The selection is by declaration order, so repeated runs pick the same branch.
   assert.equal(body.platform, "sms");
@@ -286,7 +309,7 @@ test("attachment examples contain two correctly framed parts with exact file siz
   operation.description = "Uploads exact attachment bytes.";
   operation.parameters = [{ in: "header", name: "Content-Length", schema: { type: "integer" } }];
   operation.requestBody = { required: true, content: { "multipart/related": { schema: { type: "string", format: "binary" } } } };
-  const output = await generateCollection(input, (await import("openapi-to-postmanv2")).default);
+  const output = await generateCollection(input, (await import("openapi-to-postmanv2")).default, apiVersion);
   const item = output.item[0];
   assert.match(item.request.description, /Uploads exact attachment bytes/);
   assert.ok(!item.request.description.includes("[object Object]"));
@@ -317,7 +340,7 @@ test("isolated CLI reproduces patterned examples", async (t) => {
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "openapi"));
   await mkdir(join(root, "config"));
-  await writeFile(join(root, "config/sdk.json"), '{"environment":"production","schemaPath":"openapi/openapi.json"}');
+  await writeFile(join(root, "config/sdk.json"), JSON.stringify({ environment: "production", apiVersion, schemaPath: "openapi/openapi.json" }));
   const input = structuredClone(schema);
   input.paths["/v1/projects/count"].get.parameters = [{ name: "trace", in: "query", schema: { type: "string", pattern: "^[a-f0-9]{32}$" } }];
   await writeFile(join(root, "openapi/openapi.json"), JSON.stringify(input));
@@ -327,6 +350,7 @@ test("isolated CLI reproduces patterned examples", async (t) => {
   run();
   assert.equal(await readFile(join(root, "postman/collection.json"), "utf8"), first);
   assert.ok(!first.includes("not-for-generation"));
+  assert.deepEqual(JSON.parse(first).item[0].request.header.find((header) => header.key === "Photon-Version"), { key: "Photon-Version", value: apiVersion });
 });
 
 test("example names fit Postman's limit and end at a whole entry, word or character", () => {

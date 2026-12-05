@@ -20,7 +20,11 @@ uses the first union alternative, in declaration order, that is compatible with
 the sibling branches. It also intersects enums and omits optional properties
 that a closed sibling forbids. These changes only narrow the example to values
 the original `allOf` accepts. If no alternative is compatible, the `allOf` is
-left unchanged and the source check reports it. Optional parameters start disabled.
+left unchanged and the source check reports it. Optional parameters start disabled,
+except `Photon-Version`: every request and every saved example's request sends,
+enabled, the API date that `config/sdk.json` pins for the SDKs, also where the
+operation doesn't declare the header, so Postman selects the same contract as
+the SDKs of the release.
 Credential fields and credential-shaped values in generated request/response
 examples are emptied, including URL variables; saved schema values are untouched.
 Every `Idempotency-Key` header, matched in any letter case, is set to Postman's
@@ -41,7 +45,10 @@ Postman calculates it. Optional query examples must remain disabled. A
 `{{$guid}}` header is validated as a fixed valid UUID, which is never saved.
 The check also fails when an `Idempotency-Key` header, in any letter case and
 in a request or saved example, is anything but an enabled `{{$guid}}`, and when
-any request, saved request or saved response header holds a literal UUID.
+any request, saved request or saved response header holds a literal UUID. With
+the date from `config/sdk.json`, which the command line always reads, it also
+fails when a request or saved request lacks exactly one enabled
+`Photon-Version` header with that date.
 Schema validity alone is not enough here: the contract's UUID pattern accepts
 the maximum UUID, and Postman's secret scanner treats a literal UUID in a public
 workspace as a credential and replaces it.

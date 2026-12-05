@@ -1,7 +1,7 @@
 # This file is generated from openapi/rpc-manifest.json. Do not edit.
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import ConfigDict, Field, TypeAdapter
 from pydantic.experimental.missing_sentinel import MISSING
@@ -32,18 +32,11 @@ class AssignSmsLineCampaignPath(BaseModel):
     resource_id: str = Field(alias="resourceId")
 
 
-class AssignSmsLineCampaignHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class AssignSmsLineCampaignInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.AssignSmsLineCampaignRequest
     path: AssignSmsLineCampaignPath
-    headers: AssignSmsLineCampaignHeader
 
 
 class AssignVoiceLineProfilePath(BaseModel):
@@ -115,7 +108,7 @@ class ChangePlanPath(BaseModel):
 class ChangePlanHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class ChangePlanInput(BaseModel):
@@ -123,7 +116,7 @@ class ChangePlanInput(BaseModel):
 
     body: models.ChangePlanRequest
     path: ChangePlanPath
-    headers: ChangePlanHeader
+    headers: ChangePlanHeader | None = None
 
 
 class CheckOrganizationDeletionPath(BaseModel):
@@ -196,18 +189,11 @@ class CommitAgentProfileAvatarPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class CommitAgentProfileAvatarHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class CommitAgentProfileAvatarInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.CommitAgentProfileAvatarRequest
     path: CommitAgentProfileAvatarPath
-    headers: CommitAgentProfileAvatarHeader
 
 
 class CommitOrganizationAvatarPath(BaseModel):
@@ -240,7 +226,7 @@ class ConfigureVoiceProfileOutboundPath(BaseModel):
 class ConfigureVoiceProfileOutboundHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class ConfigureVoiceProfileOutboundInput(BaseModel):
@@ -248,7 +234,7 @@ class ConfigureVoiceProfileOutboundInput(BaseModel):
 
     body: models.ConfigureVoiceProfileOutboundRequest
     path: ConfigureVoiceProfileOutboundPath
-    headers: ConfigureVoiceProfileOutboundHeader
+    headers: ConfigureVoiceProfileOutboundHeader | None = None
 
 
 class ConnectEmailDomainPath(BaseModel):
@@ -260,7 +246,7 @@ class ConnectEmailDomainPath(BaseModel):
 class ConnectEmailDomainHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class ConnectEmailDomainInput(BaseModel):
@@ -268,7 +254,7 @@ class ConnectEmailDomainInput(BaseModel):
 
     body: models.ConnectEmailDomainRequest
     path: ConnectEmailDomainPath
-    headers: ConnectEmailDomainHeader
+    headers: ConnectEmailDomainHeader | None = None
 
 
 class ConnectTelegramBotPath(BaseModel):
@@ -280,7 +266,7 @@ class ConnectTelegramBotPath(BaseModel):
 class ConnectTelegramBotHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class ConnectTelegramBotInput(BaseModel):
@@ -288,7 +274,7 @@ class ConnectTelegramBotInput(BaseModel):
 
     body: models.ConnectTelegramBotRequest
     path: ConnectTelegramBotPath
-    headers: ConnectTelegramBotHeader
+    headers: ConnectTelegramBotHeader | None = None
 
 
 class CountFilteredVerificationCodesPath(BaseModel):
@@ -487,12 +473,6 @@ class CreateAgentProfileAvatarUploadInput(BaseModel):
     path: CreateAgentProfileAvatarUploadPath
 
 
-class CreateAppInstallationRequestInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    body: models.CreateAppInstallationRequestRequest
-
-
 class CreateDefaultVoiceProfilePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -613,7 +593,7 @@ class CreateOrGetSpacePath(BaseModel):
 class CreateOrGetSpaceHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="idempotency-key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateOrGetSpaceInput(BaseModel):
@@ -621,7 +601,7 @@ class CreateOrGetSpaceInput(BaseModel):
 
     body: models.CreateOrGetSpaceRequest
     path: CreateOrGetSpacePath
-    headers: CreateOrGetSpaceHeader
+    headers: CreateOrGetSpaceHeader | None = None
 
 
 class CreateOrGetUserPath(BaseModel):
@@ -646,7 +626,7 @@ class CreateProjectPath(BaseModel):
 class CreateProjectHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateProjectInput(BaseModel):
@@ -654,7 +634,7 @@ class CreateProjectInput(BaseModel):
 
     body: models.CreateProjectRequest
     path: CreateProjectPath
-    headers: CreateProjectHeader
+    headers: CreateProjectHeader | None = None
 
 
 class CreateProjectApiKeyPath(BaseModel):
@@ -666,7 +646,7 @@ class CreateProjectApiKeyPath(BaseModel):
 class CreateProjectApiKeyHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateProjectApiKeyInput(BaseModel):
@@ -674,7 +654,7 @@ class CreateProjectApiKeyInput(BaseModel):
 
     body: models.CreateProjectApiKeyRequest
     path: CreateProjectApiKeyPath
-    headers: CreateProjectApiKeyHeader
+    headers: CreateProjectApiKeyHeader | None = None
 
 
 class CreateServiceIdentityPath(BaseModel):
@@ -718,6 +698,27 @@ class CreateServiceIdentityApiKeyInput(BaseModel):
     headers: CreateServiceIdentityApiKeyHeader | None = None
 
 
+class CreateServiceIdentityM2MClientPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+    service_identity_id: str = Field(alias="serviceIdentityId")
+
+
+class CreateServiceIdentityM2MClientHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
+
+
+class CreateServiceIdentityM2MClientInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.CreateServiceIdentityM2MClientRequest
+    path: CreateServiceIdentityM2MClientPath
+    headers: CreateServiceIdentityM2MClientHeader | None = None
+
+
 class CreateSharedLineAssignmentPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -727,7 +728,7 @@ class CreateSharedLineAssignmentPath(BaseModel):
 class CreateSharedLineAssignmentHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateSharedLineAssignmentInput(BaseModel):
@@ -735,7 +736,48 @@ class CreateSharedLineAssignmentInput(BaseModel):
 
     body: models.CreateSharedLineAssignmentRequest
     path: CreateSharedLineAssignmentPath
-    headers: CreateSharedLineAssignmentHeader
+    headers: CreateSharedLineAssignmentHeader | None = None
+
+
+class CreateTenDlcBrandPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organization_id")
+
+
+class CreateTenDlcBrandHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    idempotency_key: str = Field(alias="Idempotency-Key")
+
+
+class CreateTenDlcBrandInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.CreateTenDlcBrandRequest
+    path: CreateTenDlcBrandPath
+    headers: CreateTenDlcBrandHeader
+
+
+class CreateTenDlcCampaignPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    brand_id: str = Field(alias="brandId")
+    organization_id: str = Field(alias="organization_id")
+
+
+class CreateTenDlcCampaignHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    idempotency_key: str = Field(alias="Idempotency-Key")
+
+
+class CreateTenDlcCampaignInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.CreateTenDlcCampaignRequest
+    path: CreateTenDlcCampaignPath
+    headers: CreateTenDlcCampaignHeader
 
 
 class CreateVoiceProfilePath(BaseModel):
@@ -760,7 +802,7 @@ class CreateWebhookDestinationPath(BaseModel):
 class CreateWebhookDestinationHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateWebhookDestinationInput(BaseModel):
@@ -768,7 +810,7 @@ class CreateWebhookDestinationInput(BaseModel):
 
     body: models.CreateWebhookDestinationRequest
     path: CreateWebhookDestinationPath
-    headers: CreateWebhookDestinationHeader
+    headers: CreateWebhookDestinationHeader | None = None
 
 
 class CreateWhatsappSharedLineAssignmentPath(BaseModel):
@@ -780,7 +822,7 @@ class CreateWhatsappSharedLineAssignmentPath(BaseModel):
 class CreateWhatsappSharedLineAssignmentHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateWhatsappSharedLineAssignmentInput(BaseModel):
@@ -788,7 +830,7 @@ class CreateWhatsappSharedLineAssignmentInput(BaseModel):
 
     body: models.CreateWhatsappSharedLineAssignmentRequest
     path: CreateWhatsappSharedLineAssignmentPath
-    headers: CreateWhatsappSharedLineAssignmentHeader
+    headers: CreateWhatsappSharedLineAssignmentHeader | None = None
 
 
 class CreateWhatsappVoipSenderPath(BaseModel):
@@ -800,7 +842,7 @@ class CreateWhatsappVoipSenderPath(BaseModel):
 class CreateWhatsappVoipSenderHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateWhatsappVoipSenderInput(BaseModel):
@@ -808,7 +850,7 @@ class CreateWhatsappVoipSenderInput(BaseModel):
 
     body: models.CreateWhatsappVoipSenderRequest
     path: CreateWhatsappVoipSenderPath
-    headers: CreateWhatsappVoipSenderHeader
+    headers: CreateWhatsappVoipSenderHeader | None = None
 
 
 class DeleteAccountInput(BaseModel):
@@ -841,17 +883,31 @@ class DeleteProjectPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class DeleteProjectHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class DeleteProjectInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: DeleteProjectPath
-    headers: DeleteProjectHeader
+
+
+class DeleteServiceIdentityCredentialPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+    service_identity_id: str = Field(alias="serviceIdentityId")
+    credential_id: str = Field(alias="credentialId")
+
+
+class DeleteServiceIdentityCredentialHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    if_match: str | MISSING = Field(default=MISSING, alias="if-match")
+
+
+class DeleteServiceIdentityCredentialInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: DeleteServiceIdentityCredentialPath
+    headers: DeleteServiceIdentityCredentialHeader | None = None
 
 
 class DeleteVoiceProfilePath(BaseModel):
@@ -964,17 +1020,10 @@ class DisconnectWhatsappBusinessAccountPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class DisconnectWhatsappBusinessAccountHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class DisconnectWhatsappBusinessAccountInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: DisconnectWhatsappBusinessAccountPath
-    headers: DisconnectWhatsappBusinessAccountHeader
 
 
 class DownloadAttachmentPath(BaseModel):
@@ -1058,6 +1107,31 @@ class GetDefaultVoiceProfileInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: GetDefaultVoiceProfilePath
+
+
+class GetDeveloperOtelQuerySchemaPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+
+
+class GetDeveloperOtelQuerySchemaInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetDeveloperOtelQuerySchemaPath
+
+
+class GetDeveloperTracePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+    trace_id: str = Field(alias="traceId")
+
+
+class GetDeveloperTraceInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetDeveloperTracePath
 
 
 class GetEffectiveTermsPath(BaseModel):
@@ -1353,6 +1427,20 @@ class GetServiceIdentityInput(BaseModel):
     path: GetServiceIdentityPath
 
 
+class GetServiceIdentityCredentialPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+    service_identity_id: str = Field(alias="serviceIdentityId")
+    credential_id: str = Field(alias="credentialId")
+
+
+class GetServiceIdentityCredentialInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetServiceIdentityCredentialPath
+
+
 class GetSharedLineAssignmentPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -1411,6 +1499,19 @@ class GetSsoSubscriptionInput(BaseModel):
     path: GetSsoSubscriptionPath
 
 
+class GetTenDlcBrandPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    brand_id: str = Field(alias="brandId")
+    organization_id: str = Field(alias="organization_id")
+
+
+class GetTenDlcBrandInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetTenDlcBrandPath
+
+
 class GetTenDlcBrandOtpPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -1422,6 +1523,19 @@ class GetTenDlcBrandOtpInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: GetTenDlcBrandOtpPath
+
+
+class GetTenDlcCampaignPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    campaign_id: str = Field(alias="campaignId")
+    organization_id: str = Field(alias="organization_id")
+
+
+class GetTenDlcCampaignInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetTenDlcCampaignPath
 
 
 class GetUserPath(BaseModel):
@@ -1629,6 +1743,66 @@ class ListCreditActivityInput(BaseModel):
 
     path: ListCreditActivityPath
     query: ListCreditActivityQuery | None = None
+
+
+class ListDeveloperOtelLogsPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+
+
+class ListDeveloperOtelLogsQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    from_: str = Field(alias="from")
+    to: str = Field(alias="to")
+    severity_text: str | MISSING = Field(default=MISSING, alias="severityText")
+    minimum_severity_number: int | MISSING = Field(default=MISSING, alias="minimumSeverityNumber")
+    body_contains: str | MISSING = Field(default=MISSING, alias="bodyContains")
+    trace_id: str | MISSING = Field(default=MISSING, alias="traceId")
+    span_id: str | MISSING = Field(default=MISSING, alias="spanId")
+    limit: int | MISSING = Field(default=MISSING, alias="limit")
+    offset: int | MISSING = Field(default=MISSING, alias="offset")
+
+
+class ListDeveloperOtelLogsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: ListDeveloperOtelLogsPath
+    query: ListDeveloperOtelLogsQuery
+
+
+class ListDeveloperTracesPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+
+
+class ListDeveloperTracesQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    from_: str = Field(alias="from")
+    to: str = Field(alias="to")
+    request_id: str | MISSING = Field(default=MISSING, alias="requestId")
+    api_key_id: str | MISSING = Field(default=MISSING, alias="apiKeyId")
+    route: str | MISSING = Field(default=MISSING, alias="route")
+    http_method: str | MISSING = Field(default=MISSING, alias="httpMethod")
+    http_status_code: int | MISSING = Field(default=MISSING, alias="httpStatusCode")
+    http_status_class: models.ListDeveloperTracesHttpStatusClassParam | MISSING = Field(
+        default=MISSING, alias="httpStatusClass"
+    )
+    status: models.ListDeveloperTracesStatusParam | MISSING = Field(default=MISSING, alias="status")
+    type: models.ListDeveloperTracesTypeParam | MISSING = Field(default=MISSING, alias="type")
+    minimum_duration_ms: int | MISSING = Field(default=MISSING, alias="minimumDurationMs")
+    limit: int | MISSING = Field(default=MISSING, alias="limit")
+    offset: int | MISSING = Field(default=MISSING, alias="offset")
+
+
+class ListDeveloperTracesInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: ListDeveloperTracesPath
+    query: ListDeveloperTracesQuery
 
 
 class ListEmailRecommendationsPath(BaseModel):
@@ -2047,6 +2221,83 @@ class ListSpacesInput(BaseModel):
     query: ListSpacesQuery | None = None
 
 
+class ListTenDlcBrandsPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organization_id")
+
+
+class ListTenDlcBrandsQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+    status: str | MISSING = Field(default=MISSING, alias="status")
+
+
+class ListTenDlcBrandsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: ListTenDlcBrandsPath
+    query: ListTenDlcBrandsQuery | None = None
+
+
+class ListTenDlcCampaignReviewHistoryPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    campaign_id: str = Field(alias="campaignId")
+    organization_id: str = Field(alias="organization_id")
+
+
+class ListTenDlcCampaignReviewHistoryQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+
+
+class ListTenDlcCampaignReviewHistoryInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: ListTenDlcCampaignReviewHistoryPath
+    query: ListTenDlcCampaignReviewHistoryQuery | None = None
+
+
+class ListTenDlcCampaignsPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organization_id")
+
+
+class ListTenDlcCampaignsQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    brand_id: str | MISSING = Field(default=MISSING, alias="brandId")
+    cursor: str | MISSING = Field(default=MISSING, alias="cursor")
+    limit: int | MISSING = Field(default=MISSING, alias="limit")
+    status: models.ListTenDlcCampaignsStatusParam | MISSING = Field(default=MISSING, alias="status")
+    use_cases: str | MISSING = Field(default=MISSING, alias="useCases")
+
+
+class ListTenDlcCampaignsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: ListTenDlcCampaignsPath
+    query: ListTenDlcCampaignsQuery | None = None
+
+
+class ListTenDlcCampaignUseCasesPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organization_id")
+
+
+class ListTenDlcCampaignUseCasesInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: ListTenDlcCampaignUseCasesPath
+
+
 class ListUsersPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -2175,10 +2426,18 @@ class ListWhatsappAccountPhoneNumbersPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
+class ListWhatsappAccountPhoneNumbersQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+
+
 class ListWhatsappAccountPhoneNumbersInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: ListWhatsappAccountPhoneNumbersPath
+    query: ListWhatsappAccountPhoneNumbersQuery | None = None
 
 
 class ListWhatsappSharedLineAssignmentsPath(BaseModel):
@@ -2212,14 +2471,14 @@ class MarkMessageReadPath(BaseModel):
 class MarkMessageReadHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="idempotency-key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class MarkMessageReadInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: MarkMessageReadPath
-    headers: MarkMessageReadHeader
+    headers: MarkMessageReadHeader | None = None
 
 
 class PreviewOrganizationChangePath(BaseModel):
@@ -2264,7 +2523,7 @@ class ProvisionImessageDedicatedLinePath(BaseModel):
 class ProvisionImessageDedicatedLineHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class ProvisionImessageDedicatedLineInput(BaseModel):
@@ -2272,7 +2531,7 @@ class ProvisionImessageDedicatedLineInput(BaseModel):
 
     body: models.ProvisionImessageDedicatedLineRequest
     path: ProvisionImessageDedicatedLinePath
-    headers: ProvisionImessageDedicatedLineHeader
+    headers: ProvisionImessageDedicatedLineHeader | None = None
 
 
 class ProvisionWhatsappDedicatedLinePath(BaseModel):
@@ -2284,7 +2543,7 @@ class ProvisionWhatsappDedicatedLinePath(BaseModel):
 class ProvisionWhatsappDedicatedLineHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class ProvisionWhatsappDedicatedLineInput(BaseModel):
@@ -2292,7 +2551,7 @@ class ProvisionWhatsappDedicatedLineInput(BaseModel):
 
     body: models.ProvisionWhatsappDedicatedLineRequest
     path: ProvisionWhatsappDedicatedLinePath
-    headers: ProvisionWhatsappDedicatedLineHeader
+    headers: ProvisionWhatsappDedicatedLineHeader | None = None
 
 
 class PurchaseSmsNumberPath(BaseModel):
@@ -2304,7 +2563,7 @@ class PurchaseSmsNumberPath(BaseModel):
 class PurchaseSmsNumberHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class PurchaseSmsNumberInput(BaseModel):
@@ -2312,7 +2571,7 @@ class PurchaseSmsNumberInput(BaseModel):
 
     body: models.PurchaseSmsNumberRequest
     path: PurchaseSmsNumberPath
-    headers: PurchaseSmsNumberHeader
+    headers: PurchaseSmsNumberHeader | None = None
 
 
 class QueryMessageMetricsPath(BaseModel):
@@ -2326,12 +2585,6 @@ class QueryMessageMetricsInput(BaseModel):
 
     body: models.ClickHouseSqlQueryRequest
     path: QueryMessageMetricsPath
-
-
-class RedeemAppInstallationDeliveryInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    body: models.RedeemAppInstallationDeliveryRequest
 
 
 class RefreshOrganizationSsoConnectionPath(BaseModel):
@@ -2504,17 +2757,31 @@ class ResetAgentProfileAvatarPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class ResetAgentProfileAvatarHeader(BaseModel):
+class ResetAgentProfileAvatarInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: ResetAgentProfileAvatarPath
+
+
+class ResubmitTenDlcCampaignPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    campaign_id: str = Field(alias="campaignId")
+    organization_id: str = Field(alias="organization_id")
+
+
+class ResubmitTenDlcCampaignHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     idempotency_key: str = Field(alias="Idempotency-Key")
 
 
-class ResetAgentProfileAvatarInput(BaseModel):
+class ResubmitTenDlcCampaignInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    path: ResetAgentProfileAvatarPath
-    headers: ResetAgentProfileAvatarHeader
+    body: models.ResubmitTenDlcCampaignRequest
+    path: ResubmitTenDlcCampaignPath
+    headers: ResubmitTenDlcCampaignHeader
 
 
 class RetryOrganizationConnectionSyncPath(BaseModel):
@@ -2536,18 +2803,11 @@ class RetryWebhookDeliveryPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class RetryWebhookDeliveryHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class RetryWebhookDeliveryInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.RetryWebhookDeliveryRequest
     path: RetryWebhookDeliveryPath
-    headers: RetryWebhookDeliveryHeader
 
 
 class RevokeAccountServiceKeyPath(BaseModel):
@@ -2601,6 +2861,26 @@ class RevokeOrganizationInvitationInput(BaseModel):
     headers: RevokeOrganizationInvitationHeader
 
 
+class RevokeOrganizationOauthClientPreviousSecretPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+    client_id: str = Field(alias="clientId")
+
+
+class RevokeOrganizationOauthClientPreviousSecretHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    if_match: str | MISSING = Field(default=MISSING, alias="if-match")
+
+
+class RevokeOrganizationOauthClientPreviousSecretInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: RevokeOrganizationOauthClientPreviousSecretPath
+    headers: RevokeOrganizationOauthClientPreviousSecretHeader | None = None
+
+
 class RevokeProjectApiKeyPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -2608,17 +2888,31 @@ class RevokeProjectApiKeyPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class RevokeProjectApiKeyHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class RevokeProjectApiKeyInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: RevokeProjectApiKeyPath
-    headers: RevokeProjectApiKeyHeader
+
+
+class RevokeServiceIdentityCredentialPreviousSecretPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+    service_identity_id: str = Field(alias="serviceIdentityId")
+    credential_id: str = Field(alias="credentialId")
+
+
+class RevokeServiceIdentityCredentialPreviousSecretHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    if_match: str | MISSING = Field(default=MISSING, alias="if-match")
+
+
+class RevokeServiceIdentityCredentialPreviousSecretInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: RevokeServiceIdentityCredentialPreviousSecretPath
+    headers: RevokeServiceIdentityCredentialPreviousSecretHeader | None = None
 
 
 class RotateOrganizationOauthClientSecretPath(BaseModel):
@@ -2643,6 +2937,29 @@ class RotateOrganizationOauthClientSecretInput(BaseModel):
     headers: RotateOrganizationOauthClientSecretHeader
 
 
+class RotateServiceIdentityCredentialSecretPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+    service_identity_id: str = Field(alias="serviceIdentityId")
+    credential_id: str = Field(alias="credentialId")
+
+
+class RotateServiceIdentityCredentialSecretHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    idempotency_key: str = Field(alias="Idempotency-Key")
+    if_match: str | MISSING = Field(default=MISSING, alias="if-match")
+
+
+class RotateServiceIdentityCredentialSecretInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.RotateServiceIdentityCredentialSecretRequest
+    path: RotateServiceIdentityCredentialSecretPath
+    headers: RotateServiceIdentityCredentialSecretHeader
+
+
 class RotateVoiceProfileOutboundCredentialPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -2653,7 +2970,7 @@ class RotateVoiceProfileOutboundCredentialPath(BaseModel):
 class RotateVoiceProfileOutboundCredentialHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class RotateVoiceProfileOutboundCredentialInput(BaseModel):
@@ -2661,7 +2978,7 @@ class RotateVoiceProfileOutboundCredentialInput(BaseModel):
 
     body: models.RotateVoiceProfileOutboundCredentialRequest
     path: RotateVoiceProfileOutboundCredentialPath
-    headers: RotateVoiceProfileOutboundCredentialHeader
+    headers: RotateVoiceProfileOutboundCredentialHeader | None = None
 
 
 class RotateWebhookSigningSecretPath(BaseModel):
@@ -2674,7 +2991,7 @@ class RotateWebhookSigningSecretPath(BaseModel):
 class RotateWebhookSigningSecretHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class RotateWebhookSigningSecretInput(BaseModel):
@@ -2682,7 +2999,7 @@ class RotateWebhookSigningSecretInput(BaseModel):
 
     body: models.RotateWebhookSigningSecretRequest
     path: RotateWebhookSigningSecretPath
-    headers: RotateWebhookSigningSecretHeader
+    headers: RotateWebhookSigningSecretHeader | None = None
 
 
 class SendMessagePath(BaseModel):
@@ -2694,7 +3011,7 @@ class SendMessagePath(BaseModel):
 class SendMessageHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="idempotency-key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class SendMessageInput(BaseModel):
@@ -2702,7 +3019,7 @@ class SendMessageInput(BaseModel):
 
     body: models.SendMessageRequest
     path: SendMessagePath
-    headers: SendMessageHeader
+    headers: SendMessageHeader | None = None
 
 
 class SetSpaceTypingPath(BaseModel):
@@ -2806,18 +3123,11 @@ class UnassignSmsLineCampaignQuery(BaseModel):
     expected_version: float = Field(alias="expectedVersion")
 
 
-class UnassignSmsLineCampaignHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class UnassignSmsLineCampaignInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: UnassignSmsLineCampaignPath
     query: UnassignSmsLineCampaignQuery
-    headers: UnassignSmsLineCampaignHeader
 
 
 class UnassignVoiceLineProfilePath(BaseModel):
@@ -2859,18 +3169,11 @@ class UpdateAgentProfilePath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class UpdateAgentProfileHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class UpdateAgentProfileInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.UpdateAgentProfileRequest
     path: UpdateAgentProfilePath
-    headers: UpdateAgentProfileHeader
 
 
 class UpdateDefaultVoiceProfilePath(BaseModel):
@@ -2980,18 +3283,11 @@ class UpdateProjectPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class UpdateProjectHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class UpdateProjectInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.UpdateProjectRequest
     path: UpdateProjectPath
-    headers: UpdateProjectHeader
 
 
 class UpdateProjectApiKeyPath(BaseModel):
@@ -3001,18 +3297,11 @@ class UpdateProjectApiKeyPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class UpdateProjectApiKeyHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class UpdateProjectApiKeyInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.UpdateProjectApiKeyRequest
     path: UpdateProjectApiKeyPath
-    headers: UpdateProjectApiKeyHeader
 
 
 class UpdateServiceIdentityPath(BaseModel):
@@ -3034,6 +3323,48 @@ class UpdateServiceIdentityInput(BaseModel):
     body: models.UpdateServiceIdentityRequest
     path: UpdateServiceIdentityPath
     headers: UpdateServiceIdentityHeader
+
+
+class UpdateTenDlcBrandPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    brand_id: str = Field(alias="brandId")
+    organization_id: str = Field(alias="organization_id")
+
+
+class UpdateTenDlcBrandHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    idempotency_key: str = Field(alias="Idempotency-Key")
+
+
+class UpdateTenDlcBrandInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.UpdateTenDlcBrandRequest
+    path: UpdateTenDlcBrandPath
+    headers: UpdateTenDlcBrandHeader
+
+
+class UpdateTenDlcCampaignPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    campaign_id: str = Field(alias="campaignId")
+    organization_id: str = Field(alias="organization_id")
+
+
+class UpdateTenDlcCampaignHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    idempotency_key: str = Field(alias="Idempotency-Key")
+
+
+class UpdateTenDlcCampaignInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.UpdateTenDlcCampaignRequest
+    path: UpdateTenDlcCampaignPath
+    headers: UpdateTenDlcCampaignHeader
 
 
 class UpdateVoiceProfilePath(BaseModel):
@@ -3085,18 +3416,11 @@ class UpdateWebhookDestinationPath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
-class UpdateWebhookDestinationHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class UpdateWebhookDestinationInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.UpdateWebhookDestinationRequest
     path: UpdateWebhookDestinationPath
-    headers: UpdateWebhookDestinationHeader
 
 
 class UploadAttachmentPath(BaseModel):
@@ -3108,15 +3432,16 @@ class UploadAttachmentPath(BaseModel):
 class UploadAttachmentHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="idempotency-key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class UploadAttachmentInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: UploadFile
+    metadata: dict[str, Any] | None = None
     path: UploadAttachmentPath
-    headers: UploadAttachmentHeader
+    headers: UploadAttachmentHeader | None = None
 
 
 class VerifyTenDlcBrandOtpPath(BaseModel):
@@ -3146,6 +3471,7 @@ _OP_ACCEPT_ORGANIZATION_INVITATION = OperationSpec(
     path="/v1/organizations/invitations/accept",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3161,7 +3487,7 @@ _OP_ASSIGN_SMS_LINE_CAMPAIGN = OperationSpec(
     method="PUT",
     path="/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3226,6 +3552,7 @@ _OP_CANCEL_SSO_SUBSCRIPTION = OperationSpec(
     path="/v1/organizations/{organizationId}/sso/subscription/cancel",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -3240,7 +3567,8 @@ _OP_CHANGE_PLAN = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/billing/projects/{projectId}/purchase",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3288,6 +3616,7 @@ _OP_CLOSE_ORGANIZATION = OperationSpec(
     path="/v1/organizations/{organizationId}",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=("application/problem+json",),
     success_responses={
@@ -3301,6 +3630,7 @@ _OP_COMMIT_ACCOUNT_PROFILE_PICTURE = OperationSpec(
     path="/v1/account/profile-picture",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3316,7 +3646,7 @@ _OP_COMMIT_AGENT_PROFILE_AVATAR = OperationSpec(
     method="PUT",
     path="/v1/projects/{projectId}/agent-profile/avatar",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3333,6 +3663,7 @@ _OP_COMMIT_ORGANIZATION_AVATAR = OperationSpec(
     path="/v1/organizations/{organizationId}/avatar/commit",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3348,7 +3679,8 @@ _OP_CONFIGURE_VOICE_PROFILE_OUTBOUND = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3365,7 +3697,8 @@ _OP_CONNECT_EMAIL_DOMAIN = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/platforms/email/domains",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3381,7 +3714,8 @@ _OP_CONNECT_TELEGRAM_BOT = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/platforms/telegram/bots",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3504,6 +3838,7 @@ _OP_CREATE_ACCOUNT_SERVICE_KEY = OperationSpec(
     path="/v1/account/service-keys",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3530,22 +3865,6 @@ _OP_CREATE_AGENT_PROFILE_AVATAR_UPLOAD = OperationSpec(
     },
 )
 
-_OP_CREATE_APP_INSTALLATION_REQUEST = OperationSpec(
-    operation_id="createAppInstallationRequest",
-    method="POST",
-    path="/v1/installation-requests",
-    safe=False,
-    idempotency_key_required=False,
-    request_media_type="application/json",
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "201": TypeAdapter(models.CreateAppInstallationRequestResponse),
-    },
-)
-
 _OP_CREATE_DEFAULT_VOICE_PROFILE = OperationSpec(
     operation_id="createDefaultVoiceProfile",
     method="PUT",
@@ -3569,6 +3888,7 @@ _OP_CREATE_ORGANIZATION = OperationSpec(
     path="/v1/organizations",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3601,6 +3921,7 @@ _OP_CREATE_ORGANIZATION_INVITATION = OperationSpec(
     path="/v1/organizations/{organizationId}/invitations",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3617,6 +3938,7 @@ _OP_CREATE_ORGANIZATION_OAUTH_CLIENT = OperationSpec(
     path="/v1/organizations/{organizationId}/oauth/clients",
     safe=False,
     idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3634,6 +3956,7 @@ _OP_CREATE_ORGANIZATION_PAYMENT_METHOD_CHECKOUT = OperationSpec(
     path="/v1/organizations/{organizationId}/billing/checkout",
     safe=False,
     idempotency_key_required=False,
+    idempotent=True,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -3664,7 +3987,8 @@ _OP_CREATE_OR_GET_SPACE = OperationSpec(
     method="POST",
     path="/v1/projects/{id}/spaces",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3698,7 +4022,8 @@ _OP_CREATE_PROJECT = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/projects",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3715,7 +4040,8 @@ _OP_CREATE_PROJECT_API_KEY = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/api-keys",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3732,6 +4058,7 @@ _OP_CREATE_SERVICE_IDENTITY = OperationSpec(
     path="/v1/organizations/{organizationId}/service-identities",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3748,6 +4075,7 @@ _OP_CREATE_SERVICE_IDENTITY_API_KEY = OperationSpec(
     path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys",
     safe=False,
     idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3759,12 +4087,31 @@ _OP_CREATE_SERVICE_IDENTITY_API_KEY = OperationSpec(
     },
 )
 
+_OP_CREATE_SERVICE_IDENTITY_M2M_CLIENT = OperationSpec(
+    operation_id="createServiceIdentityM2MClient",
+    method="POST",
+    path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/m2m-clients",
+    safe=False,
+    idempotency_key_required=False,
+    idempotent=True,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.CreateServiceIdentityM2MClientResponse),
+        "201": TypeAdapter(models.CreateServiceIdentityM2MClientCreatedResponse),
+    },
+)
+
 _OP_CREATE_SHARED_LINE_ASSIGNMENT = OperationSpec(
     operation_id="createSharedLineAssignment",
     method="POST",
     path="/v1/projects/{projectId}/platforms/imessage/assignments",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3772,6 +4119,40 @@ _OP_CREATE_SHARED_LINE_ASSIGNMENT = OperationSpec(
     ),
     success_responses={
         "201": TypeAdapter(models.SharedLineAssignment),
+    },
+)
+
+_OP_CREATE_TEN_DLC_BRAND = OperationSpec(
+    operation_id="createTenDlcBrand",
+    method="POST",
+    path="/v1/organizations/{organization_id}/10dlc/brands",
+    safe=False,
+    idempotency_key_required=True,
+    idempotent=True,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "202": TypeAdapter(models.CreateTenDlcBrandResponse),
+    },
+)
+
+_OP_CREATE_TEN_DLC_CAMPAIGN = OperationSpec(
+    operation_id="createTenDlcCampaign",
+    method="POST",
+    path="/v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns",
+    safe=False,
+    idempotency_key_required=True,
+    idempotent=True,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "202": TypeAdapter(models.CreateTenDlcCampaignResponse),
     },
 )
 
@@ -3796,7 +4177,8 @@ _OP_CREATE_WEBHOOK_DESTINATION = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/webhooks/destinations",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3812,7 +4194,8 @@ _OP_CREATE_WHATSAPP_SHARED_LINE_ASSIGNMENT = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/platforms/whatsapp/assignments",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3828,7 +4211,8 @@ _OP_CREATE_WHATSAPP_VOIP_SENDER = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/platforms/whatsapp-business/account/senders",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3871,13 +4255,25 @@ _OP_DELETE_PROJECT = OperationSpec(
     method="DELETE",
     path="/v1/projects/{projectId}",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     accept_media_types=(
         "application/json",
         "application/problem+json",
     ),
     success_responses={
         "200": TypeAdapter(models.Project),
+    },
+)
+
+_OP_DELETE_SERVICE_IDENTITY_CREDENTIAL = OperationSpec(
+    operation_id="deleteServiceIdentityCredential",
+    method="DELETE",
+    path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}",
+    safe=False,
+    idempotency_key_required=False,
+    accept_media_types=("application/problem+json",),
+    success_responses={
+        "204": None,
     },
 )
 
@@ -3975,6 +4371,7 @@ _OP_DISABLE_ORGANIZATION_SSO = OperationSpec(
     path="/v1/auth/organizations/{organizationId}/sso/disable",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3990,7 +4387,7 @@ _OP_DISCONNECT_WHATSAPP_BUSINESS_ACCOUNT = OperationSpec(
     method="DELETE",
     path="/v1/projects/{projectId}/platforms/whatsapp-business/account",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -4118,6 +4515,36 @@ _OP_GET_DEFAULT_VOICE_PROFILE = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.VoiceProfile),
+    },
+)
+
+_OP_GET_DEVELOPER_OTEL_QUERY_SCHEMA = OperationSpec(
+    operation_id="getDeveloperOtelQuerySchema",
+    method="GET",
+    path="/v1/projects/{projectId}/developer/otel/query",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.GetDeveloperOtelQuerySchemaResponse),
+    },
+)
+
+_OP_GET_DEVELOPER_TRACE = OperationSpec(
+    operation_id="getDeveloperTrace",
+    method="GET",
+    path="/v1/projects/{projectId}/developer/otel/traces/{traceId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.GetDeveloperTraceResponse),
     },
 )
 
@@ -4452,6 +4879,21 @@ _OP_GET_SERVICE_IDENTITY = OperationSpec(
     },
 )
 
+_OP_GET_SERVICE_IDENTITY_CREDENTIAL = OperationSpec(
+    operation_id="getServiceIdentityCredential",
+    method="GET",
+    path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.GetServiceIdentityCredentialResponse),
+    },
+)
+
 _OP_GET_SHARED_LINE_ASSIGNMENT = OperationSpec(
     operation_id="getSharedLineAssignment",
     method="GET",
@@ -4513,6 +4955,21 @@ _OP_GET_SSO_SUBSCRIPTION = OperationSpec(
     },
 )
 
+_OP_GET_TEN_DLC_BRAND = OperationSpec(
+    operation_id="getTenDlcBrand",
+    method="GET",
+    path="/v1/organizations/{organization_id}/10dlc/brands/{brandId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.GetTenDlcBrandResponse),
+    },
+)
+
 _OP_GET_TEN_DLC_BRAND_OTP = OperationSpec(
     operation_id="getTenDlcBrandOtp",
     method="GET",
@@ -4525,6 +4982,21 @@ _OP_GET_TEN_DLC_BRAND_OTP = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.GetTenDlcBrandOtpResponse),
+    },
+)
+
+_OP_GET_TEN_DLC_CAMPAIGN = OperationSpec(
+    operation_id="getTenDlcCampaign",
+    method="GET",
+    path="/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.GetTenDlcCampaignResponse),
     },
 )
 
@@ -4655,6 +5127,7 @@ _OP_LEAVE_ORGANIZATION = OperationSpec(
     path="/v1/organizations/{organizationId}/leave",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -4722,6 +5195,36 @@ _OP_LIST_CREDIT_ACTIVITY = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.ListCreditActivityResponse),
+    },
+)
+
+_OP_LIST_DEVELOPER_OTEL_LOGS = OperationSpec(
+    operation_id="listDeveloperOtelLogs",
+    method="GET",
+    path="/v1/projects/{projectId}/developer/otel/logs",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListDeveloperOtelLogsResponse),
+    },
+)
+
+_OP_LIST_DEVELOPER_TRACES = OperationSpec(
+    operation_id="listDeveloperTraces",
+    method="GET",
+    path="/v1/projects/{projectId}/developer/otel/traces",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListDeveloperTracesResponse),
     },
 )
 
@@ -5085,6 +5588,66 @@ _OP_LIST_SPACES = OperationSpec(
     },
 )
 
+_OP_LIST_TEN_DLC_BRANDS = OperationSpec(
+    operation_id="listTenDlcBrands",
+    method="GET",
+    path="/v1/organizations/{organization_id}/10dlc/brands",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListTenDlcBrandsResponse),
+    },
+)
+
+_OP_LIST_TEN_DLC_CAMPAIGN_REVIEW_HISTORY = OperationSpec(
+    operation_id="listTenDlcCampaignReviewHistory",
+    method="GET",
+    path="/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListTenDlcCampaignReviewHistoryResponse),
+    },
+)
+
+_OP_LIST_TEN_DLC_CAMPAIGNS = OperationSpec(
+    operation_id="listTenDlcCampaigns",
+    method="GET",
+    path="/v1/organizations/{organization_id}/10dlc/campaigns",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListTenDlcCampaignsResponse),
+    },
+)
+
+_OP_LIST_TEN_DLC_CAMPAIGN_USE_CASES = OperationSpec(
+    operation_id="listTenDlcCampaignUseCases",
+    method="GET",
+    path="/v1/organizations/{organization_id}/10dlc/campaign-use-cases",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListTenDlcCampaignUseCasesResponse),
+    },
+)
+
 _OP_LIST_USERS = OperationSpec(
     operation_id="listUsers",
     method="GET",
@@ -5210,7 +5773,8 @@ _OP_MARK_MESSAGE_READ = OperationSpec(
     method="POST",
     path="/v1/projects/{id}/messages/{messageId}/read",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -5273,7 +5837,8 @@ _OP_PROVISION_IMESSAGE_DEDICATED_LINE = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/platforms/imessage/dedicated",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5289,7 +5854,8 @@ _OP_PROVISION_WHATSAPP_DEDICATED_LINE = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/platforms/whatsapp/dedicated",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5305,7 +5871,8 @@ _OP_PURCHASE_SMS_NUMBER = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/platforms/sms/numbers",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5329,22 +5896,6 @@ _OP_QUERY_MESSAGE_METRICS = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.QueryMessageMetricsResponse),
-    },
-)
-
-_OP_REDEEM_APP_INSTALLATION_DELIVERY = OperationSpec(
-    operation_id="redeemAppInstallationDelivery",
-    method="POST",
-    path="/v1/installation-requests/redeem",
-    safe=False,
-    idempotency_key_required=False,
-    request_media_type="application/json",
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.AppInstallationClient),
     },
 )
 
@@ -5447,6 +5998,7 @@ _OP_REMOVE_ORGANIZATION_AVATAR = OperationSpec(
     path="/v1/organizations/{organizationId}/avatar",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5463,6 +6015,7 @@ _OP_REMOVE_ORGANIZATION_MEMBER = OperationSpec(
     path="/v1/organizations/{organizationId}/members/{memberAccountId}",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5496,6 +6049,7 @@ _OP_RESEND_ORGANIZATION_INVITATION = OperationSpec(
     path="/v1/organizations/{organizationId}/invitations/{invitationId}/resend",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -5511,6 +6065,7 @@ _OP_RESET_ACCOUNT_PROFILE_PICTURE = OperationSpec(
     path="/v1/account/profile-picture",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -5525,13 +6080,30 @@ _OP_RESET_AGENT_PROFILE_AVATAR = OperationSpec(
     method="DELETE",
     path="/v1/projects/{projectId}/agent-profile/avatar",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     accept_media_types=(
         "application/json",
         "application/problem+json",
     ),
     success_responses={
         "200": TypeAdapter(models.AgentProfile),
+    },
+)
+
+_OP_RESUBMIT_TEN_DLC_CAMPAIGN = OperationSpec(
+    operation_id="resubmitTenDlcCampaign",
+    method="POST",
+    path="/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit",
+    safe=False,
+    idempotency_key_required=True,
+    idempotent=True,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "202": TypeAdapter(models.ResubmitTenDlcCampaignResponse),
     },
 )
 
@@ -5555,7 +6127,7 @@ _OP_RETRY_WEBHOOK_DELIVERY = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/webhooks/destinations/{destinationId}/retries",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5572,6 +6144,7 @@ _OP_REVOKE_ACCOUNT_SERVICE_KEY = OperationSpec(
     path="/v1/account/service-keys/{serviceKeyId}",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -5599,6 +6172,7 @@ _OP_REVOKE_ORGANIZATION_INVITATION = OperationSpec(
     path="/v1/organizations/{organizationId}/invitations/{invitationId}/revoke",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -5608,12 +6182,27 @@ _OP_REVOKE_ORGANIZATION_INVITATION = OperationSpec(
     },
 )
 
+_OP_REVOKE_ORGANIZATION_OAUTH_CLIENT_PREVIOUS_SECRET = OperationSpec(
+    operation_id="revokeOrganizationOauthClientPreviousSecret",
+    method="POST",
+    path="/v1/organizations/{organizationId}/oauth/clients/{clientId}/revoke-previous-secret",
+    safe=False,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.RevokeOrganizationOauthClientPreviousSecretResponse),
+    },
+)
+
 _OP_REVOKE_PROJECT_API_KEY = OperationSpec(
     operation_id="revokeProjectApiKey",
     method="DELETE",
     path="/v1/projects/{projectId}/api-keys/{apiKeyId}",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -5623,12 +6212,28 @@ _OP_REVOKE_PROJECT_API_KEY = OperationSpec(
     },
 )
 
+_OP_REVOKE_SERVICE_IDENTITY_CREDENTIAL_PREVIOUS_SECRET = OperationSpec(
+    operation_id="revokeServiceIdentityCredentialPreviousSecret",
+    method="POST",
+    path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke-previous-secret",
+    safe=False,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.RevokeServiceIdentityCredentialPreviousSecretResponse),
+    },
+)
+
 _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET = OperationSpec(
     operation_id="rotateOrganizationOauthClientSecret",
     method="POST",
     path="/v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5639,12 +6244,30 @@ _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET = OperationSpec(
     },
 )
 
+_OP_ROTATE_SERVICE_IDENTITY_CREDENTIAL_SECRET = OperationSpec(
+    operation_id="rotateServiceIdentityCredentialSecret",
+    method="POST",
+    path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret",
+    safe=False,
+    idempotency_key_required=True,
+    idempotent=True,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.RotateServiceIdentityCredentialSecretResponse),
+    },
+)
+
 _OP_ROTATE_VOICE_PROFILE_OUTBOUND_CREDENTIAL = OperationSpec(
     operation_id="rotateVoiceProfileOutboundCredential",
     method="POST",
     path="/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5660,7 +6283,8 @@ _OP_ROTATE_WEBHOOK_SIGNING_SECRET = OperationSpec(
     method="POST",
     path="/v1/projects/{projectId}/webhooks/destinations/{destinationId}/secret-rotations",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5676,7 +6300,8 @@ _OP_SEND_MESSAGE = OperationSpec(
     method="POST",
     path="/v1/projects/{id}/messages",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5725,6 +6350,7 @@ _OP_SUBSCRIBE_SSO = OperationSpec(
     path="/v1/organizations/{organizationId}/sso/subscription",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5741,6 +6367,7 @@ _OP_TRANSFER_ORGANIZATION_OWNERSHIP = OperationSpec(
     path="/v1/organizations/{organizationId}/transfer-ownership",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5757,6 +6384,7 @@ _OP_TRIGGER_TEN_DLC_BRAND_OTP = OperationSpec(
     path="/v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -5771,7 +6399,7 @@ _OP_UNASSIGN_SMS_LINE_CAMPAIGN = OperationSpec(
     method="DELETE",
     path="/v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -5800,6 +6428,7 @@ _OP_UPDATE_ACCOUNT = OperationSpec(
     path="/v1/account",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5815,7 +6444,7 @@ _OP_UPDATE_AGENT_PROFILE = OperationSpec(
     method="PATCH",
     path="/v1/projects/{projectId}/agent-profile",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5864,6 +6493,7 @@ _OP_UPDATE_ORGANIZATION = OperationSpec(
     path="/v1/organizations/{organizationId}",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5880,6 +6510,7 @@ _OP_UPDATE_ORGANIZATION_MEMBER_ROLE = OperationSpec(
     path="/v1/organizations/{organizationId}/members/{memberAccountId}",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5927,7 +6558,7 @@ _OP_UPDATE_PROJECT = OperationSpec(
     method="PATCH",
     path="/v1/projects/{projectId}",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5943,7 +6574,7 @@ _OP_UPDATE_PROJECT_API_KEY = OperationSpec(
     method="PATCH",
     path="/v1/projects/{projectId}/api-keys/{apiKeyId}",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5960,6 +6591,7 @@ _OP_UPDATE_SERVICE_IDENTITY = OperationSpec(
     path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5967,6 +6599,42 @@ _OP_UPDATE_SERVICE_IDENTITY = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.UpdateServiceIdentityResponse),
+    },
+)
+
+_OP_UPDATE_TEN_DLC_BRAND = OperationSpec(
+    operation_id="updateTenDlcBrand",
+    method="PATCH",
+    path="/v1/organizations/{organization_id}/10dlc/brands/{brandId}",
+    safe=False,
+    idempotency_key_required=True,
+    idempotent=True,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.UpdateTenDlcBrandResponse),
+        "202": TypeAdapter(models.UpdateTenDlcBrandResponse),
+    },
+)
+
+_OP_UPDATE_TEN_DLC_CAMPAIGN = OperationSpec(
+    operation_id="updateTenDlcCampaign",
+    method="PATCH",
+    path="/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}",
+    safe=False,
+    idempotency_key_required=True,
+    idempotent=True,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.UpdateTenDlcCampaignResponse),
+        "202": TypeAdapter(models.UpdateTenDlcCampaignResponse),
     },
 )
 
@@ -6023,7 +6691,7 @@ _OP_UPDATE_WEBHOOK_DESTINATION = OperationSpec(
     method="PATCH",
     path="/v1/projects/{projectId}/webhooks/destinations/{destinationId}",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -6039,7 +6707,8 @@ _OP_UPLOAD_ATTACHMENT = OperationSpec(
     method="POST",
     path="/v1/projects/{id}/attachments",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
+    idempotent=True,
     file_upload=True,
     accept_media_types=(
         "application/json",
@@ -6057,6 +6726,7 @@ _OP_VERIFY_TEN_DLC_BRAND_OTP = OperationSpec(
     path="/v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp",
     safe=False,
     idempotency_key_required=True,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -6075,7 +6745,7 @@ class SyncRawOrganizationsBillingResource:
     def change_plan(
         self, input: ChangePlanInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.TerminalBillingOperation | models.PendingBillingOperation]:
-        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. Supply the required Idempotency-Key header. Supply both organizationId and projectId to select the project within its organization."
+        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CHANGE_PLAN, payload, options)
 
@@ -6085,7 +6755,7 @@ class SyncRawOrganizationsBillingResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.CreateOrganizationPaymentMethodCheckoutResponse]:
-        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; supply one to make retries safe. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
+        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(
             _OP_CREATE_ORGANIZATION_PAYMENT_METHOD_CHECKOUT, payload, options
@@ -6176,7 +6846,7 @@ class SyncRawOrganizationsProjectsResource:
     def create(
         self, input: CreateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
-        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project."
+        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_PROJECT, payload, options)
 
@@ -6284,12 +6954,43 @@ class SyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_SERVICE_IDENTITY_API_KEY, payload, options)
 
+    def create_service_identity_m2m_client(
+        self, input: CreateServiceIdentityM2MClientInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[
+        models.CreateServiceIdentityM2MClientResponse
+        | models.CreateServiceIdentityM2MClientCreatedResponse
+    ]:
+        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_CREATE_SERVICE_IDENTITY_M2M_CLIENT, payload, options)
+
+    def create_ten_dlc_brand(
+        self, input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.CreateTenDlcBrandResponse]:
+        "Register a brand\n\nRegisters an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_CREATE_TEN_DLC_BRAND, payload, options)
+
+    def create_ten_dlc_campaign(
+        self, input: CreateTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.CreateTenDlcCampaignResponse]:
+        "Register a campaign\n\nCreates a campaign for an organization-owned brand, charges the non-refundable registration amount, and submits automatically after brand verification and qualification. The selected use cases are immutable after submission. Replay a pending request with the same body and Idempotency-Key."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_CREATE_TEN_DLC_CAMPAIGN, payload, options)
+
     def delete_organization_oauth_client(
         self, input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> RawResponse[None]:
         "Delete an organization OAuth client\n\nDeletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_DELETE_ORGANIZATION_OAUTH_CLIENT, payload, options)
+
+    def delete_service_identity_credential(
+        self, input: DeleteServiceIdentityCredentialInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Delete a Service Identity credential\n\nDeletes an API key or M2M client; this can't be undone. Its secrets stop working, and the tokens an M2M client obtained stop being accepted at once. A later read or delete answers 404."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_DELETE_SERVICE_IDENTITY_CREDENTIAL, payload, options)
 
     def get_current_organization(
         self,
@@ -6324,6 +7025,13 @@ class SyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_SERVICE_IDENTITY, payload, options)
 
+    def get_service_identity_credential(
+        self, input: GetServiceIdentityCredentialInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetServiceIdentityCredentialResponse]:
+        "Read a Service Identity credential\n\nReturns one API key or M2M client of a Service Identity, with its secret's last characters but never the secret. The ETag response header is the value its writes take in If-Match."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_SERVICE_IDENTITY_CREDENTIAL, payload, options)
+
     def get_sso_subscription(
         self, input: GetSsoSubscriptionInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.GetSsoSubscriptionResponse]:
@@ -6331,12 +7039,26 @@ class SyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_SSO_SUBSCRIPTION, payload, options)
 
+    def get_ten_dlc_brand(
+        self, input: GetTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetTenDlcBrandResponse]:
+        "Get a redacted brand\n\nReturns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_TEN_DLC_BRAND, payload, options)
+
     def get_ten_dlc_brand_otp(
         self, input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.GetTenDlcBrandOtpResponse]:
         "Get sole-proprietor OTP status\n\nReturns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_TEN_DLC_BRAND_OTP, payload, options)
+
+    def get_ten_dlc_campaign(
+        self, input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetTenDlcCampaignResponse]:
+        "Get a campaign\n\nReturns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_TEN_DLC_CAMPAIGN, payload, options)
 
     def leave_organization(
         self, input: LeaveOrganizationInput, *, options: RequestOptions | None = None
@@ -6396,6 +7118,34 @@ class SyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_SERVICE_IDENTITY_PERMISSIONS, payload, options)
 
+    def list_ten_dlc_brands(
+        self, input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListTenDlcBrandsResponse]:
+        "List brands\n\nLists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_LIST_TEN_DLC_BRANDS, payload, options)
+
+    def list_ten_dlc_campaign_review_history(
+        self, input: ListTenDlcCampaignReviewHistoryInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListTenDlcCampaignReviewHistoryResponse]:
+        "List campaign review history\n\nReturns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organization_id for the organization that owns the registration."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_LIST_TEN_DLC_CAMPAIGN_REVIEW_HISTORY, payload, options)
+
+    def list_ten_dlc_campaigns(
+        self, input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListTenDlcCampaignsResponse]:
+        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_LIST_TEN_DLC_CAMPAIGNS, payload, options)
+
+    def list_ten_dlc_campaign_use_cases(
+        self, input: ListTenDlcCampaignUseCasesInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListTenDlcCampaignUseCasesResponse]:
+        "List campaign use cases\n\nReturns the selectable messaging purposes and the allowed selection count. Campaign registration types are derived automatically from the brand profile and selected purposes."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_LIST_TEN_DLC_CAMPAIGN_USE_CASES, payload, options)
+
     def preview_organization_invitation(
         self, input: PreviewOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.PreviewOrganizationInvitationResponse]:
@@ -6424,12 +7174,43 @@ class SyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_RESEND_ORGANIZATION_INVITATION, payload, options)
 
+    def resubmit_ten_dlc_campaign(
+        self, input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ResubmitTenDlcCampaignResponse]:
+        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_RESUBMIT_TEN_DLC_CAMPAIGN, payload, options)
+
     def revoke_organization_invitation(
         self, input: RevokeOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RevokeOrganizationInvitationResponse]:
         "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REVOKE_ORGANIZATION_INVITATION, payload, options)
+
+    def revoke_organization_oauth_client_previous_secret(
+        self,
+        input: RevokeOrganizationOauthClientPreviousSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.RevokeOrganizationOauthClientPreviousSecretResponse]:
+        "End an organization OAuth client's previous secret\n\nEnds the previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            _OP_REVOKE_ORGANIZATION_OAUTH_CLIENT_PREVIOUS_SECRET, payload, options
+        )
+
+    def revoke_service_identity_credential_previous_secret(
+        self,
+        input: RevokeServiceIdentityCredentialPreviousSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.RevokeServiceIdentityCredentialPreviousSecretResponse]:
+        "End a Service Identity M2M client's previous secret\n\nEnds an M2M client's previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing. An API key answers 409."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            _OP_REVOKE_SERVICE_IDENTITY_CREDENTIAL_PREVIOUS_SECRET, payload, options
+        )
 
     def rotate_organization_oauth_client_secret(
         self,
@@ -6441,6 +7222,18 @@ class SyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(
             _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options
+        )
+
+    def rotate_service_identity_credential_secret(
+        self,
+        input: RotateServiceIdentityCredentialSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.RotateServiceIdentityCredentialSecretResponse]:
+        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            _OP_ROTATE_SERVICE_IDENTITY_CREDENTIAL_SECRET, payload, options
         )
 
     def subscribe_sso(
@@ -6492,6 +7285,20 @@ class SyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_SERVICE_IDENTITY, payload, options)
 
+    def update_ten_dlc_brand(
+        self, input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.UpdateTenDlcBrandResponse]:
+        "Correct a brand\n\nUpdates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_UPDATE_TEN_DLC_BRAND, payload, options)
+
+    def update_ten_dlc_campaign(
+        self, input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.UpdateTenDlcCampaignResponse]:
+        "Update a campaign\n\nUpdates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_UPDATE_TEN_DLC_CAMPAIGN, payload, options)
+
     def verify_ten_dlc_brand_otp(
         self, input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VerifyTenDlcBrandOtpResponse]:
@@ -6507,7 +7314,7 @@ class SyncRawProjectsPlatformsImessageAssignmentsResource:
     def create(
         self, input: CreateSharedLineAssignmentInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.SharedLineAssignment]:
-        "Create shared line assignment\n\nMaps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Requires the platforms:write permission bound to the project resource in the path."
+        "Create shared line assignment\n\nMaps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_SHARED_LINE_ASSIGNMENT, payload, options)
 
@@ -6547,7 +7354,7 @@ class SyncRawProjectsPlatformsResource:
     def assign_sms_line_campaign(
         self, input: AssignSmsLineCampaignInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Assign or replace SMS line campaign\n\nAttach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires a permanent Idempotency-Key and the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
+        "Assign or replace SMS line campaign\n\nAttach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_ASSIGN_SMS_LINE_CAMPAIGN, payload, options)
 
@@ -6580,21 +7387,21 @@ class SyncRawProjectsPlatformsResource:
     def configure_voice_profile_outbound(
         self, input: ConfigureVoiceProfileOutboundInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ConfigureVoiceProfileOutboundResponse]:
-        "Configure Voice outbound credential\n\nConfigures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project."
+        "Configure Voice outbound credential\n\nConfigures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable: an idempotent replay returns null for authentication.password, so if the initial response is lost the client must call POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CONFIGURE_VOICE_PROFILE_OUTBOUND, payload, options)
 
     def connect_email_domain(
         self, input: ConnectEmailDomainInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Connect email domain\n\nReserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. The Idempotency-Key is required and permanent: replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`."
+        "Connect email domain\n\nReserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CONNECT_EMAIL_DOMAIN, payload, options)
 
     def connect_telegram_bot(
         self, input: ConnectTelegramBotInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Connect Telegram bot\n\nStarts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. A matching Idempotency-Key replays its original operation before either conflict check, even after completion or while a newer setup is active. For a different key, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`."
+        "Connect Telegram bot\n\nStarts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): a matching key replays its original operation before either conflict check, even after completion or while a newer setup is active. Otherwise, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CONNECT_TELEGRAM_BOT, payload, options)
 
@@ -6637,14 +7444,14 @@ class SyncRawProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.SharedLineAssignment]:
-        "Create WhatsApp shared line assignment\n\nMaps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Requires the platforms:write permission bound to the project resource in the path."
+        "Create WhatsApp shared line assignment\n\nMaps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_WHATSAPP_SHARED_LINE_ASSIGNMENT, payload, options)
 
     def create_whatsapp_voip_sender(
         self, input: CreateWhatsappVoipSenderInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Create WhatsApp VoIP sender\n\nRegisters an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`."
+        "Create WhatsApp VoIP sender\n\nRegisters an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and request parameters returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_WHATSAPP_VOIP_SENDER, payload, options)
 
@@ -6675,7 +7482,7 @@ class SyncRawProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.Operation]:
-        "Disconnect WhatsApp Business account\n\nDisconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Requires Idempotency-Key. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`."
+        "Disconnect WhatsApp Business account\n\nDisconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_DISCONNECT_WHATSAPP_BUSINESS_ACCOUNT, payload, options)
 
@@ -6778,7 +7585,7 @@ class SyncRawProjectsPlatformsResource:
     def list_email_recommendations(
         self, input: ListEmailRecommendationsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.EmailRecommendations]:
-        "List email recommendations\n\nReads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until hasMore is false; observations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project."
+        "List email recommendations\n\nReads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until it is absent; domainObservations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_EMAIL_RECOMMENDATIONS, payload, options)
 
@@ -6846,7 +7653,7 @@ class SyncRawProjectsPlatformsResource:
     def list_whatsapp_account_phone_numbers(
         self, input: ListWhatsappAccountPhoneNumbersInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListWhatsappAccountPhoneNumbersResponse]:
-        "List WhatsApp account phone numbers\n\nLists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Requires platforms:read on the path project."
+        "List WhatsApp account phone numbers\n\nLists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Numbers are ordered by phoneNumberId and paged: follow nextPageToken until it is absent before concluding a number is not in the WABA. Requires platforms:read on the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_WHATSAPP_ACCOUNT_PHONE_NUMBERS, payload, options)
 
@@ -6863,21 +7670,21 @@ class SyncRawProjectsPlatformsResource:
     def provision_imessage_dedicated_line(
         self, input: ProvisionImessageDedicatedLineInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Provision dedicated iMessage line\n\nClaims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. The Idempotency-Key is required and permanent: repeating it returns the same operation forever. A further line always needs a NEW key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
+        "Provision dedicated iMessage line\n\nClaims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, and a further line needs a new key or no key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_PROVISION_IMESSAGE_DEDICATED_LINE, payload, options)
 
     def provision_whatsapp_dedicated_line(
         self, input: ProvisionWhatsappDedicatedLineInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Provision dedicated WhatsApp line\n\nProvisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. The Idempotency-Key is required and permanent. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
+        "Provision dedicated WhatsApp line\n\nProvisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_PROVISION_WHATSAPP_DEDICATED_LINE, payload, options)
 
     def purchase_sms_number(
         self, input: PurchaseSmsNumberInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        'Purchase SMS number\n\nBuys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. The Idempotency-Key is required and permanent: repeating it returns the same operation forever, never a second number. A further number always needs a NEW key, including while others are still running. An optional promotionCode is redeemed with the number\'s charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.'
+        'Purchase SMS number\n\nBuys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, never a second number. A further number needs a new key or no key, including while others are still running. An optional promotionCode is redeemed with the number\'s charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.'
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_PURCHASE_SMS_NUMBER, payload, options)
 
@@ -6927,7 +7734,7 @@ class SyncRawProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.RotateVoiceProfileOutboundCredentialResponse]:
-        "Rotate Voice outbound credential\n\nRotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project."
+        "Rotate Voice outbound credential\n\nRotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable: an idempotent replay returns null for password, so if the initial response is lost the client must call this endpoint again with a new Idempotency-Key and the current expectedVersion to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(
             _OP_ROTATE_VOICE_PROFILE_OUTBOUND_CREDENTIAL, payload, options
@@ -6936,7 +7743,7 @@ class SyncRawProjectsPlatformsResource:
     def unassign_sms_line_campaign(
         self, input: UnassignSmsLineCampaignInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Unassign SMS line campaign\n\nAny project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires a permanent Idempotency-Key and expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
+        "Unassign SMS line campaign\n\nAny project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UNASSIGN_SMS_LINE_CAMPAIGN, payload, options)
 
@@ -6988,7 +7795,7 @@ class SyncRawProjectsAgentProfileResource:
     def commit_avatar(
         self, input: CommitAgentProfileAvatarInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.AgentProfile]:
-        "Commit agent avatar\n\nCommits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile."
+        "Commit agent avatar\n\nCommits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_COMMIT_AGENT_PROFILE_AVATAR, payload, options)
 
@@ -7009,14 +7816,14 @@ class SyncRawProjectsAgentProfileResource:
     def reset_avatar(
         self, input: ResetAgentProfileAvatarInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.AgentProfile]:
-        "Reset agent avatar\n\nReplaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture. Supply the required Idempotency-Key header."
+        "Reset agent avatar\n\nReplaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_RESET_AGENT_PROFILE_AVATAR, payload, options)
 
     def update(
         self, input: UpdateAgentProfileInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.AgentProfile]:
-        "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project. Supply the required Idempotency-Key header."
+        "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_AGENT_PROFILE, payload, options)
 
@@ -7085,7 +7892,7 @@ class SyncRawProjectsResource:
     def create_or_get_space(
         self, input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.PlatformSpace]:
-        "Create or get a Space\n\nCreates or returns a project Space. Idempotency-Key is required for every platform and binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for 24 hours after workflow completion. Concurrent matching requests join the same operation; conflicting reuse returns 422 once its outcome is available. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input."
+        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_OR_GET_SPACE, payload, options)
 
@@ -7099,14 +7906,14 @@ class SyncRawProjectsResource:
     def create_project_api_key(
         self, input: CreateProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateProjectApiKeyResponse]:
-        "Create project API key\n\nCreates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in this response and in idempotent replays of it; store it securely because other reads never return it. The key is scoped to this project and does not grant account-level access. Supply the required Idempotency-Key header."
+        "Create project API key\n\nCreates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in the initial 201 response; idempotent replays within the non-sliding 24-hour Idempotency-Key retention window return 201 with secret set to null and Idempotent-Replayed: true, and a client that lost the first response must recreate the key because other reads never return it. Store it securely. The key is scoped to this project and does not grant account-level access."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_PROJECT_API_KEY, payload, options)
 
     def create_webhook_destination(
         self, input: CreateWebhookDestinationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateWebhookDestinationResponse]:
-        "Create webhook destination\n\nCreates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The response includes the signing secret, which is returned only in this response and in idempotent replays of it, never by destination reads; store it securely for signature verification. The API version must be selectable and selected event types must belong to that version's catalog. Supply the required Idempotency-Key header."
+        "Create webhook destination\n\nCreates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The initial 201 response includes the signing secret once, never in destination reads; store it securely for signature verification. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 201 with signingSecret set to null and Idempotent-Replayed: true without creating a second destination, and if the initial response is lost you must rotate the signing secret or recreate the destination. The API version must be selectable and selected event types must belong to that version's catalog."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_WEBHOOK_DESTINATION, payload, options)
 
@@ -7144,6 +7951,20 @@ class SyncRawProjectsResource:
         "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_ATTACHMENT, payload, options)
+
+    def get_developer_otel_query_schema(
+        self, input: GetDeveloperOtelQuerySchemaInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetDeveloperOtelQuerySchemaResponse]:
+        "Get the Developer OTel query schema\n\nReturns the logical tables and columns the advanced query endpoint can read, together with the supported SQL capabilities and request limits. Callers, especially agents, should read this schema instead of guessing column names."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_DEVELOPER_OTEL_QUERY_SCHEMA, payload, options)
+
+    def get_developer_trace(
+        self, input: GetDeveloperTraceInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetDeveloperTraceResponse]:
+        "Get a Developer trace\n\nReturns the complete Project-visible stored OTLP trace without rewriting Span fields or attributes."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_DEVELOPER_TRACE, payload, options)
 
     def get_message(
         self, input: GetMessageInput, *, options: RequestOptions | None = None
@@ -7200,6 +8021,20 @@ class SyncRawProjectsResource:
         "List attachments\n\nLists the Project's Attachment metadata, with optional time filters. An Attachment can be absent until its upload finishes, which advances its updatedAt; follow changes with updatedSince."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_ATTACHMENTS, payload, options)
+
+    def list_developer_otel_logs(
+        self, input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListDeveloperOtelLogsResponse]:
+        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_LIST_DEVELOPER_OTEL_LOGS, payload, options)
+
+    def list_developer_traces(
+        self, input: ListDeveloperTracesInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListDeveloperTracesResponse]:
+        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_LIST_DEVELOPER_TRACES, payload, options)
 
     def list_messages(
         self, input: ListMessagesInput, *, options: RequestOptions | None = None
@@ -7260,42 +8095,42 @@ class SyncRawProjectsResource:
     def mark_message_read(
         self, input: MarkMessageReadInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.MarkMessageReadResponse]:
-        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Requires Idempotency-Key. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
+        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_MARK_MESSAGE_READ, payload, options)
 
     def query_message_metrics(
         self, input: QueryMessageMetricsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.QueryMessageMetricsResponse]:
-        "Query metrics\n\nRuns read-only SQL over the Project's message_events or call_events table. Get the SQL schema for supported columns, capabilities, and limits."
+        "Query metrics\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_QUERY_MESSAGE_METRICS, payload, options)
 
     def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RetryWebhookDeliveryResponse]:
-        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
+        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_RETRY_WEBHOOK_DELIVERY, payload, options)
 
     def revoke_project_api_key(
         self, input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ProjectApiKeyResponse]:
-        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. Supply the required Idempotency-Key header."
+        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REVOKE_PROJECT_API_KEY, payload, options)
 
     def rotate_webhook_signing_secret(
         self, input: RotateWebhookSigningSecretInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RotateWebhookSigningSecretResponse]:
-        "Rotate webhook signing secret\n\nRotates the signing secret for the selected project's webhook destination and returns the new secret. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; it is returned only in this response and in idempotent replays of it, never by destination reads. Supply the required Idempotency-Key header."
+        "Rotate webhook signing secret\n\nRotates the signing secret for the selected project's webhook destination and returns the new secret once. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; destination reads never return it. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 200 with signingSecret set to null and Idempotent-Replayed: true without rotating again, and if the initial response is lost you must rotate the secret again with a new key."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_ROTATE_WEBHOOK_SIGNING_SECRET, payload, options)
 
     def send_message(
         self, input: SendMessageInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.SentMessage]:
-        "Send a Message\n\nSends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network."
+        "Send a Message\n\nSends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network. Accepts an optional Idempotency-Key scoped to the Project and sendMessage operation, retaining deduplication records for at least 24 hours; omitting it sends a new Message."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_SEND_MESSAGE, payload, options)
 
@@ -7316,28 +8151,28 @@ class SyncRawProjectsResource:
     def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
-        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted. Supply the required Idempotency-Key header."
+        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_PROJECT, payload, options)
 
     def update_project_api_key(
         self, input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ProjectApiKeyResponse]:
-        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding. Supply the required Idempotency-Key header."
+        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_PROJECT_API_KEY, payload, options)
 
     def update_webhook_destination(
         self, input: UpdateWebhookDestinationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.WebhookDestination]:
-        "Update webhook destination\n\nUpdates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation. Supply the required Idempotency-Key header."
+        "Update webhook destination\n\nUpdates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_WEBHOOK_DESTINATION, payload, options)
 
     def upload_attachment(
         self, input: UploadAttachmentInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Attachment]:
-        "Upload attachment\n\nUploads a file and returns its Attachment once ready to download."
+        "Upload attachment\n\nUploads a file and returns its Attachment once ready to download. When supplied, Idempotency-Key deduplicates uploads within the Project over the declared metadata and file bytes, retaining completed records for at least 24 hours; omitting it starts an independent upload."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True, exclude={"body"})
         payload["body"] = input.body
         return self._transport.request(_OP_UPLOAD_ATTACHMENT, payload, options)
@@ -7453,25 +8288,6 @@ class SyncRawAccountResource:
         return self._transport.request(_OP_UPDATE_OAUTH_GRANT, payload, options)
 
 
-class SyncRawSystemResource:
-    def __init__(self, transport: SyncTransport) -> None:
-        self._transport = transport
-
-    def create_app_installation_request(
-        self, input: CreateAppInstallationRequestInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.CreateAppInstallationRequestResponse]:
-        "Request app installation\n\nAuthenticates a registered app backend using a short-lived signed client assertion. Creates request metadata only; customer approval is still required."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_CREATE_APP_INSTALLATION_REQUEST, payload, options)
-
-    def redeem_app_installation_delivery(
-        self, input: RedeemAppInstallationDeliveryInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.AppInstallationClient]:
-        "Redeem installation code\n\nThe App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_REDEEM_APP_INSTALLATION_DELIVERY, payload, options)
-
-
 class SyncRawAuthDeviceResource:
     def __init__(self, transport: SyncTransport) -> None:
         self._transport = transport
@@ -7564,7 +8380,7 @@ class SyncOrganizationsBillingResource:
     def change_plan(
         self, input: ChangePlanInput, *, options: RequestOptions | None = None
     ) -> models.TerminalBillingOperation | models.PendingBillingOperation:
-        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. Supply the required Idempotency-Key header. Supply both organizationId and projectId to select the project within its organization."
+        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization."
         return (self._raw_resource.change_plan(input, options=options)).data
 
     def create_organization_payment_method_checkout(
@@ -7573,7 +8389,7 @@ class SyncOrganizationsBillingResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.CreateOrganizationPaymentMethodCheckoutResponse:
-        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; supply one to make retries safe. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
+        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
         return (
             self._raw_resource.create_organization_payment_method_checkout(input, options=options)
         ).data
@@ -7652,7 +8468,7 @@ class SyncOrganizationsProjectsResource:
     def create(
         self, input: CreateProjectInput, *, options: RequestOptions | None = None
     ) -> models.Project:
-        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project."
+        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
         return (self._raw_resource.create(input, options=options)).data
 
     def get_project_closure_status(
@@ -7746,11 +8562,38 @@ class SyncOrganizationsResource:
         "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
         return (self._raw_resource.create_service_identity_api_key(input, options=options)).data
 
+    def create_service_identity_m2m_client(
+        self, input: CreateServiceIdentityM2MClientInput, *, options: RequestOptions | None = None
+    ) -> (
+        models.CreateServiceIdentityM2MClientResponse
+        | models.CreateServiceIdentityM2MClientCreatedResponse
+    ):
+        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        return (self._raw_resource.create_service_identity_m2m_client(input, options=options)).data
+
+    def create_ten_dlc_brand(
+        self, input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> models.CreateTenDlcBrandResponse:
+        "Register a brand\n\nRegisters an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted."
+        return (self._raw_resource.create_ten_dlc_brand(input, options=options)).data
+
+    def create_ten_dlc_campaign(
+        self, input: CreateTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> models.CreateTenDlcCampaignResponse:
+        "Register a campaign\n\nCreates a campaign for an organization-owned brand, charges the non-refundable registration amount, and submits automatically after brand verification and qualification. The selected use cases are immutable after submission. Replay a pending request with the same body and Idempotency-Key."
+        return (self._raw_resource.create_ten_dlc_campaign(input, options=options)).data
+
     def delete_organization_oauth_client(
         self, input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> None:
         "Delete an organization OAuth client\n\nDeletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404."
         return (self._raw_resource.delete_organization_oauth_client(input, options=options)).data
+
+    def delete_service_identity_credential(
+        self, input: DeleteServiceIdentityCredentialInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Delete a Service Identity credential\n\nDeletes an API key or M2M client; this can't be undone. Its secrets stop working, and the tokens an M2M client obtained stop being accepted at once. A later read or delete answers 404."
+        return (self._raw_resource.delete_service_identity_credential(input, options=options)).data
 
     def get_current_organization(
         self,
@@ -7779,17 +8622,35 @@ class SyncOrganizationsResource:
         "Read a Service Identity\n\nReturns one Service Identity with its permissions, status and version. Any member can call it with account credentials. Send version as expectedVersion to updateServiceIdentity, or as expectedIdentityVersion when creating a credential."
         return (self._raw_resource.get_service_identity(input, options=options)).data
 
+    def get_service_identity_credential(
+        self, input: GetServiceIdentityCredentialInput, *, options: RequestOptions | None = None
+    ) -> models.GetServiceIdentityCredentialResponse:
+        "Read a Service Identity credential\n\nReturns one API key or M2M client of a Service Identity, with its secret's last characters but never the secret. The ETag response header is the value its writes take in If-Match."
+        return (self._raw_resource.get_service_identity_credential(input, options=options)).data
+
     def get_sso_subscription(
         self, input: GetSsoSubscriptionInput, *, options: RequestOptions | None = None
     ) -> models.GetSsoSubscriptionResponse:
         "Read SSO subscription\n\nReturns the organization's SSO subscription: its state, the current monthly price and billing period, whether a payment method must be added first, and whether SSO can be set up (canConfigure). Only Owners and Admins can call it, with account credentials. Send its amount, currency and currentPeriodEnd as the quote when subscribing."
         return (self._raw_resource.get_sso_subscription(input, options=options)).data
 
+    def get_ten_dlc_brand(
+        self, input: GetTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> models.GetTenDlcBrandResponse:
+        "Get a redacted brand\n\nReturns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration."
+        return (self._raw_resource.get_ten_dlc_brand(input, options=options)).data
+
     def get_ten_dlc_brand_otp(
         self, input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None
     ) -> models.GetTenDlcBrandOtpResponse:
         "Get sole-proprietor OTP status\n\nReturns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration."
         return (self._raw_resource.get_ten_dlc_brand_otp(input, options=options)).data
+
+    def get_ten_dlc_campaign(
+        self, input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> models.GetTenDlcCampaignResponse:
+        "Get a campaign\n\nReturns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration."
+        return (self._raw_resource.get_ten_dlc_campaign(input, options=options)).data
 
     def leave_organization(
         self, input: LeaveOrganizationInput, *, options: RequestOptions | None = None
@@ -7839,6 +8700,32 @@ class SyncOrganizationsResource:
         "List grantable Service Identity permissions\n\nThe permissions a Service Identity or installable app may be granted: the machine set of the current auth contract, sorted. Create, update, and app declarations accept exactly these values."
         return (self._raw_resource.list_service_identity_permissions(input, options=options)).data
 
+    def list_ten_dlc_brands(
+        self, input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None
+    ) -> models.ListTenDlcBrandsResponse:
+        "List brands\n\nLists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
+        return (self._raw_resource.list_ten_dlc_brands(input, options=options)).data
+
+    def list_ten_dlc_campaign_review_history(
+        self, input: ListTenDlcCampaignReviewHistoryInput, *, options: RequestOptions | None = None
+    ) -> models.ListTenDlcCampaignReviewHistoryResponse:
+        "List campaign review history\n\nReturns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organization_id for the organization that owns the registration."
+        return (
+            self._raw_resource.list_ten_dlc_campaign_review_history(input, options=options)
+        ).data
+
+    def list_ten_dlc_campaigns(
+        self, input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None
+    ) -> models.ListTenDlcCampaignsResponse:
+        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
+        return (self._raw_resource.list_ten_dlc_campaigns(input, options=options)).data
+
+    def list_ten_dlc_campaign_use_cases(
+        self, input: ListTenDlcCampaignUseCasesInput, *, options: RequestOptions | None = None
+    ) -> models.ListTenDlcCampaignUseCasesResponse:
+        "List campaign use cases\n\nReturns the selectable messaging purposes and the allowed selection count. Campaign registration types are derived automatically from the brand profile and selected purposes."
+        return (self._raw_resource.list_ten_dlc_campaign_use_cases(input, options=options)).data
+
     def preview_organization_invitation(
         self, input: PreviewOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.PreviewOrganizationInvitationResponse:
@@ -7863,11 +8750,43 @@ class SyncOrganizationsResource:
         "Resend an organization invitation\n\nEmails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and the required Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429."
         return (self._raw_resource.resend_organization_invitation(input, options=options)).data
 
+    def resubmit_ten_dlc_campaign(
+        self, input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> models.ResubmitTenDlcCampaignResponse:
+        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key."
+        return (self._raw_resource.resubmit_ten_dlc_campaign(input, options=options)).data
+
     def revoke_organization_invitation(
         self, input: RevokeOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.RevokeOrganizationInvitationResponse:
         "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds."
         return (self._raw_resource.revoke_organization_invitation(input, options=options)).data
+
+    def revoke_organization_oauth_client_previous_secret(
+        self,
+        input: RevokeOrganizationOauthClientPreviousSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.RevokeOrganizationOauthClientPreviousSecretResponse:
+        "End an organization OAuth client's previous secret\n\nEnds the previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing."
+        return (
+            self._raw_resource.revoke_organization_oauth_client_previous_secret(
+                input, options=options
+            )
+        ).data
+
+    def revoke_service_identity_credential_previous_secret(
+        self,
+        input: RevokeServiceIdentityCredentialPreviousSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.RevokeServiceIdentityCredentialPreviousSecretResponse:
+        "End a Service Identity M2M client's previous secret\n\nEnds an M2M client's previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing. An API key answers 409."
+        return (
+            self._raw_resource.revoke_service_identity_credential_previous_secret(
+                input, options=options
+            )
+        ).data
 
     def rotate_organization_oauth_client_secret(
         self,
@@ -7878,6 +8797,17 @@ class SyncOrganizationsResource:
         "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced."
         return (
             self._raw_resource.rotate_organization_oauth_client_secret(input, options=options)
+        ).data
+
+    def rotate_service_identity_credential_secret(
+        self,
+        input: RotateServiceIdentityCredentialSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.RotateServiceIdentityCredentialSecretResponse:
+        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409."
+        return (
+            self._raw_resource.rotate_service_identity_credential_secret(input, options=options)
         ).data
 
     def subscribe_sso(
@@ -7922,6 +8852,18 @@ class SyncOrganizationsResource:
         "Update a Service Identity\n\nChanges a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
         return (self._raw_resource.update_service_identity(input, options=options)).data
 
+    def update_ten_dlc_brand(
+        self, input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> models.UpdateTenDlcBrandResponse:
+        "Correct a brand\n\nUpdates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
+        return (self._raw_resource.update_ten_dlc_brand(input, options=options)).data
+
+    def update_ten_dlc_campaign(
+        self, input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> models.UpdateTenDlcCampaignResponse:
+        "Update a campaign\n\nUpdates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
+        return (self._raw_resource.update_ten_dlc_campaign(input, options=options)).data
+
     def verify_ten_dlc_brand_otp(
         self, input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None
     ) -> models.VerifyTenDlcBrandOtpResponse:
@@ -7936,7 +8878,7 @@ class SyncProjectsPlatformsImessageAssignmentsResource:
     def create(
         self, input: CreateSharedLineAssignmentInput, *, options: RequestOptions | None = None
     ) -> models.SharedLineAssignment:
-        "Create shared line assignment\n\nMaps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Requires the platforms:write permission bound to the project resource in the path."
+        "Create shared line assignment\n\nMaps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path."
         return (self._raw_resource.create(input, options=options)).data
 
     def get(
@@ -7972,7 +8914,7 @@ class SyncProjectsPlatformsResource:
     def assign_sms_line_campaign(
         self, input: AssignSmsLineCampaignInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Assign or replace SMS line campaign\n\nAttach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires a permanent Idempotency-Key and the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
+        "Assign or replace SMS line campaign\n\nAttach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
         return (self._raw_resource.assign_sms_line_campaign(input, options=options)).data
 
     def assign_voice_line_profile(
@@ -8001,19 +8943,19 @@ class SyncProjectsPlatformsResource:
     def configure_voice_profile_outbound(
         self, input: ConfigureVoiceProfileOutboundInput, *, options: RequestOptions | None = None
     ) -> models.ConfigureVoiceProfileOutboundResponse:
-        "Configure Voice outbound credential\n\nConfigures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project."
+        "Configure Voice outbound credential\n\nConfigures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable: an idempotent replay returns null for authentication.password, so if the initial response is lost the client must call POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project."
         return (self._raw_resource.configure_voice_profile_outbound(input, options=options)).data
 
     def connect_email_domain(
         self, input: ConnectEmailDomainInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Connect email domain\n\nReserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. The Idempotency-Key is required and permanent: replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`."
+        "Connect email domain\n\nReserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`."
         return (self._raw_resource.connect_email_domain(input, options=options)).data
 
     def connect_telegram_bot(
         self, input: ConnectTelegramBotInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Connect Telegram bot\n\nStarts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. A matching Idempotency-Key replays its original operation before either conflict check, even after completion or while a newer setup is active. For a different key, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`."
+        "Connect Telegram bot\n\nStarts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): a matching key replays its original operation before either conflict check, even after completion or while a newer setup is active. Otherwise, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`."
         return (self._raw_resource.connect_telegram_bot(input, options=options)).data
 
     def count_filtered_verification_codes(
@@ -8051,7 +8993,7 @@ class SyncProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.SharedLineAssignment:
-        "Create WhatsApp shared line assignment\n\nMaps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Requires the platforms:write permission bound to the project resource in the path."
+        "Create WhatsApp shared line assignment\n\nMaps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path."
         return (
             self._raw_resource.create_whatsapp_shared_line_assignment(input, options=options)
         ).data
@@ -8059,7 +9001,7 @@ class SyncProjectsPlatformsResource:
     def create_whatsapp_voip_sender(
         self, input: CreateWhatsappVoipSenderInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Create WhatsApp VoIP sender\n\nRegisters an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`."
+        "Create WhatsApp VoIP sender\n\nRegisters an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and request parameters returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`."
         return (self._raw_resource.create_whatsapp_voip_sender(input, options=options)).data
 
     def delete_voice_profile(
@@ -8086,7 +9028,7 @@ class SyncProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.Operation:
-        "Disconnect WhatsApp Business account\n\nDisconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Requires Idempotency-Key. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`."
+        "Disconnect WhatsApp Business account\n\nDisconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`."
         return (
             self._raw_resource.disconnect_whatsapp_business_account(input, options=options)
         ).data
@@ -8177,7 +9119,7 @@ class SyncProjectsPlatformsResource:
     def list_email_recommendations(
         self, input: ListEmailRecommendationsInput, *, options: RequestOptions | None = None
     ) -> models.EmailRecommendations:
-        "List email recommendations\n\nReads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until hasMore is false; observations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project."
+        "List email recommendations\n\nReads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until it is absent; domainObservations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project."
         return (self._raw_resource.list_email_recommendations(input, options=options)).data
 
     def list_filtered_verification_codes(
@@ -8236,7 +9178,7 @@ class SyncProjectsPlatformsResource:
     def list_whatsapp_account_phone_numbers(
         self, input: ListWhatsappAccountPhoneNumbersInput, *, options: RequestOptions | None = None
     ) -> models.ListWhatsappAccountPhoneNumbersResponse:
-        "List WhatsApp account phone numbers\n\nLists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Requires platforms:read on the path project."
+        "List WhatsApp account phone numbers\n\nLists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Numbers are ordered by phoneNumberId and paged: follow nextPageToken until it is absent before concluding a number is not in the WABA. Requires platforms:read on the path project."
         return (self._raw_resource.list_whatsapp_account_phone_numbers(input, options=options)).data
 
     def list_whatsapp_shared_line_assignments(
@@ -8253,19 +9195,19 @@ class SyncProjectsPlatformsResource:
     def provision_imessage_dedicated_line(
         self, input: ProvisionImessageDedicatedLineInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Provision dedicated iMessage line\n\nClaims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. The Idempotency-Key is required and permanent: repeating it returns the same operation forever. A further line always needs a NEW key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
+        "Provision dedicated iMessage line\n\nClaims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, and a further line needs a new key or no key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
         return (self._raw_resource.provision_imessage_dedicated_line(input, options=options)).data
 
     def provision_whatsapp_dedicated_line(
         self, input: ProvisionWhatsappDedicatedLineInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Provision dedicated WhatsApp line\n\nProvisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. The Idempotency-Key is required and permanent. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
+        "Provision dedicated WhatsApp line\n\nProvisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
         return (self._raw_resource.provision_whatsapp_dedicated_line(input, options=options)).data
 
     def purchase_sms_number(
         self, input: PurchaseSmsNumberInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        'Purchase SMS number\n\nBuys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. The Idempotency-Key is required and permanent: repeating it returns the same operation forever, never a second number. A further number always needs a NEW key, including while others are still running. An optional promotionCode is redeemed with the number\'s charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.'
+        'Purchase SMS number\n\nBuys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, never a second number. A further number needs a new key or no key, including while others are still running. An optional promotionCode is redeemed with the number\'s charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.'
         return (self._raw_resource.purchase_sms_number(input, options=options)).data
 
     def release_imessage_dedicated_line(
@@ -8309,7 +9251,7 @@ class SyncProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.RotateVoiceProfileOutboundCredentialResponse:
-        "Rotate Voice outbound credential\n\nRotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project."
+        "Rotate Voice outbound credential\n\nRotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable: an idempotent replay returns null for password, so if the initial response is lost the client must call this endpoint again with a new Idempotency-Key and the current expectedVersion to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project."
         return (
             self._raw_resource.rotate_voice_profile_outbound_credential(input, options=options)
         ).data
@@ -8317,7 +9259,7 @@ class SyncProjectsPlatformsResource:
     def unassign_sms_line_campaign(
         self, input: UnassignSmsLineCampaignInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Unassign SMS line campaign\n\nAny project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires a permanent Idempotency-Key and expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
+        "Unassign SMS line campaign\n\nAny project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
         return (self._raw_resource.unassign_sms_line_campaign(input, options=options)).data
 
     def unassign_voice_line_profile(
@@ -8363,7 +9305,7 @@ class SyncProjectsAgentProfileResource:
     def commit_avatar(
         self, input: CommitAgentProfileAvatarInput, *, options: RequestOptions | None = None
     ) -> models.AgentProfile:
-        "Commit agent avatar\n\nCommits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile."
+        "Commit agent avatar\n\nCommits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile."
         return (self._raw_resource.commit_avatar(input, options=options)).data
 
     def create_avatar_upload(
@@ -8381,13 +9323,13 @@ class SyncProjectsAgentProfileResource:
     def reset_avatar(
         self, input: ResetAgentProfileAvatarInput, *, options: RequestOptions | None = None
     ) -> models.AgentProfile:
-        "Reset agent avatar\n\nReplaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture. Supply the required Idempotency-Key header."
+        "Reset agent avatar\n\nReplaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture."
         return (self._raw_resource.reset_avatar(input, options=options)).data
 
     def update(
         self, input: UpdateAgentProfileInput, *, options: RequestOptions | None = None
     ) -> models.AgentProfile:
-        "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project. Supply the required Idempotency-Key header."
+        "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project."
         return (self._raw_resource.update(input, options=options)).data
 
 
@@ -8448,7 +9390,7 @@ class SyncProjectsResource:
     def create_or_get_space(
         self, input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None
     ) -> models.PlatformSpace:
-        "Create or get a Space\n\nCreates or returns a project Space. Idempotency-Key is required for every platform and binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for 24 hours after workflow completion. Concurrent matching requests join the same operation; conflicting reuse returns 422 once its outcome is available. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input."
+        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
         return (self._raw_resource.create_or_get_space(input, options=options)).data
 
     def create_or_get_user(
@@ -8460,13 +9402,13 @@ class SyncProjectsResource:
     def create_project_api_key(
         self, input: CreateProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> models.CreateProjectApiKeyResponse:
-        "Create project API key\n\nCreates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in this response and in idempotent replays of it; store it securely because other reads never return it. The key is scoped to this project and does not grant account-level access. Supply the required Idempotency-Key header."
+        "Create project API key\n\nCreates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in the initial 201 response; idempotent replays within the non-sliding 24-hour Idempotency-Key retention window return 201 with secret set to null and Idempotent-Replayed: true, and a client that lost the first response must recreate the key because other reads never return it. Store it securely. The key is scoped to this project and does not grant account-level access."
         return (self._raw_resource.create_project_api_key(input, options=options)).data
 
     def create_webhook_destination(
         self, input: CreateWebhookDestinationInput, *, options: RequestOptions | None = None
     ) -> models.CreateWebhookDestinationResponse:
-        "Create webhook destination\n\nCreates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The response includes the signing secret, which is returned only in this response and in idempotent replays of it, never by destination reads; store it securely for signature verification. The API version must be selectable and selected event types must belong to that version's catalog. Supply the required Idempotency-Key header."
+        "Create webhook destination\n\nCreates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The initial 201 response includes the signing secret once, never in destination reads; store it securely for signature verification. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 201 with signingSecret set to null and Idempotent-Replayed: true without creating a second destination, and if the initial response is lost you must rotate the signing secret or recreate the destination. The API version must be selectable and selected event types must belong to that version's catalog."
         return (self._raw_resource.create_webhook_destination(input, options=options)).data
 
     def delete(
@@ -8498,6 +9440,18 @@ class SyncProjectsResource:
     ) -> models.Attachment:
         "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         return (self._raw_resource.get_attachment(input, options=options)).data
+
+    def get_developer_otel_query_schema(
+        self, input: GetDeveloperOtelQuerySchemaInput, *, options: RequestOptions | None = None
+    ) -> models.GetDeveloperOtelQuerySchemaResponse:
+        "Get the Developer OTel query schema\n\nReturns the logical tables and columns the advanced query endpoint can read, together with the supported SQL capabilities and request limits. Callers, especially agents, should read this schema instead of guessing column names."
+        return (self._raw_resource.get_developer_otel_query_schema(input, options=options)).data
+
+    def get_developer_trace(
+        self, input: GetDeveloperTraceInput, *, options: RequestOptions | None = None
+    ) -> models.GetDeveloperTraceResponse:
+        "Get a Developer trace\n\nReturns the complete Project-visible stored OTLP trace without rewriting Span fields or attributes."
+        return (self._raw_resource.get_developer_trace(input, options=options)).data
 
     def get_message(
         self, input: GetMessageInput, *, options: RequestOptions | None = None
@@ -8546,6 +9500,18 @@ class SyncProjectsResource:
     ) -> models.AttachmentPage:
         "List attachments\n\nLists the Project's Attachment metadata, with optional time filters. An Attachment can be absent until its upload finishes, which advances its updatedAt; follow changes with updatedSince."
         return (self._raw_resource.list_attachments(input, options=options)).data
+
+    def list_developer_otel_logs(
+        self, input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None
+    ) -> models.ListDeveloperOtelLogsResponse:
+        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        return (self._raw_resource.list_developer_otel_logs(input, options=options)).data
+
+    def list_developer_traces(
+        self, input: ListDeveloperTracesInput, *, options: RequestOptions | None = None
+    ) -> models.ListDeveloperTracesResponse:
+        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        return (self._raw_resource.list_developer_traces(input, options=options)).data
 
     def list_messages(
         self, input: ListMessagesInput, *, options: RequestOptions | None = None
@@ -8598,37 +9564,37 @@ class SyncProjectsResource:
     def mark_message_read(
         self, input: MarkMessageReadInput, *, options: RequestOptions | None = None
     ) -> models.MarkMessageReadResponse:
-        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Requires Idempotency-Key. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
+        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
         return (self._raw_resource.mark_message_read(input, options=options)).data
 
     def query_message_metrics(
         self, input: QueryMessageMetricsInput, *, options: RequestOptions | None = None
     ) -> models.QueryMessageMetricsResponse:
-        "Query metrics\n\nRuns read-only SQL over the Project's message_events or call_events table. Get the SQL schema for supported columns, capabilities, and limits."
+        "Query metrics\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
         return (self._raw_resource.query_message_metrics(input, options=options)).data
 
     def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
     ) -> models.RetryWebhookDeliveryResponse:
-        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
+        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery."
         return (self._raw_resource.retry_webhook_delivery(input, options=options)).data
 
     def revoke_project_api_key(
         self, input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> models.ProjectApiKeyResponse:
-        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. Supply the required Idempotency-Key header."
+        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret."
         return (self._raw_resource.revoke_project_api_key(input, options=options)).data
 
     def rotate_webhook_signing_secret(
         self, input: RotateWebhookSigningSecretInput, *, options: RequestOptions | None = None
     ) -> models.RotateWebhookSigningSecretResponse:
-        "Rotate webhook signing secret\n\nRotates the signing secret for the selected project's webhook destination and returns the new secret. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; it is returned only in this response and in idempotent replays of it, never by destination reads. Supply the required Idempotency-Key header."
+        "Rotate webhook signing secret\n\nRotates the signing secret for the selected project's webhook destination and returns the new secret once. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; destination reads never return it. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 200 with signingSecret set to null and Idempotent-Replayed: true without rotating again, and if the initial response is lost you must rotate the secret again with a new key."
         return (self._raw_resource.rotate_webhook_signing_secret(input, options=options)).data
 
     def send_message(
         self, input: SendMessageInput, *, options: RequestOptions | None = None
     ) -> models.SentMessage:
-        "Send a Message\n\nSends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network."
+        "Send a Message\n\nSends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network. Accepts an optional Idempotency-Key scoped to the Project and sendMessage operation, retaining deduplication records for at least 24 hours; omitting it sends a new Message."
         return (self._raw_resource.send_message(input, options=options)).data
 
     def set_space_typing(
@@ -8646,25 +9612,25 @@ class SyncProjectsResource:
     def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> models.Project:
-        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted. Supply the required Idempotency-Key header."
+        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted."
         return (self._raw_resource.update(input, options=options)).data
 
     def update_project_api_key(
         self, input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> models.ProjectApiKeyResponse:
-        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding. Supply the required Idempotency-Key header."
+        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding."
         return (self._raw_resource.update_project_api_key(input, options=options)).data
 
     def update_webhook_destination(
         self, input: UpdateWebhookDestinationInput, *, options: RequestOptions | None = None
     ) -> models.WebhookDestination:
-        "Update webhook destination\n\nUpdates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation. Supply the required Idempotency-Key header."
+        "Update webhook destination\n\nUpdates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation."
         return (self._raw_resource.update_webhook_destination(input, options=options)).data
 
     def upload_attachment(
         self, input: UploadAttachmentInput, *, options: RequestOptions | None = None
     ) -> models.Attachment:
-        "Upload attachment\n\nUploads a file and returns its Attachment once ready to download."
+        "Upload attachment\n\nUploads a file and returns its Attachment once ready to download. When supplied, Idempotency-Key deduplicates uploads within the Project over the declared metadata and file bytes, retaining completed records for at least 24 hours; omitting it starts an independent upload."
         return (self._raw_resource.upload_attachment(input, options=options)).data
 
 
@@ -8757,23 +9723,6 @@ class SyncAccountResource:
         return (self._raw_resource.update_oauth_grant(input, options=options)).data
 
 
-class SyncSystemResource:
-    def __init__(self, transport: SyncTransport) -> None:
-        self._raw_resource = SyncRawSystemResource(transport)
-
-    def create_app_installation_request(
-        self, input: CreateAppInstallationRequestInput, *, options: RequestOptions | None = None
-    ) -> models.CreateAppInstallationRequestResponse:
-        "Request app installation\n\nAuthenticates a registered app backend using a short-lived signed client assertion. Creates request metadata only; customer approval is still required."
-        return (self._raw_resource.create_app_installation_request(input, options=options)).data
-
-    def redeem_app_installation_delivery(
-        self, input: RedeemAppInstallationDeliveryInput, *, options: RequestOptions | None = None
-    ) -> models.AppInstallationClient:
-        "Redeem installation code\n\nThe App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion."
-        return (self._raw_resource.redeem_app_installation_delivery(input, options=options)).data
-
-
 class SyncAuthDeviceResource:
     def __init__(self, transport: SyncTransport) -> None:
         self._raw_resource = SyncRawAuthDeviceResource(transport)
@@ -8852,7 +9801,7 @@ class AsyncRawOrganizationsBillingResource:
     async def change_plan(
         self, input: ChangePlanInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.TerminalBillingOperation | models.PendingBillingOperation]:
-        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. Supply the required Idempotency-Key header. Supply both organizationId and projectId to select the project within its organization."
+        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CHANGE_PLAN, payload, options)
 
@@ -8862,7 +9811,7 @@ class AsyncRawOrganizationsBillingResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.CreateOrganizationPaymentMethodCheckoutResponse]:
-        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; supply one to make retries safe. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
+        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_CREATE_ORGANIZATION_PAYMENT_METHOD_CHECKOUT, payload, options
@@ -8955,7 +9904,7 @@ class AsyncRawOrganizationsProjectsResource:
     async def create(
         self, input: CreateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
-        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project."
+        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_PROJECT, payload, options)
 
@@ -9065,12 +10014,47 @@ class AsyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_SERVICE_IDENTITY_API_KEY, payload, options)
 
+    async def create_service_identity_m2m_client(
+        self, input: CreateServiceIdentityM2MClientInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[
+        models.CreateServiceIdentityM2MClientResponse
+        | models.CreateServiceIdentityM2MClientCreatedResponse
+    ]:
+        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_CREATE_SERVICE_IDENTITY_M2M_CLIENT, payload, options
+        )
+
+    async def create_ten_dlc_brand(
+        self, input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.CreateTenDlcBrandResponse]:
+        "Register a brand\n\nRegisters an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_CREATE_TEN_DLC_BRAND, payload, options)
+
+    async def create_ten_dlc_campaign(
+        self, input: CreateTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.CreateTenDlcCampaignResponse]:
+        "Register a campaign\n\nCreates a campaign for an organization-owned brand, charges the non-refundable registration amount, and submits automatically after brand verification and qualification. The selected use cases are immutable after submission. Replay a pending request with the same body and Idempotency-Key."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_CREATE_TEN_DLC_CAMPAIGN, payload, options)
+
     async def delete_organization_oauth_client(
         self, input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> RawResponse[None]:
         "Delete an organization OAuth client\n\nDeletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_DELETE_ORGANIZATION_OAUTH_CLIENT, payload, options)
+
+    async def delete_service_identity_credential(
+        self, input: DeleteServiceIdentityCredentialInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Delete a Service Identity credential\n\nDeletes an API key or M2M client; this can't be undone. Its secrets stop working, and the tokens an M2M client obtained stop being accepted at once. A later read or delete answers 404."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_DELETE_SERVICE_IDENTITY_CREDENTIAL, payload, options
+        )
 
     async def get_current_organization(
         self,
@@ -9105,6 +10089,13 @@ class AsyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_SERVICE_IDENTITY, payload, options)
 
+    async def get_service_identity_credential(
+        self, input: GetServiceIdentityCredentialInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetServiceIdentityCredentialResponse]:
+        "Read a Service Identity credential\n\nReturns one API key or M2M client of a Service Identity, with its secret's last characters but never the secret. The ETag response header is the value its writes take in If-Match."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_SERVICE_IDENTITY_CREDENTIAL, payload, options)
+
     async def get_sso_subscription(
         self, input: GetSsoSubscriptionInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.GetSsoSubscriptionResponse]:
@@ -9112,12 +10103,26 @@ class AsyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_SSO_SUBSCRIPTION, payload, options)
 
+    async def get_ten_dlc_brand(
+        self, input: GetTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetTenDlcBrandResponse]:
+        "Get a redacted brand\n\nReturns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_TEN_DLC_BRAND, payload, options)
+
     async def get_ten_dlc_brand_otp(
         self, input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.GetTenDlcBrandOtpResponse]:
         "Get sole-proprietor OTP status\n\nReturns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_TEN_DLC_BRAND_OTP, payload, options)
+
+    async def get_ten_dlc_campaign(
+        self, input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetTenDlcCampaignResponse]:
+        "Get a campaign\n\nReturns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_TEN_DLC_CAMPAIGN, payload, options)
 
     async def leave_organization(
         self, input: LeaveOrganizationInput, *, options: RequestOptions | None = None
@@ -9181,6 +10186,36 @@ class AsyncRawOrganizationsResource:
             _OP_LIST_SERVICE_IDENTITY_PERMISSIONS, payload, options
         )
 
+    async def list_ten_dlc_brands(
+        self, input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListTenDlcBrandsResponse]:
+        "List brands\n\nLists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_LIST_TEN_DLC_BRANDS, payload, options)
+
+    async def list_ten_dlc_campaign_review_history(
+        self, input: ListTenDlcCampaignReviewHistoryInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListTenDlcCampaignReviewHistoryResponse]:
+        "List campaign review history\n\nReturns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organization_id for the organization that owns the registration."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_LIST_TEN_DLC_CAMPAIGN_REVIEW_HISTORY, payload, options
+        )
+
+    async def list_ten_dlc_campaigns(
+        self, input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListTenDlcCampaignsResponse]:
+        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_LIST_TEN_DLC_CAMPAIGNS, payload, options)
+
+    async def list_ten_dlc_campaign_use_cases(
+        self, input: ListTenDlcCampaignUseCasesInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListTenDlcCampaignUseCasesResponse]:
+        "List campaign use cases\n\nReturns the selectable messaging purposes and the allowed selection count. Campaign registration types are derived automatically from the brand profile and selected purposes."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_LIST_TEN_DLC_CAMPAIGN_USE_CASES, payload, options)
+
     async def preview_organization_invitation(
         self, input: PreviewOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.PreviewOrganizationInvitationResponse]:
@@ -9209,12 +10244,43 @@ class AsyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_RESEND_ORGANIZATION_INVITATION, payload, options)
 
+    async def resubmit_ten_dlc_campaign(
+        self, input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ResubmitTenDlcCampaignResponse]:
+        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_RESUBMIT_TEN_DLC_CAMPAIGN, payload, options)
+
     async def revoke_organization_invitation(
         self, input: RevokeOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RevokeOrganizationInvitationResponse]:
         "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REVOKE_ORGANIZATION_INVITATION, payload, options)
+
+    async def revoke_organization_oauth_client_previous_secret(
+        self,
+        input: RevokeOrganizationOauthClientPreviousSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.RevokeOrganizationOauthClientPreviousSecretResponse]:
+        "End an organization OAuth client's previous secret\n\nEnds the previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_REVOKE_ORGANIZATION_OAUTH_CLIENT_PREVIOUS_SECRET, payload, options
+        )
+
+    async def revoke_service_identity_credential_previous_secret(
+        self,
+        input: RevokeServiceIdentityCredentialPreviousSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.RevokeServiceIdentityCredentialPreviousSecretResponse]:
+        "End a Service Identity M2M client's previous secret\n\nEnds an M2M client's previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing. An API key answers 409."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_REVOKE_SERVICE_IDENTITY_CREDENTIAL_PREVIOUS_SECRET, payload, options
+        )
 
     async def rotate_organization_oauth_client_secret(
         self,
@@ -9226,6 +10292,18 @@ class AsyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options
+        )
+
+    async def rotate_service_identity_credential_secret(
+        self,
+        input: RotateServiceIdentityCredentialSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.RotateServiceIdentityCredentialSecretResponse]:
+        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_ROTATE_SERVICE_IDENTITY_CREDENTIAL_SECRET, payload, options
         )
 
     async def subscribe_sso(
@@ -9277,6 +10355,20 @@ class AsyncRawOrganizationsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_SERVICE_IDENTITY, payload, options)
 
+    async def update_ten_dlc_brand(
+        self, input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.UpdateTenDlcBrandResponse]:
+        "Correct a brand\n\nUpdates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_UPDATE_TEN_DLC_BRAND, payload, options)
+
+    async def update_ten_dlc_campaign(
+        self, input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.UpdateTenDlcCampaignResponse]:
+        "Update a campaign\n\nUpdates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_UPDATE_TEN_DLC_CAMPAIGN, payload, options)
+
     async def verify_ten_dlc_brand_otp(
         self, input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VerifyTenDlcBrandOtpResponse]:
@@ -9292,7 +10384,7 @@ class AsyncRawProjectsPlatformsImessageAssignmentsResource:
     async def create(
         self, input: CreateSharedLineAssignmentInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.SharedLineAssignment]:
-        "Create shared line assignment\n\nMaps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Requires the platforms:write permission bound to the project resource in the path."
+        "Create shared line assignment\n\nMaps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_SHARED_LINE_ASSIGNMENT, payload, options)
 
@@ -9332,7 +10424,7 @@ class AsyncRawProjectsPlatformsResource:
     async def assign_sms_line_campaign(
         self, input: AssignSmsLineCampaignInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Assign or replace SMS line campaign\n\nAttach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires a permanent Idempotency-Key and the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
+        "Assign or replace SMS line campaign\n\nAttach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_ASSIGN_SMS_LINE_CAMPAIGN, payload, options)
 
@@ -9365,21 +10457,21 @@ class AsyncRawProjectsPlatformsResource:
     async def configure_voice_profile_outbound(
         self, input: ConfigureVoiceProfileOutboundInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ConfigureVoiceProfileOutboundResponse]:
-        "Configure Voice outbound credential\n\nConfigures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project."
+        "Configure Voice outbound credential\n\nConfigures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable: an idempotent replay returns null for authentication.password, so if the initial response is lost the client must call POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CONFIGURE_VOICE_PROFILE_OUTBOUND, payload, options)
 
     async def connect_email_domain(
         self, input: ConnectEmailDomainInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Connect email domain\n\nReserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. The Idempotency-Key is required and permanent: replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`."
+        "Connect email domain\n\nReserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CONNECT_EMAIL_DOMAIN, payload, options)
 
     async def connect_telegram_bot(
         self, input: ConnectTelegramBotInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Connect Telegram bot\n\nStarts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. A matching Idempotency-Key replays its original operation before either conflict check, even after completion or while a newer setup is active. For a different key, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`."
+        "Connect Telegram bot\n\nStarts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): a matching key replays its original operation before either conflict check, even after completion or while a newer setup is active. Otherwise, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CONNECT_TELEGRAM_BOT, payload, options)
 
@@ -9424,7 +10516,7 @@ class AsyncRawProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.SharedLineAssignment]:
-        "Create WhatsApp shared line assignment\n\nMaps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Requires the platforms:write permission bound to the project resource in the path."
+        "Create WhatsApp shared line assignment\n\nMaps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_CREATE_WHATSAPP_SHARED_LINE_ASSIGNMENT, payload, options
@@ -9433,7 +10525,7 @@ class AsyncRawProjectsPlatformsResource:
     async def create_whatsapp_voip_sender(
         self, input: CreateWhatsappVoipSenderInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Create WhatsApp VoIP sender\n\nRegisters an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`."
+        "Create WhatsApp VoIP sender\n\nRegisters an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and request parameters returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_WHATSAPP_VOIP_SENDER, payload, options)
 
@@ -9464,7 +10556,7 @@ class AsyncRawProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.Operation]:
-        "Disconnect WhatsApp Business account\n\nDisconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Requires Idempotency-Key. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`."
+        "Disconnect WhatsApp Business account\n\nDisconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_DISCONNECT_WHATSAPP_BUSINESS_ACCOUNT, payload, options
@@ -9573,7 +10665,7 @@ class AsyncRawProjectsPlatformsResource:
     async def list_email_recommendations(
         self, input: ListEmailRecommendationsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.EmailRecommendations]:
-        "List email recommendations\n\nReads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until hasMore is false; observations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project."
+        "List email recommendations\n\nReads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until it is absent; domainObservations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_EMAIL_RECOMMENDATIONS, payload, options)
 
@@ -9641,7 +10733,7 @@ class AsyncRawProjectsPlatformsResource:
     async def list_whatsapp_account_phone_numbers(
         self, input: ListWhatsappAccountPhoneNumbersInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListWhatsappAccountPhoneNumbersResponse]:
-        "List WhatsApp account phone numbers\n\nLists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Requires platforms:read on the path project."
+        "List WhatsApp account phone numbers\n\nLists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Numbers are ordered by phoneNumberId and paged: follow nextPageToken until it is absent before concluding a number is not in the WABA. Requires platforms:read on the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_LIST_WHATSAPP_ACCOUNT_PHONE_NUMBERS, payload, options
@@ -9662,7 +10754,7 @@ class AsyncRawProjectsPlatformsResource:
     async def provision_imessage_dedicated_line(
         self, input: ProvisionImessageDedicatedLineInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Provision dedicated iMessage line\n\nClaims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. The Idempotency-Key is required and permanent: repeating it returns the same operation forever. A further line always needs a NEW key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
+        "Provision dedicated iMessage line\n\nClaims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, and a further line needs a new key or no key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_PROVISION_IMESSAGE_DEDICATED_LINE, payload, options
@@ -9671,7 +10763,7 @@ class AsyncRawProjectsPlatformsResource:
     async def provision_whatsapp_dedicated_line(
         self, input: ProvisionWhatsappDedicatedLineInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Provision dedicated WhatsApp line\n\nProvisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. The Idempotency-Key is required and permanent. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
+        "Provision dedicated WhatsApp line\n\nProvisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_PROVISION_WHATSAPP_DEDICATED_LINE, payload, options
@@ -9680,7 +10772,7 @@ class AsyncRawProjectsPlatformsResource:
     async def purchase_sms_number(
         self, input: PurchaseSmsNumberInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        'Purchase SMS number\n\nBuys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. The Idempotency-Key is required and permanent: repeating it returns the same operation forever, never a second number. A further number always needs a NEW key, including while others are still running. An optional promotionCode is redeemed with the number\'s charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.'
+        'Purchase SMS number\n\nBuys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, never a second number. A further number needs a new key or no key, including while others are still running. An optional promotionCode is redeemed with the number\'s charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.'
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_PURCHASE_SMS_NUMBER, payload, options)
 
@@ -9730,7 +10822,7 @@ class AsyncRawProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.RotateVoiceProfileOutboundCredentialResponse]:
-        "Rotate Voice outbound credential\n\nRotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project."
+        "Rotate Voice outbound credential\n\nRotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable: an idempotent replay returns null for password, so if the initial response is lost the client must call this endpoint again with a new Idempotency-Key and the current expectedVersion to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_ROTATE_VOICE_PROFILE_OUTBOUND_CREDENTIAL, payload, options
@@ -9739,7 +10831,7 @@ class AsyncRawProjectsPlatformsResource:
     async def unassign_sms_line_campaign(
         self, input: UnassignSmsLineCampaignInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Operation]:
-        "Unassign SMS line campaign\n\nAny project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires a permanent Idempotency-Key and expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
+        "Unassign SMS line campaign\n\nAny project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UNASSIGN_SMS_LINE_CAMPAIGN, payload, options)
 
@@ -9791,7 +10883,7 @@ class AsyncRawProjectsAgentProfileResource:
     async def commit_avatar(
         self, input: CommitAgentProfileAvatarInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.AgentProfile]:
-        "Commit agent avatar\n\nCommits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile."
+        "Commit agent avatar\n\nCommits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_COMMIT_AGENT_PROFILE_AVATAR, payload, options)
 
@@ -9814,14 +10906,14 @@ class AsyncRawProjectsAgentProfileResource:
     async def reset_avatar(
         self, input: ResetAgentProfileAvatarInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.AgentProfile]:
-        "Reset agent avatar\n\nReplaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture. Supply the required Idempotency-Key header."
+        "Reset agent avatar\n\nReplaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_RESET_AGENT_PROFILE_AVATAR, payload, options)
 
     async def update(
         self, input: UpdateAgentProfileInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.AgentProfile]:
-        "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project. Supply the required Idempotency-Key header."
+        "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_AGENT_PROFILE, payload, options)
 
@@ -9890,7 +10982,7 @@ class AsyncRawProjectsResource:
     async def create_or_get_space(
         self, input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.PlatformSpace]:
-        "Create or get a Space\n\nCreates or returns a project Space. Idempotency-Key is required for every platform and binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for 24 hours after workflow completion. Concurrent matching requests join the same operation; conflicting reuse returns 422 once its outcome is available. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input."
+        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_OR_GET_SPACE, payload, options)
 
@@ -9904,14 +10996,14 @@ class AsyncRawProjectsResource:
     async def create_project_api_key(
         self, input: CreateProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateProjectApiKeyResponse]:
-        "Create project API key\n\nCreates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in this response and in idempotent replays of it; store it securely because other reads never return it. The key is scoped to this project and does not grant account-level access. Supply the required Idempotency-Key header."
+        "Create project API key\n\nCreates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in the initial 201 response; idempotent replays within the non-sliding 24-hour Idempotency-Key retention window return 201 with secret set to null and Idempotent-Replayed: true, and a client that lost the first response must recreate the key because other reads never return it. Store it securely. The key is scoped to this project and does not grant account-level access."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_PROJECT_API_KEY, payload, options)
 
     async def create_webhook_destination(
         self, input: CreateWebhookDestinationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateWebhookDestinationResponse]:
-        "Create webhook destination\n\nCreates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The response includes the signing secret, which is returned only in this response and in idempotent replays of it, never by destination reads; store it securely for signature verification. The API version must be selectable and selected event types must belong to that version's catalog. Supply the required Idempotency-Key header."
+        "Create webhook destination\n\nCreates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The initial 201 response includes the signing secret once, never in destination reads; store it securely for signature verification. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 201 with signingSecret set to null and Idempotent-Replayed: true without creating a second destination, and if the initial response is lost you must rotate the signing secret or recreate the destination. The API version must be selectable and selected event types must belong to that version's catalog."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_WEBHOOK_DESTINATION, payload, options)
 
@@ -9949,6 +11041,20 @@ class AsyncRawProjectsResource:
         "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_ATTACHMENT, payload, options)
+
+    async def get_developer_otel_query_schema(
+        self, input: GetDeveloperOtelQuerySchemaInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetDeveloperOtelQuerySchemaResponse]:
+        "Get the Developer OTel query schema\n\nReturns the logical tables and columns the advanced query endpoint can read, together with the supported SQL capabilities and request limits. Callers, especially agents, should read this schema instead of guessing column names."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_DEVELOPER_OTEL_QUERY_SCHEMA, payload, options)
+
+    async def get_developer_trace(
+        self, input: GetDeveloperTraceInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetDeveloperTraceResponse]:
+        "Get a Developer trace\n\nReturns the complete Project-visible stored OTLP trace without rewriting Span fields or attributes."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_DEVELOPER_TRACE, payload, options)
 
     async def get_message(
         self, input: GetMessageInput, *, options: RequestOptions | None = None
@@ -10005,6 +11111,20 @@ class AsyncRawProjectsResource:
         "List attachments\n\nLists the Project's Attachment metadata, with optional time filters. An Attachment can be absent until its upload finishes, which advances its updatedAt; follow changes with updatedSince."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_ATTACHMENTS, payload, options)
+
+    async def list_developer_otel_logs(
+        self, input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListDeveloperOtelLogsResponse]:
+        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_LIST_DEVELOPER_OTEL_LOGS, payload, options)
+
+    async def list_developer_traces(
+        self, input: ListDeveloperTracesInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListDeveloperTracesResponse]:
+        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_LIST_DEVELOPER_TRACES, payload, options)
 
     async def list_messages(
         self, input: ListMessagesInput, *, options: RequestOptions | None = None
@@ -10065,42 +11185,42 @@ class AsyncRawProjectsResource:
     async def mark_message_read(
         self, input: MarkMessageReadInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.MarkMessageReadResponse]:
-        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Requires Idempotency-Key. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
+        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_MARK_MESSAGE_READ, payload, options)
 
     async def query_message_metrics(
         self, input: QueryMessageMetricsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.QueryMessageMetricsResponse]:
-        "Query metrics\n\nRuns read-only SQL over the Project's message_events or call_events table. Get the SQL schema for supported columns, capabilities, and limits."
+        "Query metrics\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_QUERY_MESSAGE_METRICS, payload, options)
 
     async def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RetryWebhookDeliveryResponse]:
-        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
+        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_RETRY_WEBHOOK_DELIVERY, payload, options)
 
     async def revoke_project_api_key(
         self, input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ProjectApiKeyResponse]:
-        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. Supply the required Idempotency-Key header."
+        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REVOKE_PROJECT_API_KEY, payload, options)
 
     async def rotate_webhook_signing_secret(
         self, input: RotateWebhookSigningSecretInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RotateWebhookSigningSecretResponse]:
-        "Rotate webhook signing secret\n\nRotates the signing secret for the selected project's webhook destination and returns the new secret. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; it is returned only in this response and in idempotent replays of it, never by destination reads. Supply the required Idempotency-Key header."
+        "Rotate webhook signing secret\n\nRotates the signing secret for the selected project's webhook destination and returns the new secret once. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; destination reads never return it. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 200 with signingSecret set to null and Idempotent-Replayed: true without rotating again, and if the initial response is lost you must rotate the secret again with a new key."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_ROTATE_WEBHOOK_SIGNING_SECRET, payload, options)
 
     async def send_message(
         self, input: SendMessageInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.SentMessage]:
-        "Send a Message\n\nSends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network."
+        "Send a Message\n\nSends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network. Accepts an optional Idempotency-Key scoped to the Project and sendMessage operation, retaining deduplication records for at least 24 hours; omitting it sends a new Message."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_SEND_MESSAGE, payload, options)
 
@@ -10121,28 +11241,28 @@ class AsyncRawProjectsResource:
     async def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
-        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted. Supply the required Idempotency-Key header."
+        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_PROJECT, payload, options)
 
     async def update_project_api_key(
         self, input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ProjectApiKeyResponse]:
-        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding. Supply the required Idempotency-Key header."
+        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_PROJECT_API_KEY, payload, options)
 
     async def update_webhook_destination(
         self, input: UpdateWebhookDestinationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.WebhookDestination]:
-        "Update webhook destination\n\nUpdates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation. Supply the required Idempotency-Key header."
+        "Update webhook destination\n\nUpdates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_WEBHOOK_DESTINATION, payload, options)
 
     async def upload_attachment(
         self, input: UploadAttachmentInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Attachment]:
-        "Upload attachment\n\nUploads a file and returns its Attachment once ready to download."
+        "Upload attachment\n\nUploads a file and returns its Attachment once ready to download. When supplied, Idempotency-Key deduplicates uploads within the Project over the declared metadata and file bytes, retaining completed records for at least 24 hours; omitting it starts an independent upload."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True, exclude={"body"})
         payload["body"] = input.body
         return await self._transport.request(_OP_UPLOAD_ATTACHMENT, payload, options)
@@ -10260,25 +11380,6 @@ class AsyncRawAccountResource:
         return await self._transport.request(_OP_UPDATE_OAUTH_GRANT, payload, options)
 
 
-class AsyncRawSystemResource:
-    def __init__(self, transport: AsyncTransport) -> None:
-        self._transport = transport
-
-    async def create_app_installation_request(
-        self, input: CreateAppInstallationRequestInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.CreateAppInstallationRequestResponse]:
-        "Request app installation\n\nAuthenticates a registered app backend using a short-lived signed client assertion. Creates request metadata only; customer approval is still required."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_CREATE_APP_INSTALLATION_REQUEST, payload, options)
-
-    async def redeem_app_installation_delivery(
-        self, input: RedeemAppInstallationDeliveryInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.AppInstallationClient]:
-        "Redeem installation code\n\nThe App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_REDEEM_APP_INSTALLATION_DELIVERY, payload, options)
-
-
 class AsyncRawAuthDeviceResource:
     def __init__(self, transport: AsyncTransport) -> None:
         self._transport = transport
@@ -10381,7 +11482,7 @@ class AsyncOrganizationsBillingResource:
     async def change_plan(
         self, input: ChangePlanInput, *, options: RequestOptions | None = None
     ) -> models.TerminalBillingOperation | models.PendingBillingOperation:
-        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. Supply the required Idempotency-Key header. Supply both organizationId and projectId to select the project within its organization."
+        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization."
         return (await self._raw_resource.change_plan(input, options=options)).data
 
     async def create_organization_payment_method_checkout(
@@ -10390,7 +11491,7 @@ class AsyncOrganizationsBillingResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.CreateOrganizationPaymentMethodCheckoutResponse:
-        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; supply one to make retries safe. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
+        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
         return (
             await self._raw_resource.create_organization_payment_method_checkout(
                 input, options=options
@@ -10477,7 +11578,7 @@ class AsyncOrganizationsProjectsResource:
     async def create(
         self, input: CreateProjectInput, *, options: RequestOptions | None = None
     ) -> models.Project:
-        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project."
+        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
         return (await self._raw_resource.create(input, options=options)).data
 
     async def get_project_closure_status(
@@ -10581,12 +11682,43 @@ class AsyncOrganizationsResource:
             await self._raw_resource.create_service_identity_api_key(input, options=options)
         ).data
 
+    async def create_service_identity_m2m_client(
+        self, input: CreateServiceIdentityM2MClientInput, *, options: RequestOptions | None = None
+    ) -> (
+        models.CreateServiceIdentityM2MClientResponse
+        | models.CreateServiceIdentityM2MClientCreatedResponse
+    ):
+        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        return (
+            await self._raw_resource.create_service_identity_m2m_client(input, options=options)
+        ).data
+
+    async def create_ten_dlc_brand(
+        self, input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> models.CreateTenDlcBrandResponse:
+        "Register a brand\n\nRegisters an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted."
+        return (await self._raw_resource.create_ten_dlc_brand(input, options=options)).data
+
+    async def create_ten_dlc_campaign(
+        self, input: CreateTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> models.CreateTenDlcCampaignResponse:
+        "Register a campaign\n\nCreates a campaign for an organization-owned brand, charges the non-refundable registration amount, and submits automatically after brand verification and qualification. The selected use cases are immutable after submission. Replay a pending request with the same body and Idempotency-Key."
+        return (await self._raw_resource.create_ten_dlc_campaign(input, options=options)).data
+
     async def delete_organization_oauth_client(
         self, input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None
     ) -> None:
         "Delete an organization OAuth client\n\nDeletes the application with every secret, ends every grant made to it, and stops its tokens. A later read or delete answers 404."
         return (
             await self._raw_resource.delete_organization_oauth_client(input, options=options)
+        ).data
+
+    async def delete_service_identity_credential(
+        self, input: DeleteServiceIdentityCredentialInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Delete a Service Identity credential\n\nDeletes an API key or M2M client; this can't be undone. Its secrets stop working, and the tokens an M2M client obtained stop being accepted at once. A later read or delete answers 404."
+        return (
+            await self._raw_resource.delete_service_identity_credential(input, options=options)
         ).data
 
     async def get_current_organization(
@@ -10616,17 +11748,37 @@ class AsyncOrganizationsResource:
         "Read a Service Identity\n\nReturns one Service Identity with its permissions, status and version. Any member can call it with account credentials. Send version as expectedVersion to updateServiceIdentity, or as expectedIdentityVersion when creating a credential."
         return (await self._raw_resource.get_service_identity(input, options=options)).data
 
+    async def get_service_identity_credential(
+        self, input: GetServiceIdentityCredentialInput, *, options: RequestOptions | None = None
+    ) -> models.GetServiceIdentityCredentialResponse:
+        "Read a Service Identity credential\n\nReturns one API key or M2M client of a Service Identity, with its secret's last characters but never the secret. The ETag response header is the value its writes take in If-Match."
+        return (
+            await self._raw_resource.get_service_identity_credential(input, options=options)
+        ).data
+
     async def get_sso_subscription(
         self, input: GetSsoSubscriptionInput, *, options: RequestOptions | None = None
     ) -> models.GetSsoSubscriptionResponse:
         "Read SSO subscription\n\nReturns the organization's SSO subscription: its state, the current monthly price and billing period, whether a payment method must be added first, and whether SSO can be set up (canConfigure). Only Owners and Admins can call it, with account credentials. Send its amount, currency and currentPeriodEnd as the quote when subscribing."
         return (await self._raw_resource.get_sso_subscription(input, options=options)).data
 
+    async def get_ten_dlc_brand(
+        self, input: GetTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> models.GetTenDlcBrandResponse:
+        "Get a redacted brand\n\nReturns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration."
+        return (await self._raw_resource.get_ten_dlc_brand(input, options=options)).data
+
     async def get_ten_dlc_brand_otp(
         self, input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None
     ) -> models.GetTenDlcBrandOtpResponse:
         "Get sole-proprietor OTP status\n\nReturns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration."
         return (await self._raw_resource.get_ten_dlc_brand_otp(input, options=options)).data
+
+    async def get_ten_dlc_campaign(
+        self, input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> models.GetTenDlcCampaignResponse:
+        "Get a campaign\n\nReturns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration."
+        return (await self._raw_resource.get_ten_dlc_campaign(input, options=options)).data
 
     async def leave_organization(
         self, input: LeaveOrganizationInput, *, options: RequestOptions | None = None
@@ -10682,6 +11834,34 @@ class AsyncOrganizationsResource:
             await self._raw_resource.list_service_identity_permissions(input, options=options)
         ).data
 
+    async def list_ten_dlc_brands(
+        self, input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None
+    ) -> models.ListTenDlcBrandsResponse:
+        "List brands\n\nLists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
+        return (await self._raw_resource.list_ten_dlc_brands(input, options=options)).data
+
+    async def list_ten_dlc_campaign_review_history(
+        self, input: ListTenDlcCampaignReviewHistoryInput, *, options: RequestOptions | None = None
+    ) -> models.ListTenDlcCampaignReviewHistoryResponse:
+        "List campaign review history\n\nReturns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organization_id for the organization that owns the registration."
+        return (
+            await self._raw_resource.list_ten_dlc_campaign_review_history(input, options=options)
+        ).data
+
+    async def list_ten_dlc_campaigns(
+        self, input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None
+    ) -> models.ListTenDlcCampaignsResponse:
+        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
+        return (await self._raw_resource.list_ten_dlc_campaigns(input, options=options)).data
+
+    async def list_ten_dlc_campaign_use_cases(
+        self, input: ListTenDlcCampaignUseCasesInput, *, options: RequestOptions | None = None
+    ) -> models.ListTenDlcCampaignUseCasesResponse:
+        "List campaign use cases\n\nReturns the selectable messaging purposes and the allowed selection count. Campaign registration types are derived automatically from the brand profile and selected purposes."
+        return (
+            await self._raw_resource.list_ten_dlc_campaign_use_cases(input, options=options)
+        ).data
+
     async def preview_organization_invitation(
         self, input: PreviewOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.PreviewOrganizationInvitationResponse:
@@ -10710,12 +11890,44 @@ class AsyncOrganizationsResource:
             await self._raw_resource.resend_organization_invitation(input, options=options)
         ).data
 
+    async def resubmit_ten_dlc_campaign(
+        self, input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> models.ResubmitTenDlcCampaignResponse:
+        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key."
+        return (await self._raw_resource.resubmit_ten_dlc_campaign(input, options=options)).data
+
     async def revoke_organization_invitation(
         self, input: RevokeOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.RevokeOrganizationInvitationResponse:
         "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds."
         return (
             await self._raw_resource.revoke_organization_invitation(input, options=options)
+        ).data
+
+    async def revoke_organization_oauth_client_previous_secret(
+        self,
+        input: RevokeOrganizationOauthClientPreviousSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.RevokeOrganizationOauthClientPreviousSecretResponse:
+        "End an organization OAuth client's previous secret\n\nEnds the previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing."
+        return (
+            await self._raw_resource.revoke_organization_oauth_client_previous_secret(
+                input, options=options
+            )
+        ).data
+
+    async def revoke_service_identity_credential_previous_secret(
+        self,
+        input: RevokeServiceIdentityCredentialPreviousSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.RevokeServiceIdentityCredentialPreviousSecretResponse:
+        "End a Service Identity M2M client's previous secret\n\nEnds an M2M client's previous secret now, before the end its rotation chose. The current secret goes on working. Repeating it changes nothing. An API key answers 409."
+        return (
+            await self._raw_resource.revoke_service_identity_credential_previous_secret(
+                input, options=options
+            )
         ).data
 
     async def rotate_organization_oauth_client_secret(
@@ -10727,6 +11939,19 @@ class AsyncOrganizationsResource:
         "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced."
         return (
             await self._raw_resource.rotate_organization_oauth_client_secret(input, options=options)
+        ).data
+
+    async def rotate_service_identity_credential_secret(
+        self,
+        input: RotateServiceIdentityCredentialSecretInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.RotateServiceIdentityCredentialSecretResponse:
+        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409."
+        return (
+            await self._raw_resource.rotate_service_identity_credential_secret(
+                input, options=options
+            )
         ).data
 
     async def subscribe_sso(
@@ -10777,6 +12002,18 @@ class AsyncOrganizationsResource:
         "Update a Service Identity\n\nChanges a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
         return (await self._raw_resource.update_service_identity(input, options=options)).data
 
+    async def update_ten_dlc_brand(
+        self, input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None
+    ) -> models.UpdateTenDlcBrandResponse:
+        "Correct a brand\n\nUpdates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
+        return (await self._raw_resource.update_ten_dlc_brand(input, options=options)).data
+
+    async def update_ten_dlc_campaign(
+        self, input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None
+    ) -> models.UpdateTenDlcCampaignResponse:
+        "Update a campaign\n\nUpdates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
+        return (await self._raw_resource.update_ten_dlc_campaign(input, options=options)).data
+
     async def verify_ten_dlc_brand_otp(
         self, input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None
     ) -> models.VerifyTenDlcBrandOtpResponse:
@@ -10791,7 +12028,7 @@ class AsyncProjectsPlatformsImessageAssignmentsResource:
     async def create(
         self, input: CreateSharedLineAssignmentInput, *, options: RequestOptions | None = None
     ) -> models.SharedLineAssignment:
-        "Create shared line assignment\n\nMaps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Requires the platforms:write permission bound to the project resource in the path."
+        "Create shared line assignment\n\nMaps an end user's iMessage handle — an E.164 phone number or an email address — onto one of the project's pooled shared iMessage lines, consuming a seat from the project's entitlement. The assigned number is allocated by the server. When an email address is supplied in `email` the user is sent an invite asynchronously to that address; it is never inferred from the handle, and the response never reports whether the send succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path."
         return (await self._raw_resource.create(input, options=options)).data
 
     async def get(
@@ -10827,7 +12064,7 @@ class AsyncProjectsPlatformsResource:
     async def assign_sms_line_campaign(
         self, input: AssignSmsLineCampaignInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Assign or replace SMS line campaign\n\nAttach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires a permanent Idempotency-Key and the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
+        "Assign or replace SMS line campaign\n\nAttach a ready campaign from this project’s organization to its line. Requires platforms:write for the project; human and machine actors retain their authenticated identity. Requires the current assignment version. Provider provisioning runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
         return (await self._raw_resource.assign_sms_line_campaign(input, options=options)).data
 
     async def assign_voice_line_profile(
@@ -10858,7 +12095,7 @@ class AsyncProjectsPlatformsResource:
     async def configure_voice_profile_outbound(
         self, input: ConfigureVoiceProfileOutboundInput, *, options: RequestOptions | None = None
     ) -> models.ConfigureVoiceProfileOutboundResponse:
-        "Configure Voice outbound credential\n\nConfigures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project."
+        "Configure Voice outbound credential\n\nConfigures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable: an idempotent replay returns null for authentication.password, so if the initial response is lost the client must call POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project."
         return (
             await self._raw_resource.configure_voice_profile_outbound(input, options=options)
         ).data
@@ -10866,13 +12103,13 @@ class AsyncProjectsPlatformsResource:
     async def connect_email_domain(
         self, input: ConnectEmailDomainInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Connect email domain\n\nReserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. The Idempotency-Key is required and permanent: replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`."
+        "Connect email domain\n\nReserves a normalized DNS domain and starts its durable email-provider setup. The accepted provision consumes one email-domain entitlement slot until it fails, is cancelled, or becomes a live resource; the plan's email.max_email_domains value sets the project limit. The customer resource does not exist until provider identity and DNS setup reach READY; poll the returned operation for progress. A domain may have only one unfinished provision or live resource globally. Email domains have no additional per-domain charge. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and canonical domain returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_PROVIDER_REJECTED`, `EMAIL_DOMAIN_VERIFICATION_FAILED`, `EMAIL_DOMAIN_VERIFICATION_TIMED_OUT`, `EMAIL_TENANT_SETUP_TIMED_OUT`."
         return (await self._raw_resource.connect_email_domain(input, options=options)).data
 
     async def connect_telegram_bot(
         self, input: ConnectTelegramBotInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Connect Telegram bot\n\nStarts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. A matching Idempotency-Key replays its original operation before either conflict check, even after completion or while a newer setup is active. For a different key, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`."
+        "Connect Telegram bot\n\nStarts a free managed Telegram bot connection. Each project may own one current bot and have one unfinished Telegram provision, including user interaction and failure cleanup. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): a matching key replays its original operation before either conflict check, even after completion or while a newer setup is active. Otherwise, an unfinished provision takes precedence over an existing bot and returns 409 TELEGRAM_PROVISION_IN_PROGRESS with its operationId and operationUrl; resume it, cancel it while cancellation is available, or wait for it to finish. Only when no provision is active does an existing non-retired bot return 409 TELEGRAM_BOT_ALREADY_CONNECTED with its resourceId; disconnect it before connecting another, even if messaging is disabled or disconnect is unfinished. Rejected keys remain reusable. Open detail.setupUrl to create a new bot, whose name and username are chosen in Telegram, or to connect an existing managed bot, then poll Location. The link remains usable while the operation is active and never expires. POST, GET and list share the same operation details. The API includes detail.setupUrl only for callers with platforms:write for the project; read-only callers receive the other details unchanged. If the operation fails, its `error` is the problem of one of these codes: `TELEGRAM_BOT_ALREADY_CONNECTED`, `TELEGRAM_CONFIGURATION_FAILED`."
         return (await self._raw_resource.connect_telegram_bot(input, options=options)).data
 
     async def count_filtered_verification_codes(
@@ -10914,7 +12151,7 @@ class AsyncProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.SharedLineAssignment:
-        "Create WhatsApp shared line assignment\n\nMaps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Requires the platforms:write permission bound to the project resource in the path."
+        "Create WhatsApp shared line assignment\n\nMaps an end user's phone number onto one of the project's pooled shared WhatsApp lines, consuming a seat from the project's WhatsApp entitlement. The assigned number is allocated by the server. When an email address is supplied the user is sent an invite asynchronously; the response never reports whether that succeeded. Idempotency-Key is optional and retained for a non-sliding 24-hour window from completion. Requires the platforms:write permission bound to the project resource in the path."
         return (
             await self._raw_resource.create_whatsapp_shared_line_assignment(input, options=options)
         ).data
@@ -10922,7 +12159,7 @@ class AsyncProjectsPlatformsResource:
     async def create_whatsapp_voip_sender(
         self, input: CreateWhatsappVoipSenderInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Create WhatsApp VoIP sender\n\nRegisters an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`."
+        "Create WhatsApp VoIP sender\n\nRegisters an active, SMS-capable Photon VoIP line on this project's connected WhatsApp Business Account. The account is resolved server-side; callers never select a WABA. The platform creates or reuses the Meta number, requests and consumes the SMS ownership code internally, verifies it, and registers the sender. displayName is optional; when omitted the project agent profile name is snapshotted before acceptance. The VoIP line remains a separate resource and never receives the whatsapp_business ability. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): replaying the same key and request parameters returns the original operation forever. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_AUTHORIZATION_REVOKED`, `WHATSAPP_DISPLAY_NAME_CONFLICT`, `WHATSAPP_NUMBER_ADD_REFUSED`, `WHATSAPP_NUMBER_LOOKUP_FAILED`, `WHATSAPP_REGISTRATION_REFUSED`, `WHATSAPP_VERIFICATION_REFUSED`, `WHATSAPP_VERIFICATION_REQUEST_REFUSED`, `WHATSAPP_VERIFICATION_TIMED_OUT`."
         return (await self._raw_resource.create_whatsapp_voip_sender(input, options=options)).data
 
     async def delete_voice_profile(
@@ -10949,7 +12186,7 @@ class AsyncProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.Operation:
-        "Disconnect WhatsApp Business account\n\nDisconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Requires Idempotency-Key. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`."
+        "Disconnect WhatsApp Business account\n\nDisconnects every attached WhatsApp sender, then unsubscribes our app and removes the project's business account connection. Photon VoIP lines and the numbers in Meta remain. Poll the returned operation. Meta's answers do not fail it: each sender is released as `DELETE /platforms/resources/:resourceId` does, and our app's unsubscribe is a best effort, tried up to three times, a second or two apart, only while the failure is temporary. New signups are blocked while disconnecting, and existing provisions must finish before this request can be accepted. If the operation fails, its `error` is the problem of one of these codes: `WHATSAPP_ACCOUNT_DISCONNECT_FAILED`."
         return (
             await self._raw_resource.disconnect_whatsapp_business_account(input, options=options)
         ).data
@@ -11046,7 +12283,7 @@ class AsyncProjectsPlatformsResource:
     async def list_email_recommendations(
         self, input: ListEmailRecommendationsInput, *, options: RequestOptions | None = None
     ) -> models.EmailRecommendations:
-        "List email recommendations\n\nReads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until hasMore is false; observations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project."
+        "List email recommendations\n\nReads Photon guidance from stored sending policies, sending setup and domain checks. Project and Organization restrictions repeat on each page of domain observations. Follow nextPageToken until it is absent; domainObservations describe only the current page. Recommendations are advisory reads, never permission to send or resume. Reputation-rate guidance and supplementary delivery advice are explicitly unavailable until their sources are integrated. An empty list does not indicate healthy reputation or resolved findings. Requires platforms:read for the path Project."
         return (await self._raw_resource.list_email_recommendations(input, options=options)).data
 
     async def list_filtered_verification_codes(
@@ -11109,7 +12346,7 @@ class AsyncProjectsPlatformsResource:
     async def list_whatsapp_account_phone_numbers(
         self, input: ListWhatsappAccountPhoneNumbersInput, *, options: RequestOptions | None = None
     ) -> models.ListWhatsappAccountPhoneNumbersResponse:
-        "List WhatsApp account phone numbers\n\nLists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Requires platforms:read on the path project."
+        "List WhatsApp account phone numbers\n\nLists the connected WABA's phone numbers directly from Meta, including numbers whose Photon sender was disconnected. Ownership is photon for a number in this project's current Photon inventory and meta otherwise. Match a Photon SMS number by its E.164 phoneNumber and reuse its existing displayName when reconnecting. A null name is unavailable, not permission to choose a new name. A failed lookup returns an error rather than an empty list. Numbers are ordered by phoneNumberId and paged: follow nextPageToken until it is absent before concluding a number is not in the WABA. Requires platforms:read on the path project."
         return (
             await self._raw_resource.list_whatsapp_account_phone_numbers(input, options=options)
         ).data
@@ -11128,7 +12365,7 @@ class AsyncProjectsPlatformsResource:
     async def provision_imessage_dedicated_line(
         self, input: ProvisionImessageDedicatedLineInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Provision dedicated iMessage line\n\nClaims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. The Idempotency-Key is required and permanent: repeating it returns the same operation forever. A further line always needs a NEW key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
+        "Provision dedicated iMessage line\n\nClaims one dedicated iMessage line for the project and enables iMessage on it. Always answers 202 with an operation: dedicated lines are allocated from available capacity, and unavailable capacity causes a wait rather than a failure — this can legitimately stay `running` for hours, which is exactly why the response is a handle to poll rather than a number. The project's messaging subscription must grant the dedicated iMessage lines entitlement (`imessage_dedicated_lines.can_purchase`), and that is checked before capacity is reserved. The line's own charge starts when a line is claimed; the subscription that grants the entitlement bills on its own terms, which cancelling a request does not change. Waiting requests are served first come, first served. One that is still waiting is cancelled with a `reason` if the project is deleted (`project_deleted`) or its plan stops selling dedicated lines (`entitlement_lost`); while the payer is restricted for overdue payment it keeps waiting. If you no longer want to wait, POST to the operation's cancel endpoint, which charges nothing for the line. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, and a further line needs a new key or no key, including while others are still waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
         return (
             await self._raw_resource.provision_imessage_dedicated_line(input, options=options)
         ).data
@@ -11136,7 +12373,7 @@ class AsyncProjectsPlatformsResource:
     async def provision_whatsapp_dedicated_line(
         self, input: ProvisionWhatsappDedicatedLineInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Provision dedicated WhatsApp line\n\nProvisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. The Idempotency-Key is required and permanent. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
+        "Provision dedicated WhatsApp line\n\nProvisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`."
         return (
             await self._raw_resource.provision_whatsapp_dedicated_line(input, options=options)
         ).data
@@ -11144,7 +12381,7 @@ class AsyncProjectsPlatformsResource:
     async def purchase_sms_number(
         self, input: PurchaseSmsNumberInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        'Purchase SMS number\n\nBuys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. The Idempotency-Key is required and permanent: repeating it returns the same operation forever, never a second number. A further number always needs a NEW key, including while others are still running. An optional promotionCode is redeemed with the number\'s charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.'
+        'Purchase SMS number\n\nBuys one US local number from the provider and records it as a resource with SMS enabled. Requires countryCode (US) and accepts an optional three-digit geographic areaCode. The server selects an exact matching number. While inventory is empty the operation keeps searching, and the caller can cancel it until ordering begins; a search still empty one minute after the operation was created fails it with `NUMBER_INVENTORY_UNAVAILABLE`. Always answers 202 with an operation: the work runs behind the response, and the Location points at the operation to poll. New area-specific requests must appear in current provider coverage; discover it with GET /sms/numbers/area-codes?countryCode=US. Coverage and subscription checks run before operation creation. Billing follows delivery. Replays return the original operation without checking current coverage. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever, never a second number. A further number needs a new key or no key, including while others are still running. An optional promotionCode is redeemed with the number\'s charge, which follows delivery: a code billing refuses hands the number back, and its release operation carries the refusal (`reason` `charge_refused`, with `detail.chargeRefusal` `{ code: "promotion_code_rejected", detail: <why> }`). Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `ENTITLEMENT_REQUIRED`, `NUMBER_INVENTORY_UNAVAILABLE`, `NUMBER_ORDER_FAILED`, `NUMBER_ORDER_RECONCILIATION_REQUIRED`, `NUMBER_SEARCH_FAILED`.'
         return (await self._raw_resource.purchase_sms_number(input, options=options)).data
 
     async def release_imessage_dedicated_line(
@@ -11192,7 +12429,7 @@ class AsyncProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.RotateVoiceProfileOutboundCredentialResponse:
-        "Rotate Voice outbound credential\n\nRotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable. Requires platforms:write bound to the path project."
+        "Rotate Voice outbound credential\n\nRotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable: an idempotent replay returns null for password, so if the initial response is lost the client must call this endpoint again with a new Idempotency-Key and the current expectedVersion to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project."
         return (
             await self._raw_resource.rotate_voice_profile_outbound_credential(
                 input, options=options
@@ -11202,7 +12439,7 @@ class AsyncProjectsPlatformsResource:
     async def unassign_sms_line_campaign(
         self, input: UnassignSmsLineCampaignInput, *, options: RequestOptions | None = None
     ) -> models.Operation:
-        "Unassign SMS line campaign\n\nAny project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires a permanent Idempotency-Key and expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
+        "Unassign SMS line campaign\n\nAny project writer, including a scoped API key, may detach the campaign. The number and campaign remain owned. Requires expectedVersion. Local eligibility is blocked immediately; provider detachment runs asynchronously. If the operation fails, its `error` is the problem of one of these codes: `SMS_CAMPAIGN_PROVIDER_REJECTED`, `SMS_CAMPAIGN_RECONCILIATION_REQUIRED`, `SMS_CAMPAIGN_REVOKED`."
         return (await self._raw_resource.unassign_sms_line_campaign(input, options=options)).data
 
     async def unassign_voice_line_profile(
@@ -11250,7 +12487,7 @@ class AsyncProjectsAgentProfileResource:
     async def commit_avatar(
         self, input: CommitAgentProfileAvatarInput, *, options: RequestOptions | None = None
     ) -> models.AgentProfile:
-        "Commit agent avatar\n\nCommits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile."
+        "Commit agent avatar\n\nCommits an agent avatar previously uploaded through createAgentProfileAvatarUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's Project ownership, size, content type, image bytes, dimensions, encryption, and age before changing the agent profile."
         return (await self._raw_resource.commit_avatar(input, options=options)).data
 
     async def create_avatar_upload(
@@ -11268,13 +12505,13 @@ class AsyncProjectsAgentProfileResource:
     async def reset_avatar(
         self, input: ResetAgentProfileAvatarInput, *, options: RequestOptions | None = None
     ) -> models.AgentProfile:
-        "Reset agent avatar\n\nReplaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture. Supply the required Idempotency-Key header."
+        "Reset agent avatar\n\nReplaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture."
         return (await self._raw_resource.reset_avatar(input, options=options)).data
 
     async def update(
         self, input: UpdateAgentProfileInput, *, options: RequestOptions | None = None
     ) -> models.AgentProfile:
-        "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project. Supply the required Idempotency-Key header."
+        "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project."
         return (await self._raw_resource.update(input, options=options)).data
 
 
@@ -11335,7 +12572,7 @@ class AsyncProjectsResource:
     async def create_or_get_space(
         self, input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None
     ) -> models.PlatformSpace:
-        "Create or get a Space\n\nCreates or returns a project Space. Idempotency-Key is required for every platform and binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for 24 hours after workflow completion. Concurrent matching requests join the same operation; conflicting reuse returns 422 once its outcome is available. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input."
+        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
         return (await self._raw_resource.create_or_get_space(input, options=options)).data
 
     async def create_or_get_user(
@@ -11347,13 +12584,13 @@ class AsyncProjectsResource:
     async def create_project_api_key(
         self, input: CreateProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> models.CreateProjectApiKeyResponse:
-        "Create project API key\n\nCreates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in this response and in idempotent replays of it; store it securely because other reads never return it. The key is scoped to this project and does not grant account-level access. Supply the required Idempotency-Key header."
+        "Create project API key\n\nCreates a key bound to the selected project using the supplied name, permissions and optional expiry. The secret is returned only in the initial 201 response; idempotent replays within the non-sliding 24-hour Idempotency-Key retention window return 201 with secret set to null and Idempotent-Replayed: true, and a client that lost the first response must recreate the key because other reads never return it. Store it securely. The key is scoped to this project and does not grant account-level access."
         return (await self._raw_resource.create_project_api_key(input, options=options)).data
 
     async def create_webhook_destination(
         self, input: CreateWebhookDestinationInput, *, options: RequestOptions | None = None
     ) -> models.CreateWebhookDestinationResponse:
-        "Create webhook destination\n\nCreates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The response includes the signing secret, which is returned only in this response and in idempotent replays of it, never by destination reads; store it securely for signature verification. The API version must be selectable and selected event types must belong to that version's catalog. Supply the required Idempotency-Key header."
+        "Create webhook destination\n\nCreates a webhook destination for the selected project using its URL, payload API version, event selection and other documented settings. The initial 201 response includes the signing secret once, never in destination reads; store it securely for signature verification. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 201 with signingSecret set to null and Idempotent-Replayed: true without creating a second destination, and if the initial response is lost you must rotate the signing secret or recreate the destination. The API version must be selectable and selected event types must belong to that version's catalog."
         return (await self._raw_resource.create_webhook_destination(input, options=options)).data
 
     async def delete(
@@ -11385,6 +12622,20 @@ class AsyncProjectsResource:
     ) -> models.Attachment:
         "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         return (await self._raw_resource.get_attachment(input, options=options)).data
+
+    async def get_developer_otel_query_schema(
+        self, input: GetDeveloperOtelQuerySchemaInput, *, options: RequestOptions | None = None
+    ) -> models.GetDeveloperOtelQuerySchemaResponse:
+        "Get the Developer OTel query schema\n\nReturns the logical tables and columns the advanced query endpoint can read, together with the supported SQL capabilities and request limits. Callers, especially agents, should read this schema instead of guessing column names."
+        return (
+            await self._raw_resource.get_developer_otel_query_schema(input, options=options)
+        ).data
+
+    async def get_developer_trace(
+        self, input: GetDeveloperTraceInput, *, options: RequestOptions | None = None
+    ) -> models.GetDeveloperTraceResponse:
+        "Get a Developer trace\n\nReturns the complete Project-visible stored OTLP trace without rewriting Span fields or attributes."
+        return (await self._raw_resource.get_developer_trace(input, options=options)).data
 
     async def get_message(
         self, input: GetMessageInput, *, options: RequestOptions | None = None
@@ -11435,6 +12686,18 @@ class AsyncProjectsResource:
     ) -> models.AttachmentPage:
         "List attachments\n\nLists the Project's Attachment metadata, with optional time filters. An Attachment can be absent until its upload finishes, which advances its updatedAt; follow changes with updatedSince."
         return (await self._raw_resource.list_attachments(input, options=options)).data
+
+    async def list_developer_otel_logs(
+        self, input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None
+    ) -> models.ListDeveloperOtelLogsResponse:
+        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        return (await self._raw_resource.list_developer_otel_logs(input, options=options)).data
+
+    async def list_developer_traces(
+        self, input: ListDeveloperTracesInput, *, options: RequestOptions | None = None
+    ) -> models.ListDeveloperTracesResponse:
+        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        return (await self._raw_resource.list_developer_traces(input, options=options)).data
 
     async def list_messages(
         self, input: ListMessagesInput, *, options: RequestOptions | None = None
@@ -11487,37 +12750,37 @@ class AsyncProjectsResource:
     async def mark_message_read(
         self, input: MarkMessageReadInput, *, options: RequestOptions | None = None
     ) -> models.MarkMessageReadResponse:
-        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Requires Idempotency-Key. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
+        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
         return (await self._raw_resource.mark_message_read(input, options=options)).data
 
     async def query_message_metrics(
         self, input: QueryMessageMetricsInput, *, options: RequestOptions | None = None
     ) -> models.QueryMessageMetricsResponse:
-        "Query metrics\n\nRuns read-only SQL over the Project's message_events or call_events table. Get the SQL schema for supported columns, capabilities, and limits."
+        "Query metrics\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
         return (await self._raw_resource.query_message_metrics(input, options=options)).data
 
     async def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
     ) -> models.RetryWebhookDeliveryResponse:
-        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery. Supply an Idempotency-Key and retain it when retrying an ambiguous failure."
+        "Retry webhook delivery\n\nRequests an immediate attempt of the selected delivery if it is still the waiting head for its destination and event type. This overrides the current backoff, including Retry-After, once. It preserves event identity and the retry budget. Delivered, active, disabled and dead-lettered deliveries cannot be retried. A 202 acknowledges the wake-up, not successful delivery."
         return (await self._raw_resource.retry_webhook_delivery(input, options=options)).data
 
     async def revoke_project_api_key(
         self, input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> models.ProjectApiKeyResponse:
-        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. Supply the required Idempotency-Key header."
+        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret."
         return (await self._raw_resource.revoke_project_api_key(input, options=options)).data
 
     async def rotate_webhook_signing_secret(
         self, input: RotateWebhookSigningSecretInput, *, options: RequestOptions | None = None
     ) -> models.RotateWebhookSigningSecretResponse:
-        "Rotate webhook signing secret\n\nRotates the signing secret for the selected project's webhook destination and returns the new secret. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; it is returned only in this response and in idempotent replays of it, never by destination reads. Supply the required Idempotency-Key header."
+        "Rotate webhook signing secret\n\nRotates the signing secret for the selected project's webhook destination and returns the new secret once. The optional overlapSeconds controls the requested overlap with the previous secret according to the documented request constraints. Store the new secret securely and update the receiver's signature verification configuration; destination reads never return it. Completed Idempotency-Key outcomes are retained for at least 24 hours from completion without extending expiry on retries: a retry with the same optional Idempotency-Key and request body within that window returns 200 with signingSecret set to null and Idempotent-Replayed: true without rotating again, and if the initial response is lost you must rotate the secret again with a new key."
         return (await self._raw_resource.rotate_webhook_signing_secret(input, options=options)).data
 
     async def send_message(
         self, input: SendMessageInput, *, options: RequestOptions | None = None
     ) -> models.SentMessage:
-        "Send a Message\n\nSends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network."
+        "Send a Message\n\nSends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network. Accepts an optional Idempotency-Key scoped to the Project and sendMessage operation, retaining deduplication records for at least 24 hours; omitting it sends a new Message."
         return (await self._raw_resource.send_message(input, options=options)).data
 
     async def set_space_typing(
@@ -11535,25 +12798,25 @@ class AsyncProjectsResource:
     async def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> models.Project:
-        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted. Supply the required Idempotency-Key header."
+        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted."
         return (await self._raw_resource.update(input, options=options)).data
 
     async def update_project_api_key(
         self, input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None
     ) -> models.ProjectApiKeyResponse:
-        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding. Supply the required Idempotency-Key header."
+        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding."
         return (await self._raw_resource.update_project_api_key(input, options=options)).data
 
     async def update_webhook_destination(
         self, input: UpdateWebhookDestinationInput, *, options: RequestOptions | None = None
     ) -> models.WebhookDestination:
-        "Update webhook destination\n\nUpdates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation. Supply the required Idempotency-Key header."
+        "Update webhook destination\n\nUpdates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation."
         return (await self._raw_resource.update_webhook_destination(input, options=options)).data
 
     async def upload_attachment(
         self, input: UploadAttachmentInput, *, options: RequestOptions | None = None
     ) -> models.Attachment:
-        "Upload attachment\n\nUploads a file and returns its Attachment once ready to download."
+        "Upload attachment\n\nUploads a file and returns its Attachment once ready to download. When supplied, Idempotency-Key deduplicates uploads within the Project over the declared metadata and file bytes, retaining completed records for at least 24 hours; omitting it starts an independent upload."
         return (await self._raw_resource.upload_attachment(input, options=options)).data
 
 
@@ -11646,27 +12909,6 @@ class AsyncAccountResource:
         return (await self._raw_resource.update_oauth_grant(input, options=options)).data
 
 
-class AsyncSystemResource:
-    def __init__(self, transport: AsyncTransport) -> None:
-        self._raw_resource = AsyncRawSystemResource(transport)
-
-    async def create_app_installation_request(
-        self, input: CreateAppInstallationRequestInput, *, options: RequestOptions | None = None
-    ) -> models.CreateAppInstallationRequestResponse:
-        "Request app installation\n\nAuthenticates a registered app backend using a short-lived signed client assertion. Creates request metadata only; customer approval is still required."
-        return (
-            await self._raw_resource.create_app_installation_request(input, options=options)
-        ).data
-
-    async def redeem_app_installation_delivery(
-        self, input: RedeemAppInstallationDeliveryInput, *, options: RequestOptions | None = None
-    ) -> models.AppInstallationClient:
-        "Redeem installation code\n\nThe App's backend exchanges the code from the installation callback for the installation and its clientId, authenticating with a signed client assertion. No secret is returned: the installation gets its access tokens from the token endpoint with client_credentials and a client assertion signed by the App's own key (private_key_jwt), with clientId as its iss and sub. The same code gives the same answer until it expires; each call needs a new assertion."
-        return (
-            await self._raw_resource.redeem_app_installation_delivery(input, options=options)
-        ).data
-
-
 class AsyncAuthDeviceResource:
     def __init__(self, transport: AsyncTransport) -> None:
         self._raw_resource = AsyncRawAuthDeviceResource(transport)
@@ -11756,7 +12998,6 @@ class SyncRawRoot:
         self.auth = SyncRawAuthResource(transport)
         self.organizations = SyncRawOrganizationsResource(transport)
         self.projects = SyncRawProjectsResource(transport)
-        self.system = SyncRawSystemResource(transport)
 
 
 class SyncRoot:
@@ -11765,7 +13006,6 @@ class SyncRoot:
         self.auth = SyncAuthResource(transport)
         self.organizations = SyncOrganizationsResource(transport)
         self.projects = SyncProjectsResource(transport)
-        self.system = SyncSystemResource(transport)
 
 
 class AsyncRawRoot:
@@ -11774,7 +13014,6 @@ class AsyncRawRoot:
         self.auth = AsyncRawAuthResource(transport)
         self.organizations = AsyncRawOrganizationsResource(transport)
         self.projects = AsyncRawProjectsResource(transport)
-        self.system = AsyncRawSystemResource(transport)
 
 
 class AsyncRoot:
@@ -11783,4 +13022,3 @@ class AsyncRoot:
         self.auth = AsyncAuthResource(transport)
         self.organizations = AsyncOrganizationsResource(transport)
         self.projects = AsyncProjectsResource(transport)
-        self.system = AsyncSystemResource(transport)

@@ -861,7 +861,7 @@ client.list_voice_profiles(project_id: String, params: Option<ListVoiceProfilesP
 **[List WhatsApp account phone numbers](/api-client/sdk/projects/platforms/list-whatsapp-account-phone-numbers)**
 
 ```rust Rust
-client.list_whatsapp_account_phone_numbers(project_id: String).await -> Result<ResponseValue<types::ListWhatsappAccountPhoneNumbersResponse>, Error<ListWhatsappAccountPhoneNumbersError>>
+client.list_whatsapp_account_phone_numbers(project_id: String, params: Option<ListWhatsappAccountPhoneNumbersParams>).await -> Result<ResponseValue<types::ListWhatsappAccountPhoneNumbersResponse>, Error<ListWhatsappAccountPhoneNumbersError>>
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp-business/account/phone-numbers`
 
@@ -994,21 +994,21 @@ client.cancel_operation(operation_id: String, project_id: String).await -> Resul
 **[Configure Voice outbound credential](/api-client/sdk/projects/platforms/configure-voice-profile-outbound)**
 
 ```rust Rust
-client.configure_voice_profile_outbound(idempotency_key: String, profile_id: String, project_id: String, body: &types::ConfigureVoiceProfileOutboundRequest).await -> Result<ResponseValue<ConfigureVoiceProfileOutboundResponse>, Error<ConfigureVoiceProfileOutboundError>>
+client.configure_voice_profile_outbound(profile_id: String, project_id: String, params: Option<ConfigureVoiceProfileOutboundParams>, body: &types::ConfigureVoiceProfileOutboundRequest).await -> Result<ResponseValue<ConfigureVoiceProfileOutboundResponse>, Error<ConfigureVoiceProfileOutboundError>>
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
 
 **[Connect email domain](/api-client/sdk/projects/platforms/connect-email-domain)**
 
 ```rust Rust
-client.connect_email_domain(idempotency_key: String, project_id: String, body: &types::ConnectEmailDomainRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectEmailDomainError>>
+client.connect_email_domain(project_id: String, params: Option<ConnectEmailDomainParams>, body: &types::ConnectEmailDomainRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectEmailDomainError>>
 ```
 `POST /v1/projects/{projectId}/platforms/email/domains`
 
 **[Connect Telegram bot](/api-client/sdk/projects/platforms/connect-telegram-bot)**
 
 ```rust Rust
-client.connect_telegram_bot(idempotency_key: String, project_id: String, body: &types::ConnectTelegramBotRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectTelegramBotError>>
+client.connect_telegram_bot(project_id: String, params: Option<ConnectTelegramBotParams>, body: &types::ConnectTelegramBotRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectTelegramBotError>>
 ```
 `POST /v1/projects/{projectId}/platforms/telegram/bots`
 
@@ -1022,49 +1022,49 @@ client.create_voice_profile(project_id: String, body: &types::CreateVoiceProfile
 **[Create WhatsApp shared line assignment](/api-client/sdk/projects/platforms/create-whatsapp-shared-line-assignment)**
 
 ```rust Rust
-client.create_whatsapp_shared_line_assignment(idempotency_key: String, project_id: String, body: &types::CreateWhatsappSharedLineAssignmentRequest).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<CreateWhatsappSharedLineAssignmentError>>
+client.create_whatsapp_shared_line_assignment(project_id: String, params: Option<CreateWhatsappSharedLineAssignmentParams>, body: &types::CreateWhatsappSharedLineAssignmentRequest).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<CreateWhatsappSharedLineAssignmentError>>
 ```
 `POST /v1/projects/{projectId}/platforms/whatsapp/assignments`
 
 **[Create WhatsApp VoIP sender](/api-client/sdk/projects/platforms/create-whatsapp-voip-sender)**
 
 ```rust Rust
-client.create_whatsapp_voip_sender(idempotency_key: String, project_id: String, body: &types::CreateWhatsappVoipSenderRequest).await -> Result<ResponseValue<types::Operation>, Error<CreateWhatsappVoipSenderError>>
+client.create_whatsapp_voip_sender(project_id: String, params: Option<CreateWhatsappVoipSenderParams>, body: &types::CreateWhatsappVoipSenderRequest).await -> Result<ResponseValue<types::Operation>, Error<CreateWhatsappVoipSenderError>>
 ```
 `POST /v1/projects/{projectId}/platforms/whatsapp-business/account/senders`
 
 **[Provision dedicated iMessage line](/api-client/sdk/projects/platforms/provision-imessage-dedicated-line)**
 
 ```rust Rust
-client.provision_imessage_dedicated_line(idempotency_key: String, project_id: String, body: &types::ProvisionImessageDedicatedLineRequest).await -> Result<ResponseValue<types::Operation>, Error<ProvisionImessageDedicatedLineError>>
+client.provision_imessage_dedicated_line(project_id: String, params: Option<ProvisionImessageDedicatedLineParams>, body: &types::ProvisionImessageDedicatedLineRequest).await -> Result<ResponseValue<types::Operation>, Error<ProvisionImessageDedicatedLineError>>
 ```
 `POST /v1/projects/{projectId}/platforms/imessage/dedicated`
 
 **[Provision dedicated WhatsApp line](/api-client/sdk/projects/platforms/provision-whatsapp-dedicated-line)**
 
 ```rust Rust
-client.provision_whatsapp_dedicated_line(idempotency_key: String, project_id: String, body: &types::ProvisionWhatsappDedicatedLineRequest).await -> Result<ResponseValue<types::Operation>, Error<ProvisionWhatsappDedicatedLineError>>
+client.provision_whatsapp_dedicated_line(project_id: String, params: Option<ProvisionWhatsappDedicatedLineParams>, body: &types::ProvisionWhatsappDedicatedLineRequest).await -> Result<ResponseValue<types::Operation>, Error<ProvisionWhatsappDedicatedLineError>>
 ```
 `POST /v1/projects/{projectId}/platforms/whatsapp/dedicated`
 
 **[Purchase SMS number](/api-client/sdk/projects/platforms/purchase-sms-number)**
 
 ```rust Rust
-client.purchase_sms_number(idempotency_key: String, project_id: String, body: &types::PurchaseSmsNumberRequest).await -> Result<ResponseValue<types::Operation>, Error<PurchaseSmsNumberError>>
+client.purchase_sms_number(project_id: String, params: Option<PurchaseSmsNumberParams>, body: &types::PurchaseSmsNumberRequest).await -> Result<ResponseValue<types::Operation>, Error<PurchaseSmsNumberError>>
 ```
 `POST /v1/projects/{projectId}/platforms/sms/numbers`
 
 **[Rotate Voice outbound credential](/api-client/sdk/projects/platforms/rotate-voice-profile-outbound-credential)**
 
 ```rust Rust
-client.rotate_voice_profile_outbound_credential(idempotency_key: String, profile_id: String, project_id: String, body: &types::RotateVoiceProfileOutboundCredentialRequest).await -> Result<ResponseValue<types::RotateVoiceProfileOutboundCredentialResponse>, Error<RotateVoiceProfileOutboundCredentialError>>
+client.rotate_voice_profile_outbound_credential(profile_id: String, project_id: String, params: Option<RotateVoiceProfileOutboundCredentialParams>, body: &types::RotateVoiceProfileOutboundCredentialRequest).await -> Result<ResponseValue<types::RotateVoiceProfileOutboundCredentialResponse>, Error<RotateVoiceProfileOutboundCredentialError>>
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate`
 
 **[Assign or replace SMS line campaign](/api-client/sdk/projects/platforms/assign-sms-line-campaign)**
 
 ```rust Rust
-client.assign_sms_line_campaign(idempotency_key: String, project_id: String, resource_id: String, body: &types::AssignSmsLineCampaignRequest).await -> Result<ResponseValue<AssignSmsLineCampaignResponse>, Error<AssignSmsLineCampaignError>>
+client.assign_sms_line_campaign(project_id: String, resource_id: String, body: &types::AssignSmsLineCampaignRequest).await -> Result<ResponseValue<AssignSmsLineCampaignResponse>, Error<AssignSmsLineCampaignError>>
 ```
 `PUT /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
@@ -1141,7 +1141,7 @@ client.delete_voice_profile_outbound(profile_id: String, project_id: String, exp
 **[Disconnect WhatsApp Business account](/api-client/sdk/projects/platforms/disconnect-whatsapp-business-account)**
 
 ```rust Rust
-client.disconnect_whatsapp_business_account(idempotency_key: String, project_id: String).await -> Result<ResponseValue<DisconnectWhatsappBusinessAccountResponse>, Error<DisconnectWhatsappBusinessAccountError>>
+client.disconnect_whatsapp_business_account(project_id: String).await -> Result<ResponseValue<DisconnectWhatsappBusinessAccountResponse>, Error<DisconnectWhatsappBusinessAccountError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/whatsapp-business/account`
 
@@ -1176,7 +1176,7 @@ client.release_whatsapp_shared_line_assignment(assignment_id: String, project_id
 **[Unassign SMS line campaign](/api-client/sdk/projects/platforms/unassign-sms-line-campaign)**
 
 ```rust Rust
-client.unassign_sms_line_campaign(idempotency_key: String, project_id: String, resource_id: String, expected_version: f64).await -> Result<ResponseValue<UnassignSmsLineCampaignResponse>, Error<UnassignSmsLineCampaignError>>
+client.unassign_sms_line_campaign(project_id: String, resource_id: String, expected_version: f64).await -> Result<ResponseValue<UnassignSmsLineCampaignResponse>, Error<UnassignSmsLineCampaignError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
@@ -1598,8 +1598,12 @@ client.Projects.Platforms.UnassignVoiceLineProfile(ctx context.Context, params *
 
 </ResponseField>
 
-<ResponseField name="domainPage" type={"EmailRecommendationsDomainPage"} required>
+<ResponseField name="domainObservations" type={"array of EmailDomainObservation"} required>
 
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass it as `pageToken` to get the next page of domain observations. Omitted on the last page.
 </ResponseField>
 
 <ResponseField name="readAt" type={"string (date-time)"} required>
@@ -1620,7 +1624,7 @@ client.Projects.Platforms.UnassignVoiceLineProfile(ctx context.Context, params *
 </ResponseField>
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+Pass it as `pageToken` to get the next page. Omitted on the last page.
 </ResponseField>
 
 
@@ -1651,7 +1655,7 @@ client.Projects.Platforms.UnassignVoiceLineProfile(ctx context.Context, params *
 
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+Pass it as `pageToken` to get the next page. Omitted on the last page.
 </ResponseField>
 
 <ResponseField name="operations" type={"array of Operation"} required>
@@ -1673,7 +1677,7 @@ client.Projects.Platforms.UnassignVoiceLineProfile(ctx context.Context, params *
 
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+Pass it as `pageToken` to get the next page. Omitted on the last page.
 </ResponseField>
 
 <ResponseField name="resources" type={"array of Resource"} required>
@@ -1686,7 +1690,7 @@ client.Projects.Platforms.UnassignVoiceLineProfile(ctx context.Context, params *
 
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+Pass it as `pageToken` to get the next page. Omitted on the last page.
 </ResponseField>
 
 <ResponseField name="profiles" type={"array of VoiceProfile"} required>
@@ -1697,6 +1701,10 @@ client.Projects.Platforms.UnassignVoiceLineProfile(ctx context.Context, params *
 ### ListWhatsappAccountPhoneNumbersResponse
 
 
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass it as `pageToken` to get the next page. Omitted on the last page.
+</ResponseField>
 
 <ResponseField name="phoneNumbers" type={"array of WhatsappAccountPhoneNumber"} required>
 
@@ -1716,7 +1724,7 @@ client.Projects.Platforms.UnassignVoiceLineProfile(ctx context.Context, params *
 </ResponseField>
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+Pass it as `pageToken` to get the next page. Omitted on the last page.
 </ResponseField>
 
 

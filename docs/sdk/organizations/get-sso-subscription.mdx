@@ -131,7 +131,7 @@ The organization's ID (pho_org_...).
 
 **`200`** Organization SSO subscription and current billing terms GetSsoSubscriptionResponse
 
-Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="amount" type={"string"} required>
 
@@ -183,5 +183,5 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
 
-Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

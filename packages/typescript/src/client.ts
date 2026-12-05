@@ -10,6 +10,8 @@ import { loosen } from "./validation.js";
 import {
   attemptsMade,
   createPhotonFetch,
+  IDEMPOTENT_OPERATION_HEADER,
+  idempotencyKeySent,
   type HeaderProvider,
   type RetryOptions,
 } from "./transport.js";
@@ -126,18 +128,27 @@ export class Photon {
     const headers = new Headers(requestOptions?.headers);
     for (const [name, value] of Object.entries(declaredHeaders ?? {})) {
       if (value !== undefined) {
-        headers.set(name === "idempotencyKey" ? "Idempotency-Key" : name, value);
+        const wireName = name === "idempotencyKey" ? "Idempotency-Key" : name;
+        if (wireName.toLowerCase() === "idempotency-key" && value === "") {
+          continue;
+        }
+        headers.set(wireName, value);
       }
     }
     const media = operationMediaTypes[operationId];
+    if (media?.idempotent) headers.set(IDEMPOTENT_OPERATION_HEADER, "1");
     if (media?.request) headers.set("Content-Type", media.request);
     if (media?.accept.length) headers.set("Accept", media.accept.join(", "));
     const sdkInput = { ...data };
     delete sdkInput.headers;
     if (media?.fileUpload) {
-      const upload = await multipartRelated(sdkInput.body);
+      const upload = await multipartRelated(
+        sdkInput.body,
+        sdkInput.metadata as { readonly [key: string]: unknown } | undefined,
+      );
       headers.set("Content-Type", upload.contentType);
       sdkInput.body = upload.body;
+      delete sdkInput.metadata;
     }
 
     // The SDK function returns a failed decode as `error` with its response
@@ -163,12 +174,15 @@ export class Photon {
           cause: error instanceof TransportError ? error.cause : error,
           operationId,
           requestId: error instanceof TransportError ? error.requestId : undefined,
+          idempotencyKey:
+            error instanceof TransportError ? error.idempotencyKey : undefined,
           attempts: error instanceof TransportError ? error.attempts : undefined,
         },
       );
     }
 
     const requestId = result.response.headers.get("x-request-id") ?? undefined;
+    const idempotencyKey = idempotencyKeySent(result.response);
     const status = result.response.status;
     if (result.error !== undefined && !result.response.ok &&
       media?.responseKinds[String(status)] === "empty") {
@@ -188,7 +202,7 @@ export class Photon {
         throw new ResponseValidationError(
           operationId,
           errorBody instanceof ZodError ? errorBody.issues : [],
-          { status, cause: errorBody, requestId },
+          { status, cause: errorBody, requestId, idempotencyKey },
         );
       }
       // Any other status is the service's answer, whatever its body holds
@@ -203,6 +217,7 @@ export class Photon {
       throw new ApiError(detail, {
         operationId,
         requestId,
+        idempotencyKey,
         attempts: attemptsMade(result.response),
         status,
         headers: result.response.headers,
@@ -222,6 +237,7 @@ export class Photon {
           status,
           cause: new Error(`Undocumented successful status ${status}`),
           requestId,
+          idempotencyKey,
         });
       }
       let decoded: unknown;
@@ -239,6 +255,7 @@ export class Photon {
           cause: error,
           operationId,
           requestId,
+          idempotencyKey,
           attempts: attemptsMade(result.response),
         });
       }
@@ -269,7 +286,7 @@ export class Photon {
         throw new ResponseValidationError(
           operationId,
           error instanceof ZodError ? error.issues : [],
-          { status, cause: error, requestId },
+          { status, cause: error, requestId, idempotencyKey },
         );
       }
     }

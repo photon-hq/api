@@ -1,0 +1,390 @@
+---
+title: "Correct a brand"
+icon: pencil
+description: "Correct a brand: updateTenDlcBrand in the TypeScript, Python, Rust and Go clients."
+---
+
+`PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+
+Updates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.updateTenDlcBrand(input: UpdateTenDlcBrandInput, options?: RequestOptions): Promise<UpdateTenDlcBrandOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.update_ten_dlc_brand(input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.UpdateTenDlcBrandResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.update_ten_dlc_brand(idempotency_key: String, brand_id: String, organization_id: String, body: &types::UpdateTenDlcBrandRequest).await -> Result<ResponseValue<UpdateTenDlcBrandResponse>, Error<UpdateTenDlcBrandError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.UpdateTenDlcBrand(ctx context.Context, params *UpdateTenDlcBrandParams, opts ...RequestOption) (*UpdateTenDlcBrandResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.updateTenDlcBrand({
+  path: {
+    brandId: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
+  },
+  headers: {
+    idempotencyKey: "idempotencyKey",
+  },
+  body: {
+    profile: {
+      address: {
+        city: "city",
+        postalCode: "37538",
+        state: "state",
+        street: "street",
+      },
+      displayName: "displayName",
+      email: "user@example.com",
+      firstName: "firstName",
+      lastName: "lastName",
+      phone: "+93894381",
+      supportEmail: "user@example.com",
+      vertical: "agriculture",
+      companyName: "companyName",
+      ein: "24-8791492",
+      entityType: "private_profit",
+      type: "organization",
+      website: "https://example.com",
+    },
+    updateMask: [],
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import UpdateTenDlcBrandInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.update_ten_dlc_brand(
+    UpdateTenDlcBrandInput.model_validate({
+        "path": {
+            "brandId": "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
+        },
+        "headers": {
+            "Idempotency-Key": "idempotencyKey",
+        },
+        "body": {
+            "profile": {
+                "address": {
+                    "city": "city",
+                    "postalCode": "37538",
+                    "state": "state",
+                    "street": "street",
+                },
+                "displayName": "displayName",
+                "email": "user@example.com",
+                "firstName": "firstName",
+                "lastName": "lastName",
+                "phone": "+93894381",
+                "supportEmail": "user@example.com",
+                "vertical": "agriculture",
+                "companyName": "companyName",
+                "ein": "24-8791492",
+                "entityType": "private_profit",
+                "type": "organization",
+                "website": "https://example.com",
+            },
+            "updateMask": [],
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .update_ten_dlc_brand(
+        "idempotencyKey".to_owned(),
+        "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
+        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        &serde_json::from_value(serde_json::json!({
+            "profile": {
+                "address": {
+                    "city": "city",
+                    "postalCode": "37538",
+                    "state": "state",
+                    "street": "street",
+                },
+                "displayName": "displayName",
+                "email": "user@example.com",
+                "firstName": "firstName",
+                "lastName": "lastName",
+                "phone": "+93894381",
+                "supportEmail": "user@example.com",
+                "vertical": "agriculture",
+                "companyName": "companyName",
+                "ein": "24-8791492",
+                "entityType": "private_profit",
+                "type": "organization",
+                "website": "https://example.com",
+            },
+            "updateMask": [],
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.UpdateTenDlcBrandRequest
+if err := json.Unmarshal([]byte(`{
+	"profile": {
+		"address": {
+			"city": "city",
+			"postalCode": "37538",
+			"state": "state",
+			"street": "street"
+		},
+		"displayName": "displayName",
+		"email": "user@example.com",
+		"firstName": "firstName",
+		"lastName": "lastName",
+		"phone": "+93894381",
+		"supportEmail": "user@example.com",
+		"vertical": "agriculture",
+		"companyName": "companyName",
+		"ein": "24-8791492",
+		"entityType": "private_profit",
+		"type": "organization",
+		"website": "https://example.com"
+	},
+	"updateMask": []
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Organizations.UpdateTenDlcBrand(ctx, &photonapi.UpdateTenDlcBrandParams{
+	IdempotencyKey: "idempotencyKey",
+	BrandID: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "data": {
+    "capabilities": {
+      "canResubmit": true,
+      "editableFields": [
+        "string"
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "failureReasons": [
+      {
+        "fields": [
+          "profile.address"
+        ],
+        "message": "Street address is not valid"
+      },
+      {
+        "fields": [
+          "profile.phone"
+        ],
+        "message": "Mobile Phone Number not supported. Must be a Mobile Phone Number that can receive SMS messages."
+      }
+    ],
+    "feedback": [
+      {
+        "category": "tax_id",
+        "message": "string"
+      }
+    ],
+    "id": "string",
+    "profile": {
+      "address": {
+        "city": "string",
+        "postalCode": "string",
+        "state": "string",
+        "street": "string"
+      },
+      "companyName": "string",
+      "displayName": "string",
+      "einLast4": "string",
+      "email": "user@example.com",
+      "entityType": "private_profit",
+      "firstName": "string",
+      "lastName": "string",
+      "phoneLast4": "string",
+      "supportEmail": "user@example.com",
+      "type": "organization",
+      "vertical": "agriculture",
+      "website": "https://example.com"
+    },
+    "registeredAt": "2026-01-01T00:00:00.000Z",
+    "status": "submitting",
+    "submittedAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  }
+}
+```
+
+```json 202
+{
+  "data": {
+    "capabilities": {
+      "canResubmit": true,
+      "editableFields": [
+        "string"
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "failureReasons": [
+      {
+        "fields": [
+          "profile.address"
+        ],
+        "message": "Street address is not valid"
+      },
+      {
+        "fields": [
+          "profile.phone"
+        ],
+        "message": "Mobile Phone Number not supported. Must be a Mobile Phone Number that can receive SMS messages."
+      }
+    ],
+    "feedback": [
+      {
+        "category": "tax_id",
+        "message": "string"
+      }
+    ],
+    "id": "string",
+    "profile": {
+      "address": {
+        "city": "string",
+        "postalCode": "string",
+        "state": "string",
+        "street": "string"
+      },
+      "companyName": "string",
+      "displayName": "string",
+      "einLast4": "string",
+      "email": "user@example.com",
+      "entityType": "private_profit",
+      "firstName": "string",
+      "lastName": "string",
+      "phoneLast4": "string",
+      "supportEmail": "user@example.com",
+      "type": "organization",
+      "vertical": "agriculture",
+      "website": "https://example.com"
+    },
+    "registeredAt": "2026-01-01T00:00:00.000Z",
+    "status": "submitting",
+    "submittedAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  }
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField header="Idempotency-Key" type={"string"} required>
+Identifies one logical mutation across retries.
+</ParamField>
+
+<ParamField path="brandId" type={"string"} required>
+The brand registration the request applies to.
+</ParamField>
+
+<ParamField path="organization_id" type={"string"} required>
+The organization that owns the brand registration.
+</ParamField>
+
+
+## Body
+
+**One of: UpdateTenDlcBrandRequestReplaceInput**
+
+<ParamField body="profile" type={"TenDlcBrandProfileInput"} required>
+
+</ParamField>
+
+<ParamField body="updateMask" type={"array of any"} required>
+
+</ParamField>
+
+**One of: UpdateTenDlcBrandRequestPartialInput**
+
+<ParamField body="profile" type={"UpdateTenDlcBrandRequestPartialProfileInput"} required>
+
+</ParamField>
+
+<ParamField body="updateMask" type={"array of UpdateTenDlcBrandRequestPartialUpdateMaskItem"} required>
+
+</ParamField>
+
+
+## Returns
+
+**`200`** The updated brand after a local messaging-compliance-only change. UpdateTenDlcBrandResponse
+
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="data" type={"TenDlcBrand"} required>
+
+</ResponseField>
+
+**`202`** The redacted brand while its correction is in progress. UpdateTenDlcBrandResponse
+
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="data" type={"TenDlcBrand"} required>
+
+</ResponseField>
+

@@ -456,6 +456,13 @@ def response_accept(op: dict, success_media_type: str) -> str:
     return ", ".join(media_types)
 
 
+def has_idempotency_key(op: dict) -> bool:
+    return any(
+        p["location"] == "header" and p["wireName"].lower() == "idempotency-key"
+        for p in op["parameters"]
+    )
+
+
 def param_fields(op: dict) -> list[dict]:
     fields: list[dict] = []
     used: set[str] = set()
@@ -469,7 +476,8 @@ def param_fields(op: dict) -> list[dict]:
             typ, nilable = "string", False
         else:
             typ, nilable = mapper.go_type(p["schema"], plain_time=True, hint=f"{ident(op['operationId'])}Params{name}")
-        if not p["required"] and not nilable:
+        is_idempotency_key = loc == "header" and p["wireName"].lower() == "idempotency-key"
+        if not p["required"] and not nilable and not is_idempotency_key:
             typ = "*" + typ
         fields.append({"p": p, "name": name, "type": typ, "loc": loc})
     return fields
@@ -573,6 +581,8 @@ def emit_op(node: Node, op: dict) -> tuple[str, str]:
             structure += f"\t{f['name']} {f['type']}\n"
         if body_type:
             structure += f"\t// Body is the request body.\n\tBody {body_type}\n"
+        if file_upload:
+            structure += "\t// Metadata is JSON the API stores with the file. Nil or empty sends none.\n\tMetadata map[string]any\n"
         structure += "}\n\n"
 
     ret = f"(*{result[1]}, error)" if result else "error"
@@ -586,7 +596,7 @@ def emit_op(node: Node, op: dict) -> tuple[str, str]:
     code += f'\tspec := newSpec("{op["operationId"]}", "{op["httpMethod"]}", "{op["path"]}")\n'
     if op["safe"]:
         code += "\tspec.safe = true\n"
-    if op["idempotencyKeyRequired"]:
+    if op.get("idempotencyKeyRequired") or has_idempotency_key(op):
         code += "\tspec.idempotent = true\n"
     if result and result[0] == "binary":
         code += f'\tspec.accept = "{response_accept(op, ok[0][1])}"\n'
@@ -606,7 +616,7 @@ def emit_op(node: Node, op: dict) -> tuple[str, str]:
         else:
             code += f'\tspec.setHeader("{wire}", params.{f["name"]})\n'
     if file_upload:
-        code += "\tspec.setFile(params.Body)\n"
+        code += "\tspec.setFile(params.Body, params.Metadata)\n"
     elif body_type and raw_body:
         code += "\tspec.rawBody = params.Body\n"
     elif body_type:

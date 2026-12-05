@@ -1,0 +1,213 @@
+---
+title: "List Developer OTel log records"
+icon: arrow-down-left
+description: "List Developer OTel log records: listDeveloperOtelLogs in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/projects/{projectId}/developer/otel/logs`
+
+Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.listDeveloperOtelLogs(input: ListDeveloperOtelLogsInput, options?: RequestOptions): Promise<ListDeveloperOtelLogsOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.list_developer_otel_logs(input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None) -> models.ListDeveloperOtelLogsResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.list_developer_otel_logs(project_id: String, from: DateTime, to: DateTime, params: Option<ListDeveloperOtelLogsParams>).await -> Result<ResponseValue<types::ListDeveloperOtelLogsResponse>, Error<ListDeveloperOtelLogsError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.ListDeveloperOtelLogs(ctx context.Context, params *ListDeveloperOtelLogsParams, opts ...RequestOption) (*ListDeveloperOtelLogsResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.listDeveloperOtelLogs({
+  path: {
+    projectId: "projectId",
+  },
+  query: {
+    from: "2026-01-01T00:00:00Z",
+    to: "2026-01-01T00:00:00Z",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import ListDeveloperOtelLogsInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.list_developer_otel_logs(
+    ListDeveloperOtelLogsInput.model_validate({
+        "path": {
+            "projectId": "projectId",
+        },
+        "query": {
+            "from": "2026-01-01T00:00:00Z",
+            "to": "2026-01-01T00:00:00Z",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .list_developer_otel_logs(
+        "projectId".to_owned(),
+        serde_json::from_value(serde_json::json!("2026-01-01T00:00:00Z"))?,
+        serde_json::from_value(serde_json::json!("2026-01-01T00:00:00Z"))?,
+        None,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.ListDeveloperOtelLogs(ctx, &photonapi.ListDeveloperOtelLogsParams{
+	ProjectID: "projectId",
+	From: "2026-01-01T00:00:00Z",
+	To: "2026-01-01T00:00:00Z",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "logs": [
+    {
+      "attributes": [
+        {
+          "key": "string",
+          "value": {}
+        }
+      ],
+      "body": "string",
+      "eventName": "string",
+      "resource": {
+        "attributes": [
+          {}
+        ]
+      },
+      "scope": {
+        "attributes": [
+          {}
+        ],
+        "name": "string",
+        "version": "string"
+      },
+      "serviceName": "string",
+      "severityNumber": 0,
+      "severityText": "string",
+      "spanId": "string",
+      "timestamp": "2026-01-01T00:00:00.000Z",
+      "traceFlags": 0,
+      "traceId": "string"
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+
+</ParamField>
+
+<ParamField query="from" type={"string (date-time)"} required>
+RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+</ParamField>
+
+<ParamField query="to" type={"string (date-time)"} required>
+RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+</ParamField>
+
+<ParamField query="severityText" type={"string"}>
+
+</ParamField>
+
+<ParamField query="minimumSeverityNumber" type={"integer"}>
+
+</ParamField>
+
+<ParamField query="bodyContains" type={"string"}>
+
+</ParamField>
+
+<ParamField query="traceId" type={"string"}>
+
+</ParamField>
+
+<ParamField query="spanId" type={"string"}>
+
+</ParamField>
+
+<ParamField query="limit" type={"integer"}>
+
+</ParamField>
+
+<ParamField query="offset" type={"integer"}>
+
+</ParamField>
+
+
+## Returns
+
+**`200`** A bounded page of Developer LogRecords. ListDeveloperOtelLogsResponse
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="logs" type={"array of ListDeveloperOtelLogsResponseLogsItem"} required>
+
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

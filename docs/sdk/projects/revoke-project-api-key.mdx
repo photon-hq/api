@@ -6,7 +6,7 @@ description: "Revoke project API key: revokeProjectApiKey in the TypeScript, Pyt
 
 `DELETE /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
-Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. Supply the required Idempotency-Key header.
+Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.revoke_project_api_key(input: RevokeProjectApiKeyInput, *, optio
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.revoke_project_api_key(idempotency_key: String, api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ProjectApiKeyResponse>, Error<RevokeProjectApiKeyError>>
+client.revoke_project_api_key(api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ProjectApiKeyResponse>, Error<RevokeProjectApiKeyError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -43,9 +43,6 @@ const result = await photon.projects.revokeProjectApiKey({
     apiKeyId: "apiKeyId",
     projectId: "projectId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
 });
 ```
 
@@ -62,9 +59,6 @@ result = photon.projects.revoke_project_api_key(
             "apiKeyId": "apiKeyId",
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
     })
 )
 ```
@@ -77,11 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .revoke_project_api_key(
-        "idempotencyKey".to_owned(),
-        "apiKeyId".to_owned(),
-        "projectId".to_owned(),
-    )
+    .revoke_project_api_key("apiKeyId".to_owned(), "projectId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -98,7 +88,6 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.RevokeProjectApiKey(ctx, &photonapi.RevokeProjectApiKeyParams{
-	IdempotencyKey: "idempotencyKey",
 	APIKeyID: "apiKeyId",
 	ProjectID: "projectId",
 })
@@ -135,10 +124,6 @@ _ = result
 
 <ParamField header="Photon-Version" type={"PhotonVersion"}>
 Selects the API contract date. Without it, the request is served as 2026-07-01.
-</ParamField>
-
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="apiKeyId" type={"string"} required>

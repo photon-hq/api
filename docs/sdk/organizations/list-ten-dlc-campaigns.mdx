@@ -1,0 +1,219 @@
+---
+title: "List campaigns"
+icon: arrow-down-left
+description: "List campaigns: listTenDlcCampaigns in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organization_id}/10dlc/campaigns`
+
+Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.listTenDlcCampaigns(input: ListTenDlcCampaignsInput, options?: RequestOptions): Promise<ListTenDlcCampaignsOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.list_ten_dlc_campaigns(input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignsResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.list_ten_dlc_campaigns(organization_id: String, params: Option<ListTenDlcCampaignsParams>).await -> Result<ResponseValue<types::ListTenDlcCampaignsResponse>, Error<ListTenDlcCampaignsError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.ListTenDlcCampaigns(ctx context.Context, params *ListTenDlcCampaignsParams, opts ...RequestOption) (*ListTenDlcCampaignsResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.listTenDlcCampaigns({
+  path: {
+    organization_id: "organization_id",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import ListTenDlcCampaignsInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.list_ten_dlc_campaigns(
+    ListTenDlcCampaignsInput.model_validate({
+        "path": {
+            "organization_id": "organization_id",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .list_ten_dlc_campaigns("organization_id".to_owned(), None)
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.ListTenDlcCampaigns(ctx, &photonapi.ListTenDlcCampaignsParams{
+	OrganizationID: "organization_id",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "items": [
+    {
+      "brandId": "string",
+      "capabilities": {
+        "canResubmit": true,
+        "editableFields": [
+          "string"
+        ]
+      },
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "currentStep": null,
+      "description": "string",
+      "embeddedLinkSample": "https://example.com",
+      "embeddedLinks": true,
+      "embeddedPhoneNumbers": true,
+      "etag": "string",
+      "failureReasons": [
+        {
+          "message": "string"
+        }
+      ],
+      "hasUnsubmittedChanges": true,
+      "helpKeywords": [
+        "string"
+      ],
+      "helpMessage": "string",
+      "id": "string",
+      "messageFlow": "string",
+      "name": "string",
+      "optInKeywords": [
+        "string"
+      ],
+      "optInMessage": "string",
+      "optOutKeywords": [
+        "string"
+      ],
+      "optOutMessage": "string",
+      "privacyPolicyUrl": "string",
+      "readyAt": "2026-01-01T00:00:00.000Z",
+      "reviewRevision": null,
+      "revision": -9007199254740991,
+      "sampleMessages": [
+        "string"
+      ],
+      "status": "awaiting_brand_verification",
+      "statusMessage": "string",
+      "statusReason": {
+        "code": "string",
+        "message": "string"
+      },
+      "submittedAt": "2026-01-01T00:00:00.000Z",
+      "submittedRevision": null,
+      "subscriberHelp": true,
+      "subscriberOptIn": true,
+      "subscriberOptOut": true,
+      "termsAndConditionsAccepted": true,
+      "termsAndConditionsUrl": "string",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "useCases": [
+        "2FA"
+      ]
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField query="brandId" type={"string"}>
+
+</ParamField>
+
+<ParamField query="cursor" type={"string"}>
+
+</ParamField>
+
+<ParamField query="limit" type={"integer"}>
+
+</ParamField>
+
+<ParamField query="status" type={"ListTenDlcCampaignsStatusParam"}>
+Filter by overall campaign status.
+</ParamField>
+
+<ParamField query="useCases" type={"string"}>
+
+</ParamField>
+
+<ParamField path="organization_id" type={"string"} required>
+
+</ParamField>
+
+
+## Returns
+
+**`200`** A cursor-paginated campaign page. ListTenDlcCampaignsResponse
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="items" type={"array of TenDlcCampaign"} required>
+
+</ResponseField>
+
+<ResponseField name="nextCursor" type={"string | null"} required>
+
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

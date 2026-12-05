@@ -6,7 +6,7 @@ description: "Reset agent avatar: resetAgentProfileAvatar in the TypeScript, Pyt
 
 `DELETE /v1/projects/{projectId}/agent-profile/avatar`
 
-Replaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture. Supply the required Idempotency-Key header.
+Replaces the selected project's agent avatar with the project's default avatar, a generated planet image derived from the project ID, and returns the updated agent profile. The reset does not restore an earlier avatar: a custom avatar it replaces is discarded and must be uploaded and committed again to use it. When the default avatar is already in use, the profile is returned unchanged. This does not change the account's personal profile picture.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.agent_profile.reset_avatar(input: ResetAgentProfileAvatarInput, 
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.reset_agent_profile_avatar(idempotency_key: String, project_id: String).await -> Result<ResponseValue<types::AgentProfile>, Error<ResetAgentProfileAvatarError>>
+client.reset_agent_profile_avatar(project_id: String).await -> Result<ResponseValue<types::AgentProfile>, Error<ResetAgentProfileAvatarError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.projects.agentProfile.resetAvatar({
   path: {
     projectId: "projectId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
 });
 ```
 
@@ -60,9 +57,6 @@ result = photon.projects.agent_profile.reset_avatar(
         "path": {
             "projectId": "projectId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
     })
 )
 ```
@@ -75,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .reset_agent_profile_avatar("idempotencyKey".to_owned(), "projectId".to_owned())
+    .reset_agent_profile_avatar("projectId".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -92,7 +86,6 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.AgentProfile.ResetAvatar(ctx, &photonapi.ResetAgentProfileAvatarParams{
-	IdempotencyKey: "idempotencyKey",
 	ProjectID: "projectId",
 })
 if err != nil {
@@ -118,10 +111,6 @@ _ = result
 
 <ParamField header="Photon-Version" type={"PhotonVersion"}>
 Selects the API contract date. Without it, the request is served as 2026-07-01.
-</ParamField>
-
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>

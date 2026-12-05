@@ -212,9 +212,13 @@ export function postmanInput(schema) {
   return input;
 }
 
-/** Convert the saved public contract. Never contacts an API or a Postman workspace. */
-export async function generateCollection(schema, converter) {
+/**
+ * Convert the saved public contract. Never contacts an API or a Postman workspace.
+ * `apiVersion` is the API date the release's SDKs send; every request sends it.
+ */
+export async function generateCollection(schema, converter, apiVersion) {
   assert.ok(schema.servers?.length === 1, "Collection requires one configured API server");
+  assert.match(apiVersion ?? "", /^\d{4}-\d{2}-\d{2}$/, "Collection requires the API date the SDKs send");
   const operations = new Map();
   for (const [path, item] of Object.entries(schema.paths)) {
     for (const [method, operation] of Object.entries(item)) {
@@ -255,6 +259,7 @@ export async function generateCollection(schema, converter) {
     `Requests go to the API origin in the \`baseUrl\` collection variable, ${origin}.`,
     "Paste your API key or access token as the value of the `apiToken` collection variable. Postman keeps a variable's value on your computer unless you share it, so don't share this one. Where Postman shows an initial and a current value, use the current value.",
     "Every request that takes an `Idempotency-Key` header sends `{{$guid}}`, so each Send uses a new key and runs the operation again. To retry an operation on purpose, for example after a timeout, open the Postman Console, copy the key the earlier Send used, and paste it in place of `{{$guid}}`. Send the same body, then put `{{$guid}}` back.",
+    `Every request sends \`Photon-Version: ${apiVersion}\`, the API date this release's client libraries send. To try another date, change the header's value on the request.`,
   ].join("\n\n"), type: "text/plain" };
   function requests(items) {
     for (const item of items) {
@@ -302,6 +307,9 @@ export async function generateCollection(schema, converter) {
         for (const field of ["body", "header"]) if (example[field]) example[field] = emptyCredentials(example[field]);
         // A schema example would be the same on every Send. Postman generates a new UUID for {{$guid}} each time.
         for (const header of example.header) if (/^idempotency-key$/i.test(header.key)) Object.assign(header, { value: "{{$guid}}", disabled: false });
+        const pin = example.header.find((header) => /^photon-version$/i.test(header.key));
+        if (pin) Object.assign(pin, { key: "Photon-Version", value: apiVersion, disabled: false });
+        else example.header.push({ key: "Photon-Version", value: apiVersion });
         if (example.url && typeof example.url === "object") {
           for (const field of ["query", "variable"]) if (example.url[field]) example.url[field] = emptyCredentials(example.url[field]);
         }
@@ -329,7 +337,7 @@ export async function generateCollection(schema, converter) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  assert.ok([4, 5].includes(process.argv.length), "Use tools/postman/run.mjs to generate a collection");
+  assert.ok([5, 6].includes(process.argv.length), "Use tools/postman/run.mjs to generate a collection");
   const schema = JSON.parse(await readFile(process.argv[2], "utf8"));
   // The converter's schema examples use randomness and the current date. Fix
   // both only in this isolated worker so regenerated collection bytes are stable.
@@ -344,7 +352,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     static now() { return 946684800000; }
   };
   const converter = (await import("openapi-to-postmanv2")).default;
-  const collection = await generateCollection(schema, converter);
-  if (process.argv[4] !== undefined) collection.info.version = process.argv[4];
+  const collection = await generateCollection(schema, converter, process.argv[4]);
+  if (process.argv[5] !== undefined) collection.info.version = process.argv[5];
   await writeFile(process.argv[3], `${JSON.stringify(collection, null, 2)}\n`);
 }

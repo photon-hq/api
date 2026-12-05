@@ -160,9 +160,17 @@ function notifyRetry(onRetry: RetryOptions["onRetry"], context: RetryContext): v
 }
 
 const attemptCounts = new WeakMap<Response, number>();
+const sentIdempotencyKeys = new WeakMap<Response, string>();
 
-function counted(response: Response, attempts: number): Response {
+function counted(
+  response: Response,
+  attempts: number,
+  idempotencyKey: string | undefined,
+): Response {
   attemptCounts.set(response, attempts);
+  if (idempotencyKey !== undefined) {
+    sentIdempotencyKeys.set(response, idempotencyKey);
+  }
   return response;
 }
 
@@ -174,10 +182,38 @@ export function attemptsMade(response: Response): number | undefined {
   return attemptCounts.get(response);
 }
 
+/**
+ * The `Idempotency-Key` header sent for a response the client returned;
+ * undefined when none was sent or for any other response.
+ */
+export function idempotencyKeySent(response: Response): string | undefined {
+  return sentIdempotencyKeys.get(response);
+}
+
+function isIdempotencyInProgress(bytes: ArrayBuffer): boolean {
+  try {
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    return (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      (parsed as { code?: unknown }).code === "IDEMPOTENCY_REQUEST_IN_PROGRESS"
+    );
+  } catch {
+    return false;
+  }
+}
+
+export const IDEMPOTENT_OPERATION_HEADER = "x-photon-idempotent-operation";
+
+function hasIdempotencyKey(headers: Headers): boolean {
+  const value = headers.get("idempotency-key");
+  return value !== null && value.length > 0;
+}
+
 function retryableRequest(method: string, headers: Headers): boolean {
   return (
-    ["GET", "HEAD", "OPTIONS", "TRACE"].includes(method) ||
-    headers.has("idempotency-key")
+    ["GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE"].includes(method) ||
+    hasIdempotencyKey(headers)
   );
 }
 
@@ -199,6 +235,10 @@ export function createPhotonFetch(
 
   return async (input, init): Promise<Response> => {
     const original = new Request(input, init);
+    const idempotentOperation = original.headers.has(IDEMPOTENT_OPERATION_HEADER);
+    original.headers.delete(IDEMPOTENT_OPERATION_HEADER);
+    let selectedIdempotencyKey: string | undefined;
+    let sentIdempotencyKey: string | undefined;
     // Decided on the first attempt, once configured headers are merged, so an
     // Idempotency-Key from the client-wide headers enables retries too.
     let canRetry = false;
@@ -218,6 +258,17 @@ export function createPhotonFetch(
         mergedHeaders.set("Photon-Version", DEFAULT_API_VERSION);
       }
       if (attempt === 1) {
+        const existingKey = mergedHeaders.get("idempotency-key");
+        if (existingKey !== null && existingKey.length > 0) {
+          selectedIdempotencyKey = existingKey;
+        } else if (idempotentOperation) {
+          selectedIdempotencyKey = crypto.randomUUID();
+        }
+      }
+      if (selectedIdempotencyKey !== undefined) {
+        mergedHeaders.set("Idempotency-Key", selectedIdempotencyKey);
+      }
+      if (attempt === 1) {
         canRetry =
           retry !== undefined &&
           retryableRequest(original.method, mergedHeaders);
@@ -231,18 +282,24 @@ export function createPhotonFetch(
 
       lastRequestId = undefined;
       try {
+        if (original.signal.aborted) {
+          throw original.signal.reason;
+        }
+        sentIdempotencyKey = attemptRequest.headers.get("idempotency-key") || undefined;
+        selectedIdempotencyKey ??= sentIdempotencyKey;
         const response = await fetchImplementation(attemptRequest);
         lastRequestId = response.headers.get("x-request-id") ?? undefined;
-        if (
-          attempt >= maxAttempts ||
-          !canRetry ||
-          !statuses.has(response.status)
-        ) {
-          return counted(await buffered(response), attempt);
-        }
         const retryAfter = retryAfterMs(response);
-        if (retryAfter !== undefined && retryAfter > maximumRetryAfterMs) {
-          return counted(await buffered(response), attempt);
+        const canRetryResponse =
+          canRetry &&
+          attempt < maxAttempts &&
+          (retryAfter === undefined || retryAfter <= maximumRetryAfterMs) &&
+          ((response.status !== 409 && statuses.has(response.status)) ||
+            (response.status === 409 &&
+              sentIdempotencyKey !== undefined &&
+              isIdempotencyInProgress(await response.clone().arrayBuffer())));
+        if (!canRetryResponse) {
+          return counted(await buffered(response), attempt, sentIdempotencyKey);
         }
         const delay =
           retryAfter ?? jitterDelay(attempt, baseDelayMs, maximumDelayMs);
@@ -257,11 +314,20 @@ export function createPhotonFetch(
         await wait(delay, original.signal);
       } catch (error) {
         if (original.signal.aborted) {
-          throw error;
+          throw new TransportError("Photon request failed", {
+            cause: error,
+            requestId: lastRequestId,
+            idempotencyKey: sentIdempotencyKey,
+          });
         }
         lastError = error;
         if (!canRetry || attempt >= maxAttempts) {
-          throw new TransportError("Photon request failed", { cause: error, requestId: lastRequestId, attempts: attempt });
+          throw new TransportError("Photon request failed", {
+            cause: error,
+            requestId: lastRequestId,
+            idempotencyKey: sentIdempotencyKey,
+            attempts: attempt,
+          });
         }
         const delay = jitterDelay(attempt, baseDelayMs, maximumDelayMs);
         notifyRetry(retry?.onRetry, { attempt: attempt + 1, maxAttempts, delayMs: delay, error });
@@ -269,6 +335,10 @@ export function createPhotonFetch(
       }
     }
 
-    throw new TransportError("Photon request failed", { cause: lastError, requestId: lastRequestId });
+    throw new TransportError("Photon request failed", {
+      cause: lastError,
+      requestId: lastRequestId,
+      idempotencyKey: sentIdempotencyKey,
+    });
   };
 }

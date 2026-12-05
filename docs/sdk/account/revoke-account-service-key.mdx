@@ -141,7 +141,7 @@ ID of the service key to revoke, a pho_ask_ id from listAccountServiceKeys or cr
 
 **`200`** The revoked key metadata. Repeated revocation is stable. RevokeAccountServiceKeyResponse
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="serviceKey" type={"AccountServiceKey"} required>
 

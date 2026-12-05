@@ -90,6 +90,9 @@ asyncio.run(main())
   `multipart/related` body the API takes (JSON that describes the file, then the
   file) and sets Content-Type and Content-Length; the boundary comes from the
   file's bytes, so a retry with the same idempotency key sends the same request.
+  An optional `metadata` dict beside `body` in the input is JSON the API
+  stores with the file: the client sends it in the JSON part and derives the
+  boundary from that part too. An empty dict sends none.
 - Every method also takes a keyword-only `options`, a `RequestOptions`
   dictionary, for one call: its `headers` replace the client's value for the
   same header names, and a header member of the input still takes precedence.
@@ -132,14 +135,14 @@ is supported; use `model_dump(mode="json", by_alias=True, exclude_unset=True)`.
 
 ## Errors
 
-All errors extend `PhotonError`, which carries `operation_id` and `request_id`
-when known.
+All errors extend `PhotonError`, which carries `operation_id`, `request_id` and
+`idempotency_key` when known.
 
 | Class | Raised when | Attributes |
 | --- | --- | --- |
-| `ApiError` | The API returns a non-success status. The message is the problem `detail` when present. | `status`, `headers`, `body` (parsed JSON, or `None`), `raw_body`, `operation_id`, `request_id` |
-| `ResponseValidationError` | A successful response has an undocumented status, is not empty when it should be, or cannot be parsed as the JSON the operation returns, or, with `strict_response_validation=True`, does not match its model. | `status`, `raw_body`, `operation_id`, `request_id` |
-| `TransportError` | The request failed at the HTTP layer (connection error, timeout) on the last attempt. | `operation_id`; the `httpx` error is in `__cause__` |
+| `ApiError` | The API returns a non-success status. The message is the problem `detail` when present. | `status`, `headers`, `body` (parsed JSON, or `None`), `raw_body`, `operation_id`, `request_id`, `idempotency_key` |
+| `ResponseValidationError` | A successful response has an undocumented status, is not empty when it should be, or cannot be parsed as the JSON the operation returns, or, with `strict_response_validation=True`, does not match its model. | `status`, `raw_body`, `operation_id`, `request_id`, `idempotency_key` |
+| `TransportError` | The request failed at the HTTP layer (connection error, timeout) on the last attempt. | `operation_id`, `idempotency_key`; the `httpx` error is in `__cause__` |
 
 ```python
 from photon_api import ApiError
@@ -159,9 +162,15 @@ except ApiError as error:
 | `max_attempts` | `3` | Total attempts, including the first. Values are clamped to 1 to 3; `1` disables retries. |
 | `max_retry_after` | `60.0` | Longest `Retry-After`, in seconds, the client waits for. |
 
-- Only `GET` operations and requests that carry an `Idempotency-Key` header
-  (from the input or from the `headers` option) are retried. Other mutations are
-  sent once.
+- Only `GET`, `HEAD`, `OPTIONS`, `TRACE`, `PUT` and `DELETE` requests, and
+  requests that carry an `Idempotency-Key` header, are retried. When an
+  operation declares `Idempotency-Key` and the caller omits it (where optional) or passes `""`, the client
+  generates a UUIDv4 once per call and reuses it across retries. Other mutations
+  are sent once.
+- A request that carries an `Idempotency-Key` is also retried, with the same
+  key, after a `409` whose problem `code` is `IDEMPOTENCY_REQUEST_IN_PROGRESS`.
+  No other `409` is retried. When such a call fails, `error.idempotency_key` on `ApiError` and `TransportError`
+  holds the key it sent.
 - Retryable requests are retried after status 408, 429, 502, 503 or 504, or after
   an `httpx` error (for example a connection error or timeout). The status list
   and backoff are not configurable.

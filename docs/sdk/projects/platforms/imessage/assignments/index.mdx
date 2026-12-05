@@ -84,7 +84,7 @@ client.get_shared_line_assignment(assignment_id: String, project_id: String).awa
 **[Create shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/create)**
 
 ```rust Rust
-client.create_shared_line_assignment(idempotency_key: String, project_id: String, body: &types::CreateSharedLineAssignmentRequest).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<CreateSharedLineAssignmentError>>
+client.create_shared_line_assignment(project_id: String, params: Option<CreateSharedLineAssignmentParams>, body: &types::CreateSharedLineAssignmentRequest).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<CreateSharedLineAssignmentError>>
 ```
 `POST /v1/projects/{projectId}/platforms/imessage/assignments`
 
@@ -139,7 +139,7 @@ client.Projects.Platforms.Imessage.Assignments.Release(ctx context.Context, para
 </ResponseField>
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+Pass it as `pageToken` to get the next page. Omitted on the last page.
 </ResponseField>
 
 

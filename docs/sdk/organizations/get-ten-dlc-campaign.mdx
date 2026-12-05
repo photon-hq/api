@@ -1,0 +1,202 @@
+---
+title: "Get a campaign"
+icon: arrow-down-left
+description: "Get a campaign: getTenDlcCampaign in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
+
+Returns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.getTenDlcCampaign(input: GetTenDlcCampaignInput, options?: RequestOptions): Promise<GetTenDlcCampaignOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.GetTenDlcCampaignResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_ten_dlc_campaign(campaign_id: String, organization_id: String).await -> Result<ResponseValue<types::GetTenDlcCampaignResponse>, Error<GetTenDlcCampaignError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.GetTenDlcCampaign(ctx context.Context, params *GetTenDlcCampaignParams, opts ...RequestOption) (*GetTenDlcCampaignResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.getTenDlcCampaign({
+  path: {
+    campaignId: "pho_cmp_e500008ao9za0300zzeatz7qaz",
+    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import GetTenDlcCampaignInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.get_ten_dlc_campaign(
+    GetTenDlcCampaignInput.model_validate({
+        "path": {
+            "campaignId": "pho_cmp_e500008ao9za0300zzeatz7qaz",
+            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_ten_dlc_campaign(
+        "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
+        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.GetTenDlcCampaign(ctx, &photonapi.GetTenDlcCampaignParams{
+	CampaignID: "pho_cmp_e500008ao9za0300zzeatz7qaz",
+	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "campaign": {
+    "brandId": "string",
+    "capabilities": {
+      "canResubmit": true,
+      "editableFields": [
+        "string"
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "currentStep": null,
+    "description": "string",
+    "embeddedLinkSample": "https://example.com",
+    "embeddedLinks": true,
+    "embeddedPhoneNumbers": true,
+    "etag": "string",
+    "failureReasons": [
+      {
+        "message": "string"
+      }
+    ],
+    "hasUnsubmittedChanges": true,
+    "helpKeywords": [
+      "string"
+    ],
+    "helpMessage": "string",
+    "id": "string",
+    "messageFlow": "string",
+    "name": "string",
+    "optInKeywords": [
+      "string"
+    ],
+    "optInMessage": "string",
+    "optOutKeywords": [
+      "string"
+    ],
+    "optOutMessage": "string",
+    "privacyPolicyUrl": "string",
+    "readyAt": "2026-01-01T00:00:00.000Z",
+    "reviewRevision": null,
+    "revision": -9007199254740991,
+    "sampleMessages": [
+      "string"
+    ],
+    "status": "awaiting_brand_verification",
+    "statusMessage": "string",
+    "statusReason": {
+      "code": "string",
+      "message": "string"
+    },
+    "submittedAt": "2026-01-01T00:00:00.000Z",
+    "submittedRevision": null,
+    "subscriberHelp": true,
+    "subscriberOptIn": true,
+    "subscriberOptOut": true,
+    "termsAndConditionsAccepted": true,
+    "termsAndConditionsUrl": "string",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "useCases": [
+      "2FA"
+    ]
+  }
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="campaignId" type={"string"} required>
+
+</ParamField>
+
+<ParamField path="organization_id" type={"string"} required>
+
+</ParamField>
+
+
+## Returns
+
+**`200`** The campaign. GetTenDlcCampaignResponse
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="campaign" type={"TenDlcCampaign"} required>
+
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

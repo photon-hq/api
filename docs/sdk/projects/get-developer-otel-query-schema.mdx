@@ -1,0 +1,170 @@
+---
+title: "Get the Developer OTel query schema"
+icon: arrow-down-left
+description: "Get the Developer OTel query schema: getDeveloperOtelQuerySchema in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/projects/{projectId}/developer/otel/query`
+
+Returns the logical tables and columns the advanced query endpoint can read, together with the supported SQL capabilities and request limits. Callers, especially agents, should read this schema instead of guessing column names.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.getDeveloperOtelQuerySchema(input: GetDeveloperOtelQuerySchemaInput, options?: RequestOptions): Promise<GetDeveloperOtelQuerySchemaOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.get_developer_otel_query_schema(input: GetDeveloperOtelQuerySchemaInput, *, options: RequestOptions | None = None) -> models.GetDeveloperOtelQuerySchemaResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_developer_otel_query_schema(project_id: String).await -> Result<ResponseValue<types::GetDeveloperOtelQuerySchemaResponse>, Error<GetDeveloperOtelQuerySchemaError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.GetDeveloperOtelQuerySchema(ctx context.Context, params *GetDeveloperOtelQuerySchemaParams, opts ...RequestOption) (*GetDeveloperOtelQuerySchemaResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.getDeveloperOtelQuerySchema({
+  path: {
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import GetDeveloperOtelQuerySchemaInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.get_developer_otel_query_schema(
+    GetDeveloperOtelQuerySchemaInput.model_validate({
+        "path": {
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_developer_otel_query_schema("pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.GetDeveloperOtelQuerySchema(ctx, &photonapi.GetDeveloperOtelQuerySchemaParams{
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "capabilities": {
+    "arrayJoin": true,
+    "ctes": true,
+    "joins": true,
+    "parameters": true,
+    "subqueries": true,
+    "unions": true
+  },
+  "limits": {
+    "maximumParameterValueBytes": 1,
+    "maximumParameters": 1,
+    "maximumSqlBytes": 1,
+    "maximumTotalParameterBytes": 1
+  },
+  "projectScoped": true,
+  "tables": [
+    {
+      "columns": [
+        {
+          "description": "string",
+          "name": "string",
+          "type": "string"
+        }
+      ],
+      "name": "string"
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+
+</ParamField>
+
+
+## Returns
+
+**`200`** The advanced query schema. GetDeveloperOtelQuerySchemaResponse
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="capabilities" type={"GetDeveloperOtelQuerySchemaResponseCapabilities"} required>
+
+</ResponseField>
+
+<ResponseField name="limits" type={"GetDeveloperOtelQuerySchemaResponseLimits"} required>
+
+</ResponseField>
+
+<ResponseField name="projectScoped" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="tables" type={"array of GetDeveloperOtelQuerySchemaResponseTablesItem"} required>
+
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

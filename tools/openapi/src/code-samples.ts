@@ -580,6 +580,7 @@ export function goSample(document: JsonObject, operation: ManifestOperation, met
   for (const field of method.fields) {
     if (field.optional) continue;
     const value = groups[field.location]?.[field.wireName];
+    if (value === undefined && field.location === "header" && field.wireName.toLowerCase() === "idempotency-key") continue;
     assert(value !== undefined, `${operation.operationId}: no required input for Go field ${field.name}`);
     assert(["string", "int64", "float64"].includes(field.type), `${operation.operationId}: Go field ${field.name} has unhandled type ${field.type}`);
     sets.push(`\t${field.name}: ${field.type === "string" ? JSON.stringify(value) : String(value)},`);

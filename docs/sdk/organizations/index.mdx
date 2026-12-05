@@ -56,6 +56,34 @@ photon.organizations.listServiceIdentityPermissions(input: ListServiceIdentityPe
 ```
 `GET /v1/organizations/{organizationId}/service-identities/permissions`
 
+**[List brands](/api-client/sdk/organizations/list-ten-dlc-brands)**
+
+```typescript TypeScript
+photon.organizations.listTenDlcBrands(input: ListTenDlcBrandsInput, options?: RequestOptions): Promise<ListTenDlcBrandsOutput>
+```
+`GET /v1/organizations/{organization_id}/10dlc/brands`
+
+**[List campaign review history](/api-client/sdk/organizations/list-ten-dlc-campaign-review-history)**
+
+```typescript TypeScript
+photon.organizations.listTenDlcCampaignReviewHistory(input: ListTenDlcCampaignReviewHistoryInput, options?: RequestOptions): Promise<ListTenDlcCampaignReviewHistoryOutput>
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history`
+
+**[List campaigns](/api-client/sdk/organizations/list-ten-dlc-campaigns)**
+
+```typescript TypeScript
+photon.organizations.listTenDlcCampaigns(input: ListTenDlcCampaignsInput, options?: RequestOptions): Promise<ListTenDlcCampaignsOutput>
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns`
+
+**[List campaign use cases](/api-client/sdk/organizations/list-ten-dlc-campaign-use-cases)**
+
+```typescript TypeScript
+photon.organizations.listTenDlcCampaignUseCases(input: ListTenDlcCampaignUseCasesInput, options?: RequestOptions): Promise<ListTenDlcCampaignUseCasesOutput>
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaign-use-cases`
+
 **[Check organization deletion prerequisites](/api-client/sdk/organizations/check-organization-deletion)**
 
 ```typescript TypeScript
@@ -91,6 +119,13 @@ photon.organizations.getServiceIdentity(input: GetServiceIdentityInput, options?
 ```
 `GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
+**[Read a Service Identity credential](/api-client/sdk/organizations/get-service-identity-credential)**
+
+```typescript TypeScript
+photon.organizations.getServiceIdentityCredential(input: GetServiceIdentityCredentialInput, options?: RequestOptions): Promise<GetServiceIdentityCredentialOutput>
+```
+`GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
+
 **[Read SSO subscription](/api-client/sdk/organizations/get-sso-subscription)**
 
 ```typescript TypeScript
@@ -98,12 +133,26 @@ photon.organizations.getSsoSubscription(input: GetSsoSubscriptionInput, options?
 ```
 `GET /v1/organizations/{organizationId}/sso/subscription`
 
+**[Get a redacted brand](/api-client/sdk/organizations/get-ten-dlc-brand)**
+
+```typescript TypeScript
+photon.organizations.getTenDlcBrand(input: GetTenDlcBrandInput, options?: RequestOptions): Promise<GetTenDlcBrandOutput>
+```
+`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```typescript TypeScript
 photon.organizations.getTenDlcBrandOtp(input: GetTenDlcBrandOtpInput, options?: RequestOptions): Promise<GetTenDlcBrandOtpOutput>
 ```
 `GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+
+**[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
+
+```typescript TypeScript
+photon.organizations.getTenDlcCampaign(input: GetTenDlcCampaignInput, options?: RequestOptions): Promise<GetTenDlcCampaignOutput>
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
 
 **[Accept an invitation to all organization projects](/api-client/sdk/organizations/accept-organization-invitation)**
 
@@ -168,6 +217,27 @@ photon.organizations.createServiceIdentityApiKey(input: CreateServiceIdentityApi
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
 
+**[Create a Service Identity M2M client](/api-client/sdk/organizations/create-service-identity-m2m-client)**
+
+```typescript TypeScript
+photon.organizations.createServiceIdentityM2MClient(input: CreateServiceIdentityM2MClientInput, options?: RequestOptions): Promise<CreateServiceIdentityM2MClientOutput>
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/m2m-clients`
+
+**[Register a brand](/api-client/sdk/organizations/create-ten-dlc-brand)**
+
+```typescript TypeScript
+photon.organizations.createTenDlcBrand(input: CreateTenDlcBrandInput, options?: RequestOptions): Promise<CreateTenDlcBrandOutput>
+```
+`POST /v1/organizations/{organization_id}/10dlc/brands`
+
+**[Register a campaign](/api-client/sdk/organizations/create-ten-dlc-campaign)**
+
+```typescript TypeScript
+photon.organizations.createTenDlcCampaign(input: CreateTenDlcCampaignInput, options?: RequestOptions): Promise<CreateTenDlcCampaignOutput>
+```
+`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns`
+
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
 ```typescript TypeScript
@@ -189,6 +259,13 @@ photon.organizations.resendOrganizationInvitation(input: ResendOrganizationInvit
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/resend`
 
+**[Resubmit a rejected campaign](/api-client/sdk/organizations/resubmit-ten-dlc-campaign)**
+
+```typescript TypeScript
+photon.organizations.resubmitTenDlcCampaign(input: ResubmitTenDlcCampaignInput, options?: RequestOptions): Promise<ResubmitTenDlcCampaignOutput>
+```
+`POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
+
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
 ```typescript TypeScript
@@ -196,12 +273,33 @@ photon.organizations.revokeOrganizationInvitation(input: RevokeOrganizationInvit
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
+**[End an organization OAuth client's previous secret](/api-client/sdk/organizations/revoke-organization-oauth-client-previous-secret)**
+
+```typescript TypeScript
+photon.organizations.revokeOrganizationOauthClientPreviousSecret(input: RevokeOrganizationOauthClientPreviousSecretInput, options?: RequestOptions): Promise<RevokeOrganizationOauthClientPreviousSecretOutput>
+```
+`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/revoke-previous-secret`
+
+**[End a Service Identity M2M client's previous secret](/api-client/sdk/organizations/revoke-service-identity-credential-previous-secret)**
+
+```typescript TypeScript
+photon.organizations.revokeServiceIdentityCredentialPreviousSecret(input: RevokeServiceIdentityCredentialPreviousSecretInput, options?: RequestOptions): Promise<RevokeServiceIdentityCredentialPreviousSecretOutput>
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke-previous-secret`
+
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```typescript TypeScript
 photon.organizations.rotateOrganizationOauthClientSecret(input: RotateOrganizationOauthClientSecretInput, options?: RequestOptions): Promise<RotateOrganizationOauthClientSecretOutput>
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
+
+**[Rotate a Service Identity M2M client's secret](/api-client/sdk/organizations/rotate-service-identity-credential-secret)**
+
+```typescript TypeScript
+photon.organizations.rotateServiceIdentityCredentialSecret(input: RotateServiceIdentityCredentialSecretInput, options?: RequestOptions): Promise<RotateServiceIdentityCredentialSecretOutput>
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret`
 
 **[Subscribe to organization SSO](/api-client/sdk/organizations/subscribe-sso)**
 
@@ -252,6 +350,20 @@ photon.organizations.updateServiceIdentity(input: UpdateServiceIdentityInput, op
 ```
 `PATCH /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
+**[Correct a brand](/api-client/sdk/organizations/update-ten-dlc-brand)**
+
+```typescript TypeScript
+photon.organizations.updateTenDlcBrand(input: UpdateTenDlcBrandInput, options?: RequestOptions): Promise<UpdateTenDlcBrandOutput>
+```
+`PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+
+**[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
+
+```typescript TypeScript
+photon.organizations.updateTenDlcCampaign(input: UpdateTenDlcCampaignInput, options?: RequestOptions): Promise<UpdateTenDlcCampaignOutput>
+```
+`PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
+
 **[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
 
 ```typescript TypeScript
@@ -272,6 +384,13 @@ photon.organizations.closeOrganization(input: CloseOrganizationInput, options?: 
 photon.organizations.deleteOrganizationOauthClient(input: DeleteOrganizationOauthClientInput, options?: RequestOptions): Promise<DeleteOrganizationOauthClientOutput>
 ```
 `DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}`
+
+**[Delete a Service Identity credential](/api-client/sdk/organizations/delete-service-identity-credential)**
+
+```typescript TypeScript
+photon.organizations.deleteServiceIdentityCredential(input: DeleteServiceIdentityCredentialInput, options?: RequestOptions): Promise<DeleteServiceIdentityCredentialOutput>
+```
+`DELETE /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -338,6 +457,34 @@ photon.organizations.list_service_identity_permissions(input: ListServiceIdentit
 ```
 `GET /v1/organizations/{organizationId}/service-identities/permissions`
 
+**[List brands](/api-client/sdk/organizations/list-ten-dlc-brands)**
+
+```python Python
+photon.organizations.list_ten_dlc_brands(input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None) -> models.ListTenDlcBrandsResponse
+```
+`GET /v1/organizations/{organization_id}/10dlc/brands`
+
+**[List campaign review history](/api-client/sdk/organizations/list-ten-dlc-campaign-review-history)**
+
+```python Python
+photon.organizations.list_ten_dlc_campaign_review_history(input: ListTenDlcCampaignReviewHistoryInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignReviewHistoryResponse
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history`
+
+**[List campaigns](/api-client/sdk/organizations/list-ten-dlc-campaigns)**
+
+```python Python
+photon.organizations.list_ten_dlc_campaigns(input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignsResponse
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns`
+
+**[List campaign use cases](/api-client/sdk/organizations/list-ten-dlc-campaign-use-cases)**
+
+```python Python
+photon.organizations.list_ten_dlc_campaign_use_cases(input: ListTenDlcCampaignUseCasesInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignUseCasesResponse
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaign-use-cases`
+
 **[Check organization deletion prerequisites](/api-client/sdk/organizations/check-organization-deletion)**
 
 ```python Python
@@ -373,6 +520,13 @@ photon.organizations.get_service_identity(input: GetServiceIdentityInput, *, opt
 ```
 `GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
+**[Read a Service Identity credential](/api-client/sdk/organizations/get-service-identity-credential)**
+
+```python Python
+photon.organizations.get_service_identity_credential(input: GetServiceIdentityCredentialInput, *, options: RequestOptions | None = None) -> models.GetServiceIdentityCredentialResponse
+```
+`GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
+
 **[Read SSO subscription](/api-client/sdk/organizations/get-sso-subscription)**
 
 ```python Python
@@ -380,12 +534,26 @@ photon.organizations.get_sso_subscription(input: GetSsoSubscriptionInput, *, opt
 ```
 `GET /v1/organizations/{organizationId}/sso/subscription`
 
+**[Get a redacted brand](/api-client/sdk/organizations/get-ten-dlc-brand)**
+
+```python Python
+photon.organizations.get_ten_dlc_brand(input: GetTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.GetTenDlcBrandResponse
+```
+`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```python Python
 photon.organizations.get_ten_dlc_brand_otp(input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.GetTenDlcBrandOtpResponse
 ```
 `GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+
+**[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
+
+```python Python
+photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.GetTenDlcCampaignResponse
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
 
 **[Accept an invitation to all organization projects](/api-client/sdk/organizations/accept-organization-invitation)**
 
@@ -450,6 +618,27 @@ photon.organizations.create_service_identity_api_key(input: CreateServiceIdentit
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
 
+**[Create a Service Identity M2M client](/api-client/sdk/organizations/create-service-identity-m2m-client)**
+
+```python Python
+photon.organizations.create_service_identity_m2m_client(input: CreateServiceIdentityM2MClientInput, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityM2MClientResponse | models.CreateServiceIdentityM2MClientCreatedResponse )
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/m2m-clients`
+
+**[Register a brand](/api-client/sdk/organizations/create-ten-dlc-brand)**
+
+```python Python
+photon.organizations.create_ten_dlc_brand(input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.CreateTenDlcBrandResponse
+```
+`POST /v1/organizations/{organization_id}/10dlc/brands`
+
+**[Register a campaign](/api-client/sdk/organizations/create-ten-dlc-campaign)**
+
+```python Python
+photon.organizations.create_ten_dlc_campaign(input: CreateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.CreateTenDlcCampaignResponse
+```
+`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns`
+
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
 ```python Python
@@ -471,6 +660,13 @@ photon.organizations.resend_organization_invitation(input: ResendOrganizationInv
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/resend`
 
+**[Resubmit a rejected campaign](/api-client/sdk/organizations/resubmit-ten-dlc-campaign)**
+
+```python Python
+photon.organizations.resubmit_ten_dlc_campaign(input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.ResubmitTenDlcCampaignResponse
+```
+`POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
+
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
 ```python Python
@@ -478,12 +674,33 @@ photon.organizations.revoke_organization_invitation(input: RevokeOrganizationInv
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
+**[End an organization OAuth client's previous secret](/api-client/sdk/organizations/revoke-organization-oauth-client-previous-secret)**
+
+```python Python
+photon.organizations.revoke_organization_oauth_client_previous_secret(input: RevokeOrganizationOauthClientPreviousSecretInput, *, options: RequestOptions | None = None,) -> models.RevokeOrganizationOauthClientPreviousSecretResponse
+```
+`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/revoke-previous-secret`
+
+**[End a Service Identity M2M client's previous secret](/api-client/sdk/organizations/revoke-service-identity-credential-previous-secret)**
+
+```python Python
+photon.organizations.revoke_service_identity_credential_previous_secret(input: RevokeServiceIdentityCredentialPreviousSecretInput, *, options: RequestOptions | None = None,) -> models.RevokeServiceIdentityCredentialPreviousSecretResponse
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke-previous-secret`
+
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```python Python
 photon.organizations.rotate_organization_oauth_client_secret(input: RotateOrganizationOauthClientSecretInput, *, options: RequestOptions | None = None,) -> models.RotateOrganizationOauthClientSecretResponse
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
+
+**[Rotate a Service Identity M2M client's secret](/api-client/sdk/organizations/rotate-service-identity-credential-secret)**
+
+```python Python
+photon.organizations.rotate_service_identity_credential_secret(input: RotateServiceIdentityCredentialSecretInput, *, options: RequestOptions | None = None,) -> models.RotateServiceIdentityCredentialSecretResponse
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret`
 
 **[Subscribe to organization SSO](/api-client/sdk/organizations/subscribe-sso)**
 
@@ -534,6 +751,20 @@ photon.organizations.update_service_identity(input: UpdateServiceIdentityInput, 
 ```
 `PATCH /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
+**[Correct a brand](/api-client/sdk/organizations/update-ten-dlc-brand)**
+
+```python Python
+photon.organizations.update_ten_dlc_brand(input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.UpdateTenDlcBrandResponse
+```
+`PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+
+**[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
+
+```python Python
+photon.organizations.update_ten_dlc_campaign(input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.UpdateTenDlcCampaignResponse
+```
+`PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
+
 **[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
 
 ```python Python
@@ -554,6 +785,13 @@ photon.organizations.close_organization(input: CloseOrganizationInput, *, option
 photon.organizations.delete_organization_oauth_client(input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}`
+
+**[Delete a Service Identity credential](/api-client/sdk/organizations/delete-service-identity-credential)**
+
+```python Python
+photon.organizations.delete_service_identity_credential(input: DeleteServiceIdentityCredentialInput, *, options: RequestOptions | None = None) -> None
+```
+`DELETE /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -620,6 +858,34 @@ client.list_service_identity_permissions(organization_id: String).await -> Resul
 ```
 `GET /v1/organizations/{organizationId}/service-identities/permissions`
 
+**[List brands](/api-client/sdk/organizations/list-ten-dlc-brands)**
+
+```rust Rust
+client.list_ten_dlc_brands(organization_id: String, params: Option<ListTenDlcBrandsParams>).await -> Result<ResponseValue<types::ListTenDlcBrandsResponse>, Error<ListTenDlcBrandsError>>
+```
+`GET /v1/organizations/{organization_id}/10dlc/brands`
+
+**[List campaign review history](/api-client/sdk/organizations/list-ten-dlc-campaign-review-history)**
+
+```rust Rust
+client.list_ten_dlc_campaign_review_history(campaign_id: String, organization_id: String, params: Option<ListTenDlcCampaignReviewHistoryParams>).await -> Result<ResponseValue<types::ListTenDlcCampaignReviewHistoryResponse>, Error<ListTenDlcCampaignReviewHistoryError>>
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history`
+
+**[List campaigns](/api-client/sdk/organizations/list-ten-dlc-campaigns)**
+
+```rust Rust
+client.list_ten_dlc_campaigns(organization_id: String, params: Option<ListTenDlcCampaignsParams>).await -> Result<ResponseValue<types::ListTenDlcCampaignsResponse>, Error<ListTenDlcCampaignsError>>
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns`
+
+**[List campaign use cases](/api-client/sdk/organizations/list-ten-dlc-campaign-use-cases)**
+
+```rust Rust
+client.list_ten_dlc_campaign_use_cases(organization_id: String).await -> Result<ResponseValue<types::ListTenDlcCampaignUseCasesResponse>, Error<ListTenDlcCampaignUseCasesError>>
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaign-use-cases`
+
 **[Check organization deletion prerequisites](/api-client/sdk/organizations/check-organization-deletion)**
 
 ```rust Rust
@@ -655,6 +921,13 @@ client.get_service_identity(organization_id: String, service_identity_id: String
 ```
 `GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
+**[Read a Service Identity credential](/api-client/sdk/organizations/get-service-identity-credential)**
+
+```rust Rust
+client.get_service_identity_credential(organization_id: String, service_identity_id: String, credential_id: String).await -> Result<ResponseValue<types::GetServiceIdentityCredentialResponse>, Error<GetServiceIdentityCredentialError>>
+```
+`GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
+
 **[Read SSO subscription](/api-client/sdk/organizations/get-sso-subscription)**
 
 ```rust Rust
@@ -662,12 +935,26 @@ client.get_sso_subscription(organization_id: String).await -> Result<ResponseVal
 ```
 `GET /v1/organizations/{organizationId}/sso/subscription`
 
+**[Get a redacted brand](/api-client/sdk/organizations/get-ten-dlc-brand)**
+
+```rust Rust
+client.get_ten_dlc_brand(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::GetTenDlcBrandResponse>, Error<GetTenDlcBrandError>>
+```
+`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```rust Rust
 client.get_ten_dlc_brand_otp(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::GetTenDlcBrandOtpResponse>, Error<GetTenDlcBrandOtpError>>
 ```
 `GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+
+**[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
+
+```rust Rust
+client.get_ten_dlc_campaign(campaign_id: String, organization_id: String).await -> Result<ResponseValue<types::GetTenDlcCampaignResponse>, Error<GetTenDlcCampaignError>>
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
 
 **[Accept an invitation to all organization projects](/api-client/sdk/organizations/accept-organization-invitation)**
 
@@ -732,6 +1019,27 @@ client.create_service_identity_api_key(organization_id: String, service_identity
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
 
+**[Create a Service Identity M2M client](/api-client/sdk/organizations/create-service-identity-m2m-client)**
+
+```rust Rust
+client.create_service_identity_m2m_client(organization_id: String, service_identity_id: String, params: Option<CreateServiceIdentityM2mClientParams>, body: &types::CreateServiceIdentityM2MClientRequest).await -> Result<ResponseValue<CreateServiceIdentityM2mClientResponse>, Error<CreateServiceIdentityM2mClientError>>
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/m2m-clients`
+
+**[Register a brand](/api-client/sdk/organizations/create-ten-dlc-brand)**
+
+```rust Rust
+client.create_ten_dlc_brand(idempotency_key: String, organization_id: String, body: &types::CreateTenDlcBrandRequest).await -> Result<ResponseValue<types::CreateTenDlcBrandResponse>, Error<CreateTenDlcBrandError>>
+```
+`POST /v1/organizations/{organization_id}/10dlc/brands`
+
+**[Register a campaign](/api-client/sdk/organizations/create-ten-dlc-campaign)**
+
+```rust Rust
+client.create_ten_dlc_campaign(brand_id: String, organization_id: String, idempotency_key: String, body: &types::CreateTenDlcCampaignRequest).await -> Result<ResponseValue<types::CreateTenDlcCampaignResponse>, Error<CreateTenDlcCampaignError>>
+```
+`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns`
+
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
 ```rust Rust
@@ -753,6 +1061,13 @@ client.resend_organization_invitation(idempotency_key: String, organization_id: 
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/resend`
 
+**[Resubmit a rejected campaign](/api-client/sdk/organizations/resubmit-ten-dlc-campaign)**
+
+```rust Rust
+client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
+```
+`POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
+
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
 ```rust Rust
@@ -760,12 +1075,33 @@ client.revoke_organization_invitation(idempotency_key: String, organization_id: 
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
+**[End an organization OAuth client's previous secret](/api-client/sdk/organizations/revoke-organization-oauth-client-previous-secret)**
+
+```rust Rust
+client.revoke_organization_oauth_client_previous_secret(organization_id: String, client_id: String, params: Option<RevokeOrganizationOauthClientPreviousSecretParams>).await -> Result<ResponseValue<types::RevokeOrganizationOauthClientPreviousSecretResponse>, Error<RevokeOrganizationOauthClientPreviousSecretError>>
+```
+`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/revoke-previous-secret`
+
+**[End a Service Identity M2M client's previous secret](/api-client/sdk/organizations/revoke-service-identity-credential-previous-secret)**
+
+```rust Rust
+client.revoke_service_identity_credential_previous_secret(organization_id: String, service_identity_id: String, credential_id: String, params: Option<RevokeServiceIdentityCredentialPreviousSecretParams>).await -> Result<ResponseValue<types::RevokeServiceIdentityCredentialPreviousSecretResponse>, Error<RevokeServiceIdentityCredentialPreviousSecretError>>
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke-previous-secret`
+
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```rust Rust
 client.rotate_organization_oauth_client_secret(idempotency_key: String, organization_id: String, client_id: String, params: Option<RotateOrganizationOauthClientSecretParams>, body: &types::RotateOrganizationOauthClientSecretRequest).await -> Result<ResponseValue<types::RotateOrganizationOauthClientSecretResponse>, Error<RotateOrganizationOauthClientSecretError>>
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
+
+**[Rotate a Service Identity M2M client's secret](/api-client/sdk/organizations/rotate-service-identity-credential-secret)**
+
+```rust Rust
+client.rotate_service_identity_credential_secret(idempotency_key: String, organization_id: String, service_identity_id: String, credential_id: String, params: Option<RotateServiceIdentityCredentialSecretParams>, body: &types::RotateServiceIdentityCredentialSecretRequest).await -> Result<ResponseValue<types::RotateServiceIdentityCredentialSecretResponse>, Error<RotateServiceIdentityCredentialSecretError>>
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret`
 
 **[Subscribe to organization SSO](/api-client/sdk/organizations/subscribe-sso)**
 
@@ -816,6 +1152,20 @@ client.update_service_identity(idempotency_key: String, organization_id: String,
 ```
 `PATCH /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
+**[Correct a brand](/api-client/sdk/organizations/update-ten-dlc-brand)**
+
+```rust Rust
+client.update_ten_dlc_brand(idempotency_key: String, brand_id: String, organization_id: String, body: &types::UpdateTenDlcBrandRequest).await -> Result<ResponseValue<UpdateTenDlcBrandResponse>, Error<UpdateTenDlcBrandError>>
+```
+`PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+
+**[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
+
+```rust Rust
+client.update_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
+```
+`PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
+
 **[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
 
 ```rust Rust
@@ -836,6 +1186,13 @@ client.close_organization(idempotency_key: String, organization_id: String, body
 client.delete_organization_oauth_client(organization_id: String, client_id: String, params: Option<DeleteOrganizationOauthClientParams>).await -> Result<ResponseValue<()>, Error<DeleteOrganizationOauthClientError>>
 ```
 `DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}`
+
+**[Delete a Service Identity credential](/api-client/sdk/organizations/delete-service-identity-credential)**
+
+```rust Rust
+client.delete_service_identity_credential(organization_id: String, service_identity_id: String, credential_id: String, params: Option<DeleteServiceIdentityCredentialParams>).await -> Result<ResponseValue<()>, Error<DeleteServiceIdentityCredentialError>>
+```
+`DELETE /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -902,6 +1259,34 @@ client.Organizations.ListServiceIdentityPermissions(ctx context.Context, params 
 ```
 `GET /v1/organizations/{organizationId}/service-identities/permissions`
 
+**[List brands](/api-client/sdk/organizations/list-ten-dlc-brands)**
+
+```go Go
+client.Organizations.ListTenDlcBrands(ctx context.Context, params *ListTenDlcBrandsParams, opts ...RequestOption) (*ListTenDlcBrandsResponse, error)
+```
+`GET /v1/organizations/{organization_id}/10dlc/brands`
+
+**[List campaign review history](/api-client/sdk/organizations/list-ten-dlc-campaign-review-history)**
+
+```go Go
+client.Organizations.ListTenDlcCampaignReviewHistory(ctx context.Context, params *ListTenDlcCampaignReviewHistoryParams, opts ...RequestOption) (*ListTenDlcCampaignReviewHistoryResponse, error)
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history`
+
+**[List campaigns](/api-client/sdk/organizations/list-ten-dlc-campaigns)**
+
+```go Go
+client.Organizations.ListTenDlcCampaigns(ctx context.Context, params *ListTenDlcCampaignsParams, opts ...RequestOption) (*ListTenDlcCampaignsResponse, error)
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns`
+
+**[List campaign use cases](/api-client/sdk/organizations/list-ten-dlc-campaign-use-cases)**
+
+```go Go
+client.Organizations.ListTenDlcCampaignUseCases(ctx context.Context, params *ListTenDlcCampaignUseCasesParams, opts ...RequestOption) (*ListTenDlcCampaignUseCasesResponse, error)
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaign-use-cases`
+
 **[Check organization deletion prerequisites](/api-client/sdk/organizations/check-organization-deletion)**
 
 ```go Go
@@ -937,6 +1322,13 @@ client.Organizations.GetServiceIdentity(ctx context.Context, params *GetServiceI
 ```
 `GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
+**[Read a Service Identity credential](/api-client/sdk/organizations/get-service-identity-credential)**
+
+```go Go
+client.Organizations.GetServiceIdentityCredential(ctx context.Context, params *GetServiceIdentityCredentialParams, opts ...RequestOption) (*GetServiceIdentityCredentialResponse, error)
+```
+`GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
+
 **[Read SSO subscription](/api-client/sdk/organizations/get-sso-subscription)**
 
 ```go Go
@@ -944,12 +1336,26 @@ client.Organizations.GetSsoSubscription(ctx context.Context, params *GetSsoSubsc
 ```
 `GET /v1/organizations/{organizationId}/sso/subscription`
 
+**[Get a redacted brand](/api-client/sdk/organizations/get-ten-dlc-brand)**
+
+```go Go
+client.Organizations.GetTenDlcBrand(ctx context.Context, params *GetTenDlcBrandParams, opts ...RequestOption) (*GetTenDlcBrandResponse, error)
+```
+`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```go Go
 client.Organizations.GetTenDlcBrandOtp(ctx context.Context, params *GetTenDlcBrandOtpParams, opts ...RequestOption) (*GetTenDlcBrandOtpResponse, error)
 ```
 `GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+
+**[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
+
+```go Go
+client.Organizations.GetTenDlcCampaign(ctx context.Context, params *GetTenDlcCampaignParams, opts ...RequestOption) (*GetTenDlcCampaignResponse, error)
+```
+`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
 
 **[Accept an invitation to all organization projects](/api-client/sdk/organizations/accept-organization-invitation)**
 
@@ -1014,6 +1420,27 @@ client.Organizations.CreateServiceIdentityApiKey(ctx context.Context, params *Cr
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
 
+**[Create a Service Identity M2M client](/api-client/sdk/organizations/create-service-identity-m2m-client)**
+
+```go Go
+client.Organizations.CreateServiceIdentityM2MClient(ctx context.Context, params *CreateServiceIdentityM2MClientParams, opts ...RequestOption) (*CreateServiceIdentityM2MClientResult, error)
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/m2m-clients`
+
+**[Register a brand](/api-client/sdk/organizations/create-ten-dlc-brand)**
+
+```go Go
+client.Organizations.CreateTenDlcBrand(ctx context.Context, params *CreateTenDlcBrandParams, opts ...RequestOption) (*CreateTenDlcBrandResponse, error)
+```
+`POST /v1/organizations/{organization_id}/10dlc/brands`
+
+**[Register a campaign](/api-client/sdk/organizations/create-ten-dlc-campaign)**
+
+```go Go
+client.Organizations.CreateTenDlcCampaign(ctx context.Context, params *CreateTenDlcCampaignParams, opts ...RequestOption) (*CreateTenDlcCampaignResponse, error)
+```
+`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns`
+
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
 ```go Go
@@ -1035,6 +1462,13 @@ client.Organizations.ResendOrganizationInvitation(ctx context.Context, params *R
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/resend`
 
+**[Resubmit a rejected campaign](/api-client/sdk/organizations/resubmit-ten-dlc-campaign)**
+
+```go Go
+client.Organizations.ResubmitTenDlcCampaign(ctx context.Context, params *ResubmitTenDlcCampaignParams, opts ...RequestOption) (*ResubmitTenDlcCampaignResponse, error)
+```
+`POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
+
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
 ```go Go
@@ -1042,12 +1476,33 @@ client.Organizations.RevokeOrganizationInvitation(ctx context.Context, params *R
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
+**[End an organization OAuth client's previous secret](/api-client/sdk/organizations/revoke-organization-oauth-client-previous-secret)**
+
+```go Go
+client.Organizations.RevokeOrganizationOauthClientPreviousSecret(ctx context.Context, params *RevokeOrganizationOauthClientPreviousSecretParams, opts ...RequestOption) (*RevokeOrganizationOauthClientPreviousSecretResponse, error)
+```
+`POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/revoke-previous-secret`
+
+**[End a Service Identity M2M client's previous secret](/api-client/sdk/organizations/revoke-service-identity-credential-previous-secret)**
+
+```go Go
+client.Organizations.RevokeServiceIdentityCredentialPreviousSecret(ctx context.Context, params *RevokeServiceIdentityCredentialPreviousSecretParams, opts ...RequestOption) (*RevokeServiceIdentityCredentialPreviousSecretResponse, error)
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke-previous-secret`
+
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```go Go
 client.Organizations.RotateOrganizationOauthClientSecret(ctx context.Context, params *RotateOrganizationOauthClientSecretParams, opts ...RequestOption) (*RotateOrganizationOauthClientSecretResponse, error)
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
+
+**[Rotate a Service Identity M2M client's secret](/api-client/sdk/organizations/rotate-service-identity-credential-secret)**
+
+```go Go
+client.Organizations.RotateServiceIdentityCredentialSecret(ctx context.Context, params *RotateServiceIdentityCredentialSecretParams, opts ...RequestOption) (*RotateServiceIdentityCredentialSecretResponse, error)
+```
+`POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret`
 
 **[Subscribe to organization SSO](/api-client/sdk/organizations/subscribe-sso)**
 
@@ -1098,6 +1553,20 @@ client.Organizations.UpdateServiceIdentity(ctx context.Context, params *UpdateSe
 ```
 `PATCH /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
+**[Correct a brand](/api-client/sdk/organizations/update-ten-dlc-brand)**
+
+```go Go
+client.Organizations.UpdateTenDlcBrand(ctx context.Context, params *UpdateTenDlcBrandParams, opts ...RequestOption) (*UpdateTenDlcBrandResponse, error)
+```
+`PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+
+**[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
+
+```go Go
+client.Organizations.UpdateTenDlcCampaign(ctx context.Context, params *UpdateTenDlcCampaignParams, opts ...RequestOption) (*UpdateTenDlcCampaignResponse, error)
+```
+`PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
+
 **[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
 
 ```go Go
@@ -1118,6 +1587,13 @@ client.Organizations.CloseOrganization(ctx context.Context, params *CloseOrganiz
 client.Organizations.DeleteOrganizationOauthClient(ctx context.Context, params *DeleteOrganizationOauthClientParams, opts ...RequestOption) error
 ```
 `DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}`
+
+**[Delete a Service Identity credential](/api-client/sdk/organizations/delete-service-identity-credential)**
+
+```go Go
+client.Organizations.DeleteServiceIdentityCredential(ctx context.Context, params *DeleteServiceIdentityCredentialParams, opts ...RequestOption) error
+```
+`DELETE /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -1210,6 +1686,62 @@ Listed organizations where the caller is the Owner.
 
 
 <ResponseField name="permissions" type={"array of string"} required>
+
+</ResponseField>
+
+
+### ListTenDlcBrandsResponse
+
+
+
+<ResponseField name="data" type={"array of ListTenDlcBrandsResponseDataItem"} required>
+
+</ResponseField>
+
+<ResponseField name="page" type={"ListTenDlcBrandsResponsePage"} required>
+
+</ResponseField>
+
+
+### ListTenDlcCampaignReviewHistoryResponse
+
+
+
+<ResponseField name="items" type={"array of ListTenDlcCampaignReviewHistoryResponseItemsItem"} required>
+
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+
+</ResponseField>
+
+
+### ListTenDlcCampaignsResponse
+
+
+
+<ResponseField name="items" type={"array of TenDlcCampaign"} required>
+
+</ResponseField>
+
+<ResponseField name="nextCursor" type={"string | null"} required>
+
+</ResponseField>
+
+
+### ListTenDlcCampaignUseCasesResponse
+
+
+
+<ResponseField name="items" type={"array of ListTenDlcCampaignUseCasesResponseItemsItem"} required>
+
+</ResponseField>
+
+<ResponseField name="maximumUseCases" type={"5"} required>
+
+</ResponseField>
+
+<ResponseField name="minimumUseCases" type={"1"} required>
 
 </ResponseField>
 
@@ -1391,6 +1923,51 @@ The current secret's last characters.
 </ResponseField>
 
 
+### GetServiceIdentityCredentialResponse
+
+
+
+<ResponseField name="clientId" type={"string | null"} required>
+The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+When an API key stops working; null when it does not.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="kind" type={"ServiceIdentityCredentialKind"} required>
+
+</ResponseField>
+
+<ResponseField name="label" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
+<ResponseField name="serviceIdentityId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+
 ### GetSsoSubscriptionResponse
 
 
@@ -1444,11 +2021,29 @@ The current secret's last characters.
 </ResponseField>
 
 
+### GetTenDlcBrandResponse
+
+
+
+<ResponseField name="data" type={"TenDlcBrand"} required>
+
+</ResponseField>
+
+
 ### GetTenDlcBrandOtpResponse
 
 
 
 <ResponseField name="data" type={"TenDlcBrandOtp"} required>
+
+</ResponseField>
+
+
+### GetTenDlcCampaignResponse
+
+
+
+<ResponseField name="campaign" type={"TenDlcCampaign"} required>
 
 </ResponseField>
 
@@ -1864,6 +2459,134 @@ The current secret's last characters.
 </ResponseField>
 
 
+### CreateServiceIdentityM2MClientResponse
+
+
+
+<ResponseField name="clientId" type={"string | null"} required>
+The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+When an API key stops working; null when it does not.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="kind" type={"ServiceIdentityCredentialKind"} required>
+
+</ResponseField>
+
+<ResponseField name="label" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="secret" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
+<ResponseField name="serviceIdentityId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+
+### CreateServiceIdentityM2MClientCreatedResponse
+
+
+
+<ResponseField name="clientId" type={"string | null"} required>
+The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+When an API key stops working; null when it does not.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="kind" type={"ServiceIdentityCredentialKind"} required>
+
+</ResponseField>
+
+<ResponseField name="label" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="secret" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
+<ResponseField name="serviceIdentityId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+
+### CreateTenDlcBrandResponse
+
+
+
+<ResponseField name="data" type={"TenDlcBrand"} required>
+
+</ResponseField>
+
+
+### CreateTenDlcCampaignResponse
+
+
+
+**One of: TenDlcCampaignPending**
+
+<ResponseField name="retryAfterSeconds" type={"integer"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"pending\""} required>
+
+</ResponseField>
+
+**One of: TenDlcCampaignStarted**
+
+<ResponseField name="campaign" type={"TenDlcCampaign"} required>
+
+</ResponseField>
+
+
 ### LeaveOrganizationResponse
 
 
@@ -2015,6 +2738,12 @@ The current secret's last characters.
 </ResponseField>
 
 
+### ResubmitTenDlcCampaignResponse
+
+
+
+Same fields as [CreateTenDlcCampaignResponse](#createtendlccampaignresponse).
+
 ### RevokeOrganizationInvitationResponse
 
 
@@ -2068,7 +2797,102 @@ The current secret's last characters.
 </ResponseField>
 
 
+### RevokeOrganizationOauthClientPreviousSecretResponse
+
+
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+The OAuth client ID (client_...) the application authenticates with.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="redirectUris" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="scopes" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+
+### RevokeServiceIdentityCredentialPreviousSecretResponse
+
+
+
+<ResponseField name="clientId" type={"string | null"} required>
+The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+When an API key stops working; null when it does not.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="kind" type={"ServiceIdentityCredentialKind"} required>
+
+</ResponseField>
+
+<ResponseField name="label" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="previousSecret" type={"PreviousSecret | null"} required>
+The secret the latest rotation replaced, while it still works; null when there is none.
+</ResponseField>
+
+<ResponseField name="secretHint" type={"string | null"} required>
+The current secret's last characters.
+</ResponseField>
+
+<ResponseField name="serviceIdentityId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+
 ### RotateOrganizationOauthClientSecretResponse
+
+
+
+<ResponseField name="secret" type={"string | null"} required>
+The new secret, returned once; null on a retry under the same Idempotency-Key.
+</ResponseField>
+
+
+### RotateServiceIdentityCredentialSecretResponse
 
 
 
@@ -2276,6 +3100,24 @@ The current secret's last characters.
 </ResponseField>
 
 <ResponseField name="version" type={"string"} required>
+
+</ResponseField>
+
+
+### UpdateTenDlcBrandResponse
+
+
+
+<ResponseField name="data" type={"TenDlcBrand"} required>
+
+</ResponseField>
+
+
+### UpdateTenDlcCampaignResponse
+
+
+
+<ResponseField name="campaign" type={"TenDlcCampaign"} required>
 
 </ResponseField>
 

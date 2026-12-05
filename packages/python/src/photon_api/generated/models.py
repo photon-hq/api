@@ -149,17 +149,6 @@ class ApiKeyPermission(
     )
 
 
-class AppInstallationClient(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    clientId: str
-    """
-    The installation's OAuth client ID: the client_id of its token requests, and the iss and sub of the assertions that sign them.
-    """
-    id: str
-
-
 class AssignSmsLineCampaignRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -647,40 +636,6 @@ class CreateAgentProfileAvatarUploadRequest(BaseModel):
     """
 
 
-class CreateAppInstallationRequestRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    appId: str
-    """
-    Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
-    """
-    clientAssertion: str
-    """
-    A new JWT signed with one of your App's registered keys (ES256 or RS256, with its kid). iss and sub are the App ID, aud is this endpoint's absolute URL, iat isn't in the future, exp is at most five minutes after iat, and jti is unique and up to 256 characters. Each assertion is accepted once.
-    """
-    redirectUri: str
-    """
-    HTTPS callback that receives code and state after the customer approves. It must be one of the App's registered redirect URIs.
-    """
-    state: str
-    """
-    Opaque value, up to 4096 characters, returned unchanged to redirectUri. Bind it to the signed-in session in your product and check it on the callback.
-    """
-
-
-class CreateAppInstallationRequestResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    appId: str
-    appVersion: str
-    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
-    id: str
-    redirectUri: str
-    state: str
-
-
 class CreateOrganizationAvatarUploadRequestContentType(
     RootModel[Literal["image/jpeg", "image/png", "image/webp"] | str]
 ):
@@ -773,7 +728,7 @@ class CreateProjectApiKeyResponse(BaseModel):
         extra="allow",
     )
     apiKey: ApiKey
-    secret: str
+    secret: str | None
 
 
 class CreateProjectRequest(BaseModel):
@@ -791,6 +746,20 @@ class CreateProjectRequest(BaseModel):
 
 
 class CreateServiceIdentityApiKeyRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    expectedIdentityVersion: str
+    """
+    The Service Identity's current version, from getServiceIdentity. A stale version returns 409.
+    """
+    label: str
+    """
+    Your name for the credential, shown in listServiceIdentityCredentials, 1 to 256 characters. Surrounding whitespace is trimmed.
+    """
+
+
+class CreateServiceIdentityM2MClientRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
@@ -1351,6 +1320,9 @@ class FilteredVerificationCodePage(BaseModel):
     )
     filteredVerificationCodes: list[FilteredVerificationCode]
     nextPageToken: str | MISSING = MISSING
+    """
+    Pass it as `pageToken` to get the next page. Omitted on the last page.
+    """
 
 
 class FilteredVerificationCodePlatform(RootModel[Literal["imessage", "whatsapp"] | str]):
@@ -1426,6 +1398,37 @@ class FixedChargeTier(BaseModel):
     toUnit: int | None
 
 
+class GetDeveloperOtelQuerySchemaResponseCapabilities(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    arrayJoin: bool
+    ctes: bool
+    joins: bool
+    parameters: bool
+    subqueries: bool
+    unions: bool
+
+
+class GetDeveloperOtelQuerySchemaResponseLimits(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    maximumParameterValueBytes: int
+    maximumParameters: int
+    maximumSqlBytes: int
+    maximumTotalParameterBytes: int
+
+
+class GetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    description: str
+    name: str
+    type: str
+
+
 class GetOrganizationCreditResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -1474,10 +1477,6 @@ class GetWhatsappBusinessVerificationCodeResponse(BaseModel):
     )
     code: str
     receivedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
-
-
-class IdempotentReplayedValue(RootModel[Literal["true", "false"] | str]):
-    root: Literal["true", "false"] | str
 
 
 class ImessageHandle(RootModel[str]):
@@ -1540,6 +1539,20 @@ class ListAccountServiceKeysResponse(BaseModel):
         extra="allow",
     )
     serviceKeys: list[AccountServiceKey]
+
+
+class ListDeveloperTracesHttpStatusClassParam(
+    RootModel[Literal["1xx", "2xx", "3xx", "4xx", "5xx"] | str]
+):
+    root: Literal["1xx", "2xx", "3xx", "4xx", "5xx"] | str
+
+
+class ListDeveloperTracesStatusParam(RootModel[Literal["Ok", "Error", "Unset"] | str]):
+    root: Literal["Ok", "Error", "Unset"] | str
+
+
+class ListDeveloperTracesTypeParam(RootModel[Literal["request", "delivery"] | str]):
+    root: Literal["request", "delivery"] | str
 
 
 class ListInvoicesSubjectParamOrganization(RootModel[Literal["organization"]]):
@@ -1615,6 +1628,77 @@ class ListServiceIdentityPermissionsResponse(BaseModel):
         extra="allow",
     )
     permissions: list[str]
+
+
+class ListTenDlcBrandsResponseDataItemType(
+    RootModel[Literal["organization", "sole_proprietor"] | str]
+):
+    root: Literal["organization", "sole_proprietor"] | str
+
+
+class ListTenDlcBrandsResponsePage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    nextCursor: str | MISSING = MISSING
+
+
+class ListTenDlcCampaignReviewHistoryResponseItemsItemResult(
+    RootModel[Literal["pending", "succeeded", "failed"] | str]
+):
+    root: Literal["pending", "succeeded", "failed"] | str
+    """
+    The result of this individual step, not overall campaign approval.
+    """
+
+
+class ListTenDlcCampaignReviewHistoryResponseItemsItemStep(
+    RootModel[
+        Literal["registration", "compliance_review", "carrier_processing", "carrier_activation"]
+        | str
+    ]
+):
+    root: (
+        Literal["registration", "compliance_review", "carrier_processing", "carrier_activation"]
+        | str
+    )
+    """
+    The individual step observed in this history entry.
+    """
+
+
+class ListTenDlcCampaignsStatusParam(
+    RootModel[
+        Literal[
+            "awaiting_brand_verification",
+            "awaiting_brand_qualification",
+            "submitting",
+            "reviewing",
+            "activating",
+            "ready",
+            "action_required",
+            "support_required",
+            "suspended",
+            "expired",
+        ]
+        | str
+    ]
+):
+    root: (
+        Literal[
+            "awaiting_brand_verification",
+            "awaiting_brand_qualification",
+            "submitting",
+            "reviewing",
+            "activating",
+            "ready",
+            "action_required",
+            "support_required",
+            "suspended",
+            "expired",
+        ]
+        | str
+    )
 
 
 class ListVoiceProfilesDefaultInput(RootModel[Literal["true", "false"] | str]):
@@ -1966,9 +2050,9 @@ class NumberOrderFailedProblem(BaseModel):
 
 
 class OAuthGrantClientSource(
-    RootModel[Literal["first_party", "developer_app", "dcr", "cimd", "agent"] | str]
+    RootModel[Literal["first_party", "developer_app", "dcr", "cimd", "agent", "app"] | str]
 ):
-    root: Literal["first_party", "developer_app", "dcr", "cimd", "agent"] | str
+    root: Literal["first_party", "developer_app", "dcr", "cimd", "agent", "app"] | str
 
 
 class OAuthScope(BaseModel):
@@ -2638,6 +2722,62 @@ class OrganizationVersionConflictProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/organization-version-conflict"]
 
 
+class OtlpAnyValueBool(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    boolValue: bool
+
+
+class OtlpAnyValueBytes(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    bytesValue: str
+
+
+class OtlpAnyValueEmpty(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+
+
+class OtlpAnyValueInt(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    intValue: str
+
+
+class OtlpAnyValueString(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    stringValue: str
+
+
+class OtlpDoubleNonFinite(RootModel[Literal["NaN", "Infinity", "-Infinity"] | str]):
+    root: Literal["NaN", "Infinity", "-Infinity"] | str
+
+
+class OtlpEntityRef(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    descriptionKeys: list[str] | MISSING = MISSING
+    idKeys: list[str] | MISSING = MISSING
+    schemaUrl: str | MISSING = MISSING
+    type: str
+
+
+class OtlpStatus(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    code: int
+    message: str | MISSING = MISSING
+
+
 class OtpLockedProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3062,12 +3202,6 @@ class PromotionCodeRejectedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/promotion-code-rejected"]
 
 
-class ProvisionImessageDedicatedLineConflictProblem(
-    RootModel[PromotionCodeRejectedProblem | ProjectClosingProblem | ProjectInitializingProblem]
-):
-    root: PromotionCodeRejectedProblem | ProjectClosingProblem | ProjectInitializingProblem
-
-
 class ProvisionImessageDedicatedLineRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3076,12 +3210,6 @@ class ProvisionImessageDedicatedLineRequest(BaseModel):
     """
     A promotion code to apply to this line's charge. Billing takes a fixed amount off the charge. The code is checked and claimed when the request is accepted, even if the line has to wait for inventory: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing, and one accepted still applies if it later expires. A purchase that ends without a line gives the code back. Part of the request's identity: repeating the Idempotency-Key with a different code, or none, is refused.
     """
-
-
-class ProvisionWhatsappDedicatedLineConflictProblem(
-    RootModel[PromotionCodeRejectedProblem | ProjectClosingProblem | ProjectInitializingProblem]
-):
-    root: PromotionCodeRejectedProblem | ProjectClosingProblem | ProjectInitializingProblem
 
 
 class ProvisionWhatsappDedicatedLineRequest(BaseModel):
@@ -3096,12 +3224,6 @@ class ProvisionWhatsappDedicatedLineRequest(BaseModel):
 
 class PurchaseRefusal(RootModel[Literal["payment_method_required", "billing_not_ready"] | str]):
     root: Literal["payment_method_required", "billing_not_ready"] | str
-
-
-class PurchaseSmsNumberConflictProblem(
-    RootModel[ProjectClosingProblem | ProjectInitializingProblem]
-):
-    root: ProjectClosingProblem | ProjectInitializingProblem
 
 
 class PurchaseSmsNumberRequest(BaseModel):
@@ -3213,28 +3335,6 @@ class RecipientUnreachableFailure(BaseModel):
     message: str
 
 
-class RedeemAppInstallationDeliveryRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    appId: str
-    """
-    Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
-    """
-    clientAssertion: str
-    """
-    A new JWT signed with one of your App's registered keys, with the same claims as the installation request's assertion and aud set to this endpoint's absolute URL. Don't reuse that assertion.
-    """
-    code: str
-    """
-    Code that Photon sent to redirectUri, with state, after the customer approved the installation. Redeeming it returns the installation's ID and client ID and nothing secret, so redeeming the same code again gives the same answer until the code expires. Each call needs a new clientAssertion.
-    """
-    codeVerifier: str | MISSING = MISSING
-    """
-    PKCE code verifier (RFC 7636), 43 to 128 characters of letters, digits, period, underscore, tilde and hyphen. Send it when the installation request was opened with an S256 code challenge. Omit it when the request was opened without one, such as a request your App created with a signed assertion. A missing or wrong verifier, or one sent for a request without a challenge, returns 401 APP_INSTALLATION_ASSERTION_INVALID.
-    """
-
-
 class RefreshTokenGrantRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3247,6 +3347,22 @@ class RefreshTokenGrantRequest(BaseModel):
     """
     Most recently issued refresh token. Required for a refresh grant; replace it with the returned refresh_token after success.
     """
+
+
+class RegistrationDetailsUnchangedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["REGISTRATION_DETAILS_UNCHANGED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Registration Details Unchanged"]
+    type: Literal["https://photon.codes/docs/problems/registration-details-unchanged"]
 
 
 class RemoveOrganizationAvatarConflictProblem(
@@ -3352,6 +3468,22 @@ class ResourceId(RootModel[str]):
     root: str
 
 
+class ResourceLimitProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["RESOURCE_LIMIT"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Developer OTel Query Resource Limit"]
+    type: Literal["https://photon.codes/docs/problems/developer-otel-query-resource-limit"]
+
+
 class ResourceMismatchProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3386,6 +3518,14 @@ class ResourceNotFoundProblem(BaseModel):
 
 class ResourceState(RootModel[Literal["unallocated", "active", "retired"] | str]):
     root: Literal["unallocated", "active", "retired"] | str
+
+
+class ResubmitTenDlcCampaignRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    appealReason: str | MISSING = MISSING
+    etag: str
 
 
 class RetiredApiVersionProblem(BaseModel):
@@ -3454,6 +3594,30 @@ class RevokeOrganizationInvitationResponse(BaseModel):
     updatedAt: str
 
 
+class RevokeOrganizationOauthClientPreviousSecretResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    createdAt: str
+    description: str | None
+    id: str
+    """
+    The OAuth client ID (client_...) the application authenticates with.
+    """
+    name: str
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    redirectUris: list[str]
+    scopes: list[str]
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
+    updatedAt: str
+
+
 class RevokeProjectApiKeyGoneProblem(RootModel[ProjectDeletedProblem | RetiredApiVersionProblem]):
     root: ProjectDeletedProblem | RetiredApiVersionProblem
 
@@ -3475,6 +3639,26 @@ class RotateOrganizationOauthClientSecretRequest(BaseModel):
 
 
 class RotateOrganizationOauthClientSecretResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    secret: str | None
+    """
+    The new secret, returned once; null on a retry under the same Idempotency-Key.
+    """
+
+
+class RotateServiceIdentityCredentialSecretRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    expirePreviousSecretIn: int
+    """
+    Seconds the replaced secret goes on working, 0 to 604800 (seven days). 0 ends it with the rotation. A previous secret that still works ends at once either way.
+    """
+
+
+class RotateServiceIdentityCredentialSecretResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
@@ -3508,7 +3692,7 @@ class RotateWebhookSigningSecretResponse(BaseModel):
         extra="allow",
     )
     previousSecretExpiresAt: str | None
-    signingSecret: str
+    signingSecret: str | None
 
 
 class ScheduledPlanChange(BaseModel):
@@ -4738,6 +4922,52 @@ class TelegramUserDetails(BaseModel):
     resourceId: str | MISSING = MISSING
 
 
+class TenDlcBrandAddress(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    city: str
+    postalCode: str
+    state: str
+    street: str
+
+
+class TenDlcBrandCapabilities(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    canResubmit: bool
+    """
+    Whether a PATCH would now be accepted to fix and resubmit a registration that was not accepted.
+    """
+    editableFields: list[str]
+    """
+    The updateMask paths such a PATCH accepts for this profile type. Empty unless canResubmit.
+    """
+
+
+class TenDlcBrandEntityType(RootModel[Literal["private_profit", "non_profit"] | str]):
+    root: Literal["private_profit", "non_profit"] | str
+
+
+class TenDlcBrandFailureReason(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    fields: list[str]
+    """
+    The updateMask paths this reason points at. Empty when it names no single field.
+    """
+    message: str
+    """
+    Why the registration was not accepted.
+    """
+
+
+class TenDlcBrandFeedbackCategory(RootModel[Literal["tax_id", "nonprofit", "other"] | str]):
+    root: Literal["tax_id", "nonprofit", "other"] | str
+
+
 class TenDlcBrandOtpStatus(
     RootModel[
         Literal[
@@ -4752,6 +4982,245 @@ class TenDlcBrandOtpStatus(
         ]
         | str
     )
+
+
+class TenDlcBrandStatus(
+    RootModel[
+        Literal[
+            "submitting",
+            "submitted",
+            "action_required",
+            "otp_required",
+            "verified",
+            "vetted_verified",
+            "manual_review",
+        ]
+        | str
+    ]
+):
+    root: (
+        Literal[
+            "submitting",
+            "submitted",
+            "action_required",
+            "otp_required",
+            "verified",
+            "vetted_verified",
+            "manual_review",
+        ]
+        | str
+    )
+
+
+class TenDlcBrandVertical(
+    RootModel[
+        Literal[
+            "agriculture",
+            "communication",
+            "construction",
+            "education",
+            "energy",
+            "entertainment",
+            "financial",
+            "gambling",
+            "government",
+            "healthcare",
+            "hospitality",
+            "human_resources",
+            "insurance",
+            "legal",
+            "manufacturing",
+            "ngo",
+            "political",
+            "postal",
+            "professional",
+            "real_estate",
+            "retail",
+            "technology",
+            "transportation",
+        ]
+        | str
+    ]
+):
+    root: (
+        Literal[
+            "agriculture",
+            "communication",
+            "construction",
+            "education",
+            "energy",
+            "entertainment",
+            "financial",
+            "gambling",
+            "government",
+            "healthcare",
+            "hospitality",
+            "human_resources",
+            "insurance",
+            "legal",
+            "manufacturing",
+            "ngo",
+            "political",
+            "postal",
+            "professional",
+            "real_estate",
+            "retail",
+            "technology",
+            "transportation",
+        ]
+        | str
+    )
+
+
+class TenDlcCampaignCapabilities(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    canResubmit: bool
+    editableFields: list[str]
+
+
+class TenDlcCampaignCurrentStep(
+    RootModel[
+        Literal[
+            "brand_verification",
+            "brand_qualification",
+            "submission",
+            "registration",
+            "compliance_review",
+            "carrier_processing",
+            "carrier_activation",
+            "billing_activation",
+        ]
+        | str
+    ]
+):
+    root: (
+        Literal[
+            "brand_verification",
+            "brand_qualification",
+            "submission",
+            "registration",
+            "compliance_review",
+            "carrier_processing",
+            "carrier_activation",
+            "billing_activation",
+        ]
+        | str
+    )
+
+
+class TenDlcCampaignFailureReason(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    message: str
+    """
+    Photon guidance for this campaign failure. Unrecognized failures receive a generic Photon support message.
+    """
+
+
+class TenDlcCampaignPending(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    retryAfterSeconds: int
+    status: Literal["pending"]
+
+
+class TenDlcCampaignStatus(
+    RootModel[
+        Literal[
+            "awaiting_brand_verification",
+            "awaiting_brand_qualification",
+            "submitting",
+            "reviewing",
+            "activating",
+            "ready",
+            "action_required",
+            "support_required",
+            "suspended",
+            "expired",
+        ]
+        | str
+    ]
+):
+    root: (
+        Literal[
+            "awaiting_brand_verification",
+            "awaiting_brand_qualification",
+            "submitting",
+            "reviewing",
+            "activating",
+            "ready",
+            "action_required",
+            "support_required",
+            "suspended",
+            "expired",
+        ]
+        | str
+    )
+    """
+    Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
+    """
+
+
+class TenDlcCampaignStatusReason(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    code: str
+    message: str
+
+
+class TenDlcCampaignUseCase(
+    RootModel[
+        Literal[
+            "2FA",
+            "ACCOUNT_NOTIFICATION",
+            "CUSTOMER_CARE",
+            "DELIVERY_NOTIFICATION",
+            "FRAUD_ALERT",
+            "HIGHER_EDUCATION",
+            "MARKETING",
+            "POLLING_VOTING",
+            "PUBLIC_SERVICE_ANNOUNCEMENT",
+            "SECURITY_ALERT",
+        ]
+        | str
+    ]
+):
+    root: (
+        Literal[
+            "2FA",
+            "ACCOUNT_NOTIFICATION",
+            "CUSTOMER_CARE",
+            "DELIVERY_NOTIFICATION",
+            "FRAUD_ALERT",
+            "HIGHER_EDUCATION",
+            "MARKETING",
+            "POLLING_VOTING",
+            "PUBLIC_SERVICE_ANNOUNCEMENT",
+            "SECURITY_ALERT",
+        ]
+        | str
+    )
+
+
+class TimeoutProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["TIMEOUT"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[504]
+    title: Literal["Developer OTel Query Timeout"]
+    type: Literal["https://photon.codes/docs/problems/developer-otel-query-timeout"]
 
 
 class TimestampOrderBy(RootModel[Literal["created_at", "updated_at"] | str]):
@@ -5113,6 +5582,190 @@ class UpdateServiceIdentityResponse(BaseModel):
     updatedAt: str
     updatedByAccountId: str
     version: str
+
+
+class UpdateTenDlcBrandGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]
+):
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
+class UpdateTenDlcBrandRequestPartialProfileOrganizationInput(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    address: TenDlcBrandAddress | MISSING = MISSING
+    companyName: str | MISSING = MISSING
+    displayName: str | MISSING = MISSING
+    ein: str | MISSING = MISSING
+    email: str | MISSING = MISSING
+    entityType: Literal["private_profit", "non_profit"] | str | MISSING = MISSING
+    firstName: str | MISSING = MISSING
+    lastName: str | MISSING = MISSING
+    phone: str | MISSING = MISSING
+    supportEmail: str | MISSING = MISSING
+    type: Literal["organization"]
+    vertical: (
+        Literal[
+            "agriculture",
+            "communication",
+            "construction",
+            "education",
+            "energy",
+            "entertainment",
+            "financial",
+            "gambling",
+            "government",
+            "healthcare",
+            "hospitality",
+            "human_resources",
+            "insurance",
+            "legal",
+            "manufacturing",
+            "ngo",
+            "political",
+            "postal",
+            "professional",
+            "real_estate",
+            "retail",
+            "technology",
+            "transportation",
+        ]
+        | str
+        | MISSING
+    ) = MISSING
+    website: str | MISSING = MISSING
+
+
+class UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    address: TenDlcBrandAddress | MISSING = MISSING
+    displayName: str | MISSING = MISSING
+    email: str | MISSING = MISSING
+    firstName: str | MISSING = MISSING
+    lastName: str | MISSING = MISSING
+    phone: str | MISSING = MISSING
+    supportEmail: str | MISSING = MISSING
+    type: Literal["sole_proprietor"]
+    vertical: (
+        Literal[
+            "agriculture",
+            "communication",
+            "construction",
+            "education",
+            "energy",
+            "entertainment",
+            "financial",
+            "gambling",
+            "government",
+            "healthcare",
+            "hospitality",
+            "human_resources",
+            "insurance",
+            "legal",
+            "manufacturing",
+            "ngo",
+            "political",
+            "postal",
+            "professional",
+            "real_estate",
+            "retail",
+            "technology",
+            "transportation",
+        ]
+        | str
+        | MISSING
+    ) = MISSING
+
+
+class UpdateTenDlcBrandRequestPartialUpdateMaskItem(
+    RootModel[
+        Literal[
+            "profile.address",
+            "profile.companyName",
+            "profile.displayName",
+            "profile.ein",
+            "profile.email",
+            "profile.entityType",
+            "profile.firstName",
+            "profile.lastName",
+            "profile.phone",
+            "profile.supportEmail",
+            "profile.vertical",
+            "profile.website",
+        ]
+        | str
+    ]
+):
+    root: (
+        Literal[
+            "profile.address",
+            "profile.companyName",
+            "profile.displayName",
+            "profile.ein",
+            "profile.email",
+            "profile.entityType",
+            "profile.firstName",
+            "profile.lastName",
+            "profile.phone",
+            "profile.supportEmail",
+            "profile.vertical",
+            "profile.website",
+        ]
+        | str
+    )
+
+
+class UpdateTenDlcCampaignGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]
+):
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
+class UpdateTenDlcCampaignRequestUpdateMaskItemInput(
+    RootModel[
+        Literal[
+            "name",
+            "description",
+            "messageFlow",
+            "sampleMessages",
+            "optInMessage",
+            "optOutMessage",
+            "helpMessage",
+            "optInKeywords",
+            "optOutKeywords",
+            "helpKeywords",
+            "privacyPolicyUrl",
+            "termsAndConditionsUrl",
+            "embeddedLinks",
+            "embeddedPhoneNumbers",
+            "embeddedLinkSample",
+        ]
+        | str
+    ]
+):
+    root: (
+        Literal[
+            "name",
+            "description",
+            "messageFlow",
+            "sampleMessages",
+            "optInMessage",
+            "optOutMessage",
+            "helpMessage",
+            "optInKeywords",
+            "optOutKeywords",
+            "helpKeywords",
+            "privacyPolicyUrl",
+            "termsAndConditionsUrl",
+            "embeddedLinks",
+            "embeddedPhoneNumbers",
+            "embeddedLinkSample",
+        ]
+        | str
+    )
 
 
 class UpdateVoiceProfileInboundRequest(BaseModel):
@@ -6461,68 +7114,20 @@ class ApiKeyRevokedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/api-key-revoked"]
 
 
-class AppInstallationAssertionInvalidProblem(BaseModel):
+class AppInstallationConflictProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     __annotations__ = {
         "__pydantic_extra__": dict[str, JsonValue | None],
     }
-    code: Literal["APP_INSTALLATION_ASSERTION_INVALID"]
-    detail: str | MISSING = MISSING
-    instance: str | MISSING = MISSING
-    requestId: str | MISSING = MISSING
-    status: Literal[401]
-    title: Literal["Invalid Installation Client Assertion"]
-    type: Literal["https://photon.codes/docs/problems/app-installation-assertion-invalid"]
-
-
-class AppInstallationAssertionReplayedProblem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, JsonValue | None],
-    }
-    code: Literal["APP_INSTALLATION_ASSERTION_REPLAYED"]
+    code: Literal["APP_INSTALLATION_CONFLICT"]
     detail: str | MISSING = MISSING
     instance: str | MISSING = MISSING
     requestId: str | MISSING = MISSING
     status: Literal[409]
-    title: Literal["Installation Assertion Already Used"]
-    type: Literal["https://photon.codes/docs/problems/app-installation-assertion-replayed"]
-
-
-class AppInstallationConfigChangedProblem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, JsonValue | None],
-    }
-    code: Literal["APP_INSTALLATION_CONFIG_CHANGED"]
-    detail: str | MISSING = MISSING
-    instance: str | MISSING = MISSING
-    requestId: str | MISSING = MISSING
-    status: Literal[409]
-    title: Literal["Installation App Configuration Changed"]
-    type: Literal["https://photon.codes/docs/problems/app-installation-config-changed"]
-
-
-class AppInstallationDeliveryUnavailableProblem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, JsonValue | None],
-    }
-    code: Literal["APP_INSTALLATION_DELIVERY_UNAVAILABLE"]
-    detail: str | MISSING = MISSING
-    instance: str | MISSING = MISSING
-    requestId: str | MISSING = MISSING
-    status: Literal[409]
-    title: Literal["Installation Delivery Unavailable"]
-    type: Literal["https://photon.codes/docs/problems/app-installation-delivery-unavailable"]
+    title: Literal["App Installation Conflict"]
+    type: Literal["https://photon.codes/docs/problems/app-installation-conflict"]
 
 
 class AppInstallationManagedProblem(BaseModel):
@@ -6637,22 +7242,6 @@ class AssignmentNotFoundProblem(BaseModel):
     status: Literal[404]
     title: Literal["Assignment Not Found"]
     type: Literal["https://photon.codes/docs/problems/assignment-not-found"]
-
-
-class AttachmentConflictProblem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, JsonValue | None],
-    }
-    code: Literal["ATTACHMENT_CONFLICT"]
-    detail: str | MISSING = MISSING
-    instance: str | MISSING = MISSING
-    requestId: str | MISSING = MISSING
-    status: Literal[409]
-    title: Literal["Attachment Conflict"]
-    type: Literal["https://photon.codes/docs/problems/attachment-conflict"]
 
 
 class AttachmentNotFoundProblem(BaseModel):
@@ -6978,6 +7567,106 @@ class BrandNotFoundProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/brand-not-found"]
 
 
+class BrandRegistrationRateLimitedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["BRAND_REGISTRATION_RATE_LIMITED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[429]
+    title: Literal["Brand Registration Rate Limited"]
+    type: Literal["https://photon.codes/docs/problems/brand-registration-rate-limited"]
+
+
+class BrandVerificationRateLimitedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["BRAND_VERIFICATION_RATE_LIMITED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[429]
+    title: Literal["Brand Verification Rate Limited"]
+    type: Literal["https://photon.codes/docs/problems/brand-verification-rate-limited"]
+
+
+class CampaignNotFoundProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["CAMPAIGN_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["Campaign Not Found"]
+    type: Literal["https://photon.codes/docs/problems/campaign-not-found"]
+
+
+class CampaignRegistrationPaymentFailedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["CAMPAIGN_REGISTRATION_PAYMENT_FAILED"]
+    detail: str | MISSING = MISSING
+    failureDetail: str | MISSING = MISSING
+    """
+    Why billing could not collect the registration fee.
+    """
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[402]
+    title: Literal["Campaign Registration Payment Failed"]
+    type: Literal["https://photon.codes/docs/problems/campaign-registration-payment-failed"]
+
+
+class CampaignRegistrationUnavailableProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["CAMPAIGN_REGISTRATION_UNAVAILABLE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Campaign Registration Unavailable"]
+    type: Literal["https://photon.codes/docs/problems/campaign-registration-unavailable"]
+
+
+class CampaignValidationFailedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["CAMPAIGN_VALIDATION_FAILED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Campaign Validation Failed"]
+    type: Literal["https://photon.codes/docs/problems/campaign-validation-failed"]
+
+
 class CancelOperationGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
@@ -7126,24 +7815,6 @@ class CommitOrganizationAvatarResponse(BaseModel):
     version: str
 
 
-class ConfigureVoiceProfileOutboundConflictProblem(
-    RootModel[
-        ProjectClosingProblem
-        | ProjectInitializingProblem
-        | VoiceProfileVersionConflictProblem
-        | VoiceOutboundOperationPendingProblem
-        | VoiceOutboundConfiguredProblem
-    ]
-):
-    root: (
-        ProjectClosingProblem
-        | ProjectInitializingProblem
-        | VoiceProfileVersionConflictProblem
-        | VoiceOutboundOperationPendingProblem
-        | VoiceOutboundConfiguredProblem
-    )
-
-
 class ConfigureVoiceProfileOutboundGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
@@ -7182,36 +7853,6 @@ class ConnectEmailDomainGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class ConnectEmailDomainServiceUnavailableProblem(
-    RootModel[
-        BillingEntitlementsPendingProblem
-        | BillingNotProvisionedProblem
-        | UpstreamUnavailableProblem
-    ]
-):
-    root: (
-        BillingEntitlementsPendingProblem
-        | BillingNotProvisionedProblem
-        | UpstreamUnavailableProblem
-    )
-
-
-class ConnectTelegramBotConflictProblem(
-    RootModel[
-        TelegramBotAlreadyConnectedProblem
-        | TelegramProjectDeletedProblem
-        | ProjectClosingProblem
-        | TelegramProvisionInProgressProblem
-    ]
-):
-    root: (
-        TelegramBotAlreadyConnectedProblem
-        | TelegramProjectDeletedProblem
-        | ProjectClosingProblem
-        | TelegramProvisionInProgressProblem
-    )
 
 
 class ConnectTelegramBotGatewayTimeoutProblem(
@@ -7324,18 +7965,6 @@ class CreateAgentProfileAvatarUploadGoneProblem(
     RootModel[ProjectDeletedProblem | RetiredApiVersionProblem]
 ):
     root: ProjectDeletedProblem | RetiredApiVersionProblem
-
-
-class CreateAppInstallationRequestConflictProblem(
-    RootModel[AppInstallationAssertionReplayedProblem | AppInstallationConfigChangedProblem]
-):
-    root: AppInstallationAssertionReplayedProblem | AppInstallationConfigChangedProblem
-
-
-class CreateAppInstallationRequestGatewayTimeoutProblem(
-    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
-):
-    root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
 class CreateDefaultVoiceProfileConflictProblem(
@@ -7576,12 +8205,6 @@ class CreateOrganizationPaymentMethodCheckoutGatewayTimeoutProblem(
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
-class CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem(
-    RootModel[PaymentProviderNotReadyProblem | UpstreamUnavailableProblem]
-):
-    root: PaymentProviderNotReadyProblem | UpstreamUnavailableProblem
-
-
 class CreateOrganizationResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -7733,6 +8356,84 @@ class CreateServiceIdentityGatewayTimeoutProblem(
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
+class CreateServiceIdentityM2MClientConflictProblem(
+    RootModel[
+        AppInstallationManagedProblem
+        | ServiceCredentialConflictProblem
+        | ServiceCredentialLimitReachedProblem
+    ]
+):
+    root: (
+        AppInstallationManagedProblem
+        | ServiceCredentialConflictProblem
+        | ServiceCredentialLimitReachedProblem
+    )
+
+
+class CreateServiceIdentityM2MClientCreatedResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    clientId: str | None
+    """
+    The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+    """
+    createdAt: str
+    expiresAt: str | None
+    """
+    When an API key stops working; null when it does not.
+    """
+    id: str
+    kind: Literal["api_key", "m2m_client"] | str
+    label: str
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    secret: str
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
+    serviceIdentityId: str
+    updatedAt: str
+
+
+class CreateServiceIdentityM2MClientGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class CreateServiceIdentityM2MClientResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    clientId: str | None
+    """
+    The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+    """
+    createdAt: str
+    expiresAt: str | None
+    """
+    When an API key stops working; null when it does not.
+    """
+    id: str
+    kind: Literal["api_key", "m2m_client"] | str
+    label: str
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    secret: None
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
+    serviceIdentityId: str
+    updatedAt: str
+
+
 class CreateServiceIdentityResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -7778,20 +8479,94 @@ class CreateSharedLineAssignmentRequest(BaseModel):
     """
 
 
-class CreateSharedLineAssignmentServiceUnavailableProblem(
-    RootModel[
-        BillingEntitlementsPendingProblem
-        | BillingNotProvisionedProblem
-        | SharedLinePoolExhaustedProblem
-        | UpstreamUnavailableProblem
-    ]
+class CreateTenDlcBrandBadGatewayProblem(RootModel[ServiceFailureProblem | UpstreamFailureProblem]):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class CreateTenDlcBrandGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]
 ):
-    root: (
-        BillingEntitlementsPendingProblem
-        | BillingNotProvisionedProblem
-        | SharedLinePoolExhaustedProblem
-        | UpstreamUnavailableProblem
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
+class CreateTenDlcBrandServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
+
+
+class CreateTenDlcBrandTooManyRequestsProblem(
+    RootModel[RateLimitedProblem | BrandRegistrationRateLimitedProblem]
+):
+    root: RateLimitedProblem | BrandRegistrationRateLimitedProblem
+
+
+class CreateTenDlcCampaignBadGatewayProblem(
+    RootModel[ServiceFailureProblem | UpstreamFailureProblem]
+):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class CreateTenDlcCampaignGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]
+):
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
+class CreateTenDlcCampaignNotFoundProblem(
+    RootModel[BrandNotFoundProblem | CampaignNotFoundProblem]
+):
+    root: BrandNotFoundProblem | CampaignNotFoundProblem
+
+
+class CreateTenDlcCampaignRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
     )
+    description: str
+    embeddedLinkSample: str | MISSING = MISSING
+    embeddedLinks: bool
+    embeddedPhoneNumbers: bool
+    helpKeywords: list[str] | MISSING = MISSING
+    helpMessage: str | MISSING = MISSING
+    messageFlow: str
+    name: str
+    optInKeywords: list[str] | MISSING = MISSING
+    optInMessage: str | MISSING = MISSING
+    optOutKeywords: list[str] | MISSING = MISSING
+    optOutMessage: str | MISSING = MISSING
+    privacyPolicyUrl: str
+    promotionCode: str | MISSING = MISSING
+    """
+    A promotion code for the monthly campaign fee. It is checked now, and one billing refuses answers PROMOTION_CODE_REJECTED with nothing created. An accepted code applies from carrier approval, even if it expires meanwhile. The registration fee takes no code, and a resubmission keeps this one.
+    """
+    sampleMessages: list[str]
+    subscriberHelp: Literal[True]
+    subscriberOptIn: Literal[True]
+    subscriberOptOut: Literal[True]
+    termsAndConditionsAccepted: Literal[True]
+    termsAndConditionsUrl: str
+    useCases: list[
+        Literal[
+            "2FA",
+            "ACCOUNT_NOTIFICATION",
+            "CUSTOMER_CARE",
+            "DELIVERY_NOTIFICATION",
+            "FRAUD_ALERT",
+            "HIGHER_EDUCATION",
+            "MARKETING",
+            "POLLING_VOTING",
+            "PUBLIC_SERVICE_ANNOUNCEMENT",
+            "SECURITY_ALERT",
+        ]
+        | str
+    ]
+
+
+class CreateTenDlcCampaignServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
 
 
 class CreateVoiceProfileConflictProblem(
@@ -7830,68 +8605,10 @@ class CreateWebhookDestinationGatewayTimeoutProblem(
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
-class CreateWhatsappSharedLineAssignmentConflictProblem(
-    RootModel[
-        ProjectInitializingProblem
-        | ProjectClosingProblem
-        | WhatsappModeDedicatedProblem
-        | SharedLineCapExceededProblem
-        | AssignmentExistsProblem
-    ]
-):
-    root: (
-        ProjectInitializingProblem
-        | ProjectClosingProblem
-        | WhatsappModeDedicatedProblem
-        | SharedLineCapExceededProblem
-        | AssignmentExistsProblem
-    )
-
-
 class CreateWhatsappSharedLineAssignmentGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class CreateWhatsappSharedLineAssignmentServiceUnavailableProblem(
-    RootModel[
-        BillingEntitlementsPendingProblem
-        | BillingNotProvisionedProblem
-        | SharedLinePoolExhaustedProblem
-        | UpstreamUnavailableProblem
-    ]
-):
-    root: (
-        BillingEntitlementsPendingProblem
-        | BillingNotProvisionedProblem
-        | SharedLinePoolExhaustedProblem
-        | UpstreamUnavailableProblem
-    )
-
-
-class CreateWhatsappVoipSenderConflictProblem(
-    RootModel[
-        ProjectClosingProblem
-        | ProjectInitializingProblem
-        | WhatsappAccountDisconnectingProblem
-        | WhatsappAccountProvisioningProblem
-        | WhatsappVoipSourceActivatingProblem
-        | WhatsappSenderConnectedProblem
-        | WhatsappSenderProvisioningProblem
-        | WhatsappVoipSourceReleasingProblem
-    ]
-):
-    root: (
-        ProjectClosingProblem
-        | ProjectInitializingProblem
-        | WhatsappAccountDisconnectingProblem
-        | WhatsappAccountProvisioningProblem
-        | WhatsappVoipSourceActivatingProblem
-        | WhatsappSenderConnectedProblem
-        | WhatsappSenderProvisioningProblem
-        | WhatsappVoipSourceReleasingProblem
-    )
 
 
 class CreateWhatsappVoipSenderGatewayTimeoutProblem(
@@ -7904,20 +8621,6 @@ class CreateWhatsappVoipSenderNotFoundProblem(
     RootModel[WhatsappWabaNotConnectedProblem | WhatsappVoipSourceNotEligibleProblem]
 ):
     root: WhatsappWabaNotConnectedProblem | WhatsappVoipSourceNotEligibleProblem
-
-
-class CreateWhatsappVoipSenderServiceUnavailableProblem(
-    RootModel[
-        BillingEntitlementsPendingProblem
-        | BillingNotProvisionedProblem
-        | UpstreamUnavailableProblem
-    ]
-):
-    root: (
-        BillingEntitlementsPendingProblem
-        | BillingNotProvisionedProblem
-        | UpstreamUnavailableProblem
-    )
 
 
 class CreditSubject(RootModel[OrganizationCreditSubject | ProjectCreditSubject]):
@@ -7935,6 +8638,18 @@ class DeleteOrganizationOauthClientGatewayTimeoutProblem(
 
 
 class DeleteProjectGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class DeleteServiceIdentityCredentialConflictProblem(
+    RootModel[AppInstallationManagedProblem | ServiceCredentialConflictProblem]
+):
+    root: AppInstallationManagedProblem | ServiceCredentialConflictProblem
+
+
+class DeleteServiceIdentityCredentialGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
@@ -8013,6 +8728,22 @@ class DeprecatedWebhookApiVersion(BaseModel):
     status: Literal["deprecated"]
     successor: str | None = Field(..., examples=[None])
     version: str
+
+
+class DeveloperTraceNotFoundProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["DEVELOPER_TRACE_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["Developer Trace Not Found"]
+    type: Literal["https://photon.codes/docs/problems/developer-trace-not-found"]
 
 
 class DeviceTokenRequest(RootModel[DeviceCodeGrantRequest | RefreshTokenGrantRequest]):
@@ -8313,15 +9044,6 @@ class EmailRecommendationsCoverage(BaseModel):
     sendingSetup: EmailSendingSetupCoverage
 
 
-class EmailRecommendationsDomainPage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    hasMore: bool
-    nextPageToken: str | MISSING = MISSING
-    observations: list[EmailDomainObservation]
-
-
 class EmailSendingPolicy(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -8404,6 +9126,22 @@ class EntitlementRequiredProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/entitlement-required"]
 
 
+class ExecutionFailedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EXECUTION_FAILED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[502]
+    title: Literal["Developer OTel Query Execution Failed"]
+    type: Literal["https://photon.codes/docs/problems/developer-otel-query-execution-failed"]
+
+
 class FailedBillingOperation(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -8462,6 +9200,22 @@ class ForbiddenProblem(BaseModel):
     status: Literal[403]
     title: Literal["Forbidden"]
     type: Literal["https://photon.codes/docs/problems/forbidden"]
+
+
+class ForbiddenSqlProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["FORBIDDEN_SQL"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[400]
+    title: Literal["Forbidden Developer OTel SQL"]
+    type: Literal["https://photon.codes/docs/problems/developer-otel-forbidden-sql"]
 
 
 class GetAccountGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
@@ -8551,6 +9305,38 @@ class GetDefaultVoiceProfileGatewayTimeoutProblem(
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
+class GetDeveloperOtelQuerySchemaBadGatewayProblem(
+    RootModel[UpstreamFailureProblem | ExecutionFailedProblem]
+):
+    root: UpstreamFailureProblem | ExecutionFailedProblem
+
+
+class GetDeveloperOtelQuerySchemaGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem
+
+
+class GetDeveloperOtelQuerySchemaResponseTablesItem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    columns: list[GetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem]
+    name: str
+
+
+class GetDeveloperTraceBadGatewayProblem(
+    RootModel[UpstreamFailureProblem | ExecutionFailedProblem]
+):
+    root: UpstreamFailureProblem | ExecutionFailedProblem
+
+
+class GetDeveloperTraceGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem
+
+
 class GetEffectiveTermsGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
@@ -8591,6 +9377,12 @@ class GetMessageMetricsBackfillResponse(BaseModel):
         | str
     )
     version: str
+
+
+class GetOAuthGrantConflictProblem(
+    RootModel[OauthGrantConflictProblem | AppInstallationConflictProblem]
+):
+    root: OauthGrantConflictProblem | AppInstallationConflictProblem
 
 
 class GetOAuthGrantGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
@@ -8841,6 +9633,46 @@ class GetServiceIdentityConflictProblem(
     )
 
 
+class GetServiceIdentityCredentialConflictProblem(
+    RootModel[AppInstallationManagedProblem | ServiceCredentialConflictProblem]
+):
+    root: AppInstallationManagedProblem | ServiceCredentialConflictProblem
+
+
+class GetServiceIdentityCredentialGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class GetServiceIdentityCredentialResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    clientId: str | None
+    """
+    The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+    """
+    createdAt: str
+    expiresAt: str | None
+    """
+    When an API key stops working; null when it does not.
+    """
+    id: str
+    kind: Literal["api_key", "m2m_client"] | str
+    label: str
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
+    serviceIdentityId: str
+    updatedAt: str
+
+
 class GetServiceIdentityGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
@@ -8974,6 +9806,14 @@ class GetSsoSubscriptionResponse(BaseModel):
     )
 
 
+class GetTenDlcBrandBadGatewayProblem(RootModel[ServiceFailureProblem | UpstreamFailureProblem]):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class GetTenDlcBrandGatewayTimeoutProblem(RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]):
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
 class GetTenDlcBrandOtpBadGatewayProblem(RootModel[ServiceFailureProblem | UpstreamFailureProblem]):
     root: ServiceFailureProblem | UpstreamFailureProblem
 
@@ -8985,6 +9825,28 @@ class GetTenDlcBrandOtpGatewayTimeoutProblem(
 
 
 class GetTenDlcBrandOtpServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
+
+
+class GetTenDlcBrandServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
+
+
+class GetTenDlcCampaignBadGatewayProblem(RootModel[ServiceFailureProblem | UpstreamFailureProblem]):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class GetTenDlcCampaignGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]
+):
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
+class GetTenDlcCampaignServiceUnavailableProblem(
     RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
 ):
     root: ServiceUnavailableProblem | UpstreamUnavailableProblem
@@ -9282,6 +10144,22 @@ class InvalidAuthContextProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/invalid-auth-context"]
 
 
+class InvalidCampaignStateProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["INVALID_CAMPAIGN_STATE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Invalid Campaign State"]
+    type: Literal["https://photon.codes/docs/problems/invalid-campaign-state"]
+
+
 class InvalidContentProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -9329,6 +10207,38 @@ class InvalidPageTokenProblem(BaseModel):
     status: Literal[400]
     title: Literal["Invalid Page Token"]
     type: Literal["https://photon.codes/docs/problems/invalid-page-token"]
+
+
+class InvalidParameterProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["INVALID_PARAMETER"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[400]
+    title: Literal["Invalid Developer OTel Query Parameter"]
+    type: Literal["https://photon.codes/docs/problems/developer-otel-invalid-parameter"]
+
+
+class InvalidQueryProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["INVALID_QUERY"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[400]
+    title: Literal["Invalid Developer OTel Query"]
+    type: Literal["https://photon.codes/docs/problems/developer-otel-invalid-query"]
 
 
 class InvalidRequestProblem(BaseModel):
@@ -9709,6 +10619,116 @@ class ListCreditActivityInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class ListDeveloperOtelLogsBadGatewayProblem(
+    RootModel[UpstreamFailureProblem | ExecutionFailedProblem]
+):
+    root: UpstreamFailureProblem | ExecutionFailedProblem
+
+
+class ListDeveloperOtelLogsBadRequestProblem(
+    RootModel[
+        InvalidArgumentProblem
+        | InvalidQueryProblem
+        | ForbiddenSqlProblem
+        | InvalidParameterProblem
+        | InvalidApiVersionProblem
+    ]
+):
+    root: (
+        InvalidArgumentProblem
+        | InvalidQueryProblem
+        | ForbiddenSqlProblem
+        | InvalidParameterProblem
+        | InvalidApiVersionProblem
+    )
+
+
+class ListDeveloperOtelLogsForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListDeveloperOtelLogsGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem
+
+
+class ListDeveloperOtelLogsInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListDeveloperTracesBadGatewayProblem(
+    RootModel[UpstreamFailureProblem | ExecutionFailedProblem]
+):
+    root: UpstreamFailureProblem | ExecutionFailedProblem
+
+
+class ListDeveloperTracesBadRequestProblem(
+    RootModel[
+        InvalidArgumentProblem
+        | InvalidQueryProblem
+        | ForbiddenSqlProblem
+        | InvalidParameterProblem
+        | InvalidApiVersionProblem
+    ]
+):
+    root: (
+        InvalidArgumentProblem
+        | InvalidQueryProblem
+        | ForbiddenSqlProblem
+        | InvalidParameterProblem
+        | InvalidApiVersionProblem
+    )
+
+
+class ListDeveloperTracesForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListDeveloperTracesGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem
+
+
+class ListDeveloperTracesInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListEmailRecommendationsBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
 class ListEmailRecommendationsForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -9735,6 +10755,12 @@ class ListEmailRecommendationsInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListFilteredVerificationCodesBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListFilteredVerificationCodesForbiddenProblem(
@@ -9898,6 +10924,12 @@ class ListOAuthGrantsBadRequestProblem(
     root: InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
+class ListOAuthGrantsConflictProblem(
+    RootModel[OauthGrantConflictProblem | AppInstallationConflictProblem]
+):
+    root: OauthGrantConflictProblem | AppInstallationConflictProblem
+
+
 class ListOAuthGrantsForbiddenProblem(
     RootModel[ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem]
 ):
@@ -9936,6 +10968,12 @@ class ListOAuthScopesResponse(BaseModel):
     """
     Business permissions an OAuth application can be configured with. Client creation and scope updates accept only these values. OIDC protocol scopes (openid, profile, email, offline_access) are not included.
     """
+
+
+class ListOperationsBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListOperationsForbiddenProblem(
@@ -10284,8 +11322,10 @@ class ListProjectSubscriptionsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class ListProjectsBadRequestProblem(RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+class ListProjectsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListProjectsForbiddenProblem(
@@ -10306,6 +11346,12 @@ class ListProjectsForbiddenProblem(
 
 class ListProjectsGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class ListResourceFilteredVerificationCodesBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListResourceFilteredVerificationCodesForbiddenProblem(
@@ -10334,6 +11380,10 @@ class ListResourceFilteredVerificationCodesInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListResourcesBadRequestProblem(RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListResourcesForbiddenProblem(
@@ -10533,6 +11583,12 @@ class ListServiceIdentityPermissionsGatewayTimeoutProblem(
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
+class ListSharedLineAssignmentsBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
 class ListSharedLineAssignmentsForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -10591,6 +11647,252 @@ class ListSpacesInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class ListTenDlcBrandsBadGatewayProblem(RootModel[ServiceFailureProblem | UpstreamFailureProblem]):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class ListTenDlcBrandsForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListTenDlcBrandsGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]
+):
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
+class ListTenDlcBrandsInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListTenDlcBrandsResponseDataItem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    displayName: str
+    entityType: Literal["private_profit", "non_profit"] | str | MISSING = MISSING
+    id: str
+    status: (
+        Literal[
+            "submitting",
+            "submitted",
+            "action_required",
+            "otp_required",
+            "verified",
+            "vetted_verified",
+            "manual_review",
+        ]
+        | str
+    )
+    type: Literal["organization", "sole_proprietor"] | str
+    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+
+
+class ListTenDlcBrandsServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
+
+
+class ListTenDlcCampaignReviewHistoryBadGatewayProblem(
+    RootModel[ServiceFailureProblem | UpstreamFailureProblem]
+):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class ListTenDlcCampaignReviewHistoryBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class ListTenDlcCampaignReviewHistoryForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListTenDlcCampaignReviewHistoryGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]
+):
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
+class ListTenDlcCampaignReviewHistoryInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListTenDlcCampaignReviewHistoryResponseItemsItem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attemptNumber: int | None
+    """
+    The local submission or resubmission attempt associated with this observation; null when unknown.
+    """
+    failureReasons: list[TenDlcCampaignFailureReason]
+    id: str
+    occurredAt: str | None
+    """
+    When the event occurred, if reported; null when the original event time is unknown.
+    """
+    recordedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    """
+    When Photon recorded this observation.
+    """
+    result: Literal["pending", "succeeded", "failed"] | str
+    """
+    The result of this individual step, not overall campaign approval.
+    """
+    step: (
+        Literal["registration", "compliance_review", "carrier_processing", "carrier_activation"]
+        | str
+    )
+    """
+    The individual step observed in this history entry.
+    """
+    title: str
+    """
+    A description of this specific milestone.
+    """
+
+
+class ListTenDlcCampaignReviewHistoryServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
+
+
+class ListTenDlcCampaignUseCasesBadGatewayProblem(
+    RootModel[ServiceFailureProblem | UpstreamFailureProblem]
+):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class ListTenDlcCampaignUseCasesForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListTenDlcCampaignUseCasesGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]
+):
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
+class ListTenDlcCampaignUseCasesInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListTenDlcCampaignUseCasesResponseItemsItem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    code: (
+        Literal[
+            "2FA",
+            "ACCOUNT_NOTIFICATION",
+            "CUSTOMER_CARE",
+            "DELIVERY_NOTIFICATION",
+            "FRAUD_ALERT",
+            "HIGHER_EDUCATION",
+            "MARKETING",
+            "POLLING_VOTING",
+            "PUBLIC_SERVICE_ANNOUNCEMENT",
+            "SECURITY_ALERT",
+        ]
+        | str
+    )
+    description: str
+    displayName: str
+
+
+class ListTenDlcCampaignUseCasesServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
+
+
+class ListTenDlcCampaignsBadGatewayProblem(
+    RootModel[ServiceFailureProblem | UpstreamFailureProblem]
+):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class ListTenDlcCampaignsForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListTenDlcCampaignsGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]
+):
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
+class ListTenDlcCampaignsInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListTenDlcCampaignsServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
+
+
 class ListUsersBadRequestProblem(RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]):
     root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
@@ -10619,6 +11921,12 @@ class ListUsersInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListVoiceProfilesBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListVoiceProfilesForbiddenProblem(
@@ -10672,9 +11980,9 @@ class ListWebhookApiVersionsGatewayTimeoutProblem(
 
 
 class ListWebhookDestinationsBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
 ):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListWebhookDestinationsForbiddenProblem(
@@ -10753,6 +12061,12 @@ class ListWebhookEventTypesGatewayTimeoutProblem(
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
+class ListWhatsappAccountPhoneNumbersBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
 class ListWhatsappAccountPhoneNumbersForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -10779,6 +12093,12 @@ class ListWhatsappAccountPhoneNumbersInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListWhatsappSharedLineAssignmentsBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListWhatsappSharedLineAssignmentsForbiddenProblem(
@@ -10809,14 +12129,26 @@ class ListWhatsappSharedLineAssignmentsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class MarkMessageReadBadRequestProblem(RootModel[InvalidRequestProblem | InvalidApiVersionProblem]):
-    root: InvalidRequestProblem | InvalidApiVersionProblem
+class MarkMessageReadBadRequestProblem(
+    RootModel[InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class MarkMessageReadConflictProblem(
-    RootModel[SenderNotSendableProblem | SpaceNotSendableProblem | MessageNotReadableProblem]
+    RootModel[
+        SenderNotSendableProblem
+        | SpaceNotSendableProblem
+        | MessageNotReadableProblem
+        | IdempotencyRequestInProgressProblem
+    ]
 ):
-    root: SenderNotSendableProblem | SpaceNotSendableProblem | MessageNotReadableProblem
+    root: (
+        SenderNotSendableProblem
+        | SpaceNotSendableProblem
+        | MessageNotReadableProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
 class MarkMessageReadForbiddenProblem(
@@ -10851,6 +12183,12 @@ class MarkMessageReadNotFoundProblem(
     RootModel[SenderNotFoundProblem | SpaceNotFoundProblem | MessageNotFoundProblem]
 ):
     root: SenderNotFoundProblem | SpaceNotFoundProblem | MessageNotFoundProblem
+
+
+class MarkMessageReadServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class MessageAcceptance(
@@ -11081,7 +12419,7 @@ class OAuthGrantClient(BaseModel):
     """
     Host the user is sent back to after authorizing.
     """
-    source: Literal["first_party", "developer_app", "dcr", "cimd", "agent"] | str | None
+    source: Literal["first_party", "developer_app", "dcr", "cimd", "agent", "app"] | str | None
     """
     How the client was registered. Null when unknown.
     """
@@ -11155,12 +12493,62 @@ class OrganizationInitializingProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/organization-initializing"]
 
 
+class OrganizationProfileInput(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    address: TenDlcBrandAddress
+    companyName: str
+    displayName: str
+    ein: str
+    email: str
+    entityType: Literal["private_profit", "non_profit"] | str
+    firstName: str
+    lastName: str
+    phone: str
+    supportEmail: str
+    type: Literal["organization"]
+    vertical: (
+        Literal[
+            "agriculture",
+            "communication",
+            "construction",
+            "education",
+            "energy",
+            "entertainment",
+            "financial",
+            "gambling",
+            "government",
+            "healthcare",
+            "hospitality",
+            "human_resources",
+            "insurance",
+            "legal",
+            "manufacturing",
+            "ngo",
+            "political",
+            "postal",
+            "professional",
+            "real_estate",
+            "retail",
+            "technology",
+            "transportation",
+        ]
+        | str
+    )
+    website: str
+
+
 class OrganizationSsoDomain(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     domain: str
     state: Literal["verified", "pending", "failed"] | str
+
+
+class OtlpDouble(RootModel[int | float | Literal["NaN", "Infinity", "-Infinity"] | str]):
+    root: int | float | Literal["NaN", "Infinity", "-Infinity"] | str
 
 
 class PollContent(BaseModel):
@@ -11442,6 +12830,9 @@ class ProjectPage(BaseModel):
         extra="allow",
     )
     nextPageToken: str | MISSING = MISSING
+    """
+    Pass as pageToken to read the next page. Omitted on the last page.
+    """
     projects: list[Project]
 
 
@@ -11452,11 +12843,25 @@ class ProjectPlatformSettings(
 
 
 class ProvisionImessageDedicatedLineBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class ProvisionImessageDedicatedLineConflictProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+        PromotionCodeRejectedProblem
+        | ProjectClosingProblem
+        | ProjectInitializingProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: (
+        PromotionCodeRejectedProblem
+        | ProjectClosingProblem
+        | ProjectInitializingProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
 class ProvisionImessageDedicatedLineForbiddenProblem(
@@ -11497,22 +12902,38 @@ class ProvisionImessageDedicatedLineServiceUnavailableProblem(
     RootModel[
         BillingEntitlementsPendingProblem
         | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
         | UpstreamUnavailableProblem
     ]
 ):
     root: (
         BillingEntitlementsPendingProblem
         | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
         | UpstreamUnavailableProblem
     )
 
 
 class ProvisionWhatsappDedicatedLineBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class ProvisionWhatsappDedicatedLineConflictProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+        PromotionCodeRejectedProblem
+        | ProjectClosingProblem
+        | ProjectInitializingProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: (
+        PromotionCodeRejectedProblem
+        | ProjectClosingProblem
+        | ProjectInitializingProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
 class ProvisionWhatsappDedicatedLineForbiddenProblem(
@@ -11553,22 +12974,30 @@ class ProvisionWhatsappDedicatedLineServiceUnavailableProblem(
     RootModel[
         BillingEntitlementsPendingProblem
         | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
         | UpstreamUnavailableProblem
     ]
 ):
     root: (
         BillingEntitlementsPendingProblem
         | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
         | UpstreamUnavailableProblem
     )
 
 
 class PurchaseSmsNumberBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class PurchaseSmsNumberConflictProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+        ProjectClosingProblem | ProjectInitializingProblem | IdempotencyRequestInProgressProblem
     ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: ProjectClosingProblem | ProjectInitializingProblem | IdempotencyRequestInProgressProblem
 
 
 class PurchaseSmsNumberForbiddenProblem(
@@ -11603,12 +13032,14 @@ class PurchaseSmsNumberServiceUnavailableProblem(
     RootModel[
         BillingEntitlementsPendingProblem
         | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
         | UpstreamUnavailableProblem
     ]
 ):
     root: (
         BillingEntitlementsPendingProblem
         | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
         | UpstreamUnavailableProblem
     )
 
@@ -11648,18 +13079,6 @@ class ReactionContent(BaseModel):
     metadata: ContentMetadata | MISSING = MISSING
     reaction: str
     type: Literal["reaction"]
-
-
-class RedeemAppInstallationDeliveryBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
-):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
-
-
-class RedeemAppInstallationDeliveryGatewayTimeoutProblem(
-    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
-):
-    root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
 class RefreshOrganizationSsoConnectionBadRequestProblem(
@@ -12120,14 +13539,6 @@ class ResetAccountProfilePictureInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class ResetAgentProfileAvatarBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
-    ]
-):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
-
-
 class ResetAgentProfileAvatarForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -12191,7 +13602,88 @@ class ResourcePage(BaseModel):
         extra="allow",
     )
     nextPageToken: str | MISSING = MISSING
+    """
+    Pass it as `pageToken` to get the next page. Omitted on the last page.
+    """
     resources: list[Resource]
+
+
+class ResubmitTenDlcCampaignBadGatewayProblem(
+    RootModel[ServiceFailureProblem | UpstreamFailureProblem]
+):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class ResubmitTenDlcCampaignBadRequestProblem(
+    RootModel[
+        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    ]
+):
+    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+
+
+class ResubmitTenDlcCampaignConflictProblem(
+    RootModel[
+        IdempotencyConflictProblem
+        | InvalidLifecycleStateProblem
+        | OrganizationClosingProblem
+        | InvalidCampaignStateProblem
+        | CampaignRegistrationUnavailableProblem
+    ]
+):
+    root: (
+        IdempotencyConflictProblem
+        | InvalidLifecycleStateProblem
+        | OrganizationClosingProblem
+        | InvalidCampaignStateProblem
+        | CampaignRegistrationUnavailableProblem
+    )
+
+
+class ResubmitTenDlcCampaignForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ResubmitTenDlcCampaignGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | ServiceTimeoutProblem]
+):
+    root: RequestTimeoutProblem | ServiceTimeoutProblem
+
+
+class ResubmitTenDlcCampaignInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ResubmitTenDlcCampaignNotFoundProblem(
+    RootModel[BrandNotFoundProblem | CampaignNotFoundProblem]
+):
+    root: BrandNotFoundProblem | CampaignNotFoundProblem
+
+
+class ResubmitTenDlcCampaignPaymentRequiredProblem(
+    RootModel[CampaignRegistrationPaymentFailedProblem | EntitlementRequiredProblem]
+):
+    root: CampaignRegistrationPaymentFailedProblem | EntitlementRequiredProblem
+
+
+class ResubmitTenDlcCampaignServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
 
 
 class RetryOrganizationConnectionSyncBadRequestProblem(
@@ -12216,14 +13708,6 @@ class RetryOrganizationConnectionSyncInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class RetryWebhookDeliveryBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
-    ]
-):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
 
 
 class RetryWebhookDeliveryForbiddenProblem(
@@ -12302,6 +13786,12 @@ class RevokeOAuthGrantBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
     root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class RevokeOAuthGrantConflictProblem(
+    RootModel[OauthGrantConflictProblem | AppInstallationConflictProblem]
+):
+    root: OauthGrantConflictProblem | AppInstallationConflictProblem
 
 
 class RevokeOAuthGrantForbiddenProblem(
@@ -12388,20 +13878,44 @@ class RevokeOrganizationInvitationGatewayTimeoutProblem(
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class RevokeProjectApiKeyBadRequestProblem(
+class RevokeOrganizationOauthClientPreviousSecretBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class RevokeOrganizationOauthClientPreviousSecretForbiddenProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
     ]
 ):
     root: (
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
     )
+
+
+class RevokeOrganizationOauthClientPreviousSecretGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class RevokeOrganizationOauthClientPreviousSecretInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class RevokeProjectApiKeyBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class RevokeProjectApiKeyForbiddenProblem(
@@ -12422,6 +13936,68 @@ class RevokeProjectApiKeyForbiddenProblem(
 
 class RevokeProjectApiKeyNotFoundProblem(RootModel[ProjectNotFoundProblem | ApiKeyNotFoundProblem]):
     root: ProjectNotFoundProblem | ApiKeyNotFoundProblem
+
+
+class RevokeServiceIdentityCredentialPreviousSecretBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class RevokeServiceIdentityCredentialPreviousSecretConflictProblem(
+    RootModel[AppInstallationManagedProblem | ServiceCredentialConflictProblem]
+):
+    root: AppInstallationManagedProblem | ServiceCredentialConflictProblem
+
+
+class RevokeServiceIdentityCredentialPreviousSecretForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class RevokeServiceIdentityCredentialPreviousSecretGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class RevokeServiceIdentityCredentialPreviousSecretResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    clientId: str | None
+    """
+    The OAuth client ID an M2M client authenticates with, beside its secret; null for an API key.
+    """
+    createdAt: str
+    expiresAt: str | None
+    """
+    When an API key stops working; null when it does not.
+    """
+    id: str
+    kind: Literal["api_key", "m2m_client"] | str
+    label: str
+    previousSecret: PreviousSecret | None
+    """
+    The secret the latest rotation replaced, while it still works; null when there is none.
+    """
+    secretHint: str | None
+    """
+    The current secret's last characters.
+    """
+    serviceIdentityId: str
+    updatedAt: str
 
 
 class RotateOrganizationOauthClientSecretBadRequestProblem(
@@ -12468,12 +14044,54 @@ class RotateOrganizationOauthClientSecretInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class RotateVoiceProfileOutboundCredentialBadRequestProblem(
+class RotateServiceIdentityCredentialSecretBadRequestProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
     ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
+
+
+class RotateServiceIdentityCredentialSecretConflictProblem(
+    RootModel[AppInstallationManagedProblem | ServiceCredentialConflictProblem]
+):
+    root: AppInstallationManagedProblem | ServiceCredentialConflictProblem
+
+
+class RotateServiceIdentityCredentialSecretForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class RotateServiceIdentityCredentialSecretGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class RotateVoiceProfileOutboundCredentialBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class RotateVoiceProfileOutboundCredentialConflictProblem(
@@ -12482,6 +14100,7 @@ class RotateVoiceProfileOutboundCredentialConflictProblem(
         | VoiceProfileVersionConflictProblem
         | VoiceOutboundOperationPendingProblem
         | VoiceOutboundNotConfiguredProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
@@ -12489,6 +14108,7 @@ class RotateVoiceProfileOutboundCredentialConflictProblem(
         | VoiceProfileVersionConflictProblem
         | VoiceOutboundOperationPendingProblem
         | VoiceOutboundNotConfiguredProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -12534,20 +14154,16 @@ class RotateVoiceProfileOutboundCredentialRequest(BaseModel):
     """
 
 
-class RotateWebhookSigningSecretBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    ]
+class RotateVoiceProfileOutboundCredentialServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
 ):
-    root: (
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    )
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class RotateWebhookSigningSecretBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class RotateWebhookSigningSecretForbiddenProblem(
@@ -12578,6 +14194,12 @@ class RotateWebhookSigningSecretGoneProblem(
     root: WebhookDestinationDeletedProblem | RetiredApiVersionProblem
 
 
+class RotateWebhookSigningSecretServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
 class SelectableWebhookApiVersion(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -12601,8 +14223,10 @@ class SendAttachmentContent(BaseModel):
     type: Literal["attachment"]
 
 
-class SendMessageBadRequestProblem(RootModel[InvalidRequestProblem | InvalidApiVersionProblem]):
-    root: InvalidRequestProblem | InvalidApiVersionProblem
+class SendMessageBadRequestProblem(
+    RootModel[InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class SendMessageConflictProblem(
@@ -12612,6 +14236,7 @@ class SendMessageConflictProblem(
         | SmsCampaignNotEligibleProblem
         | EmailAdmissionEndedProblem
         | SpaceNotSendableProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
@@ -12620,6 +14245,7 @@ class SendMessageConflictProblem(
         | SmsCampaignNotEligibleProblem
         | EmailAdmissionEndedProblem
         | SpaceNotSendableProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -12667,6 +14293,12 @@ class SendMessageNotFoundProblem(
         | AttachmentNotFoundProblem
         | SenderNotFoundProblem
     )
+
+
+class SendMessageServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class SendMessageUpdateGroupContentPart(
@@ -12879,6 +14511,48 @@ class SmsUserSnapshot(BaseModel):
     projectId: str
 
 
+class SoleProprietorProfileInput(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    address: TenDlcBrandAddress
+    displayName: str
+    email: str
+    firstName: str
+    lastName: str
+    phone: str
+    supportEmail: str
+    type: Literal["sole_proprietor"]
+    vertical: (
+        Literal[
+            "agriculture",
+            "communication",
+            "construction",
+            "education",
+            "energy",
+            "entertainment",
+            "financial",
+            "gambling",
+            "government",
+            "healthcare",
+            "hospitality",
+            "human_resources",
+            "insurance",
+            "legal",
+            "manufacturing",
+            "ngo",
+            "political",
+            "postal",
+            "professional",
+            "real_estate",
+            "retail",
+            "technology",
+            "transportation",
+        ]
+        | str
+    )
+
+
 class SpaceBackgroundPreset(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -13073,6 +14747,14 @@ class TelegramUserSnapshot(BaseModel):
     projectId: str
 
 
+class TenDlcBrandFeedback(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    category: Literal["tax_id", "nonprofit", "other"] | str
+    message: str
+
+
 class TenDlcBrandOtp(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -13088,6 +14770,201 @@ class TenDlcBrandOtp(BaseModel):
         ]
         | str
     )
+
+
+class TenDlcBrandProfileInput(RootModel[OrganizationProfileInput | SoleProprietorProfileInput]):
+    root: OrganizationProfileInput | SoleProprietorProfileInput = Field(..., discriminator="type")
+
+
+class TenDlcBrandProfileOrganization(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    address: TenDlcBrandAddress
+    companyName: str
+    displayName: str
+    einLast4: str
+    email: str
+    entityType: Literal["private_profit", "non_profit"] | str
+    firstName: str
+    lastName: str
+    phoneLast4: str
+    supportEmail: str
+    type: Literal["organization"]
+    vertical: (
+        Literal[
+            "agriculture",
+            "communication",
+            "construction",
+            "education",
+            "energy",
+            "entertainment",
+            "financial",
+            "gambling",
+            "government",
+            "healthcare",
+            "hospitality",
+            "human_resources",
+            "insurance",
+            "legal",
+            "manufacturing",
+            "ngo",
+            "political",
+            "postal",
+            "professional",
+            "real_estate",
+            "retail",
+            "technology",
+            "transportation",
+        ]
+        | str
+    )
+    website: str
+
+
+class TenDlcBrandProfileSoleProprietor(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    address: TenDlcBrandAddress
+    displayName: str
+    email: str
+    firstName: str
+    lastName: str
+    phoneLast4: str
+    supportEmail: str
+    type: Literal["sole_proprietor"]
+    vertical: (
+        Literal[
+            "agriculture",
+            "communication",
+            "construction",
+            "education",
+            "energy",
+            "entertainment",
+            "financial",
+            "gambling",
+            "government",
+            "healthcare",
+            "hospitality",
+            "human_resources",
+            "insurance",
+            "legal",
+            "manufacturing",
+            "ngo",
+            "political",
+            "postal",
+            "professional",
+            "real_estate",
+            "retail",
+            "technology",
+            "transportation",
+        ]
+        | str
+    )
+
+
+class TenDlcCampaign(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    brandId: str
+    capabilities: TenDlcCampaignCapabilities
+    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    currentStep: (
+        Literal[
+            "brand_verification",
+            "brand_qualification",
+            "submission",
+            "registration",
+            "compliance_review",
+            "carrier_processing",
+            "carrier_activation",
+            "billing_activation",
+        ]
+        | str
+        | None
+    )
+    """
+    The current or blocked step; null when no active step is known.
+    """
+    description: str
+    embeddedLinkSample: str | MISSING = MISSING
+    embeddedLinks: bool
+    embeddedPhoneNumbers: bool
+    etag: str
+    failureReasons: list[TenDlcCampaignFailureReason]
+    """
+    Photon review failure explanations. Empty when none are available for the current attempt.
+    """
+    hasUnsubmittedChanges: bool
+    helpKeywords: list[str]
+    helpMessage: str
+    id: str
+    messageFlow: str
+    name: str
+    optInKeywords: list[str]
+    optInMessage: str
+    optOutKeywords: list[str]
+    optOutMessage: str
+    privacyPolicyUrl: str
+    readyAt: str | MISSING = Field(MISSING, examples=["2026-01-01T00:00:00.000Z"])
+    reviewRevision: int | None
+    revision: int
+    sampleMessages: list[str]
+    status: (
+        Literal[
+            "awaiting_brand_verification",
+            "awaiting_brand_qualification",
+            "submitting",
+            "reviewing",
+            "activating",
+            "ready",
+            "action_required",
+            "support_required",
+            "suspended",
+            "expired",
+        ]
+        | str
+    )
+    """
+    Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
+    """
+    statusMessage: str
+    """
+    A plain-language explanation of the current campaign state.
+    """
+    statusReason: TenDlcCampaignStatusReason | MISSING = MISSING
+    submittedAt: str | MISSING = Field(MISSING, examples=["2026-01-01T00:00:00.000Z"])
+    submittedRevision: int | None
+    subscriberHelp: Literal[True]
+    subscriberOptIn: Literal[True]
+    subscriberOptOut: Literal[True]
+    termsAndConditionsAccepted: Literal[True]
+    termsAndConditionsUrl: str
+    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    useCases: list[
+        Literal[
+            "2FA",
+            "ACCOUNT_NOTIFICATION",
+            "CUSTOMER_CARE",
+            "DELIVERY_NOTIFICATION",
+            "FRAUD_ALERT",
+            "HIGHER_EDUCATION",
+            "MARKETING",
+            "POLLING_VOTING",
+            "PUBLIC_SERVICE_ANNOUNCEMENT",
+            "SECURITY_ALERT",
+        ]
+        | str
+    ]
+
+
+class TenDlcCampaignStarted(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    campaign: TenDlcCampaign
 
 
 class TerminalBillingOperation(RootModel[SucceededBillingOperation | FailedBillingOperation]):
@@ -13230,19 +15107,9 @@ class TriggerTenDlcBrandOtpServiceUnavailableProblem(
 
 
 class UnassignSmsLineCampaignBadRequestProblem(
-    RootModel[
-        SmsCampaignInvalidRequestProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[SmsCampaignInvalidRequestProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        SmsCampaignInvalidRequestProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: SmsCampaignInvalidRequestProblem | InvalidApiVersionProblem
 
 
 class UnassignSmsLineCampaignForbiddenProblem(
@@ -13441,14 +15308,6 @@ class UpdateAccountInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class UpdateAgentProfileBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
-    ]
-):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
-
-
 class UpdateAgentProfileForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -13537,6 +15396,12 @@ class UpdateOAuthGrantBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
     root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class UpdateOAuthGrantConflictProblem(
+    RootModel[OauthGrantConflictProblem | AppInstallationConflictProblem]
+):
+    root: OauthGrantConflictProblem | AppInstallationConflictProblem
 
 
 class UpdateOAuthGrantForbiddenProblem(
@@ -13746,19 +15611,9 @@ class UpdateOrganizationSsoPolicyInternalServerErrorProblem(
 
 
 class UpdateProjectApiKeyBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class UpdateProjectApiKeyForbiddenProblem(
@@ -13779,14 +15634,6 @@ class UpdateProjectApiKeyForbiddenProblem(
 
 class UpdateProjectApiKeyNotFoundProblem(RootModel[ProjectNotFoundProblem | ApiKeyNotFoundProblem]):
     root: ProjectNotFoundProblem | ApiKeyNotFoundProblem
-
-
-class UpdateProjectBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
-    ]
-):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
 
 
 class UpdateProjectForbiddenProblem(
@@ -13863,6 +15710,205 @@ class UpdateServiceIdentityGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class UpdateTenDlcBrandBadGatewayProblem(RootModel[ServiceFailureProblem | UpstreamFailureProblem]):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class UpdateTenDlcBrandBadRequestProblem(
+    RootModel[
+        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    ]
+):
+    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+
+
+class UpdateTenDlcBrandConflictProblem(
+    RootModel[
+        IdempotencyConflictProblem
+        | InvalidLifecycleStateProblem
+        | OrganizationClosingProblem
+        | RegistrationDetailsUnchangedProblem
+    ]
+):
+    root: (
+        IdempotencyConflictProblem
+        | InvalidLifecycleStateProblem
+        | OrganizationClosingProblem
+        | RegistrationDetailsUnchangedProblem
+    )
+
+
+class UpdateTenDlcBrandForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class UpdateTenDlcBrandInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class UpdateTenDlcBrandRequestPartialProfileInput(
+    RootModel[
+        UpdateTenDlcBrandRequestPartialProfileOrganizationInput
+        | UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput
+    ]
+):
+    root: (
+        UpdateTenDlcBrandRequestPartialProfileOrganizationInput
+        | UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput
+    )
+
+
+class UpdateTenDlcBrandRequestReplaceInput(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    profile: OrganizationProfileInput | SoleProprietorProfileInput = Field(
+        ..., discriminator="type"
+    )
+    updateMask: PrefixItems[Literal["profile"]]
+
+
+class UpdateTenDlcBrandServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
+
+
+class UpdateTenDlcBrandTooManyRequestsProblem(
+    RootModel[RateLimitedProblem | BrandVerificationRateLimitedProblem]
+):
+    root: RateLimitedProblem | BrandVerificationRateLimitedProblem
+
+
+class UpdateTenDlcCampaignBadGatewayProblem(
+    RootModel[ServiceFailureProblem | UpstreamFailureProblem]
+):
+    root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class UpdateTenDlcCampaignBadRequestProblem(
+    RootModel[
+        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    ]
+):
+    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+
+
+class UpdateTenDlcCampaignConflictProblem(
+    RootModel[
+        IdempotencyConflictProblem
+        | InvalidLifecycleStateProblem
+        | OrganizationClosingProblem
+        | InvalidCampaignStateProblem
+        | CampaignRegistrationUnavailableProblem
+    ]
+):
+    root: (
+        IdempotencyConflictProblem
+        | InvalidLifecycleStateProblem
+        | OrganizationClosingProblem
+        | InvalidCampaignStateProblem
+        | CampaignRegistrationUnavailableProblem
+    )
+
+
+class UpdateTenDlcCampaignForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class UpdateTenDlcCampaignInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class UpdateTenDlcCampaignNotFoundProblem(
+    RootModel[BrandNotFoundProblem | CampaignNotFoundProblem]
+):
+    root: BrandNotFoundProblem | CampaignNotFoundProblem
+
+
+class UpdateTenDlcCampaignRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    description: str | MISSING = MISSING
+    embeddedLinkSample: str | None | MISSING = MISSING
+    embeddedLinks: bool | MISSING = MISSING
+    embeddedPhoneNumbers: bool | MISSING = MISSING
+    etag: str
+    helpKeywords: list[str] | MISSING = MISSING
+    helpMessage: str | MISSING = MISSING
+    messageFlow: str | MISSING = MISSING
+    name: str | MISSING = MISSING
+    optInKeywords: list[str] | MISSING = MISSING
+    optInMessage: str | MISSING = MISSING
+    optOutKeywords: list[str] | MISSING = MISSING
+    optOutMessage: str | MISSING = MISSING
+    privacyPolicyUrl: str | MISSING = MISSING
+    sampleMessages: list[str] | MISSING = MISSING
+    termsAndConditionsUrl: str | MISSING = MISSING
+    updateMask: list[
+        Literal[
+            "name",
+            "description",
+            "messageFlow",
+            "sampleMessages",
+            "optInMessage",
+            "optOutMessage",
+            "helpMessage",
+            "optInKeywords",
+            "optOutKeywords",
+            "helpKeywords",
+            "privacyPolicyUrl",
+            "termsAndConditionsUrl",
+            "embeddedLinks",
+            "embeddedPhoneNumbers",
+            "embeddedLinkSample",
+        ]
+        | str
+    ]
+
+
+class UpdateTenDlcCampaignResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    campaign: TenDlcCampaign
+
+
+class UpdateTenDlcCampaignServiceUnavailableProblem(
+    RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: ServiceUnavailableProblem | UpstreamUnavailableProblem
 
 
 class UpdateVoiceProfileConflictProblem(
@@ -14020,19 +16066,9 @@ class UpdateVoiceProfileRequest(BaseModel):
 
 
 class UpdateWebhookDestinationBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class UpdateWebhookDestinationForbiddenProblem(
@@ -14064,15 +16100,15 @@ class UpdateWebhookDestinationGoneProblem(
 
 
 class UploadAttachmentBadRequestProblem(
-    RootModel[HttpErrorProblem | InvalidAttachmentRequestProblem]
+    RootModel[HttpErrorProblem | InvalidAttachmentRequestProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: HttpErrorProblem | InvalidAttachmentRequestProblem
+    root: HttpErrorProblem | InvalidAttachmentRequestProblem | IdempotencyKeyInvalidProblem
 
 
 class UploadAttachmentConflictProblem(
-    RootModel[AttachmentConflictProblem | AttachmentUploadNotReadyProblem]
+    RootModel[AttachmentUploadNotReadyProblem | IdempotencyRequestInProgressProblem]
 ):
-    root: AttachmentConflictProblem | AttachmentUploadNotReadyProblem
+    root: AttachmentUploadNotReadyProblem | IdempotencyRequestInProgressProblem
 
 
 class UploadAttachmentForbiddenProblem(
@@ -14101,6 +16137,12 @@ class UploadAttachmentInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class UploadAttachmentServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class UsageChargePricing(BaseModel):
@@ -14507,19 +16549,9 @@ class AcceptOrganizationInvitationForbiddenProblem(
 
 
 class AssignSmsLineCampaignBadRequestProblem(
-    RootModel[
-        SmsCampaignInvalidRequestProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[SmsCampaignInvalidRequestProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        SmsCampaignInvalidRequestProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: SmsCampaignInvalidRequestProblem | InvalidApiVersionProblem
 
 
 class AssignSmsLineCampaignForbiddenProblem(
@@ -14749,19 +16781,9 @@ class CancelSsoSubscriptionForbiddenProblem(
 
 
 class ChangePlanBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class ChangePlanConflictProblem(
@@ -14939,19 +16961,9 @@ class CommitAccountProfilePictureInternalServerErrorProblem(
 
 
 class CommitAgentProfileAvatarBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class CommitAgentProfileAvatarForbiddenProblem(
@@ -15003,11 +17015,29 @@ class CommitOrganizationAvatarForbiddenProblem(
 
 
 class ConfigureVoiceProfileOutboundBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class ConfigureVoiceProfileOutboundConflictProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+        ProjectClosingProblem
+        | ProjectInitializingProblem
+        | VoiceProfileVersionConflictProblem
+        | VoiceOutboundOperationPendingProblem
+        | VoiceOutboundConfiguredProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: (
+        ProjectClosingProblem
+        | ProjectInitializingProblem
+        | VoiceProfileVersionConflictProblem
+        | VoiceOutboundOperationPendingProblem
+        | VoiceOutboundConfiguredProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
 class ConfigureVoiceProfileOutboundForbiddenProblem(
@@ -15032,12 +17062,16 @@ class ConfigureVoiceProfileOutboundInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class ConnectEmailDomainBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
-    ]
+class ConfigureVoiceProfileOutboundServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class ConnectEmailDomainBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class ConnectEmailDomainConflictProblem(
@@ -15047,6 +17081,7 @@ class ConnectEmailDomainConflictProblem(
         | EmailDomainAlreadyConnectedProblem
         | EmailDomainCapExceededProblem
         | EmailOwnershipHandoffRequiredProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
@@ -15055,6 +17090,7 @@ class ConnectEmailDomainConflictProblem(
         | EmailDomainAlreadyConnectedProblem
         | EmailDomainCapExceededProblem
         | EmailOwnershipHandoffRequiredProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -15080,12 +17116,44 @@ class ConnectEmailDomainInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class ConnectTelegramBotBadRequestProblem(
+class ConnectEmailDomainServiceUnavailableProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
+        | UpstreamUnavailableProblem
     ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: (
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
+        | UpstreamUnavailableProblem
+    )
+
+
+class ConnectTelegramBotBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class ConnectTelegramBotConflictProblem(
+    RootModel[
+        TelegramBotAlreadyConnectedProblem
+        | TelegramProjectDeletedProblem
+        | ProjectClosingProblem
+        | TelegramProvisionInProgressProblem
+        | IdempotencyRequestInProgressProblem
+    ]
+):
+    root: (
+        TelegramBotAlreadyConnectedProblem
+        | TelegramProjectDeletedProblem
+        | ProjectClosingProblem
+        | TelegramProvisionInProgressProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
 class ConnectTelegramBotForbiddenProblem(
@@ -15108,6 +17176,12 @@ class ConnectTelegramBotInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ConnectTelegramBotServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class CountFilteredVerificationCodesForbiddenProblem(
@@ -15324,12 +17398,6 @@ class CreateAgentProfileAvatarUploadForbiddenProblem(
     )
 
 
-class CreateAppInstallationRequestBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
-):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
-
-
 class CreateDefaultVoiceProfileForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -15356,18 +17424,22 @@ class CreateOrGetSpaceBadRequestProblem(
     RootModel[
         HttpErrorProblem
         | InvalidRequestProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
         | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
     ]
 ):
     root: (
         HttpErrorProblem
         | InvalidRequestProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
         | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
     )
+
+
+class CreateOrGetSpaceConflictProblem(
+    RootModel[SpaceAmbiguousProblem | IdempotencyRequestInProgressProblem]
+):
+    root: SpaceAmbiguousProblem | IdempotencyRequestInProgressProblem
 
 
 class CreateOrGetSpaceForbiddenProblem(
@@ -15577,19 +17649,15 @@ class CreateOrganizationOauthClientInternalServerErrorProblem(
 
 
 class CreateOrganizationPaymentMethodCheckoutBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateOrganizationPaymentMethodCheckoutConflictProblem(
+    RootModel[FailedPreconditionProblem | IdempotencyRequestInProgressProblem]
+):
+    root: FailedPreconditionProblem | IdempotencyRequestInProgressProblem
 
 
 class CreateOrganizationPaymentMethodCheckoutForbiddenProblem(
@@ -15614,6 +17682,16 @@ class CreateOrganizationPaymentMethodCheckoutInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem(
+    RootModel[
+        IdempotencyUnavailableProblem | PaymentProviderNotReadyProblem | UpstreamUnavailableProblem
+    ]
+):
+    root: (
+        IdempotencyUnavailableProblem | PaymentProviderNotReadyProblem | UpstreamUnavailableProblem
+    )
+
+
 class CreateOrganizationSsoPortalLinkBadRequestProblem(
     RootModel[InvalidReturnToProblem | InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
@@ -15633,19 +17711,15 @@ class CreateOrganizationSsoPortalLinkInternalServerErrorProblem(
 
 
 class CreateProjectApiKeyBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: (
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateProjectApiKeyConflictProblem(
+    RootModel[ApiKeyLimitReachedProblem | IdempotencyRequestInProgressProblem]
+):
+    root: ApiKeyLimitReachedProblem | IdempotencyRequestInProgressProblem
 
 
 class CreateProjectApiKeyForbiddenProblem(
@@ -15664,20 +17738,22 @@ class CreateProjectApiKeyForbiddenProblem(
     )
 
 
-class CreateProjectBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    ]
+class CreateProjectApiKeyServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
 ):
-    root: (
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    )
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class CreateProjectBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateProjectConflictProblem(
+    RootModel[SlugTakenProblem | IdempotencyRequestInProgressProblem]
+):
+    root: SlugTakenProblem | IdempotencyRequestInProgressProblem
 
 
 class CreateProjectForbiddenProblem(
@@ -15694,6 +17770,12 @@ class CreateProjectForbiddenProblem(
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
     )
+
+
+class CreateProjectServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class CreateServiceIdentityApiKeyBadRequestProblem(
@@ -15760,12 +17842,42 @@ class CreateServiceIdentityForbiddenProblem(
     )
 
 
-class CreateSharedLineAssignmentBadRequestProblem(
+class CreateServiceIdentityM2MClientBadRequestProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
     ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: (
+        InvalidArgumentProblem
+        | IdempotencyKeyRequiredProblem
+        | IdempotencyKeyInvalidProblem
+        | InvalidApiVersionProblem
+    )
+
+
+class CreateServiceIdentityM2MClientForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class CreateSharedLineAssignmentBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class CreateSharedLineAssignmentConflictProblem(
@@ -15775,6 +17887,7 @@ class CreateSharedLineAssignmentConflictProblem(
         | ImessageModeDedicatedProblem
         | SharedLineCapExceededProblem
         | AssignmentExistsProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
@@ -15783,6 +17896,7 @@ class CreateSharedLineAssignmentConflictProblem(
         | ImessageModeDedicatedProblem
         | SharedLineCapExceededProblem
         | AssignmentExistsProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -15808,6 +17922,131 @@ class CreateSharedLineAssignmentInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class CreateSharedLineAssignmentServiceUnavailableProblem(
+    RootModel[
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
+        | SharedLinePoolExhaustedProblem
+        | UpstreamUnavailableProblem
+    ]
+):
+    root: (
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
+        | SharedLinePoolExhaustedProblem
+        | UpstreamUnavailableProblem
+    )
+
+
+class CreateTenDlcBrandBadRequestProblem(
+    RootModel[
+        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    ]
+):
+    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+
+
+class CreateTenDlcBrandConflictProblem(
+    RootModel[
+        IdempotencyConflictProblem | InvalidLifecycleStateProblem | OrganizationClosingProblem
+    ]
+):
+    root: IdempotencyConflictProblem | InvalidLifecycleStateProblem | OrganizationClosingProblem
+
+
+class CreateTenDlcBrandForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class CreateTenDlcBrandInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class CreateTenDlcBrandRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    profile: OrganizationProfileInput | SoleProprietorProfileInput = Field(
+        ..., discriminator="type"
+    )
+
+
+class CreateTenDlcCampaignBadRequestProblem(
+    RootModel[
+        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    ]
+):
+    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+
+
+class CreateTenDlcCampaignConflictProblem(
+    RootModel[
+        IdempotencyConflictProblem
+        | InvalidLifecycleStateProblem
+        | OrganizationClosingProblem
+        | InvalidCampaignStateProblem
+        | CampaignRegistrationUnavailableProblem
+        | PromotionCodeRejectedProblem
+    ]
+):
+    root: (
+        IdempotencyConflictProblem
+        | InvalidLifecycleStateProblem
+        | OrganizationClosingProblem
+        | InvalidCampaignStateProblem
+        | CampaignRegistrationUnavailableProblem
+        | PromotionCodeRejectedProblem
+    )
+
+
+class CreateTenDlcCampaignForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class CreateTenDlcCampaignInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class CreateTenDlcCampaignPaymentRequiredProblem(
+    RootModel[CampaignRegistrationPaymentFailedProblem | EntitlementRequiredProblem]
+):
+    root: CampaignRegistrationPaymentFailedProblem | EntitlementRequiredProblem
+
+
+class CreateTenDlcCampaignResponse(RootModel[TenDlcCampaignPending | TenDlcCampaignStarted]):
+    root: TenDlcCampaignPending | TenDlcCampaignStarted
+
+
 class CreateVoiceProfileForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -15831,19 +18070,15 @@ class CreateVoiceProfileInternalServerErrorProblem(
 
 
 class CreateWebhookDestinationBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: (
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateWebhookDestinationConflictProblem(
+    RootModel[FailedPreconditionProblem | IdempotencyRequestInProgressProblem]
+):
+    root: FailedPreconditionProblem | IdempotencyRequestInProgressProblem
 
 
 class CreateWebhookDestinationForbiddenProblem(
@@ -15862,12 +18097,36 @@ class CreateWebhookDestinationForbiddenProblem(
     )
 
 
+class CreateWebhookDestinationServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
 class CreateWhatsappSharedLineAssignmentBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateWhatsappSharedLineAssignmentConflictProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+        ProjectInitializingProblem
+        | ProjectClosingProblem
+        | WhatsappModeDedicatedProblem
+        | SharedLineCapExceededProblem
+        | AssignmentExistsProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: (
+        ProjectInitializingProblem
+        | ProjectClosingProblem
+        | WhatsappModeDedicatedProblem
+        | SharedLineCapExceededProblem
+        | AssignmentExistsProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
 class CreateWhatsappSharedLineAssignmentForbiddenProblem(
@@ -15894,12 +18153,54 @@ class CreateWhatsappSharedLineAssignmentInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class CreateWhatsappVoipSenderBadRequestProblem(
+class CreateWhatsappSharedLineAssignmentServiceUnavailableProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
+        | SharedLinePoolExhaustedProblem
+        | UpstreamUnavailableProblem
     ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: (
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
+        | SharedLinePoolExhaustedProblem
+        | UpstreamUnavailableProblem
+    )
+
+
+class CreateWhatsappVoipSenderBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateWhatsappVoipSenderConflictProblem(
+    RootModel[
+        ProjectClosingProblem
+        | ProjectInitializingProblem
+        | WhatsappAccountDisconnectingProblem
+        | WhatsappAccountProvisioningProblem
+        | WhatsappVoipSourceActivatingProblem
+        | WhatsappSenderConnectedProblem
+        | WhatsappSenderProvisioningProblem
+        | WhatsappVoipSourceReleasingProblem
+        | IdempotencyRequestInProgressProblem
+    ]
+):
+    root: (
+        ProjectClosingProblem
+        | ProjectInitializingProblem
+        | WhatsappAccountDisconnectingProblem
+        | WhatsappAccountProvisioningProblem
+        | WhatsappVoipSourceActivatingProblem
+        | WhatsappSenderConnectedProblem
+        | WhatsappSenderProvisioningProblem
+        | WhatsappVoipSourceReleasingProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
 class CreateWhatsappVoipSenderForbiddenProblem(
@@ -15922,6 +18223,22 @@ class CreateWhatsappVoipSenderInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class CreateWhatsappVoipSenderServiceUnavailableProblem(
+    RootModel[
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
+        | UpstreamUnavailableProblem
+    ]
+):
+    root: (
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
+        | UpstreamUnavailableProblem
+    )
 
 
 class CreditSource(BaseModel):
@@ -16008,15 +18325,29 @@ class DeleteOrganizationOauthClientInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class DeleteProjectBadRequestProblem(
+class DeleteProjectForbiddenProblem(
     RootModel[
-        IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
     ]
 ):
-    root: IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
 
 
-class DeleteProjectForbiddenProblem(
+class DeleteServiceIdentityCredentialBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class DeleteServiceIdentityCredentialForbiddenProblem(
     RootModel[
         ForbiddenProblem
         | InsufficientScopeProblem
@@ -16158,14 +18489,6 @@ class DisableOrganizationSsoInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class DisconnectWhatsappBusinessAccountBadRequestProblem(
-    RootModel[
-        IdempotencyKeyInvalidProblem | IdempotencyKeyRequiredProblem | InvalidApiVersionProblem
-    ]
-):
-    root: IdempotencyKeyInvalidProblem | IdempotencyKeyRequiredProblem | InvalidApiVersionProblem
-
-
 class DisconnectWhatsappBusinessAccountForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -16301,7 +18624,11 @@ class EmailRecommendations(BaseModel):
         extra="allow",
     )
     coverage: EmailRecommendationsCoverage
-    domainPage: EmailRecommendationsDomainPage
+    domainObservations: list[EmailDomainObservation]
+    nextPageToken: str | MISSING = MISSING
+    """
+    Pass it as `pageToken` to get the next page of domain observations. Omitted on the last page.
+    """
     readAt: str
     recommendations: list[EmailRecommendation]
 
@@ -16539,6 +18866,96 @@ class GetDefaultVoiceProfileForbiddenProblem(
 
 
 class GetDefaultVoiceProfileInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetDeveloperOtelQuerySchemaBadRequestProblem(
+    RootModel[
+        InvalidArgumentProblem
+        | InvalidQueryProblem
+        | ForbiddenSqlProblem
+        | InvalidParameterProblem
+        | InvalidApiVersionProblem
+    ]
+):
+    root: (
+        InvalidArgumentProblem
+        | InvalidQueryProblem
+        | ForbiddenSqlProblem
+        | InvalidParameterProblem
+        | InvalidApiVersionProblem
+    )
+
+
+class GetDeveloperOtelQuerySchemaForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetDeveloperOtelQuerySchemaInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetDeveloperOtelQuerySchemaResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    capabilities: GetDeveloperOtelQuerySchemaResponseCapabilities
+    limits: GetDeveloperOtelQuerySchemaResponseLimits
+    projectScoped: Literal[True]
+    tables: list[GetDeveloperOtelQuerySchemaResponseTablesItem]
+
+
+class GetDeveloperTraceBadRequestProblem(
+    RootModel[
+        InvalidArgumentProblem
+        | InvalidQueryProblem
+        | ForbiddenSqlProblem
+        | InvalidParameterProblem
+        | InvalidApiVersionProblem
+    ]
+):
+    root: (
+        InvalidArgumentProblem
+        | InvalidQueryProblem
+        | ForbiddenSqlProblem
+        | InvalidParameterProblem
+        | InvalidApiVersionProblem
+    )
+
+
+class GetDeveloperTraceForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetDeveloperTraceInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
@@ -17054,6 +19471,28 @@ class GetServiceIdentityBadRequestProblem(
     root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
+class GetServiceIdentityCredentialBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetServiceIdentityCredentialForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
 class GetServiceIdentityForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -17156,6 +19595,28 @@ class GetSsoSubscriptionForbiddenProblem(
     root: ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem
 
 
+class GetTenDlcBrandForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetTenDlcBrandInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class GetTenDlcBrandOtpForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -17183,6 +19644,35 @@ class GetTenDlcBrandOtpResponse(BaseModel):
         extra="allow",
     )
     data: TenDlcBrandOtp
+
+
+class GetTenDlcCampaignForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetTenDlcCampaignInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetTenDlcCampaignResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    campaign: TenDlcCampaign
 
 
 class GetUserForbiddenProblem(
@@ -17574,6 +20064,39 @@ class ListServiceIdentityCredentialsResponse(BaseModel):
     credentials: list[ListServiceIdentityCredentialsResponseCredentialsItem]
 
 
+class ListTenDlcBrandsResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    data: list[ListTenDlcBrandsResponseDataItem]
+    page: ListTenDlcBrandsResponsePage
+
+
+class ListTenDlcCampaignReviewHistoryResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    items: list[ListTenDlcCampaignReviewHistoryResponseItemsItem]
+    nextPageToken: str | MISSING = MISSING
+
+
+class ListTenDlcCampaignUseCasesResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    items: list[ListTenDlcCampaignUseCasesResponseItemsItem]
+    maximumUseCases: Literal[5]
+    minimumUseCases: Literal[1]
+
+
+class ListTenDlcCampaignsResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    items: list[TenDlcCampaign]
+    nextCursor: str | None
+
+
 class ListWebhookApiVersionsResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -17587,6 +20110,10 @@ class ListWhatsappAccountPhoneNumbersResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    nextPageToken: str | MISSING = MISSING
+    """
+    Pass it as `pageToken` to get the next page. Omitted on the last page.
+    """
     phoneNumbers: list[WhatsappAccountPhoneNumber]
     wabaId: str
 
@@ -17817,6 +20344,13 @@ class OrganizationSubscription(BaseModel):
     """
 
 
+class OtlpAnyValueDouble(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    doubleValue: int | float | Literal["NaN", "Infinity", "-Infinity"] | str
+
+
 class PendingBillingOperation(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -17959,6 +20493,10 @@ class ProjectSubscription(BaseModel):
     """
 
 
+class ResubmitTenDlcCampaignResponse(RootModel[TenDlcCampaignPending | TenDlcCampaignStarted]):
+    root: TenDlcCampaignPending | TenDlcCampaignStarted
+
+
 class SelectableWebhookEventCatalog(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -18032,6 +20570,9 @@ class SharedLineAssignmentPage(BaseModel):
     )
     assignments: list[SharedLineAssignment]
     nextPageToken: str | MISSING = MISSING
+    """
+    Pass it as `pageToken` to get the next page. Omitted on the last page.
+    """
 
 
 class SipOutboundConfiguration(BaseModel):
@@ -18104,6 +20645,39 @@ class TelegramGroupContentPart(
         | MessageDeleteContent
         | SpaceTypingUpdateContent
     )
+
+
+class TenDlcBrandProfile(
+    RootModel[TenDlcBrandProfileOrganization | TenDlcBrandProfileSoleProprietor]
+):
+    root: TenDlcBrandProfileOrganization | TenDlcBrandProfileSoleProprietor
+
+
+class UpdateTenDlcBrandRequestPartialInput(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    profile: (
+        UpdateTenDlcBrandRequestPartialProfileOrganizationInput
+        | UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput
+    )
+    updateMask: list[
+        Literal[
+            "profile.address",
+            "profile.companyName",
+            "profile.displayName",
+            "profile.ein",
+            "profile.email",
+            "profile.entityType",
+            "profile.firstName",
+            "profile.lastName",
+            "profile.phone",
+            "profile.supportEmail",
+            "profile.vertical",
+            "profile.website",
+        ]
+        | str
+    ]
 
 
 class UpdateVoiceProfileOutboundAuthenticationResponse(BaseModel):
@@ -18269,12 +20843,6 @@ class AcceptOrganizationInvitationUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
-class AssignSmsLineCampaignUnprocessableEntityProblem(
-    RootModel[IdempotencyKeyReusedProblem | ValidationFailedProblem]
-):
-    root: IdempotencyKeyReusedProblem | ValidationFailedProblem
-
-
 class BillingOperation(
     RootModel[PendingBillingOperation | SucceededBillingOperation | FailedBillingOperation]
 ):
@@ -18306,12 +20874,6 @@ class CommitAccountProfilePictureUnprocessableEntityProblem(
     RootModel[IdempotencyKeyReusedProblem | ValidationFailedProblem]
 ):
     root: IdempotencyKeyReusedProblem | ValidationFailedProblem
-
-
-class CommitAgentProfileAvatarUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
 class CommitOrganizationAvatarUnprocessableEntityProblem(
@@ -18360,16 +20922,16 @@ class CreateAccountServiceKeyUnprocessableEntityProblem(
 class CreateOrGetSpaceUnprocessableEntityProblem(
     RootModel[
         SpaceRequiresOwnedAgentProblem
-        | IdempotencyKeyReusedProblem
         | OperationUnavailableProblem
         | ValidationFailedProblem
+        | IdempotencyKeyReusedProblem
     ]
 ):
     root: (
         SpaceRequiresOwnedAgentProblem
-        | IdempotencyKeyReusedProblem
         | OperationUnavailableProblem
         | ValidationFailedProblem
+        | IdempotencyKeyReusedProblem
     )
 
 
@@ -18419,6 +20981,30 @@ class CreateSharedLineAssignmentUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
+class CreateTenDlcBrandUnprocessableEntityProblem(
+    RootModel[
+        ValidationFailedProblem
+        | IdempotencyKeyReusedProblem
+        | UnsupportedEntityTypeProblem
+        | PhoneNotSmsCapableProblem
+    ]
+):
+    root: (
+        ValidationFailedProblem
+        | IdempotencyKeyReusedProblem
+        | UnsupportedEntityTypeProblem
+        | PhoneNotSmsCapableProblem
+    )
+
+
+class CreateTenDlcCampaignUnprocessableEntityProblem(
+    RootModel[
+        ValidationFailedProblem | IdempotencyKeyReusedProblem | CampaignValidationFailedProblem
+    ]
+):
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem | CampaignValidationFailedProblem
 
 
 class CreateWebhookDestinationRequest(BaseModel):
@@ -18520,19 +21106,7 @@ class CreditActivity(BaseModel):
     """
 
 
-class DeleteProjectUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
 class DisableOrganizationSsoUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class DisconnectWhatsappBusinessAccountUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
@@ -18575,6 +21149,18 @@ class GetBillingOverviewResponse(BaseModel):
     """
     Current-period metered usage, priced.
     """
+
+
+class GetDeveloperOtelQuerySchemaUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | ResourceLimitProblem]
+):
+    root: ValidationFailedProblem | ResourceLimitProblem
+
+
+class GetDeveloperTraceUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | ResourceLimitProblem]
+):
+    root: ValidationFailedProblem | ResourceLimitProblem
 
 
 class GetMessageMetricsSqlSchemaResponse(BaseModel):
@@ -18671,6 +21257,18 @@ class ListCreditActivityResponse(BaseModel):
     """
 
 
+class ListDeveloperOtelLogsUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | ResourceLimitProblem]
+):
+    root: ValidationFailedProblem | ResourceLimitProblem
+
+
+class ListDeveloperTracesUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | ResourceLimitProblem]
+):
+    root: ValidationFailedProblem | ResourceLimitProblem
+
+
 class ListOAuthGrantsResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -18692,9 +21290,9 @@ class ListWebhookEventTypesResponse(
 
 
 class MarkMessageReadUnprocessableEntityProblem(
-    RootModel[IdempotencyKeyReusedProblem | OperationUnavailableProblem | ValidationFailedProblem]
+    RootModel[OperationUnavailableProblem | ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
-    root: IdempotencyKeyReusedProblem | OperationUnavailableProblem | ValidationFailedProblem
+    root: OperationUnavailableProblem | ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
 class MessageUpdateGroupContent(BaseModel):
@@ -18789,6 +21387,9 @@ class OperationPage(BaseModel):
         extra="allow",
     )
     nextPageToken: str | MISSING = MISSING
+    """
+    Pass it as `pageToken` to get the next page. Omitted on the last page.
+    """
     operations: list[Operation]
 
 
@@ -18867,10 +21468,12 @@ class ResetAccountProfilePictureUnprocessableEntityProblem(
     root: IdempotencyKeyReusedProblem | ValidationFailedProblem
 
 
-class ResetAgentProfileAvatarUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
+class ResubmitTenDlcCampaignUnprocessableEntityProblem(
+    RootModel[
+        ValidationFailedProblem | IdempotencyKeyReusedProblem | CampaignValidationFailedProblem
+    ]
 ):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem | CampaignValidationFailedProblem
 
 
 class RevokeAccountServiceKeyUnprocessableEntityProblem(
@@ -18880,12 +21483,6 @@ class RevokeAccountServiceKeyUnprocessableEntityProblem(
 
 
 class RevokeOrganizationInvitationUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class RevokeProjectApiKeyUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
@@ -19041,6 +21638,47 @@ class TelegramGroupContent(BaseModel):
     type: Literal["group"]
 
 
+class TenDlcBrand(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    capabilities: TenDlcBrandCapabilities
+    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    failureReasons: list[TenDlcBrandFailureReason] = Field(
+        ...,
+        examples=[
+            [
+                {"fields": ["profile.address"], "message": "Street address is not valid"},
+                {
+                    "fields": ["profile.phone"],
+                    "message": "Mobile Phone Number not supported. Must be a Mobile Phone Number that can receive SMS messages.",
+                },
+            ]
+        ],
+    )
+    """
+    Why the registration was not accepted, while the brand is action_required because of it. PATCH the named fields to fix and resubmit in one request. Empty otherwise.
+    """
+    feedback: list[TenDlcBrandFeedback]
+    id: str
+    profile: TenDlcBrandProfileOrganization | TenDlcBrandProfileSoleProprietor
+    registeredAt: str | MISSING = Field(MISSING, examples=["2026-01-01T00:00:00.000Z"])
+    status: (
+        Literal[
+            "submitting",
+            "submitted",
+            "action_required",
+            "otp_required",
+            "verified",
+            "vetted_verified",
+            "manual_review",
+        ]
+        | str
+    )
+    submittedAt: str | MISSING = Field(MISSING, examples=["2026-01-01T00:00:00.000Z"])
+    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+
+
 class TransferOrganizationOwnershipUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
@@ -19069,12 +21707,6 @@ class UpdateAccountUnprocessableEntityProblem(
     root: IdempotencyKeyReusedProblem | ValidationFailedProblem
 
 
-class UpdateAgentProfileUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
 class UpdateOrganizationMemberRoleUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
@@ -19087,22 +21719,47 @@ class UpdateOrganizationUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
-class UpdateProjectApiKeyUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class UpdateProjectUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
 class UpdateServiceIdentityUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
+class UpdateTenDlcBrandRequest(
+    RootModel[UpdateTenDlcBrandRequestReplaceInput | UpdateTenDlcBrandRequestPartialInput]
+):
+    root: UpdateTenDlcBrandRequestReplaceInput | UpdateTenDlcBrandRequestPartialInput
+
+
+class UpdateTenDlcBrandResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    data: TenDlcBrand
+
+
+class UpdateTenDlcBrandUnprocessableEntityProblem(
+    RootModel[
+        ValidationFailedProblem
+        | IdempotencyKeyReusedProblem
+        | UnsupportedEntityTypeProblem
+        | PhoneNotSmsCapableProblem
+    ]
+):
+    root: (
+        ValidationFailedProblem
+        | IdempotencyKeyReusedProblem
+        | UnsupportedEntityTypeProblem
+        | PhoneNotSmsCapableProblem
+    )
+
+
+class UpdateTenDlcCampaignUnprocessableEntityProblem(
+    RootModel[
+        ValidationFailedProblem | IdempotencyKeyReusedProblem | CampaignValidationFailedProblem
+    ]
+):
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem | CampaignValidationFailedProblem
 
 
 class UpdateWebhookDestinationRequest(BaseModel):
@@ -19131,7 +21788,7 @@ class UpdateWebhookDestinationRequest(BaseModel):
     """
 
 
-class UpdateWebhookDestinationUnprocessableEntityProblem(
+class UploadAttachmentUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
@@ -19200,6 +21857,9 @@ class VoiceProfilePage(BaseModel):
         extra="allow",
     )
     nextPageToken: str | MISSING = MISSING
+    """
+    Pass it as `pageToken` to get the next page. Omitted on the last page.
+    """
     profiles: list[VoiceProfile]
 
 
@@ -19339,12 +21999,19 @@ class BillingPlan(BaseModel):
     """
 
 
+class CreateTenDlcBrandResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    data: TenDlcBrand
+
+
 class CreateWebhookDestinationResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     destination: WebhookDestination
-    signingSecret: str
+    signingSecret: str | None
 
 
 class EmailGroupContentPart(
@@ -19387,6 +22054,13 @@ class GetOperationResponse(BaseModel):
     )
     operation: Operation
     resource: Resource | MISSING = MISSING
+
+
+class GetTenDlcBrandResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    data: TenDlcBrand
 
 
 class GroupContentPart(
@@ -22164,4 +24838,240 @@ class MessagePage(BaseModel):
     """
 
 
+class GetDeveloperTraceResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    resourceSpans: list[OtlpResourceSpans]
+
+
+class ListDeveloperOtelLogsResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    logs: list[ListDeveloperOtelLogsResponseLogsItem]
+
+
+class ListDeveloperOtelLogsResponseLogsItem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attributes: list[OtlpKeyValue]
+    body: str
+    eventName: str
+    resource: ListDeveloperOtelLogsResponseLogsItemResource
+    scope: ListDeveloperOtelLogsResponseLogsItemScope
+    serviceName: str
+    severityNumber: int
+    severityText: str
+    spanId: str
+    timestamp: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    traceFlags: int
+    traceId: str
+
+
+class ListDeveloperOtelLogsResponseLogsItemResource(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attributes: list[OtlpKeyValue]
+
+
+class ListDeveloperOtelLogsResponseLogsItemScope(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attributes: list[OtlpKeyValue] | MISSING = MISSING
+    name: str
+    version: str | MISSING = MISSING
+
+
+class ListDeveloperTracesResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    traces: list[ListDeveloperTracesResponseTracesItem]
+
+
+class ListDeveloperTracesResponseTracesItem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    rootSpan: OtlpSpan
+    traceId: str
+
+
+class OtlpAnyValueArray(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    arrayValue: OtlpArrayValue
+
+
+class OtlpAnyValueKvlist(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    kvlistValue: OtlpKeyValueList
+
+
+class OtlpArrayValue(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    values: list[
+        OtlpAnyValueString
+        | OtlpAnyValueBool
+        | OtlpAnyValueInt
+        | OtlpAnyValueDouble
+        | OtlpAnyValueArray
+        | OtlpAnyValueKvlist
+        | OtlpAnyValueBytes
+        | OtlpAnyValueEmpty
+    ]
+
+
+class OtlpInstrumentationScope(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attributes: list[OtlpKeyValue]
+    droppedAttributesCount: int | MISSING = MISSING
+    name: str | MISSING = MISSING
+    version: str | MISSING = MISSING
+
+
+class OtlpKeyValue(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    key: str
+    value: (
+        OtlpAnyValueString
+        | OtlpAnyValueBool
+        | OtlpAnyValueInt
+        | OtlpAnyValueDouble
+        | OtlpAnyValueArray
+        | OtlpAnyValueKvlist
+        | OtlpAnyValueBytes
+        | OtlpAnyValueEmpty
+        | MISSING
+    ) = MISSING
+
+
+class OtlpKeyValueList(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    values: list[OtlpKeyValue]
+
+
+class OtlpResource(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attributes: list[OtlpKeyValue]
+    droppedAttributesCount: int | MISSING = MISSING
+    entityRefs: list[OtlpEntityRef] | MISSING = MISSING
+
+
+class OtlpResourceSpans(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    resource: OtlpResource | MISSING = MISSING
+    schemaUrl: str | MISSING = MISSING
+    scopeSpans: list[OtlpScopeSpans]
+
+
+class OtlpScopeSpans(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    schemaUrl: str | MISSING = MISSING
+    scope: OtlpInstrumentationScope | MISSING = MISSING
+    spans: list[OtlpSpan]
+
+
+class OtlpSpan(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attributes: list[OtlpKeyValue]
+    droppedAttributesCount: int | MISSING = MISSING
+    droppedEventsCount: int | MISSING = MISSING
+    droppedLinksCount: int | MISSING = MISSING
+    endTimeUnixNano: str
+    events: list[OtlpSpanEvent]
+    flags: int | MISSING = MISSING
+    kind: int
+    links: list[OtlpSpanLink]
+    name: str
+    parentSpanId: str | MISSING = MISSING
+    spanId: str
+    startTimeUnixNano: str
+    status: OtlpStatus | MISSING = MISSING
+    traceId: str
+    traceState: str | MISSING = MISSING
+
+
+class OtlpSpanEvent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attributes: list[OtlpKeyValue]
+    droppedAttributesCount: int | MISSING = MISSING
+    name: str
+    timeUnixNano: str
+
+
+class OtlpSpanLink(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attributes: list[OtlpKeyValue]
+    droppedAttributesCount: int | MISSING = MISSING
+    flags: int | MISSING = MISSING
+    spanId: str
+    traceId: str
+    traceState: str | MISSING = MISSING
+
+
+class OtlpAnyValue(
+    RootModel[
+        OtlpAnyValueString
+        | OtlpAnyValueBool
+        | OtlpAnyValueInt
+        | OtlpAnyValueDouble
+        | OtlpAnyValueArray
+        | OtlpAnyValueKvlist
+        | OtlpAnyValueBytes
+        | OtlpAnyValueEmpty
+    ]
+):
+    root: (
+        OtlpAnyValueString
+        | OtlpAnyValueBool
+        | OtlpAnyValueInt
+        | OtlpAnyValueDouble
+        | OtlpAnyValueArray
+        | OtlpAnyValueKvlist
+        | OtlpAnyValueBytes
+        | OtlpAnyValueEmpty
+    )
+
+
 JsonValue.model_rebuild()
+GetDeveloperTraceResponse.model_rebuild()
+ListDeveloperOtelLogsResponse.model_rebuild()
+ListDeveloperOtelLogsResponseLogsItem.model_rebuild()
+ListDeveloperOtelLogsResponseLogsItemResource.model_rebuild()
+ListDeveloperOtelLogsResponseLogsItemScope.model_rebuild()
+ListDeveloperTracesResponse.model_rebuild()
+ListDeveloperTracesResponseTracesItem.model_rebuild()
+OtlpAnyValueArray.model_rebuild()
+OtlpAnyValueKvlist.model_rebuild()
+OtlpInstrumentationScope.model_rebuild()
+OtlpResourceSpans.model_rebuild()
+OtlpScopeSpans.model_rebuild()
+OtlpSpan.model_rebuild()

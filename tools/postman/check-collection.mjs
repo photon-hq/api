@@ -37,6 +37,18 @@ function checkHeaderValues(item) {
   }
 }
 
+/**
+ * The SDKs send their API date on every request; the collection must too, in
+ * the request and in each saved example's request.
+ */
+function checkPin(item, apiVersion) {
+  const requests = [["request", item.request], ...(item.response ?? []).map((response) => ["saved request", response.originalRequest])];
+  for (const [where, request] of requests) {
+    const pins = (request?.header ?? []).filter(({ key }) => /^photon-version$/i.test(key));
+    assert.ok(pins.length === 1 && !pins[0].disabled && pins[0].value === apiVersion, `${where}: needs one enabled Photon-Version: ${apiVersion} header`);
+  }
+}
+
 function* requestItems(items) {
   for (const item of items) {
     if (item.item) yield* requestItems(item.item);
@@ -87,8 +99,11 @@ function bodyFor(request, headers, content) {
   return { type, kind: "raw", value: body.raw, wire: body.raw };
 }
 
-/** Independent source check; no generated SDK or network access is needed. */
-export function checkCollectionSource(schema, collection) {
+/**
+ * Independent source check; no generated SDK or network access is needed.
+ * With `apiVersion`, every request must also send that Photon-Version.
+ */
+export function checkCollectionSource(schema, collection, { apiVersion } = {}) {
   const validate = sourceValidator(schema);
   const seen = new Set();
   const counts = { operations: 0, jsonBodies: 0, formBodies: 0, rawBodies: 0, headers: 0 };
@@ -145,6 +160,7 @@ export function checkCollectionSource(schema, collection) {
         counts.headers++;
       }
       checkHeaderValues(item);
+      if (apiVersion !== undefined) checkPin(item, apiVersion);
     } catch (error) {
       errors.push(new Error(`${label}: ${error.message}`, { cause: error }));
     }
@@ -212,8 +228,8 @@ export function checkCollectionResponsesSource(schema, collection) {
   return counts;
 }
 
-export function checkCollection(schema, collection, validators) {
-  const counts = checkCollectionSource(schema, collection);
+export function checkCollection(schema, collection, validators, options = {}) {
+  const counts = checkCollectionSource(schema, collection, options);
   const responses = checkCollectionResponsesSource(schema, collection);
   for (const { request } of requestItems(collection.item)) {
     const { operation } = operationFor(schema, request);
@@ -232,17 +248,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const { values } = parseArgs({ options: { "source-only": { type: "boolean", default: false }, schema: { type: "string" } } });
   const root = new URL("../../", import.meta.url);
   // Default: the contract config/sdk.json names (openapi/openapi.json in the public repository).
-  const contract = values.schema ?? JSON.parse(await readFile(new URL("config/sdk.json", root), "utf8")).schemaPath;
+  const config = JSON.parse(await readFile(new URL("config/sdk.json", root), "utf8"));
+  assert.ok(config.apiVersion, "config/sdk.json must pin the API date every request sends");
+  const options = { apiVersion: config.apiVersion };
+  const contract = values.schema ?? config.schemaPath;
   const schema = JSON.parse(await readFile(new URL(contract, root), "utf8"));
   const collection = JSON.parse(await readFile(new URL("postman/collection.json", root), "utf8"));
   try {
     if (values["source-only"]) {
       console.log("Validated Postman examples against source schemas:", {
-        ...checkCollectionSource(schema, collection), responses: checkCollectionResponsesSource(schema, collection),
+        ...checkCollectionSource(schema, collection, options), responses: checkCollectionResponsesSource(schema, collection),
       });
     } else {
       const validators = await import(new URL("packages/typescript/dist/schemas.js", root));
-      console.log("Validated Postman requests against source and SDK schemas, and responses against source schemas:", checkCollection(schema, collection, validators));
+      console.log("Validated Postman requests against source and SDK schemas, and responses against source schemas:", checkCollection(schema, collection, validators, options));
     }
   } catch (error) {
     console.error(error.message);

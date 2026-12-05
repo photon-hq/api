@@ -257,12 +257,6 @@ const (
 	ApiKeyPermissionProjectWrite       ApiKeyPermission = "project:write"
 )
 
-type AppInstallationClient struct {
-	// The installation's OAuth client ID: the client_id of its token requests, and the iss and sub of the assertions that sign them.
-	ClientID string `json:"clientId"`
-	ID       string `json:"id"`
-}
-
 type AssignSmsLineCampaignRequest struct {
 	// The campaign to attach, `pho_cmp_…`. It must be ready and belong to the project's organization.
 	CampaignID string `json:"campaignId"`
@@ -877,26 +871,6 @@ type CreateAgentProfileAvatarUploadRequest struct {
 	ContentType AgentProfileAvatarContentType `json:"contentType"`
 }
 
-type CreateAppInstallationRequestRequest struct {
-	// Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
-	AppID string `json:"appId"`
-	// A new JWT signed with one of your App's registered keys (ES256 or RS256, with its kid). iss and sub are the App ID, aud is this endpoint's absolute URL, iat isn't in the future, exp is at most five minutes after iat, and jti is unique and up to 256 characters. Each assertion is accepted once.
-	ClientAssertion string `json:"clientAssertion"`
-	// HTTPS callback that receives code and state after the customer approves. It must be one of the App's registered redirect URIs.
-	RedirectURI string `json:"redirectUri"`
-	// Opaque value, up to 4096 characters, returned unchanged to redirectUri. Bind it to the signed-in session in your product and check it on the callback.
-	State string `json:"state"`
-}
-
-type CreateAppInstallationRequestResponse struct {
-	AppID       string    `json:"appId"`
-	AppVersion  string    `json:"appVersion"`
-	CreatedAt   Timestamp `json:"createdAt"`
-	ID          string    `json:"id"`
-	RedirectURI string    `json:"redirectUri"`
-	State       string    `json:"state"`
-}
-
 type CreateDefaultVoiceProfileRequest struct {
 	// How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Defaults to `auto`.
 	MediaEncryption *VoiceProfileMediaEncryption `json:"mediaEncryption,omitempty"`
@@ -1048,8 +1022,8 @@ type CreateProjectApiKeyRequest struct {
 }
 
 type CreateProjectApiKeyResponse struct {
-	APIKey ApiKey `json:"apiKey"`
-	Secret string `json:"secret"`
+	APIKey ApiKey  `json:"apiKey"`
+	Secret *string `json:"secret"`
 }
 
 type CreateProjectRequest struct {
@@ -1096,6 +1070,43 @@ type CreateServiceIdentityApiKeyResponse struct {
 	UpdatedAt         Timestamp `json:"updatedAt"`
 }
 
+type CreateServiceIdentityM2MClientCreatedResponse struct {
+	ClientID       *string                       `json:"clientId"`
+	CreatedAt      Timestamp                     `json:"createdAt"`
+	ExpiresAt      *Timestamp                    `json:"expiresAt"`
+	ID             string                        `json:"id"`
+	Kind           ServiceIdentityCredentialKind `json:"kind"`
+	Label          string                        `json:"label"`
+	PreviousSecret *PreviousSecret               `json:"previousSecret"`
+	Secret         string                        `json:"secret"`
+	// The current secret's last characters.
+	SecretHint        *string   `json:"secretHint"`
+	ServiceIdentityID string    `json:"serviceIdentityId"`
+	UpdatedAt         Timestamp `json:"updatedAt"`
+}
+
+type CreateServiceIdentityM2MClientRequest struct {
+	// The Service Identity's current version, from getServiceIdentity. A stale version returns 409.
+	ExpectedIdentityVersion string `json:"expectedIdentityVersion"`
+	// Your name for the credential, shown in listServiceIdentityCredentials, 1 to 256 characters. Surrounding whitespace is trimmed.
+	Label string `json:"label"`
+}
+
+type CreateServiceIdentityM2MClientResponse struct {
+	ClientID       *string                       `json:"clientId"`
+	CreatedAt      Timestamp                     `json:"createdAt"`
+	ExpiresAt      *Timestamp                    `json:"expiresAt"`
+	ID             string                        `json:"id"`
+	Kind           ServiceIdentityCredentialKind `json:"kind"`
+	Label          string                        `json:"label"`
+	PreviousSecret *PreviousSecret               `json:"previousSecret"`
+	Secret         any                           `json:"secret"`
+	// The current secret's last characters.
+	SecretHint        *string   `json:"secretHint"`
+	ServiceIdentityID string    `json:"serviceIdentityId"`
+	UpdatedAt         Timestamp `json:"updatedAt"`
+}
+
 type CreateServiceIdentityRequest struct {
 	// The Service Identity's name, 1 to 256 characters. Surrounding whitespace is trimmed.
 	Name string `json:"name"`
@@ -1128,6 +1139,51 @@ type CreateSharedLineAssignmentRequest struct {
 	LastName *string `json:"lastName,omitempty"`
 }
 
+type CreateTenDlcBrandRequest struct {
+	Profile TenDlcBrandProfileInput `json:"profile"`
+}
+
+type CreateTenDlcBrandResponse struct {
+	Data TenDlcBrand `json:"data"`
+}
+
+type CreateTenDlcCampaignRequest struct {
+	Description          string   `json:"description"`
+	EmbeddedLinkSample   *string  `json:"embeddedLinkSample,omitempty"`
+	EmbeddedLinks        bool     `json:"embeddedLinks"`
+	EmbeddedPhoneNumbers bool     `json:"embeddedPhoneNumbers"`
+	HelpKeywords         []string `json:"helpKeywords,omitempty"`
+	HelpMessage          *string  `json:"helpMessage,omitempty"`
+	MessageFlow          string   `json:"messageFlow"`
+	Name                 string   `json:"name"`
+	OptInKeywords        []string `json:"optInKeywords,omitempty"`
+	OptInMessage         *string  `json:"optInMessage,omitempty"`
+	OptOutKeywords       []string `json:"optOutKeywords,omitempty"`
+	OptOutMessage        *string  `json:"optOutMessage,omitempty"`
+	PrivacyPolicyURL     string   `json:"privacyPolicyUrl"`
+	// A promotion code for the monthly campaign fee. It is checked now, and one billing refuses answers PROMOTION_CODE_REJECTED with nothing created. An accepted code applies from carrier approval, even if it expires meanwhile. The registration fee takes no code, and a resubmission keeps this one.
+	PromotionCode              *string                 `json:"promotionCode,omitempty"`
+	SampleMessages             []string                `json:"sampleMessages"`
+	SubscriberHelp             bool                    `json:"subscriberHelp"`
+	SubscriberOptIn            bool                    `json:"subscriberOptIn"`
+	SubscriberOptOut           bool                    `json:"subscriberOptOut"`
+	TermsAndConditionsAccepted bool                    `json:"termsAndConditionsAccepted"`
+	TermsAndConditionsURL      string                  `json:"termsAndConditionsUrl"`
+	UseCases                   []TenDlcCampaignUseCase `json:"useCases"`
+}
+
+type CreateTenDlcCampaignResponse struct{ Union }
+
+// AsTenDlcCampaignPending decodes the value as TenDlcCampaignPending.
+func (u CreateTenDlcCampaignResponse) AsTenDlcCampaignPending() (TenDlcCampaignPending, error) {
+	return UnionAs[TenDlcCampaignPending](u.Union)
+}
+
+// AsTenDlcCampaignStarted decodes the value as TenDlcCampaignStarted.
+func (u CreateTenDlcCampaignResponse) AsTenDlcCampaignStarted() (TenDlcCampaignStarted, error) {
+	return UnionAs[TenDlcCampaignStarted](u.Union)
+}
+
 type CreateVoiceProfileRequest struct {
 	// How call media is encrypted on your SIP leg, in both directions. `auto` negotiates SRTP when signaling uses TLS and sends RTP on plaintext SIP; `srtp` requires TLS signaling and SRTP, with no RTP fallback. Defaults to `auto`.
 	MediaEncryption *VoiceProfileMediaEncryption `json:"mediaEncryption,omitempty"`
@@ -1154,7 +1210,7 @@ type CreateWebhookDestinationRequest struct {
 
 type CreateWebhookDestinationResponse struct {
 	Destination   WebhookDestination `json:"destination"`
-	SigningSecret string             `json:"signingSecret"`
+	SigningSecret *string            `json:"signingSecret"`
 }
 
 type CreateWhatsappSharedLineAssignmentRequest struct {
@@ -2139,10 +2195,12 @@ const (
 )
 
 type EmailRecommendations struct {
-	Coverage        EmailRecommendationsCoverage   `json:"coverage"`
-	DomainPage      EmailRecommendationsDomainPage `json:"domainPage"`
-	ReadAt          Timestamp                      `json:"readAt"`
-	Recommendations []EmailRecommendation          `json:"recommendations"`
+	Coverage           EmailRecommendationsCoverage `json:"coverage"`
+	DomainObservations []EmailDomainObservation     `json:"domainObservations"`
+	// Pass it as `pageToken` to get the next page of domain observations. Omitted on the last page.
+	NextPageToken   *string               `json:"nextPageToken,omitempty"`
+	ReadAt          Timestamp             `json:"readAt"`
+	Recommendations []EmailRecommendation `json:"recommendations"`
 }
 
 type EmailRecommendationsCoverage struct {
@@ -2150,12 +2208,6 @@ type EmailRecommendationsCoverage struct {
 	Reputation      string                    `json:"reputation"`
 	SendingPolicies string                    `json:"sendingPolicies"`
 	SendingSetup    EmailSendingSetupCoverage `json:"sendingSetup"`
-}
-
-type EmailRecommendationsDomainPage struct {
-	HasMore       bool                     `json:"hasMore"`
-	NextPageToken *string                  `json:"nextPageToken,omitempty"`
-	Observations  []EmailDomainObservation `json:"observations"`
 }
 
 type EmailSendingPolicies struct {
@@ -2467,7 +2519,8 @@ type FilteredVerificationCodeCount struct {
 
 type FilteredVerificationCodePage struct {
 	FilteredVerificationCodes []FilteredVerificationCode `json:"filteredVerificationCodes"`
-	NextPageToken             *string                    `json:"nextPageToken,omitempty"`
+	// Pass it as `pageToken` to get the next page. Omitted on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 type FilteredVerificationCodePlatform string
@@ -2552,6 +2605,44 @@ type GetCurrentOrganizationResponse struct {
 	OrganizationID        string                             `json:"organizationId"`
 	UpdatedAt             Timestamp                          `json:"updatedAt"`
 	Version               string                             `json:"version"`
+}
+
+type GetDeveloperOtelQuerySchemaResponse struct {
+	Capabilities  GetDeveloperOtelQuerySchemaResponseCapabilities `json:"capabilities"`
+	Limits        GetDeveloperOtelQuerySchemaResponseLimits       `json:"limits"`
+	ProjectScoped bool                                            `json:"projectScoped"`
+	Tables        []GetDeveloperOtelQuerySchemaResponseTablesItem `json:"tables"`
+}
+
+type GetDeveloperOtelQuerySchemaResponseCapabilities struct {
+	ArrayJoin  bool `json:"arrayJoin"`
+	Ctes       bool `json:"ctes"`
+	Joins      bool `json:"joins"`
+	Parameters bool `json:"parameters"`
+	Subqueries bool `json:"subqueries"`
+	Unions     bool `json:"unions"`
+}
+
+type GetDeveloperOtelQuerySchemaResponseLimits struct {
+	MaximumParameterValueBytes int64 `json:"maximumParameterValueBytes"`
+	MaximumParameters          int64 `json:"maximumParameters"`
+	MaximumSqlBytes            int64 `json:"maximumSqlBytes"`
+	MaximumTotalParameterBytes int64 `json:"maximumTotalParameterBytes"`
+}
+
+type GetDeveloperOtelQuerySchemaResponseTablesItem struct {
+	Columns []GetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem `json:"columns"`
+	Name    string                                                     `json:"name"`
+}
+
+type GetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem struct {
+	Description string `json:"description"`
+	Name        string `json:"name"`
+	Type        string `json:"type"`
+}
+
+type GetDeveloperTraceResponse struct {
+	ResourceSpans []OtlpResourceSpans `json:"resourceSpans"`
 }
 
 type GetEffectiveTermsResponse struct {
@@ -2645,6 +2736,20 @@ type GetProjectClosureStatusResponse struct {
 	Ready     bool   `json:"ready"`
 }
 
+type GetServiceIdentityCredentialResponse struct {
+	ClientID       *string                       `json:"clientId"`
+	CreatedAt      Timestamp                     `json:"createdAt"`
+	ExpiresAt      *Timestamp                    `json:"expiresAt"`
+	ID             string                        `json:"id"`
+	Kind           ServiceIdentityCredentialKind `json:"kind"`
+	Label          string                        `json:"label"`
+	PreviousSecret *PreviousSecret               `json:"previousSecret"`
+	// The current secret's last characters.
+	SecretHint        *string   `json:"secretHint"`
+	ServiceIdentityID string    `json:"serviceIdentityId"`
+	UpdatedAt         Timestamp `json:"updatedAt"`
+}
+
 type GetServiceIdentityResponse struct {
 	AppInstallationManaged bool                  `json:"appInstallationManaged"`
 	CreatedAt              Timestamp             `json:"createdAt"`
@@ -2696,6 +2801,14 @@ const (
 
 type GetTenDlcBrandOtpResponse struct {
 	Data TenDlcBrandOtp `json:"data"`
+}
+
+type GetTenDlcBrandResponse struct {
+	Data TenDlcBrand `json:"data"`
+}
+
+type GetTenDlcCampaignResponse struct {
+	Campaign TenDlcCampaign `json:"campaign"`
 }
 
 type GetWhatsappBusinessVerificationCodeResponse struct {
@@ -3057,6 +3170,69 @@ type ListCreditActivityResponse struct {
 	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
+type ListDeveloperOtelLogsResponse struct {
+	Logs []ListDeveloperOtelLogsResponseLogsItem `json:"logs"`
+}
+
+type ListDeveloperOtelLogsResponseLogsItem struct {
+	Attributes     []OtlpKeyValue                                `json:"attributes"`
+	Body           string                                        `json:"body"`
+	EventName      string                                        `json:"eventName"`
+	Resource       ListDeveloperOtelLogsResponseLogsItemResource `json:"resource"`
+	Scope          ListDeveloperOtelLogsResponseLogsItemScope    `json:"scope"`
+	ServiceName    string                                        `json:"serviceName"`
+	SeverityNumber int64                                         `json:"severityNumber"`
+	SeverityText   string                                        `json:"severityText"`
+	SpanID         string                                        `json:"spanId"`
+	Timestamp      Timestamp                                     `json:"timestamp"`
+	TraceFlags     int64                                         `json:"traceFlags"`
+	TraceID        string                                        `json:"traceId"`
+}
+
+type ListDeveloperOtelLogsResponseLogsItemResource struct {
+	Attributes []OtlpKeyValue `json:"attributes"`
+}
+
+type ListDeveloperOtelLogsResponseLogsItemScope struct {
+	Attributes []OtlpKeyValue `json:"attributes,omitempty"`
+	Name       string         `json:"name"`
+	Version    *string        `json:"version,omitempty"`
+}
+
+type ListDeveloperTracesHttpStatusClassParam string
+
+const (
+	ListDeveloperTracesHttpStatusClassParamX1Xx ListDeveloperTracesHttpStatusClassParam = "1xx"
+	ListDeveloperTracesHttpStatusClassParamX2Xx ListDeveloperTracesHttpStatusClassParam = "2xx"
+	ListDeveloperTracesHttpStatusClassParamX3Xx ListDeveloperTracesHttpStatusClassParam = "3xx"
+	ListDeveloperTracesHttpStatusClassParamX4Xx ListDeveloperTracesHttpStatusClassParam = "4xx"
+	ListDeveloperTracesHttpStatusClassParamX5Xx ListDeveloperTracesHttpStatusClassParam = "5xx"
+)
+
+type ListDeveloperTracesResponse struct {
+	Traces []ListDeveloperTracesResponseTracesItem `json:"traces"`
+}
+
+type ListDeveloperTracesResponseTracesItem struct {
+	RootSpan OtlpSpan `json:"rootSpan"`
+	TraceID  string   `json:"traceId"`
+}
+
+type ListDeveloperTracesStatusParam string
+
+const (
+	ListDeveloperTracesStatusParamOk    ListDeveloperTracesStatusParam = "Ok"
+	ListDeveloperTracesStatusParamError ListDeveloperTracesStatusParam = "Error"
+	ListDeveloperTracesStatusParamUnset ListDeveloperTracesStatusParam = "Unset"
+)
+
+type ListDeveloperTracesTypeParam string
+
+const (
+	ListDeveloperTracesTypeParamRequest  ListDeveloperTracesTypeParam = "request"
+	ListDeveloperTracesTypeParamDelivery ListDeveloperTracesTypeParam = "delivery"
+)
+
 type ListInvoicesResponse struct {
 	Invoices   []Invoice `json:"invoices"`
 	NextCursor *string   `json:"nextCursor"`
@@ -3235,6 +3411,101 @@ type ListServiceIdentityPermissionsResponse struct {
 	Permissions []string `json:"permissions"`
 }
 
+type ListTenDlcBrandsResponse struct {
+	Data []ListTenDlcBrandsResponseDataItem `json:"data"`
+	Page ListTenDlcBrandsResponsePage       `json:"page"`
+}
+
+type ListTenDlcBrandsResponseDataItem struct {
+	CreatedAt   Timestamp                            `json:"createdAt"`
+	DisplayName string                               `json:"displayName"`
+	EntityType  *TenDlcBrandEntityType               `json:"entityType,omitempty"`
+	ID          string                               `json:"id"`
+	Status      TenDlcBrandStatus                    `json:"status"`
+	Type        ListTenDlcBrandsResponseDataItemType `json:"type"`
+	UpdatedAt   Timestamp                            `json:"updatedAt"`
+}
+
+type ListTenDlcBrandsResponseDataItemType string
+
+const (
+	ListTenDlcBrandsResponseDataItemTypeOrganization   ListTenDlcBrandsResponseDataItemType = "organization"
+	ListTenDlcBrandsResponseDataItemTypeSoleProprietor ListTenDlcBrandsResponseDataItemType = "sole_proprietor"
+)
+
+type ListTenDlcBrandsResponsePage struct {
+	NextCursor *string `json:"nextCursor,omitempty"`
+}
+
+type ListTenDlcCampaignReviewHistoryResponse struct {
+	Items         []ListTenDlcCampaignReviewHistoryResponseItemsItem `json:"items"`
+	NextPageToken *string                                            `json:"nextPageToken,omitempty"`
+}
+
+type ListTenDlcCampaignReviewHistoryResponseItemsItem struct {
+	AttemptNumber  *int64                        `json:"attemptNumber"`
+	FailureReasons []TenDlcCampaignFailureReason `json:"failureReasons"`
+	ID             string                        `json:"id"`
+	OccurredAt     *Timestamp                    `json:"occurredAt"`
+	// When Photon recorded this observation.
+	RecordedAt Timestamp                                              `json:"recordedAt"`
+	Result     ListTenDlcCampaignReviewHistoryResponseItemsItemResult `json:"result"`
+	Step       ListTenDlcCampaignReviewHistoryResponseItemsItemStep   `json:"step"`
+	// A description of this specific milestone.
+	Title string `json:"title"`
+}
+
+// The result of this individual step, not overall campaign approval.
+type ListTenDlcCampaignReviewHistoryResponseItemsItemResult string
+
+const (
+	ListTenDlcCampaignReviewHistoryResponseItemsItemResultPending   ListTenDlcCampaignReviewHistoryResponseItemsItemResult = "pending"
+	ListTenDlcCampaignReviewHistoryResponseItemsItemResultSucceeded ListTenDlcCampaignReviewHistoryResponseItemsItemResult = "succeeded"
+	ListTenDlcCampaignReviewHistoryResponseItemsItemResultFailed    ListTenDlcCampaignReviewHistoryResponseItemsItemResult = "failed"
+)
+
+// The individual step observed in this history entry.
+type ListTenDlcCampaignReviewHistoryResponseItemsItemStep string
+
+const (
+	ListTenDlcCampaignReviewHistoryResponseItemsItemStepRegistration      ListTenDlcCampaignReviewHistoryResponseItemsItemStep = "registration"
+	ListTenDlcCampaignReviewHistoryResponseItemsItemStepComplianceReview  ListTenDlcCampaignReviewHistoryResponseItemsItemStep = "compliance_review"
+	ListTenDlcCampaignReviewHistoryResponseItemsItemStepCarrierProcessing ListTenDlcCampaignReviewHistoryResponseItemsItemStep = "carrier_processing"
+	ListTenDlcCampaignReviewHistoryResponseItemsItemStepCarrierActivation ListTenDlcCampaignReviewHistoryResponseItemsItemStep = "carrier_activation"
+)
+
+type ListTenDlcCampaignUseCasesResponse struct {
+	Items           []ListTenDlcCampaignUseCasesResponseItemsItem `json:"items"`
+	MaximumUseCases float64                                       `json:"maximumUseCases"`
+	MinimumUseCases float64                                       `json:"minimumUseCases"`
+}
+
+type ListTenDlcCampaignUseCasesResponseItemsItem struct {
+	Code        TenDlcCampaignUseCase `json:"code"`
+	Description string                `json:"description"`
+	DisplayName string                `json:"displayName"`
+}
+
+type ListTenDlcCampaignsResponse struct {
+	Items      []TenDlcCampaign `json:"items"`
+	NextCursor *string          `json:"nextCursor"`
+}
+
+type ListTenDlcCampaignsStatusParam string
+
+const (
+	ListTenDlcCampaignsStatusParamAwaitingBrandVerification  ListTenDlcCampaignsStatusParam = "awaiting_brand_verification"
+	ListTenDlcCampaignsStatusParamAwaitingBrandQualification ListTenDlcCampaignsStatusParam = "awaiting_brand_qualification"
+	ListTenDlcCampaignsStatusParamSubmitting                 ListTenDlcCampaignsStatusParam = "submitting"
+	ListTenDlcCampaignsStatusParamReviewing                  ListTenDlcCampaignsStatusParam = "reviewing"
+	ListTenDlcCampaignsStatusParamActivating                 ListTenDlcCampaignsStatusParam = "activating"
+	ListTenDlcCampaignsStatusParamReady                      ListTenDlcCampaignsStatusParam = "ready"
+	ListTenDlcCampaignsStatusParamActionRequired             ListTenDlcCampaignsStatusParam = "action_required"
+	ListTenDlcCampaignsStatusParamSupportRequired            ListTenDlcCampaignsStatusParam = "support_required"
+	ListTenDlcCampaignsStatusParamSuspended                  ListTenDlcCampaignsStatusParam = "suspended"
+	ListTenDlcCampaignsStatusParamExpired                    ListTenDlcCampaignsStatusParam = "expired"
+)
+
 type ListVoiceProfilesDefaultInput string
 
 const (
@@ -3266,8 +3537,10 @@ func (u ListWebhookEventTypesResponse) AsDeprecatedWebhookEventCatalog() (Deprec
 }
 
 type ListWhatsappAccountPhoneNumbersResponse struct {
-	PhoneNumbers []WhatsappAccountPhoneNumber `json:"phoneNumbers"`
-	WabaID       string                       `json:"wabaId"`
+	// Pass it as `pageToken` to get the next page. Omitted on the last page.
+	NextPageToken *string                      `json:"nextPageToken,omitempty"`
+	PhoneNumbers  []WhatsappAccountPhoneNumber `json:"phoneNumbers"`
+	WabaID        string                       `json:"wabaId"`
 }
 
 type ManagerId string
@@ -3872,6 +4145,7 @@ const (
 	OAuthGrantClientSourceDcr          OAuthGrantClientSource = "dcr"
 	OAuthGrantClientSourceCimd         OAuthGrantClientSource = "cimd"
 	OAuthGrantClientSourceAgent        OAuthGrantClientSource = "agent"
+	OAuthGrantClientSourceApp          OAuthGrantClientSource = "app"
 )
 
 // Every current and future project of the organization (all), or only the listed projects (selected).
@@ -4139,6 +4413,7 @@ func (u OperationError) AsProblemDetails() (ProblemDetails, error) {
 }
 
 type OperationPage struct {
+	// Pass it as `pageToken` to get the next page. Omitted on the last page.
 	NextPageToken *string     `json:"nextPageToken,omitempty"`
 	Operations    []Operation `json:"operations"`
 }
@@ -4301,6 +4576,22 @@ type OrganizationOauthClientRedirectUri string
 
 type OrganizationOauthClientRedirectUriInput string
 
+type OrganizationProfileInput struct {
+	Address      TenDlcBrandAddress    `json:"address"`
+	CompanyName  string                `json:"companyName"`
+	DisplayName  string                `json:"displayName"`
+	Ein          string                `json:"ein"`
+	Email        string                `json:"email"`
+	EntityType   TenDlcBrandEntityType `json:"entityType"`
+	FirstName    string                `json:"firstName"`
+	LastName     string                `json:"lastName"`
+	Phone        string                `json:"phone"`
+	SupportEmail string                `json:"supportEmail"`
+	Type         string                `json:"type"`
+	Vertical     TenDlcBrandVertical   `json:"vertical"`
+	Website      string                `json:"website"`
+}
+
 type OrganizationSsoConfiguration struct {
 	ConnectionChangedAt  *Timestamp                                   `json:"connectionChangedAt"`
 	ConnectionGeneration string                                       `json:"connectionGeneration"`
@@ -4385,6 +4676,173 @@ type OrganizationSubscriptionTerms struct {
 	Plan                BillingPlan          `json:"plan"`
 	PlanSource          PlanSource           `json:"planSource"`
 	ScheduledPlanChange *ScheduledPlanChange `json:"scheduledPlanChange"`
+}
+
+type OtlpAnyValue struct{ Union }
+
+// AsOtlpAnyValueString decodes the value as OtlpAnyValueString.
+func (u OtlpAnyValue) AsOtlpAnyValueString() (OtlpAnyValueString, error) {
+	return UnionAs[OtlpAnyValueString](u.Union)
+}
+
+// AsOtlpAnyValueBool decodes the value as OtlpAnyValueBool.
+func (u OtlpAnyValue) AsOtlpAnyValueBool() (OtlpAnyValueBool, error) {
+	return UnionAs[OtlpAnyValueBool](u.Union)
+}
+
+// AsOtlpAnyValueInt decodes the value as OtlpAnyValueInt.
+func (u OtlpAnyValue) AsOtlpAnyValueInt() (OtlpAnyValueInt, error) {
+	return UnionAs[OtlpAnyValueInt](u.Union)
+}
+
+// AsOtlpAnyValueDouble decodes the value as OtlpAnyValueDouble.
+func (u OtlpAnyValue) AsOtlpAnyValueDouble() (OtlpAnyValueDouble, error) {
+	return UnionAs[OtlpAnyValueDouble](u.Union)
+}
+
+// AsOtlpAnyValueArray decodes the value as OtlpAnyValueArray.
+func (u OtlpAnyValue) AsOtlpAnyValueArray() (OtlpAnyValueArray, error) {
+	return UnionAs[OtlpAnyValueArray](u.Union)
+}
+
+// AsOtlpAnyValueKvlist decodes the value as OtlpAnyValueKvlist.
+func (u OtlpAnyValue) AsOtlpAnyValueKvlist() (OtlpAnyValueKvlist, error) {
+	return UnionAs[OtlpAnyValueKvlist](u.Union)
+}
+
+// AsOtlpAnyValueBytes decodes the value as OtlpAnyValueBytes.
+func (u OtlpAnyValue) AsOtlpAnyValueBytes() (OtlpAnyValueBytes, error) {
+	return UnionAs[OtlpAnyValueBytes](u.Union)
+}
+
+// AsOtlpAnyValueEmpty decodes the value as OtlpAnyValueEmpty.
+func (u OtlpAnyValue) AsOtlpAnyValueEmpty() (OtlpAnyValueEmpty, error) {
+	return UnionAs[OtlpAnyValueEmpty](u.Union)
+}
+
+type OtlpAnyValueArray struct {
+	ArrayValue OtlpArrayValue `json:"arrayValue"`
+}
+
+type OtlpAnyValueBool struct {
+	BoolValue bool `json:"boolValue"`
+}
+
+type OtlpAnyValueBytes struct {
+	BytesValue string `json:"bytesValue"`
+}
+
+type OtlpAnyValueDouble struct {
+	DoubleValue OtlpDouble `json:"doubleValue"`
+}
+
+type OtlpAnyValueEmpty map[string]any
+
+type OtlpAnyValueInt struct {
+	IntValue string `json:"intValue"`
+}
+
+type OtlpAnyValueKvlist struct {
+	KvlistValue OtlpKeyValueList `json:"kvlistValue"`
+}
+
+type OtlpAnyValueString struct {
+	StringValue string `json:"stringValue"`
+}
+
+type OtlpArrayValue struct {
+	Values []OtlpAnyValue `json:"values"`
+}
+
+type OtlpDouble = any
+
+type OtlpDoubleNonFinite string
+
+const (
+	OtlpDoubleNonFiniteNaN       OtlpDoubleNonFinite = "NaN"
+	OtlpDoubleNonFiniteInfinity  OtlpDoubleNonFinite = "Infinity"
+	OtlpDoubleNonFiniteInfinity_ OtlpDoubleNonFinite = "-Infinity"
+)
+
+type OtlpEntityRef struct {
+	DescriptionKeys []string `json:"descriptionKeys,omitempty"`
+	IDKeys          []string `json:"idKeys,omitempty"`
+	SchemaURL       *string  `json:"schemaUrl,omitempty"`
+	Type            string   `json:"type"`
+}
+
+type OtlpInstrumentationScope struct {
+	Attributes             []OtlpKeyValue `json:"attributes"`
+	DroppedAttributesCount *int64         `json:"droppedAttributesCount,omitempty"`
+	Name                   *string        `json:"name,omitempty"`
+	Version                *string        `json:"version,omitempty"`
+}
+
+type OtlpKeyValue struct {
+	Key   string        `json:"key"`
+	Value *OtlpAnyValue `json:"value,omitempty"`
+}
+
+type OtlpKeyValueList struct {
+	Values []OtlpKeyValue `json:"values"`
+}
+
+type OtlpResource struct {
+	Attributes             []OtlpKeyValue  `json:"attributes"`
+	DroppedAttributesCount *int64          `json:"droppedAttributesCount,omitempty"`
+	EntityRefs             []OtlpEntityRef `json:"entityRefs,omitempty"`
+}
+
+type OtlpResourceSpans struct {
+	Resource   *OtlpResource    `json:"resource,omitempty"`
+	SchemaURL  *string          `json:"schemaUrl,omitempty"`
+	ScopeSpans []OtlpScopeSpans `json:"scopeSpans"`
+}
+
+type OtlpScopeSpans struct {
+	SchemaURL *string                   `json:"schemaUrl,omitempty"`
+	Scope     *OtlpInstrumentationScope `json:"scope,omitempty"`
+	Spans     []OtlpSpan                `json:"spans"`
+}
+
+type OtlpSpan struct {
+	Attributes             []OtlpKeyValue  `json:"attributes"`
+	DroppedAttributesCount *int64          `json:"droppedAttributesCount,omitempty"`
+	DroppedEventsCount     *int64          `json:"droppedEventsCount,omitempty"`
+	DroppedLinksCount      *int64          `json:"droppedLinksCount,omitempty"`
+	EndTimeUnixNano        string          `json:"endTimeUnixNano"`
+	Events                 []OtlpSpanEvent `json:"events"`
+	Flags                  *int64          `json:"flags,omitempty"`
+	Kind                   int64           `json:"kind"`
+	Links                  []OtlpSpanLink  `json:"links"`
+	Name                   string          `json:"name"`
+	ParentSpanID           *string         `json:"parentSpanId,omitempty"`
+	SpanID                 string          `json:"spanId"`
+	StartTimeUnixNano      string          `json:"startTimeUnixNano"`
+	Status                 *OtlpStatus     `json:"status,omitempty"`
+	TraceID                string          `json:"traceId"`
+	TraceState             *string         `json:"traceState,omitempty"`
+}
+
+type OtlpSpanEvent struct {
+	Attributes             []OtlpKeyValue `json:"attributes"`
+	DroppedAttributesCount *int64         `json:"droppedAttributesCount,omitempty"`
+	Name                   string         `json:"name"`
+	TimeUnixNano           string         `json:"timeUnixNano"`
+}
+
+type OtlpSpanLink struct {
+	Attributes             []OtlpKeyValue `json:"attributes"`
+	DroppedAttributesCount *int64         `json:"droppedAttributesCount,omitempty"`
+	Flags                  *int64         `json:"flags,omitempty"`
+	SpanID                 string         `json:"spanId"`
+	TraceID                string         `json:"traceId"`
+	TraceState             *string        `json:"traceState,omitempty"`
+}
+
+type OtlpStatus struct {
+	Code    int64   `json:"code"`
+	Message *string `json:"message,omitempty"`
 }
 
 type PaymentMethod struct {
@@ -4790,6 +5248,7 @@ type ProjectInvoiceSubject struct {
 }
 
 type ProjectPage struct {
+	// Pass as pageToken to read the next page. Omitted on the last page.
 	NextPageToken *string   `json:"nextPageToken,omitempty"`
 	Projects      []Project `json:"projects"`
 }
@@ -5027,17 +5486,6 @@ type RecipientUnreachableFailure struct {
 	Message string `json:"message"`
 }
 
-type RedeemAppInstallationDeliveryRequest struct {
-	// Your App's ID, prefixed with pho_app_. It must match the assertion's iss and sub.
-	AppID string `json:"appId"`
-	// A new JWT signed with one of your App's registered keys, with the same claims as the installation request's assertion and aud set to this endpoint's absolute URL. Don't reuse that assertion.
-	ClientAssertion string `json:"clientAssertion"`
-	// Code that Photon sent to redirectUri, with state, after the customer approved the installation. Redeeming it returns the installation's ID and client ID and nothing secret, so redeeming the same code again gives the same answer until the code expires. Each call needs a new clientAssertion.
-	Code string `json:"code"`
-	// PKCE code verifier (RFC 7636), 43 to 128 characters of letters, digits, period, underscore, tilde and hyphen. Send it when the installation request was opened with an S256 code challenge. Omit it when the request was opened without one, such as a request your App created with a signed assertion. A missing or wrong verifier, or one sent for a request without a challenge, returns 401 APP_INSTALLATION_ASSERTION_INVALID.
-	CodeVerifier *string `json:"codeVerifier,omitempty"`
-}
-
 type RefreshTokenGrantRequest struct {
 	// Selects the refresh-token grant to obtain a new token pair.
 	GrantType string `json:"grant_type"`
@@ -5133,6 +5581,7 @@ type ResourceNotFoundProblem struct {
 }
 
 type ResourcePage struct {
+	// Pass it as `pageToken` to get the next page. Omitted on the last page.
 	NextPageToken *string    `json:"nextPageToken,omitempty"`
 	Resources     []Resource `json:"resources"`
 }
@@ -5144,6 +5593,23 @@ const (
 	ResourceStateActive      ResourceState = "active"
 	ResourceStateRetired     ResourceState = "retired"
 )
+
+type ResubmitTenDlcCampaignRequest struct {
+	AppealReason *string `json:"appealReason,omitempty"`
+	Etag         string  `json:"etag"`
+}
+
+type ResubmitTenDlcCampaignResponse struct{ Union }
+
+// AsTenDlcCampaignPending decodes the value as TenDlcCampaignPending.
+func (u ResubmitTenDlcCampaignResponse) AsTenDlcCampaignPending() (TenDlcCampaignPending, error) {
+	return UnionAs[TenDlcCampaignPending](u.Union)
+}
+
+// AsTenDlcCampaignStarted decodes the value as TenDlcCampaignStarted.
+func (u ResubmitTenDlcCampaignResponse) AsTenDlcCampaignStarted() (TenDlcCampaignStarted, error) {
+	return UnionAs[TenDlcCampaignStarted](u.Union)
+}
 
 type RetryWebhookDeliveryRequest struct {
 	// ID of the event whose delivery to retry.
@@ -5174,12 +5640,49 @@ type RevokeOrganizationInvitationResponse struct {
 	UpdatedAt           Timestamp                    `json:"updatedAt"`
 }
 
+type RevokeOrganizationOauthClientPreviousSecretResponse struct {
+	CreatedAt   Timestamp `json:"createdAt"`
+	Description *string   `json:"description"`
+	// The OAuth client ID (client_...) the application authenticates with.
+	ID             string          `json:"id"`
+	Name           string          `json:"name"`
+	PreviousSecret *PreviousSecret `json:"previousSecret"`
+	RedirectUris   []string        `json:"redirectUris"`
+	Scopes         []string        `json:"scopes"`
+	// The current secret's last characters.
+	SecretHint *string   `json:"secretHint"`
+	UpdatedAt  Timestamp `json:"updatedAt"`
+}
+
+type RevokeServiceIdentityCredentialPreviousSecretResponse struct {
+	ClientID       *string                       `json:"clientId"`
+	CreatedAt      Timestamp                     `json:"createdAt"`
+	ExpiresAt      *Timestamp                    `json:"expiresAt"`
+	ID             string                        `json:"id"`
+	Kind           ServiceIdentityCredentialKind `json:"kind"`
+	Label          string                        `json:"label"`
+	PreviousSecret *PreviousSecret               `json:"previousSecret"`
+	// The current secret's last characters.
+	SecretHint        *string   `json:"secretHint"`
+	ServiceIdentityID string    `json:"serviceIdentityId"`
+	UpdatedAt         Timestamp `json:"updatedAt"`
+}
+
 type RotateOrganizationOauthClientSecretRequest struct {
 	// Seconds the replaced secret goes on working, 0 to 604800 (seven days). 0 ends it with the rotation. A previous secret that still works ends at once either way.
 	ExpirePreviousSecretIn int64 `json:"expirePreviousSecretIn"`
 }
 
 type RotateOrganizationOauthClientSecretResponse struct {
+	Secret *string `json:"secret"`
+}
+
+type RotateServiceIdentityCredentialSecretRequest struct {
+	// Seconds the replaced secret goes on working, 0 to 604800 (seven days). 0 ends it with the rotation. A previous secret that still works ends at once either way.
+	ExpirePreviousSecretIn int64 `json:"expirePreviousSecretIn"`
+}
+
+type RotateServiceIdentityCredentialSecretResponse struct {
 	Secret *string `json:"secret"`
 }
 
@@ -5203,7 +5706,7 @@ type RotateWebhookSigningSecretRequest struct {
 
 type RotateWebhookSigningSecretResponse struct {
 	PreviousSecretExpiresAt *Timestamp `json:"previousSecretExpiresAt"`
-	SigningSecret           string     `json:"signingSecret"`
+	SigningSecret           *string    `json:"signingSecret"`
 }
 
 type ScheduledPlanChange struct {
@@ -5784,8 +6287,9 @@ const (
 )
 
 type SharedLineAssignmentPage struct {
-	Assignments   []SharedLineAssignment `json:"assignments"`
-	NextPageToken *string                `json:"nextPageToken,omitempty"`
+	Assignments []SharedLineAssignment `json:"assignments"`
+	// Pass it as `pageToken` to get the next page. Omitted on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 type SharedLineAssignmentPlatform string
@@ -6139,6 +6643,18 @@ type SmsUserSnapshot struct {
 	Metadata  ResourceMetadata `json:"metadata"`
 	Platform  string           `json:"platform"`
 	ProjectID ProjectId        `json:"projectId"`
+}
+
+type SoleProprietorProfileInput struct {
+	Address      TenDlcBrandAddress  `json:"address"`
+	DisplayName  string              `json:"displayName"`
+	Email        string              `json:"email"`
+	FirstName    string              `json:"firstName"`
+	LastName     string              `json:"lastName"`
+	Phone        string              `json:"phone"`
+	SupportEmail string              `json:"supportEmail"`
+	Type         string              `json:"type"`
+	Vertical     TenDlcBrandVertical `json:"vertical"`
 }
 
 type SortOrder string
@@ -6621,6 +7137,61 @@ type TelegramUserSnapshot struct {
 	ProjectID ProjectId           `json:"projectId"`
 }
 
+type TenDlcBrand struct {
+	Capabilities TenDlcBrandCapabilities `json:"capabilities"`
+	CreatedAt    Timestamp               `json:"createdAt"`
+	// Why the registration was not accepted, while the brand is action_required because of it. PATCH the named fields to fix and resubmit in one request. Empty otherwise.
+	FailureReasons []TenDlcBrandFailureReason `json:"failureReasons"`
+	Feedback       []TenDlcBrandFeedback      `json:"feedback"`
+	ID             string                     `json:"id"`
+	Profile        TenDlcBrandProfile         `json:"profile"`
+	RegisteredAt   *Timestamp                 `json:"registeredAt,omitempty"`
+	Status         TenDlcBrandStatus          `json:"status"`
+	SubmittedAt    *Timestamp                 `json:"submittedAt,omitempty"`
+	UpdatedAt      Timestamp                  `json:"updatedAt"`
+}
+
+type TenDlcBrandAddress struct {
+	City       string `json:"city"`
+	PostalCode string `json:"postalCode"`
+	State      string `json:"state"`
+	Street     string `json:"street"`
+}
+
+type TenDlcBrandCapabilities struct {
+	// Whether a PATCH would now be accepted to fix and resubmit a registration that was not accepted.
+	CanResubmit bool `json:"canResubmit"`
+	// The updateMask paths such a PATCH accepts for this profile type. Empty unless canResubmit.
+	EditableFields []string `json:"editableFields"`
+}
+
+type TenDlcBrandEntityType string
+
+const (
+	TenDlcBrandEntityTypePrivateProfit TenDlcBrandEntityType = "private_profit"
+	TenDlcBrandEntityTypeNonProfit     TenDlcBrandEntityType = "non_profit"
+)
+
+type TenDlcBrandFailureReason struct {
+	// The updateMask paths this reason points at. Empty when it names no single field.
+	Fields []string `json:"fields"`
+	// Why the registration was not accepted.
+	Message string `json:"message"`
+}
+
+type TenDlcBrandFeedback struct {
+	Category TenDlcBrandFeedbackCategory `json:"category"`
+	Message  string                      `json:"message"`
+}
+
+type TenDlcBrandFeedbackCategory string
+
+const (
+	TenDlcBrandFeedbackCategoryTaxId     TenDlcBrandFeedbackCategory = "tax_id"
+	TenDlcBrandFeedbackCategoryNonprofit TenDlcBrandFeedbackCategory = "nonprofit"
+	TenDlcBrandFeedbackCategoryOther     TenDlcBrandFeedbackCategory = "other"
+)
+
 type TenDlcBrandOtp struct {
 	AttemptsRemaining *int64               `json:"attemptsRemaining,omitempty"`
 	BrandID           string               `json:"brandId"`
@@ -6640,6 +7211,208 @@ const (
 	TenDlcBrandOtpStatusExpired         TenDlcBrandOtpStatus = "expired"
 	TenDlcBrandOtpStatusFailed          TenDlcBrandOtpStatus = "failed"
 	TenDlcBrandOtpStatusLocked          TenDlcBrandOtpStatus = "locked"
+)
+
+type TenDlcBrandProfile struct{ Union }
+
+// AsTenDlcBrandProfileOrganization decodes the value as TenDlcBrandProfileOrganization.
+func (u TenDlcBrandProfile) AsTenDlcBrandProfileOrganization() (TenDlcBrandProfileOrganization, error) {
+	return UnionAs[TenDlcBrandProfileOrganization](u.Union)
+}
+
+// AsTenDlcBrandProfileSoleProprietor decodes the value as TenDlcBrandProfileSoleProprietor.
+func (u TenDlcBrandProfile) AsTenDlcBrandProfileSoleProprietor() (TenDlcBrandProfileSoleProprietor, error) {
+	return UnionAs[TenDlcBrandProfileSoleProprietor](u.Union)
+}
+
+type TenDlcBrandProfileInput struct{ Union }
+
+// AsOrganizationProfileInput decodes the value as OrganizationProfileInput.
+func (u TenDlcBrandProfileInput) AsOrganizationProfileInput() (OrganizationProfileInput, error) {
+	return UnionAs[OrganizationProfileInput](u.Union)
+}
+
+// AsSoleProprietorProfileInput decodes the value as SoleProprietorProfileInput.
+func (u TenDlcBrandProfileInput) AsSoleProprietorProfileInput() (SoleProprietorProfileInput, error) {
+	return UnionAs[SoleProprietorProfileInput](u.Union)
+}
+
+type TenDlcBrandProfileOrganization struct {
+	Address      TenDlcBrandAddress    `json:"address"`
+	CompanyName  string                `json:"companyName"`
+	DisplayName  string                `json:"displayName"`
+	EinLast4     string                `json:"einLast4"`
+	Email        string                `json:"email"`
+	EntityType   TenDlcBrandEntityType `json:"entityType"`
+	FirstName    string                `json:"firstName"`
+	LastName     string                `json:"lastName"`
+	PhoneLast4   string                `json:"phoneLast4"`
+	SupportEmail string                `json:"supportEmail"`
+	Type         string                `json:"type"`
+	Vertical     TenDlcBrandVertical   `json:"vertical"`
+	Website      string                `json:"website"`
+}
+
+type TenDlcBrandProfileSoleProprietor struct {
+	Address      TenDlcBrandAddress  `json:"address"`
+	DisplayName  string              `json:"displayName"`
+	Email        string              `json:"email"`
+	FirstName    string              `json:"firstName"`
+	LastName     string              `json:"lastName"`
+	PhoneLast4   string              `json:"phoneLast4"`
+	SupportEmail string              `json:"supportEmail"`
+	Type         string              `json:"type"`
+	Vertical     TenDlcBrandVertical `json:"vertical"`
+}
+
+type TenDlcBrandStatus string
+
+const (
+	TenDlcBrandStatusSubmitting     TenDlcBrandStatus = "submitting"
+	TenDlcBrandStatusSubmitted      TenDlcBrandStatus = "submitted"
+	TenDlcBrandStatusActionRequired TenDlcBrandStatus = "action_required"
+	TenDlcBrandStatusOtpRequired    TenDlcBrandStatus = "otp_required"
+	TenDlcBrandStatusVerified       TenDlcBrandStatus = "verified"
+	TenDlcBrandStatusVettedVerified TenDlcBrandStatus = "vetted_verified"
+	TenDlcBrandStatusManualReview   TenDlcBrandStatus = "manual_review"
+)
+
+type TenDlcBrandVertical string
+
+const (
+	TenDlcBrandVerticalAgriculture    TenDlcBrandVertical = "agriculture"
+	TenDlcBrandVerticalCommunication  TenDlcBrandVertical = "communication"
+	TenDlcBrandVerticalConstruction   TenDlcBrandVertical = "construction"
+	TenDlcBrandVerticalEducation      TenDlcBrandVertical = "education"
+	TenDlcBrandVerticalEnergy         TenDlcBrandVertical = "energy"
+	TenDlcBrandVerticalEntertainment  TenDlcBrandVertical = "entertainment"
+	TenDlcBrandVerticalFinancial      TenDlcBrandVertical = "financial"
+	TenDlcBrandVerticalGambling       TenDlcBrandVertical = "gambling"
+	TenDlcBrandVerticalGovernment     TenDlcBrandVertical = "government"
+	TenDlcBrandVerticalHealthcare     TenDlcBrandVertical = "healthcare"
+	TenDlcBrandVerticalHospitality    TenDlcBrandVertical = "hospitality"
+	TenDlcBrandVerticalHumanResources TenDlcBrandVertical = "human_resources"
+	TenDlcBrandVerticalInsurance      TenDlcBrandVertical = "insurance"
+	TenDlcBrandVerticalLegal          TenDlcBrandVertical = "legal"
+	TenDlcBrandVerticalManufacturing  TenDlcBrandVertical = "manufacturing"
+	TenDlcBrandVerticalNgo            TenDlcBrandVertical = "ngo"
+	TenDlcBrandVerticalPolitical      TenDlcBrandVertical = "political"
+	TenDlcBrandVerticalPostal         TenDlcBrandVertical = "postal"
+	TenDlcBrandVerticalProfessional   TenDlcBrandVertical = "professional"
+	TenDlcBrandVerticalRealEstate     TenDlcBrandVertical = "real_estate"
+	TenDlcBrandVerticalRetail         TenDlcBrandVertical = "retail"
+	TenDlcBrandVerticalTechnology     TenDlcBrandVertical = "technology"
+	TenDlcBrandVerticalTransportation TenDlcBrandVertical = "transportation"
+)
+
+type TenDlcCampaign struct {
+	BrandID              string                     `json:"brandId"`
+	Capabilities         TenDlcCampaignCapabilities `json:"capabilities"`
+	CreatedAt            Timestamp                  `json:"createdAt"`
+	CurrentStep          *TenDlcCampaignCurrentStep `json:"currentStep"`
+	Description          string                     `json:"description"`
+	EmbeddedLinkSample   *string                    `json:"embeddedLinkSample,omitempty"`
+	EmbeddedLinks        bool                       `json:"embeddedLinks"`
+	EmbeddedPhoneNumbers bool                       `json:"embeddedPhoneNumbers"`
+	Etag                 string                     `json:"etag"`
+	// Photon review failure explanations. Empty when none are available for the current attempt.
+	FailureReasons        []TenDlcCampaignFailureReason `json:"failureReasons"`
+	HasUnsubmittedChanges bool                          `json:"hasUnsubmittedChanges"`
+	HelpKeywords          []string                      `json:"helpKeywords"`
+	HelpMessage           string                        `json:"helpMessage"`
+	ID                    string                        `json:"id"`
+	MessageFlow           string                        `json:"messageFlow"`
+	Name                  string                        `json:"name"`
+	OptInKeywords         []string                      `json:"optInKeywords"`
+	OptInMessage          string                        `json:"optInMessage"`
+	OptOutKeywords        []string                      `json:"optOutKeywords"`
+	OptOutMessage         string                        `json:"optOutMessage"`
+	PrivacyPolicyURL      string                        `json:"privacyPolicyUrl"`
+	ReadyAt               *Timestamp                    `json:"readyAt,omitempty"`
+	ReviewRevision        *int64                        `json:"reviewRevision"`
+	Revision              int64                         `json:"revision"`
+	SampleMessages        []string                      `json:"sampleMessages"`
+	Status                TenDlcCampaignStatus          `json:"status"`
+	// A plain-language explanation of the current campaign state.
+	StatusMessage              string                      `json:"statusMessage"`
+	StatusReason               *TenDlcCampaignStatusReason `json:"statusReason,omitempty"`
+	SubmittedAt                *Timestamp                  `json:"submittedAt,omitempty"`
+	SubmittedRevision          *int64                      `json:"submittedRevision"`
+	SubscriberHelp             bool                        `json:"subscriberHelp"`
+	SubscriberOptIn            bool                        `json:"subscriberOptIn"`
+	SubscriberOptOut           bool                        `json:"subscriberOptOut"`
+	TermsAndConditionsAccepted bool                        `json:"termsAndConditionsAccepted"`
+	TermsAndConditionsURL      string                      `json:"termsAndConditionsUrl"`
+	UpdatedAt                  Timestamp                   `json:"updatedAt"`
+	UseCases                   []TenDlcCampaignUseCase     `json:"useCases"`
+}
+
+type TenDlcCampaignCapabilities struct {
+	CanResubmit    bool     `json:"canResubmit"`
+	EditableFields []string `json:"editableFields"`
+}
+
+type TenDlcCampaignCurrentStep string
+
+const (
+	TenDlcCampaignCurrentStepBrandVerification  TenDlcCampaignCurrentStep = "brand_verification"
+	TenDlcCampaignCurrentStepBrandQualification TenDlcCampaignCurrentStep = "brand_qualification"
+	TenDlcCampaignCurrentStepSubmission         TenDlcCampaignCurrentStep = "submission"
+	TenDlcCampaignCurrentStepRegistration       TenDlcCampaignCurrentStep = "registration"
+	TenDlcCampaignCurrentStepComplianceReview   TenDlcCampaignCurrentStep = "compliance_review"
+	TenDlcCampaignCurrentStepCarrierProcessing  TenDlcCampaignCurrentStep = "carrier_processing"
+	TenDlcCampaignCurrentStepCarrierActivation  TenDlcCampaignCurrentStep = "carrier_activation"
+	TenDlcCampaignCurrentStepBillingActivation  TenDlcCampaignCurrentStep = "billing_activation"
+)
+
+type TenDlcCampaignFailureReason struct {
+	// Photon guidance for this campaign failure. Unrecognized failures receive a generic Photon support message.
+	Message string `json:"message"`
+}
+
+type TenDlcCampaignPending struct {
+	RetryAfterSeconds int64  `json:"retryAfterSeconds"`
+	Status            string `json:"status"`
+}
+
+type TenDlcCampaignStarted struct {
+	Campaign TenDlcCampaign `json:"campaign"`
+}
+
+// Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
+type TenDlcCampaignStatus string
+
+const (
+	TenDlcCampaignStatusAwaitingBrandVerification  TenDlcCampaignStatus = "awaiting_brand_verification"
+	TenDlcCampaignStatusAwaitingBrandQualification TenDlcCampaignStatus = "awaiting_brand_qualification"
+	TenDlcCampaignStatusSubmitting                 TenDlcCampaignStatus = "submitting"
+	TenDlcCampaignStatusReviewing                  TenDlcCampaignStatus = "reviewing"
+	TenDlcCampaignStatusActivating                 TenDlcCampaignStatus = "activating"
+	TenDlcCampaignStatusReady                      TenDlcCampaignStatus = "ready"
+	TenDlcCampaignStatusActionRequired             TenDlcCampaignStatus = "action_required"
+	TenDlcCampaignStatusSupportRequired            TenDlcCampaignStatus = "support_required"
+	TenDlcCampaignStatusSuspended                  TenDlcCampaignStatus = "suspended"
+	TenDlcCampaignStatusExpired                    TenDlcCampaignStatus = "expired"
+)
+
+type TenDlcCampaignStatusReason struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+type TenDlcCampaignUseCase string
+
+const (
+	TenDlcCampaignUseCaseX2FA                      TenDlcCampaignUseCase = "2FA"
+	TenDlcCampaignUseCaseACCOUNTNOTIFICATION       TenDlcCampaignUseCase = "ACCOUNT_NOTIFICATION"
+	TenDlcCampaignUseCaseCUSTOMERCARE              TenDlcCampaignUseCase = "CUSTOMER_CARE"
+	TenDlcCampaignUseCaseDELIVERYNOTIFICATION      TenDlcCampaignUseCase = "DELIVERY_NOTIFICATION"
+	TenDlcCampaignUseCaseFRAUDALERT                TenDlcCampaignUseCase = "FRAUD_ALERT"
+	TenDlcCampaignUseCaseHIGHEREDUCATION           TenDlcCampaignUseCase = "HIGHER_EDUCATION"
+	TenDlcCampaignUseCaseMARKETING                 TenDlcCampaignUseCase = "MARKETING"
+	TenDlcCampaignUseCasePOLLINGVOTING             TenDlcCampaignUseCase = "POLLING_VOTING"
+	TenDlcCampaignUseCasePUBLICSERVICEANNOUNCEMENT TenDlcCampaignUseCase = "PUBLIC_SERVICE_ANNOUNCEMENT"
+	TenDlcCampaignUseCaseSECURITYALERT             TenDlcCampaignUseCase = "SECURITY_ALERT"
 )
 
 type TerminalBillingOperation struct{ Union }
@@ -6908,6 +7681,133 @@ type UpdateServiceIdentityResponse struct {
 	UpdatedAt              Timestamp             `json:"updatedAt"`
 	UpdatedByAccountID     string                `json:"updatedByAccountId"`
 	Version                string                `json:"version"`
+}
+
+type UpdateTenDlcBrandRequest struct{ Union }
+
+// AsUpdateTenDlcBrandRequestReplaceInput decodes the value as UpdateTenDlcBrandRequestReplaceInput.
+func (u UpdateTenDlcBrandRequest) AsUpdateTenDlcBrandRequestReplaceInput() (UpdateTenDlcBrandRequestReplaceInput, error) {
+	return UnionAs[UpdateTenDlcBrandRequestReplaceInput](u.Union)
+}
+
+// AsUpdateTenDlcBrandRequestPartialInput decodes the value as UpdateTenDlcBrandRequestPartialInput.
+func (u UpdateTenDlcBrandRequest) AsUpdateTenDlcBrandRequestPartialInput() (UpdateTenDlcBrandRequestPartialInput, error) {
+	return UnionAs[UpdateTenDlcBrandRequestPartialInput](u.Union)
+}
+
+type UpdateTenDlcBrandRequestPartialInput struct {
+	Profile    UpdateTenDlcBrandRequestPartialProfileInput     `json:"profile"`
+	UpdateMask []UpdateTenDlcBrandRequestPartialUpdateMaskItem `json:"updateMask"`
+}
+
+type UpdateTenDlcBrandRequestPartialProfileInput struct{ Union }
+
+// AsUpdateTenDlcBrandRequestPartialProfileOrganizationInput decodes the value as UpdateTenDlcBrandRequestPartialProfileOrganizationInput.
+func (u UpdateTenDlcBrandRequestPartialProfileInput) AsUpdateTenDlcBrandRequestPartialProfileOrganizationInput() (UpdateTenDlcBrandRequestPartialProfileOrganizationInput, error) {
+	return UnionAs[UpdateTenDlcBrandRequestPartialProfileOrganizationInput](u.Union)
+}
+
+// AsUpdateTenDlcBrandRequestPartialProfileSoleProprietorInput decodes the value as UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput.
+func (u UpdateTenDlcBrandRequestPartialProfileInput) AsUpdateTenDlcBrandRequestPartialProfileSoleProprietorInput() (UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput, error) {
+	return UnionAs[UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput](u.Union)
+}
+
+type UpdateTenDlcBrandRequestPartialProfileOrganizationInput struct {
+	Address      *TenDlcBrandAddress    `json:"address,omitempty"`
+	CompanyName  *string                `json:"companyName,omitempty"`
+	DisplayName  *string                `json:"displayName,omitempty"`
+	Ein          *string                `json:"ein,omitempty"`
+	Email        *string                `json:"email,omitempty"`
+	EntityType   *TenDlcBrandEntityType `json:"entityType,omitempty"`
+	FirstName    *string                `json:"firstName,omitempty"`
+	LastName     *string                `json:"lastName,omitempty"`
+	Phone        *string                `json:"phone,omitempty"`
+	SupportEmail *string                `json:"supportEmail,omitempty"`
+	Type         string                 `json:"type"`
+	Vertical     *TenDlcBrandVertical   `json:"vertical,omitempty"`
+	Website      *string                `json:"website,omitempty"`
+}
+
+type UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput struct {
+	Address      *TenDlcBrandAddress  `json:"address,omitempty"`
+	DisplayName  *string              `json:"displayName,omitempty"`
+	Email        *string              `json:"email,omitempty"`
+	FirstName    *string              `json:"firstName,omitempty"`
+	LastName     *string              `json:"lastName,omitempty"`
+	Phone        *string              `json:"phone,omitempty"`
+	SupportEmail *string              `json:"supportEmail,omitempty"`
+	Type         string               `json:"type"`
+	Vertical     *TenDlcBrandVertical `json:"vertical,omitempty"`
+}
+
+type UpdateTenDlcBrandRequestPartialUpdateMaskItem string
+
+const (
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileAddress      UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.address"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileCompanyName  UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.companyName"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileDisplayName  UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.displayName"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileEin          UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.ein"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileEmail        UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.email"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileEntityType   UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.entityType"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileFirstName    UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.firstName"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileLastName     UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.lastName"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfilePhone        UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.phone"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileSupportEmail UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.supportEmail"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileVertical     UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.vertical"
+	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileWebsite      UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.website"
+)
+
+type UpdateTenDlcBrandRequestReplaceInput struct {
+	Profile    TenDlcBrandProfileInput `json:"profile"`
+	UpdateMask []any                   `json:"updateMask"`
+}
+
+type UpdateTenDlcBrandResponse struct {
+	Data TenDlcBrand `json:"data"`
+}
+
+type UpdateTenDlcCampaignRequest struct {
+	Description           *string                                          `json:"description,omitempty"`
+	EmbeddedLinkSample    Nullable[string]                                 `json:"embeddedLinkSample,omitzero"`
+	EmbeddedLinks         *bool                                            `json:"embeddedLinks,omitempty"`
+	EmbeddedPhoneNumbers  *bool                                            `json:"embeddedPhoneNumbers,omitempty"`
+	Etag                  string                                           `json:"etag"`
+	HelpKeywords          []string                                         `json:"helpKeywords,omitempty"`
+	HelpMessage           *string                                          `json:"helpMessage,omitempty"`
+	MessageFlow           *string                                          `json:"messageFlow,omitempty"`
+	Name                  *string                                          `json:"name,omitempty"`
+	OptInKeywords         []string                                         `json:"optInKeywords,omitempty"`
+	OptInMessage          *string                                          `json:"optInMessage,omitempty"`
+	OptOutKeywords        []string                                         `json:"optOutKeywords,omitempty"`
+	OptOutMessage         *string                                          `json:"optOutMessage,omitempty"`
+	PrivacyPolicyURL      *string                                          `json:"privacyPolicyUrl,omitempty"`
+	SampleMessages        []string                                         `json:"sampleMessages,omitempty"`
+	TermsAndConditionsURL *string                                          `json:"termsAndConditionsUrl,omitempty"`
+	UpdateMask            []UpdateTenDlcCampaignRequestUpdateMaskItemInput `json:"updateMask"`
+}
+
+type UpdateTenDlcCampaignRequestUpdateMaskItemInput string
+
+const (
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputName                  UpdateTenDlcCampaignRequestUpdateMaskItemInput = "name"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputDescription           UpdateTenDlcCampaignRequestUpdateMaskItemInput = "description"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputMessageFlow           UpdateTenDlcCampaignRequestUpdateMaskItemInput = "messageFlow"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputSampleMessages        UpdateTenDlcCampaignRequestUpdateMaskItemInput = "sampleMessages"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputOptInMessage          UpdateTenDlcCampaignRequestUpdateMaskItemInput = "optInMessage"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputOptOutMessage         UpdateTenDlcCampaignRequestUpdateMaskItemInput = "optOutMessage"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputHelpMessage           UpdateTenDlcCampaignRequestUpdateMaskItemInput = "helpMessage"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputOptInKeywords         UpdateTenDlcCampaignRequestUpdateMaskItemInput = "optInKeywords"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputOptOutKeywords        UpdateTenDlcCampaignRequestUpdateMaskItemInput = "optOutKeywords"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputHelpKeywords          UpdateTenDlcCampaignRequestUpdateMaskItemInput = "helpKeywords"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputPrivacyPolicyUrl      UpdateTenDlcCampaignRequestUpdateMaskItemInput = "privacyPolicyUrl"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputTermsAndConditionsUrl UpdateTenDlcCampaignRequestUpdateMaskItemInput = "termsAndConditionsUrl"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputEmbeddedLinks         UpdateTenDlcCampaignRequestUpdateMaskItemInput = "embeddedLinks"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputEmbeddedPhoneNumbers  UpdateTenDlcCampaignRequestUpdateMaskItemInput = "embeddedPhoneNumbers"
+	UpdateTenDlcCampaignRequestUpdateMaskItemInputEmbeddedLinkSample    UpdateTenDlcCampaignRequestUpdateMaskItemInput = "embeddedLinkSample"
+)
+
+type UpdateTenDlcCampaignResponse struct {
+	Campaign TenDlcCampaign `json:"campaign"`
 }
 
 type UpdateVoiceProfileInboundRequest struct {
@@ -7237,6 +8137,7 @@ const (
 )
 
 type VoiceProfilePage struct {
+	// Pass it as `pageToken` to get the next page. Omitted on the last page.
 	NextPageToken *string        `json:"nextPageToken,omitempty"`
 	Profiles      []VoiceProfile `json:"profiles"`
 }

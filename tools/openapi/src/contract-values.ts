@@ -351,22 +351,22 @@ function classChar(random: Random, negate: boolean, members: readonly Member[]):
   return String.fromCodePoint(pick(random, [member.from, member.to, between(random, member.from, member.to)]));
 }
 
-function fromTree(random: Random, node: RegexNode, captures: Map<number, string>, stretch: number): string {
+function fromTree(random: Random, node: RegexNode, captures: Map<number, string>, stretch: number, fixed = false): string {
   switch (node.kind) {
-    case "sequence": return node.items.map((item) => fromTree(random, item, captures, stretch)).join("");
-    case "alternative": return fromTree(random, pick(random, node.options), captures, stretch);
+    case "sequence": return node.items.map((item) => fromTree(random, item, captures, stretch, fixed)).join("");
+    case "alternative": return fromTree(random, pick(random, node.options), captures, stretch, fixed);
     case "literal": return node.text;
     case "class": return classChar(random, node.negate, node.members);
     case "any": return pick(random, READABLE);
     case "group": {
-      const text = fromTree(random, node.body, captures, stretch);
+      const text = fromTree(random, node.body, captures, stretch, fixed);
       if (node.index !== undefined) captures.set(node.index, text);
       return text;
     }
     case "repeat": {
       const high = node.max === Infinity ? node.min + stretch : node.max;
-      const count = pick(random, [node.min, high, between(random, node.min, high)]);
-      return Array.from({ length: count }, () => fromTree(random, node.body, captures, stretch)).join("");
+      const count = fixed ? Math.min(node.min + stretch, node.max) : pick(random, [node.min, high, between(random, node.min, high)]);
+      return Array.from({ length: count }, () => fromTree(random, node.body, captures, stretch, fixed)).join("");
     }
     case "reference": return captures.get(node.index) ?? "";
     case "assertion": return "";
@@ -403,6 +403,19 @@ export function patternSample(key: string, pattern: string, minLength = 0, maxLe
       stretch = Math.max(1, Math.floor(stretch / 2));
       continue;
     }
+    if (expression.test(text)) return text;
+  }
+  // Narrow bounds, such as a hex ID of exactly 16 characters: every repetition
+  // takes its minimum plus one stretch, tried from the shortest up.
+  for (let fixedStretch = 0; fixedStretch <= minLength; fixedStretch += 1) {
+    let text: string;
+    try {
+      text = fromTree(seeded(`${key}:fixed:${fixedStretch}`), tree, new Map(), fixedStretch, true);
+    } catch (error) {
+      if (error instanceof UnsupportedPattern) return undefined;
+      throw error;
+    }
+    if (length(text) < minLength || (maxLength !== undefined && length(text) > maxLength)) continue;
     if (expression.test(text)) return text;
   }
   return undefined;

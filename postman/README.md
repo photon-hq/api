@@ -24,8 +24,13 @@ operation again. To retry an operation on purpose, for example after a timeout,
 open the Postman Console, copy the key that the earlier Send used, and paste it
 in place of `{{$guid}}`. Send the same body, then put `{{$guid}}` back.
 
-Optional query parameters and headers, other than `Idempotency-Key`, start
-disabled. Enable only the filters you need; for example, use either
+Every request sends `Photon-Version: 2026-07-01`, the API date that the
+client libraries of this release send, so the collection and the libraries
+call the same version of the API. To try another date, change the header's
+value on a request.
+
+Optional query parameters and headers, other than `Idempotency-Key` and
+`Photon-Version`, start disabled. Enable only the filters you need; for example, use either
 created-time or updated-time filters when the endpoint describes them as
 alternatives. Pagination tokens come from a previous
 response. Empty credential fields must be filled in locally before sending.
