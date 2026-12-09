@@ -6,7 +6,7 @@ description: "Remove a member from the organization: removeOrganizationMember in
 
 `DELETE /v1/organizations/{organizationId}/members/{memberAccountId}`
 
-Removes an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+Removes an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.remove_organization_member(input: RemoveOrganizationMemberI
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.remove_organization_member(idempotency_key: String, organization_id: String, member_account_id: String, body: &types::RemoveOrganizationMemberRequest).await -> Result<ResponseValue<types::RemoveOrganizationMemberResponse>, Error<RemoveOrganizationMemberError>>
+client.remove_organization_member(organization_id: String, member_account_id: String, body: &types::RemoveOrganizationMemberRequest).await -> Result<ResponseValue<types::RemoveOrganizationMemberResponse>, Error<RemoveOrganizationMemberError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -43,9 +43,6 @@ const result = await photon.organizations.removeOrganizationMember({
     organizationId: "organizationId",
     memberAccountId: "memberAccountId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     expectedVersion: "2",
   },
@@ -65,9 +62,6 @@ result = photon.organizations.remove_organization_member(
             "organizationId": "organizationId",
             "memberAccountId": "memberAccountId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "expectedVersion": "2",
         },
@@ -84,7 +78,6 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .remove_organization_member(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
         "memberAccountId".to_owned(),
         &serde_json::from_value(serde_json::json!({
@@ -114,7 +107,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.RemoveOrganizationMember(ctx, &photonapi.RemoveOrganizationMemberParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	MemberAccountID: "memberAccountId",
 	Body: body,
@@ -151,10 +143,6 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
-</ParamField>
-
 <ParamField path="organizationId" type={"string"} required>
 The organization's ID (pho_org_...).
 </ParamField>
@@ -175,7 +163,7 @@ The current version of the membership this changes, from listOrganizationMembers
 
 **`200`** Committed removal; project keys retain their independent lifecycle. RemoveOrganizationMemberResponse
 
-Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="accountId" type={"string"} required>
 

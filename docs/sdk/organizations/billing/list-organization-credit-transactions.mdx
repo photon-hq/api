@@ -1,0 +1,158 @@
+---
+title: "List organization credit transactions"
+icon: arrow-down-left
+description: "List organization credit transactions: listOrganizationCreditTransactions in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organizationId}/billing/credit-transactions`
+
+Lists the organization's credit balance transactions, newest first, including credit notes issued, credit grants, invoice applications, restorations, and voids. Pass nextPageToken as pageToken to paginate. The ledger is append-only and read as a list: a transaction has no id and no route of its own, and a transaction recorded between two page reads can repeat the last row of the earlier page.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.listOrganizationCreditTransactions(input: ListOrganizationCreditTransactionsInput, options?: RequestOptions): Promise<ListOrganizationCreditTransactionsOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.list_organization_credit_transactions(input: ListOrganizationCreditTransactionsInput, *, options: RequestOptions | None = None,) -> models.ListOrganizationCreditTransactionsResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.list_organization_credit_transactions(organization_id: String, params: Option<ListOrganizationCreditTransactionsParams>).await -> Result<ResponseValue<types::ListOrganizationCreditTransactionsResponse>, Error<ListOrganizationCreditTransactionsError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.ListOrganizationCreditTransactions(ctx context.Context, params *ListOrganizationCreditTransactionsParams, opts ...RequestOption) (*ListOrganizationCreditTransactionsResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.listOrganizationCreditTransactions({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import ListOrganizationCreditTransactionsInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.list_organization_credit_transactions(
+    ListOrganizationCreditTransactionsInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .list_organization_credit_transactions("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(), None)
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.ListOrganizationCreditTransactions(ctx, &photonapi.ListOrganizationCreditTransactionsParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "nextPageToken": "string",
+  "transactions": [
+    {
+      "amountCents": 0,
+      "balanceAfterCents": -9007199254740991,
+      "creditNoteId": null,
+      "creditNoteNumber": null,
+      "currency": "string",
+      "invoiceId": null,
+      "invoiceNumber": null,
+      "kind": "issued",
+      "occurredAt": "2026-01-01T00:00:00Z",
+      "source": null
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+<ParamField query="pageSize" type={"integer"}>
+Maximum transactions to return (1 to 100). Defaults to 20.
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+nextPageToken from the previous page; omitted for the first page.
+</ParamField>
+
+
+## Returns
+
+**`200`** One page of the organization's credit transactions. ListOrganizationCreditTransactionsResponse
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass as pageToken to read the next page. Absent on the last page.
+</ResponseField>
+
+<ResponseField name="transactions" type={"array of BillingCreditTransaction"} required>
+Credit ledger transactions, newest first.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

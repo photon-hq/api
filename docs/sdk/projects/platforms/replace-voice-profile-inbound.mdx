@@ -6,7 +6,7 @@ description: "Replace Voice inbound configuration: replaceVoiceProfileInbound in
 
 `PUT /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
 
-Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. Requires platforms:write bound to the path project.
+Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
 
 <Tabs>
 <Tab title="TypeScript">

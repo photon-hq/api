@@ -107,6 +107,7 @@ _ = result
   "billingInitialization": "pending",
   "createdAt": "2026-01-01T00:00:00.000Z",
   "deletedAt": null,
+  "managedBy": null,
   "name": "string",
   "organizationId": "string",
   "projectId": "string",
@@ -148,6 +149,10 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 
 <ResponseField name="deletedAt" type={"string (date-time) | null"} required>
 
+</ResponseField>
+
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
 </ResponseField>
 
 <ResponseField name="name" type={"string"} required>

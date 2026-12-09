@@ -37,6 +37,7 @@ fragment(
 const bearer = (token) => ({ authorization: `Bearer ${token}` });
 const accountKey = bearer(ENVIRONMENT.PHOTON_API_KEY);
 const projectKey = bearer(ENVIRONMENT.PHOTON_PROJECT_API_KEY);
+const serviceIdentityKey = bearer(ENVIRONMENT.PHOTON_SERVICE_IDENTITY_KEY);
 const accessToken = bearer(ENVIRONMENT.PHOTON_ACCESS_TOKEN);
 const projects = `/v1/organizations/${ENVIRONMENT.PHOTON_ORGANIZATION_ID}/projects`;
 const json = { "content-type": "application/json" };
@@ -54,6 +55,20 @@ const createProjectWithoutKey = (required) => {
   });
 };
 
+/** createProject without a slug, against the contract with `slug` in its request body's `required` as given. */
+const createProjectWithoutSlug = (required) => {
+  const contract = readContract();
+  const operation = contract.paths["/v1/organizations/{organizationId}/projects"].post;
+  const schema = operation.requestBody.content["application/json"].schema;
+  const body = schema.$ref ? contract.components.schemas[schema.$ref.split("/").at(-1)] : schema;
+  body.required = [...(body.required ?? []).filter((name) => name !== "slug"), ...(required ? ["slug"] : [])];
+  const mock = createMock(contract);
+  return mock.answer({
+    method: "POST", url: `/v1/organizations/${mock.environment.PHOTON_ORGANIZATION_ID}/projects`,
+    headers: { ...json, ...bearer(mock.environment.PHOTON_API_KEY), "idempotency-key": "k" }, body: '{"name":"Support"}',
+  });
+};
+
 test("every block of the language is checked, except other languages and skipped fragments", () => {
   assert.deepEqual(extractBlocks(page, "typescript"), [{ line: 6, code: 'console.log("ts");\n' }]);
   assert.deepEqual(extractBlocks(page, "python"), [{ line: 10, code: 'print("py")\n' }]);
@@ -68,6 +83,8 @@ test("the mock serves the guide's operations to the credentials their security r
   assert.equal(anonymous.rejected, "listProjects without a credential it accepts");
   assert.equal(answer({ method: "GET", url: `/v1/projects/${ENVIRONMENT.PHOTON_PROJECT_ID}`, headers: projectKey }).status, 200);
   assert.equal(answer({ method: "GET", url: projects, headers: projectKey }).unexpected, "listProjects with the projectApiKey credential");
+  assert.equal(answer({ method: "GET", url: projects, headers: serviceIdentityKey }).status, 200);
+  assert.equal(answer({ method: "GET", url: "/v1/account", headers: serviceIdentityKey }).unexpected, "getAccount with the serviceIdentityBearer credential");
   assert.equal(answer({ method: "GET", url: "/v1/account", headers: accessToken }).status, 200);
   assert.equal(answer({ method: "GET", url: projects, headers: accessToken }).unexpected, "listProjects with the oauth2 credential");
   assert.equal(answer({ method: "DELETE", url: projects, headers: accountKey }).unexpected, `DELETE ${projects}`);
@@ -82,7 +99,11 @@ test("the mock validates each request against its operation", () => {
   assert.equal(createProjectWithoutKey(true).unexpected, "createProject request: header Idempotency-Key is required");
   const body = '{"name":"Support","slug":"support"}';
   const keyed = { ...accountKey, "idempotency-key": "k" };
-  assert.equal(createProject(keyed, '{"name":"Support"}').unexpected, "createProject request: body/slug must have required property 'slug'");
+  assert.equal(createProjectWithoutSlug(true).unexpected, "createProject request: body/slug must have required property 'slug'");
+  const derived = createProjectWithoutSlug(false);
+  assert.equal(derived.status, 201);
+  assert.equal(derived.body.name, "Support");
+  assert.equal(typeof derived.body.slug, "string");
   assert.equal(createProject(keyed, "{").unexpected, "createProject request: the body is not JSON");
   assert.equal(createProject({ ...keyed, "content-type": "text/plain" }, body).unexpected,
     "createProject request: header Content-Type text/plain is not one of application/json");

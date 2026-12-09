@@ -93,8 +93,6 @@ _ = result
 
 **`200`** Verification details for the RFC 8628 device flow. The optional JSON or form body is ignored; the authorization client is selected by the server. DeviceAuthorizeResponse
 
-Headers: `Idempotent-Replayed`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
-
 <ResponseField name="device_code" type={"string"} required>
 Opaque device code to exchange at POST /v1/auth/device/token while waiting for the user to authorize.
 </ResponseField>

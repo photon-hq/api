@@ -6,7 +6,7 @@ description: "List campaigns: listTenDlcCampaigns in the TypeScript, Python, Rus
 
 `GET /v1/organizations/{organization_id}/10dlc/campaigns`
 
-Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
+Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases, and use pageSize and pageToken to page through the result: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.organizations.listTenDlcCampaigns({
   path: {
-    organization_id: "organization_id",
+    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.organizations.list_ten_dlc_campaigns(
     ListTenDlcCampaignsInput.model_validate({
         "path": {
-            "organization_id": "organization_id",
+            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_ten_dlc_campaigns("organization_id".to_owned(), None)
+    .list_ten_dlc_campaigns("pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.ListTenDlcCampaigns(ctx, &photonapi.ListTenDlcCampaignsParams{
-	OrganizationID: "organization_id",
+	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
 })
 if err != nil {
 	return err
@@ -111,7 +111,7 @@ _ = result
       "createdAt": "2026-01-01T00:00:00.000Z",
       "currentStep": null,
       "description": "string",
-      "embeddedLinkSample": "https://example.com",
+      "embeddedLinkSample": null,
       "embeddedLinks": true,
       "embeddedPhoneNumbers": true,
       "etag": "string",
@@ -162,7 +162,7 @@ _ = result
       ]
     }
   ],
-  "nextCursor": null
+  "nextPageToken": "string"
 }
 ```
 
@@ -174,16 +174,20 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
+<ParamField path="organization_id" type={"string"} required>
+The organization that owns the campaigns.
+</ParamField>
+
 <ParamField query="brandId" type={"string"}>
-
+Only campaigns registered for this brand. Omit it to list the campaigns of every brand.
 </ParamField>
 
-<ParamField query="cursor" type={"string"}>
-
+<ParamField query="pageSize" type={"integer"}>
+The most campaigns to return on this page. Defaults to 25.
 </ParamField>
 
-<ParamField query="limit" type={"integer"}>
-
+<ParamField query="pageToken" type={"string"}>
+The nextPageToken of the previous page. Omit it to get the first page.
 </ParamField>
 
 <ParamField query="status" type={"ListTenDlcCampaignsStatusParam"}>
@@ -191,17 +195,13 @@ Filter by overall campaign status.
 </ParamField>
 
 <ParamField query="useCases" type={"string"}>
-
-</ParamField>
-
-<ParamField path="organization_id" type={"string"} required>
-
+Only campaigns with at least one of these use cases, comma-separated, such as MARKETING,ACCOUNT_NOTIFICATION. Omit it to list campaigns of every use case.
 </ParamField>
 
 
 ## Returns
 
-**`200`** A cursor-paginated campaign page. ListTenDlcCampaignsResponse
+**`200`** A page of campaigns. ListTenDlcCampaignsResponse
 
 Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
@@ -209,8 +209,8 @@ Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carri
 
 </ResponseField>
 
-<ResponseField name="nextCursor" type={"string | null"} required>
-
+<ResponseField name="nextPageToken" type={"string"}>
+The pageToken that gets the next page. Omitted on the final page.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.

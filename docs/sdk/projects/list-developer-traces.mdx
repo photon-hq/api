@@ -6,7 +6,7 @@ description: "List Developer traces: listDeveloperTraces in the TypeScript, Pyth
 
 `GET /v1/projects/{projectId}/developer/otel/traces`
 
-Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -114,6 +114,7 @@ _ = result
 <ResponseExample>
 ```json 200
 {
+  "nextPageToken": "string",
   "traces": [
     {
       "rootSpan": {
@@ -158,59 +159,59 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>
-
+The project whose telemetry to read.
 </ParamField>
 
 <ParamField query="from" type={"string (date-time)"} required>
-RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+Start of the time range, inclusive: an RFC 3339 timestamp with at most three fractional digits (millisecond precision).
 </ParamField>
 
 <ParamField query="to" type={"string (date-time)"} required>
-RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+End of the time range, exclusive, and later than from: an RFC 3339 timestamp with at most three fractional digits (millisecond precision).
 </ParamField>
 
 <ParamField query="requestId" type={"string"}>
-
+Only the trace of the API request with this request ID, which Photon returns in the X-Request-ID response header and as requestId in error responses.
 </ParamField>
 
 <ParamField query="apiKeyId" type={"string"}>
-
+Only traces of API requests made with this API key, by its pho_sk_ ID.
 </ParamField>
 
 <ParamField query="route" type={"string"}>
-
+Only traces whose root span has exactly this route template (http.route), with path parameters written as :name.
 </ParamField>
 
 <ParamField query="httpMethod" type={"string"}>
-
+Only traces of requests with this HTTP method, in upper case, such as POST.
 </ParamField>
 
 <ParamField query="httpStatusCode" type={"integer"}>
-
+Only traces whose response had this HTTP status code, from 100 to 599.
 </ParamField>
 
 <ParamField query="httpStatusClass" type={"ListDeveloperTracesHttpStatusClassParam"}>
-
+Only traces whose response status code is in this class, such as 5xx for server errors.
 </ParamField>
 
 <ParamField query="status" type={"ListDeveloperTracesStatusParam"}>
-
+Only traces whose root span has this OpenTelemetry status. Unset also matches a root span with no recognized status.
 </ParamField>
 
 <ParamField query="type" type={"ListDeveloperTracesTypeParam"}>
-
+Only traces of this type: request for API requests, delivery for event deliveries to the project's webhooks and WebSocket connections.
 </ParamField>
 
 <ParamField query="minimumDurationMs" type={"integer"}>
-
+Only traces whose root span lasted at least this many milliseconds.
 </ParamField>
 
-<ParamField query="limit" type={"integer"}>
-
+<ParamField query="pageSize" type={"integer"}>
+Maximum number of traces to return, from 1 to 100. Defaults to 50.
 </ParamField>
 
-<ParamField query="offset" type={"integer"}>
-
+<ParamField query="pageToken" type={"string"}>
+The nextPageToken of the previous page, to read the page after it. Leave it out for the first page. Send the same from, to and filters as the first request; pageSize may change.
 </ParamField>
 
 
@@ -219,6 +220,10 @@ RFC 3339 timestamp with at most three fractional digits (millisecond precision).
 **`200`** A bounded page of Developer trace summaries. ListDeveloperTracesResponse
 
 Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="nextPageToken" type={"string"}>
+Opaque token for the next page: send it as pageToken. Left out on the last page.
+</ResponseField>
 
 <ResponseField name="traces" type={"array of ListDeveloperTracesResponseTracesItem"} required>
 

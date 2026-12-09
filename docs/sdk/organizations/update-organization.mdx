@@ -6,7 +6,7 @@ description: "Change organization name: updateOrganization in the TypeScript, Py
 
 `PATCH /v1/organizations/{organizationId}`
 
-Renames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+Renames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.update_organization(input: UpdateOrganizationInput, *, opti
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_organization(idempotency_key: String, organization_id: String, body: &types::UpdateOrganizationRequest).await -> Result<ResponseValue<types::UpdateOrganizationResponse>, Error<UpdateOrganizationError>>
+client.update_organization(organization_id: String, body: &types::UpdateOrganizationRequest).await -> Result<ResponseValue<types::UpdateOrganizationResponse>, Error<UpdateOrganizationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.organizations.updateOrganization({
   path: {
     organizationId: "organizationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     name: "name",
     expectedVersion: "1",
@@ -64,9 +61,6 @@ result = photon.organizations.update_organization(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "name": "name",
             "expectedVersion": "1",
@@ -84,7 +78,6 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_organization(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "name": "name",
@@ -115,7 +108,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.UpdateOrganization(ctx, &photonapi.UpdateOrganizationParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	Body: body,
 })
@@ -148,10 +140,6 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
-</ParamField>
-
 <ParamField path="organizationId" type={"string"} required>
 The organization's ID (pho_org_...).
 </ParamField>
@@ -172,7 +160,7 @@ The organization's display name, 1 to 256 characters. Surrounding whitespace is 
 
 **`200`** Committed organization presentation. UpdateOrganizationResponse
 
-Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="avatarUrl" type={"string | null"} required>
 

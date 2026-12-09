@@ -1,0 +1,235 @@
+---
+title: "Update organization billing details"
+icon: pencil
+description: "Update organization billing details: updateOrganizationBillingDetails in the TypeScript, Python, Rust and Go clients."
+---
+
+`PATCH /v1/organizations/{organizationId}/billing/details`
+
+Partially updates the organization's billing details printed on future invoices. Omitted fields remain unchanged; null or empty string clears a field. Previously issued invoice PDFs are unchanged.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.updateOrganizationBillingDetails(input: UpdateOrganizationBillingDetailsInput, options?: RequestOptions): Promise<UpdateOrganizationBillingDetailsOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.update_organization_billing_details(input: UpdateOrganizationBillingDetailsInput, *, options: RequestOptions | None = None) -> models.BillingDetails
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.update_organization_billing_details(organization_id: String, body: &types::UpdateOrganizationBillingDetailsRequest).await -> Result<ResponseValue<types::BillingDetails>, Error<UpdateOrganizationBillingDetailsError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.UpdateOrganizationBillingDetails(ctx context.Context, params *UpdateOrganizationBillingDetailsParams, opts ...RequestOption) (*BillingDetails, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.updateOrganizationBillingDetails({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+  },
+  body: {
+    addressLine1: "addressLine1",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import UpdateOrganizationBillingDetailsInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.update_organization_billing_details(
+    UpdateOrganizationBillingDetailsInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+        },
+        "body": {
+            "addressLine1": "addressLine1",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .update_organization_billing_details(
+        "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(),
+        &serde_json::from_value(serde_json::json!({
+            "addressLine1": "addressLine1",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.UpdateOrganizationBillingDetailsRequest
+if err := json.Unmarshal([]byte(`{
+	"addressLine1": "addressLine1"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Organizations.Billing.UpdateOrganizationBillingDetails(ctx, &photonapi.UpdateOrganizationBillingDetailsParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "addressLine1": null,
+  "addressLine2": null,
+  "city": null,
+  "contactName": null,
+  "country": null,
+  "legalName": null,
+  "legalNumber": null,
+  "state": null,
+  "taxIdentificationNumber": null,
+  "zipcode": null
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+
+## Body
+
+<ParamField body="addressLine1" type={"string | null"}>
+First line of the street address. Null or an empty string clears it.
+</ParamField>
+
+<ParamField body="addressLine2" type={"string | null"}>
+Second line of the street address. Null or an empty string clears it.
+</ParamField>
+
+<ParamField body="city" type={"string | null"}>
+City or locality. Null or an empty string clears it.
+</ParamField>
+
+<ParamField body="contactName" type={"string | null"}>
+Whom invoices are addressed to at the company. Null or an empty string clears it.
+</ParamField>
+
+<ParamField body="country" type={"string | null"}>
+ISO 3166-1 alpha-2 country code (case-insensitive on input; null or empty string clears).
+</ParamField>
+
+<ParamField body="legalName" type={"string | null"}>
+The company's legal name. Null or an empty string clears it.
+</ParamField>
+
+<ParamField body="legalNumber" type={"string | null"}>
+The company's registration number. Null or an empty string clears it.
+</ParamField>
+
+<ParamField body="state" type={"string | null"}>
+State, province, or region. Null or an empty string clears it.
+</ParamField>
+
+<ParamField body="taxIdentificationNumber" type={"string | null"}>
+The company's tax ID, such as a VAT number. Null or an empty string clears it.
+</ParamField>
+
+<ParamField body="zipcode" type={"string | null"}>
+Postal code. Null or an empty string clears it.
+</ParamField>
+
+
+## Returns
+
+**`200`** The organization's updated billing details. BillingDetails
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="addressLine1" type={"string | null"} required>
+First line of the street address, or null when unset.
+</ResponseField>
+
+<ResponseField name="addressLine2" type={"string | null"} required>
+Second line of the street address, or null when unset.
+</ResponseField>
+
+<ResponseField name="city" type={"string | null"} required>
+City or locality, or null.
+</ResponseField>
+
+<ResponseField name="contactName" type={"string | null"} required>
+Whom invoices are addressed to at the company, or null.
+</ResponseField>
+
+<ResponseField name="country" type={"string | null"} required>
+ISO 3166-1 alpha-2 uppercase country code, or null.
+</ResponseField>
+
+<ResponseField name="legalName" type={"string | null"} required>
+The company's legal name; invoices show the organization's name when null.
+</ResponseField>
+
+<ResponseField name="legalNumber" type={"string | null"} required>
+The company's registration number, or null.
+</ResponseField>
+
+<ResponseField name="state" type={"string | null"} required>
+State, province, or region, or null.
+</ResponseField>
+
+<ResponseField name="taxIdentificationNumber" type={"string | null"} required>
+The company's tax ID, such as a VAT number, or null.
+</ResponseField>
+
+<ResponseField name="zipcode" type={"string | null"} required>
+Postal code, or null.
+</ResponseField>
+

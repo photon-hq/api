@@ -6,7 +6,7 @@ description: "Get organization payment method: getOrganizationPaymentMethod in t
 
 `GET /v1/organizations/{organizationId}/billing/payment-method`
 
-Reports whether the selected organization has a card on file, its documented payment-method metadata, whether a purchase needs a card first (purchaseRefusal), and how it pays: by card, or by invoice on its contract's terms (agreement). Reading this endpoint does not collect a new card or create a checkout session.
+Returns whether the selected organization has a default card on file and its non-sensitive card metadata. For collectionMethod, enterprise contract terms, standing, and purchase eligibility, call getOrganizationBillingAccount.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,17 +16,17 @@ photon.organizations.billing.getOrganizationPaymentMethod(input: GetOrganization
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.billing.get_organization_payment_method(input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None) -> models.GetOrganizationPaymentMethodResponse
+photon.organizations.billing.get_organization_payment_method(input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None) -> models.OrganizationBillingPaymentMethod
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_organization_payment_method(organization_id: String).await -> Result<ResponseValue<types::GetOrganizationPaymentMethodResponse>, Error<GetOrganizationPaymentMethodError>>
+client.get_organization_payment_method(organization_id: String).await -> Result<ResponseValue<types::OrganizationBillingPaymentMethod>, Error<GetOrganizationPaymentMethodError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Organizations.Billing.GetOrganizationPaymentMethod(ctx context.Context, params *GetOrganizationPaymentMethodParams, opts ...RequestOption) (*GetOrganizationPaymentMethodResponse, error)
+client.Organizations.Billing.GetOrganizationPaymentMethod(ctx context.Context, params *GetOrganizationPaymentMethodParams, opts ...RequestOption) (*OrganizationBillingPaymentMethod, error)
 ```
 </Tab>
 </Tabs>
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.organizations.billing.getOrganizationPaymentMethod({
   path: {
-    organizationId: "organizationId",
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.organizations.billing.get_organization_payment_method(
     GetOrganizationPaymentMethodInput.model_validate({
         "path": {
-            "organizationId": "organizationId",
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_organization_payment_method("organizationId".to_owned())
+    .get_organization_payment_method("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.Billing.GetOrganizationPaymentMethod(ctx, &photonapi.GetOrganizationPaymentMethodParams{
-	OrganizationID: "organizationId",
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
 })
 if err != nil {
 	return err
@@ -99,12 +99,8 @@ _ = result
 <ResponseExample>
 ```json 200
 {
-  "agreement": {
-    "kind": "self_serve"
-  },
   "cardOnFile": true,
-  "paymentMethod": null,
-  "purchaseRefusal": null
+  "paymentMethod": null
 }
 ```
 
@@ -123,24 +119,16 @@ The organization being billed.
 
 ## Returns
 
-**`200`** Whether the organization has a captured card and its metadata. GetOrganizationPaymentMethodResponse
+**`200`** The organization's default payment method status. OrganizationBillingPaymentMethod
 
 Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="agreement" type={"BillingAgreement"} required>
-How the organization pays: self_serve by card, each purchase paid when made; enterprise by invoice on its contract's terms, its purchases added to its next monthly invoice.
-</ResponseField>
-
 <ResponseField name="cardOnFile" type={"boolean"} required>
-True once a card is captured for the payer.
+True when a card is saved for the organization: its default payment method, or else the first one attached to it.
 </ResponseField>
 
-<ResponseField name="paymentMethod" type={"PaymentMethod | null"} required>
-Metadata for the default card, or null.
-</ResponseField>
-
-<ResponseField name="purchaseRefusal" type={"PurchaseRefusal | null"} required>
-Why the organization can't pay for a purchase now, or null when it can. payment_method_required: add a card first; an organization that pays by invoice never needs one. billing_not_ready: its billing is still being set up; try again shortly. Decide purchases on this, not on cardOnFile.
+<ResponseField name="paymentMethod" type={"BillingPaymentMethod | null"} required>
+Metadata for that card, or null.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.

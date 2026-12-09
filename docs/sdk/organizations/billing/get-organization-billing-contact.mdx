@@ -1,0 +1,154 @@
+---
+title: "Get organization billing email recipients"
+icon: arrow-down-left
+description: "Get organization billing email recipients: getOrganizationBillingContact in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organizationId}/billing/contact`
+
+Returns the organization's configured billing email recipients and currently resolved email addresses. Defaults to the organization Owner when unset.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.getOrganizationBillingContact(input: GetOrganizationBillingContactInput, options?: RequestOptions): Promise<GetOrganizationBillingContactOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.get_organization_billing_contact(input: GetOrganizationBillingContactInput, *, options: RequestOptions | None = None) -> models.BillingContact
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_organization_billing_contact(organization_id: String).await -> Result<ResponseValue<types::BillingContact>, Error<GetOrganizationBillingContactError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.GetOrganizationBillingContact(ctx context.Context, params *GetOrganizationBillingContactParams, opts ...RequestOption) (*BillingContact, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.getOrganizationBillingContact({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import GetOrganizationBillingContactInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.get_organization_billing_contact(
+    GetOrganizationBillingContactInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_organization_billing_contact("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.GetOrganizationBillingContact(ctx, &photonapi.GetOrganizationBillingContactParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "effectiveEmails": [
+    "user@example.com"
+  ],
+  "recipients": [
+    {
+      "accountId": "string",
+      "type": "account"
+    }
+  ],
+  "source": "billing_contact",
+  "updatedAt": null
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+
+## Returns
+
+**`200`** The organization's billing email recipients. BillingContact
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="effectiveEmails" type={"array of string (email)"} required>
+Resolved email addresses receiving billing notifications. Empty when none resolves.
+</ResponseField>
+
+<ResponseField name="recipients" type={"array of BillingContactRecipient"} required>
+Configured recipients. Empty means the default (the Owner).
+</ResponseField>
+
+<ResponseField name="source" type={"BillingRecipientSource"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time) | null"} required>
+When recipients were last updated, or null if never configured.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

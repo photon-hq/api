@@ -94,6 +94,7 @@ _ = result
         "name": null,
         "privacyPolicyUrl": null,
         "redirectHost": null,
+        "registeredAt": null,
         "source": null,
         "termsOfServiceUrl": null,
         "verified": true,
@@ -135,7 +136,7 @@ nextPageToken of the page before. Omit it for the first page. Opaque: do not bui
 
 **`200`** One page of the user's active grants. ListOAuthGrantsResponse
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="grants" type={"array of OAuthGrant"} required>
 One page of the user's active grants, newest first.
@@ -147,5 +148,5 @@ Pass as pageToken to read the next page. Omitted on the last page.
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

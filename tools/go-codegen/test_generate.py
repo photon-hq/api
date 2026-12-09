@@ -316,6 +316,61 @@ func TestSyntheticRoundTrip(t *testing.T) {
             _, code = generate.emit_op(generate.Node(("things",)), unkeyed)
             self.assertNotIn("spec.idempotent = true", code)
 
+    def test_an_optional_json_body_is_a_pointer_sent_only_when_set(self):
+        for required in (True, False):
+            op = {
+                "operationId": "archiveThing",
+                "rpcMethod": "archive",
+                "namespace": ["things"],
+                "httpMethod": "POST",
+                "path": "/v1/things/archive",
+                "safe": False,
+                "idempotencyKeyRequired": False,
+                "parameters": [],
+                "requestBody": {"required": required, "content": {"application/json": "#/components/schemas/Status"}},
+                "responses": {"204": {}},
+            }
+            with (
+                self.subTest(required=required),
+                mock.patch.object(generate, "SCHEMAS", SCHEMAS),
+                mock.patch.object(generate, "mapper", generate.Mapper()),
+            ):
+                structure, code = generate.emit_op(generate.Node(("things",)), op)
+                if required:
+                    self.assertIn("\tBody Status\n", structure)
+                    self.assertIn("\tspec.setJSON(params.Body)\n", code)
+                    self.assertNotIn("params.Body != nil", code)
+                else:
+                    self.assertIn("\tBody *Status\n", structure)
+                    self.assertIn("\tif params.Body != nil {\n\t\tspec.setJSON(params.Body)\n\t}\n", code)
+
+    def test_an_optional_nullable_json_body_keeps_absent_null_and_value_apart(self):
+        schemas = {**SCHEMAS, "MaybeStatus": {"anyOf": [{"$ref": "#/components/schemas/Status"}, {"type": "null"}]}}
+        for content, typ in (
+            ("#/components/schemas/MaybeStatus", "Nullable[MaybeStatus]"),
+            ({"type": ["string", "null"]}, "Nullable[string]"),
+        ):
+            op = {
+                "operationId": "archiveThing",
+                "rpcMethod": "archive",
+                "namespace": ["things"],
+                "httpMethod": "POST",
+                "path": "/v1/things/archive",
+                "safe": False,
+                "idempotencyKeyRequired": False,
+                "parameters": [],
+                "requestBody": {"required": False, "content": {"application/json": content}},
+                "responses": {"204": {}},
+            }
+            with (
+                self.subTest(content=content),
+                mock.patch.object(generate, "SCHEMAS", schemas),
+                mock.patch.object(generate, "mapper", generate.Mapper()),
+            ):
+                structure, code = generate.emit_op(generate.Node(("things",)), op)
+                self.assertIn(f"\tBody {typ}\n", structure)
+                self.assertIn("\tif !params.Body.IsZero() {\n\t\tspec.setJSON(params.Body)\n\t}\n", code)
+
 
 if __name__ == "__main__":
     unittest.main()

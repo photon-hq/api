@@ -505,7 +505,10 @@ def emit_op(node: Node, op: dict) -> tuple[str, str]:
         else:
             schema = {"$ref": ref} if isinstance(ref, str) else (ref or {})
             body_type, nilable = mapper.go_type(schema, hint=op_type + "Body")
-            if not body["required"] and not nilable:
+            if not body["required"] and nullable_inner(SCHEMAS.get(ref_name(schema) or "", schema))[1]:
+                # Three states, as for an optional nullable field: absent, null, value.
+                body_type = f"Nullable[{body_type}]"
+            elif not body["required"] and not nilable:
                 body_type = "*" + body_type
 
     ok = media(op["responses"])
@@ -619,6 +622,10 @@ def emit_op(node: Node, op: dict) -> tuple[str, str]:
         code += "\tspec.setFile(params.Body, params.Metadata)\n"
     elif body_type and raw_body:
         code += "\tspec.rawBody = params.Body\n"
+    elif body_type and not body["required"]:
+        # An optional body is sent only when given; json.Marshal of nil would send null.
+        given = "!params.Body.IsZero()" if body_type.startswith("Nullable[") else "params.Body != nil"
+        code += f"\tif {given} {{\n\t\tspec.setJSON(params.Body)\n\t}}\n"
     elif body_type:
         code += "\tspec.setJSON(params.Body)\n"
     if result is None:

@@ -1,0 +1,160 @@
+---
+title: "Get organization billing account"
+icon: arrow-down-left
+description: "Get organization billing account: getOrganizationBillingAccount in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organizationId}/billing/account`
+
+Returns the organization's commercial billing account status: collectionMethod (charge_automatically or send_invoice), enterprise invoice agreement terms when applicable, dunning standing, purchaseEligibility, and billing timeZone. Does not modify billing.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.getOrganizationBillingAccount(input: GetOrganizationBillingAccountInput, options?: RequestOptions): Promise<GetOrganizationBillingAccountOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.get_organization_billing_account(input: GetOrganizationBillingAccountInput, *, options: RequestOptions | None = None) -> models.OrganizationBillingAccount
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_organization_billing_account(organization_id: String).await -> Result<ResponseValue<types::OrganizationBillingAccount>, Error<GetOrganizationBillingAccountError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.GetOrganizationBillingAccount(ctx context.Context, params *GetOrganizationBillingAccountParams, opts ...RequestOption) (*OrganizationBillingAccount, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.getOrganizationBillingAccount({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import GetOrganizationBillingAccountInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.get_organization_billing_account(
+    GetOrganizationBillingAccountInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_organization_billing_account("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.GetOrganizationBillingAccount(ctx, &photonapi.GetOrganizationBillingAccountParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "agreement": null,
+  "collectionMethod": "charge_automatically",
+  "organizationId": "string",
+  "purchaseEligibility": {
+    "eligible": true,
+    "reason": null
+  },
+  "standing": "active",
+  "timeZone": null
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+
+## Returns
+
+**`200`** The organization's billing account configuration and standing. OrganizationBillingAccount
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="agreement" type={"BillingEnterpriseAgreementTerms | null"} required>
+Enterprise invoice contract terms when collectionMethod is send_invoice; null when charge_automatically.
+</ResponseField>
+
+<ResponseField name="collectionMethod" type={"BillingCollectionMethod"} required>
+How invoices are collected: charge_automatically or send_invoice.
+</ResponseField>
+
+<ResponseField name="organizationId" type={"string"} required>
+Organization this billing account belongs to.
+</ResponseField>
+
+<ResponseField name="purchaseEligibility" type={"BillingPurchaseEligibility"} required>
+
+</ResponseField>
+
+<ResponseField name="standing" type={"BillingStanding"} required>
+Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+</ResponseField>
+
+<ResponseField name="timeZone" type={"string | null"} required>
+Billing IANA time zone when available, or null before billing terms exist.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

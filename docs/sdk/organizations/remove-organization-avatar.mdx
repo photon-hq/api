@@ -6,7 +6,7 @@ description: "Remove an organization avatar: removeOrganizationAvatar in the Typ
 
 `DELETE /v1/organizations/{organizationId}/avatar`
 
-Removes the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+Removes the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.remove_organization_avatar(input: RemoveOrganizationAvatarI
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.remove_organization_avatar(idempotency_key: String, organization_id: String, body: &types::RemoveOrganizationAvatarRequest).await -> Result<ResponseValue<types::RemoveOrganizationAvatarResponse>, Error<RemoveOrganizationAvatarError>>
+client.remove_organization_avatar(organization_id: String, body: &types::RemoveOrganizationAvatarRequest).await -> Result<ResponseValue<types::RemoveOrganizationAvatarResponse>, Error<RemoveOrganizationAvatarError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.organizations.removeOrganizationAvatar({
   path: {
     organizationId: "organizationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     expectedVersion: "990009047000099",
   },
@@ -63,9 +60,6 @@ result = photon.organizations.remove_organization_avatar(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "expectedVersion": "990009047000099",
         },
@@ -82,7 +76,6 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .remove_organization_avatar(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "expectedVersion": "990009047000099",
@@ -111,7 +104,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.RemoveOrganizationAvatar(ctx, &photonapi.RemoveOrganizationAvatarParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	Body: body,
 })
@@ -144,10 +136,6 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
-</ParamField>
-
 <ParamField path="organizationId" type={"string"} required>
 The organization's ID (pho_org_...).
 </ParamField>
@@ -164,7 +152,7 @@ The organization's current version, from getOrganization. A stale version return
 
 **`200`** Organization presentation with a null default avatar. RemoveOrganizationAvatarResponse
 
-Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="avatarUrl" type={"string | null"} required>
 

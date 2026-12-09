@@ -6,7 +6,7 @@ description: "Cancel the SSO subscription: cancelSsoSubscription in the TypeScri
 
 `POST /v1/organizations/{organizationId}/sso/subscription/cancel`
 
-Cancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header.
+Cancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.cancel_sso_subscription(input: CancelSsoSubscriptionInput, 
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.cancel_sso_subscription(idempotency_key: String, organization_id: String).await -> Result<ResponseValue<types::CancelSsoSubscriptionResponse>, Error<CancelSsoSubscriptionError>>
+client.cancel_sso_subscription(organization_id: String, params: Option<CancelSsoSubscriptionParams>).await -> Result<ResponseValue<types::CancelSsoSubscriptionResponse>, Error<CancelSsoSubscriptionError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.organizations.cancelSsoSubscription({
   path: {
     organizationId: "organizationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
 });
 ```
 
@@ -60,9 +57,6 @@ result = photon.organizations.cancel_sso_subscription(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
     })
 )
 ```
@@ -75,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .cancel_sso_subscription("idempotencyKey".to_owned(), "organizationId".to_owned())
+    .cancel_sso_subscription("organizationId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -92,7 +86,6 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.CancelSsoSubscription(ctx, &photonapi.CancelSsoSubscriptionParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 })
 if err != nil {
@@ -118,7 +111,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 

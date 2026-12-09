@@ -140,6 +140,13 @@ photon.projects.getDeveloperTrace(input: GetDeveloperTraceInput, options?: Reque
 ```
 `GET /v1/projects/{projectId}/developer/otel/traces/{traceId}`
 
+**[Get the Events SQL schema](/api-client/sdk/projects/get-event-query-schema)**
+
+```typescript TypeScript
+photon.projects.getEventQuerySchema(input: GetEventQuerySchemaInput, options?: RequestOptions): Promise<GetEventQuerySchemaOutput>
+```
+`GET /v1/projects/{projectId}/events/query`
+
 **[Get a Message](/api-client/sdk/projects/get-message)**
 
 ```typescript TypeScript
@@ -147,19 +154,12 @@ photon.projects.getMessage(input: GetMessageInput, options?: RequestOptions): Pr
 ```
 `GET /v1/projects/{id}/messages/{messageId}`
 
-**[Get metrics backfill status](/api-client/sdk/projects/get-message-metrics-backfill)**
+**[Get project API key](/api-client/sdk/projects/get-project-api-key)**
 
 ```typescript TypeScript
-photon.projects.getMessageMetricsBackfill(input: GetMessageMetricsBackfillInput, options?: RequestOptions): Promise<GetMessageMetricsBackfillOutput>
+photon.projects.getProjectApiKey(input: GetProjectApiKeyInput, options?: RequestOptions): Promise<GetProjectApiKeyOutput>
 ```
-`GET /v1/projects/{projectId}/metrics/backfill`
-
-**[Get metrics SQL schema](/api-client/sdk/projects/get-message-metrics-sql-schema)**
-
-```typescript TypeScript
-photon.projects.getMessageMetricsSqlSchema(input: GetMessageMetricsSqlSchemaInput, options?: RequestOptions): Promise<GetMessageMetricsSqlSchemaOutput>
-```
-`GET /v1/projects/{projectId}/metrics/query`
+`GET /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
 **[Get a Space](/api-client/sdk/projects/get-space)**
 
@@ -224,12 +224,19 @@ photon.projects.markMessageRead(input: MarkMessageReadInput, options?: RequestOp
 ```
 `POST /v1/projects/{id}/messages/{messageId}/read`
 
-**[Query metrics](/api-client/sdk/projects/query-message-metrics)**
+**[Query Developer OTel data](/api-client/sdk/projects/query-developer-otel)**
 
 ```typescript TypeScript
-photon.projects.queryMessageMetrics(input: QueryMessageMetricsInput, options?: RequestOptions): Promise<QueryMessageMetricsOutput>
+photon.projects.queryDeveloperOtel(input: QueryDeveloperOtelInput, options?: RequestOptions): Promise<QueryDeveloperOtelOutput>
 ```
-`POST /v1/projects/{projectId}/metrics/query`
+`POST /v1/projects/{projectId}/developer/otel/query`
+
+**[Query events](/api-client/sdk/projects/query-events)**
+
+```typescript TypeScript
+photon.projects.queryEvents(input: QueryEventsInput, options?: RequestOptions): Promise<QueryEventsOutput>
+```
+`POST /v1/projects/{projectId}/events/query`
 
 **[Retry webhook delivery](/api-client/sdk/projects/retry-webhook-delivery)**
 
@@ -280,7 +287,7 @@ photon.projects.update(input: UpdateProjectInput, options?: RequestOptions): Pro
 ```
 `PATCH /v1/projects/{projectId}`
 
-**[Update project API key permissions](/api-client/sdk/projects/update-project-api-key)**
+**[Update project API key](/api-client/sdk/projects/update-project-api-key)**
 
 ```typescript TypeScript
 photon.projects.updateProjectApiKey(input: UpdateProjectApiKeyInput, options?: RequestOptions): Promise<UpdateProjectApiKeyOutput>
@@ -450,6 +457,13 @@ photon.projects.get_developer_trace(input: GetDeveloperTraceInput, *, options: R
 ```
 `GET /v1/projects/{projectId}/developer/otel/traces/{traceId}`
 
+**[Get the Events SQL schema](/api-client/sdk/projects/get-event-query-schema)**
+
+```python Python
+photon.projects.get_event_query_schema(input: GetEventQuerySchemaInput, *, options: RequestOptions | None = None) -> models.GetEventQuerySchemaResponse
+```
+`GET /v1/projects/{projectId}/events/query`
+
 **[Get a Message](/api-client/sdk/projects/get-message)**
 
 ```python Python
@@ -457,19 +471,12 @@ photon.projects.get_message(input: GetMessageInput, *, options: RequestOptions |
 ```
 `GET /v1/projects/{id}/messages/{messageId}`
 
-**[Get metrics backfill status](/api-client/sdk/projects/get-message-metrics-backfill)**
+**[Get project API key](/api-client/sdk/projects/get-project-api-key)**
 
 ```python Python
-photon.projects.get_message_metrics_backfill(input: GetMessageMetricsBackfillInput, *, options: RequestOptions | None = None) -> models.GetMessageMetricsBackfillResponse
+photon.projects.get_project_api_key(input: GetProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ApiKey
 ```
-`GET /v1/projects/{projectId}/metrics/backfill`
-
-**[Get metrics SQL schema](/api-client/sdk/projects/get-message-metrics-sql-schema)**
-
-```python Python
-photon.projects.get_message_metrics_sql_schema(input: GetMessageMetricsSqlSchemaInput, *, options: RequestOptions | None = None) -> models.GetMessageMetricsSqlSchemaResponse
-```
-`GET /v1/projects/{projectId}/metrics/query`
+`GET /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
 **[Get a Space](/api-client/sdk/projects/get-space)**
 
@@ -534,12 +541,19 @@ photon.projects.mark_message_read(input: MarkMessageReadInput, *, options: Reque
 ```
 `POST /v1/projects/{id}/messages/{messageId}/read`
 
-**[Query metrics](/api-client/sdk/projects/query-message-metrics)**
+**[Query Developer OTel data](/api-client/sdk/projects/query-developer-otel)**
 
 ```python Python
-photon.projects.query_message_metrics(input: QueryMessageMetricsInput, *, options: RequestOptions | None = None) -> models.QueryMessageMetricsResponse
+photon.projects.query_developer_otel(input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None) -> models.QueryDeveloperOtelResponse
 ```
-`POST /v1/projects/{projectId}/metrics/query`
+`POST /v1/projects/{projectId}/developer/otel/query`
+
+**[Query events](/api-client/sdk/projects/query-events)**
+
+```python Python
+photon.projects.query_events(input: QueryEventsInput, *, options: RequestOptions | None = None) -> models.QueryEventsResponse
+```
+`POST /v1/projects/{projectId}/events/query`
 
 **[Retry webhook delivery](/api-client/sdk/projects/retry-webhook-delivery)**
 
@@ -590,10 +604,10 @@ photon.projects.update(input: UpdateProjectInput, *, options: RequestOptions | N
 ```
 `PATCH /v1/projects/{projectId}`
 
-**[Update project API key permissions](/api-client/sdk/projects/update-project-api-key)**
+**[Update project API key](/api-client/sdk/projects/update-project-api-key)**
 
 ```python Python
-photon.projects.update_project_api_key(input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ProjectApiKeyResponse
+photon.projects.update_project_api_key(input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ApiKey
 ```
 `PATCH /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
@@ -621,7 +635,7 @@ photon.projects.delete_webhook_destination(input: DeleteWebhookDestinationInput,
 **[Revoke project API key](/api-client/sdk/projects/revoke-project-api-key)**
 
 ```python Python
-photon.projects.revoke_project_api_key(input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ProjectApiKeyResponse
+photon.projects.revoke_project_api_key(input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ApiKey
 ```
 `DELETE /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
@@ -760,6 +774,13 @@ client.get_developer_trace(project_id: String, trace_id: String).await -> Result
 ```
 `GET /v1/projects/{projectId}/developer/otel/traces/{traceId}`
 
+**[Get the Events SQL schema](/api-client/sdk/projects/get-event-query-schema)**
+
+```rust Rust
+client.get_event_query_schema(project_id: String).await -> Result<ResponseValue<types::GetEventQuerySchemaResponse>, Error<GetEventQuerySchemaError>>
+```
+`GET /v1/projects/{projectId}/events/query`
+
 **[Get a Message](/api-client/sdk/projects/get-message)**
 
 ```rust Rust
@@ -767,19 +788,12 @@ client.get_message(id: String, message_id: String, params: Option<GetMessagePara
 ```
 `GET /v1/projects/{id}/messages/{messageId}`
 
-**[Get metrics backfill status](/api-client/sdk/projects/get-message-metrics-backfill)**
+**[Get project API key](/api-client/sdk/projects/get-project-api-key)**
 
 ```rust Rust
-client.get_message_metrics_backfill(project_id: String).await -> Result<ResponseValue<types::GetMessageMetricsBackfillResponse>, Error<GetMessageMetricsBackfillError>>
+client.get_project_api_key(api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ApiKey>, Error<GetProjectApiKeyError>>
 ```
-`GET /v1/projects/{projectId}/metrics/backfill`
-
-**[Get metrics SQL schema](/api-client/sdk/projects/get-message-metrics-sql-schema)**
-
-```rust Rust
-client.get_message_metrics_sql_schema(project_id: String).await -> Result<ResponseValue<types::GetMessageMetricsSqlSchemaResponse>, Error<GetMessageMetricsSqlSchemaError>>
-```
-`GET /v1/projects/{projectId}/metrics/query`
+`GET /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
 **[Get a Space](/api-client/sdk/projects/get-space)**
 
@@ -844,12 +858,19 @@ client.mark_message_read(id: String, message_id: String, params: Option<MarkMess
 ```
 `POST /v1/projects/{id}/messages/{messageId}/read`
 
-**[Query metrics](/api-client/sdk/projects/query-message-metrics)**
+**[Query Developer OTel data](/api-client/sdk/projects/query-developer-otel)**
 
 ```rust Rust
-client.query_message_metrics(project_id: String, body: &types::ClickHouseSqlQueryRequest).await -> Result<ResponseValue<types::QueryMessageMetricsResponse>, Error<QueryMessageMetricsError>>
+client.query_developer_otel(project_id: String, body: &types::ClickHouseSqlQueryRequest).await -> Result<ResponseValue<types::QueryDeveloperOtelResponse>, Error<QueryDeveloperOtelError>>
 ```
-`POST /v1/projects/{projectId}/metrics/query`
+`POST /v1/projects/{projectId}/developer/otel/query`
+
+**[Query events](/api-client/sdk/projects/query-events)**
+
+```rust Rust
+client.query_events(project_id: String, body: &types::ClickHouseSqlQueryRequest).await -> Result<ResponseValue<types::QueryEventsResponse>, Error<QueryEventsError>>
+```
+`POST /v1/projects/{projectId}/events/query`
 
 **[Retry webhook delivery](/api-client/sdk/projects/retry-webhook-delivery)**
 
@@ -900,10 +921,10 @@ client.update_project(project_id: String, body: &types::UpdateProjectRequest).aw
 ```
 `PATCH /v1/projects/{projectId}`
 
-**[Update project API key permissions](/api-client/sdk/projects/update-project-api-key)**
+**[Update project API key](/api-client/sdk/projects/update-project-api-key)**
 
 ```rust Rust
-client.update_project_api_key(api_key_id: String, project_id: String, body: &types::UpdateProjectApiKeyRequest).await -> Result<ResponseValue<types::ProjectApiKeyResponse>, Error<UpdateProjectApiKeyError>>
+client.update_project_api_key(api_key_id: String, project_id: String, body: &types::UpdateProjectApiKeyRequest).await -> Result<ResponseValue<types::ApiKey>, Error<UpdateProjectApiKeyError>>
 ```
 `PATCH /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
@@ -931,7 +952,7 @@ client.delete_webhook_destination(destination_id: String, project_id: String).aw
 **[Revoke project API key](/api-client/sdk/projects/revoke-project-api-key)**
 
 ```rust Rust
-client.revoke_project_api_key(api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ProjectApiKeyResponse>, Error<RevokeProjectApiKeyError>>
+client.revoke_project_api_key(api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ApiKey>, Error<RevokeProjectApiKeyError>>
 ```
 `DELETE /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
@@ -1070,6 +1091,13 @@ client.Projects.GetDeveloperTrace(ctx context.Context, params *GetDeveloperTrace
 ```
 `GET /v1/projects/{projectId}/developer/otel/traces/{traceId}`
 
+**[Get the Events SQL schema](/api-client/sdk/projects/get-event-query-schema)**
+
+```go Go
+client.Projects.GetEventQuerySchema(ctx context.Context, params *GetEventQuerySchemaParams, opts ...RequestOption) (*GetEventQuerySchemaResponse, error)
+```
+`GET /v1/projects/{projectId}/events/query`
+
 **[Get a Message](/api-client/sdk/projects/get-message)**
 
 ```go Go
@@ -1077,19 +1105,12 @@ client.Projects.GetMessage(ctx context.Context, params *GetMessageParams, opts .
 ```
 `GET /v1/projects/{id}/messages/{messageId}`
 
-**[Get metrics backfill status](/api-client/sdk/projects/get-message-metrics-backfill)**
+**[Get project API key](/api-client/sdk/projects/get-project-api-key)**
 
 ```go Go
-client.Projects.GetMessageMetricsBackfill(ctx context.Context, params *GetMessageMetricsBackfillParams, opts ...RequestOption) (*GetMessageMetricsBackfillResponse, error)
+client.Projects.GetProjectApiKey(ctx context.Context, params *GetProjectApiKeyParams, opts ...RequestOption) (*ApiKey, error)
 ```
-`GET /v1/projects/{projectId}/metrics/backfill`
-
-**[Get metrics SQL schema](/api-client/sdk/projects/get-message-metrics-sql-schema)**
-
-```go Go
-client.Projects.GetMessageMetricsSqlSchema(ctx context.Context, params *GetMessageMetricsSqlSchemaParams, opts ...RequestOption) (*GetMessageMetricsSqlSchemaResponse, error)
-```
-`GET /v1/projects/{projectId}/metrics/query`
+`GET /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
 **[Get a Space](/api-client/sdk/projects/get-space)**
 
@@ -1154,12 +1175,19 @@ client.Projects.MarkMessageRead(ctx context.Context, params *MarkMessageReadPara
 ```
 `POST /v1/projects/{id}/messages/{messageId}/read`
 
-**[Query metrics](/api-client/sdk/projects/query-message-metrics)**
+**[Query Developer OTel data](/api-client/sdk/projects/query-developer-otel)**
 
 ```go Go
-client.Projects.QueryMessageMetrics(ctx context.Context, params *QueryMessageMetricsParams, opts ...RequestOption) (*QueryMessageMetricsResponse, error)
+client.Projects.QueryDeveloperOtel(ctx context.Context, params *QueryDeveloperOtelParams, opts ...RequestOption) (*QueryDeveloperOtelResponse, error)
 ```
-`POST /v1/projects/{projectId}/metrics/query`
+`POST /v1/projects/{projectId}/developer/otel/query`
+
+**[Query events](/api-client/sdk/projects/query-events)**
+
+```go Go
+client.Projects.QueryEvents(ctx context.Context, params *QueryEventsParams, opts ...RequestOption) (*QueryEventsResponse, error)
+```
+`POST /v1/projects/{projectId}/events/query`
 
 **[Retry webhook delivery](/api-client/sdk/projects/retry-webhook-delivery)**
 
@@ -1210,10 +1238,10 @@ client.Projects.Update(ctx context.Context, params *UpdateProjectParams, opts ..
 ```
 `PATCH /v1/projects/{projectId}`
 
-**[Update project API key permissions](/api-client/sdk/projects/update-project-api-key)**
+**[Update project API key](/api-client/sdk/projects/update-project-api-key)**
 
 ```go Go
-client.Projects.UpdateProjectApiKey(ctx context.Context, params *UpdateProjectApiKeyParams, opts ...RequestOption) (*ProjectApiKeyResponse, error)
+client.Projects.UpdateProjectApiKey(ctx context.Context, params *UpdateProjectApiKeyParams, opts ...RequestOption) (*ApiKey, error)
 ```
 `PATCH /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
@@ -1241,7 +1269,7 @@ client.Projects.DeleteWebhookDestination(ctx context.Context, params *DeleteWebh
 **[Revoke project API key](/api-client/sdk/projects/revoke-project-api-key)**
 
 ```go Go
-client.Projects.RevokeProjectApiKey(ctx context.Context, params *RevokeProjectApiKeyParams, opts ...RequestOption) (*ProjectApiKeyResponse, error)
+client.Projects.RevokeProjectApiKey(ctx context.Context, params *RevokeProjectApiKeyParams, opts ...RequestOption) (*ApiKey, error)
 ```
 `DELETE /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
@@ -1277,10 +1305,18 @@ Continue with this token, even if items is empty. Omitted when no more pages rem
 
 </ResponseField>
 
+<ResponseField name="nextPageToken" type={"string"}>
+Opaque token for the next page: send it as pageToken. Left out on the last page.
+</ResponseField>
+
 
 ### ListDeveloperTracesResponse
 
 
+
+<ResponseField name="nextPageToken" type={"string"}>
+Opaque token for the next page: send it as pageToken. Left out on the last page.
+</ResponseField>
 
 <ResponseField name="traces" type={"array of ListDeveloperTracesResponseTracesItem"} required>
 
@@ -1522,6 +1558,10 @@ Lifecycle of this date's webhook payload contract. `preview`: selectable, but th
 
 </ResponseField>
 
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
+</ResponseField>
+
 <ResponseField name="name" type={"string"} required>
 
 </ResponseField>
@@ -1606,6 +1646,31 @@ Lifecycle of this date's webhook payload contract. `preview`: selectable, but th
 
 
 <ResponseField name="resourceSpans" type={"array of OtlpResourceSpans"} required>
+
+</ResponseField>
+
+
+### GetEventQuerySchemaResponse
+
+
+
+<ResponseField name="capabilities" type={"EventSqlCapabilities"} required>
+
+</ResponseField>
+
+<ResponseField name="dialect" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="limits" type={"EventSqlLimits"} required>
+
+</ResponseField>
+
+<ResponseField name="projectScoped" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="tables" type={"array of EventSqlTable"} required>
 
 </ResponseField>
 
@@ -2309,56 +2374,47 @@ When Photon last persisted a change to this resource's public state.
 </AccordionGroup>
 
 
-### GetMessageMetricsBackfillResponse
+### ApiKey
 
 
 
-<ResponseField name="failedWrites" type={"integer"} required>
-
-</ResponseField>
-
-<ResponseField name="lastVerifiedAt" type={"string (date-time) | null"} required>
+<ResponseField name="apiKeyId" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="processedWrites" type={"integer"} required>
+<ResponseField name="createdAt" type={"string (date-time)"} required>
 
 </ResponseField>
 
-<ResponseField name="state" type={"MessageMetricsBackfillState"} required>
+<ResponseField name="createdByAccountId" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="version" type={"string (date)"} required>
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
 
 </ResponseField>
 
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this key, or null. A managed key can't be renamed, have its permissions updated or be revoked here; those requests return 409 API_KEY_MANAGED. It is always null on the key a create returns.
+</ResponseField>
 
-### GetMessageMetricsSqlSchemaResponse
-
-
-
-<ResponseField name="capabilities" type={"MessageMetricsSqlCapabilities"} required>
+<ResponseField name="name" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="dialect" type={"string"} required>
+<ResponseField name="permissions" type={"array of string"} required>
 
 </ResponseField>
 
-<ResponseField name="limits" type={"MessageMetricsSqlLimits"} required>
+<ResponseField name="permissionsUpdatedAt" type={"string (date-time) | null"} required>
 
 </ResponseField>
 
-<ResponseField name="projectScoped" type={"true"} required>
+<ResponseField name="projectId" type={"string"} required>
 
 </ResponseField>
 
-<ResponseField name="tables" type={"array of MessageMetricsSqlTable"} required>
-
-</ResponseField>
-
-<ResponseField name="version" type={"string (date)"} required>
+<ResponseField name="revokedAt" type={"string (date-time) | null"} required>
 
 </ResponseField>
 
@@ -2638,7 +2694,43 @@ When Photon last persisted a change to this resource's public state.
 
 
 
-<ResponseField name="apiKey" type={"ApiKey"} required>
+<ResponseField name="apiKeyId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdByAccountId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this key, or null. A managed key can't be renamed, have its permissions updated or be revoked here; those requests return 409 API_KEY_MANAGED. It is always null on the key a create returns.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="permissions" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="permissionsUpdatedAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="revokedAt" type={"string (date-time) | null"} required>
 
 </ResponseField>
 
@@ -3239,11 +3331,11 @@ When Photon last persisted a change to this resource's public state.
 </AccordionGroup>
 
 
-### QueryMessageMetricsResponse
+### QueryDeveloperOtelResponse
 
 
 
-<ResponseField name="columns" type={"array of MessageMetricsQueryColumn"} required>
+<ResponseField name="columns" type={"array of ClickHouseSqlQueryColumn"} required>
 
 </ResponseField>
 
@@ -3251,7 +3343,24 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
-<ResponseField name="statistics" type={"MessageMetricsQueryStatistics"} required>
+<ResponseField name="statistics" type={"ClickHouseSqlQueryStatistics"} required>
+
+</ResponseField>
+
+
+### QueryEventsResponse
+
+
+
+<ResponseField name="columns" type={"array of EventQueryColumn"} required>
+
+</ResponseField>
+
+<ResponseField name="rows" type={"array of array of any"} required>
+
+</ResponseField>
+
+<ResponseField name="statistics" type={"EventQueryStatistics"} required>
 
 </ResponseField>
 
@@ -3516,14 +3625,5 @@ The SDK uses this branch for a platform value it does not recognize. Listed plat
 </Accordion>
 
 </AccordionGroup>
-
-
-### ProjectApiKeyResponse
-
-
-
-<ResponseField name="apiKey" type={"ApiKey"} required>
-
-</ResponseField>
 
 

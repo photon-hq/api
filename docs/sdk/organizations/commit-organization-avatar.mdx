@@ -6,7 +6,7 @@ description: "Commit an organization avatar: commitOrganizationAvatar in the Typ
 
 `POST /v1/organizations/{organizationId}/avatar/commit`
 
-Sets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+Sets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.commit_organization_avatar(input: CommitOrganizationAvatarI
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.commit_organization_avatar(idempotency_key: String, organization_id: String, body: &types::CommitOrganizationAvatarRequest).await -> Result<ResponseValue<types::CommitOrganizationAvatarResponse>, Error<CommitOrganizationAvatarError>>
+client.commit_organization_avatar(organization_id: String, params: Option<CommitOrganizationAvatarParams>, body: &types::CommitOrganizationAvatarRequest).await -> Result<ResponseValue<types::CommitOrganizationAvatarResponse>, Error<CommitOrganizationAvatarError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.organizations.commitOrganizationAvatar({
   path: {
     organizationId: "organizationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     uploadId: "uploadId",
     expectedVersion: "4270979990900959809",
@@ -64,9 +61,6 @@ result = photon.organizations.commit_organization_avatar(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "uploadId": "uploadId",
             "expectedVersion": "4270979990900959809",
@@ -84,8 +78,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .commit_organization_avatar(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "uploadId": "uploadId",
             "expectedVersion": "4270979990900959809",
@@ -115,7 +109,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.CommitOrganizationAvatar(ctx, &photonapi.CommitOrganizationAvatarParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	Body: body,
 })
@@ -148,7 +141,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 

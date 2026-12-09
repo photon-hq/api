@@ -6,7 +6,7 @@ description: "Create project: createProject in the TypeScript, Python, Rust and 
 
 `POST /v1/organizations/{organizationId}/projects`
 
-Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
+Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The slug is optional: without one, it is derived from name, with a short suffix when that is taken. A sent slug is stored exactly as sent, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by another live project. Either way it is globally unique among live projects, and updateProject can change it later. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -44,7 +44,6 @@ const result = await photon.organizations.projects.create({
   },
   body: {
     name: "name",
-    slug: "slug",
   },
 });
 ```
@@ -63,7 +62,6 @@ result = photon.organizations.projects.create(
         },
         "body": {
             "name": "name",
-            "slug": "slug",
         },
     })
 )
@@ -82,7 +80,6 @@ let result = client
         None,
         &serde_json::from_value(serde_json::json!({
             "name": "name",
-            "slug": "slug",
         }))?,
     )
     .await
@@ -103,8 +100,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.CreateProjectRequest
 if err := json.Unmarshal([]byte(`{
-	"name": "name",
-	"slug": "slug"
+	"name": "name"
 }`), &body); err != nil {
 	return err
 }
@@ -131,6 +127,7 @@ _ = result
   "billingInitialization": "pending",
   "createdAt": "2026-01-01T00:00:00.000Z",
   "deletedAt": null,
+  "managedBy": null,
   "name": "string",
   "organizationId": "string",
   "projectId": "string",
@@ -149,6 +146,7 @@ _ = result
   "billingInitialization": "pending",
   "createdAt": "2026-01-01T00:00:00.000Z",
   "deletedAt": null,
+  "managedBy": null,
   "name": "string",
   "organizationId": "string",
   "projectId": "string",
@@ -180,8 +178,8 @@ Organization ID, prefixed with pho_org_.
 Display name, 1 to 256 characters after trimming.
 </ParamField>
 
-<ParamField body="slug" type={"string"} required>
-Project's hostname label: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Stored exactly as sent and can't be changed later. A reserved slug returns 400 INVALID_ARGUMENT, and one held by any project, deleted ones included, returns 409 SLUG_TAKEN.
+<ParamField body="slug" type={"string"}>
+Project's globally unique handle: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Optional on create: when omitted, it is derived from name, with a short suffix when that is taken. When sent, it is stored exactly as sent, never rewritten; a reserved slug returns 400 INVALID_ARGUMENT, and one another live project holds returns 409 SLUG_TAKEN. It can be changed later; the old slug is freed at once and does not redirect, and a deleted project's slug is freed too.
 </ParamField>
 
 
@@ -205,6 +203,10 @@ Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these
 
 <ResponseField name="deletedAt" type={"string (date-time) | null"} required>
 
+</ResponseField>
+
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
 </ResponseField>
 
 <ResponseField name="name" type={"string"} required>
@@ -245,6 +247,10 @@ Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response c
 
 <ResponseField name="deletedAt" type={"string (date-time) | null"} required>
 
+</ResponseField>
+
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
 </ResponseField>
 
 <ResponseField name="name" type={"string"} required>

@@ -35,10 +35,10 @@ const result = await photon.organizations.projects.count({
 console.log(result.count);
 ```
 
-`countProjects` accepts an Account Service Key or an Organization Service Identity
-API key / M2M access token. Set `PHOTON_API_TOKEN` to one of those credentials
-and `PHOTON_ORGANIZATION_ID` to the ID of an organization it can access. See the
-Photon dashboard and documentation to create credentials and find IDs.
+`countProjects` accepts an Account Service Key or an Organization Service Identity API key / M2M access token.
+Set `PHOTON_API_TOKEN` to one of those credentials and `PHOTON_ORGANIZATION_ID`
+to the ID of an organization it can access. See the Photon dashboard and
+documentation to create credentials and find IDs.
 
 ## Authentication
 
@@ -46,12 +46,12 @@ Every credential is sent as `Authorization: Bearer <credential>`. Pass it throug
 the `headers` option. The client does not choose or check a credential type; the
 API accepts or rejects it.
 
-| Credential | Security scheme | Notes |
-| --- | --- | --- |
-| Account Service Key (`pho_ask_...`) | `accountServiceKey` | Acts as the account and reaches every route the account can. |
-| Project API key (`pho_sk_...`) | `projectApiKey` | Bound to one project. Accepted only under `/v1/projects/{projectId}`. |
-| Organization Service Identity API key or M2M access token | `serviceIdentityBearer` | Restricted to its organization and explicitly granted permissions. Never send an M2M client secret to an API endpoint. |
-| OAuth access token | `oauth2` | Scope is intersected with the permissions the route grants; an empty intersection returns `403 insufficient_scope`. |
+| Security scheme | Description |
+| --- | --- |
+| `accountServiceKey` | Account Service Key, prefixed with `pho_ask_`, sent as `Authorization: Bearer <key>`. Acts on behalf of its owning account, subject to the permissions and credential restrictions of each operation. Account access tokens and OAuth grants also use the Bearer header. In organizations that require SSO, Account Service Keys are not accepted for managing the organization's SSO settings, deleting the organization, or checking whether it can be deleted. |
+| `projectApiKey` | Project API key, `pho_sk_` prefixed, sent as `Authorization: Bearer <key>`. Bound to one project, so it is accepted only under `/v1/projects/{projectId}` and refused everywhere else. |
+| `serviceIdentityBearer` | Organization Service Identity API key or M2M access token, sent as `Authorization: Bearer <credential>`. Restricted to its organization and explicitly granted business permissions. It does not authorize human organization governance or Photon credential management. Never send an M2M client secret to a business endpoint. |
+| `oauth2` | OAuth grant issued by the Photon authorization server. The token is a bearer JWT whose consented scope is intersected with the permissions the route grants; an empty intersection is `403 insufficient_scope`. |
 
 Each operation's `security` entry in the OpenAPI contract lists the credential
 types it accepts. A few operations accept requests without credentials.
@@ -216,6 +216,13 @@ with a test double.
 ```ts
 const photon = new Photon({ baseUrl: "http://localhost:8080", fetch: myFetch });
 ```
+
+## Telemetry
+
+When the application registers an OpenTelemetry `TracerProvider`, the client
+reports `sendMessage` as a `photon.message send` producer span with the
+standard `messaging.*` and `gen_ai.conversation.id` attributes. Without a
+provider nothing is recorded. Pass `telemetry: false` to turn it off.
 
 ## User-Agent
 

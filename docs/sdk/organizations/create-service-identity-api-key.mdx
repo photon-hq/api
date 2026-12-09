@@ -6,7 +6,7 @@ description: "Create a Service Identity API key: createServiceIdentityApiKey in 
 
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
 
-Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the key again, so a client that lost the 201 answer must delete it and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">

@@ -6,7 +6,7 @@ description: "Leave an organization; Owners must transfer or close first: leaveO
 
 `POST /v1/organizations/{organizationId}/leave`
 
-Removes the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+Removes the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.leave_organization(input: LeaveOrganizationInput, *, option
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.leave_organization(idempotency_key: String, organization_id: String, body: &types::LeaveOrganizationRequest).await -> Result<ResponseValue<types::LeaveOrganizationResponse>, Error<LeaveOrganizationError>>
+client.leave_organization(organization_id: String, params: Option<LeaveOrganizationParams>, body: &types::LeaveOrganizationRequest).await -> Result<ResponseValue<types::LeaveOrganizationResponse>, Error<LeaveOrganizationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.organizations.leaveOrganization({
   path: {
     organizationId: "organizationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     expectedVersion: "9",
   },
@@ -63,9 +60,6 @@ result = photon.organizations.leave_organization(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "expectedVersion": "9",
         },
@@ -82,8 +76,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .leave_organization(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "expectedVersion": "9",
         }))?,
@@ -111,7 +105,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.LeaveOrganization(ctx, &photonapi.LeaveOrganizationParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	Body: body,
 })
@@ -147,7 +140,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 

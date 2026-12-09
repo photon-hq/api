@@ -80,7 +80,7 @@ photon.account.delete(input?: DeleteAccountInput, options?: RequestOptions): Pro
 **[Remove profile picture](/api-client/sdk/account/reset-profile-picture)**
 
 ```typescript TypeScript
-photon.account.resetProfilePicture(input: ResetAccountProfilePictureInput, options?: RequestOptions): Promise<ResetAccountProfilePictureOutput>
+photon.account.resetProfilePicture(input?: ResetAccountProfilePictureInput, options?: RequestOptions): Promise<ResetAccountProfilePictureOutput>
 ```
 `DELETE /v1/account/profile-picture`
 
@@ -173,7 +173,7 @@ photon.account.delete(input: DeleteAccountInput | None = None, *, options: Reque
 **[Remove profile picture](/api-client/sdk/account/reset-profile-picture)**
 
 ```python Python
-photon.account.reset_profile_picture(input: ResetAccountProfilePictureInput, *, options: RequestOptions | None = None) -> models.Account
+photon.account.reset_profile_picture(input: ResetAccountProfilePictureInput | None = None, *, options: RequestOptions | None = None,) -> models.Account
 ```
 `DELETE /v1/account/profile-picture`
 
@@ -224,7 +224,7 @@ client.get_oauth_grant(grant_id: String).await -> Result<ResponseValue<types::OA
 **[Create Account Service Key](/api-client/sdk/account/create-account-service-key)**
 
 ```rust Rust
-client.create_account_service_key(idempotency_key: String, body: &types::CreateAccountServiceKeyRequest).await -> Result<ResponseValue<types::CreateAccountServiceKeyResponse>, Error<CreateAccountServiceKeyError>>
+client.create_account_service_key(params: Option<CreateAccountServiceKeyParams>, body: &types::CreateAccountServiceKeyRequest).await -> Result<ResponseValue<types::CreateAccountServiceKeyResponse>, Error<CreateAccountServiceKeyError>>
 ```
 `POST /v1/account/service-keys`
 
@@ -238,14 +238,14 @@ client.create_account_profile_picture_upload(body: &types::ProfilePictureUploadR
 **[Commit profile picture](/api-client/sdk/account/commit-profile-picture)**
 
 ```rust Rust
-client.commit_account_profile_picture(idempotency_key: String, body: &types::CommitAccountProfilePictureRequest).await -> Result<ResponseValue<types::Account>, Error<CommitAccountProfilePictureError>>
+client.commit_account_profile_picture(body: &types::CommitAccountProfilePictureRequest).await -> Result<ResponseValue<types::Account>, Error<CommitAccountProfilePictureError>>
 ```
 `PUT /v1/account/profile-picture`
 
 **[Update account](/api-client/sdk/account/update)**
 
 ```rust Rust
-client.update_account(idempotency_key: String, body: &types::UpdateAccountRequest).await -> Result<ResponseValue<types::Account>, Error<UpdateAccountError>>
+client.update_account(body: &types::UpdateAccountRequest).await -> Result<ResponseValue<types::Account>, Error<UpdateAccountError>>
 ```
 `PATCH /v1/account`
 
@@ -266,14 +266,14 @@ client.delete_account().await -> Result<ResponseValue<types::Account>, Error<Del
 **[Remove profile picture](/api-client/sdk/account/reset-profile-picture)**
 
 ```rust Rust
-client.reset_account_profile_picture(idempotency_key: String).await -> Result<ResponseValue<types::Account>, Error<ResetAccountProfilePictureError>>
+client.reset_account_profile_picture().await -> Result<ResponseValue<types::Account>, Error<ResetAccountProfilePictureError>>
 ```
 `DELETE /v1/account/profile-picture`
 
 **[Revoke Account Service Key](/api-client/sdk/account/revoke-account-service-key)**
 
 ```rust Rust
-client.revoke_account_service_key(idempotency_key: String, service_key_id: String).await -> Result<ResponseValue<types::RevokeAccountServiceKeyResponse>, Error<RevokeAccountServiceKeyError>>
+client.revoke_account_service_key(service_key_id: String).await -> Result<ResponseValue<types::RevokeAccountServiceKeyResponse>, Error<RevokeAccountServiceKeyError>>
 ```
 `DELETE /v1/account/service-keys/{serviceKeyId}`
 
@@ -359,7 +359,7 @@ client.Account.Delete(ctx context.Context, opts ...RequestOption) (*Account, err
 **[Remove profile picture](/api-client/sdk/account/reset-profile-picture)**
 
 ```go Go
-client.Account.ResetProfilePicture(ctx context.Context, params *ResetAccountProfilePictureParams, opts ...RequestOption) (*Account, error)
+client.Account.ResetProfilePicture(ctx context.Context, opts ...RequestOption) (*Account, error)
 ```
 `DELETE /v1/account/profile-picture`
 
@@ -486,7 +486,7 @@ Scopes the user granted.
 
 
 
-<ResponseField name="secret" type={"string"} required>
+<ResponseField name="secret" type={"string | null"} required>
 
 </ResponseField>
 

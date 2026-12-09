@@ -131,19 +131,18 @@ _ = result
 <ResponseExample>
 ```json 201
 {
-  "apiKey": {
-    "apiKeyId": "string",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "createdByAccountId": "string",
-    "expiresAt": null,
-    "name": "string",
-    "permissions": [
-      "string"
-    ],
-    "permissionsUpdatedAt": null,
-    "projectId": "string",
-    "revokedAt": null
-  },
+  "apiKeyId": "string",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "createdByAccountId": "string",
+  "expiresAt": null,
+  "managedBy": null,
+  "name": "string",
+  "permissions": [
+    "string"
+  ],
+  "permissionsUpdatedAt": null,
+  "projectId": "string",
+  "revokedAt": null,
   "secret": null
 }
 ```
@@ -184,9 +183,45 @@ What the key may do: one or more permissions from the list, where order and repe
 
 **`201`** The created key, with its display-once secret on initial creation or null on an idempotent replay. A client that lost the first response must recreate the key. CreateProjectApiKeyResponse
 
-Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="apiKey" type={"ApiKey"} required>
+<ResponseField name="apiKeyId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdByAccountId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this key, or null. A managed key can't be renamed, have its permissions updated or be revoked here; those requests return 409 API_KEY_MANAGED. It is always null on the key a create returns.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="permissions" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="permissionsUpdatedAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="revokedAt" type={"string (date-time) | null"} required>
 
 </ResponseField>
 

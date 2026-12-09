@@ -16,17 +16,17 @@ photon.organizations.getTenDlcBrandOtp(input: GetTenDlcBrandOtpInput, options?: 
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.get_ten_dlc_brand_otp(input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.GetTenDlcBrandOtpResponse
+photon.organizations.get_ten_dlc_brand_otp(input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_ten_dlc_brand_otp(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::GetTenDlcBrandOtpResponse>, Error<GetTenDlcBrandOtpError>>
+client.get_ten_dlc_brand_otp(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<GetTenDlcBrandOtpError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Organizations.GetTenDlcBrandOtp(ctx context.Context, params *GetTenDlcBrandOtpParams, opts ...RequestOption) (*GetTenDlcBrandOtpResponse, error)
+client.Organizations.GetTenDlcBrandOtp(ctx context.Context, params *GetTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error)
 ```
 </Tab>
 </Tabs>
@@ -105,14 +105,12 @@ _ = result
 <ResponseExample>
 ```json 200
 {
-  "data": {
-    "attemptsRemaining": 0,
-    "brandId": "string",
-    "expiresAt": "2026-01-01T00:00:00.000Z",
-    "phoneLast4": "string",
-    "retryAfterSeconds": 0,
-    "status": "not_requested"
-  }
+  "attemptsRemaining": 0,
+  "brandId": "string",
+  "expiresAt": "2026-01-01T00:00:00.000Z",
+  "phoneLast4": "string",
+  "retryAfterSeconds": 0,
+  "status": "not_requested"
 }
 ```
 
@@ -135,11 +133,31 @@ The organization that owns the brand registration.
 
 ## Returns
 
-**`200`** The redacted OTP status. GetTenDlcBrandOtpResponse
+**`200`** The redacted OTP status. TenDlcBrandOtp
 
 Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="data" type={"TenDlcBrandOtp"} required>
+<ResponseField name="attemptsRemaining" type={"integer"}>
+
+</ResponseField>
+
+<ResponseField name="brandId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="phoneLast4" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="retryAfterSeconds" type={"integer"}>
+
+</ResponseField>
+
+<ResponseField name="status" type={"TenDlcBrandOtpStatus"} required>
 
 </ResponseField>
 

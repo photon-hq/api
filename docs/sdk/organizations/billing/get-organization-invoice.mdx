@@ -1,0 +1,212 @@
+---
+title: "Get an organization invoice"
+icon: arrow-down-left
+description: "Get an organization invoice: getOrganizationInvoice in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organizationId}/billing/invoices/{invoiceId}`
+
+Returns a single invoice belonging to the selected organization. Does not make a payment.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.getOrganizationInvoice(input: GetOrganizationInvoiceInput, options?: RequestOptions): Promise<GetOrganizationInvoiceOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.get_organization_invoice(input: GetOrganizationInvoiceInput, *, options: RequestOptions | None = None) -> models.BillingInvoice
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_organization_invoice(organization_id: String, invoice_id: String).await -> Result<ResponseValue<types::BillingInvoice>, Error<GetOrganizationInvoiceError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.GetOrganizationInvoice(ctx context.Context, params *GetOrganizationInvoiceParams, opts ...RequestOption) (*BillingInvoice, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.getOrganizationInvoice({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+    invoiceId: "pho_inv_7tn0tgten9ptznmjmzmkmnknnj",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import GetOrganizationInvoiceInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.get_organization_invoice(
+    GetOrganizationInvoiceInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+            "invoiceId": "pho_inv_7tn0tgten9ptznmjmzmkmnknnj",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_organization_invoice(
+        "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(),
+        "pho_inv_7tn0tgten9ptznmjmzmkmnknnj".to_owned(),
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.GetOrganizationInvoice(ctx, &photonapi.GetOrganizationInvoiceParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+	InvoiceID: "pho_inv_7tn0tgten9ptznmjmzmkmnknnj",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "amountDueCents": 0,
+  "currency": "string",
+  "dueAt": null,
+  "id": "string",
+  "issuedAt": null,
+  "kind": "subscription",
+  "number": "string",
+  "pageUrl": null,
+  "paymentActionRequired": true,
+  "paymentFailed": true,
+  "pdfUrl": null,
+  "status": "draft",
+  "subjects": [
+    {
+      "projectId": "string",
+      "type": "project"
+    }
+  ],
+  "totalCents": 0
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+<ParamField path="invoiceId" type={"string"} required>
+Invoice id.
+</ParamField>
+
+
+## Returns
+
+**`200`** The requested invoice. BillingInvoice
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="amountDueCents" type={"integer"} required>
+Amount remaining to pay in cents after partial payments and credit.
+</ResponseField>
+
+<ResponseField name="currency" type={"string"} required>
+ISO 4217 uppercase currency code, e.g. USD.
+</ResponseField>
+
+<ResponseField name="dueAt" type={"string (date-time) | null"} required>
+When payment is due, or null.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable Photon invoice identifier.
+</ResponseField>
+
+<ResponseField name="issuedAt" type={"string (date-time) | null"} required>
+When the invoice was issued, or null for drafts.
+</ResponseField>
+
+<ResponseField name="kind" type={"BillingInvoiceKind"} required>
+What produced the invoice.
+</ResponseField>
+
+<ResponseField name="number" type={"string"} required>
+Human-readable invoice number.
+</ResponseField>
+
+<ResponseField name="pageUrl" type={"string (uri) | null"} required>
+Public invoice page URL for send_invoice organizations once finalized, or null.
+</ResponseField>
+
+<ResponseField name="paymentActionRequired" type={"boolean"} required>
+Whether payment awaits customer authentication (3DS). Create a payment session to complete it.
+</ResponseField>
+
+<ResponseField name="paymentFailed" type={"boolean"} required>
+Whether the latest attempt to collect payment failed. Independent of status: a failed invoice is not_due until its due date passes, then overdue.
+</ResponseField>
+
+<ResponseField name="pdfUrl" type={"string (uri) | null"} required>
+Authenticated URL to download the invoice PDF once generated, or null.
+</ResponseField>
+
+<ResponseField name="status" type={"BillingInvoiceStatus"} required>
+Where the invoice stands for the customer. An invoice page is never a draft's.
+</ResponseField>
+
+<ResponseField name="subjects" type={"array of BillingSubject"} required>
+Deduplicated billing subjects (organization and/or projects) appearing on this invoice.
+</ResponseField>
+
+<ResponseField name="totalCents" type={"integer"} required>
+Invoice total in cents.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

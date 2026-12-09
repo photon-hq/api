@@ -25,6 +25,7 @@ import {
   type RequestOptions,
   type SdkFunction,
 } from "./rpc.generated.js";
+import { invokeWithTelemetry } from "./telemetry.js";
 import { multipartRelated } from "./uploads.js";
 
 export interface PhotonOptions {
@@ -48,6 +49,12 @@ export interface PhotonOptions {
    * the type says.
    */
   strictResponseValidation?: boolean;
+  /**
+   * Emit OpenTelemetry spans and attach the active trace context when a global
+   * `TracerProvider` is registered (default `true`). Pass `false` to disable
+   * SDK telemetry.
+   */
+  telemetry?: boolean;
 }
 
 interface HeyApiResult {
@@ -67,8 +74,11 @@ export class Photon {
 
   readonly #strictResponseValidation: boolean;
 
+  readonly #telemetry: boolean;
+
   constructor(options: PhotonOptions = {}) {
     this.#strictResponseValidation = options.strictResponseValidation ?? false;
+    this.#telemetry = options.telemetry ?? true;
     this.#client = createClient({
       baseUrl: options.baseUrl ?? DEFAULT_BASE_URL,
       fetch: createPhotonFetch(options),
@@ -113,7 +123,19 @@ export class Photon {
     this.raw = namespaces.raw;
   }
 
-  async #invoke<Input, Output>(
+  #invoke<Input, Output>(
+    operationId: string,
+    sdkFunction: SdkFunction,
+    outputSchemas: OutputSchemas<Output>,
+    input: Input | undefined,
+    requestOptions: RequestOptions | undefined,
+  ): Promise<RawResponse<Output>> {
+    return invokeWithTelemetry(this.#telemetry, operationId, input, (resolvedInput) =>
+      this.#execute(operationId, sdkFunction, outputSchemas, resolvedInput, requestOptions),
+    );
+  }
+
+  async #execute<Input, Output>(
     operationId: string,
     sdkFunction: SdkFunction,
     outputSchemas: OutputSchemas<Output>,

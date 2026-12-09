@@ -7,33 +7,61 @@ description: "The Billing resource in the TypeScript, Python, Rust and Go client
 
 <Tabs>
 <Tab title="TypeScript">
-**[List credit activity](/api-client/sdk/organizations/billing/list-credit-activity)**
+**[List organization credit transactions](/api-client/sdk/organizations/billing/list-organization-credit-transactions)**
 
 ```typescript TypeScript
-photon.organizations.billing.listCreditActivity(input: ListCreditActivityInput, options?: RequestOptions): Promise<ListCreditActivityOutput>
+photon.organizations.billing.listOrganizationCreditTransactions(input: ListOrganizationCreditTransactionsInput, options?: RequestOptions): Promise<ListOrganizationCreditTransactionsOutput>
 ```
-`GET /v1/organizations/{organizationId}/billing/credit/activity`
+`GET /v1/organizations/{organizationId}/billing/credit-transactions`
 
-**[List invoices](/api-client/sdk/organizations/billing/list-invoices)**
+**[List organization invoices](/api-client/sdk/organizations/billing/list-organization-invoices)**
 
 ```typescript TypeScript
-photon.organizations.billing.listInvoices(input: ListInvoicesInput, options?: RequestOptions): Promise<ListInvoicesOutput>
+photon.organizations.billing.listOrganizationInvoices(input: ListOrganizationInvoicesInput, options?: RequestOptions): Promise<ListOrganizationInvoicesOutput>
 ```
 `GET /v1/organizations/{organizationId}/billing/invoices`
 
-**[Get the project's effective billing terms](/api-client/sdk/organizations/billing/get-effective-terms)**
+**[List organization payment actions](/api-client/sdk/organizations/billing/list-organization-payment-actions)**
 
 ```typescript TypeScript
-photon.organizations.billing.getEffectiveTerms(input: GetEffectiveTermsInput, options?: RequestOptions): Promise<GetEffectiveTermsOutput>
+photon.organizations.billing.listOrganizationPaymentActions(input: ListOrganizationPaymentActionsInput, options?: RequestOptions): Promise<ListOrganizationPaymentActionsOutput>
 ```
-`GET /v1/organizations/{organizationId}/billing/projects/{projectId}/terms`
+`GET /v1/organizations/{organizationId}/billing/payment-actions`
 
-**[Get organization billing overview](/api-client/sdk/organizations/billing/get-organization-billing-overview)**
+**[Get organization billing account](/api-client/sdk/organizations/billing/get-organization-billing-account)**
 
 ```typescript TypeScript
-photon.organizations.billing.getOrganizationBillingOverview(input: GetOrganizationBillingOverviewInput, options?: RequestOptions): Promise<GetOrganizationBillingOverviewOutput>
+photon.organizations.billing.getOrganizationBillingAccount(input: GetOrganizationBillingAccountInput, options?: RequestOptions): Promise<GetOrganizationBillingAccountOutput>
 ```
-`GET /v1/organizations/{organizationId}/billing`
+`GET /v1/organizations/{organizationId}/billing/account`
+
+**[Get organization billing email recipients](/api-client/sdk/organizations/billing/get-organization-billing-contact)**
+
+```typescript TypeScript
+photon.organizations.billing.getOrganizationBillingContact(input: GetOrganizationBillingContactInput, options?: RequestOptions): Promise<GetOrganizationBillingContactOutput>
+```
+`GET /v1/organizations/{organizationId}/billing/contact`
+
+**[Get organization current billing period](/api-client/sdk/organizations/billing/get-organization-billing-current-period)**
+
+```typescript TypeScript
+photon.organizations.billing.getOrganizationBillingCurrentPeriod(input: GetOrganizationBillingCurrentPeriodInput, options?: RequestOptions): Promise<GetOrganizationBillingCurrentPeriodOutput>
+```
+`GET /v1/organizations/{organizationId}/billing/current-period`
+
+**[Get organization billing details](/api-client/sdk/organizations/billing/get-organization-billing-details)**
+
+```typescript TypeScript
+photon.organizations.billing.getOrganizationBillingDetails(input: GetOrganizationBillingDetailsInput, options?: RequestOptions): Promise<GetOrganizationBillingDetailsOutput>
+```
+`GET /v1/organizations/{organizationId}/billing/details`
+
+**[Get organization billing operation](/api-client/sdk/organizations/billing/get-organization-billing-operation)**
+
+```typescript TypeScript
+photon.organizations.billing.getOrganizationBillingOperation(input: GetOrganizationBillingOperationInput, options?: RequestOptions): Promise<GetOrganizationBillingOperationOutput>
+```
+`GET /v1/organizations/{organizationId}/billing/operations/{operationId}`
 
 **[Get organization credit](/api-client/sdk/organizations/billing/get-organization-credit)**
 
@@ -42,6 +70,13 @@ photon.organizations.billing.getOrganizationCredit(input: GetOrganizationCreditI
 ```
 `GET /v1/organizations/{organizationId}/billing/credit`
 
+**[Get an organization invoice](/api-client/sdk/organizations/billing/get-organization-invoice)**
+
+```typescript TypeScript
+photon.organizations.billing.getOrganizationInvoice(input: GetOrganizationInvoiceInput, options?: RequestOptions): Promise<GetOrganizationInvoiceOutput>
+```
+`GET /v1/organizations/{organizationId}/billing/invoices/{invoiceId}`
+
 **[Get organization payment method](/api-client/sdk/organizations/billing/get-organization-payment-method)**
 
 ```typescript TypeScript
@@ -49,492 +84,618 @@ photon.organizations.billing.getOrganizationPaymentMethod(input: GetOrganization
 ```
 `GET /v1/organizations/{organizationId}/billing/payment-method`
 
-**[Get the organization's effective billing terms](/api-client/sdk/organizations/billing/get-organization-terms)**
+**[Get organization subscription](/api-client/sdk/organizations/billing/get-organization-subscription)**
 
 ```typescript TypeScript
-photon.organizations.billing.getOrganizationTerms(input: GetOrganizationTermsInput, options?: RequestOptions): Promise<GetOrganizationTermsOutput>
+photon.organizations.billing.getOrganizationSubscription(input: GetOrganizationSubscriptionInput, options?: RequestOptions): Promise<GetOrganizationSubscriptionOutput>
 ```
-`GET /v1/organizations/{organizationId}/billing/terms`
+`GET /v1/organizations/{organizationId}/billing/subscription`
 
-**[Change plan](/api-client/sdk/organizations/billing/change-plan)**
+**[Create an invoice payment session](/api-client/sdk/organizations/billing/create-organization-invoice-payment-session)**
 
 ```typescript TypeScript
-photon.organizations.billing.changePlan(input: ChangePlanInput, options?: RequestOptions): Promise<ChangePlanOutput>
+photon.organizations.billing.createOrganizationInvoicePaymentSession(input: CreateOrganizationInvoicePaymentSessionInput, options?: RequestOptions): Promise<CreateOrganizationInvoicePaymentSessionOutput>
 ```
-`POST /v1/organizations/{organizationId}/billing/projects/{projectId}/purchase`
+`POST /v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions`
 
-**[Create payment method checkout](/api-client/sdk/organizations/billing/create-organization-payment-method-checkout)**
+**[Create payment method setup session](/api-client/sdk/organizations/billing/create-organization-payment-method-session)**
 
 ```typescript TypeScript
-photon.organizations.billing.createOrganizationPaymentMethodCheckout(input: CreateOrganizationPaymentMethodCheckoutInput, options?: RequestOptions): Promise<CreateOrganizationPaymentMethodCheckoutOutput>
+photon.organizations.billing.createOrganizationPaymentMethodSession(input: CreateOrganizationPaymentMethodSessionInput, options?: RequestOptions): Promise<CreateOrganizationPaymentMethodSessionOutput>
 ```
-`POST /v1/organizations/{organizationId}/billing/checkout`
+`POST /v1/organizations/{organizationId}/billing/payment-method/sessions`
 
-**[Preview an organization billing change](/api-client/sdk/organizations/billing/preview-organization-change)**
+**[Preview an organization billing change](/api-client/sdk/organizations/billing/preview-organization-billing-change)**
 
 ```typescript TypeScript
-photon.organizations.billing.previewOrganizationChange(input: PreviewOrganizationChangeInput, options?: RequestOptions): Promise<PreviewOrganizationChangeOutput>
+photon.organizations.billing.previewOrganizationBillingChange(input: PreviewOrganizationBillingChangeInput, options?: RequestOptions): Promise<PreviewOrganizationBillingChangeOutput>
 ```
 `POST /v1/organizations/{organizationId}/billing/preview`
 
-**[Preview a project billing change](/api-client/sdk/organizations/billing/preview-project-change)**
+**[Set organization billing email recipients](/api-client/sdk/organizations/billing/set-organization-billing-contact)**
 
 ```typescript TypeScript
-photon.organizations.billing.previewProjectChange(input: PreviewProjectChangeInput, options?: RequestOptions): Promise<PreviewProjectChangeOutput>
+photon.organizations.billing.setOrganizationBillingContact(input: SetOrganizationBillingContactInput, options?: RequestOptions): Promise<SetOrganizationBillingContactOutput>
 ```
-`POST /v1/organizations/{organizationId}/billing/projects/{projectId}/preview`
+`PUT /v1/organizations/{organizationId}/billing/contact`
+
+**[Update organization billing details](/api-client/sdk/organizations/billing/update-organization-billing-details)**
+
+```typescript TypeScript
+photon.organizations.billing.updateOrganizationBillingDetails(input: UpdateOrganizationBillingDetailsInput, options?: RequestOptions): Promise<UpdateOrganizationBillingDetailsOutput>
+```
+`PATCH /v1/organizations/{organizationId}/billing/details`
 
 </Tab>
 <Tab title="Python">
-**[List credit activity](/api-client/sdk/organizations/billing/list-credit-activity)**
+**[List organization credit transactions](/api-client/sdk/organizations/billing/list-organization-credit-transactions)**
 
 ```python Python
-photon.organizations.billing.list_credit_activity(input: ListCreditActivityInput, *, options: RequestOptions | None = None) -> models.ListCreditActivityResponse
+photon.organizations.billing.list_organization_credit_transactions(input: ListOrganizationCreditTransactionsInput, *, options: RequestOptions | None = None,) -> models.ListOrganizationCreditTransactionsResponse
 ```
-`GET /v1/organizations/{organizationId}/billing/credit/activity`
+`GET /v1/organizations/{organizationId}/billing/credit-transactions`
 
-**[List invoices](/api-client/sdk/organizations/billing/list-invoices)**
+**[List organization invoices](/api-client/sdk/organizations/billing/list-organization-invoices)**
 
 ```python Python
-photon.organizations.billing.list_invoices(input: ListInvoicesInput, *, options: RequestOptions | None = None) -> models.ListInvoicesResponse
+photon.organizations.billing.list_organization_invoices(input: ListOrganizationInvoicesInput, *, options: RequestOptions | None = None) -> models.ListOrganizationInvoicesResponse
 ```
 `GET /v1/organizations/{organizationId}/billing/invoices`
 
-**[Get the project's effective billing terms](/api-client/sdk/organizations/billing/get-effective-terms)**
+**[List organization payment actions](/api-client/sdk/organizations/billing/list-organization-payment-actions)**
 
 ```python Python
-photon.organizations.billing.get_effective_terms(input: GetEffectiveTermsInput, *, options: RequestOptions | None = None) -> models.GetEffectiveTermsResponse
+photon.organizations.billing.list_organization_payment_actions(input: ListOrganizationPaymentActionsInput, *, options: RequestOptions | None = None) -> models.ListOrganizationPaymentActionsResponse
 ```
-`GET /v1/organizations/{organizationId}/billing/projects/{projectId}/terms`
+`GET /v1/organizations/{organizationId}/billing/payment-actions`
 
-**[Get organization billing overview](/api-client/sdk/organizations/billing/get-organization-billing-overview)**
+**[Get organization billing account](/api-client/sdk/organizations/billing/get-organization-billing-account)**
 
 ```python Python
-photon.organizations.billing.get_organization_billing_overview(input: GetOrganizationBillingOverviewInput, *, options: RequestOptions | None = None) -> models.GetOrganizationBillingOverviewResponse
+photon.organizations.billing.get_organization_billing_account(input: GetOrganizationBillingAccountInput, *, options: RequestOptions | None = None) -> models.OrganizationBillingAccount
 ```
-`GET /v1/organizations/{organizationId}/billing`
+`GET /v1/organizations/{organizationId}/billing/account`
+
+**[Get organization billing email recipients](/api-client/sdk/organizations/billing/get-organization-billing-contact)**
+
+```python Python
+photon.organizations.billing.get_organization_billing_contact(input: GetOrganizationBillingContactInput, *, options: RequestOptions | None = None) -> models.BillingContact
+```
+`GET /v1/organizations/{organizationId}/billing/contact`
+
+**[Get organization current billing period](/api-client/sdk/organizations/billing/get-organization-billing-current-period)**
+
+```python Python
+photon.organizations.billing.get_organization_billing_current_period(input: GetOrganizationBillingCurrentPeriodInput, *, options: RequestOptions | None = None,) -> models.OrganizationBillingPeriod
+```
+`GET /v1/organizations/{organizationId}/billing/current-period`
+
+**[Get organization billing details](/api-client/sdk/organizations/billing/get-organization-billing-details)**
+
+```python Python
+photon.organizations.billing.get_organization_billing_details(input: GetOrganizationBillingDetailsInput, *, options: RequestOptions | None = None) -> models.BillingDetails
+```
+`GET /v1/organizations/{organizationId}/billing/details`
+
+**[Get organization billing operation](/api-client/sdk/organizations/billing/get-organization-billing-operation)**
+
+```python Python
+photon.organizations.billing.get_organization_billing_operation(input: GetOrganizationBillingOperationInput, *, options: RequestOptions | None = None) -> models.BillingOperation
+```
+`GET /v1/organizations/{organizationId}/billing/operations/{operationId}`
 
 **[Get organization credit](/api-client/sdk/organizations/billing/get-organization-credit)**
 
 ```python Python
-photon.organizations.billing.get_organization_credit(input: GetOrganizationCreditInput, *, options: RequestOptions | None = None) -> models.GetOrganizationCreditResponse
+photon.organizations.billing.get_organization_credit(input: GetOrganizationCreditInput, *, options: RequestOptions | None = None) -> models.OrganizationBillingCredit
 ```
 `GET /v1/organizations/{organizationId}/billing/credit`
+
+**[Get an organization invoice](/api-client/sdk/organizations/billing/get-organization-invoice)**
+
+```python Python
+photon.organizations.billing.get_organization_invoice(input: GetOrganizationInvoiceInput, *, options: RequestOptions | None = None) -> models.BillingInvoice
+```
+`GET /v1/organizations/{organizationId}/billing/invoices/{invoiceId}`
 
 **[Get organization payment method](/api-client/sdk/organizations/billing/get-organization-payment-method)**
 
 ```python Python
-photon.organizations.billing.get_organization_payment_method(input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None) -> models.GetOrganizationPaymentMethodResponse
+photon.organizations.billing.get_organization_payment_method(input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None) -> models.OrganizationBillingPaymentMethod
 ```
 `GET /v1/organizations/{organizationId}/billing/payment-method`
 
-**[Get the organization's effective billing terms](/api-client/sdk/organizations/billing/get-organization-terms)**
+**[Get organization subscription](/api-client/sdk/organizations/billing/get-organization-subscription)**
 
 ```python Python
-photon.organizations.billing.get_organization_terms(input: GetOrganizationTermsInput, *, options: RequestOptions | None = None) -> models.GetOrganizationTermsResponse
+photon.organizations.billing.get_organization_subscription(input: GetOrganizationSubscriptionInput, *, options: RequestOptions | None = None) -> models.BillingSubscription
 ```
-`GET /v1/organizations/{organizationId}/billing/terms`
+`GET /v1/organizations/{organizationId}/billing/subscription`
 
-**[Change plan](/api-client/sdk/organizations/billing/change-plan)**
+**[Create an invoice payment session](/api-client/sdk/organizations/billing/create-organization-invoice-payment-session)**
 
 ```python Python
-photon.organizations.billing.change_plan(input: ChangePlanInput, *, options: RequestOptions | None = None) -> models.TerminalBillingOperation | models.PendingBillingOperation
+photon.organizations.billing.create_organization_invoice_payment_session(input: CreateOrganizationInvoicePaymentSessionInput, *, options: RequestOptions | None = None,) -> models.BillingHostedSession
 ```
-`POST /v1/organizations/{organizationId}/billing/projects/{projectId}/purchase`
+`POST /v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions`
 
-**[Create payment method checkout](/api-client/sdk/organizations/billing/create-organization-payment-method-checkout)**
+**[Create payment method setup session](/api-client/sdk/organizations/billing/create-organization-payment-method-session)**
 
 ```python Python
-photon.organizations.billing.create_organization_payment_method_checkout(input: CreateOrganizationPaymentMethodCheckoutInput, *, options: RequestOptions | None = None,) -> models.CreateOrganizationPaymentMethodCheckoutResponse
+photon.organizations.billing.create_organization_payment_method_session(input: CreateOrganizationPaymentMethodSessionInput, *, options: RequestOptions | None = None,) -> models.BillingHostedSession
 ```
-`POST /v1/organizations/{organizationId}/billing/checkout`
+`POST /v1/organizations/{organizationId}/billing/payment-method/sessions`
 
-**[Preview an organization billing change](/api-client/sdk/organizations/billing/preview-organization-change)**
+**[Preview an organization billing change](/api-client/sdk/organizations/billing/preview-organization-billing-change)**
 
 ```python Python
-photon.organizations.billing.preview_organization_change(input: PreviewOrganizationChangeInput, *, options: RequestOptions | None = None) -> models.PreviewOrganizationChangeResponse
+photon.organizations.billing.preview_organization_billing_change(input: PreviewOrganizationBillingChangeInput, *, options: RequestOptions | None = None) -> models.BillingChangePreview
 ```
 `POST /v1/organizations/{organizationId}/billing/preview`
 
-**[Preview a project billing change](/api-client/sdk/organizations/billing/preview-project-change)**
+**[Set organization billing email recipients](/api-client/sdk/organizations/billing/set-organization-billing-contact)**
 
 ```python Python
-photon.organizations.billing.preview_project_change(input: PreviewProjectChangeInput, *, options: RequestOptions | None = None) -> models.PreviewProjectChangeResponse
+photon.organizations.billing.set_organization_billing_contact(input: SetOrganizationBillingContactInput, *, options: RequestOptions | None = None) -> models.BillingContact
 ```
-`POST /v1/organizations/{organizationId}/billing/projects/{projectId}/preview`
+`PUT /v1/organizations/{organizationId}/billing/contact`
+
+**[Update organization billing details](/api-client/sdk/organizations/billing/update-organization-billing-details)**
+
+```python Python
+photon.organizations.billing.update_organization_billing_details(input: UpdateOrganizationBillingDetailsInput, *, options: RequestOptions | None = None) -> models.BillingDetails
+```
+`PATCH /v1/organizations/{organizationId}/billing/details`
 
 </Tab>
 <Tab title="Rust">
-**[List credit activity](/api-client/sdk/organizations/billing/list-credit-activity)**
+**[List organization credit transactions](/api-client/sdk/organizations/billing/list-organization-credit-transactions)**
 
 ```rust Rust
-client.list_credit_activity(organization_id: String, params: Option<ListCreditActivityParams>).await -> Result<ResponseValue<types::ListCreditActivityResponse>, Error<ListCreditActivityError>>
+client.list_organization_credit_transactions(organization_id: String, params: Option<ListOrganizationCreditTransactionsParams>).await -> Result<ResponseValue<types::ListOrganizationCreditTransactionsResponse>, Error<ListOrganizationCreditTransactionsError>>
 ```
-`GET /v1/organizations/{organizationId}/billing/credit/activity`
+`GET /v1/organizations/{organizationId}/billing/credit-transactions`
 
-**[List invoices](/api-client/sdk/organizations/billing/list-invoices)**
+**[List organization invoices](/api-client/sdk/organizations/billing/list-organization-invoices)**
 
 ```rust Rust
-client.list_invoices(organization_id: String, params: Option<ListInvoicesParams>).await -> Result<ResponseValue<types::ListInvoicesResponse>, Error<ListInvoicesError>>
+client.list_organization_invoices(organization_id: String, params: Option<ListOrganizationInvoicesParams>).await -> Result<ResponseValue<types::ListOrganizationInvoicesResponse>, Error<ListOrganizationInvoicesError>>
 ```
 `GET /v1/organizations/{organizationId}/billing/invoices`
 
-**[Get the project's effective billing terms](/api-client/sdk/organizations/billing/get-effective-terms)**
+**[List organization payment actions](/api-client/sdk/organizations/billing/list-organization-payment-actions)**
 
 ```rust Rust
-client.get_effective_terms(organization_id: String, project_id: String).await -> Result<ResponseValue<types::GetEffectiveTermsResponse>, Error<GetEffectiveTermsError>>
+client.list_organization_payment_actions(organization_id: String, params: Option<ListOrganizationPaymentActionsParams>).await -> Result<ResponseValue<types::ListOrganizationPaymentActionsResponse>, Error<ListOrganizationPaymentActionsError>>
 ```
-`GET /v1/organizations/{organizationId}/billing/projects/{projectId}/terms`
+`GET /v1/organizations/{organizationId}/billing/payment-actions`
 
-**[Get organization billing overview](/api-client/sdk/organizations/billing/get-organization-billing-overview)**
+**[Get organization billing account](/api-client/sdk/organizations/billing/get-organization-billing-account)**
 
 ```rust Rust
-client.get_organization_billing_overview(organization_id: String).await -> Result<ResponseValue<types::GetOrganizationBillingOverviewResponse>, Error<GetOrganizationBillingOverviewError>>
+client.get_organization_billing_account(organization_id: String).await -> Result<ResponseValue<types::OrganizationBillingAccount>, Error<GetOrganizationBillingAccountError>>
 ```
-`GET /v1/organizations/{organizationId}/billing`
+`GET /v1/organizations/{organizationId}/billing/account`
+
+**[Get organization billing email recipients](/api-client/sdk/organizations/billing/get-organization-billing-contact)**
+
+```rust Rust
+client.get_organization_billing_contact(organization_id: String).await -> Result<ResponseValue<types::BillingContact>, Error<GetOrganizationBillingContactError>>
+```
+`GET /v1/organizations/{organizationId}/billing/contact`
+
+**[Get organization current billing period](/api-client/sdk/organizations/billing/get-organization-billing-current-period)**
+
+```rust Rust
+client.get_organization_billing_current_period(organization_id: String).await -> Result<ResponseValue<types::OrganizationBillingPeriod>, Error<GetOrganizationBillingCurrentPeriodError>>
+```
+`GET /v1/organizations/{organizationId}/billing/current-period`
+
+**[Get organization billing details](/api-client/sdk/organizations/billing/get-organization-billing-details)**
+
+```rust Rust
+client.get_organization_billing_details(organization_id: String).await -> Result<ResponseValue<types::BillingDetails>, Error<GetOrganizationBillingDetailsError>>
+```
+`GET /v1/organizations/{organizationId}/billing/details`
+
+**[Get organization billing operation](/api-client/sdk/organizations/billing/get-organization-billing-operation)**
+
+```rust Rust
+client.get_organization_billing_operation(organization_id: String, operation_id: String).await -> Result<ResponseValue<types::BillingOperation>, Error<GetOrganizationBillingOperationError>>
+```
+`GET /v1/organizations/{organizationId}/billing/operations/{operationId}`
 
 **[Get organization credit](/api-client/sdk/organizations/billing/get-organization-credit)**
 
 ```rust Rust
-client.get_organization_credit(organization_id: String).await -> Result<ResponseValue<types::GetOrganizationCreditResponse>, Error<GetOrganizationCreditError>>
+client.get_organization_credit(organization_id: String).await -> Result<ResponseValue<types::OrganizationBillingCredit>, Error<GetOrganizationCreditError>>
 ```
 `GET /v1/organizations/{organizationId}/billing/credit`
+
+**[Get an organization invoice](/api-client/sdk/organizations/billing/get-organization-invoice)**
+
+```rust Rust
+client.get_organization_invoice(organization_id: String, invoice_id: String).await -> Result<ResponseValue<types::BillingInvoice>, Error<GetOrganizationInvoiceError>>
+```
+`GET /v1/organizations/{organizationId}/billing/invoices/{invoiceId}`
 
 **[Get organization payment method](/api-client/sdk/organizations/billing/get-organization-payment-method)**
 
 ```rust Rust
-client.get_organization_payment_method(organization_id: String).await -> Result<ResponseValue<types::GetOrganizationPaymentMethodResponse>, Error<GetOrganizationPaymentMethodError>>
+client.get_organization_payment_method(organization_id: String).await -> Result<ResponseValue<types::OrganizationBillingPaymentMethod>, Error<GetOrganizationPaymentMethodError>>
 ```
 `GET /v1/organizations/{organizationId}/billing/payment-method`
 
-**[Get the organization's effective billing terms](/api-client/sdk/organizations/billing/get-organization-terms)**
+**[Get organization subscription](/api-client/sdk/organizations/billing/get-organization-subscription)**
 
 ```rust Rust
-client.get_organization_terms(organization_id: String).await -> Result<ResponseValue<types::GetOrganizationTermsResponse>, Error<GetOrganizationTermsError>>
+client.get_organization_subscription(organization_id: String).await -> Result<ResponseValue<types::BillingSubscription>, Error<GetOrganizationSubscriptionError>>
 ```
-`GET /v1/organizations/{organizationId}/billing/terms`
+`GET /v1/organizations/{organizationId}/billing/subscription`
 
-**[Change plan](/api-client/sdk/organizations/billing/change-plan)**
+**[Create an invoice payment session](/api-client/sdk/organizations/billing/create-organization-invoice-payment-session)**
 
 ```rust Rust
-client.change_plan(organization_id: String, project_id: String, params: Option<ChangePlanParams>, body: &types::ChangePlanRequest).await -> Result<ResponseValue<ChangePlanResponse>, Error<ChangePlanError>>
+client.create_organization_invoice_payment_session(organization_id: String, invoice_id: String, body: Option<&types::BillingInvoicePaymentSessionRequest>).await -> Result<ResponseValue<types::BillingHostedSession>, Error<CreateOrganizationInvoicePaymentSessionError>>
 ```
-`POST /v1/organizations/{organizationId}/billing/projects/{projectId}/purchase`
+`POST /v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions`
 
-**[Create payment method checkout](/api-client/sdk/organizations/billing/create-organization-payment-method-checkout)**
+**[Create payment method setup session](/api-client/sdk/organizations/billing/create-organization-payment-method-session)**
 
 ```rust Rust
-client.create_organization_payment_method_checkout(organization_id: String, params: Option<CreateOrganizationPaymentMethodCheckoutParams>).await -> Result<ResponseValue<types::CreateOrganizationPaymentMethodCheckoutResponse>, Error<CreateOrganizationPaymentMethodCheckoutError>>
+client.create_organization_payment_method_session(organization_id: String, params: Option<CreateOrganizationPaymentMethodSessionParams>).await -> Result<ResponseValue<types::BillingHostedSession>, Error<CreateOrganizationPaymentMethodSessionError>>
 ```
-`POST /v1/organizations/{organizationId}/billing/checkout`
+`POST /v1/organizations/{organizationId}/billing/payment-method/sessions`
 
-**[Preview an organization billing change](/api-client/sdk/organizations/billing/preview-organization-change)**
+**[Preview an organization billing change](/api-client/sdk/organizations/billing/preview-organization-billing-change)**
 
 ```rust Rust
-client.preview_organization_change(organization_id: String, body: &types::PreviewOrganizationChangeRequest).await -> Result<ResponseValue<types::PreviewOrganizationChangeResponse>, Error<PreviewOrganizationChangeError>>
+client.preview_organization_billing_change(organization_id: String, body: &types::OrganizationBillingPreviewRequest).await -> Result<ResponseValue<types::BillingChangePreview>, Error<PreviewOrganizationBillingChangeError>>
 ```
 `POST /v1/organizations/{organizationId}/billing/preview`
 
-**[Preview a project billing change](/api-client/sdk/organizations/billing/preview-project-change)**
+**[Set organization billing email recipients](/api-client/sdk/organizations/billing/set-organization-billing-contact)**
 
 ```rust Rust
-client.preview_project_change(organization_id: String, project_id: String, body: &types::PreviewProjectChangeRequest).await -> Result<ResponseValue<types::PreviewProjectChangeResponse>, Error<PreviewProjectChangeError>>
+client.set_organization_billing_contact(organization_id: String, body: &types::SetOrganizationBillingContactRequest).await -> Result<ResponseValue<types::BillingContact>, Error<SetOrganizationBillingContactError>>
 ```
-`POST /v1/organizations/{organizationId}/billing/projects/{projectId}/preview`
+`PUT /v1/organizations/{organizationId}/billing/contact`
+
+**[Update organization billing details](/api-client/sdk/organizations/billing/update-organization-billing-details)**
+
+```rust Rust
+client.update_organization_billing_details(organization_id: String, body: &types::UpdateOrganizationBillingDetailsRequest).await -> Result<ResponseValue<types::BillingDetails>, Error<UpdateOrganizationBillingDetailsError>>
+```
+`PATCH /v1/organizations/{organizationId}/billing/details`
 
 </Tab>
 <Tab title="Go">
-**[List credit activity](/api-client/sdk/organizations/billing/list-credit-activity)**
+**[List organization credit transactions](/api-client/sdk/organizations/billing/list-organization-credit-transactions)**
 
 ```go Go
-client.Organizations.Billing.ListCreditActivity(ctx context.Context, params *ListCreditActivityParams, opts ...RequestOption) (*ListCreditActivityResponse, error)
+client.Organizations.Billing.ListOrganizationCreditTransactions(ctx context.Context, params *ListOrganizationCreditTransactionsParams, opts ...RequestOption) (*ListOrganizationCreditTransactionsResponse, error)
 ```
-`GET /v1/organizations/{organizationId}/billing/credit/activity`
+`GET /v1/organizations/{organizationId}/billing/credit-transactions`
 
-**[List invoices](/api-client/sdk/organizations/billing/list-invoices)**
+**[List organization invoices](/api-client/sdk/organizations/billing/list-organization-invoices)**
 
 ```go Go
-client.Organizations.Billing.ListInvoices(ctx context.Context, params *ListInvoicesParams, opts ...RequestOption) (*ListInvoicesResponse, error)
+client.Organizations.Billing.ListOrganizationInvoices(ctx context.Context, params *ListOrganizationInvoicesParams, opts ...RequestOption) (*ListOrganizationInvoicesResponse, error)
 ```
 `GET /v1/organizations/{organizationId}/billing/invoices`
 
-**[Get the project's effective billing terms](/api-client/sdk/organizations/billing/get-effective-terms)**
+**[List organization payment actions](/api-client/sdk/organizations/billing/list-organization-payment-actions)**
 
 ```go Go
-client.Organizations.Billing.GetEffectiveTerms(ctx context.Context, params *GetEffectiveTermsParams, opts ...RequestOption) (*GetEffectiveTermsResponse, error)
+client.Organizations.Billing.ListOrganizationPaymentActions(ctx context.Context, params *ListOrganizationPaymentActionsParams, opts ...RequestOption) (*ListOrganizationPaymentActionsResponse, error)
 ```
-`GET /v1/organizations/{organizationId}/billing/projects/{projectId}/terms`
+`GET /v1/organizations/{organizationId}/billing/payment-actions`
 
-**[Get organization billing overview](/api-client/sdk/organizations/billing/get-organization-billing-overview)**
+**[Get organization billing account](/api-client/sdk/organizations/billing/get-organization-billing-account)**
 
 ```go Go
-client.Organizations.Billing.GetOrganizationBillingOverview(ctx context.Context, params *GetOrganizationBillingOverviewParams, opts ...RequestOption) (*GetOrganizationBillingOverviewResponse, error)
+client.Organizations.Billing.GetOrganizationBillingAccount(ctx context.Context, params *GetOrganizationBillingAccountParams, opts ...RequestOption) (*OrganizationBillingAccount, error)
 ```
-`GET /v1/organizations/{organizationId}/billing`
+`GET /v1/organizations/{organizationId}/billing/account`
+
+**[Get organization billing email recipients](/api-client/sdk/organizations/billing/get-organization-billing-contact)**
+
+```go Go
+client.Organizations.Billing.GetOrganizationBillingContact(ctx context.Context, params *GetOrganizationBillingContactParams, opts ...RequestOption) (*BillingContact, error)
+```
+`GET /v1/organizations/{organizationId}/billing/contact`
+
+**[Get organization current billing period](/api-client/sdk/organizations/billing/get-organization-billing-current-period)**
+
+```go Go
+client.Organizations.Billing.GetOrganizationBillingCurrentPeriod(ctx context.Context, params *GetOrganizationBillingCurrentPeriodParams, opts ...RequestOption) (*OrganizationBillingPeriod, error)
+```
+`GET /v1/organizations/{organizationId}/billing/current-period`
+
+**[Get organization billing details](/api-client/sdk/organizations/billing/get-organization-billing-details)**
+
+```go Go
+client.Organizations.Billing.GetOrganizationBillingDetails(ctx context.Context, params *GetOrganizationBillingDetailsParams, opts ...RequestOption) (*BillingDetails, error)
+```
+`GET /v1/organizations/{organizationId}/billing/details`
+
+**[Get organization billing operation](/api-client/sdk/organizations/billing/get-organization-billing-operation)**
+
+```go Go
+client.Organizations.Billing.GetOrganizationBillingOperation(ctx context.Context, params *GetOrganizationBillingOperationParams, opts ...RequestOption) (*BillingOperation, error)
+```
+`GET /v1/organizations/{organizationId}/billing/operations/{operationId}`
 
 **[Get organization credit](/api-client/sdk/organizations/billing/get-organization-credit)**
 
 ```go Go
-client.Organizations.Billing.GetOrganizationCredit(ctx context.Context, params *GetOrganizationCreditParams, opts ...RequestOption) (*GetOrganizationCreditResponse, error)
+client.Organizations.Billing.GetOrganizationCredit(ctx context.Context, params *GetOrganizationCreditParams, opts ...RequestOption) (*OrganizationBillingCredit, error)
 ```
 `GET /v1/organizations/{organizationId}/billing/credit`
+
+**[Get an organization invoice](/api-client/sdk/organizations/billing/get-organization-invoice)**
+
+```go Go
+client.Organizations.Billing.GetOrganizationInvoice(ctx context.Context, params *GetOrganizationInvoiceParams, opts ...RequestOption) (*BillingInvoice, error)
+```
+`GET /v1/organizations/{organizationId}/billing/invoices/{invoiceId}`
 
 **[Get organization payment method](/api-client/sdk/organizations/billing/get-organization-payment-method)**
 
 ```go Go
-client.Organizations.Billing.GetOrganizationPaymentMethod(ctx context.Context, params *GetOrganizationPaymentMethodParams, opts ...RequestOption) (*GetOrganizationPaymentMethodResponse, error)
+client.Organizations.Billing.GetOrganizationPaymentMethod(ctx context.Context, params *GetOrganizationPaymentMethodParams, opts ...RequestOption) (*OrganizationBillingPaymentMethod, error)
 ```
 `GET /v1/organizations/{organizationId}/billing/payment-method`
 
-**[Get the organization's effective billing terms](/api-client/sdk/organizations/billing/get-organization-terms)**
+**[Get organization subscription](/api-client/sdk/organizations/billing/get-organization-subscription)**
 
 ```go Go
-client.Organizations.Billing.GetOrganizationTerms(ctx context.Context, params *GetOrganizationTermsParams, opts ...RequestOption) (*GetOrganizationTermsResponse, error)
+client.Organizations.Billing.GetOrganizationSubscription(ctx context.Context, params *GetOrganizationSubscriptionParams, opts ...RequestOption) (*BillingSubscription, error)
 ```
-`GET /v1/organizations/{organizationId}/billing/terms`
+`GET /v1/organizations/{organizationId}/billing/subscription`
 
-**[Change plan](/api-client/sdk/organizations/billing/change-plan)**
+**[Create an invoice payment session](/api-client/sdk/organizations/billing/create-organization-invoice-payment-session)**
 
 ```go Go
-client.Organizations.Billing.ChangePlan(ctx context.Context, params *ChangePlanParams, opts ...RequestOption) (*ChangePlanResponse, error)
+client.Organizations.Billing.CreateOrganizationInvoicePaymentSession(ctx context.Context, params *CreateOrganizationInvoicePaymentSessionParams, opts ...RequestOption) (*BillingHostedSession, error)
 ```
-`POST /v1/organizations/{organizationId}/billing/projects/{projectId}/purchase`
+`POST /v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions`
 
-**[Create payment method checkout](/api-client/sdk/organizations/billing/create-organization-payment-method-checkout)**
+**[Create payment method setup session](/api-client/sdk/organizations/billing/create-organization-payment-method-session)**
 
 ```go Go
-client.Organizations.Billing.CreateOrganizationPaymentMethodCheckout(ctx context.Context, params *CreateOrganizationPaymentMethodCheckoutParams, opts ...RequestOption) (*CreateOrganizationPaymentMethodCheckoutResponse, error)
+client.Organizations.Billing.CreateOrganizationPaymentMethodSession(ctx context.Context, params *CreateOrganizationPaymentMethodSessionParams, opts ...RequestOption) (*BillingHostedSession, error)
 ```
-`POST /v1/organizations/{organizationId}/billing/checkout`
+`POST /v1/organizations/{organizationId}/billing/payment-method/sessions`
 
-**[Preview an organization billing change](/api-client/sdk/organizations/billing/preview-organization-change)**
+**[Preview an organization billing change](/api-client/sdk/organizations/billing/preview-organization-billing-change)**
 
 ```go Go
-client.Organizations.Billing.PreviewOrganizationChange(ctx context.Context, params *PreviewOrganizationChangeParams, opts ...RequestOption) (*PreviewOrganizationChangeResponse, error)
+client.Organizations.Billing.PreviewOrganizationBillingChange(ctx context.Context, params *PreviewOrganizationBillingChangeParams, opts ...RequestOption) (*BillingChangePreview, error)
 ```
 `POST /v1/organizations/{organizationId}/billing/preview`
 
-**[Preview a project billing change](/api-client/sdk/organizations/billing/preview-project-change)**
+**[Set organization billing email recipients](/api-client/sdk/organizations/billing/set-organization-billing-contact)**
 
 ```go Go
-client.Organizations.Billing.PreviewProjectChange(ctx context.Context, params *PreviewProjectChangeParams, opts ...RequestOption) (*PreviewProjectChangeResponse, error)
+client.Organizations.Billing.SetOrganizationBillingContact(ctx context.Context, params *SetOrganizationBillingContactParams, opts ...RequestOption) (*BillingContact, error)
 ```
-`POST /v1/organizations/{organizationId}/billing/projects/{projectId}/preview`
+`PUT /v1/organizations/{organizationId}/billing/contact`
+
+**[Update organization billing details](/api-client/sdk/organizations/billing/update-organization-billing-details)**
+
+```go Go
+client.Organizations.Billing.UpdateOrganizationBillingDetails(ctx context.Context, params *UpdateOrganizationBillingDetailsParams, opts ...RequestOption) (*BillingDetails, error)
+```
+`PATCH /v1/organizations/{organizationId}/billing/details`
 
 </Tab>
 </Tabs>
 
 ## Models
 
-### ListCreditActivityResponse
+### ListOrganizationCreditTransactionsResponse
 
 
 
-<ResponseField name="entries" type={"array of CreditActivity"} required>
-Newest first.
+<ResponseField name="nextPageToken" type={"string"}>
+Pass as pageToken to read the next page. Absent on the last page.
 </ResponseField>
 
-<ResponseField name="nextPage" type={"integer | null"} required>
-Deprecated: read nextPageToken. Pass as page to read the next page. Null on the last page, and when the request passed pageToken or pageSize.
+<ResponseField name="transactions" type={"array of BillingCreditTransaction"} required>
+Credit ledger transactions, newest first.
+</ResponseField>
+
+
+### ListOrganizationInvoicesResponse
+
+
+
+<ResponseField name="invoices" type={"array of BillingInvoice"} required>
+
 </ResponseField>
 
 <ResponseField name="nextPageToken" type={"string"}>
-Pass as pageToken to read the next page. Omitted on the last page.
+Pass as pageToken to read the next page. Absent on the last page.
 </ResponseField>
 
 
-### ListInvoicesResponse
+### ListOrganizationPaymentActionsResponse
 
 
-
-<ResponseField name="invoices" type={"array of Invoice"} required>
-
-</ResponseField>
-
-<ResponseField name="nextCursor" type={"string | null"} required>
-Deprecated: read nextPageToken, which holds the same token. Pass as cursor to read the next page. Null on the last page.
-</ResponseField>
 
 <ResponseField name="nextPageToken" type={"string"}>
-Pass as pageToken to read the next page. Omitted on the last page.
+Pass as pageToken to read the next page. Absent on the last page.
+</ResponseField>
+
+<ResponseField name="paymentActions" type={"array of BillingPaymentAction"} required>
+Newest first. Empty when no payment awaits authentication.
 </ResponseField>
 
 
-### GetEffectiveTermsResponse
+### OrganizationBillingAccount
 
 
 
-<ResponseField name="subscriptions" type={"array of SubscriptionTerms"} required>
-One entry per category the project holds, by category. Empty means it holds none.
+<ResponseField name="agreement" type={"BillingEnterpriseAgreementTerms | null"} required>
+Enterprise invoice contract terms when collectionMethod is send_invoice; null when charge_automatically.
 </ResponseField>
 
-<ResponseField name="timeZone" type={"string"} required>
-The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
+<ResponseField name="collectionMethod" type={"BillingCollectionMethod"} required>
+How invoices are collected: charge_automatically or send_invoice.
+</ResponseField>
+
+<ResponseField name="organizationId" type={"string"} required>
+Organization this billing account belongs to.
+</ResponseField>
+
+<ResponseField name="purchaseEligibility" type={"BillingPurchaseEligibility"} required>
+
+</ResponseField>
+
+<ResponseField name="standing" type={"BillingStanding"} required>
+Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+</ResponseField>
+
+<ResponseField name="timeZone" type={"string | null"} required>
+Billing IANA time zone when available, or null before billing terms exist.
 </ResponseField>
 
 
-### GetOrganizationBillingOverviewResponse
+### BillingContact
 
 
 
-<ResponseField name="currentPeriod" type={"OrganizationBillingPeriod | null"} required>
-Charges so far this billing period, for an organization that pays by invoice; null for one that pays by card, or while its projects are still being moved to its billing day.
+<ResponseField name="effectiveEmails" type={"array of string (email)"} required>
+Resolved email addresses receiving billing notifications. Empty when none resolves.
 </ResponseField>
 
-<ResponseField name="entitlementsVersion" type={"integer"} required>
-Bumps on every entitlement change for the organization.
+<ResponseField name="recipients" type={"array of BillingContactRecipient"} required>
+Configured recipients. Empty means the default (the Owner).
 </ResponseField>
 
-<ResponseField name="subscription" type={"OrganizationSubscription | null"} required>
-The organization-owned subscription, or null when billing was never opened or has ended.
+<ResponseField name="source" type={"BillingRecipientSource"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time) | null"} required>
+When recipients were last updated, or null if never configured.
 </ResponseField>
 
 
-### GetOrganizationCreditResponse
+### OrganizationBillingPeriod
 
 
-
-<ResponseField name="balanceCents" type={"integer"} required>
-Credit left to offset the organization's next invoices, in cents: on credit notes, and in its wallet, granted to it or purchased. Zero when none is left. An overdrawn wallet can make the balance negative.
-</ResponseField>
 
 <ResponseField name="currency" type={"string"} required>
-ISO currency code.
+ISO 4217 uppercase currency code, e.g. USD.
+</ResponseField>
+
+<ResponseField name="estimatedTotalCents" type={"integer"} required>
+Projected period invoice total if usage stops now, including tax, discounts, and credit.
+</ResponseField>
+
+<ResponseField name="organizationId" type={"string"} required>
+Organization this open billing period belongs to.
+</ResponseField>
+
+<ResponseField name="periodEnd" type={"string (date-time)"} required>
+End of the current billing period.
+</ResponseField>
+
+<ResponseField name="periodStart" type={"string (date-time)"} required>
+Start of the current billing period.
+</ResponseField>
+
+<ResponseField name="transferBalanceCents" type={"integer"} required>
+Unallocated bank-transfer funds that will apply to the next issued invoice.
+</ResponseField>
+
+<ResponseField name="usageCents" type={"integer"} required>
+Metered usage accrued so far this period across the organization and all projects, before tax.
+</ResponseField>
+
+<ResponseField name="usageLimitCents" type={"integer | null"} required>
+Soft usage threshold for the contract, or null when unset.
 </ResponseField>
 
 
-### GetOrganizationPaymentMethodResponse
+### BillingDetails
 
+The organization's billing details, printed under Bill to on future invoices. Unset fields are null.
 
-
-<ResponseField name="agreement" type={"BillingAgreement"} required>
-How the organization pays: self_serve by card, each purchase paid when made; enterprise by invoice on its contract's terms, its purchases added to its next monthly invoice.
+<ResponseField name="addressLine1" type={"string | null"} required>
+First line of the street address, or null when unset.
 </ResponseField>
 
-<ResponseField name="cardOnFile" type={"boolean"} required>
-True once a card is captured for the payer.
+<ResponseField name="addressLine2" type={"string | null"} required>
+Second line of the street address, or null when unset.
 </ResponseField>
 
-<ResponseField name="paymentMethod" type={"PaymentMethod | null"} required>
-Metadata for the default card, or null.
+<ResponseField name="city" type={"string | null"} required>
+City or locality, or null.
 </ResponseField>
 
-<ResponseField name="purchaseRefusal" type={"PurchaseRefusal | null"} required>
-Why the organization can't pay for a purchase now, or null when it can. payment_method_required: add a card first; an organization that pays by invoice never needs one. billing_not_ready: its billing is still being set up; try again shortly. Decide purchases on this, not on cardOnFile.
+<ResponseField name="contactName" type={"string | null"} required>
+Whom invoices are addressed to at the company, or null.
 </ResponseField>
 
-
-### GetOrganizationTermsResponse
-
-
-
-<ResponseField name="subscription" type={"OrganizationSubscriptionTerms | null"} required>
-What one subscription is billed on now. plan is the plan as this subscription has it: its own prices when overridden, each fixed charge at the subscription's price and quantity, and entitlements resolved with overrides. The organization's own subscription, or null when it holds none.
+<ResponseField name="country" type={"string | null"} required>
+ISO 3166-1 alpha-2 uppercase country code, or null.
 </ResponseField>
 
-<ResponseField name="timeZone" type={"string"} required>
-The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
+<ResponseField name="legalName" type={"string | null"} required>
+The company's legal name; invoices show the organization's name when null.
 </ResponseField>
 
-
-### TerminalBillingOperation
-
-
-
-**One of: SucceededBillingOperation**
-
-<ResponseField name="failure" type={"null"} required>
-
+<ResponseField name="legalNumber" type={"string | null"} required>
+The company's registration number, or null.
 </ResponseField>
 
-<ResponseField name="kind" type={"BillingOperationKind"} required>
-
+<ResponseField name="state" type={"string | null"} required>
+State, province, or region, or null.
 </ResponseField>
 
-<ResponseField name="operationId" type={"string"} required>
-Stable handle for this provisioning action.
+<ResponseField name="taxIdentificationNumber" type={"string | null"} required>
+The company's tax ID, such as a VAT number, or null.
 </ResponseField>
 
-<ResponseField name="paymentAction" type={"null"} required>
-
-</ResponseField>
-
-<ResponseField name="resolvedAt" type={"string | null"} required>
-
-</ResponseField>
-
-<ResponseField name="result" type={"BillingOperationResult"} required>
-
-</ResponseField>
-
-<ResponseField name="status" type={"\"succeeded\""} required>
-Terminal. The result is authoritative.
-</ResponseField>
-
-<ResponseField name="submittedAt" type={"string | null"} required>
-
-</ResponseField>
-
-**One of: FailedBillingOperation**
-
-<ResponseField name="failure" type={"BillingOperationFailure"} required>
-
-</ResponseField>
-
-<ResponseField name="kind" type={"BillingOperationKind"} required>
-
-</ResponseField>
-
-<ResponseField name="operationId" type={"string"} required>
-Stable handle for this provisioning action.
-</ResponseField>
-
-<ResponseField name="paymentAction" type={"null"} required>
-
-</ResponseField>
-
-<ResponseField name="resolvedAt" type={"string | null"} required>
-
-</ResponseField>
-
-<ResponseField name="result" type={"null"} required>
-
-</ResponseField>
-
-<ResponseField name="status" type={"\"failed\""} required>
-Terminal. Failure contains a stable code and retryability.
-</ResponseField>
-
-<ResponseField name="submittedAt" type={"string | null"} required>
-
+<ResponseField name="zipcode" type={"string | null"} required>
+Postal code, or null.
 </ResponseField>
 
 
-### PendingBillingOperation
+### BillingOperation
 
+Authoritative ADS-0004 operation state. Poll while pending or requires_action until succeeded or failed.
 
+**One of: PendingBillingOperation**
 
-<ResponseField name="failure" type={"null"} required>
-
-</ResponseField>
-
-<ResponseField name="kind" type={"BillingOperationKind"} required>
+<ResponseField name="completedAt" type={"null"} required>
 
 </ResponseField>
 
-<ResponseField name="operationId" type={"string"} required>
-Stable handle for this provisioning action.
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
 </ResponseField>
 
-<ResponseField name="paymentAction" type={"BillingPaymentAction | null"} required>
-Set while a payment the operation waits for needs the customer's authentication. Completing it within the payment window completes the operation.
-</ResponseField>
-
-<ResponseField name="resolvedAt" type={"null"} required>
+<ResponseField name="error" type={"null"} required>
 
 </ResponseField>
 
-<ResponseField name="result" type={"null"} required>
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
 
 </ResponseField>
 
@@ -542,91 +703,344 @@ Set while a payment the operation waits for needs the customer's authentication.
 Accepted and still executing. Poll the operation route.
 </ResponseField>
 
-<ResponseField name="submittedAt" type={"string | null"} required>
+<ResponseField name="type" type={"BillingOperationType"} required>
 
 </ResponseField>
 
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
 
-### CreateOrganizationPaymentMethodCheckoutResponse
+**One of: RequiresActionBillingOperation**
 
+<ResponseField name="completedAt" type={"null"} required>
 
+</ResponseField>
 
-<ResponseField name="checkoutUrl" type={"string (uri)"} required>
-Hosted Stripe page; send the user here.
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"BillingOperationNextAction"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"requires_action\""} required>
+Waiting for customer payment authentication (e.g. 3DS). Follow nextAction before expiresAt, then continue polling.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+**One of: SucceededBillingOperation**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"BillingOperationResult"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"succeeded\""} required>
+Terminal. The change has applied or been scheduled.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+**One of: FailedBillingOperation**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"BillingOperationError"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+Terminal. Inspect error for code, reason, and retryability.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
 </ResponseField>
 
 
-### PreviewOrganizationChangeResponse
+### OrganizationBillingCredit
+
+
+
+<ResponseField name="balanceCents" type={"integer"} required>
+Available credit balance in cents across credit notes, credit grants, and prepayments.
+</ResponseField>
+
+<ResponseField name="currency" type={"string"} required>
+ISO 4217 uppercase currency code, e.g. USD.
+</ResponseField>
+
+
+### BillingInvoice
+
+
+
+<ResponseField name="amountDueCents" type={"integer"} required>
+Amount remaining to pay in cents after partial payments and credit.
+</ResponseField>
+
+<ResponseField name="currency" type={"string"} required>
+ISO 4217 uppercase currency code, e.g. USD.
+</ResponseField>
+
+<ResponseField name="dueAt" type={"string (date-time) | null"} required>
+When payment is due, or null.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable Photon invoice identifier.
+</ResponseField>
+
+<ResponseField name="issuedAt" type={"string (date-time) | null"} required>
+When the invoice was issued, or null for drafts.
+</ResponseField>
+
+<ResponseField name="kind" type={"BillingInvoiceKind"} required>
+What produced the invoice.
+</ResponseField>
+
+<ResponseField name="number" type={"string"} required>
+Human-readable invoice number.
+</ResponseField>
+
+<ResponseField name="pageUrl" type={"string (uri) | null"} required>
+Public invoice page URL for send_invoice organizations once finalized, or null.
+</ResponseField>
+
+<ResponseField name="paymentActionRequired" type={"boolean"} required>
+Whether payment awaits customer authentication (3DS). Create a payment session to complete it.
+</ResponseField>
+
+<ResponseField name="paymentFailed" type={"boolean"} required>
+Whether the latest attempt to collect payment failed. Independent of status: a failed invoice is not_due until its due date passes, then overdue.
+</ResponseField>
+
+<ResponseField name="pdfUrl" type={"string (uri) | null"} required>
+Authenticated URL to download the invoice PDF once generated, or null.
+</ResponseField>
+
+<ResponseField name="status" type={"BillingInvoiceStatus"} required>
+Where the invoice stands for the customer. An invoice page is never a draft's.
+</ResponseField>
+
+<ResponseField name="subjects" type={"array of BillingSubject"} required>
+Deduplicated billing subjects (organization and/or projects) appearing on this invoice.
+</ResponseField>
+
+<ResponseField name="totalCents" type={"integer"} required>
+Invoice total in cents.
+</ResponseField>
+
+
+### OrganizationBillingPaymentMethod
+
+
+
+<ResponseField name="cardOnFile" type={"boolean"} required>
+True when a card is saved for the organization: its default payment method, or else the first one attached to it.
+</ResponseField>
+
+<ResponseField name="paymentMethod" type={"BillingPaymentMethod | null"} required>
+Metadata for that card, or null.
+</ResponseField>
+
+
+### BillingSubscription
+
+Authoritative live state of a subscription from the billing engine: the summary fields plus active plan pricing, overrides, held fixed charges, coupons, billing period, and timeZone.
+
+<ResponseField name="cancelsAt" type={"string (date-time) | null"} required>
+When this subscription stops renewing without a replacement plan (for example when an organization add-on is turned off at period end), or null. Project subscriptions switch to their category's default plan rather than setting cancelsAt.
+</ResponseField>
+
+<ResponseField name="category" type={"string"} required>
+The category the subscription covers, the same as its plan's: a product category for a project's subscription, organization for the organization's own.
+</ResponseField>
+
+<ResponseField name="collectionMethod" type={"BillingCollectionMethod"} required>
+How invoices are collected: charge_automatically or send_invoice.
+</ResponseField>
+
+<ResponseField name="coupons" type={"array of BillingSubscriptionCoupon"} required>
+Active coupons in redemption order.
+</ResponseField>
+
+<ResponseField name="currentPeriodEnd" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="currentPeriodStart" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="entitlements" type={"array of BillingEntitlement"} required>
+Feature entitlements in effect, ordered by featureKey.
+</ResponseField>
+
+<ResponseField name="heldFixedCharges" type={"array of BillingHeldFixedCharge"} required>
+Units held of each of the plan's fixed charges, ordered by fixedChargeCode.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Subscription identifier, stable across plan changes. Treat it as an opaque string.
+</ResponseField>
+
+<ResponseField name="nextBillingAt" type={"string (date-time)"} required>
+When the next invoice is issued.
+</ResponseField>
+
+<ResponseField name="plan" type={"BillingPlan"} required>
+Billing plan definition and pricing terms. On a subscription, plan carries the prices in effect for it, overrides included; when planSource is override, its id may be a private plan outside the public catalog.
+</ResponseField>
+
+<ResponseField name="planId" type={"string"} required>
+The plan held. Look it up in the plan catalog for its name and published pricing.
+</ResponseField>
+
+<ResponseField name="planSource" type={"BillingPlanSource"} required>
+
+</ResponseField>
+
+<ResponseField name="scheduledPlanChange" type={"BillingScheduledPlanChange | null"} required>
+A downgrade scheduled for the period end, or null. Changing back to the held plan cancels it.
+</ResponseField>
+
+<ResponseField name="standing" type={"BillingStanding"} required>
+Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+</ResponseField>
+
+<ResponseField name="subject" type={"BillingSubject"} required>
+Billing subject (project or organization) that owns subscriptions, charges, or operations.
+</ResponseField>
+
+<ResponseField name="timeZone" type={"string"} required>
+The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+</ResponseField>
+
+
+### BillingHostedSession
+
+
+
+<ResponseField name="url" type={"string (uri)"} required>
+Hosted session URL. Direct the customer to this URL to complete the flow.
+</ResponseField>
+
+
+### BillingChangePreview
 
 
 
 <ResponseField name="balanceAfterCents" type={"integer | null"} required>
-The payer's credit balance once dueNow is charged: the credit the change issues included, less what dueNow uses. In dueNow's currency. Null when the change charges nothing now (a downgrade).
+Projected organization credit balance after dueNow settles, or null when nothing is charged now.
 </ResponseField>
 
 <ResponseField name="change" type={"BillingChangeEffect"} required>
-What the change does beside what it bills, by the kind of change requested: fixed_charge for a fixed-charge change, plan_change for a plan change.
+
 </ResponseField>
 
 <ResponseField name="dueLater" type={"BillingPreviewDeferred"} required>
-Billed later rather than with dueNow: one line per plan change addition, billed when it is added and priced as if added now; or, for an organization that pays by invoice, what a fixed-charge change adds to its next invoice. After coupons, before taxes; the balance left after dueNow applies to it first. nextCharge already includes it. No lines when nothing is billed later.
+Charges deferred to a later invoice rather than dueNow.
 </ResponseField>
 
 <ResponseField name="dueNow" type={"BillingPreviewInvoice"} required>
-An invoice priced by the billing engine as it would bill it: its lines, then what coupons, taxes and credits change, and what the payer is charged. No lines when it bills nothing.
+A simulated invoice showing line items, discounts, taxes, credits, and total due.
 </ResponseField>
 
 <ResponseField name="nextCharge" type={"BillingNextCharge | null"} required>
-What is charged next for all that is held after the change: the first of upcomingInvoices, at its time and total, after coupons, with taxes, before credits. For a downgrade, the target plan's first charge at the period end. Usage and a minimum commitment are billed after the period. Null when nothing is charged, or the subscription ends first.
+First upcoming recurring charge after the change, or null.
 </ResponseField>
 
-<ResponseField name="nextInvoiceAt" type={"string | null"} required>
-For an organization that pays by invoice: when its next monthly invoice is drafted, which bills the change instead of dueNow. A fixed-charge change's units go on it, in dueLater; an upgrade's new plan and dueLater too, while dueNow is the replaced plan's invoice, issued at once and due on the organization's terms. Null when dueNow is charged with the change.
-</ResponseField>
-
-<ResponseField name="timeZone" type={"string"} required>
-The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-</ResponseField>
-
-<ResponseField name="upcomingInvoices" type={"array of BillingUpcomingInvoice"} required>
-The invoices the subscription the change leaves issues in the following periods, assuming no later change: one, and another while a coupon with an end discounted the last, so the last listed is the price from then on. At most 24. For a change at the period end (a downgrade, or the held plan kept), the first is what the invoice due then bills for it.
-</ResponseField>
-
-
-### PreviewProjectChangeResponse
-
-
-
-<ResponseField name="balanceAfterCents" type={"integer | null"} required>
-The payer's credit balance once dueNow is charged: the credit the change issues included, less what dueNow uses. In dueNow's currency. Null when the change charges nothing now (a downgrade).
-</ResponseField>
-
-<ResponseField name="change" type={"BillingChangeEffect"} required>
-What the change does beside what it bills, by the kind of change requested: fixed_charge for a fixed-charge change, plan_change for a plan change.
-</ResponseField>
-
-<ResponseField name="dueLater" type={"BillingPreviewDeferred"} required>
-Billed later rather than with dueNow: one line per plan change addition, billed when it is added and priced as if added now; or, for an organization that pays by invoice, what a fixed-charge change adds to its next invoice. After coupons, before taxes; the balance left after dueNow applies to it first. nextCharge already includes it. No lines when nothing is billed later.
-</ResponseField>
-
-<ResponseField name="dueNow" type={"BillingPreviewInvoice"} required>
-An invoice priced by the billing engine as it would bill it: its lines, then what coupons, taxes and credits change, and what the payer is charged. No lines when it bills nothing.
-</ResponseField>
-
-<ResponseField name="nextCharge" type={"BillingNextCharge | null"} required>
-What is charged next for all that is held after the change: the first of upcomingInvoices, at its time and total, after coupons, with taxes, before credits. For a downgrade, the target plan's first charge at the period end. Usage and a minimum commitment are billed after the period. Null when nothing is charged, or the subscription ends first.
-</ResponseField>
-
-<ResponseField name="nextInvoiceAt" type={"string | null"} required>
-For an organization that pays by invoice: when its next monthly invoice is drafted, which bills the change instead of dueNow. A fixed-charge change's units go on it, in dueLater; an upgrade's new plan and dueLater too, while dueNow is the replaced plan's invoice, issued at once and due on the organization's terms. Null when dueNow is charged with the change.
+<ResponseField name="nextInvoiceAt" type={"string (date-time) | null"} required>
+For send_invoice organizations: when the next consolidated invoice is drafted. Null when billed immediately.
 </ResponseField>
 
 <ResponseField name="timeZone" type={"string"} required>
-The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
+The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
 </ResponseField>
 
 <ResponseField name="upcomingInvoices" type={"array of BillingUpcomingInvoice"} required>
-The invoices the subscription the change leaves issues in the following periods, assuming no later change: one, and another while a coupon with an end discounted the last, so the last listed is the price from then on. At most 24. For a change at the period end (a downgrade, or the held plan kept), the first is what the invoice due then bills for it.
+Projected invoices for upcoming billing periods (up to 24).
 </ResponseField>
 
 

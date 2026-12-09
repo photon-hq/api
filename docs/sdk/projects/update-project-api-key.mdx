@@ -1,12 +1,12 @@
 ---
-title: "Update project API key permissions"
+title: "Update project API key"
 icon: pencil
-description: "Update project API key permissions: updateProjectApiKey in the TypeScript, Python, Rust and Go clients."
+description: "Update project API key: updateProjectApiKey in the TypeScript, Python, Rust and Go clients."
 ---
 
 `PATCH /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
-Replaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding.
+Renames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,17 +16,17 @@ photon.projects.updateProjectApiKey(input: UpdateProjectApiKeyInput, options?: R
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.update_project_api_key(input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ProjectApiKeyResponse
+photon.projects.update_project_api_key(input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ApiKey
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_project_api_key(api_key_id: String, project_id: String, body: &types::UpdateProjectApiKeyRequest).await -> Result<ResponseValue<types::ProjectApiKeyResponse>, Error<UpdateProjectApiKeyError>>
+client.update_project_api_key(api_key_id: String, project_id: String, body: &types::UpdateProjectApiKeyRequest).await -> Result<ResponseValue<types::ApiKey>, Error<UpdateProjectApiKeyError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Projects.UpdateProjectApiKey(ctx context.Context, params *UpdateProjectApiKeyParams, opts ...RequestOption) (*ProjectApiKeyResponse, error)
+client.Projects.UpdateProjectApiKey(ctx context.Context, params *UpdateProjectApiKeyParams, opts ...RequestOption) (*ApiKey, error)
 ```
 </Tab>
 </Tabs>
@@ -44,9 +44,7 @@ const result = await photon.projects.updateProjectApiKey({
     projectId: "projectId",
   },
   body: {
-    permissions: [
-      "calls:read",
-    ],
+    name: "name",
   },
 });
 ```
@@ -65,9 +63,7 @@ result = photon.projects.update_project_api_key(
             "projectId": "projectId",
         },
         "body": {
-            "permissions": [
-                "calls:read",
-            ],
+            "name": "name",
         },
     })
 )
@@ -85,9 +81,7 @@ let result = client
         "apiKeyId".to_owned(),
         "projectId".to_owned(),
         &serde_json::from_value(serde_json::json!({
-            "permissions": [
-                "calls:read",
-            ],
+            "name": "name",
         }))?,
     )
     .await
@@ -108,9 +102,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.UpdateProjectApiKeyRequest
 if err := json.Unmarshal([]byte(`{
-	"permissions": [
-		"calls:read"
-	]
+	"name": "name"
 }`), &body); err != nil {
 	return err
 }
@@ -130,19 +122,18 @@ _ = result
 <ResponseExample>
 ```json 200
 {
-  "apiKey": {
-    "apiKeyId": "string",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "createdByAccountId": "string",
-    "expiresAt": null,
-    "name": "string",
-    "permissions": [
-      "string"
-    ],
-    "permissionsUpdatedAt": null,
-    "projectId": "string",
-    "revokedAt": null
-  }
+  "apiKeyId": "string",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "createdByAccountId": "string",
+  "expiresAt": null,
+  "managedBy": null,
+  "name": "string",
+  "permissions": [
+    "string"
+  ],
+  "permissionsUpdatedAt": null,
+  "projectId": "string",
+  "revokedAt": null
 }
 ```
 
@@ -165,6 +156,10 @@ Project ID, prefixed with pho_prj_.
 
 ## Body
 
+<ParamField body="name" type={"string"}>
+Label for the key, 1 to 128 characters after trimming. It doesn't have to be unique.
+</ParamField>
+
 <ParamField body="permissions" type={"array of ApiKeyPermission"}>
 What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
 </ParamField>
@@ -172,11 +167,47 @@ What the key may do: one or more permissions from the list, where order and repe
 
 ## Returns
 
-**`200`** The key with its new permission list. Sending the list it already holds returns it unchanged and never returns a secret. ProjectApiKeyResponse
+**`200`** The key after the update. Sending what it already holds returns it unchanged. Never includes a secret. ApiKey
 
 Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="apiKey" type={"ApiKey"} required>
+<ResponseField name="apiKeyId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdByAccountId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this key, or null. A managed key can't be renamed, have its permissions updated or be revoked here; those requests return 409 API_KEY_MANAGED. It is always null on the key a create returns.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="permissions" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="permissionsUpdatedAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="revokedAt" type={"string (date-time) | null"} required>
 
 </ResponseField>
 

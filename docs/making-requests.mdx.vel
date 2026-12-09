@@ -303,7 +303,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let body = types::CreateProjectRequest {
         name: "Support".to_owned(),
-        slug: "support".to_owned(),
+        slug: Some("support".to_owned()),
     };
     // Any unique key works; this one is 32 random hex digits.
     let idempotency_key = format!("{:032x}", rand::random::<u128>());
@@ -350,7 +350,7 @@ func main() {
 		OrganizationID: organizationID,
 		Body: photonapi.CreateProjectRequest{
 			Name: "Support",
-			Slug: "support",
+			Slug: photonapi.Ptr("support"),
 		},
 	})
 	if err != nil {

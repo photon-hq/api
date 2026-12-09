@@ -16,17 +16,17 @@ photon.organizations.getTenDlcCampaign(input: GetTenDlcCampaignInput, options?: 
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.GetTenDlcCampaignResponse
+photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_ten_dlc_campaign(campaign_id: String, organization_id: String).await -> Result<ResponseValue<types::GetTenDlcCampaignResponse>, Error<GetTenDlcCampaignError>>
+client.get_ten_dlc_campaign(campaign_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcCampaign>, Error<GetTenDlcCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Organizations.GetTenDlcCampaign(ctx context.Context, params *GetTenDlcCampaignParams, opts ...RequestOption) (*GetTenDlcCampaignResponse, error)
+client.Organizations.GetTenDlcCampaign(ctx context.Context, params *GetTenDlcCampaignParams, opts ...RequestOption) (*TenDlcCampaign, error)
 ```
 </Tab>
 </Tabs>
@@ -105,67 +105,65 @@ _ = result
 <ResponseExample>
 ```json 200
 {
-  "campaign": {
-    "brandId": "string",
-    "capabilities": {
-      "canResubmit": true,
-      "editableFields": [
-        "string"
-      ]
-    },
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "currentStep": null,
-    "description": "string",
-    "embeddedLinkSample": "https://example.com",
-    "embeddedLinks": true,
-    "embeddedPhoneNumbers": true,
-    "etag": "string",
-    "failureReasons": [
-      {
-        "message": "string"
-      }
-    ],
-    "hasUnsubmittedChanges": true,
-    "helpKeywords": [
+  "brandId": "string",
+  "capabilities": {
+    "canResubmit": true,
+    "editableFields": [
       "string"
-    ],
-    "helpMessage": "string",
-    "id": "string",
-    "messageFlow": "string",
-    "name": "string",
-    "optInKeywords": [
-      "string"
-    ],
-    "optInMessage": "string",
-    "optOutKeywords": [
-      "string"
-    ],
-    "optOutMessage": "string",
-    "privacyPolicyUrl": "string",
-    "readyAt": "2026-01-01T00:00:00.000Z",
-    "reviewRevision": null,
-    "revision": -9007199254740991,
-    "sampleMessages": [
-      "string"
-    ],
-    "status": "awaiting_brand_verification",
-    "statusMessage": "string",
-    "statusReason": {
-      "code": "string",
-      "message": "string"
-    },
-    "submittedAt": "2026-01-01T00:00:00.000Z",
-    "submittedRevision": null,
-    "subscriberHelp": true,
-    "subscriberOptIn": true,
-    "subscriberOptOut": true,
-    "termsAndConditionsAccepted": true,
-    "termsAndConditionsUrl": "string",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "useCases": [
-      "2FA"
     ]
-  }
+  },
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "currentStep": null,
+  "description": "string",
+  "embeddedLinkSample": null,
+  "embeddedLinks": true,
+  "embeddedPhoneNumbers": true,
+  "etag": "string",
+  "failureReasons": [
+    {
+      "message": "string"
+    }
+  ],
+  "hasUnsubmittedChanges": true,
+  "helpKeywords": [
+    "string"
+  ],
+  "helpMessage": "string",
+  "id": "string",
+  "messageFlow": "string",
+  "name": "string",
+  "optInKeywords": [
+    "string"
+  ],
+  "optInMessage": "string",
+  "optOutKeywords": [
+    "string"
+  ],
+  "optOutMessage": "string",
+  "privacyPolicyUrl": "string",
+  "readyAt": "2026-01-01T00:00:00.000Z",
+  "reviewRevision": null,
+  "revision": -9007199254740991,
+  "sampleMessages": [
+    "string"
+  ],
+  "status": "awaiting_brand_verification",
+  "statusMessage": "string",
+  "statusReason": {
+    "code": "string",
+    "message": "string"
+  },
+  "submittedAt": "2026-01-01T00:00:00.000Z",
+  "submittedRevision": null,
+  "subscriberHelp": true,
+  "subscriberOptIn": true,
+  "subscriberOptOut": true,
+  "termsAndConditionsAccepted": true,
+  "termsAndConditionsUrl": "string",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "useCases": [
+    "2FA"
+  ]
 }
 ```
 
@@ -178,25 +176,165 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="campaignId" type={"string"} required>
-
+The campaign the request applies to.
 </ParamField>
 
 <ParamField path="organization_id" type={"string"} required>
-
+The organization that owns the campaign.
 </ParamField>
 
 
 ## Returns
 
-**`200`** The campaign. GetTenDlcCampaignResponse
+**`200`** The campaign. TenDlcCampaign
 
 Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="campaign" type={"TenDlcCampaign"} required>
+<ResponseField name="brandId" type={"string"} required>
 
 </ResponseField>
 
-**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+<ResponseField name="capabilities" type={"TenDlcCampaignCapabilities"} required>
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="currentStep" type={"TenDlcCampaignCurrentStep | null"} required>
+The current or blocked step; null when no active step is known.
+</ResponseField>
+
+<ResponseField name="description" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="embeddedLinkSample" type={"string (uri) | null"} required>
+An example of a link the campaign's messages contain; null when the campaign has none.
+</ResponseField>
+
+<ResponseField name="embeddedLinks" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="embeddedPhoneNumbers" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="etag" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="failureReasons" type={"array of TenDlcCampaignFailureReason"} required>
+Photon review failure explanations. Empty when none are available for the current attempt.
+</ResponseField>
+
+<ResponseField name="hasUnsubmittedChanges" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="helpKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="helpMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="messageFlow" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="optInKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="optInMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="optOutKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="optOutMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="privacyPolicyUrl" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="readyAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="reviewRevision" type={"integer | null"} required>
+
+</ResponseField>
+
+<ResponseField name="revision" type={"integer"} required>
+
+</ResponseField>
+
+<ResponseField name="sampleMessages" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"TenDlcCampaignStatus"} required>
+Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
+</ResponseField>
+
+<ResponseField name="statusMessage" type={"string"} required>
+A plain-language explanation of the current campaign state.
+</ResponseField>
+
+<ResponseField name="statusReason" type={"TenDlcCampaignStatusReason"}>
+
+</ResponseField>
+
+<ResponseField name="submittedAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="submittedRevision" type={"integer | null"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberHelp" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberOptIn" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberOptOut" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="termsAndConditionsAccepted" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="termsAndConditionsUrl" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="useCases" type={"array of TenDlcCampaignUseCase"} required>
+
+</ResponseField>
 

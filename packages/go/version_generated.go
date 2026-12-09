@@ -2,4 +2,4 @@
 package photonapi
 
 const DefaultAPIVersion = "2026-07-01"
-const SourceSHA256 = "db2b05c78f5da4534f2385b0039bce8f001fdef8a6d88cdad067227f3d0c451a"
+const SourceSHA256 = "38ee8589c6ea993e1e823afd3d9b108da767037f258f36c34514268b601f54ba"

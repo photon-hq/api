@@ -130,7 +130,10 @@ const WEBHOOK_SECRET = `whsec_${randomBytes(32).toString("base64")}`;
 const REQUEST_ID = "req_docs_example";
 const TIMESTAMP = "2026-01-01T00:00:00.000Z";
 /** The environment variable that holds the example credential of each security scheme. */
-const CREDENTIALS = { accountServiceKey: "PHOTON_API_KEY", projectApiKey: "PHOTON_PROJECT_API_KEY", oauth2: "PHOTON_ACCESS_TOKEN" };
+const CREDENTIALS = {
+  accountServiceKey: "PHOTON_API_KEY", projectApiKey: "PHOTON_PROJECT_API_KEY",
+  serviceIdentityBearer: "PHOTON_SERVICE_IDENTITY_KEY", oauth2: "PHOTON_ACCESS_TOKEN",
+};
 const PAGE_2 = "page_2";
 
 // The receiver examples' delivery: a message.received event, written by hand
@@ -205,7 +208,8 @@ const GUIDE_OPERATIONS = {
     if (pageToken === null) return otherOrganization(params, environment) || [200, { nextPageToken: PAGE_2 }];
     return otherOrganization(params, environment) || (pageToken === PAGE_2 ? [200] : [400, {}, "INVALID_ARGUMENT"]);
   },
-  createProject: ({ params, input }, environment) => otherOrganization(params, environment) || [201, { name: input.name, slug: input.slug }],
+  createProject: ({ params, input }, environment) => otherOrganization(params, environment)
+    || [201, { name: input.name, ...(input.slug === undefined ? {} : { slug: input.slug }) }],
   getProject: ({ params }, environment) => (params.projectId === environment.PHOTON_PROJECT_ID
     ? [200, { projectId: params.projectId }] : [404, {}, "PROJECT_NOT_FOUND"]),
   createWebhookDestination: () => [201],
@@ -275,6 +279,7 @@ export function createMock(document) {
   const environment = {
     PHOTON_API_KEY: "pho_ask_docs_example",
     PHOTON_PROJECT_API_KEY: "pho_sk_docs_example",
+    PHOTON_SERVICE_IDENTITY_KEY: "docs_example_service_identity_key",
     PHOTON_ACCESS_TOKEN: "docs_example_access_token",
     PHOTON_ORGANIZATION_ID: identifier("organizationId", "org_docs_example"),
     PHOTON_PROJECT_ID: identifier("projectId", "proj_docs_example"),

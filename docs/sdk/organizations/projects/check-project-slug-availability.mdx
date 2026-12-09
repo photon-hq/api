@@ -6,7 +6,7 @@ description: "Check project slug availability: checkProjectSlugAvailability in t
 
 `GET /v1/organizations/{organizationId}/projects/slug-availability`
 
-Reports whether createProject would accept `slug` right now. Advisory: only the create itself allocates, so a caller must still handle SLUG_TAKEN. A malformed slug is rejected on shape; a reserved slug, a slug held by an active project, and a slug retired with a deleted project each answer `available: false` with a reason.
+Reports whether createProject or updateProject would accept `slug` right now. Advisory: only the write itself takes the slug, so a caller must still handle SLUG_TAKEN. A slug they would refuse on shape, including one under 3 characters, is rejected with 422; a reserved slug and one a live project holds answer `available: false` with a reason. A deleted project's slug is available. A caller without a slug of its own omits it from createProject instead.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -124,7 +124,7 @@ Organization ID, prefixed with pho_org_.
 </ParamField>
 
 <ParamField query="slug" type={"string"} required>
-Slug to check, exactly as the create request would send it: 1 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. A slug shorter than 3 characters is answered as too_short, with a suggestion when one is found.
+Slug to check, exactly as a create or update request would send it: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end.
 </ParamField>
 
 
@@ -155,10 +155,6 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 </ResponseField>
 
 <ResponseField name="slug" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="suggestion" type={"string"}>
 
 </ResponseField>
 

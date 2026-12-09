@@ -1,0 +1,115 @@
+---
+title: "Get an event type's reader schema"
+icon: arrow-down-left
+description: "Get an event type's reader schema: getEventTypeSchema in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/event-types/{eventType}/schema`
+
+Returns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.system.getEventTypeSchema(input: GetEventTypeSchemaInput, options?: RequestOptions): Promise<GetEventTypeSchemaOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.system.get_event_type_schema(input: GetEventTypeSchemaInput, *, options: RequestOptions | None = None) -> models.WebhookEventSchema
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_event_type_schema(event_type: String, params: Option<GetEventTypeSchemaParams>).await -> Result<ResponseValue<types::WebhookEventSchema>, Error<GetEventTypeSchemaError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.System.GetEventTypeSchema(ctx context.Context, params *GetEventTypeSchemaParams, opts ...RequestOption) (*WebhookEventSchema, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon();
+const result = await photon.system.getEventTypeSchema({
+  path: {
+    eventType: "example.com",
+  },
+});
+```
+
+```python Python
+from photon_api import Photon
+from photon_api.rpc_generated import GetEventTypeSchemaInput
+
+photon = Photon()
+result = photon.system.get_event_type_schema(
+    GetEventTypeSchemaInput.model_validate({
+        "path": {
+            "eventType": "example.com",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::PhotonClientBuilder;
+
+let client = PhotonClientBuilder::new().build()?;
+let result = client
+    .get_event_type_schema("example.com".to_owned(), None)
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient()
+result, err := client.System.GetEventTypeSchema(ctx, &photonapi.GetEventTypeSchemaParams{
+	EventType: "example.com",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="eventType" type={"string"} required>
+Event type whose payload schema to return, such as `message.received`.
+</ParamField>
+
+<ParamField query="apiVersion" type={"string (date)"}>
+Webhook payload API version to read, as a date such as `2026-07-01`. When omitted, the catalog's default date is used.
+</ParamField>
+
+
+## Returns
+
+**`200`** The event reader JSON Schema. The `application/schema+json` body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

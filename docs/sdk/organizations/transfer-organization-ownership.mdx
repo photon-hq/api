@@ -6,7 +6,7 @@ description: "Transfer organization ownership to an existing member: transferOrg
 
 `POST /v1/organizations/{organizationId}/transfer-ownership`
 
-Makes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and the required Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409.
+Makes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and an optional Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.transfer_organization_ownership(input: TransferOrganization
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.transfer_organization_ownership(idempotency_key: String, organization_id: String, body: &types::TransferOrganizationOwnershipRequest).await -> Result<ResponseValue<types::TransferOrganizationOwnershipResponse>, Error<TransferOrganizationOwnershipError>>
+client.transfer_organization_ownership(organization_id: String, params: Option<TransferOrganizationOwnershipParams>, body: &types::TransferOrganizationOwnershipRequest).await -> Result<ResponseValue<types::TransferOrganizationOwnershipResponse>, Error<TransferOrganizationOwnershipError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.organizations.transferOrganizationOwnership({
   path: {
     organizationId: "organizationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     expectedVersion: "1000909099092909490",
     newOwnerAccountId: "newOwnerAccountId",
@@ -64,9 +61,6 @@ result = photon.organizations.transfer_organization_ownership(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "expectedVersion": "1000909099092909490",
             "newOwnerAccountId": "newOwnerAccountId",
@@ -84,8 +78,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .transfer_organization_ownership(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "expectedVersion": "1000909099092909490",
             "newOwnerAccountId": "newOwnerAccountId",
@@ -115,7 +109,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.TransferOrganizationOwnership(ctx, &photonapi.TransferOrganizationOwnershipParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	Body: body,
 })
@@ -166,7 +159,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 

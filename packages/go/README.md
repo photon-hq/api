@@ -43,9 +43,9 @@ func main() {
 }
 ```
 
-Set `PHOTON_API_TOKEN` to an Account Service Key (`pho_ask_...`) or another
-supported credential. See the Photon dashboard and documentation to create
-credentials.
+Set `PHOTON_API_TOKEN` to an Account Service Key, which
+`listOrganizations` accepts. See the Photon dashboard and documentation to
+create credentials.
 
 ## Authentication
 

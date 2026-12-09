@@ -10,9 +10,9 @@ description: "The Billing resource in the TypeScript, Python, Rust and Go client
 **[List billing plans](/api-client/sdk/projects/billing/list-billing-plans)**
 
 ```typescript TypeScript
-photon.projects.billing.listBillingPlans(input: ListBillingPlansInput, options?: RequestOptions): Promise<ListBillingPlansOutput>
+photon.projects.billing.listBillingPlans(input?: ListBillingPlansInput, options?: RequestOptions): Promise<ListBillingPlansOutput>
 ```
-`GET /v1/projects/{projectId}/billing/plans`
+`GET /v1/billing/plans`
 
 **[List project subscriptions](/api-client/sdk/projects/billing/list-project-subscriptions)**
 
@@ -21,28 +21,56 @@ photon.projects.billing.listProjectSubscriptions(input: ListProjectSubscriptions
 ```
 `GET /v1/projects/{projectId}/billing/subscriptions`
 
-**[Get billing operation](/api-client/sdk/projects/billing/get-operation)**
+**[Get a billing plan](/api-client/sdk/projects/billing/get-billing-plan)**
 
 ```typescript TypeScript
-photon.projects.billing.getOperation(input: GetBillingOperationInput, options?: RequestOptions): Promise<GetBillingOperationOutput>
+photon.projects.billing.getBillingPlan(input: GetBillingPlanInput, options?: RequestOptions): Promise<GetBillingPlanOutput>
+```
+`GET /v1/billing/plans/{planId}`
+
+**[Get project billing operation](/api-client/sdk/projects/billing/get-project-billing-operation)**
+
+```typescript TypeScript
+photon.projects.billing.getProjectBillingOperation(input: GetProjectBillingOperationInput, options?: RequestOptions): Promise<GetProjectBillingOperationOutput>
 ```
 `GET /v1/projects/{projectId}/billing/operations/{operationId}`
 
-**[Get project billing overview](/api-client/sdk/projects/billing/get-overview)**
+**[Get project billing usage](/api-client/sdk/projects/billing/get-project-billing-usage)**
 
 ```typescript TypeScript
-photon.projects.billing.getOverview(input: GetBillingOverviewInput, options?: RequestOptions): Promise<GetBillingOverviewOutput>
+photon.projects.billing.getProjectBillingUsage(input: GetProjectBillingUsageInput, options?: RequestOptions): Promise<GetProjectBillingUsageOutput>
 ```
-`GET /v1/projects/{projectId}/billing`
+`GET /v1/projects/{projectId}/billing/usage`
+
+**[Get a project subscription](/api-client/sdk/projects/billing/get-project-subscription)**
+
+```typescript TypeScript
+photon.projects.billing.getProjectSubscription(input: GetProjectSubscriptionInput, options?: RequestOptions): Promise<GetProjectSubscriptionOutput>
+```
+`GET /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}`
+
+**[Change a project subscription's plan](/api-client/sdk/projects/billing/change-project-subscription-plan)**
+
+```typescript TypeScript
+photon.projects.billing.changeProjectSubscriptionPlan(input: ChangeProjectSubscriptionPlanInput, options?: RequestOptions): Promise<ChangeProjectSubscriptionPlanOutput>
+```
+`POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan`
+
+**[Preview a project billing change](/api-client/sdk/projects/billing/preview-project-billing-change)**
+
+```typescript TypeScript
+photon.projects.billing.previewProjectBillingChange(input: PreviewProjectBillingChangeInput, options?: RequestOptions): Promise<PreviewProjectBillingChangeOutput>
+```
+`POST /v1/projects/{projectId}/billing/preview`
 
 </Tab>
 <Tab title="Python">
 **[List billing plans](/api-client/sdk/projects/billing/list-billing-plans)**
 
 ```python Python
-photon.projects.billing.list_billing_plans(input: ListBillingPlansInput, *, options: RequestOptions | None = None) -> models.ListBillingPlansResponse
+photon.projects.billing.list_billing_plans(input: ListBillingPlansInput | None = None, *, options: RequestOptions | None = None) -> models.ListBillingPlansResponse
 ```
-`GET /v1/projects/{projectId}/billing/plans`
+`GET /v1/billing/plans`
 
 **[List project subscriptions](/api-client/sdk/projects/billing/list-project-subscriptions)**
 
@@ -51,28 +79,56 @@ photon.projects.billing.list_project_subscriptions(input: ListProjectSubscriptio
 ```
 `GET /v1/projects/{projectId}/billing/subscriptions`
 
-**[Get billing operation](/api-client/sdk/projects/billing/get-operation)**
+**[Get a billing plan](/api-client/sdk/projects/billing/get-billing-plan)**
 
 ```python Python
-photon.projects.billing.get_operation(input: GetBillingOperationInput, *, options: RequestOptions | None = None) -> models.BillingOperation
+photon.projects.billing.get_billing_plan(input: GetBillingPlanInput, *, options: RequestOptions | None = None) -> models.BillingPlan
+```
+`GET /v1/billing/plans/{planId}`
+
+**[Get project billing operation](/api-client/sdk/projects/billing/get-project-billing-operation)**
+
+```python Python
+photon.projects.billing.get_project_billing_operation(input: GetProjectBillingOperationInput, *, options: RequestOptions | None = None) -> models.BillingOperation
 ```
 `GET /v1/projects/{projectId}/billing/operations/{operationId}`
 
-**[Get project billing overview](/api-client/sdk/projects/billing/get-overview)**
+**[Get project billing usage](/api-client/sdk/projects/billing/get-project-billing-usage)**
 
 ```python Python
-photon.projects.billing.get_overview(input: GetBillingOverviewInput, *, options: RequestOptions | None = None) -> models.GetBillingOverviewResponse
+photon.projects.billing.get_project_billing_usage(input: GetProjectBillingUsageInput, *, options: RequestOptions | None = None) -> models.GetProjectBillingUsageResponse
 ```
-`GET /v1/projects/{projectId}/billing`
+`GET /v1/projects/{projectId}/billing/usage`
+
+**[Get a project subscription](/api-client/sdk/projects/billing/get-project-subscription)**
+
+```python Python
+photon.projects.billing.get_project_subscription(input: GetProjectSubscriptionInput, *, options: RequestOptions | None = None) -> models.BillingSubscription
+```
+`GET /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}`
+
+**[Change a project subscription's plan](/api-client/sdk/projects/billing/change-project-subscription-plan)**
+
+```python Python
+photon.projects.billing.change_project_subscription_plan(input: ChangeProjectSubscriptionPlanInput, *, options: RequestOptions | None = None) -> models.BillingOperation
+```
+`POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan`
+
+**[Preview a project billing change](/api-client/sdk/projects/billing/preview-project-billing-change)**
+
+```python Python
+photon.projects.billing.preview_project_billing_change(input: PreviewProjectBillingChangeInput, *, options: RequestOptions | None = None) -> models.BillingChangePreview
+```
+`POST /v1/projects/{projectId}/billing/preview`
 
 </Tab>
 <Tab title="Rust">
 **[List billing plans](/api-client/sdk/projects/billing/list-billing-plans)**
 
 ```rust Rust
-client.list_billing_plans(project_id: String).await -> Result<ResponseValue<types::ListBillingPlansResponse>, Error<ListBillingPlansError>>
+client.list_billing_plans(params: Option<ListBillingPlansParams>).await -> Result<ResponseValue<types::ListBillingPlansResponse>, Error<ListBillingPlansError>>
 ```
-`GET /v1/projects/{projectId}/billing/plans`
+`GET /v1/billing/plans`
 
 **[List project subscriptions](/api-client/sdk/projects/billing/list-project-subscriptions)**
 
@@ -81,19 +137,47 @@ client.list_project_subscriptions(project_id: String).await -> Result<ResponseVa
 ```
 `GET /v1/projects/{projectId}/billing/subscriptions`
 
-**[Get billing operation](/api-client/sdk/projects/billing/get-operation)**
+**[Get a billing plan](/api-client/sdk/projects/billing/get-billing-plan)**
 
 ```rust Rust
-client.get_billing_operation(project_id: String, operation_id: String).await -> Result<ResponseValue<types::BillingOperation>, Error<GetBillingOperationError>>
+client.get_billing_plan(plan_id: String).await -> Result<ResponseValue<types::BillingPlan>, Error<GetBillingPlanError>>
+```
+`GET /v1/billing/plans/{planId}`
+
+**[Get project billing operation](/api-client/sdk/projects/billing/get-project-billing-operation)**
+
+```rust Rust
+client.get_project_billing_operation(project_id: String, operation_id: String).await -> Result<ResponseValue<types::BillingOperation>, Error<GetProjectBillingOperationError>>
 ```
 `GET /v1/projects/{projectId}/billing/operations/{operationId}`
 
-**[Get project billing overview](/api-client/sdk/projects/billing/get-overview)**
+**[Get project billing usage](/api-client/sdk/projects/billing/get-project-billing-usage)**
 
 ```rust Rust
-client.get_billing_overview(project_id: String).await -> Result<ResponseValue<types::GetBillingOverviewResponse>, Error<GetBillingOverviewError>>
+client.get_project_billing_usage(project_id: String, params: Option<GetProjectBillingUsageParams>).await -> Result<ResponseValue<types::GetProjectBillingUsageResponse>, Error<GetProjectBillingUsageError>>
 ```
-`GET /v1/projects/{projectId}/billing`
+`GET /v1/projects/{projectId}/billing/usage`
+
+**[Get a project subscription](/api-client/sdk/projects/billing/get-project-subscription)**
+
+```rust Rust
+client.get_project_subscription(project_id: String, subscription_id: String).await -> Result<ResponseValue<types::BillingSubscription>, Error<GetProjectSubscriptionError>>
+```
+`GET /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}`
+
+**[Change a project subscription's plan](/api-client/sdk/projects/billing/change-project-subscription-plan)**
+
+```rust Rust
+client.change_project_subscription_plan(project_id: String, subscription_id: String, params: Option<ChangeProjectSubscriptionPlanParams>, body: &types::ChangeProjectSubscriptionPlanRequest).await -> Result<ResponseValue<types::BillingOperation>, Error<ChangeProjectSubscriptionPlanError>>
+```
+`POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan`
+
+**[Preview a project billing change](/api-client/sdk/projects/billing/preview-project-billing-change)**
+
+```rust Rust
+client.preview_project_billing_change(project_id: String, body: &types::ProjectBillingPreviewRequest).await -> Result<ResponseValue<types::BillingChangePreview>, Error<PreviewProjectBillingChangeError>>
+```
+`POST /v1/projects/{projectId}/billing/preview`
 
 </Tab>
 <Tab title="Go">
@@ -102,7 +186,7 @@ client.get_billing_overview(project_id: String).await -> Result<ResponseValue<ty
 ```go Go
 client.Projects.Billing.ListBillingPlans(ctx context.Context, params *ListBillingPlansParams, opts ...RequestOption) (*ListBillingPlansResponse, error)
 ```
-`GET /v1/projects/{projectId}/billing/plans`
+`GET /v1/billing/plans`
 
 **[List project subscriptions](/api-client/sdk/projects/billing/list-project-subscriptions)**
 
@@ -111,19 +195,47 @@ client.Projects.Billing.ListProjectSubscriptions(ctx context.Context, params *Li
 ```
 `GET /v1/projects/{projectId}/billing/subscriptions`
 
-**[Get billing operation](/api-client/sdk/projects/billing/get-operation)**
+**[Get a billing plan](/api-client/sdk/projects/billing/get-billing-plan)**
 
 ```go Go
-client.Projects.Billing.GetOperation(ctx context.Context, params *GetBillingOperationParams, opts ...RequestOption) (*BillingOperation, error)
+client.Projects.Billing.GetBillingPlan(ctx context.Context, params *GetBillingPlanParams, opts ...RequestOption) (*BillingPlan, error)
+```
+`GET /v1/billing/plans/{planId}`
+
+**[Get project billing operation](/api-client/sdk/projects/billing/get-project-billing-operation)**
+
+```go Go
+client.Projects.Billing.GetProjectBillingOperation(ctx context.Context, params *GetProjectBillingOperationParams, opts ...RequestOption) (*BillingOperation, error)
 ```
 `GET /v1/projects/{projectId}/billing/operations/{operationId}`
 
-**[Get project billing overview](/api-client/sdk/projects/billing/get-overview)**
+**[Get project billing usage](/api-client/sdk/projects/billing/get-project-billing-usage)**
 
 ```go Go
-client.Projects.Billing.GetOverview(ctx context.Context, params *GetBillingOverviewParams, opts ...RequestOption) (*GetBillingOverviewResponse, error)
+client.Projects.Billing.GetProjectBillingUsage(ctx context.Context, params *GetProjectBillingUsageParams, opts ...RequestOption) (*GetProjectBillingUsageResponse, error)
 ```
-`GET /v1/projects/{projectId}/billing`
+`GET /v1/projects/{projectId}/billing/usage`
+
+**[Get a project subscription](/api-client/sdk/projects/billing/get-project-subscription)**
+
+```go Go
+client.Projects.Billing.GetProjectSubscription(ctx context.Context, params *GetProjectSubscriptionParams, opts ...RequestOption) (*BillingSubscription, error)
+```
+`GET /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}`
+
+**[Change a project subscription's plan](/api-client/sdk/projects/billing/change-project-subscription-plan)**
+
+```go Go
+client.Projects.Billing.ChangeProjectSubscriptionPlan(ctx context.Context, params *ChangeProjectSubscriptionPlanParams, opts ...RequestOption) (*BillingOperation, error)
+```
+`POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan`
+
+**[Preview a project billing change](/api-client/sdk/projects/billing/preview-project-billing-change)**
+
+```go Go
+client.Projects.Billing.PreviewProjectBillingChange(ctx context.Context, params *PreviewProjectBillingChangeParams, opts ...RequestOption) (*BillingChangePreview, error)
+```
+`POST /v1/projects/{projectId}/billing/preview`
 
 </Tab>
 </Tabs>
@@ -134,8 +246,8 @@ client.Projects.Billing.GetOverview(ctx context.Context, params *GetBillingOverv
 
 
 
-<ResponseField name="plans" type={"object"} required>
-Plans grouped by valid metadata type and explicitly published with visible="true". Each group is in display order: by tier, plans without one last, then by planCode.
+<ResponseField name="plans" type={"array of BillingPlan"} required>
+Published billing plans ordered by category, then tier, then id.
 </ResponseField>
 
 
@@ -143,38 +255,119 @@ Plans grouped by valid metadata type and explicitly published with visible="true
 
 
 
-<ResponseField name="subscriptions" type={"array of ProjectHeldPlan"} required>
-One entry per category that currently holds a subscription. Empty means none do — cancelled, or never opened.
+<ResponseField name="subscriptions" type={"array of BillingSubscriptionSummary"} required>
+Summaries of the subscriptions the project holds, one per category, ordered by category. Empty when none are held.
+</ResponseField>
+
+
+### BillingPlan
+
+Billing plan definition and pricing terms. On a subscription, plan carries the prices in effect for it, overrides included; when planSource is override, its id may be a private plan outside the public catalog.
+
+<ResponseField name="baseAmountCents" type={"integer"} required>
+Recurring base price in whole cents.
+</ResponseField>
+
+<ResponseField name="category" type={"string"} required>
+Catalog category slug: a project category (such as "messaging" or "analytics"), or "organization" for organization-level plans.
+</ResponseField>
+
+<ResponseField name="categoryDisplayName" type={"string | null"} required>
+Display name for the subscription category, or null when unconfigured.
+</ResponseField>
+
+<ResponseField name="currency" type={"string"} required>
+ISO 4217 uppercase currency code, e.g. USD.
+</ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="entitlements" type={"array of BillingEntitlement"} required>
+
+</ResponseField>
+
+<ResponseField name="fixedCharges" type={"array of BillingFixedCharge"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Plan identifier, e.g. messaging_pro_monthly. Other resources reference it as planId.
+</ResponseField>
+
+<ResponseField name="interval" type={"BillingPlanInterval"} required>
+
+</ResponseField>
+
+<ResponseField name="isDefault" type={"boolean"} required>
+Whether this is the category's default plan when no paid plan is held.
+</ResponseField>
+
+<ResponseField name="minimumCommitment" type={"BillingPlanMinimumCommitment | null"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="payInAdvance" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="scope" type={"BillingPlanScope"} required>
+Who subscribes to the plan: a project, in the plan's category, or the organization itself.
+</ResponseField>
+
+<ResponseField name="tier" type={"integer | null"} required>
+Rank within the category: moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end.
+</ResponseField>
+
+<ResponseField name="tierDisplayName" type={"string | null"} required>
+The plan's tier as customers see it, e.g. Pro for Messaging Pro, where the category is already clear. Null when unconfigured.
+</ResponseField>
+
+<ResponseField name="usageCharges" type={"array of BillingUsageCharge"} required>
+
+</ResponseField>
+
+<ResponseField name="usageThresholds" type={"array of BillingPlanUsageThreshold"} required>
+Progressive-billing thresholds, ordered by amount.
 </ResponseField>
 
 
 ### BillingOperation
 
-Authoritative provisioning state. Poll the operation route while pending.
+Authoritative ADS-0004 operation state. Poll while pending or requires_action until succeeded or failed.
 
 **One of: PendingBillingOperation**
 
-<ResponseField name="failure" type={"null"} required>
+<ResponseField name="completedAt" type={"null"} required>
 
 </ResponseField>
 
-<ResponseField name="kind" type={"BillingOperationKind"} required>
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
 
 </ResponseField>
 
-<ResponseField name="operationId" type={"string"} required>
-Stable handle for this provisioning action.
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
 </ResponseField>
 
-<ResponseField name="paymentAction" type={"BillingPaymentAction | null"} required>
-Set while a payment the operation waits for needs the customer's authentication. Completing it within the payment window completes the operation.
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
 </ResponseField>
 
-<ResponseField name="resolvedAt" type={"null"} required>
+<ResponseField name="nextAction" type={"null"} required>
 
 </ResponseField>
 
-<ResponseField name="result" type={"null"} required>
+<ResponseField name="response" type={"null"} required>
 
 </ResponseField>
 
@@ -182,93 +375,257 @@ Set while a payment the operation waits for needs the customer's authentication.
 Accepted and still executing. Poll the operation route.
 </ResponseField>
 
-<ResponseField name="submittedAt" type={"string | null"} required>
+<ResponseField name="type" type={"BillingOperationType"} required>
 
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+**One of: RequiresActionBillingOperation**
+
+<ResponseField name="completedAt" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"BillingOperationNextAction"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"requires_action\""} required>
+Waiting for customer payment authentication (e.g. 3DS). Follow nextAction before expiresAt, then continue polling.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
 </ResponseField>
 
 **One of: SucceededBillingOperation**
 
-<ResponseField name="failure" type={"null"} required>
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
 
 </ResponseField>
 
-<ResponseField name="kind" type={"BillingOperationKind"} required>
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
 
 </ResponseField>
 
-<ResponseField name="operationId" type={"string"} required>
-Stable handle for this provisioning action.
-</ResponseField>
-
-<ResponseField name="paymentAction" type={"null"} required>
-
-</ResponseField>
-
-<ResponseField name="resolvedAt" type={"string | null"} required>
-
-</ResponseField>
-
-<ResponseField name="result" type={"BillingOperationResult"} required>
+<ResponseField name="response" type={"BillingOperationResult"} required>
 
 </ResponseField>
 
 <ResponseField name="status" type={"\"succeeded\""} required>
-Terminal. The result is authoritative.
+Terminal. The change has applied or been scheduled.
 </ResponseField>
 
-<ResponseField name="submittedAt" type={"string | null"} required>
+<ResponseField name="type" type={"BillingOperationType"} required>
 
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
 </ResponseField>
 
 **One of: FailedBillingOperation**
 
-<ResponseField name="failure" type={"BillingOperationFailure"} required>
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"BillingOperationError"} required>
 
 </ResponseField>
 
-<ResponseField name="kind" type={"BillingOperationKind"} required>
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
 
 </ResponseField>
 
-<ResponseField name="operationId" type={"string"} required>
-Stable handle for this provisioning action.
-</ResponseField>
-
-<ResponseField name="paymentAction" type={"null"} required>
-
-</ResponseField>
-
-<ResponseField name="resolvedAt" type={"string | null"} required>
-
-</ResponseField>
-
-<ResponseField name="result" type={"null"} required>
+<ResponseField name="response" type={"null"} required>
 
 </ResponseField>
 
 <ResponseField name="status" type={"\"failed\""} required>
-Terminal. Failure contains a stable code and retryability.
+Terminal. Inspect error for code, reason, and retryability.
 </ResponseField>
 
-<ResponseField name="submittedAt" type={"string | null"} required>
+<ResponseField name="type" type={"BillingOperationType"} required>
 
 </ResponseField>
 
-
-### GetBillingOverviewResponse
-
-
-
-<ResponseField name="entitlementsVersion" type={"integer"} required>
-Bumps on every entitlement change in any category.
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
 </ResponseField>
 
-<ResponseField name="subscriptions" type={"array of ProjectSubscription"} required>
-One entry per category that currently holds a subscription. Empty means none do — cancelled, or never opened.
+
+### GetProjectBillingUsageResponse
+
+
+
+<ResponseField name="usage" type={"array of BillingUsage"} required>
+Current-period usage of each subscription the project holds, ordered by category. A subscription with no metered usage is left out.
 </ResponseField>
 
-<ResponseField name="usage" type={"array of MeteredUsage"} required>
-Current-period metered usage, priced.
+
+### BillingSubscription
+
+Authoritative live state of a subscription from the billing engine: the summary fields plus active plan pricing, overrides, held fixed charges, coupons, billing period, and timeZone.
+
+<ResponseField name="cancelsAt" type={"string (date-time) | null"} required>
+When this subscription stops renewing without a replacement plan (for example when an organization add-on is turned off at period end), or null. Project subscriptions switch to their category's default plan rather than setting cancelsAt.
+</ResponseField>
+
+<ResponseField name="category" type={"string"} required>
+The category the subscription covers, the same as its plan's: a product category for a project's subscription, organization for the organization's own.
+</ResponseField>
+
+<ResponseField name="collectionMethod" type={"BillingCollectionMethod"} required>
+How invoices are collected: charge_automatically or send_invoice.
+</ResponseField>
+
+<ResponseField name="coupons" type={"array of BillingSubscriptionCoupon"} required>
+Active coupons in redemption order.
+</ResponseField>
+
+<ResponseField name="currentPeriodEnd" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="currentPeriodStart" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="entitlements" type={"array of BillingEntitlement"} required>
+Feature entitlements in effect, ordered by featureKey.
+</ResponseField>
+
+<ResponseField name="heldFixedCharges" type={"array of BillingHeldFixedCharge"} required>
+Units held of each of the plan's fixed charges, ordered by fixedChargeCode.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Subscription identifier, stable across plan changes. Treat it as an opaque string.
+</ResponseField>
+
+<ResponseField name="nextBillingAt" type={"string (date-time)"} required>
+When the next invoice is issued.
+</ResponseField>
+
+<ResponseField name="plan" type={"BillingPlan"} required>
+Billing plan definition and pricing terms. On a subscription, plan carries the prices in effect for it, overrides included; when planSource is override, its id may be a private plan outside the public catalog.
+</ResponseField>
+
+<ResponseField name="planId" type={"string"} required>
+The plan held. Look it up in the plan catalog for its name and published pricing.
+</ResponseField>
+
+<ResponseField name="planSource" type={"BillingPlanSource"} required>
+
+</ResponseField>
+
+<ResponseField name="scheduledPlanChange" type={"BillingScheduledPlanChange | null"} required>
+A downgrade scheduled for the period end, or null. Changing back to the held plan cancels it.
+</ResponseField>
+
+<ResponseField name="standing" type={"BillingStanding"} required>
+Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+</ResponseField>
+
+<ResponseField name="subject" type={"BillingSubject"} required>
+Billing subject (project or organization) that owns subscriptions, charges, or operations.
+</ResponseField>
+
+<ResponseField name="timeZone" type={"string"} required>
+The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+</ResponseField>
+
+
+### BillingChangePreview
+
+
+
+<ResponseField name="balanceAfterCents" type={"integer | null"} required>
+Projected organization credit balance after dueNow settles, or null when nothing is charged now.
+</ResponseField>
+
+<ResponseField name="change" type={"BillingChangeEffect"} required>
+
+</ResponseField>
+
+<ResponseField name="dueLater" type={"BillingPreviewDeferred"} required>
+Charges deferred to a later invoice rather than dueNow.
+</ResponseField>
+
+<ResponseField name="dueNow" type={"BillingPreviewInvoice"} required>
+A simulated invoice showing line items, discounts, taxes, credits, and total due.
+</ResponseField>
+
+<ResponseField name="nextCharge" type={"BillingNextCharge | null"} required>
+First upcoming recurring charge after the change, or null.
+</ResponseField>
+
+<ResponseField name="nextInvoiceAt" type={"string (date-time) | null"} required>
+For send_invoice organizations: when the next consolidated invoice is drafted. Null when billed immediately.
+</ResponseField>
+
+<ResponseField name="timeZone" type={"string"} required>
+The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+</ResponseField>
+
+<ResponseField name="upcomingInvoices" type={"array of BillingUpcomingInvoice"} required>
+Projected invoices for upcoming billing periods (up to 24).
 </ResponseField>
 
 

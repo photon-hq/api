@@ -6,7 +6,7 @@ description: "Create an organization OAuth client: createOrganizationOauthClient
 
 `POST /v1/organizations/{organizationId}/oauth/clients`
 
-Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application.
+Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or create a new application. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">

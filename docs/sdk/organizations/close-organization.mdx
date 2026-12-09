@@ -6,7 +6,7 @@ description: "Delete organization: closeOrganization in the TypeScript, Python, 
 
 `DELETE /v1/organizations/{organizationId}`
 
-Deletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO) and the required Idempotency-Key header.
+Deletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO).
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.close_organization(input: CloseOrganizationInput, *, option
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.close_organization(idempotency_key: String, organization_id: String, body: &types::CloseOrganizationRequest).await -> Result<ResponseValue<()>, Error<CloseOrganizationError>>
+client.close_organization(organization_id: String, body: &types::CloseOrganizationRequest).await -> Result<ResponseValue<()>, Error<CloseOrganizationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ await photon.organizations.closeOrganization({
   path: {
     organizationId: "organizationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     expectedVersion: "799090090405909",
   },
@@ -63,9 +60,6 @@ photon.organizations.close_organization(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "expectedVersion": "799090090405909",
         },
@@ -82,7 +76,6 @@ let client = PhotonClientBuilder::new()
     .build()?;
 client
     .close_organization(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "expectedVersion": "799090090405909",
@@ -110,7 +103,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 err := client.Organizations.CloseOrganization(ctx, &photonapi.CloseOrganizationParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	Body: body,
 })
@@ -125,10 +117,6 @@ if err != nil {
 
 <ParamField header="Photon-Version" type={"PhotonVersion"}>
 Selects the API contract date. Without it, the request is served as 2026-07-01.
-</ParamField>
-
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
 </ParamField>
 
 <ParamField path="organizationId" type={"string"} required>
@@ -147,5 +135,5 @@ The version checkOrganizationDeletion returned. A stale version returns 409.
 
 **`204`** The organization has been removed from normal access. No body.
 
-Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

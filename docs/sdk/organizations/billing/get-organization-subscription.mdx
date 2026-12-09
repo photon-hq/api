@@ -1,0 +1,295 @@
+---
+title: "Get organization subscription"
+icon: arrow-down-left
+description: "Get organization subscription: getOrganizationSubscription in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organizationId}/billing/subscription`
+
+Returns authoritative live state for the organization's own subscription, including plan details, overrides, held fixed charges, coupons, billing period, scheduled plan changes, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the organization holds no subscription. Does not change plans.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.getOrganizationSubscription(input: GetOrganizationSubscriptionInput, options?: RequestOptions): Promise<GetOrganizationSubscriptionOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.get_organization_subscription(input: GetOrganizationSubscriptionInput, *, options: RequestOptions | None = None) -> models.BillingSubscription
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_organization_subscription(organization_id: String).await -> Result<ResponseValue<types::BillingSubscription>, Error<GetOrganizationSubscriptionError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.GetOrganizationSubscription(ctx context.Context, params *GetOrganizationSubscriptionParams, opts ...RequestOption) (*BillingSubscription, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.getOrganizationSubscription({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import GetOrganizationSubscriptionInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.get_organization_subscription(
+    GetOrganizationSubscriptionInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_organization_subscription("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.GetOrganizationSubscription(ctx, &photonapi.GetOrganizationSubscriptionParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "cancelsAt": null,
+  "category": "string",
+  "collectionMethod": "charge_automatically",
+  "coupons": [
+    {
+      "amountCents": null,
+      "appliesTo": null,
+      "couponCode": "string",
+      "currency": null,
+      "duration": "once",
+      "endsAt": null,
+      "name": "string",
+      "organizationWide": true,
+      "promotionCode": null,
+      "rateDecimal": null
+    }
+  ],
+  "currentPeriodEnd": "2026-01-01T00:00:00Z",
+  "currentPeriodStart": "2026-01-01T00:00:00Z",
+  "entitlements": [
+    {
+      "featureKey": "string",
+      "value": "string"
+    }
+  ],
+  "heldFixedCharges": [
+    {
+      "fixedChargeCode": "string",
+      "quantity": 0
+    }
+  ],
+  "id": "string",
+  "nextBillingAt": "2026-01-01T00:00:00Z",
+  "plan": {
+    "baseAmountCents": 0,
+    "category": "string",
+    "categoryDisplayName": null,
+    "currency": "string",
+    "description": null,
+    "entitlements": [
+      {
+        "featureKey": "string",
+        "value": "string"
+      }
+    ],
+    "fixedCharges": [
+      {
+        "displayName": "string",
+        "fixedChargeCode": "string",
+        "payInAdvance": true,
+        "pricing": {
+          "model": "standard",
+          "unitAmountCentsDecimal": "string"
+        },
+        "prorated": true,
+        "quantity": 0
+      }
+    ],
+    "id": "string",
+    "interval": "weekly",
+    "isDefault": true,
+    "minimumCommitment": null,
+    "name": "string",
+    "payInAdvance": true,
+    "scope": "project",
+    "tier": null,
+    "tierDisplayName": null,
+    "usageCharges": [
+      {
+        "displayName": null,
+        "filters": [
+          {}
+        ],
+        "metricCode": "string",
+        "minimumAmountCents": 0,
+        "payInAdvance": true,
+        "pricing": {
+          "model": "standard",
+          "unitAmountCentsDecimal": "string"
+        },
+        "prorated": true
+      }
+    ],
+    "usageThresholds": [
+      {
+        "amountCents": 0,
+        "displayName": null,
+        "recurring": true
+      }
+    ]
+  },
+  "planId": "string",
+  "planSource": "catalog",
+  "scheduledPlanChange": null,
+  "standing": "active",
+  "subject": {
+    "projectId": "string",
+    "type": "project"
+  },
+  "timeZone": "string"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+
+## Returns
+
+**`200`** Authoritative live state of the organization's subscription. BillingSubscription
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="cancelsAt" type={"string (date-time) | null"} required>
+When this subscription stops renewing without a replacement plan (for example when an organization add-on is turned off at period end), or null. Project subscriptions switch to their category's default plan rather than setting cancelsAt.
+</ResponseField>
+
+<ResponseField name="category" type={"string"} required>
+The category the subscription covers, the same as its plan's: a product category for a project's subscription, organization for the organization's own.
+</ResponseField>
+
+<ResponseField name="collectionMethod" type={"BillingCollectionMethod"} required>
+How invoices are collected: charge_automatically or send_invoice.
+</ResponseField>
+
+<ResponseField name="coupons" type={"array of BillingSubscriptionCoupon"} required>
+Active coupons in redemption order.
+</ResponseField>
+
+<ResponseField name="currentPeriodEnd" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="currentPeriodStart" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="entitlements" type={"array of BillingEntitlement"} required>
+Feature entitlements in effect, ordered by featureKey.
+</ResponseField>
+
+<ResponseField name="heldFixedCharges" type={"array of BillingHeldFixedCharge"} required>
+Units held of each of the plan's fixed charges, ordered by fixedChargeCode.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Subscription identifier, stable across plan changes. Treat it as an opaque string.
+</ResponseField>
+
+<ResponseField name="nextBillingAt" type={"string (date-time)"} required>
+When the next invoice is issued.
+</ResponseField>
+
+<ResponseField name="plan" type={"BillingPlan"} required>
+Billing plan definition and pricing terms. On a subscription, plan carries the prices in effect for it, overrides included; when planSource is override, its id may be a private plan outside the public catalog.
+</ResponseField>
+
+<ResponseField name="planId" type={"string"} required>
+The plan held. Look it up in the plan catalog for its name and published pricing.
+</ResponseField>
+
+<ResponseField name="planSource" type={"BillingPlanSource"} required>
+
+</ResponseField>
+
+<ResponseField name="scheduledPlanChange" type={"BillingScheduledPlanChange | null"} required>
+A downgrade scheduled for the period end, or null. Changing back to the held plan cancels it.
+</ResponseField>
+
+<ResponseField name="standing" type={"BillingStanding"} required>
+Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+</ResponseField>
+
+<ResponseField name="subject" type={"BillingSubject"} required>
+Billing subject (project or organization) that owns subscriptions, charges, or operations.
+</ResponseField>
+
+<ResponseField name="timeZone" type={"string"} required>
+The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

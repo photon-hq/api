@@ -1,0 +1,251 @@
+---
+title: "Get a billing plan"
+icon: arrow-down-left
+description: "Get a billing plan: getBillingPlan in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/billing/plans/{planId}`
+
+Returns a single published billing plan by its id. No authentication is required. Reading the catalog does not change billing.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.billing.getBillingPlan(input: GetBillingPlanInput, options?: RequestOptions): Promise<GetBillingPlanOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.billing.get_billing_plan(input: GetBillingPlanInput, *, options: RequestOptions | None = None) -> models.BillingPlan
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_billing_plan(plan_id: String).await -> Result<ResponseValue<types::BillingPlan>, Error<GetBillingPlanError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Billing.GetBillingPlan(ctx context.Context, params *GetBillingPlanParams, opts ...RequestOption) (*BillingPlan, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon();
+const result = await photon.projects.billing.getBillingPlan({
+  path: {
+    planId: "planId",
+  },
+});
+```
+
+```python Python
+from photon_api import Photon
+from photon_api.rpc_generated import GetBillingPlanInput
+
+photon = Photon()
+result = photon.projects.billing.get_billing_plan(
+    GetBillingPlanInput.model_validate({
+        "path": {
+            "planId": "planId",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::PhotonClientBuilder;
+
+let client = PhotonClientBuilder::new().build()?;
+let result = client
+    .get_billing_plan("planId".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient()
+result, err := client.Projects.Billing.GetBillingPlan(ctx, &photonapi.GetBillingPlanParams{
+	PlanID: "planId",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "baseAmountCents": 0,
+  "category": "string",
+  "categoryDisplayName": null,
+  "currency": "string",
+  "description": null,
+  "entitlements": [
+    {
+      "featureKey": "string",
+      "value": "string"
+    }
+  ],
+  "fixedCharges": [
+    {
+      "displayName": "string",
+      "fixedChargeCode": "string",
+      "payInAdvance": true,
+      "pricing": {
+        "model": "standard",
+        "unitAmountCentsDecimal": "string"
+      },
+      "prorated": true,
+      "quantity": 0
+    }
+  ],
+  "id": "string",
+  "interval": "weekly",
+  "isDefault": true,
+  "minimumCommitment": null,
+  "name": "string",
+  "payInAdvance": true,
+  "scope": "project",
+  "tier": null,
+  "tierDisplayName": null,
+  "usageCharges": [
+    {
+      "displayName": null,
+      "filters": [
+        {
+          "displayName": null,
+          "pricing": {},
+          "values": []
+        }
+      ],
+      "metricCode": "string",
+      "minimumAmountCents": 0,
+      "payInAdvance": true,
+      "pricing": {
+        "model": "standard",
+        "unitAmountCentsDecimal": "string"
+      },
+      "prorated": true
+    }
+  ],
+  "usageThresholds": [
+    {
+      "amountCents": 0,
+      "displayName": null,
+      "recurring": true
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="planId" type={"string"} required>
+Published plan id, e.g. messaging_pro_monthly.
+</ParamField>
+
+
+## Returns
+
+**`200`** The published billing plan. BillingPlan
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="baseAmountCents" type={"integer"} required>
+Recurring base price in whole cents.
+</ResponseField>
+
+<ResponseField name="category" type={"string"} required>
+Catalog category slug: a project category (such as "messaging" or "analytics"), or "organization" for organization-level plans.
+</ResponseField>
+
+<ResponseField name="categoryDisplayName" type={"string | null"} required>
+Display name for the subscription category, or null when unconfigured.
+</ResponseField>
+
+<ResponseField name="currency" type={"string"} required>
+ISO 4217 uppercase currency code, e.g. USD.
+</ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="entitlements" type={"array of BillingEntitlement"} required>
+
+</ResponseField>
+
+<ResponseField name="fixedCharges" type={"array of BillingFixedCharge"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Plan identifier, e.g. messaging_pro_monthly. Other resources reference it as planId.
+</ResponseField>
+
+<ResponseField name="interval" type={"BillingPlanInterval"} required>
+
+</ResponseField>
+
+<ResponseField name="isDefault" type={"boolean"} required>
+Whether this is the category's default plan when no paid plan is held.
+</ResponseField>
+
+<ResponseField name="minimumCommitment" type={"BillingPlanMinimumCommitment | null"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="payInAdvance" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="scope" type={"BillingPlanScope"} required>
+Who subscribes to the plan: a project, in the plan's category, or the organization itself.
+</ResponseField>
+
+<ResponseField name="tier" type={"integer | null"} required>
+Rank within the category: moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end.
+</ResponseField>
+
+<ResponseField name="tierDisplayName" type={"string | null"} required>
+The plan's tier as customers see it, e.g. Pro for Messaging Pro, where the category is already clear. Null when unconfigured.
+</ResponseField>
+
+<ResponseField name="usageCharges" type={"array of BillingUsageCharge"} required>
+
+</ResponseField>
+
+<ResponseField name="usageThresholds" type={"array of BillingPlanUsageThreshold"} required>
+Progressive-billing thresholds, ordered by amount.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

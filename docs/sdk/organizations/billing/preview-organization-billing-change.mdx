@@ -1,0 +1,269 @@
+---
+title: "Preview an organization billing change"
+icon: arrow-up-right
+description: "Preview an organization billing change: previewOrganizationBillingChange in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/organizations/{organizationId}/billing/preview`
+
+Previews a fixed-charge quantity change on the organization's own subscription (such as SSO or 10DLC), returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Actual fixed-charge units are purchased or released via their owning product APIs. Including promotionCode requires billing:manage. Does not change billing.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.previewOrganizationBillingChange(input: PreviewOrganizationBillingChangeInput, options?: RequestOptions): Promise<PreviewOrganizationBillingChangeOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.preview_organization_billing_change(input: PreviewOrganizationBillingChangeInput, *, options: RequestOptions | None = None) -> models.BillingChangePreview
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.preview_organization_billing_change(organization_id: String, body: &types::OrganizationBillingPreviewRequest).await -> Result<ResponseValue<types::BillingChangePreview>, Error<PreviewOrganizationBillingChangeError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.PreviewOrganizationBillingChange(ctx context.Context, params *PreviewOrganizationBillingChangeParams, opts ...RequestOption) (*BillingChangePreview, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.previewOrganizationBillingChange({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+  },
+  body: {
+    fixedCharge: {
+      fixedChargeCode: "a",
+      increment: -10000,
+    },
+    type: "fixed_charge",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import PreviewOrganizationBillingChangeInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.preview_organization_billing_change(
+    PreviewOrganizationBillingChangeInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+        },
+        "body": {
+            "fixedCharge": {
+                "fixedChargeCode": "a",
+                "increment": -10000,
+            },
+            "type": "fixed_charge",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .preview_organization_billing_change(
+        "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(),
+        &serde_json::from_value(serde_json::json!({
+            "fixedCharge": {
+                "fixedChargeCode": "a",
+                "increment": -10000,
+            },
+            "type": "fixed_charge",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.OrganizationBillingPreviewRequest
+if err := json.Unmarshal([]byte(`{
+	"fixedCharge": {
+		"fixedChargeCode": "a",
+		"increment": -10000
+	},
+	"type": "fixed_charge"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Organizations.Billing.PreviewOrganizationBillingChange(ctx, &photonapi.PreviewOrganizationBillingChangeParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "balanceAfterCents": null,
+  "change": {
+    "quote": {
+      "currency": "string",
+      "currentPeriodEnd": "2026-01-01T00:00:00Z",
+      "unitAmountCentsDecimal": "string"
+    },
+    "type": "fixed_charge"
+  },
+  "dueLater": {
+    "currency": "string",
+    "lines": [
+      {
+        "amountCents": 0,
+        "code": "string",
+        "discountCents": 0,
+        "kind": "base_fee",
+        "name": "string",
+        "periodEnd": null,
+        "periodStart": null,
+        "unitsDecimal": "string"
+      }
+    ],
+    "totalCents": 0
+  },
+  "dueNow": {
+    "creditsCents": 0,
+    "currency": "string",
+    "discountCents": 0,
+    "feesCents": 0,
+    "lines": [
+      {
+        "amountCents": 0,
+        "code": "string",
+        "discountCents": 0,
+        "kind": "base_fee",
+        "name": "string",
+        "periodEnd": null,
+        "periodStart": null,
+        "unitsDecimal": "string"
+      }
+    ],
+    "taxesCents": 0,
+    "totalCents": 0
+  },
+  "nextCharge": null,
+  "nextInvoiceAt": null,
+  "timeZone": "string",
+  "upcomingInvoices": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "invoice": {
+        "creditsCents": 0,
+        "currency": "string",
+        "discountCents": 0,
+        "feesCents": 0,
+        "lines": [
+          {}
+        ],
+        "taxesCents": 0,
+        "totalCents": 0
+      }
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+
+## Body
+
+<ParamField body="fixedCharge" type={"BillingFixedChargeChange"} required>
+Simulated immediate quantity change on a fixed charge. Actual fixed-charge units are purchased or released through their owning product APIs.
+</ParamField>
+
+<ParamField body="promotionCode" type={"string"}>
+Optional promotion code to preview on a quantity increase. Requires billing:manage.
+</ParamField>
+
+<ParamField body="type" type={"\"fixed_charge\""} required>
+The change to preview: a fixed charge quantity.
+</ParamField>
+
+
+## Returns
+
+**`200`** Simulated invoice preview for the change. BillingChangePreview
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="balanceAfterCents" type={"integer | null"} required>
+Projected organization credit balance after dueNow settles, or null when nothing is charged now.
+</ResponseField>
+
+<ResponseField name="change" type={"BillingChangeEffect"} required>
+
+</ResponseField>
+
+<ResponseField name="dueLater" type={"BillingPreviewDeferred"} required>
+Charges deferred to a later invoice rather than dueNow.
+</ResponseField>
+
+<ResponseField name="dueNow" type={"BillingPreviewInvoice"} required>
+A simulated invoice showing line items, discounts, taxes, credits, and total due.
+</ResponseField>
+
+<ResponseField name="nextCharge" type={"BillingNextCharge | null"} required>
+First upcoming recurring charge after the change, or null.
+</ResponseField>
+
+<ResponseField name="nextInvoiceAt" type={"string (date-time) | null"} required>
+For send_invoice organizations: when the next consolidated invoice is drafted. Null when billed immediately.
+</ResponseField>
+
+<ResponseField name="timeZone" type={"string"} required>
+The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+</ResponseField>
+
+<ResponseField name="upcomingInvoices" type={"array of BillingUpcomingInvoice"} required>
+Projected invoices for upcoming billing periods (up to 24).
+</ResponseField>
+

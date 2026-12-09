@@ -4,9 +4,9 @@ export type ClientOptions = {
     baseUrl: 'https://api.photon.codes' | (string & {});
 };
 
-export type AcceptOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type AcceptOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type AcceptOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
+export type AcceptOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem | IdempotencyRequestInProgressProblem;
 
 export type AcceptOrganizationInvitationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | InvitationEmailMismatchProblem | InvitationInviterIneligibleProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -28,6 +28,8 @@ export type AcceptOrganizationInvitationResponse = {
 };
 
 export type AcceptOrganizationInvitationResponseStatus = 'accepted' | 'already_member' | 'role_managed' | (string & {});
+
+export type AcceptOrganizationInvitationServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type AcceptOrganizationInvitationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
@@ -368,6 +370,10 @@ export type ApiKey = {
     readonly createdAt: string;
     readonly createdByAccountId: string;
     expiresAt: string | null;
+    /**
+     * Label of the trusted service that manages this key, or null. A managed key can't be renamed, have its permissions updated or be revoked here; those requests return 409 API_KEY_MANAGED. It is always null on the key a create returns.
+     */
+    readonly managedBy: string | null;
     name: string;
     permissions: Array<string>;
     readonly permissionsUpdatedAt: string | null;
@@ -385,6 +391,18 @@ export type ApiKeyLimitReachedProblem = {
     title: 'API Key Limit Reached';
     type: 'https://photon.codes/docs/problems/api-key-limit-reached';
     [key: string]: JsonValue | 'API_KEY_LIMIT_REACHED' | string | never | 409 | 'API Key Limit Reached' | 'https://photon.codes/docs/problems/api-key-limit-reached' | undefined;
+};
+
+export type ApiKeyManagedProblem = {
+    code: 'API_KEY_MANAGED';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'API Key Managed';
+    type: 'https://photon.codes/docs/problems/api-key-managed';
+    [key: string]: JsonValue | 'API_KEY_MANAGED' | string | never | 409 | 'API Key Managed' | 'https://photon.codes/docs/problems/api-key-managed' | undefined;
 };
 
 export type ApiKeyNotFoundProblem = {
@@ -600,15 +618,293 @@ export type BatchUpdateVoiceLineProfileAssignmentsResponse = {
     assignments: Array<VoiceLineProfileAssignment>;
 };
 
-/**
- * How the organization pays: self_serve by card, each purchase paid when made; enterprise by invoice on its contract's terms, its purchases added to its next monthly invoice.
- */
-export type BillingAgreement = SelfServeBillingAgreement | EnterpriseBillingAgreement;
+export type BillingChangeEffect = ({
+    type: 'fixed_charge';
+} & BillingFixedChargeEffect) | ({
+    type: 'plan_change';
+} & BillingPlanChangeEffect);
+
+export type BillingChangePreview = {
+    /**
+     * Projected organization credit balance after dueNow settles, or null when nothing is charged now.
+     */
+    balanceAfterCents: number | null;
+    change: BillingChangeEffect;
+    dueLater: BillingPreviewDeferred;
+    dueNow: BillingPreviewInvoice;
+    /**
+     * First upcoming recurring charge after the change, or null.
+     */
+    nextCharge: BillingNextCharge | null;
+    /**
+     * For send_invoice organizations: when the next consolidated invoice is drafted. Null when billed immediately.
+     */
+    nextInvoiceAt: string | null;
+    /**
+     * The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+     */
+    timeZone: string;
+    /**
+     * Projected invoices for upcoming billing periods (up to 24).
+     */
+    upcomingInvoices: Array<BillingUpcomingInvoice>;
+};
+
+export type BillingChargeOneOffFeesOperationResult = {
+    /**
+     * Issued one-off invoice identifier when billed immediately, or null when queued for the next monthly invoice.
+     */
+    invoiceId: string | null;
+    /**
+     * When the next monthly invoice will bill these fees for send_invoice organizations, or null.
+     */
+    nextInvoiceAt: string | null;
+    type: 'invoice.charge_one_off_fees';
+};
+
+export type BillingChargeTier = {
+    /**
+     * Flat fee for this tier in cents, or null.
+     */
+    flatAmountCentsDecimal: string | null;
+    fromUnit: number;
+    /**
+     * Per-unit price in cents, or null.
+     */
+    perUnitAmountCentsDecimal: string | null;
+    toUnit: number | null;
+};
 
 /**
- * What the change does beside what it bills, by the kind of change requested: fixed_charge for a fixed-charge change, plan_change for a plan change.
+ * How invoices are collected: charge_automatically or send_invoice.
  */
-export type BillingChangeEffect = BillingFixedChargeEffect | BillingPlanChangeEffect;
+export type BillingCollectionMethod = 'charge_automatically' | 'send_invoice' | (string & {});
+
+export type BillingContact = {
+    /**
+     * Resolved email addresses receiving billing notifications. Empty when none resolves.
+     */
+    readonly effectiveEmails: Array<string>;
+    /**
+     * Configured recipients. Empty means the default (the Owner).
+     */
+    recipients: Array<BillingContactRecipient>;
+    readonly source: BillingRecipientSource;
+    /**
+     * When recipients were last updated, or null if never configured.
+     */
+    readonly updatedAt: string | null;
+};
+
+export type BillingContactAccountRecipient = {
+    /**
+     * An active Owner or Admin of the organization.
+     */
+    accountId: string;
+    type: 'account';
+};
+
+export type BillingContactAccountRecipientInput = {
+    /**
+     * An active Owner or Admin of the organization.
+     */
+    accountId: string;
+    type: 'account';
+};
+
+export type BillingContactEmailRecipient = {
+    /**
+     * An address outside the organization, such as an accounts-payable inbox.
+     */
+    email: string;
+    type: 'email';
+};
+
+export type BillingContactEmailRecipientInput = {
+    /**
+     * An address outside the organization, such as an accounts-payable inbox.
+     */
+    email: string;
+    type: 'email';
+};
+
+export type BillingContactRecipient = ({
+    type: 'account';
+} & BillingContactAccountRecipient) | ({
+    type: 'email';
+} & BillingContactEmailRecipient);
+
+export type BillingContactRecipientInput = ({
+    type: 'account';
+} & BillingContactAccountRecipientInput) | ({
+    type: 'email';
+} & BillingContactEmailRecipientInput);
+
+export type BillingCouponAppliesTo = {
+    feeKinds: Array<BillingFeeKind>;
+    /**
+     * This plan's fixed charges it targets, by fixedChargeCode.
+     */
+    fixedChargeCodes: Array<string>;
+};
+
+export type BillingCouponDuration = 'once' | 'repeating' | 'forever' | (string & {});
+
+export type BillingCreateOneOffInvoiceOperationResult = {
+    /**
+     * ISO 4217 uppercase currency code, e.g. USD.
+     */
+    currency: string;
+    /**
+     * Settled Photon invoice identifier (pho_inv_...).
+     */
+    invoiceId: string;
+    /**
+     * Human-readable invoice number.
+     */
+    invoiceNumber: string;
+    /**
+     * Invoice total in cents.
+     */
+    totalCents: number;
+    type: 'invoice.create_one_off';
+};
+
+export type BillingCreditSource = {
+    /**
+     * Fixed-charge or plan code credited; null for grants.
+     */
+    chargeCode: string | null;
+    /**
+     * Null for grants.
+     */
+    chargeName: string | null;
+    /**
+     * Grant label such as "Welcome credit"; null for credit notes.
+     */
+    description: string | null;
+    kind: BillingCreditSourceKind;
+    /**
+     * Organization or project subscription credited, or null.
+     */
+    subject: BillingSubject | null;
+};
+
+export type BillingCreditSourceKind = 'release' | 'unused_time' | 'other' | 'grant' | (string & {});
+
+export type BillingCreditTransaction = {
+    /**
+     * Absolute amount moved in cents; kind indicates direction.
+     */
+    amountCents: number;
+    /**
+     * Organization credit balance immediately after this transaction, in cents.
+     */
+    balanceAfterCents: number;
+    /**
+     * The credit note this transaction is on, or null for a grant.
+     */
+    creditNoteId: string | null;
+    /**
+     * That credit note's human-readable number, or null.
+     */
+    creditNoteNumber: string | null;
+    /**
+     * ISO 4217 uppercase currency code, e.g. USD.
+     */
+    currency: string;
+    /**
+     * The invoice credit was applied to or restored from, or null.
+     */
+    invoiceId: string | null;
+    /**
+     * That invoice's human-readable number, or null.
+     */
+    invoiceNumber: string | null;
+    kind: BillingCreditTransactionKind;
+    /**
+     * RFC 3339 date-time timestamp.
+     */
+    occurredAt: string;
+    /**
+     * Origin of the credit, or null when not tied to a specific charge or grant.
+     */
+    source: BillingCreditSource | null;
+};
+
+export type BillingCreditTransactionKind = 'issued' | 'applied' | 'restored' | 'voided' | (string & {});
+
+/**
+ * The organization's billing details, printed under Bill to on future invoices. Unset fields are null.
+ */
+export type BillingDetails = {
+    /**
+     * First line of the street address, or null when unset.
+     */
+    addressLine1: string | null;
+    /**
+     * Second line of the street address, or null when unset.
+     */
+    addressLine2: string | null;
+    /**
+     * City or locality, or null.
+     */
+    city: string | null;
+    /**
+     * Whom invoices are addressed to at the company, or null.
+     */
+    contactName: string | null;
+    /**
+     * ISO 3166-1 alpha-2 uppercase country code, or null.
+     */
+    country: string | null;
+    /**
+     * The company's legal name; invoices show the organization's name when null.
+     */
+    legalName: string | null;
+    /**
+     * The company's registration number, or null.
+     */
+    legalNumber: string | null;
+    /**
+     * State, province, or region, or null.
+     */
+    state: string | null;
+    /**
+     * The company's tax ID, such as a VAT number, or null.
+     */
+    taxIdentificationNumber: string | null;
+    /**
+     * Postal code, or null.
+     */
+    zipcode: string | null;
+};
+
+export type BillingDynamicUsageChargePricing = {
+    model: 'dynamic';
+};
+
+export type BillingEnterpriseAgreementTerms = {
+    /**
+     * Days from invoice issue to due date (e.g. 30 for Net 30, 0 for due on receipt).
+     */
+    paymentTermDays: number;
+    /**
+     * Printed on every invoice when configured, or null.
+     */
+    purchaseOrderNumber: string | null;
+};
+
+export type BillingEntitlement = {
+    /**
+     * Feature gate key, e.g. imessage_shared_lines.max_user_assignments.
+     */
+    featureKey: string;
+    /**
+     * Resolved feature gate value serialized as a string (for example "true" or "false" for boolean gates, "50" for integer limits, or a string value).
+     */
+    value: string;
+};
 
 export type BillingEntitlementsPendingProblem = {
     code: 'BILLING_ENTITLEMENTS_PENDING';
@@ -622,9 +918,111 @@ export type BillingEntitlementsPendingProblem = {
     [key: string]: JsonValue | 'BILLING_ENTITLEMENTS_PENDING' | string | never | 503 | 'Billing Entitlements Pending' | 'https://photon.codes/docs/problems/billing-entitlements-pending' | undefined;
 };
 
+export type BillingFeeKind = 'base_fee' | 'fixed_charge' | 'minimum_commitment' | 'usage' | (string & {});
+
+export type BillingFixedCharge = {
+    displayName: string;
+    fixedChargeCode: string;
+    payInAdvance: boolean;
+    pricing: BillingFixedChargePricing;
+    prorated: boolean;
+    /**
+     * Units of the fixed charge the plan includes. The units a subscription holds are its heldFixedCharges.
+     */
+    quantity: number;
+};
+
+/**
+ * Units of a fixed charge to quote alongside a plan upgrade (purchased separately through the owning product API after the upgrade applies).
+ */
+export type BillingFixedChargeAddition = {
+    /**
+     * Fixed charge to preview, e.g. sms_local_us_number.
+     */
+    fixedChargeCode: string;
+    /**
+     * Units added.
+     */
+    increment: number;
+};
+
+/**
+ * Simulated immediate quantity change on a fixed charge. Actual fixed-charge units are purchased or released through their owning product APIs.
+ */
+export type BillingFixedChargeChange = {
+    /**
+     * Fixed charge to preview, e.g. sms_local_us_number.
+     */
+    fixedChargeCode: string;
+    /**
+     * Signed change to the current quantity. Resulting quantity must stay between 0 and 10,000.
+     */
+    increment: number;
+};
+
 export type BillingFixedChargeEffect = {
-    quote: FixedChargeQuote;
+    quote: BillingFixedChargeQuote;
     type: 'fixed_charge';
+};
+
+export type BillingFixedChargePricing = ({
+    model: 'standard';
+} & BillingStandardChargePricing) | ({
+    model: 'graduated';
+} & BillingGraduatedChargePricing) | ({
+    model: 'volume';
+} & BillingVolumeChargePricing);
+
+export type BillingFixedChargeQuantityOperationResult = {
+    /**
+     * The subscription's category: organization for the organization's own. Null for a project operation whose request is no longer kept.
+     */
+    category: string | null;
+    /**
+     * When a next-period quantity schedule starts; null when applied immediately.
+     */
+    effectiveAt: string | null;
+    /**
+     * Fixed charge code updated, when available.
+     */
+    fixedChargeCode: string | null;
+    /**
+     * Signed unit delta requested, when available.
+     */
+    increment: number | null;
+    /**
+     * Total units scheduled for the next period when timing is next_period; null when applied immediately.
+     */
+    scheduledUnits: number | null;
+    type: 'fixed_charge.adjust_quantity';
+};
+
+/**
+ * Unit price, currency, and period end this preview was priced on.
+ */
+export type BillingFixedChargeQuote = {
+    /**
+     * ISO 4217 uppercase currency code, e.g. USD.
+     */
+    currency: string;
+    /**
+     * RFC 3339 date-time timestamp.
+     */
+    currentPeriodEnd: string;
+    /**
+     * Exact decimal unit price in cents (no exponent notation).
+     */
+    unitAmountCentsDecimal: string;
+};
+
+export type BillingGraduatedChargePricing = {
+    model: 'graduated';
+    tiers: Array<BillingChargeTier>;
+};
+
+export type BillingGraduatedPercentageUsageChargePricing = {
+    model: 'graduated_percentage';
+    tiers: Array<BillingUsageChargePercentageTier>;
 };
 
 export type BillingHeldFixedCharge = {
@@ -632,12 +1030,92 @@ export type BillingHeldFixedCharge = {
     quantity: number;
 };
 
+export type BillingHostedSession = {
+    /**
+     * Hosted session URL. Direct the customer to this URL to complete the flow.
+     */
+    url: string;
+};
+
+export type BillingInvoice = {
+    /**
+     * Amount remaining to pay in cents after partial payments and credit.
+     */
+    readonly amountDueCents: number;
+    /**
+     * ISO 4217 uppercase currency code, e.g. USD.
+     */
+    readonly currency: string;
+    /**
+     * When payment is due, or null.
+     */
+    readonly dueAt: string | null;
+    /**
+     * Stable Photon invoice identifier.
+     */
+    readonly id: string;
+    /**
+     * When the invoice was issued, or null for drafts.
+     */
+    readonly issuedAt: string | null;
+    readonly kind: BillingInvoiceKind;
+    /**
+     * Human-readable invoice number.
+     */
+    readonly number: string;
+    /**
+     * Public invoice page URL for send_invoice organizations once finalized, or null.
+     */
+    readonly pageUrl: string | null;
+    /**
+     * Whether payment awaits customer authentication (3DS). Create a payment session to complete it.
+     */
+    readonly paymentActionRequired: boolean;
+    /**
+     * Whether the latest attempt to collect payment failed. Independent of status: a failed invoice is not_due until its due date passes, then overdue.
+     */
+    readonly paymentFailed: boolean;
+    /**
+     * Authenticated URL to download the invoice PDF once generated, or null.
+     */
+    readonly pdfUrl: string | null;
+    readonly status: BillingInvoiceStatus;
+    /**
+     * Deduplicated billing subjects (organization and/or projects) appearing on this invoice.
+     */
+    readonly subjects: Array<BillingSubject>;
+    /**
+     * Invoice total in cents.
+     */
+    readonly totalCents: number;
+};
+
+/**
+ * What produced the invoice.
+ */
+export type BillingInvoiceKind = 'subscription' | 'one_off' | 'credit' | (string & {});
+
+export type BillingInvoicePaymentSessionRequest = {
+    /**
+     * URL to return the customer to after hosted payment completion when its origin is allowed.
+     */
+    returnUrl?: string;
+};
+
+/**
+ * Where the invoice stands for the customer. An invoice page is never a draft's.
+ */
+export type BillingInvoiceStatus = 'draft' | 'not_due' | 'overdue' | 'processing' | 'paid' | 'voided' | (string & {});
+
 export type BillingNextCharge = {
     amountCents: number;
     /**
-     * ISO 8601.
+     * RFC 3339 date-time timestamp.
      */
     at: string;
+    /**
+     * ISO 4217 uppercase currency code, e.g. USD.
+     */
     currency: string;
 };
 
@@ -654,156 +1132,338 @@ export type BillingNotProvisionedProblem = {
 };
 
 /**
- * Authoritative provisioning state. Poll the operation route while pending.
+ * Authoritative ADS-0004 operation state. Poll while pending or requires_action until succeeded or failed.
  */
-export type BillingOperation = PendingBillingOperation | SucceededBillingOperation | FailedBillingOperation;
+export type BillingOperation = ({
+    status: 'pending';
+} & PendingBillingOperation) | ({
+    status: 'requires_action';
+} & RequiresActionBillingOperation) | ({
+    status: 'succeeded';
+} & SucceededBillingOperation) | ({
+    status: 'failed';
+} & FailedBillingOperation);
 
-export type BillingOperationFailure = {
+export type BillingOperationError = {
     code: BillingOperationFailureCode;
-    detail: BillingOperationFailureDetail | null;
+    /**
+     * Human-readable explanation of the failure.
+     */
+    detail: string;
+    /**
+     * Fine-grained machine-readable failure reason.
+     */
+    reason: BillingOperationFailureReason | null;
+    /**
+     * Whether retrying this operation may succeed.
+     */
     retryable: boolean;
+    /**
+     * HTTP-equivalent status code for this failure.
+     */
+    status: number;
+    /**
+     * Short summary of the failure category.
+     */
+    title: string;
+    /**
+     * RFC 9457 problem type URI.
+     */
+    type: string;
+    /**
+     * Held fixed charges the target plan does not sell when reason is release_required. Release them via their owning product APIs before retrying. Empty otherwise.
+     */
     unsoldFixedCharges: Array<BillingHeldFixedCharge>;
 };
 
 /**
- * Stable provider-neutral failure category. billing_restricted: the payer is behind on payment and the change would gain or keep a paid plan; retry once the payer is back in good standing.
+ * Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying.
  */
-export type BillingOperationFailureCode = 'payment_method_required' | 'payment_failed' | 'not_provisioned' | 'invalid_target' | 'promotion_code_rejected' | 'billing_restricted' | 'internal' | (string & {});
+export type BillingOperationFailureCode = 'PAYMENT_METHOD_REQUIRED' | 'PAYMENT_FAILED' | 'NOT_PROVISIONED' | 'INVALID_TARGET' | 'PROMOTION_CODE_REJECTED' | 'BILLING_RESTRICTED' | 'INTERNAL_ERROR' | (string & {});
 
-export type BillingOperationFailureDetail = 'cancellation_scheduled' | 'feature_not_found' | 'feature_not_sold_by_plan' | 'insufficient_funds' | 'payment_declined' | 'payment_method_expired' | 'payment_method_invalid' | 'payment_timeout' | 'plan_activation_timeout' | 'plan_not_found' | 'promotion_code_already_applied' | 'promotion_code_already_redeemed' | 'promotion_code_change_not_eligible' | 'promotion_code_exhausted' | 'promotion_code_expired' | 'promotion_code_inactive' | 'promotion_code_limit_reached' | 'promotion_code_new_customer_only' | 'promotion_code_not_for_organization' | 'promotion_code_not_found' | 'promotion_code_plan_not_eligible' | 'promotion_code_purchase_not_eligible' | 'quantity_out_of_range' | 'reconciliation_required' | 'release_required' | 'target_rejected' | (string & {});
-
-export type BillingOperationKind = 'change_plan' | 'adjust_fixed_charge_quantity' | (string & {});
-
-export type BillingOperationResult = {
-    effectiveAt: string | null;
-    type: 'version';
-    version: string;
-};
+export type BillingOperationFailureReason = 'cancellation_scheduled' | 'feature_not_found' | 'feature_not_sold_by_plan' | 'insufficient_funds' | 'payment_declined' | 'payment_method_expired' | 'payment_method_invalid' | 'payment_timeout' | 'plan_activation_timeout' | 'plan_not_found' | 'promotion_code_already_applied' | 'promotion_code_already_redeemed' | 'promotion_code_change_not_eligible' | 'promotion_code_exhausted' | 'promotion_code_expired' | 'promotion_code_inactive' | 'promotion_code_limit_reached' | 'promotion_code_new_customer_only' | 'promotion_code_not_found' | 'promotion_code_plan_not_eligible' | 'promotion_code_purchase_not_eligible' | 'quantity_out_of_range' | 'reconciliation_required' | 'release_required' | 'target_rejected' | (string & {});
 
 /**
- * A payment the customer's bank asked them to authenticate (3DS). The invoice's pay route completes it.
+ * What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
  */
-export type BillingPaymentAction = {
+export type BillingOperationMetadata = {
+    subject: BillingSubject;
+};
+
+export type BillingOperationNextAction = {
     /**
-     * Amount of the payment, in cents.
+     * Amount awaiting authentication, in cents.
      */
     amountCents: number;
     /**
-     * ISO currency code.
+     * ISO 4217 uppercase currency code, e.g. USD.
      */
     currency: string;
     /**
-     * When the operation stops waiting: past it, the payment is cancelled and the operation fails. Null without an operation.
+     * When the operation stops waiting; past this time the payment is cancelled and the operation fails.
      */
     expiresAt: string | null;
     /**
-     * The invoice whose payment it is. Pay it to complete the payment.
+     * Invoice whose payment requires customer authentication. Call createOrganizationInvoicePaymentSession with organizationId and invoiceId to obtain a hosted URL.
      */
     invoiceId: string;
     /**
-     * The invoice's number. Null until the invoice is issued: a plan change is invoiced once it is paid.
+     * Invoice number once issued; null when the invoice is issued only after payment completes.
      */
     invoiceNumber: string | null;
     /**
-     * The pending operation it completes. Null for an invoice no operation waits on, such as a renewal.
+     * Paying organization id that owns invoiceId. Pass to createOrganizationInvoicePaymentSession.
+     */
+    organizationId: string;
+    type: 'confirm_payment';
+};
+
+export type BillingOperationResult = ({
+    type: 'subscription.change_plan';
+} & BillingPlanChangeOperationResult) | ({
+    type: 'fixed_charge.adjust_quantity';
+} & BillingFixedChargeQuantityOperationResult) | ({
+    type: 'fixed_charge.reverse_purchase';
+} & BillingReversePurchaseOperationResult) | ({
+    type: 'invoice.create_one_off';
+} & BillingCreateOneOffInvoiceOperationResult) | ({
+    type: 'invoice.charge_one_off_fees';
+} & BillingChargeOneOffFeesOperationResult);
+
+export type BillingOperationType = 'subscription.change_plan' | 'fixed_charge.adjust_quantity' | 'fixed_charge.reverse_purchase' | 'invoice.create_one_off' | 'invoice.charge_one_off_fees' | (string & {});
+
+export type BillingOrganizationPreviewFixedChargeChange = {
+    fixedCharge: BillingFixedChargeChange;
+    /**
+     * Optional promotion code to preview on a quantity increase. Requires billing:manage.
+     */
+    promotionCode?: string;
+    /**
+     * The change to preview: a fixed charge quantity.
+     */
+    type: 'fixed_charge';
+};
+
+export type BillingOrganizationSubject = {
+    organizationId: string;
+    type: 'organization';
+};
+
+export type BillingPackageUsageChargePricing = {
+    freeUnits: number | null;
+    model: 'package';
+    packageSize: number;
+    /**
+     * Price per package in cents.
+     */
+    unitAmountCentsDecimal: string;
+};
+
+/**
+ * A payment waiting on customer bank authentication (3DS). Create a payment session for invoiceId to complete it.
+ */
+export type BillingPaymentAction = {
+    /**
+     * Amount awaiting authentication, in cents.
+     */
+    amountCents: number;
+    /**
+     * ISO 4217 uppercase currency code, e.g. USD.
+     */
+    currency: string;
+    /**
+     * When the pending operation stops waiting; null when not tied to an operation.
+     */
+    expiresAt: string | null;
+    /**
+     * Invoice whose payment requires authentication. Create a payment session on this invoice to complete it.
+     */
+    invoiceId: string;
+    /**
+     * Invoice number once issued; null when invoiced only after payment succeeds.
+     */
+    invoiceNumber: string | null;
+    /**
+     * Pending operation waiting on this payment, or null for renewals and other invoices.
      */
     operation: BillingPaymentActionOperation | null;
     /**
-     * What it pays for: the operation's project or organization, or those the invoice bills.
+     * Organization or projects billed by this payment.
      */
-    subjects: Array<InvoiceSubject>;
+    subjects: Array<BillingSubject>;
 };
 
 export type BillingPaymentActionOperation = {
-    kind: BillingPaymentActionOperationKind;
-    operationId: string;
+    /**
+     * Stable identifier for the pending operation (pho_bop_...).
+     */
+    id: string;
+    metadata: BillingOperationMetadata;
+    type: BillingOperationType;
 };
 
-export type BillingPaymentActionOperationKind = 'change_plan' | 'adjust_fixed_charge_quantity' | 'create_one_off_invoice' | (string & {});
+export type BillingPaymentMethod = {
+    /**
+     * Card network brand, e.g. visa.
+     */
+    brand: string | null;
+    /**
+     * Card expiration month (1-12).
+     */
+    expiresMonth: number | null;
+    /**
+     * Four-digit card expiration year.
+     */
+    expiresYear: number | null;
+    /**
+     * Last four card digits.
+     */
+    last4: string | null;
+};
 
+export type BillingPercentageUsageChargePricing = {
+    fixedAmountCentsDecimal: string | null;
+    /**
+     * Free event count included per period, or null.
+     */
+    freeEventUnits: number | null;
+    /**
+     * Free aggregated transaction volume per period in cents, or null.
+     */
+    freeTotalAmountCentsDecimal: string | null;
+    model: 'percentage';
+    perTransactionMaxAmountCentsDecimal: string | null;
+    perTransactionMinAmountCentsDecimal: string | null;
+    /**
+     * Percentage rate as a decimal string.
+     */
+    rateDecimal: string;
+};
+
+export type BillingPeriodNotFoundProblem = {
+    code: 'BILLING_PERIOD_NOT_FOUND';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 404;
+    title: 'Billing Period Not Found';
+    type: 'https://photon.codes/docs/problems/billing-period-not-found';
+    [key: string]: JsonValue | 'BILLING_PERIOD_NOT_FOUND' | string | never | 404 | 'Billing Period Not Found' | 'https://photon.codes/docs/problems/billing-period-not-found' | undefined;
+};
+
+/**
+ * Billing plan definition and pricing terms. On a subscription, plan carries the prices in effect for it, overrides included; when planSource is override, its id may be a private plan outside the public catalog.
+ */
 export type BillingPlan = {
     /**
      * Recurring base price in whole cents.
      */
-    baseAmountCents: number;
+    readonly baseAmountCents: number;
     /**
-     * Display name for the subscription category; absent or null when unconfigured.
+     * Catalog category slug: a project category (such as "messaging" or "analytics"), or "organization" for organization-level plans.
      */
-    categoryDisplayName?: string | null;
+    readonly category: string;
     /**
-     * ISO currency code.
+     * Display name for the subscription category, or null when unconfigured.
      */
-    currency: string;
-    description: string | null;
-    entitlements: Array<BillingPlanEntitlement>;
-    fixedCharges: Array<FixedCharge>;
-    interval: BillingPlanInterval;
+    readonly categoryDisplayName: string | null;
     /**
-     * The category's default plan: the one a project holds when it pays for none, and moves to at the period end when it leaves a paid plan. At most one per category.
+     * ISO 4217 uppercase currency code, e.g. USD.
      */
-    isDefault: boolean;
-    minimumCommitment: BillingPlanMinimumCommitment | null;
-    name: string;
-    payInAdvance: boolean;
-    planCode: string;
+    readonly currency: string;
+    readonly description: string | null;
+    readonly entitlements: Array<BillingEntitlement>;
+    readonly fixedCharges: Array<BillingFixedCharge>;
     /**
-     * Rank within the category: moving to a higher tier is an upgrade and applies now, to a lower one a downgrade scheduled for the period end. Null when the plan has none.
+     * Plan identifier, e.g. messaging_pro_monthly. Other resources reference it as planId.
      */
-    tier: number | null;
+    readonly id: string;
+    readonly interval: BillingPlanInterval;
+    /**
+     * Whether this is the category's default plan when no paid plan is held.
+     */
+    readonly isDefault: boolean;
+    readonly minimumCommitment: BillingPlanMinimumCommitment | null;
+    readonly name: string;
+    readonly payInAdvance: boolean;
+    readonly scope: BillingPlanScope;
+    /**
+     * Rank within the category: moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end.
+     */
+    readonly tier: number | null;
     /**
      * The plan's tier as customers see it, e.g. Pro for Messaging Pro, where the category is already clear. Null when unconfigured.
      */
-    tierDisplayName: string | null;
-    usageCharges: Array<UsageCharge>;
+    readonly tierDisplayName: string | null;
+    readonly usageCharges: Array<BillingUsageCharge>;
     /**
      * Progressive-billing thresholds, ordered by amount.
      */
-    usageThresholds: Array<BillingPlanUsageThreshold>;
+    readonly usageThresholds: Array<BillingPlanUsageThreshold>;
 };
 
 export type BillingPlanChangeEffect = {
     /**
-     * When a period_end change applies. Null otherwise.
+     * When a period_end change takes effect. Null otherwise.
      */
     effectiveAt: string | null;
     /**
-     * The target plan's minimum commitment: when a period's charges fall short of it, the difference is billed at the period end. Set for an upgrade to a plan with one, null otherwise.
+     * Target plan minimum commitment when upgrading to a plan with one; null otherwise.
      */
     minimumCommitment: BillingPreviewMinimumCommitment | null;
     timing: BillingPlanChangeTiming;
     type: 'plan_change';
     /**
-     * Held fixed charges the target plan does not sell; the preview prices the change without them. With period_end they stay until it applies and are released with it. Otherwise the change is refused (release_required) until they are released.
+     * Held fixed charges the target plan does not sell. Release them via their owning product APIs before submitting an immediate or on_payment plan change.
      */
     unsoldFixedCharges: Array<BillingHeldFixedCharge>;
     /**
-     * The replaced plan's unused time, which an upgrade credits to the payer. Set for an upgrade from a plan paid in advance, null otherwise.
+     * Unused-time credit from a replaced pay-in-advance plan, or null.
      */
     unusedTimeCredit: BillingPreviewCredit | null;
 };
 
+export type BillingPlanChangeOperationResult = {
+    /**
+     * The subscription's category: organization for the organization's own. Null for a project operation whose request is no longer kept.
+     */
+    category: string | null;
+    /**
+     * When a scheduled downgrade takes effect; null when applied immediately.
+     */
+    effectiveAt: string | null;
+    /**
+     * Target plan applied or scheduled. Null for an operation whose request is no longer kept.
+     */
+    planId: string | null;
+    type: 'subscription.change_plan';
+};
+
 /**
- * immediate applies now and charges dueNow with it. on_payment applies once dueNow is paid; the current plan stays until then. period_end is a downgrade: it applies at the period end and charges nothing now.
+ * immediate: applies now; on_payment: applies once dueNow is paid; period_end: downgrade scheduled for period end.
  */
 export type BillingPlanChangeTiming = 'immediate' | 'on_payment' | 'period_end' | (string & {});
-
-export type BillingPlanEntitlement = {
-    featureKey: string;
-    value: string;
-};
 
 export type BillingPlanInterval = 'weekly' | 'monthly' | 'quarterly' | 'semiannual' | 'yearly' | (string & {});
 
 /**
- * When the plan's fees for an interval come to less than amountCents, the difference is invoiced at the end of the period.
+ * When a billing interval's fees total less than amountCents, the difference is invoiced at the end of the period.
  */
 export type BillingPlanMinimumCommitment = {
     /**
-     * Least the plan bills each interval, in whole cents.
+     * Minimum amount billed each interval, in whole cents.
      */
     amountCents: number;
     displayName: string | null;
 };
+
+/**
+ * Who subscribes to the plan: a project, in the plan's category, or the organization itself.
+ */
+export type BillingPlanScope = 'project' | 'organization' | (string & {});
+
+export type BillingPlanSource = 'catalog' | 'override' | (string & {});
 
 export type BillingPlanUsageThreshold = {
     /**
@@ -820,72 +1480,57 @@ export type BillingPlanUsageThreshold = {
 export type BillingPreviewCredit = {
     amountCents: number;
     /**
-     * What dueNow uses of amountCents, within its creditsCents. The credit the payer already holds applies first; what dueNow leaves of this joins the balance.
+     * Portion of amountCents consumed by dueNow.
      */
     appliedCents: number;
     /**
-     * The replaced plan's code.
+     * Replaced plan code.
      */
     code: string;
     /**
-     * The replaced plan's name.
+     * Replaced plan name.
      */
     name: string;
-    /**
-     * The end of the period the plan was paid for.
-     */
     periodEnd: string | null;
-    /**
-     * When the change is made.
-     */
     periodStart: string | null;
 };
 
 /**
- * Billed later rather than with dueNow: one line per plan change addition, billed when it is added and priced as if added now; or, for an organization that pays by invoice, what a fixed-charge change adds to its next invoice. After coupons, before taxes; the balance left after dueNow applies to it first. nextCharge already includes it. No lines when nothing is billed later.
+ * Charges deferred to a later invoice rather than dueNow.
  */
 export type BillingPreviewDeferred = {
+    /**
+     * ISO 4217 uppercase currency code, e.g. USD.
+     */
     currency: string;
     lines: Array<BillingPreviewLine>;
-    /**
-     * Sum of the lines less their discounts, in cents.
-     */
     totalCents: number;
 };
 
-export type BillingPreviewFixedChargeChange = {
-    /**
-     * Category slug, e.g. analytics or messaging.
-     */
-    category: string;
-    fixedCharge: FixedChargeChange;
-    /**
-     * A promotion code the customer entered, previewed as the purchase redeems it, on an increase only: dueNow and upcomingInvoices are discounted by it. Needs billing:manage. A refused code fails the preview with PROMOTION_CODE_REJECTED, its reason as a refused purchase's failure detail.
-     */
-    promotionCode?: string;
-};
-
 /**
- * An invoice priced by the billing engine as it would bill it: its lines, then what coupons, taxes and credits change, and what the payer is charged. No lines when it bills nothing.
+ * A simulated invoice showing line items, discounts, taxes, credits, and total due.
  */
 export type BillingPreviewInvoice = {
     /**
      * Credit notes and prepaid credit applied, in cents.
      */
     creditsCents: number;
+    /**
+     * ISO 4217 uppercase currency code, e.g. USD.
+     */
     currency: string;
     /**
      * Coupons applied, in cents.
      */
     discountCents: number;
     /**
-     * Sum of the lines, in cents.
+     * Sum of lines before discounts, in cents.
      */
     feesCents: number;
     lines: Array<BillingPreviewLine>;
     taxesCents: number;
     /**
-     * What the payer is charged, in cents.
+     * Net amount charged to the payer, in cents.
      */
     totalCents: number;
 };
@@ -893,27 +1538,22 @@ export type BillingPreviewInvoice = {
 export type BillingPreviewLine = {
     amountCents: number;
     /**
-     * The fixed-charge code for a fixed charge, the metric code for usage, and the plan code otherwise.
+     * The fixed-charge code for a fixed charge, metric code for usage, or plan code otherwise.
      */
     code: string;
     /**
-     * What coupons take off amountCents, in cents.
+     * Discount applied to this line by coupons, in cents.
      */
     discountCents: number;
-    kind: BillingPreviewLineKind;
+    kind: BillingFeeKind;
     name: string;
     periodEnd: string | null;
     periodStart: string | null;
     /**
-     * Units billed, as a decimal. A purchase bills the units it adds; a plan change, the units it carries over, less what the replaced plan paid for them.
+     * Units billed as a decimal string (e.g. "1" or "1.5"), reflecting prorated or added quantities.
      */
-    units: string;
+    unitsDecimal: string;
 };
-
-/**
- * subscription is a plan's base fee. usage is the replaced plan's usage to date, billed as it stands when the change is made, so it is an estimate. commitment is the replaced plan's minimum commitment less what its fees cover.
- */
-export type BillingPreviewLineKind = 'fixed_charge' | 'subscription' | 'usage' | 'commitment' | (string & {});
 
 export type BillingPreviewMinimumCommitment = {
     /**
@@ -921,36 +1561,246 @@ export type BillingPreviewMinimumCommitment = {
      */
     amountCents: number;
     /**
-     * For the rest of the current period, prorated as its true-up bills it.
+     * Prorated commitment for the remainder of the current period.
      */
     currentPeriodAmountCents: number;
     /**
-     * ISO 8601.
+     * RFC 3339 date-time timestamp.
      */
     currentPeriodEnd: string;
     /**
-     * ISO 8601.
+     * RFC 3339 date-time timestamp.
      */
     currentPeriodStart: string;
 };
 
-export type BillingPreviewPlanChange = {
+export type BillingProjectPreviewFixedChargeChange = {
+    fixedCharge: BillingFixedChargeChange;
     /**
-     * Fixed charges added once an upgrade applies, each billed when it is added rather than with the upgrade. Priced as if added now on the target plan and returned in dueLater, outside dueNow. Each must be sold by the target plan and named once.
-     */
-    additions?: Array<FixedChargeAddition>;
-    /**
-     * Category slug, e.g. analytics or messaging.
-     */
-    category: string;
-    /**
-     * Plan to change to, as a purchase of it changes it.
-     */
-    planCode: string;
-    /**
-     * A promotion code the customer entered, previewed as the purchase redeems it: dueNow and upcomingInvoices are discounted by it. Needs billing:manage. A refused code fails the preview with PROMOTION_CODE_REJECTED, its reason as a refused purchase's failure detail.
+     * Optional promotion code to preview on a quantity increase. Requires project:manage_billing.
      */
     promotionCode?: string;
+    /**
+     * Subscription id, as listProjectSubscriptions returns it.
+     */
+    subscriptionId: string;
+    /**
+     * The change to preview: a fixed charge quantity.
+     */
+    type: 'fixed_charge';
+};
+
+export type BillingProjectPreviewPlanChange = {
+    /**
+     * Fixed charges to quote in dueLater as if added after the upgrade applies. changeProjectSubscriptionPlan changes only the plan; acquire fixed charges via their owning product APIs.
+     */
+    additions?: Array<BillingFixedChargeAddition>;
+    /**
+     * Target plan to preview.
+     */
+    planId: string;
+    /**
+     * Optional promotion code to preview. Requires project:manage_billing.
+     */
+    promotionCode?: string;
+    /**
+     * Subscription id, as listProjectSubscriptions returns it.
+     */
+    subscriptionId: string;
+    /**
+     * The change to preview: a plan change.
+     */
+    type: 'plan_change';
+};
+
+export type BillingProjectSubject = {
+    projectId: string;
+    type: 'project';
+};
+
+export type BillingPurchaseEligibility = {
+    /**
+     * Whether the organization can currently submit paid purchases.
+     */
+    eligible: boolean;
+    /**
+     * Why paid purchases are currently refused, or null when eligible.
+     */
+    reason: BillingPurchaseIneligibilityReason | null;
+};
+
+export type BillingPurchaseIneligibilityReason = 'payment_method_required' | 'billing_not_ready' | 'billing_restricted' | (string & {});
+
+export type BillingRecipientSource = 'billing_contact' | 'organization_owner' | 'organization_admins' | (string & {});
+
+export type BillingReversePurchaseOperationResult = {
+    /**
+     * Amount returned to the organization's credit balance, in cents.
+     */
+    creditedAmountCents: number;
+    /**
+     * Currency of refunded/credited amounts, or null when unbilled.
+     */
+    currency: string | null;
+    /**
+     * Amount refunded to the payment method, in cents.
+     */
+    refundedAmountCents: number;
+    type: 'fixed_charge.reverse_purchase';
+};
+
+export type BillingScheduledPlanChange = {
+    /**
+     * RFC 3339 date-time timestamp.
+     */
+    effectiveAt: string;
+    planId: string;
+};
+
+export type BillingStandardChargePricing = {
+    model: 'standard';
+    /**
+     * Per-unit price in cents.
+     */
+    unitAmountCentsDecimal: string;
+};
+
+/**
+ * Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+ */
+export type BillingStanding = 'active' | 'past_due' | 'restricted' | 'suspended' | (string & {});
+
+/**
+ * Billing subject (project or organization) that owns subscriptions, charges, or operations.
+ */
+export type BillingSubject = ({
+    type: 'project';
+} & BillingProjectSubject) | ({
+    type: 'organization';
+} & BillingOrganizationSubject);
+
+/**
+ * Authoritative live state of a subscription from the billing engine: the summary fields plus active plan pricing, overrides, held fixed charges, coupons, billing period, and timeZone.
+ */
+export type BillingSubscription = {
+    /**
+     * When this subscription stops renewing without a replacement plan (for example when an organization add-on is turned off at period end), or null. Project subscriptions switch to their category's default plan rather than setting cancelsAt.
+     */
+    readonly cancelsAt: string | null;
+    /**
+     * The category the subscription covers, the same as its plan's: a product category for a project's subscription, organization for the organization's own.
+     */
+    readonly category: string;
+    readonly collectionMethod: BillingCollectionMethod;
+    /**
+     * Active coupons in redemption order.
+     */
+    readonly coupons: Array<BillingSubscriptionCoupon>;
+    /**
+     * RFC 3339 date-time timestamp.
+     */
+    readonly currentPeriodEnd: string;
+    /**
+     * RFC 3339 date-time timestamp.
+     */
+    readonly currentPeriodStart: string;
+    /**
+     * Feature entitlements in effect, ordered by featureKey.
+     */
+    readonly entitlements: Array<BillingEntitlement>;
+    /**
+     * Units held of each of the plan's fixed charges, ordered by fixedChargeCode.
+     */
+    readonly heldFixedCharges: Array<BillingHeldFixedCharge>;
+    /**
+     * Subscription identifier, stable across plan changes. Treat it as an opaque string.
+     */
+    readonly id: string;
+    /**
+     * When the next invoice is issued.
+     */
+    readonly nextBillingAt: string;
+    plan: BillingPlan;
+    /**
+     * The plan held. Look it up in the plan catalog for its name and published pricing.
+     */
+    readonly planId: string;
+    readonly planSource: BillingPlanSource;
+    /**
+     * A downgrade scheduled for the period end, or null. Changing back to the held plan cancels it.
+     */
+    readonly scheduledPlanChange: BillingScheduledPlanChange | null;
+    readonly standing: BillingStanding;
+    readonly subject: BillingSubject;
+    /**
+     * The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+     */
+    readonly timeZone: string;
+};
+
+/**
+ * An active discount coupon applied to the subscription.
+ */
+export type BillingSubscriptionCoupon = {
+    /**
+     * Amount off in cents of currency: each period when repeating or forever, once when once. Null for a percentage discount.
+     */
+    amountCents: number | null;
+    /**
+     * The fees discounted by this coupon. Null when it discounts every fee in its scope.
+     */
+    appliesTo: BillingCouponAppliesTo | null;
+    couponCode: string;
+    /**
+     * Set with amountCents.
+     */
+    currency: string | null;
+    duration: BillingCouponDuration;
+    /**
+     * Exclusive end timestamp for repeating discounts. Null for once and forever.
+     */
+    endsAt: string | null;
+    name: string;
+    /**
+     * Applied to the paying organization rather than one project: discounts every subscription the organization pays for.
+     */
+    organizationWide: boolean;
+    /**
+     * The promotion code redeemed to apply this coupon, or null when applied directly.
+     */
+    promotionCode: string | null;
+    /**
+     * Percentage off as a decimal string, e.g. "50" for 50% off. Null for a fixed-amount discount.
+     */
+    rateDecimal: string | null;
+};
+
+/**
+ * Summary of a subscription from low-latency snapshots: the plan it holds, the entitlements in effect, and the payer's standing. A strict projection of the full subscription; read the subscription by id for pricing, held fixed charges, coupons, and the billing period.
+ */
+export type BillingSubscriptionSummary = {
+    /**
+     * The category the subscription covers, the same as its plan's: a product category for a project's subscription, organization for the organization's own.
+     */
+    readonly category: string;
+    /**
+     * Feature entitlements in effect, ordered by featureKey.
+     */
+    readonly entitlements: Array<BillingEntitlement>;
+    /**
+     * Subscription identifier, stable across plan changes. Treat it as an opaque string.
+     */
+    readonly id: string;
+    /**
+     * The plan held. Look it up in the plan catalog for its name and published pricing.
+     */
+    readonly planId: string;
+    /**
+     * A downgrade scheduled for the period end, or null. Changing back to the held plan cancels it.
+     */
+    readonly scheduledPlanChange: BillingScheduledPlanChange | null;
+    readonly standing: BillingStanding;
+    readonly subject: BillingSubject;
 };
 
 export type BillingSuspendedProblem = {
@@ -965,15 +1815,121 @@ export type BillingSuspendedProblem = {
     [key: string]: JsonValue | 'BILLING_SUSPENDED' | string | never | 402 | 'Billing Suspended' | 'https://photon.codes/docs/problems/billing-suspended' | undefined;
 };
 
-/**
- * An invoice a following period issues, priced as now: the plan's fee and its fixed charges at the units the change and any additions leave, after coupons, with taxes, before credits. Usage and a minimum commitment's true-up are left out.
- */
 export type BillingUpcomingInvoice = {
     /**
-     * When the billing engine bills it: the start of that day in timeZone.
+     * When this invoice will be issued.
      */
     at: string;
     invoice: BillingPreviewInvoice;
+};
+
+/**
+ * A subscription's metered usage in its current billing period.
+ */
+export type BillingUsage = {
+    /**
+     * Subscription category slug, e.g. analytics or messaging.
+     */
+    category: string;
+    /**
+     * Display name for the subscription category, or null when unconfigured.
+     */
+    categoryDisplayName: string | null;
+    /**
+     * ISO 4217 uppercase currency code, e.g. USD.
+     */
+    currency: string;
+    /**
+     * End of the subscription's current billing period.
+     */
+    currentPeriodEnd: string;
+    /**
+     * Start of the subscription's current billing period.
+     */
+    currentPeriodStart: string;
+    /**
+     * Usage per metered metric, ordered by metricCode.
+     */
+    items: Array<BillingUsageItem>;
+    /**
+     * The subscription this usage is metered on.
+     */
+    subscriptionId: string;
+    /**
+     * Total usage cost accrued so far in the current billing period, in cents.
+     */
+    usageCents: number;
+};
+
+export type BillingUsageCharge = {
+    displayName: string | null;
+    filters: Array<BillingUsageChargeFilter>;
+    metricCode: string;
+    minimumAmountCents: number;
+    payInAdvance: boolean;
+    pricing: BillingUsageChargePricing;
+    prorated: boolean;
+};
+
+export type BillingUsageChargeFilter = {
+    displayName: string | null;
+    pricing: BillingUsageChargePricing;
+    values: Array<BillingUsageChargeFilterValue>;
+};
+
+export type BillingUsageChargeFilterValue = {
+    key: string;
+    values: Array<string>;
+};
+
+export type BillingUsageChargePercentageTier = {
+    flatAmountCentsDecimal: string | null;
+    fromUnit: number;
+    /**
+     * Percentage rate as a decimal string, e.g. "2.5" for 2.5%.
+     */
+    rateDecimal: string;
+    toUnit: number | null;
+};
+
+export type BillingUsageChargePricing = ({
+    model: 'standard';
+} & BillingStandardChargePricing) | ({
+    model: 'graduated';
+} & BillingGraduatedChargePricing) | ({
+    model: 'volume';
+} & BillingVolumeChargePricing) | ({
+    model: 'package';
+} & BillingPackageUsageChargePricing) | ({
+    model: 'percentage';
+} & BillingPercentageUsageChargePricing) | ({
+    model: 'graduated_percentage';
+} & BillingGraduatedPercentageUsageChargePricing) | ({
+    model: 'dynamic';
+} & BillingDynamicUsageChargePricing);
+
+export type BillingUsageItem = {
+    /**
+     * Cost accrued so far in the current billing period, in cents.
+     */
+    amountCents: number;
+    /**
+     * Customer-facing metric name.
+     */
+    displayName: string;
+    /**
+     * Metered metric code, e.g. imessage_message.
+     */
+    metricCode: string;
+    /**
+     * Units metered so far in the current billing period.
+     */
+    units: number;
+};
+
+export type BillingVolumeChargePricing = {
+    model: 'volume';
+    tiers: Array<BillingChargeTier>;
 };
 
 export type BrandNotFoundProblem = {
@@ -1024,6 +1980,30 @@ export type CampaignNotFoundProblem = {
     [key: string]: JsonValue | 'CAMPAIGN_NOT_FOUND' | string | never | 404 | 'Campaign Not Found' | 'https://photon.codes/docs/problems/campaign-not-found' | undefined;
 };
 
+export type CampaignPreconditionFailedProblem = {
+    code: 'CAMPAIGN_PRECONDITION_FAILED';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 412;
+    title: 'Campaign Precondition Failed';
+    type: 'https://photon.codes/docs/problems/campaign-precondition-failed';
+    [key: string]: JsonValue | 'CAMPAIGN_PRECONDITION_FAILED' | string | never | 412 | 'Campaign Precondition Failed' | 'https://photon.codes/docs/problems/campaign-precondition-failed' | undefined;
+};
+
+export type CampaignPreconditionRequiredProblem = {
+    code: 'CAMPAIGN_PRECONDITION_REQUIRED';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 428;
+    title: 'Campaign Precondition Required';
+    type: 'https://photon.codes/docs/problems/campaign-precondition-required';
+    [key: string]: JsonValue | 'CAMPAIGN_PRECONDITION_REQUIRED' | string | never | 428 | 'Campaign Precondition Required' | 'https://photon.codes/docs/problems/campaign-precondition-required' | undefined;
+};
+
 export type CampaignRegistrationPaymentFailedProblem = {
     code: 'CAMPAIGN_REGISTRATION_PAYMENT_FAILED';
     detail?: string;
@@ -1070,9 +2050,9 @@ export type CancelOperationGatewayTimeoutProblem = RequestTimeoutProblem | Upstr
 
 export type CancelOperationInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type CancelSsoSubscriptionBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CancelSsoSubscriptionBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CancelSsoSubscriptionConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem | OrganizationSsoEnabledProblem;
+export type CancelSsoSubscriptionConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem | OrganizationSsoEnabledProblem | IdempotencyRequestInProgressProblem;
 
 export type CancelSsoSubscriptionForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
 
@@ -1082,36 +2062,34 @@ export type CancelSsoSubscriptionResponse = {
     accepted: boolean;
 };
 
+export type CancelSsoSubscriptionServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
 export type CancelSsoSubscriptionUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type ChangePlanBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+export type ChangeProjectSubscriptionPlanBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type ChangePlanConflictProblem = FailedPreconditionProblem | IdempotencyRequestInProgressProblem;
+export type ChangeProjectSubscriptionPlanConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem | IdempotencyRequestInProgressProblem;
 
-export type ChangePlanForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+export type ChangeProjectSubscriptionPlanForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
-export type ChangePlanGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+export type ChangeProjectSubscriptionPlanGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
-export type ChangePlanInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+export type ChangeProjectSubscriptionPlanInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type ChangePlanRequest = {
+export type ChangeProjectSubscriptionPlanRequest = {
     /**
-     * Category slug, e.g. analytics or messaging.
+     * The plan to change to, in the subscription's category (e.g. messaging_pro_monthly). Select the category's default plan (isDefault: true) to leave a paid plan, or the plan currently held to cancel a scheduledPlanChange.
      */
-    category: string;
+    planId: string;
     /**
-     * Plan to subscribe to, e.g. analytics_pro.
-     */
-    planCode: string;
-    /**
-     * A promotion code the customer entered, matched ignoring case. It is redeemed with the change, which only an upgrade or a first plan can carry; a refused code fails the operation with code promotion_code_rejected and changes nothing. Coupons the project already has stay and stack.
+     * Optional promotion code to redeem with an upgrade.
      */
     promotionCode?: string;
 };
 
-export type ChangePlanServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+export type ChangeProjectSubscriptionPlanServiceUnavailableProblem = BillingNotProvisionedProblem | IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
-export type ChangePlanUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+export type ChangeProjectSubscriptionPlanUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type ChargeRefusedProblem = {
     code: 'CHARGE_REFUSED';
@@ -1148,14 +2126,31 @@ export type CheckProjectSlugAvailabilityGatewayTimeoutProblem = UpstreamTimeoutP
 
 export type CheckProjectSlugAvailabilityResponse = AvailableProjectSlug | UnavailableProjectSlug;
 
+export type ClickHouseSqlQueryColumn = {
+    name: string;
+    type: string;
+};
+
 export type ClickHouseSqlQueryRequest = {
+    /**
+     * Values for the {name:Type} placeholders in sql, keyed by placeholder name. Each value is a string that ClickHouse parses as its placeholder's type. Every placeholder needs a value, and every value needs a placeholder. At most 64 parameters, each value at most 16384 UTF-8 bytes, and at most 32768 UTF-8 bytes for all names and values together.
+     */
     parameters?: {
         [key: string]: string;
     };
+    /**
+     * One read-only ClickHouse SQL SELECT statement, at most 65536 UTF-8 bytes. Write values as {name:Type} placeholders and pass them in parameters.
+     */
     sql: string;
 };
 
-export type CloseOrganizationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type ClickHouseSqlQueryStatistics = {
+    bytesRead: number;
+    elapsedSeconds: number;
+    rowsRead: number;
+};
+
+export type CloseOrganizationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type CloseOrganizationConflictProblem = OrganizationAuthPolicyChangedProblem | ClosureBlockedProblem | OrganizationVersionConflictProblem | AccountClosingProblem | OrganizationUnavailableProblem;
 
@@ -1170,8 +2165,6 @@ export type CloseOrganizationRequest = {
     expectedVersion: string;
 };
 
-export type CloseOrganizationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
-
 export type ClosureBlockedProblem = {
     code: 'CLOSURE_BLOCKED';
     detail?: string;
@@ -1184,7 +2177,7 @@ export type ClosureBlockedProblem = {
     [key: string]: JsonValue | 'CLOSURE_BLOCKED' | string | never | 409 | 'Organization Closure Blocked' | 'https://photon.codes/docs/problems/organization-closure-blocked' | undefined;
 };
 
-export type CommitAccountProfilePictureBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyInvalidProblem | IdempotencyKeyRequiredProblem | HttpErrorProblem | InvalidApiVersionProblem;
+export type CommitAccountProfilePictureBadRequestProblem = InvalidArgumentProblem | HttpErrorProblem | InvalidApiVersionProblem;
 
 export type CommitAccountProfilePictureForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1201,8 +2194,6 @@ export type CommitAccountProfilePictureRequest = {
     uploadId: string;
 };
 
-export type CommitAccountProfilePictureUnprocessableEntityProblem = IdempotencyKeyReusedProblem | ValidationFailedProblem;
-
 export type CommitAgentProfileAvatarBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type CommitAgentProfileAvatarForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -1218,9 +2209,9 @@ export type CommitAgentProfileAvatarRequest = {
     uploadId: string;
 };
 
-export type CommitOrganizationAvatarBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CommitOrganizationAvatarBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CommitOrganizationAvatarConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
+export type CommitOrganizationAvatarConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem | IdempotencyRequestInProgressProblem;
 
 export type CommitOrganizationAvatarForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1246,6 +2237,8 @@ export type CommitOrganizationAvatarResponse = {
     updatedAt: string;
     version: string;
 };
+
+export type CommitOrganizationAvatarServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CommitOrganizationAvatarUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
@@ -1385,18 +2378,6 @@ export type CountUsersGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTi
 
 export type CountUsersInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type CouponAppliesTo = {
-    feeKinds: Array<CouponFeeKind>;
-    /**
-     * This plan's fixed charges it targets, by fixedChargeCode.
-     */
-    fixedChargeCodes: Array<string>;
-};
-
-export type CouponDuration = 'once' | 'repeating' | 'forever' | (string & {});
-
-export type CouponFeeKind = 'base_fee' | 'fixed_charges' | 'minimum_commitment' | 'usage' | (string & {});
-
 export type CreateAccountProfilePictureUploadBadRequestProblem = HttpErrorProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type CreateAccountProfilePictureUploadForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -1407,7 +2388,9 @@ export type CreateAccountProfilePictureUploadGoneProblem = AccountDeletedProblem
 
 export type CreateAccountProfilePictureUploadInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type CreateAccountServiceKeyBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyInvalidProblem | IdempotencyKeyRequiredProblem | HttpErrorProblem | InvalidApiVersionProblem;
+export type CreateAccountServiceKeyBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyInvalidProblem | HttpErrorProblem | InvalidApiVersionProblem;
+
+export type CreateAccountServiceKeyConflictProblem = IdempotencyRequestInProgressProblem | AccountServiceKeyLimitReachedProblem;
 
 export type CreateAccountServiceKeyForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1429,11 +2412,13 @@ export type CreateAccountServiceKeyRequest = {
 };
 
 export type CreateAccountServiceKeyResponse = {
-    secret: string;
+    secret: string | null;
     serviceKey: AccountServiceKey;
 };
 
-export type CreateAccountServiceKeyUnprocessableEntityProblem = IdempotencyKeyReusedProblem | ValidationFailedProblem;
+export type CreateAccountServiceKeyServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
+export type CreateAccountServiceKeyUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type CreateAgentProfileAvatarUploadForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1476,7 +2461,7 @@ export type CreateOrGetSpaceInternalServerErrorProblem = InternalErrorProblem | 
 
 export type CreateOrGetSpaceRequest = {
     /**
-     * Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
+     * Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
      */
     participantIds: Array<UserId>;
     /**
@@ -1536,15 +2521,17 @@ export type CreateOrganizationAvatarUploadResponse = {
     uploadUrl: string;
 };
 
-export type CreateOrganizationBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
+export type CreateOrganizationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type CreateOrganizationConflictProblem = AccountClosingProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateOrganizationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type CreateOrganizationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
-export type CreateOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CreateOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
+export type CreateOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateOrganizationInvitationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | InvitationEmailMismatchProblem | InvitationInviterIneligibleProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -1576,11 +2563,23 @@ export type CreateOrganizationInvitationResponse = {
     updatedAt: string;
 };
 
+export type CreateOrganizationInvitationServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
 export type CreateOrganizationInvitationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateOrganizationOauthClientBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CreateOrganizationInvoicePaymentSessionBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
-export type CreateOrganizationOauthClientConflictProblem = OrganizationUnavailableProblem | OauthClientCreationConflictProblem | OauthSecretCreationConflictProblem;
+export type CreateOrganizationInvoicePaymentSessionConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | InvoiceNotPayableProblem | PaymentInProgressProblem;
+
+export type CreateOrganizationInvoicePaymentSessionForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type CreateOrganizationInvoicePaymentSessionGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type CreateOrganizationInvoicePaymentSessionInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type CreateOrganizationOauthClientBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type CreateOrganizationOauthClientConflictProblem = OrganizationUnavailableProblem | OauthClientCreationConflictProblem | OauthSecretCreationConflictProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateOrganizationOauthClientCreatedResponse = {
     createdAt: string;
@@ -1651,26 +2650,23 @@ export type CreateOrganizationOauthClientResponse = {
     updatedAt: string;
 };
 
-export type CreateOrganizationPaymentMethodCheckoutBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+export type CreateOrganizationOauthClientServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
-export type CreateOrganizationPaymentMethodCheckoutConflictProblem = FailedPreconditionProblem | IdempotencyRequestInProgressProblem;
+export type CreateOrganizationOauthClientUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateOrganizationPaymentMethodCheckoutForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+export type CreateOrganizationPaymentMethodSessionBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateOrganizationPaymentMethodCheckoutGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+export type CreateOrganizationPaymentMethodSessionConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | IdempotencyRequestInProgressProblem;
 
-export type CreateOrganizationPaymentMethodCheckoutInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+export type CreateOrganizationPaymentMethodSessionForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
-export type CreateOrganizationPaymentMethodCheckoutResponse = {
-    /**
-     * Hosted Stripe page; send the user here.
-     */
-    checkoutUrl: string;
-};
+export type CreateOrganizationPaymentMethodSessionGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
-export type CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem = IdempotencyUnavailableProblem | PaymentProviderNotReadyProblem | UpstreamUnavailableProblem;
+export type CreateOrganizationPaymentMethodSessionInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type CreateOrganizationPaymentMethodCheckoutUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+export type CreateOrganizationPaymentMethodSessionServiceUnavailableProblem = IdempotencyUnavailableProblem | PaymentProviderNotReadyProblem | UpstreamUnavailableProblem;
+
+export type CreateOrganizationPaymentMethodSessionUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type CreateOrganizationRequest = {
     /**
@@ -1688,6 +2684,8 @@ export type CreateOrganizationResponse = {
     updatedAt: string;
     version: string;
 };
+
+export type CreateOrganizationServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateOrganizationSsoPortalLinkBadRequestProblem = InvalidReturnToProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
 
@@ -1744,7 +2742,19 @@ export type CreateProjectApiKeyRequest = {
 };
 
 export type CreateProjectApiKeyResponse = {
-    apiKey: ApiKey;
+    readonly apiKeyId: string;
+    readonly createdAt: string;
+    readonly createdByAccountId: string;
+    expiresAt: string | null;
+    /**
+     * Label of the trusted service that manages this key, or null. A managed key can't be renamed, have its permissions updated or be revoked here; those requests return 409 API_KEY_MANAGED. It is always null on the key a create returns.
+     */
+    readonly managedBy: string | null;
+    name: string;
+    permissions: Array<string>;
+    readonly permissionsUpdatedAt: string | null;
+    readonly projectId: string;
+    readonly revokedAt: string | null;
     secret: string | null;
 };
 
@@ -1766,18 +2776,18 @@ export type CreateProjectRequest = {
      */
     name: string;
     /**
-     * Project's hostname label: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Stored exactly as sent and can't be changed later. A reserved slug returns 400 INVALID_ARGUMENT, and one held by any project, deleted ones included, returns 409 SLUG_TAKEN.
+     * Project's globally unique handle: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Optional on create: when omitted, it is derived from name, with a short suffix when that is taken. When sent, it is stored exactly as sent, never rewritten; a reserved slug returns 400 INVALID_ARGUMENT, and one another live project holds returns 409 SLUG_TAKEN. It can be changed later; the old slug is freed at once and does not redirect, and a deleted project's slug is freed too.
      */
-    slug: string;
+    slug?: string;
 };
 
 export type CreateProjectServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateProjectUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateServiceIdentityApiKeyBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CreateServiceIdentityApiKeyBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateServiceIdentityApiKeyConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem | ServiceCredentialLimitReachedProblem;
+export type CreateServiceIdentityApiKeyConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem | ServiceCredentialLimitReachedProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateServiceIdentityApiKeyCreatedResponse = {
     /**
@@ -1846,17 +2856,21 @@ export type CreateServiceIdentityApiKeyResponse = {
     updatedAt: string;
 };
 
-export type CreateServiceIdentityBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CreateServiceIdentityApiKeyServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
-export type CreateServiceIdentityConflictProblem = AccountClosingProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | AppInstallationManagedProblem | ServiceIdentityVersionConflictProblem;
+export type CreateServiceIdentityApiKeyUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+
+export type CreateServiceIdentityBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type CreateServiceIdentityConflictProblem = AccountClosingProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | AppInstallationManagedProblem | ServiceIdentityVersionConflictProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateServiceIdentityForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type CreateServiceIdentityGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
-export type CreateServiceIdentityM2MClientBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type CreateServiceIdentityM2MClientBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateServiceIdentityM2MClientConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem | ServiceCredentialLimitReachedProblem;
+export type CreateServiceIdentityM2MClientConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem | ServiceCredentialLimitReachedProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateServiceIdentityM2MClientCreatedResponse = {
     /**
@@ -1925,6 +2939,10 @@ export type CreateServiceIdentityM2MClientResponse = {
     updatedAt: string;
 };
 
+export type CreateServiceIdentityM2MClientServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
+export type CreateServiceIdentityM2MClientUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+
 export type CreateServiceIdentityRequest = {
     /**
      * The Service Identity's name, 1 to 256 characters. Surrounding whitespace is trimmed.
@@ -1949,6 +2967,8 @@ export type CreateServiceIdentityResponse = {
     updatedByAccountId: string;
     version: string;
 };
+
+export type CreateServiceIdentityServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateServiceIdentityUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
@@ -2001,10 +3021,6 @@ export type CreateTenDlcBrandRequest = {
     profile: TenDlcBrandProfileInput;
 };
 
-export type CreateTenDlcBrandResponse = {
-    data: TenDlcBrand;
-};
-
 export type CreateTenDlcBrandServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateTenDlcBrandTooManyRequestsProblem = RateLimitedProblem | BrandRegistrationRateLimitedProblem;
@@ -2028,33 +3044,93 @@ export type CreateTenDlcCampaignNotFoundProblem = BrandNotFoundProblem | Campaig
 export type CreateTenDlcCampaignPaymentRequiredProblem = CampaignRegistrationPaymentFailedProblem | EntitlementRequiredProblem;
 
 export type CreateTenDlcCampaignRequest = {
+    /**
+     * What the campaign is for and what it sends, for the registry's reviewers. Age-restricted, direct-lending and other unsupported programs are refused.
+     */
     description: string;
+    /**
+     * An example of a link the campaign's messages contain, as a public HTTPS URL. Required when embeddedLinks is true, and must be omitted when it is false.
+     */
     embeddedLinkSample?: string;
+    /**
+     * Whether the campaign's messages contain links. It must be true when a sample message contains a URL.
+     */
     embeddedLinks: boolean;
+    /**
+     * Whether the campaign's messages contain phone numbers. It must be true when a sample message contains one.
+     */
     embeddedPhoneNumbers: boolean;
+    /**
+     * Keywords a recipient texts to get helpMessage. They must include HELP, and default to HELP when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+     */
     helpKeywords?: Array<string>;
+    /**
+     * The reply to a help keyword. When the campaign is created without it, it defaults to "<displayName>: For help, email <supportEmail>. Reply STOP to opt out.", with the brand's displayName and supportEmail.
+     */
     helpMessage?: string;
+    /**
+     * How recipients opt in to the campaign's messages: where they sign up, what they do, and the consent text they see. A reviewer must be able to follow it.
+     */
     messageFlow: string;
+    /**
+     * Your label for the campaign, on one line. It is never sent to the registry, and it can be changed in any campaign status.
+     */
     name: string;
+    /**
+     * Keywords a recipient texts to subscribe. They must include START, and default to START, YES and SUBSCRIBE when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+     */
     optInKeywords?: Array<string>;
+    /**
+     * The reply to an opt-in keyword. When the campaign is created without it, it defaults to "<displayName>: You are subscribed. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out.", with the brand's displayName.
+     */
     optInMessage?: string;
+    /**
+     * Keywords a recipient texts to unsubscribe. They must include STOP, UNSUBSCRIBE, CANCEL, END and QUIT, which are also the default when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+     */
     optOutKeywords?: Array<string>;
+    /**
+     * The reply to an opt-out keyword. When the campaign is created without it, it defaults to "You are unsubscribed and will receive no further messages."
+     */
     optOutMessage?: string;
+    /**
+     * Public HTTPS URL of the privacy policy that covers the campaign's messages.
+     */
     privacyPolicyUrl: string;
     /**
      * A promotion code for the monthly campaign fee. It is checked now, and one billing refuses answers PROMOTION_CODE_REJECTED with nothing created. An accepted code applies from carrier approval, even if it expires meanwhile. The registration fee takes no code, and a resubmission keeps this one.
      */
     promotionCode?: string;
+    /**
+     * Examples of messages the campaign will send, each different and none of them placeholder text. Send at least as many as useCases has, and at least two.
+     */
     sampleMessages: Array<string>;
+    /**
+     * Confirms that recipients who text a help keyword get help. Must be true.
+     */
     subscriberHelp: true;
+    /**
+     * Confirms that recipients opt in before the campaign messages them. Must be true.
+     */
     subscriberOptIn: true;
+    /**
+     * Confirms that recipients can text an opt-out keyword to stop the messages. Must be true.
+     */
     subscriberOptOut: true;
+    /**
+     * Confirms that you accept the terms of 10DLC campaign registration. Must be true.
+     */
     termsAndConditionsAccepted: true;
+    /**
+     * Public HTTPS URL of the terms and conditions for the campaign's messages.
+     */
     termsAndConditionsUrl: string;
+    /**
+     * What the campaign's messages are for, each named once, from listTenDlcCampaignUseCases.
+     */
     useCases: Array<TenDlcCampaignUseCase>;
 };
 
-export type CreateTenDlcCampaignResponse = TenDlcCampaignPending | TenDlcCampaignStarted;
+export type CreateTenDlcCampaignResponse = TenDlcCampaignPending | TenDlcCampaign;
 
 export type CreateTenDlcCampaignServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
 
@@ -2188,89 +3264,6 @@ export type CreateWhatsappVoipSenderRequest = {
 export type CreateWhatsappVoipSenderServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateWhatsappVoipSenderUnprocessableEntityProblem = ValidationFailedProblem | WhatsappDisplayNameUnavailableProblem | IdempotencyKeyReusedProblem;
-
-/**
- * One change to the organization's credit balance, on a credit note or granted.
- */
-export type CreditActivity = {
-    /**
-     * How much the balance moved, in cents; kind says which way.
-     */
-    amountCents: number;
-    /**
-     * The organization's credit balance once this entry applied, in cents.
-     */
-    balanceAfterCents: number;
-    /**
-     * The credit note whose credit moved. Null for granted credit.
-     */
-    creditNote: CreditDocument | null;
-    /**
-     * ISO currency code.
-     */
-    currency: string;
-    /**
-     * The invoice credit was applied to or restored from. Null otherwise.
-     */
-    invoice: CreditDocument | null;
-    kind: CreditActivityKind;
-    /**
-     * ISO 8601.
-     */
-    occurredAt: string;
-    /**
-     * Why the credit was issued: from the charge a credit note credits, or a grant. Null when it is neither: a credit note that credits no charge, or wallet credit an invoice used or that was voided.
-     */
-    source: CreditSource | null;
-    /**
-     * The wallet transaction that moved granted credit. Null for a credit note, and when ending the wallet voided what it had left.
-     */
-    walletTransaction: CreditActivityWalletTransaction | null;
-};
-
-export type CreditActivityKind = 'issued' | 'applied' | 'restored' | 'voided' | (string & {});
-
-export type CreditActivityWalletTransaction = {
-    /**
-     * Stable Photon identifier.
-     */
-    id: string;
-};
-
-export type CreditDocument = {
-    /**
-     * Stable Photon identifier.
-     */
-    id: string;
-    /**
-     * Human document number.
-     */
-    number: string;
-};
-
-export type CreditSource = {
-    /**
-     * The fixed-charge code for a release, the plan code for a plan change. Null for a grant.
-     */
-    chargeCode: string | null;
-    /**
-     * Null for a grant.
-     */
-    chargeName: string | null;
-    /**
-     * What Photon called a grant when it granted it, such as "Welcome credit". Null for a credit note, and for a grant without one.
-     */
-    description: string | null;
-    kind: CreditSourceKind;
-    /**
-     * Whose subscription the charge was on: the organization's own, or a project's. Null when it is none Billing knows.
-     */
-    subject: CreditSubject | null;
-};
-
-export type CreditSourceKind = 'release' | 'unused_time' | 'other' | 'grant' | (string & {});
-
-export type CreditSubject = OrganizationCreditSubject | ProjectCreditSubject;
 
 export type DailyMessageCount = {
     buckets: Array<MessageCountBucket>;
@@ -2712,7 +3705,9 @@ export type DeviceTokenResponseUser = {
     [key: string]: unknown;
 };
 
-export type DisableOrganizationSsoBadRequestProblem = InvalidReturnToProblem | InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type DisableOrganizationSsoBadRequestProblem = InvalidReturnToProblem | InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type DisableOrganizationSsoConflictProblem = OrganizationSsoConflictProblem | IdempotencyRequestInProgressProblem;
 
 export type DisableOrganizationSsoForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
 
@@ -2734,6 +3729,8 @@ export type DisableOrganizationSsoRequest = {
      */
     expectedVersion: string;
 };
+
+export type DisableOrganizationSsoServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type DisableOrganizationSsoUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
@@ -3374,18 +4371,6 @@ export type EmailUserSnapshot = {
     updatedAt?: never;
 };
 
-export type EnterpriseBillingAgreement = {
-    kind: 'enterprise';
-    /**
-     * Days from an invoice's issue to its due date: Net 30 is 30, and 0 is due on receipt.
-     */
-    paymentTermDays: number;
-    /**
-     * Printed on every invoice; null when the contract sets none.
-     */
-    purchaseOrderNumber: string | null;
-};
-
 export type EnterprisePlanRequiredProblem = {
     code: 'ENTERPRISE_PLAN_REQUIRED';
     detail?: string;
@@ -3414,6 +4399,116 @@ export type EntitlementRequiredProblem = {
     [key: string]: JsonValue | 'ENTITLEMENT_REQUIRED' | string | EntitlementRejectionReason | never | 402 | 'Entitlement Required' | 'https://photon.codes/docs/problems/entitlement-required' | undefined;
 };
 
+export type EventDirection = 'addressed' | 'received' | (string & {});
+
+export type EventJsonCatalog = {
+    readonly commonPaths: Array<EventJsonPath>;
+    readonly discriminators: Array<EventJsonDiscriminator>;
+    readonly platforms: Array<EventPlatformJsonPaths>;
+    resource: EventJsonResource;
+};
+
+export type EventJsonDiscriminator = EventJsonPathDiscriminator | EventJsonOneOfPathsDiscriminator;
+
+export type EventJsonOneOfPathsDiscriminator = {
+    readonly oneOfPaths: Array<string>;
+};
+
+export type EventJsonPath = {
+    additionalProperties?: true;
+    readonly contentTypes?: Array<string>;
+    readonly directions?: Array<EventDirection>;
+    expression: string;
+    readonly itemTypes?: Array<string>;
+    path: string;
+    required: boolean;
+    type: string;
+    readonly values?: Array<EventJsonPathValue>;
+};
+
+export type EventJsonPathDiscriminator = {
+    path: string;
+    readonly values: Array<string>;
+};
+
+export type EventJsonPathValue = boolean | number | string;
+
+export type EventJsonResource = {
+    contractsVersion: string;
+    type: EventJsonResourceType;
+};
+
+export type EventJsonResourceType = 'call' | 'message' | 'space' | 'user' | (string & {});
+
+export type EventPlatform = 'email' | 'imessage' | 'sms' | 'telegram' | 'voice' | 'whatsapp' | 'whatsapp_business' | (string & {});
+
+export type EventPlatformJsonPaths = {
+    name: EventPlatform;
+    readonly paths: Array<EventJsonPath>;
+};
+
+export type EventQueryColumn = {
+    name: string;
+    type: string;
+};
+
+export type EventQueryStatistics = {
+    bytesRead: number;
+    elapsedSeconds: number;
+    rowsRead: number;
+};
+
+export type EventSqlCapabilities = {
+    arrayJoin: boolean;
+    ctes: boolean;
+    joins: boolean;
+    parameters: boolean;
+    selectWithoutFrom: boolean;
+    subqueries: boolean;
+    unions: boolean;
+};
+
+export type EventSqlColumn = {
+    description: string;
+    json?: EventJsonCatalog;
+    name: string;
+    type: string;
+};
+
+export type EventSqlLimits = {
+    maximumParameterValueBytes: number;
+    maximumParameters: number;
+    maximumSqlBytes: number;
+    maximumTotalParameterBytes: number;
+};
+
+export type EventSqlTable = {
+    columns: Array<EventSqlColumn>;
+    currentState: string;
+    description: string;
+    name: EventSqlTableName;
+};
+
+export type EventSqlTableName = 'message_events' | 'space_events' | 'user_events' | 'call_events' | (string & {});
+
+export type EventTypeNotFoundProblem = {
+    code: 'EVENT_TYPE_NOT_FOUND';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 404;
+    title: 'Event Type Not Found';
+    type: 'https://photon.codes/docs/problems/event-type-not-found';
+    [key: string]: JsonValue | 'EVENT_TYPE_NOT_FOUND' | string | never | 404 | 'Event Type Not Found' | 'https://photon.codes/docs/problems/event-type-not-found' | undefined;
+};
+
+export type EventTypeSummary = {
+    audience: WebhookEventTypeAudience;
+    description: string;
+    type: string;
+};
+
 export type ExecutionFailedProblem = {
     code: 'EXECUTION_FAILED';
     detail?: string;
@@ -3427,20 +4522,31 @@ export type ExecutionFailedProblem = {
 };
 
 export type FailedBillingOperation = {
-    failure: BillingOperationFailure;
-    kind: BillingOperationKind;
     /**
-     * Stable handle for this provisioning action.
+     * RFC 3339 date-time timestamp.
      */
-    operationId: string;
-    paymentAction: null;
-    resolvedAt: string | null;
-    result: null;
+    completedAt: string;
     /**
-     * Terminal. Failure contains a stable code and retryability.
+     * RFC 3339 date-time timestamp.
+     */
+    createdAt: string;
+    error: BillingOperationError;
+    /**
+     * Stable identifier for this billing operation (pho_bop_...).
+     */
+    id: string;
+    metadata: BillingOperationMetadata;
+    nextAction: null;
+    response: null;
+    /**
+     * Terminal. Inspect error for code, reason, and retryability.
      */
     status: 'failed';
-    submittedAt: string | null;
+    type: BillingOperationType;
+    /**
+     * RFC 3339 date-time timestamp.
+     */
+    updatedAt: string;
 };
 
 export type FailedEmailMessage = {
@@ -3674,73 +4780,6 @@ export type FilteredVerificationCodePage = {
 
 export type FilteredVerificationCodePlatform = 'imessage' | 'whatsapp' | (string & {});
 
-export type FixedCharge = {
-    chargeModel: FixedChargeModel;
-    displayName: string;
-    fixedChargeCode: string;
-    payInAdvance: boolean;
-    pricing: FixedChargePricing;
-    prorated: boolean;
-    quantity: number;
-};
-
-/**
- * Units of a fixed charge added once a plan change applies.
- */
-export type FixedChargeAddition = {
-    /**
-     * Fixed charge to change, e.g. sms_local_us_number.
-     */
-    fixedChargeCode: string;
-    /**
-     * Units added.
-     */
-    increment: number;
-};
-
-/**
- * A quantity change made now, as a purchase or release makes it.
- */
-export type FixedChargeChange = {
-    /**
-     * Fixed charge to change, e.g. sms_local_us_number.
-     */
-    fixedChargeCode: string;
-    /**
-     * Signed change to the current quantity. The resulting quantity must stay between 0 and 10,000.
-     */
-    increment: number;
-};
-
-export type FixedChargeModel = 'graduated' | 'standard' | 'volume' | (string & {});
-
-export type FixedChargePricing = {
-    amount: string | null;
-    tiers: Array<FixedChargeTier>;
-};
-
-/**
- * The unit price, currency and period the preview was priced on. Pass them on with the purchase so it is refused if they no longer hold.
- */
-export type FixedChargeQuote = {
-    /**
-     * Decimal unit price in the charge currency. The billing engine can use exponent notation. Kept as text so the price stays exact.
-     */
-    amount: string;
-    currency: string;
-    /**
-     * ISO 8601.
-     */
-    currentPeriodEnd: string;
-};
-
-export type FixedChargeTier = {
-    flatAmount: string | null;
-    fromUnit: number;
-    perUnitAmount: string | null;
-    toUnit: number | null;
-};
-
 export type ForbiddenProblem = {
     code: 'FORBIDDEN';
     detail?: string;
@@ -3785,40 +4824,7 @@ export type GetAttachmentGatewayTimeoutProblem = UpstreamTimeoutProblem | Reques
 
 export type GetAttachmentInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type GetBillingOperationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
-
-export type GetBillingOperationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type GetBillingOperationGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
-
-export type GetBillingOperationInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type GetBillingOverviewBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
-
-export type GetBillingOverviewConflictProblem = FailedPreconditionProblem | ProjectInitializingProblem;
-
-export type GetBillingOverviewForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type GetBillingOverviewGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
-
-export type GetBillingOverviewInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type GetBillingOverviewResponse = {
-    /**
-     * Bumps on every entitlement change in any category.
-     */
-    entitlementsVersion: number;
-    /**
-     * One entry per category that currently holds a subscription. Empty means none do — cancelled, or never opened.
-     */
-    subscriptions: Array<ProjectSubscription>;
-    /**
-     * Current-period metered usage, priced.
-     */
-    usage: Array<MeteredUsage>;
-};
-
-export type GetBillingOverviewServiceUnavailableProblem = BillingEntitlementsPendingProblem | UpstreamUnavailableProblem;
+export type GetBillingPlanGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
 export type GetCurrentOrganizationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
@@ -3906,29 +4912,6 @@ export type GetDeveloperTraceResponse = {
 
 export type GetDeveloperTraceUnprocessableEntityProblem = ValidationFailedProblem | ResourceLimitProblem;
 
-export type GetEffectiveTermsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
-
-export type GetEffectiveTermsConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem;
-
-export type GetEffectiveTermsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type GetEffectiveTermsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
-
-export type GetEffectiveTermsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type GetEffectiveTermsResponse = {
-    /**
-     * One entry per category the project holds, by category. Empty means it holds none.
-     */
-    subscriptions: Array<SubscriptionTerms>;
-    /**
-     * The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-     */
-    timeZone: string;
-};
-
-export type GetEffectiveTermsServiceUnavailableProblem = BillingEntitlementsPendingProblem | UpstreamUnavailableProblem;
-
 export type GetEmailDeliveryMetricsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type GetEmailDeliveryMetricsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
@@ -3941,36 +4924,25 @@ export type GetEmailSendingPoliciesGatewayTimeoutProblem = RequestTimeoutProblem
 
 export type GetEmailSendingPoliciesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type GetEventQuerySchemaBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetEventQuerySchemaForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetEventQuerySchemaResponse = {
+    capabilities: EventSqlCapabilities;
+    dialect: string;
+    limits: EventSqlLimits;
+    projectScoped: true;
+    tables: Array<EventSqlTable>;
+};
+
+export type GetEventTypeSchemaBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
 export type GetMessageForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type GetMessageGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type GetMessageInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type GetMessageMetricsBackfillBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
-
-export type GetMessageMetricsBackfillForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type GetMessageMetricsBackfillResponse = {
-    failedWrites: number;
-    lastVerifiedAt: string | null;
-    processedWrites: number;
-    state: MessageMetricsBackfillState;
-    version: string;
-};
-
-export type GetMessageMetricsSqlSchemaBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
-
-export type GetMessageMetricsSqlSchemaForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type GetMessageMetricsSqlSchemaResponse = {
-    capabilities: MessageMetricsSqlCapabilities;
-    dialect: string;
-    limits: MessageMetricsSqlLimits;
-    projectScoped: true;
-    tables: Array<MessageMetricsSqlTable>;
-    version: string;
-};
 
 export type GetOAuthGrantBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
@@ -3997,32 +4969,59 @@ export type GetOperationResponse = {
 
 export type GetOrganizationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
-export type GetOrganizationBillingOverviewBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type GetOrganizationBillingAccountBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
-export type GetOrganizationBillingOverviewConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
+export type GetOrganizationBillingAccountConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
 
-export type GetOrganizationBillingOverviewForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+export type GetOrganizationBillingAccountForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
-export type GetOrganizationBillingOverviewGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+export type GetOrganizationBillingAccountGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
-export type GetOrganizationBillingOverviewInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+export type GetOrganizationBillingAccountInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type GetOrganizationBillingOverviewResponse = {
-    /**
-     * Charges so far this billing period, for an organization that pays by invoice; null for one that pays by card, or while its projects are still being moved to its billing day.
-     */
-    currentPeriod: OrganizationBillingPeriod | null;
-    /**
-     * Bumps on every entitlement change for the organization.
-     */
-    entitlementsVersion: number;
-    /**
-     * The organization-owned subscription, or null when billing was never opened or has ended.
-     */
-    subscription: OrganizationSubscription | null;
-};
+export type GetOrganizationBillingAccountServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | UpstreamUnavailableProblem;
 
-export type GetOrganizationBillingOverviewServiceUnavailableProblem = BillingEntitlementsPendingProblem | UpstreamUnavailableProblem;
+export type GetOrganizationBillingContactBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetOrganizationBillingContactConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
+
+export type GetOrganizationBillingContactForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetOrganizationBillingContactGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetOrganizationBillingContactInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetOrganizationBillingCurrentPeriodBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetOrganizationBillingCurrentPeriodConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
+
+export type GetOrganizationBillingCurrentPeriodForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetOrganizationBillingCurrentPeriodGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetOrganizationBillingCurrentPeriodInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetOrganizationBillingCurrentPeriodServiceUnavailableProblem = BillingNotProvisionedProblem | UpstreamUnavailableProblem;
+
+export type GetOrganizationBillingDetailsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetOrganizationBillingDetailsConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
+
+export type GetOrganizationBillingDetailsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetOrganizationBillingDetailsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetOrganizationBillingDetailsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetOrganizationBillingDetailsServiceUnavailableProblem = BillingNotProvisionedProblem | UpstreamUnavailableProblem;
+
+export type GetOrganizationBillingOperationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetOrganizationBillingOperationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetOrganizationBillingOperationGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetOrganizationBillingOperationInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type GetOrganizationConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
 
@@ -4044,20 +5043,19 @@ export type GetOrganizationCreditGatewayTimeoutProblem = RequestTimeoutProblem |
 
 export type GetOrganizationCreditInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type GetOrganizationCreditResponse = {
-    /**
-     * Credit left to offset the organization's next invoices, in cents: on credit notes, and in its wallet, granted to it or purchased. Zero when none is left. An overdrawn wallet can make the balance negative.
-     */
-    balanceCents: number;
-    /**
-     * ISO currency code.
-     */
-    currency: string;
-};
+export type GetOrganizationCreditServiceUnavailableProblem = BillingNotProvisionedProblem | UpstreamUnavailableProblem;
 
 export type GetOrganizationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type GetOrganizationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type GetOrganizationInvoiceBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetOrganizationInvoiceForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetOrganizationInvoiceGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetOrganizationInvoiceInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type GetOrganizationOauthClientBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
@@ -4096,22 +5094,6 @@ export type GetOrganizationPaymentMethodGatewayTimeoutProblem = RequestTimeoutPr
 
 export type GetOrganizationPaymentMethodInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type GetOrganizationPaymentMethodResponse = {
-    agreement: BillingAgreement;
-    /**
-     * True once a card is captured for the payer.
-     */
-    cardOnFile: boolean;
-    /**
-     * Metadata for the default card, or null.
-     */
-    paymentMethod: PaymentMethod | null;
-    /**
-     * Why the organization can't pay for a purchase now, or null when it can. payment_method_required: add a card first; an organization that pays by invoice never needs one. billing_not_ready: its billing is still being set up; try again shortly. Decide purchases on this, not on cardOnFile.
-     */
-    purchaseRefusal: PurchaseRefusal | null;
-};
-
 export type GetOrganizationResponse = {
     avatarUrl: string | null;
     billingInitialization?: OrganizationBillingInitialization;
@@ -4132,28 +5114,50 @@ export type GetOrganizationSsoConfigurationInternalServerErrorProblem = Internal
 
 export type GetOrganizationSsoConfigurationPreconditionFailedProblem = OrganizationSsoPreconditionFailedProblem | SsoSubscriptionRequiredProblem;
 
-export type GetOrganizationTermsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type GetOrganizationSubscriptionBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
-export type GetOrganizationTermsConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
+export type GetOrganizationSubscriptionConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
 
-export type GetOrganizationTermsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+export type GetOrganizationSubscriptionForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
-export type GetOrganizationTermsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+export type GetOrganizationSubscriptionGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
-export type GetOrganizationTermsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+export type GetOrganizationSubscriptionInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type GetOrganizationTermsResponse = {
+export type GetOrganizationSubscriptionServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | UpstreamUnavailableProblem;
+
+export type GetProjectApiKeyBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetProjectApiKeyForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetProjectApiKeyGoneProblem = ProjectDeletedProblem | RetiredApiVersionProblem;
+
+export type GetProjectApiKeyNotFoundProblem = ProjectNotFoundProblem | ApiKeyNotFoundProblem;
+
+export type GetProjectBillingOperationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetProjectBillingOperationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetProjectBillingOperationGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetProjectBillingOperationInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetProjectBillingUsageBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetProjectBillingUsageConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem;
+
+export type GetProjectBillingUsageForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetProjectBillingUsageGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetProjectBillingUsageInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetProjectBillingUsageResponse = {
     /**
-     * What one subscription is billed on now. plan is the plan as this subscription has it: its own prices when overridden, each fixed charge at the subscription's price and quantity, and entitlements resolved with overrides. The organization's own subscription, or null when it holds none.
+     * Current-period usage of each subscription the project holds, ordered by category. A subscription with no metered usage is left out.
      */
-    subscription: OrganizationSubscriptionTerms | null;
-    /**
-     * The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-     */
-    timeZone: string;
+    usage: Array<BillingUsage>;
 };
-
-export type GetOrganizationTermsServiceUnavailableProblem = BillingEntitlementsPendingProblem | UpstreamUnavailableProblem;
 
 export type GetProjectClosureStatusBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
@@ -4188,6 +5192,18 @@ export type GetProjectImessagePlatformGatewayTimeoutProblem = RequestTimeoutProb
 export type GetProjectImessagePlatformInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type GetProjectImessagePlatformServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | UpstreamUnavailableProblem;
+
+export type GetProjectSubscriptionBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type GetProjectSubscriptionConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem;
+
+export type GetProjectSubscriptionForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetProjectSubscriptionGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetProjectSubscriptionInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetProjectSubscriptionServiceUnavailableProblem = BillingEntitlementsPendingProblem | BillingNotProvisionedProblem | UpstreamUnavailableProblem;
 
 export type GetProjectWhatsappPlatformForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -4335,15 +5351,7 @@ export type GetTenDlcBrandOtpGatewayTimeoutProblem = RequestTimeoutProblem | Ser
 
 export type GetTenDlcBrandOtpInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type GetTenDlcBrandOtpResponse = {
-    data: TenDlcBrandOtp;
-};
-
 export type GetTenDlcBrandOtpServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
-
-export type GetTenDlcBrandResponse = {
-    data: TenDlcBrand;
-};
 
 export type GetTenDlcBrandServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
 
@@ -4354,10 +5362,6 @@ export type GetTenDlcCampaignForbiddenProblem = ForbiddenProblem | InsufficientS
 export type GetTenDlcCampaignGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
 
 export type GetTenDlcCampaignInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type GetTenDlcCampaignResponse = {
-    campaign: TenDlcCampaign;
-};
 
 export type GetTenDlcCampaignServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
 
@@ -4872,88 +5876,37 @@ export type InvitationTerminalProblem = {
     [key: string]: JsonValue | 'INVITATION_TERMINAL' | string | never | 409 | 'Invitation Terminal' | 'https://photon.codes/docs/problems/invitation-terminal' | undefined;
 };
 
-export type Invoice = {
-    /**
-     * What is left to pay, in cents, after partial payments and credit.
-     */
-    amountDueCents: number;
-    /**
-     * ISO currency code.
-     */
-    currency: string;
-    /**
-     * Invoice id.
-     */
-    invoiceId: string;
-    /**
-     * Issue date, ISO 8601.
-     */
-    issuedAt: string | null;
-    kind: InvoiceKind;
-    /**
-     * Human invoice number.
-     */
-    number: string;
-    /**
-     * The invoice's page, which opens without signing in, to view and pay it. Only for an organization paying by invoice, from when the invoice is finalized.
-     */
-    pageUrl: string | null;
-    /**
-     * Its payment waits on the customer's authentication (3DS). Pay the invoice to complete it.
-     */
-    paymentActionRequired: boolean;
-    /**
-     * When payment is due, ISO 8601.
-     */
-    paymentDueAt: string | null;
-    /**
-     * Unpaid past its due date. Overdue invoices set the organization's dunning stage.
-     */
-    paymentOverdue: boolean;
-    /**
-     * An ACH debit is paying it and hasn't settled yet. It is not overdue meanwhile.
-     */
-    paymentProcessing: boolean;
-    paymentStatus: InvoicePaymentStatus;
-    /**
-     * The invoice's PDF, once generated. Download it with the credentials that listed it.
-     */
-    pdfUrl: string | null;
-    status: InvoiceStatus;
-    /**
-     * Every billing subject on the invoice, deduplicated, including one it charged nothing. Empty when none is known.
-     */
-    subjects: Array<InvoiceSubject>;
-    /**
-     * Invoice total in cents.
-     */
-    totalCents: number;
+export type InvoiceNotFoundProblem = {
+    code: 'INVOICE_NOT_FOUND';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 404;
+    title: 'Invoice Not Found';
+    type: 'https://photon.codes/docs/problems/invoice-not-found';
+    [key: string]: JsonValue | 'INVOICE_NOT_FOUND' | string | never | 404 | 'Invoice Not Found' | 'https://photon.codes/docs/problems/invoice-not-found' | undefined;
 };
 
-/**
- * What produced the invoice.
- */
-export type InvoiceKind = 'subscription' | 'one_off' | 'credit' | (string & {});
-
-/**
- * Provider-neutral payment status.
- */
-export type InvoicePaymentStatus = 'pending' | 'succeeded' | 'failed' | (string & {});
-
-/**
- * Where the invoice is in its lifecycle, apart from its payment: draft while it can still change, finalized once issued, voided when cancelled after, and pending or failed while its taxes are still being computed.
- */
-export type InvoiceStatus = 'draft' | 'finalized' | 'voided' | 'pending' | 'failed' | (string & {});
-
-export type InvoiceSubject = ProjectInvoiceSubject | OrganizationInvoiceSubject;
+export type InvoiceNotPayableProblem = {
+    code: 'INVOICE_NOT_PAYABLE';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'Invoice Not Payable';
+    type: 'https://photon.codes/docs/problems/invoice-not-payable';
+    [key: string]: JsonValue | 'INVOICE_NOT_PAYABLE' | string | never | 409 | 'Invoice Not Payable' | 'https://photon.codes/docs/problems/invoice-not-payable' | undefined;
+};
 
 export type JsonValue = string | number | boolean | null | Array<JsonValue> | {
     [key: string]: JsonValue;
 };
 
-export type LeaveOrganizationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type LeaveOrganizationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type LeaveOrganizationConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
+export type LeaveOrganizationConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | IdempotencyRequestInProgressProblem;
 
 export type LeaveOrganizationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -4979,6 +5932,8 @@ export type LeaveOrganizationResponse = {
     version: string;
 };
 
+export type LeaveOrganizationServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
 export type LeaveOrganizationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type ListAccountServiceKeysForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -4993,59 +5948,26 @@ export type ListAccountServiceKeysResponse = {
     serviceKeys: Array<AccountServiceKey>;
 };
 
+export type ListAttachmentsBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
+
 export type ListAttachmentsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListAttachmentsGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type ListAttachmentsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type ListBillingPlansBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
-
-export type ListBillingPlansForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
 export type ListBillingPlansGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
-
-export type ListBillingPlansInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type ListBillingPlansResponse = {
     /**
-     * Plans grouped by valid metadata type and explicitly published with visible="true". Each group is in display order: by tier, plans without one last, then by planCode.
+     * Published billing plans ordered by category, then tier, then id.
      */
-    plans: {
-        [key: string]: Array<BillingPlan>;
-    };
-};
-
-export type ListCreditActivityBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
-
-export type ListCreditActivityConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
-
-export type ListCreditActivityForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type ListCreditActivityGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
-
-export type ListCreditActivityInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type ListCreditActivityResponse = {
-    /**
-     * Newest first.
-     */
-    entries: Array<CreditActivity>;
-    /**
-     * Deprecated: read nextPageToken. Pass as page to read the next page. Null on the last page, and when the request passed pageToken or pageSize.
-     *
-     * @deprecated
-     */
-    nextPage: number | null;
-    /**
-     * Pass as pageToken to read the next page. Omitted on the last page.
-     */
-    nextPageToken?: string;
+    plans: Array<BillingPlan>;
 };
 
 export type ListDeveloperOtelLogsBadGatewayProblem = UpstreamFailureProblem | ExecutionFailedProblem;
 
-export type ListDeveloperOtelLogsBadRequestProblem = InvalidArgumentProblem | InvalidQueryProblem | ForbiddenSqlProblem | InvalidParameterProblem | InvalidApiVersionProblem;
+export type ListDeveloperOtelLogsBadRequestProblem = InvalidArgumentProblem | InvalidQueryProblem | ForbiddenSqlProblem | InvalidParameterProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListDeveloperOtelLogsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -5055,6 +5977,10 @@ export type ListDeveloperOtelLogsInternalServerErrorProblem = InternalErrorProbl
 
 export type ListDeveloperOtelLogsResponse = {
     logs: Array<ListDeveloperOtelLogsResponseLogsItem>;
+    /**
+     * Opaque token for the next page: send it as pageToken. Left out on the last page.
+     */
+    nextPageToken?: string;
 };
 
 export type ListDeveloperOtelLogsResponseLogsItem = {
@@ -5086,7 +6012,7 @@ export type ListDeveloperOtelLogsUnprocessableEntityProblem = ValidationFailedPr
 
 export type ListDeveloperTracesBadGatewayProblem = UpstreamFailureProblem | ExecutionFailedProblem;
 
-export type ListDeveloperTracesBadRequestProblem = InvalidArgumentProblem | InvalidQueryProblem | ForbiddenSqlProblem | InvalidParameterProblem | InvalidApiVersionProblem;
+export type ListDeveloperTracesBadRequestProblem = InvalidArgumentProblem | InvalidQueryProblem | ForbiddenSqlProblem | InvalidParameterProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListDeveloperTracesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -5097,6 +6023,10 @@ export type ListDeveloperTracesHttpStatusClassParam = '1xx' | '2xx' | '3xx' | '4
 export type ListDeveloperTracesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type ListDeveloperTracesResponse = {
+    /**
+     * Opaque token for the next page: send it as pageToken. Left out on the last page.
+     */
+    nextPageToken?: string;
     traces: Array<ListDeveloperTracesResponseTracesItem>;
 };
 
@@ -5119,6 +6049,13 @@ export type ListEmailRecommendationsGatewayTimeoutProblem = RequestTimeoutProble
 
 export type ListEmailRecommendationsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type ListEventTypesBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type ListEventTypesResponse = {
+    apiVersion: string;
+    eventTypes: Array<EventTypeSummary>;
+};
+
 export type ListFilteredVerificationCodesBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListFilteredVerificationCodesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -5127,31 +6064,7 @@ export type ListFilteredVerificationCodesGatewayTimeoutProblem = RequestTimeoutP
 
 export type ListFilteredVerificationCodesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type ListInvoicesBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
-
-export type ListInvoicesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type ListInvoicesGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
-
-export type ListInvoicesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type ListInvoicesResponse = {
-    invoices: Array<Invoice>;
-    /**
-     * Deprecated: read nextPageToken, which holds the same token. Pass as cursor to read the next page. Null on the last page.
-     *
-     * @deprecated
-     */
-    nextCursor: string | null;
-    /**
-     * Pass as pageToken to read the next page. Omitted on the last page.
-     */
-    nextPageToken?: string;
-};
-
-export type ListInvoicesSubjectParam = ListInvoicesSubjectParamOrganization | string;
-
-export type ListInvoicesSubjectParamOrganization = 'organization';
+export type ListInvoicesSubjectParam = string;
 
 export type ListMessagesBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
@@ -5222,7 +6135,30 @@ export type ListOperationsGatewayTimeoutProblem = RequestTimeoutProblem | Upstre
 
 export type ListOperationsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type ListOrganizationInvitationsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type ListOrganizationCreditTransactionsBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
+
+export type ListOrganizationCreditTransactionsConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
+
+export type ListOrganizationCreditTransactionsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type ListOrganizationCreditTransactionsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type ListOrganizationCreditTransactionsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListOrganizationCreditTransactionsResponse = {
+    /**
+     * Pass as pageToken to read the next page. Absent on the last page.
+     */
+    nextPageToken?: string;
+    /**
+     * Credit ledger transactions, newest first.
+     */
+    transactions: Array<BillingCreditTransaction>;
+};
+
+export type ListOrganizationCreditTransactionsServiceUnavailableProblem = BillingNotProvisionedProblem | UpstreamUnavailableProblem;
+
+export type ListOrganizationInvitationsBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListOrganizationInvitationsConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
 
@@ -5232,6 +6168,10 @@ export type ListOrganizationInvitationsGatewayTimeoutProblem = UpstreamTimeoutPr
 
 export type ListOrganizationInvitationsResponse = {
     invitations: Array<ListOrganizationInvitationsResponseInvitationsItem>;
+    /**
+     * Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+     */
+    nextPageToken?: string;
 };
 
 export type ListOrganizationInvitationsResponseInvitationsItem = {
@@ -5249,7 +6189,23 @@ export type ListOrganizationInvitationsResponseInvitationsItem = {
     updatedAt: string;
 };
 
-export type ListOrganizationMembersBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type ListOrganizationInvoicesBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
+
+export type ListOrganizationInvoicesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type ListOrganizationInvoicesGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type ListOrganizationInvoicesInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListOrganizationInvoicesResponse = {
+    invoices: Array<BillingInvoice>;
+    /**
+     * Pass as pageToken to read the next page. Absent on the last page.
+     */
+    nextPageToken?: string;
+};
+
+export type ListOrganizationMembersBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListOrganizationMembersConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
 
@@ -5259,6 +6215,10 @@ export type ListOrganizationMembersGatewayTimeoutProblem = UpstreamTimeoutProble
 
 export type ListOrganizationMembersResponse = {
     members: Array<ListOrganizationMembersResponseMembersItem>;
+    /**
+     * Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+     */
+    nextPageToken?: string;
 };
 
 export type ListOrganizationMembersResponseMembersItem = {
@@ -5316,6 +6276,27 @@ export type ListOrganizationOauthClientsResponseOauthClientsItem = {
     updatedAt: string;
 };
 
+export type ListOrganizationPaymentActionsBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
+
+export type ListOrganizationPaymentActionsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type ListOrganizationPaymentActionsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type ListOrganizationPaymentActionsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type ListOrganizationPaymentActionsResponse = {
+    /**
+     * Pass as pageToken to read the next page. Absent on the last page.
+     */
+    nextPageToken?: string;
+    /**
+     * Newest first. Empty when no payment awaits authentication.
+     */
+    paymentActions: Array<BillingPaymentAction>;
+};
+
+export type ListOrganizationsBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
+
 export type ListOrganizationsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListOrganizationsGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
@@ -5325,9 +6306,13 @@ export type ListOrganizationsResponse = {
      * An active invitation membership exempts acquisition questions; not CRM completion or phone verification.
      */
     acquisitionQuestionnaireExempt: boolean;
+    /**
+     * Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+     */
+    nextPageToken?: string;
     organizations: Array<Organization>;
     /**
-     * Listed organizations where the caller is the Owner.
+     * Organizations on this page where the caller is the Owner.
      */
     ownedOrganizationIds: Array<string>;
 };
@@ -5352,6 +6337,8 @@ export type ListProjectPlatformsResponse = {
 
 export type ListProjectSubscriptionsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
+export type ListProjectSubscriptionsConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem;
+
 export type ListProjectSubscriptionsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListProjectSubscriptionsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
@@ -5360,10 +6347,12 @@ export type ListProjectSubscriptionsInternalServerErrorProblem = InternalErrorPr
 
 export type ListProjectSubscriptionsResponse = {
     /**
-     * One entry per category that currently holds a subscription. Empty means none do — cancelled, or never opened.
+     * Summaries of the subscriptions the project holds, one per category, ordered by category. Empty when none are held.
      */
-    subscriptions: Array<ProjectHeldPlan>;
+    subscriptions: Array<BillingSubscriptionSummary>;
 };
+
+export type ListProjectSubscriptionsServiceUnavailableProblem = BillingEntitlementsPendingProblem | UpstreamUnavailableProblem;
 
 export type ListProjectsBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
 
@@ -5391,7 +6380,7 @@ export type ListResourcesInternalServerErrorProblem = InternalErrorProblem | Inv
 
 export type ListResourcesType = 'cosmos_line' | 'email_domain' | 'telegram_bot' | 'voip_line' | 'whatsapp_sender' | (string & {});
 
-export type ListServiceIdentitiesBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type ListServiceIdentitiesBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListServiceIdentitiesConflictProblem = AccountClosingProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | AppInstallationManagedProblem | ServiceIdentityVersionConflictProblem;
 
@@ -5400,6 +6389,10 @@ export type ListServiceIdentitiesForbiddenProblem = ForbiddenProblem | Insuffici
 export type ListServiceIdentitiesGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
 export type ListServiceIdentitiesResponse = {
+    /**
+     * Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+     */
+    nextPageToken?: string;
     serviceIdentities: Array<ListServiceIdentitiesResponseServiceIdentitiesItem>;
 };
 
@@ -5484,6 +6477,8 @@ export type ListSpacesInternalServerErrorProblem = InternalErrorProblem | Invali
 
 export type ListTenDlcBrandsBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
 
+export type ListTenDlcBrandsBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
+
 export type ListTenDlcBrandsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListTenDlcBrandsGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
@@ -5491,31 +6486,18 @@ export type ListTenDlcBrandsGatewayTimeoutProblem = RequestTimeoutProblem | Serv
 export type ListTenDlcBrandsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type ListTenDlcBrandsResponse = {
-    data: Array<ListTenDlcBrandsResponseDataItem>;
-    page: ListTenDlcBrandsResponsePage;
-};
-
-export type ListTenDlcBrandsResponseDataItem = {
-    createdAt: string;
-    displayName: string;
-    entityType?: TenDlcBrandEntityType;
-    id: string;
-    status: TenDlcBrandStatus;
-    type: ListTenDlcBrandsResponseDataItemType;
-    updatedAt: string;
-};
-
-export type ListTenDlcBrandsResponseDataItemType = 'organization' | 'sole_proprietor' | (string & {});
-
-export type ListTenDlcBrandsResponsePage = {
-    nextCursor?: string;
+    items: Array<TenDlcBrandSummary>;
+    /**
+     * The pageToken that gets the next page. Omitted on the final page.
+     */
+    nextPageToken?: string;
 };
 
 export type ListTenDlcBrandsServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
 
 export type ListTenDlcCampaignReviewHistoryBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
 
-export type ListTenDlcCampaignReviewHistoryBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type ListTenDlcCampaignReviewHistoryBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
 
 export type ListTenDlcCampaignReviewHistoryForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -5525,6 +6507,9 @@ export type ListTenDlcCampaignReviewHistoryInternalServerErrorProblem = Internal
 
 export type ListTenDlcCampaignReviewHistoryResponse = {
     items: Array<ListTenDlcCampaignReviewHistoryResponseItemsItem>;
+    /**
+     * The pageToken that gets the next page. Omitted on the final page.
+     */
     nextPageToken?: string;
 };
 
@@ -5587,6 +6572,8 @@ export type ListTenDlcCampaignUseCasesServiceUnavailableProblem = ServiceUnavail
 
 export type ListTenDlcCampaignsBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
 
+export type ListTenDlcCampaignsBadRequestProblem = InvalidPageTokenProblem | InvalidApiVersionProblem;
+
 export type ListTenDlcCampaignsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type ListTenDlcCampaignsGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
@@ -5595,7 +6582,10 @@ export type ListTenDlcCampaignsInternalServerErrorProblem = InternalErrorProblem
 
 export type ListTenDlcCampaignsResponse = {
     items: Array<TenDlcCampaign>;
-    nextCursor: string | null;
+    /**
+     * The pageToken that gets the next page. Omitted on the final page.
+     */
+    nextPageToken?: string;
 };
 
 export type ListTenDlcCampaignsServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
@@ -5781,100 +6771,6 @@ export type MessageFailure = SenderNotAuthorizedFailure | SenderUnavailableFailu
 
 export type MessageId = string;
 
-export type MessageMetricsBackfillState = 'disabled' | 'pending' | 'running' | 'verifying' | 'completed' | 'paused' | 'failed' | (string & {});
-
-export type MessageMetricsDirection = 'addressed' | 'received' | (string & {});
-
-export type MessageMetricsJsonCatalog = {
-    readonly commonPaths: Array<MessageMetricsJsonPath>;
-    readonly discriminators: Array<MessageMetricsJsonDiscriminator>;
-    readonly platforms: Array<MessageMetricsPlatformJsonPaths>;
-    resource: MessageMetricsJsonResource;
-};
-
-export type MessageMetricsJsonDiscriminator = MessageMetricsJsonPathDiscriminator | MessageMetricsJsonOneOfPathsDiscriminator;
-
-export type MessageMetricsJsonOneOfPathsDiscriminator = {
-    readonly oneOfPaths: Array<string>;
-};
-
-export type MessageMetricsJsonPath = {
-    additionalProperties?: true;
-    readonly contentTypes?: Array<string>;
-    readonly directions?: Array<MessageMetricsDirection>;
-    expression: string;
-    readonly itemTypes?: Array<string>;
-    path: string;
-    required: boolean;
-    type: string;
-    readonly values?: Array<MessageMetricsJsonPathValue>;
-};
-
-export type MessageMetricsJsonPathDiscriminator = {
-    path: string;
-    readonly values: Array<string>;
-};
-
-export type MessageMetricsJsonPathValue = boolean | number | string;
-
-export type MessageMetricsJsonResource = {
-    contractsVersion: string;
-    type: MessageMetricsJsonResourceType;
-};
-
-export type MessageMetricsJsonResourceType = 'call' | 'message' | (string & {});
-
-export type MessageMetricsPlatform = 'email' | 'imessage' | 'sms' | 'telegram' | 'voice' | 'whatsapp' | 'whatsapp_business' | (string & {});
-
-export type MessageMetricsPlatformJsonPaths = {
-    name: MessageMetricsPlatform;
-    readonly paths: Array<MessageMetricsJsonPath>;
-};
-
-export type MessageMetricsQueryColumn = {
-    name: string;
-    type: string;
-};
-
-export type MessageMetricsQueryStatistics = {
-    bytesRead: number;
-    elapsedSeconds: number;
-    rowsRead: number;
-};
-
-export type MessageMetricsSqlCapabilities = {
-    arrayJoin: boolean;
-    ctes: boolean;
-    joins: boolean;
-    parameters: boolean;
-    selectWithoutFrom: boolean;
-    subqueries: boolean;
-    unions: boolean;
-};
-
-export type MessageMetricsSqlColumn = {
-    description: string;
-    json?: MessageMetricsJsonCatalog;
-    name: string;
-    type: string;
-};
-
-export type MessageMetricsSqlLimits = {
-    maximumParameterValueBytes: number;
-    maximumParameters: number;
-    maximumSqlBytes: number;
-    maximumTotalParameterBytes: number;
-};
-
-export type MessageMetricsSqlTable = {
-    columns: Array<MessageMetricsSqlColumn>;
-    currentState: string;
-    description: string;
-    name: MessageMetricsSqlTableName;
-};
-
-export type MessageMetricsSqlTableName = 'message_events' | 'call_events' | (string & {});
-
 export type MessageNotFoundProblem = {
     code: 'MESSAGE_NOT_FOUND';
     detail?: string;
@@ -5998,37 +6894,6 @@ export type MessagingUnavailableFailure = {
     message: string;
 };
 
-export type MeteredUsage = {
-    /**
-     * Cost accrued so far.
-     */
-    amountCents: number;
-    /**
-     * Category slug, e.g. analytics or messaging.
-     */
-    category: string;
-    /**
-     * Display name for the subscription category; absent or null when unconfigured.
-     */
-    categoryDisplayName?: string | null;
-    /**
-     * ISO currency code.
-     */
-    currency: string;
-    /**
-     * Display name for this usage item.
-     */
-    displayName: string;
-    /**
-     * Metered thing, e.g. imessage_message.
-     */
-    metricCode: string;
-    /**
-     * Units consumed this period.
-     */
-    units: number;
-};
-
 export type NotAuthenticatedProblem = {
     code: 'NOT_AUTHENTICATED';
     detail?: string;
@@ -6143,6 +7008,10 @@ export type OAuthGrantClient = {
      * Host the user is sent back to after authorizing.
      */
     redirectHost: string | null;
+    /**
+     * When the client was registered, or null when unknown. For an agent (source agent), when it asked to connect.
+     */
+    registeredAt: string | null;
     /**
      * How the client was registered. Null when unknown.
      */
@@ -6371,38 +7240,84 @@ export type OrganizationAuthPolicyChangedProblem = {
     [key: string]: JsonValue | 'ORGANIZATION_AUTH_POLICY_CHANGED' | string | never | 409 | 'Organization Authentication Policy Changed' | 'https://photon.codes/docs/problems/organization-auth-policy-changed' | undefined;
 };
 
+export type OrganizationBillingAccount = {
+    /**
+     * Enterprise invoice contract terms when collectionMethod is send_invoice; null when charge_automatically.
+     */
+    readonly agreement: BillingEnterpriseAgreementTerms | null;
+    readonly collectionMethod: BillingCollectionMethod;
+    /**
+     * Organization this billing account belongs to.
+     */
+    readonly organizationId: string;
+    readonly purchaseEligibility: BillingPurchaseEligibility;
+    readonly standing: BillingStanding;
+    /**
+     * Billing IANA time zone when available, or null before billing terms exist.
+     */
+    readonly timeZone: string | null;
+};
+
+export type OrganizationBillingCredit = {
+    /**
+     * Available credit balance in cents across credit notes, credit grants, and prepayments.
+     */
+    readonly balanceCents: number;
+    /**
+     * ISO 4217 uppercase currency code, e.g. USD.
+     */
+    readonly currency: string;
+};
+
 export type OrganizationBillingInitialization = 'pending' | 'retry_required' | 'completed' | 'unknown' | (string & {});
+
+export type OrganizationBillingPaymentMethod = {
+    /**
+     * True when a card is saved for the organization: its default payment method, or else the first one attached to it.
+     */
+    readonly cardOnFile: boolean;
+    /**
+     * Metadata for that card, or null.
+     */
+    readonly paymentMethod: BillingPaymentMethod | null;
+};
 
 export type OrganizationBillingPeriod = {
     /**
-     * ISO 4217 currency code.
+     * ISO 4217 uppercase currency code, e.g. USD.
      */
-    currency: string;
+    readonly currency: string;
     /**
-     * What the period's invoice comes to if usage stops now and the units held are kept to the period's end: with tax, after discounts and credit.
+     * Projected period invoice total if usage stops now, including tax, discounts, and credit.
      */
-    estimatedTotalCents: number;
+    readonly estimatedTotalCents: number;
     /**
-     * Last moment of the billing period, ISO 8601. Its invoice is drafted on the billing day after.
+     * Organization this open billing period belongs to.
      */
-    periodEnd: string;
+    readonly organizationId: string;
     /**
-     * Start of the billing period, ISO 8601.
+     * End of the current billing period.
      */
-    periodStart: string;
+    readonly periodEnd: string;
     /**
-     * Bank transfers received beyond every open invoice. They pay the next invoice once it is issued.
+     * Start of the current billing period.
      */
-    transferBalanceCents: number;
+    readonly periodStart: string;
     /**
-     * Metered usage so far this period, across the organization and every project, before tax.
+     * Unallocated bank-transfer funds that will apply to the next issued invoice.
      */
-    usageCents: number;
+    readonly transferBalanceCents: number;
     /**
-     * The contract's soft usage limit, compared with usageCents. Nothing is blocked at it; null when the contract sets none.
+     * Metered usage accrued so far this period across the organization and all projects, before tax.
      */
-    usageLimitCents: number | null;
+    readonly usageCents: number;
+    /**
+     * Soft usage threshold for the contract, or null when unset.
+     */
+    readonly usageLimitCents: number | null;
 };
+
+export type OrganizationBillingPreviewRequest = BillingOrganizationPreviewFixedChargeChange;
 
 export type OrganizationClosingProblem = {
     code: 'ORGANIZATION_CLOSING';
@@ -6448,10 +7363,6 @@ export type OrganizationConnectionStatusOrganization = {
 
 export type OrganizationConnectionSyncStatus = 'pending' | 'syncing' | 'ready' | 'error' | 'blocked' | (string & {});
 
-export type OrganizationCreditSubject = {
-    type: 'organization';
-};
-
 export type OrganizationInitializingProblem = {
     code: 'ORGANIZATION_INITIALIZING';
     detail?: string;
@@ -6467,11 +7378,6 @@ export type OrganizationInitializingProblem = {
 export type OrganizationInvitationRole = 'member' | 'viewer' | (string & {});
 
 export type OrganizationInvitationStatus = 'pending' | 'accepted' | 'revoked' | (string & {});
-
-export type OrganizationInvoiceSubject = {
-    organizationId: string;
-    type: 'organization';
-};
 
 export type OrganizationMemberJoinedVia = 'creation' | 'invitation' | 'sso_jit' | 'migration' | 'recovery' | (string & {});
 
@@ -6558,17 +7464,47 @@ export type OrganizationOwnerProtectedProblem = {
 
 export type OrganizationProfileInput = {
     address: TenDlcBrandAddress;
+    /**
+     * The company's legal name exactly as its IRS records for the EIN show it, including a suffix such as LLC or Inc.
+     */
     companyName: string;
+    /**
+     * The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+     */
     displayName: string;
+    /**
+     * The company's nine-digit US Employer Identification Number, with or without the hyphen, such as 12-3456789.
+     */
     ein: string;
+    /**
+     * Contact email address for the brand, sent to the registry.
+     */
     email: string;
     entityType: TenDlcBrandEntityType;
+    /**
+     * First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+     */
     firstName: string;
+    /**
+     * Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+     */
     lastName: string;
+    /**
+     * The company's contact phone number in E.164 format, such as +14155550100. It doesn't have to be a number that sends the campaign's messages.
+     */
     phone: string;
+    /**
+     * Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+     */
     supportEmail: string;
+    /**
+     * organization: a company with a US EIN.
+     */
     type: 'organization';
     vertical: TenDlcBrandVertical;
+    /**
+     * The company's public website, as an absolute http or https URL.
+     */
     website: string;
 };
 
@@ -6680,81 +7616,6 @@ export type OrganizationSsoRequiredProblem = {
     title: 'Organization SSO Required';
     type: 'https://photon.codes/docs/problems/organization-sso-required';
     [key: string]: JsonValue | 'ORGANIZATION_SSO_REQUIRED' | string | never | 403 | 'Organization SSO Required' | 'https://photon.codes/docs/problems/organization-sso-required' | undefined;
-};
-
-export type OrganizationSubscription = {
-    /**
-     * The plan's recurring base fee in whole cents.
-     */
-    baseAmountCents: number;
-    /**
-     * When the subscription will end, ISO 8601.
-     */
-    cancelsAt: string | null;
-    /**
-     * ISO currency code.
-     */
-    currency: string;
-    /**
-     * End of the current billing period, ISO 8601.
-     */
-    currentPeriodEnd: string | null;
-    entitlements: Array<OrganizationSubscriptionEntitlement>;
-    /**
-     * Fixed charges defined by the organization's current plan. Quantity is the plan default.
-     */
-    fixedCharges: Array<FixedCharge>;
-    minimumCommitment: BillingPlanMinimumCommitment | null;
-    /**
-     * The organization's plan.
-     */
-    planCode: string;
-    /**
-     * The plan's customer-facing name, e.g. Messaging Pro.
-     */
-    planName: string;
-    status: SubscriptionStatus;
-};
-
-export type OrganizationSubscriptionEntitlement = {
-    /**
-     * Feature gate key.
-     */
-    featureKey: string;
-    /**
-     * Gate value as a string.
-     */
-    value: string;
-};
-
-export type OrganizationSubscriptionTerms = {
-    /**
-     * When the subscription ends instead of renewing, ISO 8601.
-     */
-    cancelsAt: string | null;
-    /**
-     * The coupons in effect, oldest redemption first. A project's are its own; the organization's also carry those applied to the organization.
-     */
-    coupons: Array<SubscriptionCoupon>;
-    /**
-     * ISO 8601.
-     */
-    currentPeriodEnd: string;
-    /**
-     * ISO 8601.
-     */
-    currentPeriodStart: string;
-    /**
-     * When the next invoice is issued: the second after the period ends, ISO 8601.
-     */
-    nextBillingAt: string;
-    paymentMode: PaymentMode;
-    plan: BillingPlan;
-    planSource: PlanSource;
-    /**
-     * A downgrade waiting for the period end, or null.
-     */
-    scheduledPlanChange: ScheduledPlanChange | null;
 };
 
 export type OrganizationSyncUnavailableProblem = {
@@ -6974,26 +7835,17 @@ export type PayloadTooLargeProblem = {
     [key: string]: JsonValue | 'PAYLOAD_TOO_LARGE' | string | never | 413 | 'Payload Too Large' | 'https://photon.codes/docs/problems/payload-too-large' | undefined;
 };
 
-export type PaymentMethod = {
-    /**
-     * Card network brand, e.g. visa.
-     */
-    brand: string | null;
-    /**
-     * Card expiration month.
-     */
-    expiresMonth: number | null;
-    /**
-     * Four-digit card expiration year.
-     */
-    expiresYear: number | null;
-    /**
-     * Last four card digits.
-     */
-    last4: string | null;
+export type PaymentInProgressProblem = {
+    code: 'PAYMENT_IN_PROGRESS';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'Payment In Progress';
+    type: 'https://photon.codes/docs/problems/payment-in-progress';
+    [key: string]: JsonValue | 'PAYMENT_IN_PROGRESS' | string | never | 409 | 'Payment In Progress' | 'https://photon.codes/docs/problems/payment-in-progress' | undefined;
 };
-
-export type PaymentMode = 'automatic' | 'manual' | (string & {});
 
 export type PaymentProviderNotReadyProblem = {
     code: 'PAYMENT_PROVIDER_NOT_READY';
@@ -7008,23 +7860,28 @@ export type PaymentProviderNotReadyProblem = {
 };
 
 export type PendingBillingOperation = {
-    failure: null;
-    kind: BillingOperationKind;
+    completedAt: null;
     /**
-     * Stable handle for this provisioning action.
+     * RFC 3339 date-time timestamp.
      */
-    operationId: string;
+    createdAt: string;
+    error: null;
     /**
-     * Set while a payment the operation waits for needs the customer's authentication. Completing it within the payment window completes the operation.
+     * Stable identifier for this billing operation (pho_bop_...).
      */
-    paymentAction: BillingPaymentAction | null;
-    resolvedAt: null;
-    result: null;
+    id: string;
+    metadata: BillingOperationMetadata;
+    nextAction: null;
+    response: null;
     /**
      * Accepted and still executing. Poll the operation route.
      */
     status: 'pending';
-    submittedAt: string | null;
+    type: BillingOperationType;
+    /**
+     * RFC 3339 date-time timestamp.
+     */
+    updatedAt: string;
 };
 
 export type PhoneCarrier = {
@@ -7049,7 +7906,17 @@ export type PhoneNotSmsCapableProblem = {
 
 export type PhotonVersion = '2026-07-01';
 
-export type PlanSource = 'catalog' | 'override' | (string & {});
+export type PlanNotFoundProblem = {
+    code: 'PLAN_NOT_FOUND';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 404;
+    title: 'Plan Not Found';
+    type: 'https://photon.codes/docs/problems/plan-not-found';
+    [key: string]: JsonValue | 'PLAN_NOT_FOUND' | string | never | 404 | 'Plan Not Found' | 'https://photon.codes/docs/problems/plan-not-found' | undefined;
+};
 
 export type Platform = 'sms' | 'email' | 'whatsapp' | 'whatsapp_business' | 'imessage' | 'telegram' | (string & {});
 
@@ -7090,49 +7957,17 @@ export type PollVoteContent = {
     type: 'poll.vote';
 };
 
-export type PreviewOrganizationChangeBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type PreviewOrganizationBillingChangeBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
-export type PreviewOrganizationChangeConflictProblem = FailedPreconditionProblem | PromotionCodeRejectedProblem;
+export type PreviewOrganizationBillingChangeConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | PromotionCodeRejectedProblem;
 
-export type PreviewOrganizationChangeForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+export type PreviewOrganizationBillingChangeForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
-export type PreviewOrganizationChangeGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+export type PreviewOrganizationBillingChangeGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
-export type PreviewOrganizationChangeInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+export type PreviewOrganizationBillingChangeInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type PreviewOrganizationChangeRequest = {
-    fixedCharge: FixedChargeChange;
-    /**
-     * A promotion code the customer entered, previewed as the purchase redeems it, on an increase only: dueNow and upcomingInvoices are discounted by it. Needs billing:manage. A refused code fails the preview with PROMOTION_CODE_REJECTED, its reason as a refused purchase's failure detail.
-     */
-    promotionCode?: string;
-};
-
-export type PreviewOrganizationChangeResponse = {
-    /**
-     * The payer's credit balance once dueNow is charged: the credit the change issues included, less what dueNow uses. In dueNow's currency. Null when the change charges nothing now (a downgrade).
-     */
-    balanceAfterCents: number | null;
-    change: BillingChangeEffect;
-    dueLater: BillingPreviewDeferred;
-    dueNow: BillingPreviewInvoice;
-    /**
-     * What is charged next for all that is held after the change: the first of upcomingInvoices, at its time and total, after coupons, with taxes, before credits. For a downgrade, the target plan's first charge at the period end. Usage and a minimum commitment are billed after the period. Null when nothing is charged, or the subscription ends first.
-     */
-    nextCharge: BillingNextCharge | null;
-    /**
-     * For an organization that pays by invoice: when its next monthly invoice is drafted, which bills the change instead of dueNow. A fixed-charge change's units go on it, in dueLater; an upgrade's new plan and dueLater too, while dueNow is the replaced plan's invoice, issued at once and due on the organization's terms. Null when dueNow is charged with the change.
-     */
-    nextInvoiceAt: string | null;
-    /**
-     * The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-     */
-    timeZone: string;
-    /**
-     * The invoices the subscription the change leaves issues in the following periods, assuming no later change: one, and another while a coupon with an end discounted the last, so the last listed is the price from then on. At most 24. For a change at the period end (a downgrade, or the held plan kept), the first is what the invoice due then bills for it.
-     */
-    upcomingInvoices: Array<BillingUpcomingInvoice>;
-};
+export type PreviewOrganizationBillingChangeServiceUnavailableProblem = BillingNotProvisionedProblem | UpstreamUnavailableProblem;
 
 export type PreviewOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
@@ -7173,43 +8008,17 @@ export type PreviewOrganizationInvitationResponseInviter = {
 
 export type PreviewOrganizationInvitationResponseStatus = 'pending' | 'accepted' | (string & {});
 
-export type PreviewProjectChangeBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type PreviewProjectBillingChangeBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
-export type PreviewProjectChangeConflictProblem = FailedPreconditionProblem | PromotionCodeRejectedProblem;
+export type PreviewProjectBillingChangeConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem | PromotionCodeRejectedProblem;
 
-export type PreviewProjectChangeForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+export type PreviewProjectBillingChangeForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
-export type PreviewProjectChangeGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+export type PreviewProjectBillingChangeGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
 
-export type PreviewProjectChangeInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+export type PreviewProjectBillingChangeInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type PreviewProjectChangeRequest = BillingPreviewFixedChargeChange | BillingPreviewPlanChange;
-
-export type PreviewProjectChangeResponse = {
-    /**
-     * The payer's credit balance once dueNow is charged: the credit the change issues included, less what dueNow uses. In dueNow's currency. Null when the change charges nothing now (a downgrade).
-     */
-    balanceAfterCents: number | null;
-    change: BillingChangeEffect;
-    dueLater: BillingPreviewDeferred;
-    dueNow: BillingPreviewInvoice;
-    /**
-     * What is charged next for all that is held after the change: the first of upcomingInvoices, at its time and total, after coupons, with taxes, before credits. For a downgrade, the target plan's first charge at the period end. Usage and a minimum commitment are billed after the period. Null when nothing is charged, or the subscription ends first.
-     */
-    nextCharge: BillingNextCharge | null;
-    /**
-     * For an organization that pays by invoice: when its next monthly invoice is drafted, which bills the change instead of dueNow. A fixed-charge change's units go on it, in dueLater; an upgrade's new plan and dueLater too, while dueNow is the replaced plan's invoice, issued at once and due on the organization's terms. Null when dueNow is charged with the change.
-     */
-    nextInvoiceAt: string | null;
-    /**
-     * The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-     */
-    timeZone: string;
-    /**
-     * The invoices the subscription the change leaves issues in the following periods, assuming no later change: one, and another while a coupon with an end discounted the last, so the last listed is the price from then on. At most 24. For a change at the period end (a downgrade, or the held plan kept), the first is what the invoice due then bills for it.
-     */
-    upcomingInvoices: Array<BillingUpcomingInvoice>;
-};
+export type PreviewProjectBillingChangeServiceUnavailableProblem = BillingNotProvisionedProblem | UpstreamUnavailableProblem;
 
 export type PreviousSecret = {
     /**
@@ -7288,6 +8097,10 @@ export type Project = {
     readonly billingInitialization?: ProjectBillingInitialization;
     readonly createdAt: string;
     readonly deletedAt: string | null;
+    /**
+     * Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
+     */
+    readonly managedBy: string | null;
     name: string;
     readonly organizationId: string;
     readonly projectId: string;
@@ -7295,11 +8108,13 @@ export type Project = {
     readonly updatedAt: string;
 };
 
-export type ProjectApiKeyResponse = {
-    apiKey: ApiKey;
-};
-
 export type ProjectBillingInitialization = 'pending' | 'retry_required' | 'completed' | 'unknown' | (string & {});
+
+export type ProjectBillingPreviewRequest = ({
+    type: 'fixed_charge';
+} & BillingProjectPreviewFixedChargeChange) | ({
+    type: 'plan_change';
+} & BillingProjectPreviewPlanChange);
 
 export type ProjectClosingProblem = {
     code: 'PROJECT_CLOSING';
@@ -7325,11 +8140,6 @@ export type ProjectCount = {
     count: number;
 };
 
-export type ProjectCreditSubject = {
-    projectId: string;
-    type: 'project';
-};
-
 export type ProjectDeletedProblem = {
     code: 'PROJECT_DELETED';
     detail?: string;
@@ -7340,39 +8150,6 @@ export type ProjectDeletedProblem = {
     title: 'Project Deleted';
     type: 'https://photon.codes/docs/problems/project-deleted';
     [key: string]: JsonValue | 'PROJECT_DELETED' | string | never | 410 | 'Project Deleted' | 'https://photon.codes/docs/problems/project-deleted' | undefined;
-};
-
-export type ProjectHeldPlan = {
-    /**
-     * The plan's recurring base fee in whole cents.
-     */
-    baseAmountCents: number;
-    /**
-     * Category slug, e.g. analytics or messaging.
-     */
-    category: string;
-    /**
-     * Display name for the subscription category; absent or null when unconfigured.
-     */
-    categoryDisplayName?: string | null;
-    /**
-     * ISO currency code.
-     */
-    currency: string;
-    minimumCommitment: BillingPlanMinimumCommitment | null;
-    /**
-     * This category's plan.
-     */
-    planCode: string;
-    /**
-     * The plan's customer-facing name, e.g. Messaging Pro.
-     */
-    planName: string;
-    status: SubscriptionStatus;
-    /**
-     * The plan's tier as customers see it, e.g. Pro for Messaging Pro, where the category is already clear. Null when unconfigured.
-     */
-    tierDisplayName: string | null;
 };
 
 export type ProjectId = string;
@@ -7387,11 +8164,6 @@ export type ProjectInitializingProblem = {
     title: 'Project Initializing';
     type: 'https://photon.codes/docs/problems/project-initializing';
     [key: string]: JsonValue | 'PROJECT_INITIALIZING' | string | ProblemRemediation | 409 | 'Project Initializing' | 'https://photon.codes/docs/problems/project-initializing' | undefined;
-};
-
-export type ProjectInvoiceSubject = {
-    projectId: string;
-    type: 'project';
 };
 
 export type ProjectNotFoundProblem = {
@@ -7415,66 +8187,6 @@ export type ProjectPage = {
 };
 
 export type ProjectPlatformSettings = SharedProjectPlatformSettings | DedicatedProjectPlatformSettings;
-
-export type ProjectSubscription = {
-    /**
-     * The plan's recurring base fee in whole cents.
-     */
-    baseAmountCents: number;
-    /**
-     * When the subscription will end instead of renewing, ISO 8601.
-     */
-    cancelsAt: string | null;
-    /**
-     * Category slug, e.g. analytics or messaging.
-     */
-    category: string;
-    /**
-     * Display name for the subscription category; absent or null when unconfigured.
-     */
-    categoryDisplayName?: string | null;
-    /**
-     * ISO currency code.
-     */
-    currency: string;
-    /**
-     * End of the current billing period, ISO 8601.
-     */
-    currentPeriodEnd: string | null;
-    /**
-     * Feature gates granted by this category's plan.
-     */
-    entitlements: Array<ProjectSubscriptionEntitlement>;
-    /**
-     * Fixed charges defined by this category's current plan. Quantity is the plan default.
-     */
-    fixedCharges: Array<FixedCharge>;
-    minimumCommitment: BillingPlanMinimumCommitment | null;
-    /**
-     * This category's plan.
-     */
-    planCode: string;
-    /**
-     * The plan's customer-facing name, e.g. Messaging Pro.
-     */
-    planName: string;
-    status: SubscriptionStatus;
-    /**
-     * The plan's tier as customers see it, e.g. Pro for Messaging Pro, where the category is already clear. Null when unconfigured.
-     */
-    tierDisplayName: string | null;
-};
-
-export type ProjectSubscriptionEntitlement = {
-    /**
-     * Feature gate key, e.g. imessage_shared_lines.max_user_assignments.
-     */
-    featureKey: string;
-    /**
-     * Gate value as a string.
-     */
-    value: string;
-};
 
 export type PromotionCodeRejectedProblem = {
     code: 'PROMOTION_CODE_REJECTED';
@@ -7535,8 +8247,6 @@ export type ProvisionWhatsappDedicatedLineServiceUnavailableProblem = BillingEnt
 
 export type ProvisionWhatsappDedicatedLineUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type PurchaseRefusal = 'payment_method_required' | 'billing_not_ready' | (string & {});
-
 export type PurchaseSmsNumberBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
 export type PurchaseSmsNumberConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | IdempotencyRequestInProgressProblem;
@@ -7578,19 +8288,37 @@ export type QueryConcurrencyLimitProblem = {
     [key: string]: JsonValue | 'QUERY_CONCURRENCY_LIMIT' | string | never | 429 | 'Query Concurrency Limit' | 'https://photon.codes/docs/problems/query-concurrency-limit' | undefined;
 };
 
-export type QueryMessageMetricsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+export type QueryDeveloperOtelBadGatewayProblem = UpstreamFailureProblem | ExecutionFailedProblem;
 
-export type QueryMessageMetricsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+export type QueryDeveloperOtelBadRequestProblem = InvalidArgumentProblem | InvalidQueryProblem | ForbiddenSqlProblem | InvalidParameterProblem | InvalidApiVersionProblem;
 
-export type QueryMessageMetricsGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+export type QueryDeveloperOtelForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
-export type QueryMessageMetricsResponse = {
-    columns: Array<MessageMetricsQueryColumn>;
+export type QueryDeveloperOtelGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem;
+
+export type QueryDeveloperOtelInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type QueryDeveloperOtelResponse = {
+    columns: Array<ClickHouseSqlQueryColumn>;
     rows: Array<Array<unknown>>;
-    statistics: MessageMetricsQueryStatistics;
+    statistics: ClickHouseSqlQueryStatistics;
 };
 
-export type QueryMessageMetricsUnprocessableEntityProblem = QueryResourceLimitProblem | ValidationFailedProblem;
+export type QueryDeveloperOtelUnprocessableEntityProblem = ValidationFailedProblem | ResourceLimitProblem | UnsupportedTypeProblem;
+
+export type QueryEventsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type QueryEventsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type QueryEventsGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type QueryEventsResponse = {
+    columns: Array<EventQueryColumn>;
+    rows: Array<Array<unknown>>;
+    statistics: EventQueryStatistics;
+};
+
+export type QueryEventsUnprocessableEntityProblem = QueryResourceLimitProblem | ValidationFailedProblem;
 
 export type QueryResourceLimitProblem = {
     code: 'QUERY_RESOURCE_LIMIT';
@@ -7905,7 +8633,7 @@ export type ReleaseWhatsappSharedLineAssignmentGatewayTimeoutProblem = RequestTi
 
 export type ReleaseWhatsappSharedLineAssignmentInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type RemoveOrganizationAvatarBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type RemoveOrganizationAvatarBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type RemoveOrganizationAvatarConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
 
@@ -7930,9 +8658,7 @@ export type RemoveOrganizationAvatarResponse = {
     version: string;
 };
 
-export type RemoveOrganizationAvatarUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
-
-export type RemoveOrganizationMemberBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type RemoveOrganizationMemberBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type RemoveOrganizationMemberConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
 
@@ -7959,8 +8685,6 @@ export type RemoveOrganizationMemberResponse = {
     updatedAt: string;
     version: string;
 };
-
-export type RemoveOrganizationMemberUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type ReplaceVoiceProfileInboundConflictProblem = ProjectClosingProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem;
 
@@ -7997,9 +8721,34 @@ export type RequestTimeoutProblem = {
     [key: string]: JsonValue | 'REQUEST_TIMEOUT' | string | never | 504 | 'Request Timeout' | 'https://photon.codes/docs/problems/request-timeout' | undefined;
 };
 
-export type ResendOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type RequiresActionBillingOperation = {
+    completedAt: null;
+    /**
+     * RFC 3339 date-time timestamp.
+     */
+    createdAt: string;
+    error: null;
+    /**
+     * Stable identifier for this billing operation (pho_bop_...).
+     */
+    id: string;
+    metadata: BillingOperationMetadata;
+    nextAction: BillingOperationNextAction;
+    response: null;
+    /**
+     * Waiting for customer payment authentication (e.g. 3DS). Follow nextAction before expiresAt, then continue polling.
+     */
+    status: 'requires_action';
+    type: BillingOperationType;
+    /**
+     * RFC 3339 date-time timestamp.
+     */
+    updatedAt: string;
+};
 
-export type ResendOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
+export type ResendOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type ResendOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem | IdempotencyRequestInProgressProblem;
 
 export type ResendOrganizationInvitationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | InvitationEmailMismatchProblem | InvitationInviterIneligibleProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -8020,9 +8769,11 @@ export type ResendOrganizationInvitationResponse = {
     updatedAt: string;
 };
 
+export type ResendOrganizationInvitationServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
 export type ResendOrganizationInvitationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type ResetAccountProfilePictureBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyInvalidProblem | IdempotencyKeyRequiredProblem | InvalidApiVersionProblem;
+export type ResetAccountProfilePictureBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type ResetAccountProfilePictureForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -8031,8 +8782,6 @@ export type ResetAccountProfilePictureGatewayTimeoutProblem = UpstreamTimeoutPro
 export type ResetAccountProfilePictureGoneProblem = AccountDeletedProblem | RetiredApiVersionProblem;
 
 export type ResetAccountProfilePictureInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type ResetAccountProfilePictureUnprocessableEntityProblem = IdempotencyKeyReusedProblem | ValidationFailedProblem;
 
 export type ResetAgentProfileAvatarForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -8129,11 +8878,13 @@ export type ResubmitTenDlcCampaignNotFoundProblem = BrandNotFoundProblem | Campa
 export type ResubmitTenDlcCampaignPaymentRequiredProblem = CampaignRegistrationPaymentFailedProblem | EntitlementRequiredProblem;
 
 export type ResubmitTenDlcCampaignRequest = {
+    /**
+     * Why the campaign should be reviewed again, sent to the registry with the resubmission. Required when the content hasn't changed since the rejected submission. Otherwise it defaults to a note that lists the changed fields.
+     */
     appealReason?: string;
-    etag: string;
 };
 
-export type ResubmitTenDlcCampaignResponse = TenDlcCampaignPending | TenDlcCampaignStarted;
+export type ResubmitTenDlcCampaignResponse = TenDlcCampaignPending | TenDlcCampaign;
 
 export type ResubmitTenDlcCampaignServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
 
@@ -8174,7 +8925,7 @@ export type RetryWebhookDeliveryResponse = {
     eventId: string;
 };
 
-export type RevokeAccountServiceKeyBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyInvalidProblem | IdempotencyKeyRequiredProblem | InvalidApiVersionProblem;
+export type RevokeAccountServiceKeyBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type RevokeAccountServiceKeyForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -8190,8 +8941,6 @@ export type RevokeAccountServiceKeyResponse = {
     serviceKey: AccountServiceKey;
 };
 
-export type RevokeAccountServiceKeyUnprocessableEntityProblem = IdempotencyKeyReusedProblem | ValidationFailedProblem;
-
 export type RevokeOAuthGrantBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type RevokeOAuthGrantConflictProblem = OauthGrantConflictProblem | AppInstallationConflictProblem;
@@ -8204,9 +8953,9 @@ export type RevokeOAuthGrantInternalServerErrorProblem = InternalErrorProblem | 
 
 export type RevokeOAuthGrantNotFoundProblem = OauthConsentNotFoundProblem | OauthGrantNotFoundProblem;
 
-export type RevokeOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type RevokeOrganizationInvitationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type RevokeOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem;
+export type RevokeOrganizationInvitationConflictProblem = AccountClosingProblem | InvitationExpiredProblem | InvitationRevokedProblem | InvitationRoleConflictProblem | InvitationTerminalProblem | InvitationPredatesRemovalProblem | OrganizationUnavailableProblem | OrganizationAuthPolicyChangedProblem | IdempotencyRequestInProgressProblem;
 
 export type RevokeOrganizationInvitationForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | InvitationEmailMismatchProblem | InvitationInviterIneligibleProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -8226,6 +8975,8 @@ export type RevokeOrganizationInvitationResponse = {
     status: OrganizationInvitationStatus;
     updatedAt: string;
 };
+
+export type RevokeOrganizationInvitationServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type RevokeOrganizationInvitationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
@@ -8299,9 +9050,9 @@ export type RevokeServiceIdentityCredentialPreviousSecretResponse = {
     updatedAt: string;
 };
 
-export type RotateOrganizationOauthClientSecretBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type RotateOrganizationOauthClientSecretBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type RotateOrganizationOauthClientSecretConflictProblem = OrganizationUnavailableProblem | OauthSecretCreationConflictProblem;
+export type RotateOrganizationOauthClientSecretConflictProblem = OrganizationUnavailableProblem | OauthSecretCreationConflictProblem | IdempotencyRequestInProgressProblem;
 
 export type RotateOrganizationOauthClientSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -8323,9 +9074,13 @@ export type RotateOrganizationOauthClientSecretResponse = {
     secret: string | null;
 };
 
-export type RotateServiceIdentityCredentialSecretBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type RotateOrganizationOauthClientSecretServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
-export type RotateServiceIdentityCredentialSecretConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem;
+export type RotateOrganizationOauthClientSecretUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+
+export type RotateServiceIdentityCredentialSecretBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type RotateServiceIdentityCredentialSecretConflictProblem = AppInstallationManagedProblem | ServiceCredentialConflictProblem | IdempotencyRequestInProgressProblem;
 
 export type RotateServiceIdentityCredentialSecretForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -8344,6 +9099,10 @@ export type RotateServiceIdentityCredentialSecretResponse = {
      */
     secret: string | null;
 };
+
+export type RotateServiceIdentityCredentialSecretServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
+export type RotateServiceIdentityCredentialSecretUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type RotateVoiceProfileOutboundCredentialBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
@@ -8402,14 +9161,6 @@ export type RotateWebhookSigningSecretServiceUnavailableProblem = IdempotencyUna
 
 export type RotateWebhookSigningSecretUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type ScheduledPlanChange = {
-    /**
-     * ISO 8601.
-     */
-    effectiveAt: string;
-    planCode: string;
-};
-
 export type SelectableWebhookApiVersion = {
     retirement: WebhookApiVersionRetirement | null;
     selectable: true;
@@ -8443,10 +9194,6 @@ export type SelectedOAuthGrantProjectScope = {
      * Projects of the organization the application may reach.
      */
     projectIds: Array<string>;
-};
-
-export type SelfServeBillingAgreement = {
-    kind: 'self_serve';
 };
 
 /**
@@ -8792,6 +9539,23 @@ export type ServiceUnavailableProblem = {
     [key: string]: JsonValue | 'SERVICE_UNAVAILABLE' | string | never | 503 | 'Service Temporarily Unavailable' | 'https://photon.codes/docs/problems/service-unavailable' | undefined;
 };
 
+export type SetOrganizationBillingContactBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type SetOrganizationBillingContactConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
+
+export type SetOrganizationBillingContactForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type SetOrganizationBillingContactGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type SetOrganizationBillingContactInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type SetOrganizationBillingContactRequest = {
+    /**
+     * Ordered list of billing email recipients (up to 3). An empty list restores the default, the organization's Owner.
+     */
+    recipients: Array<BillingContactRecipientInput>;
+};
+
 export type SetSpaceTypingBadRequestProblem = HttpErrorProblem | InvalidApiVersionProblem;
 
 export type SetSpaceTypingConstraint = {
@@ -9020,7 +9784,6 @@ export type SlugTakenProblem = {
     remediation?: never;
     requestId?: string;
     status: 409;
-    suggestion?: string;
     title: 'Slug Already Taken';
     type: 'https://photon.codes/docs/problems/slug-taken';
     [key: string]: JsonValue | 'SLUG_TAKEN' | string | never | 409 | 'Slug Already Taken' | 'https://photon.codes/docs/problems/slug-taken' | undefined;
@@ -9287,12 +10050,33 @@ export type SmsUserSnapshot = {
 
 export type SoleProprietorProfileInput = {
     address: TenDlcBrandAddress;
+    /**
+     * The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+     */
     displayName: string;
+    /**
+     * Contact email address for the brand, sent to the registry.
+     */
     email: string;
+    /**
+     * First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+     */
     firstName: string;
+    /**
+     * Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+     */
     lastName: string;
+    /**
+     * The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+     */
     phone: string;
+    /**
+     * Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+     */
     supportEmail: string;
+    /**
+     * sole_proprietor: an individual without an EIN, verified by a code texted to phone.
+     */
     type: 'sole_proprietor';
     vertical: TenDlcBrandVertical;
 };
@@ -9453,9 +10237,9 @@ export type SsoSubscriptionRequiredProblem = {
     [key: string]: JsonValue | 'SSO_SUBSCRIPTION_REQUIRED' | string | never | 412 | 'SSO Subscription Required' | 'https://photon.codes/docs/problems/sso-subscription-required' | undefined;
 };
 
-export type SubscribeSsoBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type SubscribeSsoBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type SubscribeSsoConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
+export type SubscribeSsoConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem | IdempotencyRequestInProgressProblem;
 
 export type SubscribeSsoForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
 
@@ -9480,102 +10264,48 @@ export type SubscribeSsoResponse = {
     accepted: boolean;
 };
 
+export type SubscribeSsoServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
 export type SubscribeSsoUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-/**
- * A coupon discounting the subscription now, as a Stripe Discount.
- */
-export type SubscriptionCoupon = {
-    /**
-     * Amount off in cents of currency: each period when repeating or forever, once when once. Null for a percentage.
-     */
-    amountCents: number | null;
-    /**
-     * The fees it discounts: those of any listed kind or fixed charge. Null when it discounts every fee in its scope.
-     */
-    appliesTo: CouponAppliesTo | null;
-    couponCode: string;
-    /**
-     * Set with amountCents.
-     */
-    currency: string | null;
-    duration: CouponDuration;
-    /**
-     * When it stops discounting, exclusive, ISO 8601: the last discounted day is the day before, in timeZone. Null for once and forever.
-     */
-    endsAt: string | null;
-    name: string;
-    /**
-     * Applied to the paying organization rather than one project: it discounts every subscription the organization pays for, and a fixed amount is one allowance shared across them.
-     */
-    organizationWide: boolean;
-    /**
-     * The promotion code it was redeemed with, or null when operations applied it.
-     */
-    promotionCode: string | null;
-    /**
-     * Percentage off as a decimal, e.g. "50" for half off. Null for an amount.
-     */
-    rate: string | null;
-};
-
-/**
- * State of one category's subscription: the payer's dunning stage while it holds one. Dunning is organization-level, so the stage applies to every category at once, and paying clears it. Entitlements are unaffected at every stage; viewing, paying and releasing resources stay available. Only categories that hold a subscription appear at all; a cancelled category is absent rather than listed as terminated.
- */
-export type SubscriptionStatus = 'active' | 'past_due' | 'restricted' | 'suspended' | 'terminated' | (string & {});
-
-/**
- * What one subscription is billed on now. plan is the plan as this subscription has it: its own prices when overridden, each fixed charge at the subscription's price and quantity, and entitlements resolved with overrides.
- */
-export type SubscriptionTerms = {
-    /**
-     * When the subscription ends instead of renewing, ISO 8601.
-     */
-    cancelsAt: string | null;
-    /**
-     * Category slug, e.g. analytics or messaging.
-     */
-    category: string;
-    /**
-     * The coupons in effect, oldest redemption first. A project's are its own; the organization's also carry those applied to the organization.
-     */
-    coupons: Array<SubscriptionCoupon>;
-    /**
-     * ISO 8601.
-     */
-    currentPeriodEnd: string;
-    /**
-     * ISO 8601.
-     */
-    currentPeriodStart: string;
-    /**
-     * When the next invoice is issued: the second after the period ends, ISO 8601.
-     */
-    nextBillingAt: string;
-    paymentMode: PaymentMode;
-    plan: BillingPlan;
-    planSource: PlanSource;
-    /**
-     * A downgrade waiting for the period end, or null.
-     */
-    scheduledPlanChange: ScheduledPlanChange | null;
+export type SubscriptionNotFoundProblem = {
+    code: 'SUBSCRIPTION_NOT_FOUND';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 404;
+    title: 'Subscription Not Found';
+    type: 'https://photon.codes/docs/problems/subscription-not-found';
+    [key: string]: JsonValue | 'SUBSCRIPTION_NOT_FOUND' | string | never | 404 | 'Subscription Not Found' | 'https://photon.codes/docs/problems/subscription-not-found' | undefined;
 };
 
 export type SucceededBillingOperation = {
-    failure: null;
-    kind: BillingOperationKind;
     /**
-     * Stable handle for this provisioning action.
+     * RFC 3339 date-time timestamp.
      */
-    operationId: string;
-    paymentAction: null;
-    resolvedAt: string | null;
-    result: BillingOperationResult;
+    completedAt: string;
     /**
-     * Terminal. The result is authoritative.
+     * RFC 3339 date-time timestamp.
+     */
+    createdAt: string;
+    error: null;
+    /**
+     * Stable identifier for this billing operation (pho_bop_...).
+     */
+    id: string;
+    metadata: BillingOperationMetadata;
+    nextAction: null;
+    response: BillingOperationResult;
+    /**
+     * Terminal. The change has applied or been scheduled.
      */
     status: 'succeeded';
-    submittedAt: string | null;
+    type: BillingOperationType;
+    /**
+     * RFC 3339 date-time timestamp.
+     */
+    updatedAt: string;
 };
 
 export type SupportedPlatform = {
@@ -9757,10 +10487,25 @@ export type TenDlcBrand = {
     updatedAt: string;
 };
 
+/**
+ * A US physical address. Registration takes the one official records show for the company, or for the individual for a sole proprietor. A PO box may fail identity verification.
+ */
 export type TenDlcBrandAddress = {
+    /**
+     * City of the address.
+     */
     city: string;
+    /**
+     * Five-digit US ZIP code of the address.
+     */
     postalCode: string;
+    /**
+     * Two-letter US postal code of the state, such as CA or DC.
+     */
     state: string;
+    /**
+     * Street number and street name of the address.
+     */
     street: string;
 };
 
@@ -9770,16 +10515,19 @@ export type TenDlcBrandCapabilities = {
      */
     canResubmit: boolean;
     /**
-     * The updateMask paths such a PATCH accepts for this profile type. Empty unless canResubmit.
+     * The brand fields a PATCH may change for this profile type, as paths such as profile.address. Empty unless canResubmit.
      */
     editableFields: Array<string>;
 };
 
+/**
+ * The company's legal form: private_profit for a privately held for-profit company, non_profit for a registered nonprofit.
+ */
 export type TenDlcBrandEntityType = 'private_profit' | 'non_profit' | (string & {});
 
 export type TenDlcBrandFailureReason = {
     /**
-     * The updateMask paths this reason points at. Empty when it names no single field.
+     * The brand fields this reason points at, as paths such as profile.address. Empty when it names no single field.
      */
     fields: Array<string>;
     /**
@@ -9808,6 +10556,9 @@ export type TenDlcBrandOtpStatus = 'not_requested' | 'delivery_pending' | 'sent'
 
 export type TenDlcBrandProfile = TenDlcBrandProfileOrganization | TenDlcBrandProfileSoleProprietor;
 
+/**
+ * The brand's registration profile. type selects it: organization for a company with a US EIN, sole_proprietor for an individual without one.
+ */
 export type TenDlcBrandProfileInput = ({
     type: 'organization';
 } & OrganizationProfileInput) | ({
@@ -9818,12 +10569,26 @@ export type TenDlcBrandProfileOrganization = {
     address: TenDlcBrandAddress;
     companyName: string;
     displayName: string;
-    einLast4: string;
+    /**
+     * Write-only: the EIN sent when the brand is registered or corrected. Responses never include it; einLast4 shows its last four digits.
+     */
+    ein?: string;
+    /**
+     * The last four digits of the company's EIN.
+     */
+    readonly einLast4: string;
     email: string;
     entityType: TenDlcBrandEntityType;
     firstName: string;
     lastName: string;
-    phoneLast4: string;
+    /**
+     * Write-only: the phone number sent when the brand is registered or corrected. Responses never include it; phoneLast4 shows its last four digits.
+     */
+    phone?: string;
+    /**
+     * The last four digits of the brand's phone number.
+     */
+    readonly phoneLast4: string;
     supportEmail: string;
     type: 'organization';
     vertical: TenDlcBrandVertical;
@@ -9836,7 +10601,14 @@ export type TenDlcBrandProfileSoleProprietor = {
     email: string;
     firstName: string;
     lastName: string;
-    phoneLast4: string;
+    /**
+     * Write-only: the phone number sent when the brand is registered or corrected. Responses never include it; phoneLast4 shows its last four digits.
+     */
+    phone?: string;
+    /**
+     * The last four digits of the brand's phone number.
+     */
+    readonly phoneLast4: string;
     supportEmail: string;
     type: 'sole_proprietor';
     vertical: TenDlcBrandVertical;
@@ -9844,6 +10616,34 @@ export type TenDlcBrandProfileSoleProprietor = {
 
 export type TenDlcBrandStatus = 'submitting' | 'submitted' | 'action_required' | 'otp_required' | 'verified' | 'vetted_verified' | 'manual_review' | (string & {});
 
+export type TenDlcBrandSummary = {
+    createdAt: string;
+    id: string;
+    profile: TenDlcBrandSummaryProfile;
+    status: TenDlcBrandStatus;
+    updatedAt: string;
+};
+
+export type TenDlcBrandSummaryProfile = ({
+    type: 'organization';
+} & TenDlcBrandSummaryProfileOrganization) | ({
+    type: 'sole_proprietor';
+} & TenDlcBrandSummaryProfileSoleProprietor);
+
+export type TenDlcBrandSummaryProfileOrganization = {
+    displayName: string;
+    entityType: TenDlcBrandEntityType;
+    type: 'organization';
+};
+
+export type TenDlcBrandSummaryProfileSoleProprietor = {
+    displayName: string;
+    type: 'sole_proprietor';
+};
+
+/**
+ * The industry that best describes the brand's business.
+ */
 export type TenDlcBrandVertical = 'agriculture' | 'communication' | 'construction' | 'education' | 'energy' | 'entertainment' | 'financial' | 'gambling' | 'government' | 'healthcare' | 'hospitality' | 'human_resources' | 'insurance' | 'legal' | 'manufacturing' | 'ngo' | 'political' | 'postal' | 'professional' | 'real_estate' | 'retail' | 'technology' | 'transportation' | (string & {});
 
 export type TenDlcCampaign = {
@@ -9855,7 +10655,10 @@ export type TenDlcCampaign = {
      */
     currentStep: TenDlcCampaignCurrentStep | null;
     description: string;
-    embeddedLinkSample?: string;
+    /**
+     * An example of a link the campaign's messages contain; null when the campaign has none.
+     */
+    embeddedLinkSample: string | null;
     embeddedLinks: boolean;
     embeddedPhoneNumbers: boolean;
     etag: string;
@@ -9914,10 +10717,6 @@ export type TenDlcCampaignPending = {
     status: 'pending';
 };
 
-export type TenDlcCampaignStarted = {
-    campaign: TenDlcCampaign;
-};
-
 /**
  * Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
  */
@@ -9929,8 +10728,6 @@ export type TenDlcCampaignStatusReason = {
 };
 
 export type TenDlcCampaignUseCase = '2FA' | 'ACCOUNT_NOTIFICATION' | 'CUSTOMER_CARE' | 'DELIVERY_NOTIFICATION' | 'FRAUD_ALERT' | 'HIGHER_EDUCATION' | 'MARKETING' | 'POLLING_VOTING' | 'PUBLIC_SERVICE_ANNOUNCEMENT' | 'SECURITY_ALERT' | (string & {});
-
-export type TerminalBillingOperation = SucceededBillingOperation | FailedBillingOperation;
 
 export type TextContent = {
     format: string;
@@ -9953,9 +10750,9 @@ export type TimeoutProblem = {
 
 export type TimestampOrderBy = 'created_at' | 'updated_at' | (string & {});
 
-export type TransferOrganizationOwnershipBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type TransferOrganizationOwnershipBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type TransferOrganizationOwnershipConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
+export type TransferOrganizationOwnershipConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | IdempotencyRequestInProgressProblem;
 
 export type TransferOrganizationOwnershipForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -9978,6 +10775,8 @@ export type TransferOrganizationOwnershipResponse = {
     previousOwner: OrganizationMembership;
 };
 
+export type TransferOrganizationOwnershipServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
 export type TransferOrganizationOwnershipUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type TriggerTenDlcBrandOtpBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
@@ -9991,10 +10790,6 @@ export type TriggerTenDlcBrandOtpForbiddenProblem = ForbiddenProblem | Insuffici
 export type TriggerTenDlcBrandOtpGatewayTimeoutProblem = RequestTimeoutProblem | ServiceTimeoutProblem;
 
 export type TriggerTenDlcBrandOtpInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type TriggerTenDlcBrandOtpResponse = {
-    data: TenDlcBrandOtp;
-};
 
 export type TriggerTenDlcBrandOtpServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
 
@@ -10026,10 +10821,9 @@ export type UnavailableProjectSlug = {
     available: false;
     reason: UnavailableProjectSlugReason;
     slug: string;
-    suggestion?: string;
 };
 
-export type UnavailableProjectSlugReason = 'reserved' | 'retired' | 'taken' | 'too_short' | (string & {});
+export type UnavailableProjectSlugReason = 'reserved' | 'taken' | (string & {});
 
 export type UnknownContent = {
     metadata?: ContentMetadata;
@@ -10128,7 +10922,19 @@ export type UnsupportedEntityTypeProblem = {
     [key: string]: JsonValue | 'UNSUPPORTED_ENTITY_TYPE' | string | never | 422 | 'Unsupported Entity Type' | 'https://photon.codes/docs/problems/unsupported-entity-type' | undefined;
 };
 
-export type UpdateAccountBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyInvalidProblem | IdempotencyKeyRequiredProblem | HttpErrorProblem | InvalidApiVersionProblem;
+export type UnsupportedTypeProblem = {
+    code: 'UNSUPPORTED_TYPE';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 422;
+    title: 'Unsupported Developer OTel Query Type';
+    type: 'https://photon.codes/docs/problems/developer-otel-unsupported-type';
+    [key: string]: JsonValue | 'UNSUPPORTED_TYPE' | string | never | 422 | 'Unsupported Developer OTel Query Type' | 'https://photon.codes/docs/problems/developer-otel-unsupported-type' | undefined;
+};
+
+export type UpdateAccountBadRequestProblem = InvalidArgumentProblem | HttpErrorProblem | InvalidApiVersionProblem;
 
 export type UpdateAccountForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -10148,8 +10954,6 @@ export type UpdateAccountRequest = {
      */
     lastName?: string | null;
 };
-
-export type UpdateAccountUnprocessableEntityProblem = IdempotencyKeyReusedProblem | ValidationFailedProblem;
 
 export type UpdateAgentProfileForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -10207,7 +11011,65 @@ export type UpdateOAuthGrantRequest = {
     projectScope: OAuthGrantProjectScope;
 };
 
-export type UpdateOrganizationBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type UpdateOrganizationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type UpdateOrganizationBillingDetailsBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type UpdateOrganizationBillingDetailsConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem;
+
+export type UpdateOrganizationBillingDetailsForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type UpdateOrganizationBillingDetailsGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type UpdateOrganizationBillingDetailsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+/**
+ * Partial update for organization billing details: at least one field. Omitted fields remain unchanged; null or empty string clears a field.
+ */
+export type UpdateOrganizationBillingDetailsRequest = {
+    /**
+     * First line of the street address. Null or an empty string clears it.
+     */
+    addressLine1?: string | null;
+    /**
+     * Second line of the street address. Null or an empty string clears it.
+     */
+    addressLine2?: string | null;
+    /**
+     * City or locality. Null or an empty string clears it.
+     */
+    city?: string | null;
+    /**
+     * Whom invoices are addressed to at the company. Null or an empty string clears it.
+     */
+    contactName?: string | null;
+    /**
+     * ISO 3166-1 alpha-2 country code (case-insensitive on input; null or empty string clears).
+     */
+    country?: string | null;
+    /**
+     * The company's legal name. Null or an empty string clears it.
+     */
+    legalName?: string | null;
+    /**
+     * The company's registration number. Null or an empty string clears it.
+     */
+    legalNumber?: string | null;
+    /**
+     * State, province, or region. Null or an empty string clears it.
+     */
+    state?: string | null;
+    /**
+     * The company's tax ID, such as a VAT number. Null or an empty string clears it.
+     */
+    taxIdentificationNumber?: string | null;
+    /**
+     * Postal code. Null or an empty string clears it.
+     */
+    zipcode?: string | null;
+};
+
+export type UpdateOrganizationBillingDetailsServiceUnavailableProblem = BillingNotProvisionedProblem | UpstreamUnavailableProblem;
 
 export type UpdateOrganizationConflictProblem = OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | OrganizationVersionConflictProblem;
 
@@ -10215,7 +11077,7 @@ export type UpdateOrganizationForbiddenProblem = ForbiddenProblem | Insufficient
 
 export type UpdateOrganizationGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
-export type UpdateOrganizationMemberRoleBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type UpdateOrganizationMemberRoleBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type UpdateOrganizationMemberRoleConflictProblem = AccountClosingProblem | OrganizationVersionConflictProblem | OrganizationTransferToSelfProblem | OrganizationOwnerInvariantProblem | OrganizationOwnerProtectedProblem | OrganizationSelfManagementForbiddenProblem | OrganizationMembershipVersionConflictProblem | OrganizationMemberRemovedProblem | OrganizationRecoveryRequiredProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem;
 
@@ -10248,8 +11110,6 @@ export type UpdateOrganizationMemberRoleResponse = {
     updatedAt: string;
     version: string;
 };
-
-export type UpdateOrganizationMemberRoleUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type UpdateOrganizationOauthClientBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
@@ -10341,9 +11201,9 @@ export type UpdateOrganizationSsoPolicyRequest = {
     ssoJitEnabled: boolean;
 };
 
-export type UpdateOrganizationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
-
 export type UpdateProjectApiKeyBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
+
+export type UpdateProjectApiKeyConflictProblem = ApiKeyRevokedProblem | ApiKeyManagedProblem;
 
 export type UpdateProjectApiKeyForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -10353,10 +11213,16 @@ export type UpdateProjectApiKeyNotFoundProblem = ProjectNotFoundProblem | ApiKey
 
 export type UpdateProjectApiKeyRequest = {
     /**
+     * Label for the key, 1 to 128 characters after trimming. It doesn't have to be unique.
+     */
+    name?: string;
+    /**
      * What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
      */
     permissions?: Array<ApiKeyPermission>;
 };
+
+export type UpdateProjectBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type UpdateProjectForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -10369,9 +11235,13 @@ export type UpdateProjectRequest = {
      * Display name, 1 to 256 characters after trimming.
      */
     name?: string;
+    /**
+     * Project's globally unique handle: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Optional on create: when omitted, it is derived from name, with a short suffix when that is taken. When sent, it is stored exactly as sent, never rewritten; a reserved slug returns 400 INVALID_ARGUMENT, and one another live project holds returns 409 SLUG_TAKEN. It can be changed later; the old slug is freed at once and does not redirect, and a deleted project's slug is freed too.
+     */
+    slug?: string;
 };
 
-export type UpdateServiceIdentityBadRequestProblem = InvalidArgumentProblem | IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
+export type UpdateServiceIdentityBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type UpdateServiceIdentityConflictProblem = AccountClosingProblem | OrganizationAuthPolicyChangedProblem | OrganizationUnavailableProblem | AppInstallationManagedProblem | ServiceIdentityVersionConflictProblem;
 
@@ -10412,8 +11282,6 @@ export type UpdateServiceIdentityResponse = {
     version: string;
 };
 
-export type UpdateServiceIdentityUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
-
 export type UpdateTenDlcBrandBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
 
 export type UpdateTenDlcBrandBadRequestProblem = IdempotencyKeyRequiredProblem | IdempotencyKeyInvalidProblem | InvalidApiVersionProblem;
@@ -10426,52 +11294,118 @@ export type UpdateTenDlcBrandGatewayTimeoutProblem = RequestTimeoutProblem | Ser
 
 export type UpdateTenDlcBrandInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type UpdateTenDlcBrandRequest = UpdateTenDlcBrandRequestReplaceInput | UpdateTenDlcBrandRequestPartialInput;
-
-export type UpdateTenDlcBrandRequestPartialInput = {
-    profile: UpdateTenDlcBrandRequestPartialProfileInput;
-    updateMask: Array<UpdateTenDlcBrandRequestPartialUpdateMaskItem>;
+export type UpdateTenDlcBrandRequest = {
+    profile?: UpdateTenDlcBrandRequestProfileInput;
 };
 
-export type UpdateTenDlcBrandRequestPartialProfileInput = UpdateTenDlcBrandRequestPartialProfileOrganizationInput | UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput;
+/**
+ * The address fields to change. Fields it omits keep their current values.
+ */
+export type UpdateTenDlcBrandRequestAddress = {
+    /**
+     * City of the address.
+     */
+    city?: string;
+    /**
+     * Five-digit US ZIP code of the address.
+     */
+    postalCode?: string;
+    /**
+     * Two-letter US postal code of the state, such as CA or DC.
+     */
+    state?: string;
+    /**
+     * Street number and street name of the address.
+     */
+    street?: string;
+};
 
-export type UpdateTenDlcBrandRequestPartialProfileOrganizationInput = {
-    address?: TenDlcBrandAddress;
+/**
+ * The profile fields to change, with type set to the brand's profile type. Fields it omits keep their current values, and address merges field by field.
+ */
+export type UpdateTenDlcBrandRequestProfileInput = ({
+    type: 'organization';
+} & UpdateTenDlcBrandRequestProfileOrganizationInput) | ({
+    type: 'sole_proprietor';
+} & UpdateTenDlcBrandRequestProfileSoleProprietorInput);
+
+export type UpdateTenDlcBrandRequestProfileOrganizationInput = {
+    address?: UpdateTenDlcBrandRequestAddress;
+    /**
+     * The company's legal name exactly as its IRS records for the EIN show it, including a suffix such as LLC or Inc.
+     */
     companyName?: string;
+    /**
+     * The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+     */
     displayName?: string;
+    /**
+     * The company's nine-digit US Employer Identification Number, with or without the hyphen, such as 12-3456789.
+     */
     ein?: string;
+    /**
+     * Contact email address for the brand, sent to the registry.
+     */
     email?: string;
     entityType?: TenDlcBrandEntityType;
+    /**
+     * First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+     */
     firstName?: string;
+    /**
+     * Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+     */
     lastName?: string;
+    /**
+     * The company's contact phone number in E.164 format, such as +14155550100. It doesn't have to be a number that sends the campaign's messages.
+     */
     phone?: string;
+    /**
+     * Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+     */
     supportEmail?: string;
+    /**
+     * organization. It must match the brand's profile type, which can't change.
+     */
     type: 'organization';
     vertical?: TenDlcBrandVertical;
+    /**
+     * The company's public website, as an absolute http or https URL.
+     */
     website?: string;
 };
 
-export type UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput = {
-    address?: TenDlcBrandAddress;
+export type UpdateTenDlcBrandRequestProfileSoleProprietorInput = {
+    address?: UpdateTenDlcBrandRequestAddress;
+    /**
+     * The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+     */
     displayName?: string;
+    /**
+     * Contact email address for the brand, sent to the registry.
+     */
     email?: string;
+    /**
+     * First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+     */
     firstName?: string;
+    /**
+     * Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+     */
     lastName?: string;
+    /**
+     * The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+     */
     phone?: string;
+    /**
+     * Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+     */
     supportEmail?: string;
+    /**
+     * sole_proprietor. It must match the brand's profile type, which can't change.
+     */
     type: 'sole_proprietor';
     vertical?: TenDlcBrandVertical;
-};
-
-export type UpdateTenDlcBrandRequestPartialUpdateMaskItem = 'profile.address' | 'profile.companyName' | 'profile.displayName' | 'profile.ein' | 'profile.email' | 'profile.entityType' | 'profile.firstName' | 'profile.lastName' | 'profile.phone' | 'profile.supportEmail' | 'profile.vertical' | 'profile.website' | (string & {});
-
-export type UpdateTenDlcBrandRequestReplaceInput = {
-    profile: TenDlcBrandProfileInput;
-    updateMask: Array<unknown>;
-};
-
-export type UpdateTenDlcBrandResponse = {
-    data: TenDlcBrand;
 };
 
 export type UpdateTenDlcBrandServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
@@ -10495,29 +11429,66 @@ export type UpdateTenDlcCampaignInternalServerErrorProblem = InternalErrorProble
 export type UpdateTenDlcCampaignNotFoundProblem = BrandNotFoundProblem | CampaignNotFoundProblem;
 
 export type UpdateTenDlcCampaignRequest = {
+    /**
+     * What the campaign is for and what it sends, for the registry's reviewers. Age-restricted, direct-lending and other unsupported programs are refused.
+     */
     description?: string;
+    /**
+     * An example of a link the campaign's messages contain, as a public HTTPS URL. Omit it to keep the current sample, or send null to remove it. The campaign must end up with a sample when embeddedLinks is true and none when it is false, so turning embeddedLinks off also needs null here.
+     */
     embeddedLinkSample?: string | null;
+    /**
+     * Whether the campaign's messages contain links. It must be true when a sample message contains a URL.
+     */
     embeddedLinks?: boolean;
+    /**
+     * Whether the campaign's messages contain phone numbers. It must be true when a sample message contains one.
+     */
     embeddedPhoneNumbers?: boolean;
-    etag: string;
+    /**
+     * Keywords a recipient texts to get helpMessage. They must include HELP, and default to HELP when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+     */
     helpKeywords?: Array<string>;
+    /**
+     * The reply to a help keyword. When the campaign is created without it, it defaults to "<displayName>: For help, email <supportEmail>. Reply STOP to opt out.", with the brand's displayName and supportEmail.
+     */
     helpMessage?: string;
+    /**
+     * How recipients opt in to the campaign's messages: where they sign up, what they do, and the consent text they see. A reviewer must be able to follow it.
+     */
     messageFlow?: string;
+    /**
+     * Your label for the campaign, on one line. It is never sent to the registry, and it can be changed in any campaign status.
+     */
     name?: string;
+    /**
+     * Keywords a recipient texts to subscribe. They must include START, and default to START, YES and SUBSCRIBE when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+     */
     optInKeywords?: Array<string>;
+    /**
+     * The reply to an opt-in keyword. When the campaign is created without it, it defaults to "<displayName>: You are subscribed. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out.", with the brand's displayName.
+     */
     optInMessage?: string;
+    /**
+     * Keywords a recipient texts to unsubscribe. They must include STOP, UNSUBSCRIBE, CANCEL, END and QUIT, which are also the default when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+     */
     optOutKeywords?: Array<string>;
+    /**
+     * The reply to an opt-out keyword. When the campaign is created without it, it defaults to "You are unsubscribed and will receive no further messages."
+     */
     optOutMessage?: string;
+    /**
+     * Public HTTPS URL of the privacy policy that covers the campaign's messages.
+     */
     privacyPolicyUrl?: string;
+    /**
+     * Examples of messages the campaign will send, each different and none of them placeholder text. Send at least as many as useCases has, and at least two.
+     */
     sampleMessages?: Array<string>;
+    /**
+     * Public HTTPS URL of the terms and conditions for the campaign's messages.
+     */
     termsAndConditionsUrl?: string;
-    updateMask: Array<UpdateTenDlcCampaignRequestUpdateMaskItemInput>;
-};
-
-export type UpdateTenDlcCampaignRequestUpdateMaskItemInput = 'name' | 'description' | 'messageFlow' | 'sampleMessages' | 'optInMessage' | 'optOutMessage' | 'helpMessage' | 'optInKeywords' | 'optOutKeywords' | 'helpKeywords' | 'privacyPolicyUrl' | 'termsAndConditionsUrl' | 'embeddedLinks' | 'embeddedPhoneNumbers' | 'embeddedLinkSample' | (string & {});
-
-export type UpdateTenDlcCampaignResponse = {
-    campaign: TenDlcCampaign;
 };
 
 export type UpdateTenDlcCampaignServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
@@ -10679,54 +11650,6 @@ export type UpstreamUnavailableProblem = {
     [key: string]: JsonValue | 'UPSTREAM_UNAVAILABLE' | string | never | 503 | 'Upstream Service Unavailable' | 'https://photon.codes/docs/problems/upstream-unavailable' | undefined;
 };
 
-export type UsageCharge = {
-    chargeCode: string | null;
-    chargeModel: UsageChargeModel;
-    displayName: string | null;
-    filters: Array<UsageChargeFilter>;
-    invoiceable: boolean;
-    metricCode: string;
-    minimumAmountCents: number;
-    payInAdvance: boolean;
-    pricing: UsageChargePricing;
-    prorated: boolean;
-};
-
-export type UsageChargeFilter = {
-    displayName: string | null;
-    pricing: UsageChargePricing;
-    values: Array<UsageChargeFilterValue>;
-};
-
-export type UsageChargeFilterValue = {
-    key: string;
-    values: Array<string>;
-};
-
-export type UsageChargeModel = 'dynamic' | 'graduated' | 'graduated_percentage' | 'package' | 'percentage' | 'standard' | 'volume' | (string & {});
-
-export type UsageChargePricing = {
-    amount: string | null;
-    fixedAmount: string | null;
-    freeUnits: number | null;
-    freeUnitsPerEvents: number | null;
-    freeUnitsPerTotalAggregation: string | null;
-    packageSize: number | null;
-    perTransactionMaxAmount: string | null;
-    perTransactionMinAmount: string | null;
-    pricingGroupKeys: Array<string>;
-    rate: string | null;
-    tiers: Array<UsageChargeTier>;
-};
-
-export type UsageChargeTier = {
-    flatAmount: string | null;
-    fromUnit: number;
-    perUnitAmount: string | null;
-    rate: string | null;
-    toUnit: number | null;
-};
-
 export type User = SmsUser | WhatsappUser | WhatsappBusinessUser | EmailUser | VoiceUser | ImessageUser | TelegramUser | {
     platform: 'UNKNOWN';
     raw: UnknownUser;
@@ -10821,10 +11744,6 @@ export type VerifyTenDlcBrandOtpRequest = {
      * The verification code sent by text message to the brand's phone.
      */
     otpPin: string;
-};
-
-export type VerifyTenDlcBrandOtpResponse = {
-    data: TenDlcBrandOtp;
 };
 
 export type VerifyTenDlcBrandOtpServiceUnavailableProblem = ServiceUnavailableProblem | UpstreamUnavailableProblem;
@@ -11931,12 +12850,6 @@ export type GetAccountResult = GetAccountResponses[keyof GetAccountResponses];
 
 export type UpdateAccountData = {
     body: UpdateAccountRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path?: never;
     query?: never;
     url: '/v1/account';
@@ -11944,7 +12857,7 @@ export type UpdateAccountData = {
 
 export type UpdateAccountErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
      */
     400: UpdateAccountBadRequestProblem;
     /**
@@ -11970,9 +12883,9 @@ export type UpdateAccountErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: UpdateAccountUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INVALID_AUTH_CONTEXT: Invalid Authentication Context
      *
@@ -12306,12 +13219,6 @@ export type UpdateOAuthGrantResult = UpdateOAuthGrantResponses[keyof UpdateOAuth
 
 export type ResetAccountProfilePictureData = {
     body?: never;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path?: never;
     query?: never;
     url: '/v1/account/profile-picture';
@@ -12319,7 +13226,7 @@ export type ResetAccountProfilePictureData = {
 
 export type ResetAccountProfilePictureErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: ResetAccountProfilePictureBadRequestProblem;
     /**
@@ -12345,9 +13252,9 @@ export type ResetAccountProfilePictureErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: ResetAccountProfilePictureUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INVALID_AUTH_CONTEXT: Invalid Authentication Context
      *
@@ -12381,12 +13288,6 @@ export type ResetAccountProfilePictureResult = ResetAccountProfilePictureRespons
 
 export type CommitAccountProfilePictureData = {
     body: CommitAccountProfilePictureRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path?: never;
     query?: never;
     url: '/v1/account/profile-picture';
@@ -12394,7 +13295,7 @@ export type CommitAccountProfilePictureData = {
 
 export type CommitAccountProfilePictureErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
      */
     400: CommitAccountProfilePictureBadRequestProblem;
     /**
@@ -12420,9 +13321,9 @@ export type CommitAccountProfilePictureErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: CommitAccountProfilePictureUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INVALID_AUTH_CONTEXT: Invalid Authentication Context
      *
@@ -12586,11 +13487,11 @@ export type ListAccountServiceKeysResult = ListAccountServiceKeysResponses[keyof
 
 export type CreateAccountServiceKeyData = {
     body: CreateAccountServiceKeyRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path?: never;
     query?: never;
@@ -12599,7 +13500,7 @@ export type CreateAccountServiceKeyData = {
 
 export type CreateAccountServiceKeyErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
      */
     400: CreateAccountServiceKeyBadRequestProblem;
     /**
@@ -12617,9 +13518,9 @@ export type CreateAccountServiceKeyErrors = {
      */
     404: AccountNotFoundProblem;
     /**
-     * ACCOUNT_SERVICE_KEY_LIMIT_REACHED: Account Service Key Limit Reached
+     * IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress; ACCOUNT_SERVICE_KEY_LIMIT_REACHED: Account Service Key Limit Reached
      */
-    409: AccountServiceKeyLimitReachedProblem;
+    409: CreateAccountServiceKeyConflictProblem;
     /**
      * ACCOUNT_DELETED: Account Deleted; RETIRED_API_VERSION: Retired API Version
      */
@@ -12629,7 +13530,7 @@ export type CreateAccountServiceKeyErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
     422: CreateAccountServiceKeyUnprocessableEntityProblem;
     /**
@@ -12643,9 +13544,11 @@ export type CreateAccountServiceKeyErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateAccountServiceKeyServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -12656,7 +13559,7 @@ export type CreateAccountServiceKeyError = CreateAccountServiceKeyErrors[keyof C
 
 export type CreateAccountServiceKeyResponses = {
     /**
-     * The created Account Service Key and its one-time credential.
+     * The created Account Service Key, with its one-time credential on initial creation or null on idempotent replay.
      */
     201: CreateAccountServiceKeyResponse;
 };
@@ -12665,12 +13568,6 @@ export type CreateAccountServiceKeyResult = CreateAccountServiceKeyResponses[key
 
 export type RevokeAccountServiceKeyData = {
     body?: never;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * ID of the service key to revoke, a pho_ask_ id from listAccountServiceKeys or createAccountServiceKey.
@@ -12683,7 +13580,7 @@ export type RevokeAccountServiceKeyData = {
 
 export type RevokeAccountServiceKeyErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: RevokeAccountServiceKeyBadRequestProblem;
     /**
@@ -12709,9 +13606,9 @@ export type RevokeAccountServiceKeyErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: RevokeAccountServiceKeyUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INVALID_AUTH_CONTEXT: Invalid Authentication Context
      *
@@ -13151,11 +14048,11 @@ export type UpdateOrganizationSsoPolicyResult = UpdateOrganizationSsoPolicyRespo
 
 export type DisableOrganizationSsoData = {
     body: DisableOrganizationSsoRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -13169,7 +14066,7 @@ export type DisableOrganizationSsoData = {
 
 export type DisableOrganizationSsoErrors = {
     /**
-     * INVALID_RETURN_TO: Invalid Return To; INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_RETURN_TO: Invalid Return To; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: DisableOrganizationSsoBadRequestProblem;
     /**
@@ -13185,9 +14082,9 @@ export type DisableOrganizationSsoErrors = {
      */
     404: OrganizationSsoNotFoundProblem;
     /**
-     * ORGANIZATION_SSO_CONFLICT: Organization SSO Conflict
+     * ORGANIZATION_SSO_CONFLICT: Organization SSO Conflict; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
-    409: OrganizationSsoConflictProblem;
+    409: DisableOrganizationSsoConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -13211,9 +14108,11 @@ export type DisableOrganizationSsoErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: DisableOrganizationSsoServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -13383,18 +14282,224 @@ export type RefreshOrganizationSsoConnectionResponses = {
 
 export type RefreshOrganizationSsoConnectionResult = RefreshOrganizationSsoConnectionResponses[keyof RefreshOrganizationSsoConnectionResponses];
 
+export type ListBillingPlansData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Filter results to a single subscription category.
+         */
+        category?: string;
+    };
+    url: '/v1/billing/plans';
+};
+
+export type ListBillingPlansErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListBillingPlansGatewayTimeoutProblem;
+};
+
+export type ListBillingPlansError = ListBillingPlansErrors[keyof ListBillingPlansErrors];
+
+export type ListBillingPlansResponses = {
+    /**
+     * Published billing plans.
+     */
+    200: ListBillingPlansResponse;
+};
+
+export type ListBillingPlansResult = ListBillingPlansResponses[keyof ListBillingPlansResponses];
+
+export type GetBillingPlanData = {
+    body?: never;
+    path: {
+        /**
+         * Published plan id, e.g. messaging_pro_monthly.
+         */
+        planId: string;
+    };
+    query?: never;
+    url: '/v1/billing/plans/{planId}';
+};
+
+export type GetBillingPlanErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * PLAN_NOT_FOUND: Plan Not Found
+     */
+    404: PlanNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetBillingPlanGatewayTimeoutProblem;
+};
+
+export type GetBillingPlanError = GetBillingPlanErrors[keyof GetBillingPlanErrors];
+
+export type GetBillingPlanResponses = {
+    /**
+     * The published billing plan.
+     */
+    200: BillingPlan;
+};
+
+export type GetBillingPlanResult = GetBillingPlanResponses[keyof GetBillingPlanResponses];
+
+export type ListEventTypesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Webhook payload API version to read, as a date such as `2026-07-01`. When omitted, the catalog's default date is used.
+         */
+        apiVersion?: string;
+    };
+    url: '/v1/event-types';
+};
+
+export type ListEventTypesErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ListEventTypesBadRequestProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+};
+
+export type ListEventTypesError = ListEventTypesErrors[keyof ListEventTypesErrors];
+
+export type ListEventTypesResponses = {
+    /**
+     * The event types for the selected payload date.
+     */
+    200: ListEventTypesResponse;
+};
+
+export type ListEventTypesResult = ListEventTypesResponses[keyof ListEventTypesResponses];
+
+export type GetEventTypeSchemaData = {
+    body?: never;
+    path: {
+        /**
+         * Event type whose payload schema to return, such as `message.received`.
+         */
+        eventType: string;
+    };
+    query?: {
+        /**
+         * Webhook payload API version to read, as a date such as `2026-07-01`. When omitted, the catalog's default date is used.
+         */
+        apiVersion?: string;
+    };
+    url: '/v1/event-types/{eventType}/schema';
+};
+
+export type GetEventTypeSchemaErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetEventTypeSchemaBadRequestProblem;
+    /**
+     * EVENT_TYPE_NOT_FOUND: Event Type Not Found
+     */
+    404: EventTypeNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+};
+
+export type GetEventTypeSchemaError = GetEventTypeSchemaErrors[keyof GetEventTypeSchemaErrors];
+
+export type GetEventTypeSchemaResponses = {
+    /**
+     * The event reader JSON Schema.
+     */
+    200: WebhookEventSchema;
+};
+
+export type GetEventTypeSchemaResult = GetEventTypeSchemaResponses[keyof GetEventTypeSchemaResponses];
+
 export type ListOrganizationsData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * The most items to return on this page, 1 to 100. Defaults to 50. A page can hold fewer, even when more follow.
+         */
+        pageSize?: number;
+        /**
+         * nextPageToken from the previous page of this list, with the same path. Omit it for the first page.
+         */
+        pageToken?: string;
+    };
     url: '/v1/organizations';
 };
 
 export type ListOrganizationsErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListOrganizationsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -13409,6 +14514,10 @@ export type ListOrganizationsErrors = {
      * RETIRED_API_VERSION: Retired API Version
      */
     410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -13431,7 +14540,7 @@ export type ListOrganizationsError = ListOrganizationsErrors[keyof ListOrganizat
 
 export type ListOrganizationsResponses = {
     /**
-     * The account's accessible organizations.
+     * A page of the account's accessible organizations.
      */
     200: ListOrganizationsResponse;
 };
@@ -13440,11 +14549,11 @@ export type ListOrganizationsResult = ListOrganizationsResponses[keyof ListOrgan
 
 export type CreateOrganizationData = {
     body: CreateOrganizationRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path?: never;
     query?: never;
@@ -13453,7 +14562,7 @@ export type CreateOrganizationData = {
 
 export type CreateOrganizationErrors = {
     /**
-     * IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateOrganizationBadRequestProblem;
     /**
@@ -13471,9 +14580,9 @@ export type CreateOrganizationErrors = {
      */
     404: AccountNotFoundProblem;
     /**
-     * ACCOUNT_CLOSING: Account Is Closing
+     * ACCOUNT_CLOSING: Account Is Closing; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
-    409: AccountClosingProblem;
+    409: CreateOrganizationConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -13495,9 +14604,11 @@ export type CreateOrganizationErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateOrganizationServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -13584,11 +14695,11 @@ export type GetCurrentOrganizationResult = GetCurrentOrganizationResponses[keyof
 
 export type AcceptOrganizationInvitationData = {
     body: AcceptOrganizationInvitationRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path?: never;
     query?: never;
@@ -13597,7 +14708,7 @@ export type AcceptOrganizationInvitationData = {
 
 export type AcceptOrganizationInvitationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: AcceptOrganizationInvitationBadRequestProblem;
     /**
@@ -13615,7 +14726,7 @@ export type AcceptOrganizationInvitationErrors = {
      */
     404: InvitationNotFoundProblem;
     /**
-     * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed
+     * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: AcceptOrganizationInvitationConflictProblem;
     /**
@@ -13639,9 +14750,11 @@ export type AcceptOrganizationInvitationErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: AcceptOrganizationInvitationServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -13732,12 +14845,6 @@ export type PreviewOrganizationInvitationResult = PreviewOrganizationInvitationR
 
 export type CloseOrganizationData = {
     body: CloseOrganizationRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * The organization's ID (pho_org_...).
@@ -13750,7 +14857,7 @@ export type CloseOrganizationData = {
 
 export type CloseOrganizationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: CloseOrganizationBadRequestProblem;
     /**
@@ -13780,9 +14887,9 @@ export type CloseOrganizationErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: CloseOrganizationUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -13886,12 +14993,6 @@ export type GetOrganizationResult = GetOrganizationResponses[keyof GetOrganizati
 
 export type UpdateOrganizationData = {
     body: UpdateOrganizationRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * The organization's ID (pho_org_...).
@@ -13904,7 +15005,7 @@ export type UpdateOrganizationData = {
 
 export type UpdateOrganizationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: UpdateOrganizationBadRequestProblem;
     /**
@@ -13934,9 +15035,9 @@ export type UpdateOrganizationErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: UpdateOrganizationUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -13968,12 +15069,6 @@ export type UpdateOrganizationResult = UpdateOrganizationResponses[keyof UpdateO
 
 export type RemoveOrganizationAvatarData = {
     body: RemoveOrganizationAvatarRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * The organization's ID (pho_org_...).
@@ -13986,7 +15081,7 @@ export type RemoveOrganizationAvatarData = {
 
 export type RemoveOrganizationAvatarErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: RemoveOrganizationAvatarBadRequestProblem;
     /**
@@ -14016,9 +15111,9 @@ export type RemoveOrganizationAvatarErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: RemoveOrganizationAvatarUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -14050,11 +15145,11 @@ export type RemoveOrganizationAvatarResult = RemoveOrganizationAvatarResponses[k
 
 export type CommitOrganizationAvatarData = {
     body: CommitOrganizationAvatarRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -14068,7 +15163,7 @@ export type CommitOrganizationAvatarData = {
 
 export type CommitOrganizationAvatarErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CommitOrganizationAvatarBadRequestProblem;
     /**
@@ -14086,7 +15181,7 @@ export type CommitOrganizationAvatarErrors = {
      */
     404: OrganizationMemberNotFoundProblem;
     /**
-     * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict
+     * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CommitOrganizationAvatarConflictProblem;
     /**
@@ -14110,9 +15205,11 @@ export type CommitOrganizationAvatarErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CommitOrganizationAvatarServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -14202,7 +15299,7 @@ export type CreateOrganizationAvatarUploadResponses = {
 
 export type CreateOrganizationAvatarUploadResult = CreateOrganizationAvatarUploadResponses[keyof CreateOrganizationAvatarUploadResponses];
 
-export type GetOrganizationBillingOverviewData = {
+export type GetOrganizationBillingAccountData = {
     body?: never;
     path: {
         /**
@@ -14211,14 +15308,14 @@ export type GetOrganizationBillingOverviewData = {
         organizationId: string;
     };
     query?: never;
-    url: '/v1/organizations/{organizationId}/billing';
+    url: '/v1/organizations/{organizationId}/billing/account';
 };
 
-export type GetOrganizationBillingOverviewErrors = {
+export type GetOrganizationBillingAccountErrors = {
     /**
      * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: GetOrganizationBillingOverviewBadRequestProblem;
+    400: GetOrganizationBillingAccountBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -14228,11 +15325,11 @@ export type GetOrganizationBillingOverviewErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: GetOrganizationBillingOverviewForbiddenProblem;
+    403: GetOrganizationBillingAccountForbiddenProblem;
     /**
      * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing
      */
-    409: GetOrganizationBillingOverviewConflictProblem;
+    409: GetOrganizationBillingAccountConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -14246,42 +15343,36 @@ export type GetOrganizationBillingOverviewErrors = {
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: GetOrganizationBillingOverviewInternalServerErrorProblem;
+    500: GetOrganizationBillingAccountInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; BILLING_NOT_PROVISIONED: Billing Not Provisioned
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: GetOrganizationBillingOverviewServiceUnavailableProblem;
+    503: GetOrganizationBillingAccountServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
-    504: GetOrganizationBillingOverviewGatewayTimeoutProblem;
+    504: GetOrganizationBillingAccountGatewayTimeoutProblem;
 };
 
-export type GetOrganizationBillingOverviewError = GetOrganizationBillingOverviewErrors[keyof GetOrganizationBillingOverviewErrors];
+export type GetOrganizationBillingAccountError = GetOrganizationBillingAccountErrors[keyof GetOrganizationBillingAccountErrors];
 
-export type GetOrganizationBillingOverviewResponses = {
+export type GetOrganizationBillingAccountResponses = {
     /**
-     * The organization-owned plan and its resolved entitlements.
+     * The organization's billing account configuration and standing.
      */
-    200: GetOrganizationBillingOverviewResponse;
+    200: OrganizationBillingAccount;
 };
 
-export type GetOrganizationBillingOverviewResult = GetOrganizationBillingOverviewResponses[keyof GetOrganizationBillingOverviewResponses];
+export type GetOrganizationBillingAccountResult = GetOrganizationBillingAccountResponses[keyof GetOrganizationBillingAccountResponses];
 
-export type CreateOrganizationPaymentMethodCheckoutData = {
+export type GetOrganizationBillingContactData = {
     body?: never;
-    headers?: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key'?: string;
-    };
     path: {
         /**
          * The organization being billed.
@@ -14289,14 +15380,14 @@ export type CreateOrganizationPaymentMethodCheckoutData = {
         organizationId: string;
     };
     query?: never;
-    url: '/v1/organizations/{organizationId}/billing/checkout';
+    url: '/v1/organizations/{organizationId}/billing/contact';
 };
 
-export type CreateOrganizationPaymentMethodCheckoutErrors = {
+export type GetOrganizationBillingContactErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: CreateOrganizationPaymentMethodCheckoutBadRequestProblem;
+    400: GetOrganizationBillingContactBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -14306,51 +15397,123 @@ export type CreateOrganizationPaymentMethodCheckoutErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: CreateOrganizationPaymentMethodCheckoutForbiddenProblem;
+    403: GetOrganizationBillingContactForbiddenProblem;
     /**
-     * FAILED_PRECONDITION: Failed Precondition; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing
      */
-    409: CreateOrganizationPaymentMethodCheckoutConflictProblem;
+    409: GetOrganizationBillingContactConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
     410: RetiredApiVersionProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: CreateOrganizationPaymentMethodCheckoutUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INVALID_AUTH_CONTEXT: Invalid Authentication Context
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: CreateOrganizationPaymentMethodCheckoutInternalServerErrorProblem;
+    500: GetOrganizationBillingContactInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; PAYMENT_PROVIDER_NOT_READY: Payment Provider Not Ready; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
-     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem;
+    503: UpstreamUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
-    504: CreateOrganizationPaymentMethodCheckoutGatewayTimeoutProblem;
+    504: GetOrganizationBillingContactGatewayTimeoutProblem;
 };
 
-export type CreateOrganizationPaymentMethodCheckoutError = CreateOrganizationPaymentMethodCheckoutErrors[keyof CreateOrganizationPaymentMethodCheckoutErrors];
+export type GetOrganizationBillingContactError = GetOrganizationBillingContactErrors[keyof GetOrganizationBillingContactErrors];
 
-export type CreateOrganizationPaymentMethodCheckoutResponses = {
+export type GetOrganizationBillingContactResponses = {
     /**
-     * Hosted card-capture page for the organization.
+     * The organization's billing email recipients.
      */
-    200: CreateOrganizationPaymentMethodCheckoutResponse;
+    200: BillingContact;
 };
 
-export type CreateOrganizationPaymentMethodCheckoutResult = CreateOrganizationPaymentMethodCheckoutResponses[keyof CreateOrganizationPaymentMethodCheckoutResponses];
+export type GetOrganizationBillingContactResult = GetOrganizationBillingContactResponses[keyof GetOrganizationBillingContactResponses];
+
+export type SetOrganizationBillingContactData = {
+    body: SetOrganizationBillingContactRequest;
+    path: {
+        /**
+         * The organization being billed.
+         */
+        organizationId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/billing/contact';
+};
+
+export type SetOrganizationBillingContactErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: SetOrganizationBillingContactBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: SetOrganizationBillingContactForbiddenProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing
+     */
+    409: SetOrganizationBillingContactConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: SetOrganizationBillingContactInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: SetOrganizationBillingContactGatewayTimeoutProblem;
+};
+
+export type SetOrganizationBillingContactError = SetOrganizationBillingContactErrors[keyof SetOrganizationBillingContactErrors];
+
+export type SetOrganizationBillingContactResponses = {
+    /**
+     * The organization's updated billing email recipients.
+     */
+    200: BillingContact;
+};
+
+export type SetOrganizationBillingContactResult = SetOrganizationBillingContactResponses[keyof SetOrganizationBillingContactResponses];
 
 export type GetOrganizationCreditData = {
     body?: never;
@@ -14402,9 +15565,11 @@ export type GetOrganizationCreditErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: GetOrganizationCreditServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
@@ -14417,12 +15582,12 @@ export type GetOrganizationCreditResponses = {
     /**
      * The organization's credit balance.
      */
-    200: GetOrganizationCreditResponse;
+    200: OrganizationBillingCredit;
 };
 
 export type GetOrganizationCreditResult = GetOrganizationCreditResponses[keyof GetOrganizationCreditResponses];
 
-export type ListCreditActivityData = {
+export type ListOrganizationCreditTransactionsData = {
     body?: never;
     path: {
         /**
@@ -14432,28 +15597,22 @@ export type ListCreditActivityData = {
     };
     query?: {
         /**
-         * Deprecated: use pageToken. Page to read, from 1: the nextPage of the page before. Cannot be combined with pageToken or pageSize.
-         *
-         * @deprecated
-         */
-        page?: number;
-        /**
-         * At most this many entries, 1 to 100. 20 when omitted. Cannot be combined with page.
+         * Maximum transactions to return (1 to 100). Defaults to 20.
          */
         pageSize?: number;
         /**
-         * nextPageToken of the page before; omitted for the first page. Cannot be combined with page.
+         * nextPageToken from the previous page; omitted for the first page.
          */
         pageToken?: string;
     };
-    url: '/v1/organizations/{organizationId}/billing/credit/activity';
+    url: '/v1/organizations/{organizationId}/billing/credit-transactions';
 };
 
-export type ListCreditActivityErrors = {
+export type ListOrganizationCreditTransactionsErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: ListCreditActivityBadRequestProblem;
+    400: ListOrganizationCreditTransactionsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -14463,11 +15622,11 @@ export type ListCreditActivityErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: ListCreditActivityForbiddenProblem;
+    403: ListOrganizationCreditTransactionsForbiddenProblem;
     /**
      * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing
      */
-    409: ListCreditActivityConflictProblem;
+    409: ListOrganizationCreditTransactionsConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -14481,33 +15640,35 @@ export type ListCreditActivityErrors = {
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: ListCreditActivityInternalServerErrorProblem;
+    500: ListOrganizationCreditTransactionsInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: ListOrganizationCreditTransactionsServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
-    504: ListCreditActivityGatewayTimeoutProblem;
+    504: ListOrganizationCreditTransactionsGatewayTimeoutProblem;
 };
 
-export type ListCreditActivityError = ListCreditActivityErrors[keyof ListCreditActivityErrors];
+export type ListOrganizationCreditTransactionsError = ListOrganizationCreditTransactionsErrors[keyof ListOrganizationCreditTransactionsErrors];
 
-export type ListCreditActivityResponses = {
+export type ListOrganizationCreditTransactionsResponses = {
     /**
-     * One page of the organization's credit activity.
+     * One page of the organization's credit transactions.
      */
-    200: ListCreditActivityResponse;
+    200: ListOrganizationCreditTransactionsResponse;
 };
 
-export type ListCreditActivityResult = ListCreditActivityResponses[keyof ListCreditActivityResponses];
+export type ListOrganizationCreditTransactionsResult = ListOrganizationCreditTransactionsResponses[keyof ListOrganizationCreditTransactionsResponses];
 
-export type ListInvoicesData = {
+export type GetOrganizationBillingCurrentPeriodData = {
     body?: never;
     path: {
         /**
@@ -14515,40 +15676,15 @@ export type ListInvoicesData = {
          */
         organizationId: string;
     };
-    query?: {
-        /**
-         * Deprecated: use pageToken. nextCursor of the page before; omitted for the first page. Cannot be combined with pageToken.
-         *
-         * @deprecated
-         */
-        cursor?: string;
-        /**
-         * Deprecated: use pageSize. At most this many invoices, 1 to 100. 20 when omitted. Cannot be combined with pageSize.
-         *
-         * @deprecated
-         */
-        limit?: number;
-        /**
-         * At most this many invoices, 1 to 100. 20 when omitted. Cannot be combined with limit.
-         */
-        pageSize?: number;
-        /**
-         * nextPageToken of the page before; omitted for the first page. Cannot be combined with cursor.
-         */
-        pageToken?: string;
-        /**
-         * Only the invoices that charge this subject a nonzero amount: organization for the organization's own charges, such as SSO and 10DLC, or one of its projects by id. Omitted, every invoice.
-         */
-        subject?: ListInvoicesSubjectParam;
-    };
-    url: '/v1/organizations/{organizationId}/billing/invoices';
+    query?: never;
+    url: '/v1/organizations/{organizationId}/billing/current-period';
 };
 
-export type ListInvoicesErrors = {
+export type GetOrganizationBillingCurrentPeriodErrors = {
     /**
      * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: ListInvoicesBadRequestProblem;
+    400: GetOrganizationBillingCurrentPeriodBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -14558,7 +15694,244 @@ export type ListInvoicesErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: ListInvoicesForbiddenProblem;
+    403: GetOrganizationBillingCurrentPeriodForbiddenProblem;
+    /**
+     * BILLING_PERIOD_NOT_FOUND: Billing Period Not Found
+     */
+    404: BillingPeriodNotFoundProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing
+     */
+    409: GetOrganizationBillingCurrentPeriodConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetOrganizationBillingCurrentPeriodInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: GetOrganizationBillingCurrentPeriodServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetOrganizationBillingCurrentPeriodGatewayTimeoutProblem;
+};
+
+export type GetOrganizationBillingCurrentPeriodError = GetOrganizationBillingCurrentPeriodErrors[keyof GetOrganizationBillingCurrentPeriodErrors];
+
+export type GetOrganizationBillingCurrentPeriodResponses = {
+    /**
+     * Current open billing-period charges for invoice-billed organizations.
+     */
+    200: OrganizationBillingPeriod;
+};
+
+export type GetOrganizationBillingCurrentPeriodResult = GetOrganizationBillingCurrentPeriodResponses[keyof GetOrganizationBillingCurrentPeriodResponses];
+
+export type GetOrganizationBillingDetailsData = {
+    body?: never;
+    path: {
+        /**
+         * The organization being billed.
+         */
+        organizationId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/billing/details';
+};
+
+export type GetOrganizationBillingDetailsErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetOrganizationBillingDetailsBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetOrganizationBillingDetailsForbiddenProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing
+     */
+    409: GetOrganizationBillingDetailsConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetOrganizationBillingDetailsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: GetOrganizationBillingDetailsServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetOrganizationBillingDetailsGatewayTimeoutProblem;
+};
+
+export type GetOrganizationBillingDetailsError = GetOrganizationBillingDetailsErrors[keyof GetOrganizationBillingDetailsErrors];
+
+export type GetOrganizationBillingDetailsResponses = {
+    /**
+     * The organization's billing details.
+     */
+    200: BillingDetails;
+};
+
+export type GetOrganizationBillingDetailsResult = GetOrganizationBillingDetailsResponses[keyof GetOrganizationBillingDetailsResponses];
+
+export type UpdateOrganizationBillingDetailsData = {
+    body: UpdateOrganizationBillingDetailsRequest;
+    path: {
+        /**
+         * The organization being billed.
+         */
+        organizationId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/billing/details';
+};
+
+export type UpdateOrganizationBillingDetailsErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: UpdateOrganizationBillingDetailsBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: UpdateOrganizationBillingDetailsForbiddenProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing
+     */
+    409: UpdateOrganizationBillingDetailsConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: UpdateOrganizationBillingDetailsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpdateOrganizationBillingDetailsServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: UpdateOrganizationBillingDetailsGatewayTimeoutProblem;
+};
+
+export type UpdateOrganizationBillingDetailsError = UpdateOrganizationBillingDetailsErrors[keyof UpdateOrganizationBillingDetailsErrors];
+
+export type UpdateOrganizationBillingDetailsResponses = {
+    /**
+     * The organization's updated billing details.
+     */
+    200: BillingDetails;
+};
+
+export type UpdateOrganizationBillingDetailsResult = UpdateOrganizationBillingDetailsResponses[keyof UpdateOrganizationBillingDetailsResponses];
+
+export type ListOrganizationInvoicesData = {
+    body?: never;
+    path: {
+        /**
+         * The organization being billed.
+         */
+        organizationId: string;
+    };
+    query?: {
+        /**
+         * Maximum invoices to return (1 to 100). Defaults to 20.
+         */
+        pageSize?: number;
+        /**
+         * nextPageToken from the previous page; omitted for the first page.
+         */
+        pageToken?: string;
+        /**
+         * Filter by billing subject: "organization" for the organization's own subscription (such as SSO and 10DLC), or one of its projects by pho_prj_ id.
+         */
+        subject?: ListInvoicesSubjectParam;
+    };
+    url: '/v1/organizations/{organizationId}/billing/invoices';
+};
+
+export type ListOrganizationInvoicesErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ListOrganizationInvoicesBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListOrganizationInvoicesForbiddenProblem;
     /**
      * FAILED_PRECONDITION: Failed Precondition
      */
@@ -14576,7 +15949,7 @@ export type ListInvoicesErrors = {
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: ListInvoicesInternalServerErrorProblem;
+    500: ListOrganizationInvoicesInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
@@ -14588,19 +15961,340 @@ export type ListInvoicesErrors = {
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
-    504: ListInvoicesGatewayTimeoutProblem;
+    504: ListOrganizationInvoicesGatewayTimeoutProblem;
 };
 
-export type ListInvoicesError = ListInvoicesErrors[keyof ListInvoicesErrors];
+export type ListOrganizationInvoicesError = ListOrganizationInvoicesErrors[keyof ListOrganizationInvoicesErrors];
 
-export type ListInvoicesResponses = {
+export type ListOrganizationInvoicesResponses = {
     /**
-     * One page of the organization's invoices, newest first, excluding drafts and empty invoices; includes charges fully paid by credit.
+     * One page of the organization's invoices, newest first.
      */
-    200: ListInvoicesResponse;
+    200: ListOrganizationInvoicesResponse;
 };
 
-export type ListInvoicesResult = ListInvoicesResponses[keyof ListInvoicesResponses];
+export type ListOrganizationInvoicesResult = ListOrganizationInvoicesResponses[keyof ListOrganizationInvoicesResponses];
+
+export type GetOrganizationInvoiceData = {
+    body?: never;
+    path: {
+        /**
+         * The organization being billed.
+         */
+        organizationId: string;
+        /**
+         * Invoice id.
+         */
+        invoiceId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/billing/invoices/{invoiceId}';
+};
+
+export type GetOrganizationInvoiceErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetOrganizationInvoiceBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetOrganizationInvoiceForbiddenProblem;
+    /**
+     * INVOICE_NOT_FOUND: Invoice Not Found
+     */
+    404: InvoiceNotFoundProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition
+     */
+    409: FailedPreconditionProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetOrganizationInvoiceInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetOrganizationInvoiceGatewayTimeoutProblem;
+};
+
+export type GetOrganizationInvoiceError = GetOrganizationInvoiceErrors[keyof GetOrganizationInvoiceErrors];
+
+export type GetOrganizationInvoiceResponses = {
+    /**
+     * The requested invoice.
+     */
+    200: BillingInvoice;
+};
+
+export type GetOrganizationInvoiceResult = GetOrganizationInvoiceResponses[keyof GetOrganizationInvoiceResponses];
+
+export type CreateOrganizationInvoicePaymentSessionData = {
+    body?: BillingInvoicePaymentSessionRequest;
+    path: {
+        /**
+         * The organization being billed.
+         */
+        organizationId: string;
+        /**
+         * Invoice id.
+         */
+        invoiceId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions';
+};
+
+export type CreateOrganizationInvoicePaymentSessionErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: CreateOrganizationInvoicePaymentSessionBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CreateOrganizationInvoicePaymentSessionForbiddenProblem;
+    /**
+     * INVOICE_NOT_FOUND: Invoice Not Found
+     */
+    404: InvoiceNotFoundProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; INVOICE_NOT_PAYABLE: Invoice Not Payable; PAYMENT_IN_PROGRESS: Payment In Progress
+     */
+    409: CreateOrganizationInvoicePaymentSessionConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CreateOrganizationInvoicePaymentSessionInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CreateOrganizationInvoicePaymentSessionGatewayTimeoutProblem;
+};
+
+export type CreateOrganizationInvoicePaymentSessionError = CreateOrganizationInvoicePaymentSessionErrors[keyof CreateOrganizationInvoicePaymentSessionErrors];
+
+export type CreateOrganizationInvoicePaymentSessionResponses = {
+    /**
+     * Hosted payment or authentication URL for the invoice.
+     */
+    201: BillingHostedSession;
+};
+
+export type CreateOrganizationInvoicePaymentSessionResult = CreateOrganizationInvoicePaymentSessionResponses[keyof CreateOrganizationInvoicePaymentSessionResponses];
+
+export type GetOrganizationBillingOperationData = {
+    body?: never;
+    path: {
+        /**
+         * The organization being billed.
+         */
+        organizationId: string;
+        /**
+         * Operation id returned by an asynchronous billing change.
+         */
+        operationId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/billing/operations/{operationId}';
+};
+
+export type GetOrganizationBillingOperationErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetOrganizationBillingOperationBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetOrganizationBillingOperationForbiddenProblem;
+    /**
+     * OPERATION_NOT_FOUND: Operation Not Found
+     */
+    404: OperationNotFoundProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition
+     */
+    409: FailedPreconditionProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetOrganizationBillingOperationInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetOrganizationBillingOperationGatewayTimeoutProblem;
+};
+
+export type GetOrganizationBillingOperationError = GetOrganizationBillingOperationErrors[keyof GetOrganizationBillingOperationErrors];
+
+export type GetOrganizationBillingOperationResponses = {
+    /**
+     * Authoritative state of the organization billing operation.
+     */
+    200: BillingOperation;
+};
+
+export type GetOrganizationBillingOperationResult = GetOrganizationBillingOperationResponses[keyof GetOrganizationBillingOperationResponses];
+
+export type ListOrganizationPaymentActionsData = {
+    body?: never;
+    path: {
+        /**
+         * The organization being billed.
+         */
+        organizationId: string;
+    };
+    query?: {
+        /**
+         * Maximum payment actions to return (1 to 100). Defaults to 20.
+         */
+        pageSize?: number;
+        /**
+         * nextPageToken from the previous page; omitted for the first page.
+         */
+        pageToken?: string;
+        /**
+         * Filter by billing subject: "organization" for the organization's own subscription (such as SSO and 10DLC), or one of its projects by pho_prj_ id.
+         */
+        subject?: string;
+    };
+    url: '/v1/organizations/{organizationId}/billing/payment-actions';
+};
+
+export type ListOrganizationPaymentActionsErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
+     */
+    400: ListOrganizationPaymentActionsBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ListOrganizationPaymentActionsForbiddenProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition
+     */
+    409: FailedPreconditionProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ListOrganizationPaymentActionsInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ListOrganizationPaymentActionsGatewayTimeoutProblem;
+};
+
+export type ListOrganizationPaymentActionsError = ListOrganizationPaymentActionsErrors[keyof ListOrganizationPaymentActionsErrors];
+
+export type ListOrganizationPaymentActionsResponses = {
+    /**
+     * The organization's payments waiting on the customer, newest first.
+     */
+    200: ListOrganizationPaymentActionsResponse;
+};
+
+export type ListOrganizationPaymentActionsResult = ListOrganizationPaymentActionsResponses[keyof ListOrganizationPaymentActionsResponses];
 
 export type GetOrganizationPaymentMethodData = {
     body?: never;
@@ -14665,159 +16359,15 @@ export type GetOrganizationPaymentMethodError = GetOrganizationPaymentMethodErro
 
 export type GetOrganizationPaymentMethodResponses = {
     /**
-     * Whether the organization has a captured card and its metadata.
+     * The organization's default payment method status.
      */
-    200: GetOrganizationPaymentMethodResponse;
+    200: OrganizationBillingPaymentMethod;
 };
 
 export type GetOrganizationPaymentMethodResult = GetOrganizationPaymentMethodResponses[keyof GetOrganizationPaymentMethodResponses];
 
-export type PreviewOrganizationChangeData = {
-    body: PreviewOrganizationChangeRequest;
-    path: {
-        /**
-         * The organization being billed.
-         */
-        organizationId: string;
-    };
-    query?: never;
-    url: '/v1/organizations/{organizationId}/billing/preview';
-};
-
-export type PreviewOrganizationChangeErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
-     */
-    400: PreviewOrganizationChangeBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: PreviewOrganizationChangeForbiddenProblem;
-    /**
-     * FAILED_PRECONDITION: Failed Precondition; PROMOTION_CODE_REJECTED: Promotion Code Rejected
-     */
-    409: PreviewOrganizationChangeConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: PreviewOrganizationChangeInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: PreviewOrganizationChangeGatewayTimeoutProblem;
-};
-
-export type PreviewOrganizationChangeError = PreviewOrganizationChangeErrors[keyof PreviewOrganizationChangeErrors];
-
-export type PreviewOrganizationChangeResponses = {
-    /**
-     * What the change would bill.
-     */
-    200: PreviewOrganizationChangeResponse;
-};
-
-export type PreviewOrganizationChangeResult = PreviewOrganizationChangeResponses[keyof PreviewOrganizationChangeResponses];
-
-export type PreviewProjectChangeData = {
-    body: PreviewProjectChangeRequest;
-    path: {
-        /**
-         * The organization being billed.
-         */
-        organizationId: string;
-        /**
-         * The project being billed.
-         */
-        projectId: string;
-    };
-    query?: never;
-    url: '/v1/organizations/{organizationId}/billing/projects/{projectId}/preview';
-};
-
-export type PreviewProjectChangeErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
-     */
-    400: PreviewProjectChangeBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: PreviewProjectChangeForbiddenProblem;
-    /**
-     * FAILED_PRECONDITION: Failed Precondition; PROMOTION_CODE_REJECTED: Promotion Code Rejected
-     */
-    409: PreviewProjectChangeConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: PreviewProjectChangeInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: PreviewProjectChangeGatewayTimeoutProblem;
-};
-
-export type PreviewProjectChangeError = PreviewProjectChangeErrors[keyof PreviewProjectChangeErrors];
-
-export type PreviewProjectChangeResponses = {
-    /**
-     * What the change would bill.
-     */
-    200: PreviewProjectChangeResponse;
-};
-
-export type PreviewProjectChangeResult = PreviewProjectChangeResponses[keyof PreviewProjectChangeResponses];
-
-export type ChangePlanData = {
-    body: ChangePlanRequest;
+export type CreateOrganizationPaymentMethodSessionData = {
+    body?: never;
     headers?: {
         /**
          * Identifies one logical mutation across retries.
@@ -14829,38 +16379,102 @@ export type ChangePlanData = {
          * The organization being billed.
          */
         organizationId: string;
-        /**
-         * The project being billed.
-         */
-        projectId: string;
     };
     query?: never;
-    url: '/v1/organizations/{organizationId}/billing/projects/{projectId}/purchase';
+    url: '/v1/organizations/{organizationId}/billing/payment-method/sessions';
 };
 
-export type ChangePlanErrors = {
+export type CreateOrganizationPaymentMethodSessionErrors = {
     /**
      * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
-    400: ChangePlanBadRequestProblem;
+    400: CreateOrganizationPaymentMethodSessionBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
     401: NotAuthenticatedProblem;
     /**
-     * ENTITLEMENT_REQUIRED: Entitlement Required
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    402: EntitlementRequiredProblem;
+    403: CreateOrganizationPaymentMethodSessionForbiddenProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     */
+    409: CreateOrganizationPaymentMethodSessionConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: CreateOrganizationPaymentMethodSessionUnprocessableEntityProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CreateOrganizationPaymentMethodSessionInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; PAYMENT_PROVIDER_NOT_READY: Payment Provider Not Ready; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: CreateOrganizationPaymentMethodSessionServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CreateOrganizationPaymentMethodSessionGatewayTimeoutProblem;
+};
+
+export type CreateOrganizationPaymentMethodSessionError = CreateOrganizationPaymentMethodSessionErrors[keyof CreateOrganizationPaymentMethodSessionErrors];
+
+export type CreateOrganizationPaymentMethodSessionResponses = {
+    /**
+     * Hosted card-setup session URL.
+     */
+    201: BillingHostedSession;
+};
+
+export type CreateOrganizationPaymentMethodSessionResult = CreateOrganizationPaymentMethodSessionResponses[keyof CreateOrganizationPaymentMethodSessionResponses];
+
+export type PreviewOrganizationBillingChangeData = {
+    body: OrganizationBillingPreviewRequest;
+    path: {
+        /**
+         * The organization being billed.
+         */
+        organizationId: string;
+    };
+    query?: never;
+    url: '/v1/organizations/{organizationId}/billing/preview';
+};
+
+export type PreviewOrganizationBillingChangeErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: PreviewOrganizationBillingChangeBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
     /**
      * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: ChangePlanForbiddenProblem;
+    403: PreviewOrganizationBillingChangeForbiddenProblem;
     /**
-     * FAILED_PRECONDITION: Failed Precondition; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; PROMOTION_CODE_REJECTED: Promotion Code Rejected
      */
-    409: ChangePlanConflictProblem;
+    409: PreviewOrganizationBillingChangeConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -14870,86 +16484,6 @@ export type ChangePlanErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: ChangePlanUnprocessableEntityProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: ChangePlanInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: ChangePlanServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: ChangePlanGatewayTimeoutProblem;
-};
-
-export type ChangePlanError = ChangePlanErrors[keyof ChangePlanErrors];
-
-export type ChangePlanResponses = {
-    /**
-     * The idempotency key resolved to an operation that is already terminal.
-     */
-    200: TerminalBillingOperation;
-    /**
-     * Plan change accepted. Poll the returned operation until it succeeds or fails.
-     */
-    202: PendingBillingOperation;
-};
-
-export type ChangePlanResult = ChangePlanResponses[keyof ChangePlanResponses];
-
-export type GetEffectiveTermsData = {
-    body?: never;
-    path: {
-        /**
-         * The organization being billed.
-         */
-        organizationId: string;
-        /**
-         * The project being billed.
-         */
-        projectId: string;
-    };
-    query?: never;
-    url: '/v1/organizations/{organizationId}/billing/projects/{projectId}/terms';
-};
-
-export type GetEffectiveTermsErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
-     */
-    400: GetEffectiveTermsBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetEffectiveTermsForbiddenProblem;
-    /**
-     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; PROJECT_INITIALIZING: Project Initializing
-     */
-    409: GetEffectiveTermsConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
      * VALIDATION_FAILED: Request Validation Failed
      */
     422: ValidationFailedProblem;
@@ -14958,35 +16492,35 @@ export type GetEffectiveTermsErrors = {
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: GetEffectiveTermsInternalServerErrorProblem;
+    500: PreviewOrganizationBillingChangeInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: GetEffectiveTermsServiceUnavailableProblem;
+    503: PreviewOrganizationBillingChangeServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
-    504: GetEffectiveTermsGatewayTimeoutProblem;
+    504: PreviewOrganizationBillingChangeGatewayTimeoutProblem;
 };
 
-export type GetEffectiveTermsError = GetEffectiveTermsErrors[keyof GetEffectiveTermsErrors];
+export type PreviewOrganizationBillingChangeError = PreviewOrganizationBillingChangeErrors[keyof PreviewOrganizationBillingChangeErrors];
 
-export type GetEffectiveTermsResponses = {
+export type PreviewOrganizationBillingChangeResponses = {
     /**
-     * The project's effective billing terms, per category.
+     * Simulated invoice preview for the change.
      */
-    200: GetEffectiveTermsResponse;
+    200: BillingChangePreview;
 };
 
-export type GetEffectiveTermsResult = GetEffectiveTermsResponses[keyof GetEffectiveTermsResponses];
+export type PreviewOrganizationBillingChangeResult = PreviewOrganizationBillingChangeResponses[keyof PreviewOrganizationBillingChangeResponses];
 
-export type GetOrganizationTermsData = {
+export type GetOrganizationSubscriptionData = {
     body?: never;
     path: {
         /**
@@ -14995,14 +16529,14 @@ export type GetOrganizationTermsData = {
         organizationId: string;
     };
     query?: never;
-    url: '/v1/organizations/{organizationId}/billing/terms';
+    url: '/v1/organizations/{organizationId}/billing/subscription';
 };
 
-export type GetOrganizationTermsErrors = {
+export type GetOrganizationSubscriptionErrors = {
     /**
      * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: GetOrganizationTermsBadRequestProblem;
+    400: GetOrganizationSubscriptionBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -15012,11 +16546,15 @@ export type GetOrganizationTermsErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: GetOrganizationTermsForbiddenProblem;
+    403: GetOrganizationSubscriptionForbiddenProblem;
+    /**
+     * SUBSCRIPTION_NOT_FOUND: Subscription Not Found
+     */
+    404: SubscriptionNotFoundProblem;
     /**
      * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing
      */
-    409: GetOrganizationTermsConflictProblem;
+    409: GetOrganizationSubscriptionConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -15030,33 +16568,33 @@ export type GetOrganizationTermsErrors = {
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: GetOrganizationTermsInternalServerErrorProblem;
+    500: GetOrganizationSubscriptionInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
     502: UpstreamFailureProblem;
     /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; BILLING_NOT_PROVISIONED: Billing Not Provisioned
      *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: GetOrganizationTermsServiceUnavailableProblem;
+    503: GetOrganizationSubscriptionServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
-    504: GetOrganizationTermsGatewayTimeoutProblem;
+    504: GetOrganizationSubscriptionGatewayTimeoutProblem;
 };
 
-export type GetOrganizationTermsError = GetOrganizationTermsErrors[keyof GetOrganizationTermsErrors];
+export type GetOrganizationSubscriptionError = GetOrganizationSubscriptionErrors[keyof GetOrganizationSubscriptionErrors];
 
-export type GetOrganizationTermsResponses = {
+export type GetOrganizationSubscriptionResponses = {
     /**
-     * The organization's effective billing terms.
+     * Authoritative live state of the organization's subscription.
      */
-    200: GetOrganizationTermsResponse;
+    200: BillingSubscription;
 };
 
-export type GetOrganizationTermsResult = GetOrganizationTermsResponses[keyof GetOrganizationTermsResponses];
+export type GetOrganizationSubscriptionResult = GetOrganizationSubscriptionResponses[keyof GetOrganizationSubscriptionResponses];
 
 export type CheckOrganizationDeletionData = {
     body?: never;
@@ -15138,13 +16676,22 @@ export type ListOrganizationInvitationsData = {
          */
         organizationId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The most items to return on this page, 1 to 100. Defaults to 50. A page can hold fewer, even when more follow.
+         */
+        pageSize?: number;
+        /**
+         * nextPageToken from the previous page of this list, with the same path. Omit it for the first page.
+         */
+        pageToken?: string;
+    };
     url: '/v1/organizations/{organizationId}/invitations';
 };
 
 export type ListOrganizationInvitationsErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
     400: ListOrganizationInvitationsBadRequestProblem;
     /**
@@ -15199,7 +16746,7 @@ export type ListOrganizationInvitationsError = ListOrganizationInvitationsErrors
 
 export type ListOrganizationInvitationsResponses = {
     /**
-     * Organization invitations; no token is returned.
+     * A page of organization invitations; no invitation link is returned.
      */
     200: ListOrganizationInvitationsResponse;
 };
@@ -15208,11 +16755,11 @@ export type ListOrganizationInvitationsResult = ListOrganizationInvitationsRespo
 
 export type CreateOrganizationInvitationData = {
     body: CreateOrganizationInvitationRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -15226,7 +16773,7 @@ export type CreateOrganizationInvitationData = {
 
 export type CreateOrganizationInvitationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateOrganizationInvitationBadRequestProblem;
     /**
@@ -15244,7 +16791,7 @@ export type CreateOrganizationInvitationErrors = {
      */
     404: InvitationNotFoundProblem;
     /**
-     * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed
+     * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateOrganizationInvitationConflictProblem;
     /**
@@ -15268,9 +16815,11 @@ export type CreateOrganizationInvitationErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateOrganizationInvitationServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -15290,11 +16839,11 @@ export type CreateOrganizationInvitationResult = CreateOrganizationInvitationRes
 
 export type ResendOrganizationInvitationData = {
     body?: never;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -15312,7 +16861,7 @@ export type ResendOrganizationInvitationData = {
 
 export type ResendOrganizationInvitationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: ResendOrganizationInvitationBadRequestProblem;
     /**
@@ -15330,7 +16879,7 @@ export type ResendOrganizationInvitationErrors = {
      */
     404: InvitationNotFoundProblem;
     /**
-     * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed
+     * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: ResendOrganizationInvitationConflictProblem;
     /**
@@ -15354,9 +16903,11 @@ export type ResendOrganizationInvitationErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: ResendOrganizationInvitationServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -15376,11 +16927,11 @@ export type ResendOrganizationInvitationResult = ResendOrganizationInvitationRes
 
 export type RevokeOrganizationInvitationData = {
     body?: never;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -15398,7 +16949,7 @@ export type RevokeOrganizationInvitationData = {
 
 export type RevokeOrganizationInvitationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: RevokeOrganizationInvitationBadRequestProblem;
     /**
@@ -15416,7 +16967,7 @@ export type RevokeOrganizationInvitationErrors = {
      */
     404: InvitationNotFoundProblem;
     /**
-     * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed
+     * ACCOUNT_CLOSING: Account Is Closing; INVITATION_EXPIRED: Invitation Expired; INVITATION_REVOKED: Invitation Revoked; INVITATION_ROLE_CONFLICT: Invitation Role Conflict; INVITATION_TERMINAL: Invitation Terminal; INVITATION_PREDATES_REMOVAL: Invitation Predates Removal; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: RevokeOrganizationInvitationConflictProblem;
     /**
@@ -15440,9 +16991,11 @@ export type RevokeOrganizationInvitationErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: RevokeOrganizationInvitationServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -15462,11 +17015,11 @@ export type RevokeOrganizationInvitationResult = RevokeOrganizationInvitationRes
 
 export type LeaveOrganizationData = {
     body: LeaveOrganizationRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -15480,7 +17033,7 @@ export type LeaveOrganizationData = {
 
 export type LeaveOrganizationErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: LeaveOrganizationBadRequestProblem;
     /**
@@ -15498,7 +17051,7 @@ export type LeaveOrganizationErrors = {
      */
     404: OrganizationMemberNotFoundProblem;
     /**
-     * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_TRANSFER_TO_SELF: Choose Another Organization Owner; ORGANIZATION_OWNER_INVARIANT: Organization Ownership Requires Recovery; ORGANIZATION_OWNER_PROTECTED: Organization Owner Protected; ORGANIZATION_SELF_MANAGEMENT_FORBIDDEN: Use Leave Organization; ORGANIZATION_MEMBERSHIP_VERSION_CONFLICT: Organization Membership Version Conflict; ORGANIZATION_MEMBER_REMOVED: Organization Member Removed; ORGANIZATION_RECOVERY_REQUIRED: Organization Recovery Required; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable
+     * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_TRANSFER_TO_SELF: Choose Another Organization Owner; ORGANIZATION_OWNER_INVARIANT: Organization Ownership Requires Recovery; ORGANIZATION_OWNER_PROTECTED: Organization Owner Protected; ORGANIZATION_SELF_MANAGEMENT_FORBIDDEN: Use Leave Organization; ORGANIZATION_MEMBERSHIP_VERSION_CONFLICT: Organization Membership Version Conflict; ORGANIZATION_MEMBER_REMOVED: Organization Member Removed; ORGANIZATION_RECOVERY_REQUIRED: Organization Recovery Required; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: LeaveOrganizationConflictProblem;
     /**
@@ -15518,9 +17071,11 @@ export type LeaveOrganizationErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: LeaveOrganizationServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -15546,13 +17101,22 @@ export type ListOrganizationMembersData = {
          */
         organizationId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The most items to return on this page, 1 to 100. Defaults to 50. A page can hold fewer, even when more follow.
+         */
+        pageSize?: number;
+        /**
+         * nextPageToken from the previous page of this list, with the same path. Omit it for the first page.
+         */
+        pageToken?: string;
+    };
     url: '/v1/organizations/{organizationId}/members';
 };
 
 export type ListOrganizationMembersErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
     400: ListOrganizationMembersBadRequestProblem;
     /**
@@ -15603,7 +17167,7 @@ export type ListOrganizationMembersError = ListOrganizationMembersErrors[keyof L
 
 export type ListOrganizationMembersResponses = {
     /**
-     * Current active organization memberships.
+     * A page of current active organization memberships.
      */
     200: ListOrganizationMembersResponse;
 };
@@ -15612,12 +17176,6 @@ export type ListOrganizationMembersResult = ListOrganizationMembersResponses[key
 
 export type RemoveOrganizationMemberData = {
     body: RemoveOrganizationMemberRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * The organization's ID (pho_org_...).
@@ -15634,7 +17192,7 @@ export type RemoveOrganizationMemberData = {
 
 export type RemoveOrganizationMemberErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: RemoveOrganizationMemberBadRequestProblem;
     /**
@@ -15660,9 +17218,9 @@ export type RemoveOrganizationMemberErrors = {
      */
     410: RetiredApiVersionProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: RemoveOrganizationMemberUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -15694,12 +17252,6 @@ export type RemoveOrganizationMemberResult = RemoveOrganizationMemberResponses[k
 
 export type UpdateOrganizationMemberRoleData = {
     body: UpdateOrganizationMemberRoleRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * The organization's ID (pho_org_...).
@@ -15716,7 +17268,7 @@ export type UpdateOrganizationMemberRoleData = {
 
 export type UpdateOrganizationMemberRoleErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: UpdateOrganizationMemberRoleBadRequestProblem;
     /**
@@ -15742,9 +17294,9 @@ export type UpdateOrganizationMemberRoleErrors = {
      */
     410: RetiredApiVersionProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: UpdateOrganizationMemberRoleUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -15868,7 +17420,7 @@ export type CreateOrganizationOauthClientData = {
 
 export type CreateOrganizationOauthClientErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateOrganizationOauthClientBadRequestProblem;
     /**
@@ -15886,7 +17438,7 @@ export type CreateOrganizationOauthClientErrors = {
      */
     404: OauthClientNotFoundProblem;
     /**
-     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_CLIENT_CREATION_CONFLICT: OAuth Client Creation Conflict; OAUTH_SECRET_CREATION_CONFLICT: OAuth Secret Creation Conflict
+     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_CLIENT_CREATION_CONFLICT: OAuth Client Creation Conflict; OAUTH_SECRET_CREATION_CONFLICT: OAuth Secret Creation Conflict; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateOrganizationOauthClientConflictProblem;
     /**
@@ -15894,9 +17446,9 @@ export type CreateOrganizationOauthClientErrors = {
      */
     410: RetiredApiVersionProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
-    422: ValidationFailedProblem;
+    422: CreateOrganizationOauthClientUnprocessableEntityProblem;
     /**
      * OAUTH_CLIENT_QUOTA_EXCEEDED: OAuth Client Quota Exceeded
      */
@@ -15912,9 +17464,11 @@ export type CreateOrganizationOauthClientErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateOrganizationOauthClientServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -16280,11 +17834,11 @@ export type RevokeOrganizationOauthClientPreviousSecretResult = RevokeOrganizati
 
 export type RotateOrganizationOauthClientSecretData = {
     body: RotateOrganizationOauthClientSecretRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
         /**
          * The ETag from the latest response that returned this client, quotes included. Without it the request acts on the current client; a stale value returns 412.
          */
@@ -16306,7 +17860,7 @@ export type RotateOrganizationOauthClientSecretData = {
 
 export type RotateOrganizationOauthClientSecretErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: RotateOrganizationOauthClientSecretBadRequestProblem;
     /**
@@ -16324,7 +17878,7 @@ export type RotateOrganizationOauthClientSecretErrors = {
      */
     404: OauthClientNotFoundProblem;
     /**
-     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_SECRET_CREATION_CONFLICT: OAuth Secret Creation Conflict
+     * ORGANIZATION_UNAVAILABLE: Organization Unavailable; OAUTH_SECRET_CREATION_CONFLICT: OAuth Secret Creation Conflict; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: RotateOrganizationOauthClientSecretConflictProblem;
     /**
@@ -16336,9 +17890,9 @@ export type RotateOrganizationOauthClientSecretErrors = {
      */
     412: OauthClientPreconditionFailedProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
-    422: ValidationFailedProblem;
+    422: RotateOrganizationOauthClientSecretUnprocessableEntityProblem;
     /**
      * INVALID_AUTH_CONTEXT: Invalid Authentication Context
      *
@@ -16350,9 +17904,11 @@ export type RotateOrganizationOauthClientSecretErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: RotateOrganizationOauthClientSecretServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -16699,7 +18255,7 @@ export type CheckProjectSlugAvailabilityData = {
     };
     query: {
         /**
-         * Slug to check, exactly as the create request would send it: 1 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. A slug shorter than 3 characters is answered as too_short, with a suggestion when one is found.
+         * Slug to check, exactly as a create or update request would send it: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end.
          */
         slug: string;
     };
@@ -16766,13 +18322,22 @@ export type ListServiceIdentitiesData = {
          */
         organizationId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The most items to return on this page, 1 to 100. Defaults to 50. A page can hold fewer, even when more follow.
+         */
+        pageSize?: number;
+        /**
+         * nextPageToken from the previous page of this list, with the same path. Omit it for the first page.
+         */
+        pageToken?: string;
+    };
     url: '/v1/organizations/{organizationId}/service-identities';
 };
 
 export type ListServiceIdentitiesErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
     400: ListServiceIdentitiesBadRequestProblem;
     /**
@@ -16823,7 +18388,7 @@ export type ListServiceIdentitiesError = ListServiceIdentitiesErrors[keyof ListS
 
 export type ListServiceIdentitiesResponses = {
     /**
-     * Current organization identity metadata.
+     * A page of organization identity metadata.
      */
     200: ListServiceIdentitiesResponse;
 };
@@ -16832,11 +18397,11 @@ export type ListServiceIdentitiesResult = ListServiceIdentitiesResponses[keyof L
 
 export type CreateServiceIdentityData = {
     body: CreateServiceIdentityRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -16850,7 +18415,7 @@ export type CreateServiceIdentityData = {
 
 export type CreateServiceIdentityErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateServiceIdentityBadRequestProblem;
     /**
@@ -16868,7 +18433,7 @@ export type CreateServiceIdentityErrors = {
      */
     404: ServiceIdentityNotFoundProblem;
     /**
-     * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_IDENTITY_VERSION_CONFLICT: Service Identity Version Conflict
+     * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_IDENTITY_VERSION_CONFLICT: Service Identity Version Conflict; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateServiceIdentityConflictProblem;
     /**
@@ -16888,9 +18453,11 @@ export type CreateServiceIdentityErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateServiceIdentityServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -17058,12 +18625,6 @@ export type GetServiceIdentityResult = GetServiceIdentityResponses[keyof GetServ
 
 export type UpdateServiceIdentityData = {
     body: UpdateServiceIdentityRequest;
-    headers: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key': string;
-    };
     path: {
         /**
          * The organization's ID (pho_org_...).
@@ -17080,7 +18641,7 @@ export type UpdateServiceIdentityData = {
 
 export type UpdateServiceIdentityErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
     400: UpdateServiceIdentityBadRequestProblem;
     /**
@@ -17106,9 +18667,9 @@ export type UpdateServiceIdentityErrors = {
      */
     410: RetiredApiVersionProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * VALIDATION_FAILED: Request Validation Failed
      */
-    422: UpdateServiceIdentityUnprocessableEntityProblem;
+    422: ValidationFailedProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -17131,7 +18692,7 @@ export type UpdateServiceIdentityError = UpdateServiceIdentityErrors[keyof Updat
 
 export type UpdateServiceIdentityResponses = {
     /**
-     * Committed identity metadata; replay returns the original result.
+     * Committed identity metadata.
      */
     200: UpdateServiceIdentityResponse;
 };
@@ -17242,7 +18803,7 @@ export type CreateServiceIdentityApiKeyData = {
 
 export type CreateServiceIdentityApiKeyErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateServiceIdentityApiKeyBadRequestProblem;
     /**
@@ -17260,7 +18821,7 @@ export type CreateServiceIdentityApiKeyErrors = {
      */
     404: ServiceCredentialNotFoundProblem;
     /**
-     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict; SERVICE_CREDENTIAL_LIMIT_REACHED: Service Credential Limit Reached
+     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict; SERVICE_CREDENTIAL_LIMIT_REACHED: Service Credential Limit Reached; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateServiceIdentityApiKeyConflictProblem;
     /**
@@ -17272,9 +18833,9 @@ export type CreateServiceIdentityApiKeyErrors = {
      */
     412: ServiceCredentialPreconditionFailedProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
-    422: ValidationFailedProblem;
+    422: CreateServiceIdentityApiKeyUnprocessableEntityProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -17284,9 +18845,11 @@ export type CreateServiceIdentityApiKeyErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateServiceIdentityApiKeyServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -17332,7 +18895,7 @@ export type CreateServiceIdentityM2MClientData = {
 
 export type CreateServiceIdentityM2MClientErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CreateServiceIdentityM2MClientBadRequestProblem;
     /**
@@ -17350,7 +18913,7 @@ export type CreateServiceIdentityM2MClientErrors = {
      */
     404: ServiceCredentialNotFoundProblem;
     /**
-     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict; SERVICE_CREDENTIAL_LIMIT_REACHED: Service Credential Limit Reached
+     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict; SERVICE_CREDENTIAL_LIMIT_REACHED: Service Credential Limit Reached; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateServiceIdentityM2MClientConflictProblem;
     /**
@@ -17362,9 +18925,9 @@ export type CreateServiceIdentityM2MClientErrors = {
      */
     412: ServiceCredentialPreconditionFailedProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
-    422: ValidationFailedProblem;
+    422: CreateServiceIdentityM2MClientUnprocessableEntityProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -17374,9 +18937,11 @@ export type CreateServiceIdentityM2MClientErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateServiceIdentityM2MClientServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -17664,11 +19229,11 @@ export type RevokeServiceIdentityCredentialPreviousSecretResult = RevokeServiceI
 
 export type RotateServiceIdentityCredentialSecretData = {
     body: RotateServiceIdentityCredentialSecretRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
         /**
          * The ETag from the latest response that returned this credential, quotes included. Without it the request acts on the current credential; a stale value returns 412.
          */
@@ -17694,7 +19259,7 @@ export type RotateServiceIdentityCredentialSecretData = {
 
 export type RotateServiceIdentityCredentialSecretErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: RotateServiceIdentityCredentialSecretBadRequestProblem;
     /**
@@ -17712,7 +19277,7 @@ export type RotateServiceIdentityCredentialSecretErrors = {
      */
     404: ServiceCredentialNotFoundProblem;
     /**
-     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict
+     * APP_INSTALLATION_MANAGED: App Installation Managed; SERVICE_CREDENTIAL_CONFLICT: Service Credential Conflict; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: RotateServiceIdentityCredentialSecretConflictProblem;
     /**
@@ -17724,9 +19289,9 @@ export type RotateServiceIdentityCredentialSecretErrors = {
      */
     412: ServiceCredentialPreconditionFailedProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
-    422: ValidationFailedProblem;
+    422: RotateServiceIdentityCredentialSecretUnprocessableEntityProblem;
     /**
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -17736,9 +19301,11 @@ export type RotateServiceIdentityCredentialSecretErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: RotateServiceIdentityCredentialSecretServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -17826,11 +19393,11 @@ export type GetSsoSubscriptionResult = GetSsoSubscriptionResponses[keyof GetSsoS
 
 export type SubscribeSsoData = {
     body: SubscribeSsoRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -17844,7 +19411,7 @@ export type SubscribeSsoData = {
 
 export type SubscribeSsoErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: SubscribeSsoBadRequestProblem;
     /**
@@ -17858,7 +19425,7 @@ export type SubscribeSsoErrors = {
      */
     403: SubscribeSsoForbiddenProblem;
     /**
-     * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict
+     * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: SubscribeSsoConflictProblem;
     /**
@@ -17878,9 +19445,11 @@ export type SubscribeSsoErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: SubscribeSsoServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -17900,11 +19469,11 @@ export type SubscribeSsoResult = SubscribeSsoResponses[keyof SubscribeSsoRespons
 
 export type CancelSsoSubscriptionData = {
     body?: never;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -17918,7 +19487,7 @@ export type CancelSsoSubscriptionData = {
 
 export type CancelSsoSubscriptionErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: CancelSsoSubscriptionBadRequestProblem;
     /**
@@ -17932,7 +19501,7 @@ export type CancelSsoSubscriptionErrors = {
      */
     403: CancelSsoSubscriptionForbiddenProblem;
     /**
-     * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_SSO_ENABLED: Organization SSO Enabled
+     * ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_SSO_ENABLED: Organization SSO Enabled; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CancelSsoSubscriptionConflictProblem;
     /**
@@ -17952,9 +19521,11 @@ export type CancelSsoSubscriptionErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CancelSsoSubscriptionServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -17974,11 +19545,11 @@ export type CancelSsoSubscriptionResult = CancelSsoSubscriptionResponses[keyof C
 
 export type TransferOrganizationOwnershipData = {
     body: TransferOrganizationOwnershipRequest;
-    headers: {
+    headers?: {
         /**
          * Identifies one logical mutation across retries.
          */
-        'Idempotency-Key': string;
+        'Idempotency-Key'?: string;
     };
     path: {
         /**
@@ -17992,7 +19563,7 @@ export type TransferOrganizationOwnershipData = {
 
 export type TransferOrganizationOwnershipErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; IDEMPOTENCY_KEY_REQUIRED: Idempotency Key Required; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
     400: TransferOrganizationOwnershipBadRequestProblem;
     /**
@@ -18010,7 +19581,7 @@ export type TransferOrganizationOwnershipErrors = {
      */
     404: OrganizationMemberNotFoundProblem;
     /**
-     * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_TRANSFER_TO_SELF: Choose Another Organization Owner; ORGANIZATION_OWNER_INVARIANT: Organization Ownership Requires Recovery; ORGANIZATION_OWNER_PROTECTED: Organization Owner Protected; ORGANIZATION_SELF_MANAGEMENT_FORBIDDEN: Use Leave Organization; ORGANIZATION_MEMBERSHIP_VERSION_CONFLICT: Organization Membership Version Conflict; ORGANIZATION_MEMBER_REMOVED: Organization Member Removed; ORGANIZATION_RECOVERY_REQUIRED: Organization Recovery Required; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable
+     * ACCOUNT_CLOSING: Account Is Closing; ORGANIZATION_VERSION_CONFLICT: Organization Version Conflict; ORGANIZATION_TRANSFER_TO_SELF: Choose Another Organization Owner; ORGANIZATION_OWNER_INVARIANT: Organization Ownership Requires Recovery; ORGANIZATION_OWNER_PROTECTED: Organization Owner Protected; ORGANIZATION_SELF_MANAGEMENT_FORBIDDEN: Use Leave Organization; ORGANIZATION_MEMBERSHIP_VERSION_CONFLICT: Organization Membership Version Conflict; ORGANIZATION_MEMBER_REMOVED: Organization Member Removed; ORGANIZATION_RECOVERY_REQUIRED: Organization Recovery Required; ORGANIZATION_AUTH_POLICY_CHANGED: Organization Authentication Policy Changed; ORGANIZATION_UNAVAILABLE: Organization Unavailable; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: TransferOrganizationOwnershipConflictProblem;
     /**
@@ -18030,9 +19601,11 @@ export type TransferOrganizationOwnershipErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: TransferOrganizationOwnershipServiceUnavailableProblem;
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
@@ -18053,11 +19626,23 @@ export type TransferOrganizationOwnershipResult = TransferOrganizationOwnershipR
 export type ListTenDlcBrandsData = {
     body?: never;
     path: {
+        /**
+         * The organization that owns the brands.
+         */
         organization_id: string;
     };
     query?: {
+        /**
+         * The most brands to return on this page. Defaults to 50.
+         */
         pageSize?: number;
+        /**
+         * The nextPageToken of the previous page. Omit it to get the first page.
+         */
         pageToken?: string;
+        /**
+         * Only brands with one of these statuses, comma-separated, such as verified,vetted_verified. Omit it to list brands in every status.
+         */
         status?: string;
     };
     url: '/v1/organizations/{organization_id}/10dlc/brands';
@@ -18065,9 +19650,9 @@ export type ListTenDlcBrandsData = {
 
 export type ListTenDlcBrandsErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListTenDlcBrandsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -18116,7 +19701,7 @@ export type ListTenDlcBrandsError = ListTenDlcBrandsErrors[keyof ListTenDlcBrand
 
 export type ListTenDlcBrandsResponses = {
     /**
-     * A cursor-paginated brand page.
+     * A page of brands.
      */
     200: ListTenDlcBrandsResponse;
 };
@@ -18132,6 +19717,9 @@ export type CreateTenDlcBrandData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The organization that registers the brand.
+         */
         organization_id: string;
     };
     query?: never;
@@ -18209,7 +19797,7 @@ export type CreateTenDlcBrandResponses = {
     /**
      * The redacted brand while registration is in progress.
      */
-    202: CreateTenDlcBrandResponse;
+    202: TenDlcBrand;
 };
 
 export type CreateTenDlcBrandResult = CreateTenDlcBrandResponses[keyof CreateTenDlcBrandResponses];
@@ -18289,7 +19877,7 @@ export type GetTenDlcBrandResponses = {
     /**
      * The redacted brand.
      */
-    200: GetTenDlcBrandResponse;
+    200: TenDlcBrand;
 };
 
 export type GetTenDlcBrandResult = GetTenDlcBrandResponses[keyof GetTenDlcBrandResponses];
@@ -18383,11 +19971,11 @@ export type UpdateTenDlcBrandResponses = {
     /**
      * The updated brand after a local messaging-compliance-only change.
      */
-    200: UpdateTenDlcBrandResponse;
+    200: TenDlcBrand;
     /**
      * The redacted brand while its correction is in progress.
      */
-    202: UpdateTenDlcBrandResponse;
+    202: TenDlcBrand;
 };
 
 export type UpdateTenDlcBrandResult = UpdateTenDlcBrandResponses[keyof UpdateTenDlcBrandResponses];
@@ -18401,7 +19989,13 @@ export type CreateTenDlcCampaignData = {
         'Idempotency-Key': string;
     };
     path: {
+        /**
+         * The brand the campaign is registered for.
+         */
         brandId: string;
+        /**
+         * The organization that owns the brand.
+         */
         organization_id: string;
     };
     query?: never;
@@ -18559,7 +20153,7 @@ export type GetTenDlcBrandOtpResponses = {
     /**
      * The redacted OTP status.
      */
-    200: GetTenDlcBrandOtpResponse;
+    200: TenDlcBrandOtp;
 };
 
 export type GetTenDlcBrandOtpResult = GetTenDlcBrandOtpResponses[keyof GetTenDlcBrandOtpResponses];
@@ -18653,7 +20247,7 @@ export type TriggerTenDlcBrandOtpResponses = {
     /**
      * OTP delivery was accepted.
      */
-    202: TriggerTenDlcBrandOtpResponse;
+    202: TenDlcBrandOtp;
 };
 
 export type TriggerTenDlcBrandOtpResult = TriggerTenDlcBrandOtpResponses[keyof TriggerTenDlcBrandOtpResponses];
@@ -18747,7 +20341,7 @@ export type VerifyTenDlcBrandOtpResponses = {
     /**
      * The updated redacted OTP status.
      */
-    200: VerifyTenDlcBrandOtpResponse;
+    200: TenDlcBrandOtp;
 };
 
 export type VerifyTenDlcBrandOtpResult = VerifyTenDlcBrandOtpResponses[keyof VerifyTenDlcBrandOtpResponses];
@@ -18755,6 +20349,9 @@ export type VerifyTenDlcBrandOtpResult = VerifyTenDlcBrandOtpResponses[keyof Ver
 export type ListTenDlcCampaignUseCasesData = {
     body?: never;
     path: {
+        /**
+         * The organization the request is made for. Every organization gets the same catalog.
+         */
         organization_id: string;
     };
     query?: never;
@@ -18824,19 +20421,31 @@ export type ListTenDlcCampaignUseCasesResult = ListTenDlcCampaignUseCasesRespons
 export type ListTenDlcCampaignsData = {
     body?: never;
     path: {
+        /**
+         * The organization that owns the campaigns.
+         */
         organization_id: string;
     };
     query?: {
-        brandId?: string;
-        cursor?: string;
         /**
-         * @default 25
+         * Only campaigns registered for this brand. Omit it to list the campaigns of every brand.
          */
-        limit?: number;
+        brandId?: string;
+        /**
+         * The most campaigns to return on this page. Defaults to 25.
+         */
+        pageSize?: number;
+        /**
+         * The nextPageToken of the previous page. Omit it to get the first page.
+         */
+        pageToken?: string;
         /**
          * Filter by overall campaign status.
          */
         status?: ListTenDlcCampaignsStatusParam;
+        /**
+         * Only campaigns with at least one of these use cases, comma-separated, such as MARKETING,ACCOUNT_NOTIFICATION. Omit it to list campaigns of every use case.
+         */
         useCases?: string;
     };
     url: '/v1/organizations/{organization_id}/10dlc/campaigns';
@@ -18844,9 +20453,9 @@ export type ListTenDlcCampaignsData = {
 
 export type ListTenDlcCampaignsErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListTenDlcCampaignsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -18895,7 +20504,7 @@ export type ListTenDlcCampaignsError = ListTenDlcCampaignsErrors[keyof ListTenDl
 
 export type ListTenDlcCampaignsResponses = {
     /**
-     * A cursor-paginated campaign page.
+     * A page of campaigns.
      */
     200: ListTenDlcCampaignsResponse;
 };
@@ -18905,7 +20514,13 @@ export type ListTenDlcCampaignsResult = ListTenDlcCampaignsResponses[keyof ListT
 export type GetTenDlcCampaignData = {
     body?: never;
     path: {
+        /**
+         * The campaign the request applies to.
+         */
         campaignId: string;
+        /**
+         * The organization that owns the campaign.
+         */
         organization_id: string;
     };
     query?: never;
@@ -18971,7 +20586,7 @@ export type GetTenDlcCampaignResponses = {
     /**
      * The campaign.
      */
-    200: GetTenDlcCampaignResponse;
+    200: TenDlcCampaign;
 };
 
 export type GetTenDlcCampaignResult = GetTenDlcCampaignResponses[keyof GetTenDlcCampaignResponses];
@@ -18983,9 +20598,19 @@ export type UpdateTenDlcCampaignData = {
          * Identifies one campaign mutation across retries. UUIDs are recommended.
          */
         'Idempotency-Key': string;
+        /**
+         * The ETag from your latest read of the campaign, such as "cmp:…". The request is refused with CAMPAIGN_PRECONDITION_FAILED when the campaign has changed since.
+         */
+        'If-Match': string;
     };
     path: {
+        /**
+         * The campaign the request applies to.
+         */
         campaignId: string;
+        /**
+         * The organization that owns the campaign.
+         */
         organization_id: string;
     };
     query?: never;
@@ -19024,6 +20649,10 @@ export type UpdateTenDlcCampaignErrors = {
      */
     410: RetiredApiVersionProblem;
     /**
+     * CAMPAIGN_PRECONDITION_FAILED: Campaign Precondition Failed
+     */
+    412: CampaignPreconditionFailedProblem;
+    /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
     413: PayloadTooLargeProblem;
@@ -19031,6 +20660,10 @@ export type UpdateTenDlcCampaignErrors = {
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; CAMPAIGN_VALIDATION_FAILED: Campaign Validation Failed
      */
     422: UpdateTenDlcCampaignUnprocessableEntityProblem;
+    /**
+     * CAMPAIGN_PRECONDITION_REQUIRED: Campaign Precondition Required
+     */
+    428: CampaignPreconditionRequiredProblem;
     /**
      * RATE_LIMITED: Too Many Requests
      */
@@ -19063,11 +20696,11 @@ export type UpdateTenDlcCampaignResponses = {
     /**
      * The campaign after a local save or a completed sample update.
      */
-    200: UpdateTenDlcCampaignResponse;
+    200: TenDlcCampaign;
     /**
      * The revised samples were accepted and are being applied at the registry. The campaign stays live on its current samples until they are.
      */
-    202: UpdateTenDlcCampaignResponse;
+    202: TenDlcCampaign;
 };
 
 export type UpdateTenDlcCampaignResult = UpdateTenDlcCampaignResponses[keyof UpdateTenDlcCampaignResponses];
@@ -19079,9 +20712,19 @@ export type ResubmitTenDlcCampaignData = {
          * Identifies one campaign mutation across retries. UUIDs are recommended.
          */
         'Idempotency-Key': string;
+        /**
+         * The ETag from your latest read of the campaign, such as "cmp:…". The request is refused with CAMPAIGN_PRECONDITION_FAILED when the campaign has changed since.
+         */
+        'If-Match': string;
     };
     path: {
+        /**
+         * The campaign the request applies to.
+         */
         campaignId: string;
+        /**
+         * The organization that owns the campaign.
+         */
         organization_id: string;
     };
     query?: never;
@@ -19120,6 +20763,10 @@ export type ResubmitTenDlcCampaignErrors = {
      */
     410: RetiredApiVersionProblem;
     /**
+     * CAMPAIGN_PRECONDITION_FAILED: Campaign Precondition Failed
+     */
+    412: CampaignPreconditionFailedProblem;
+    /**
      * PAYLOAD_TOO_LARGE: Payload Too Large
      */
     413: PayloadTooLargeProblem;
@@ -19127,6 +20774,10 @@ export type ResubmitTenDlcCampaignErrors = {
      * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused; CAMPAIGN_VALIDATION_FAILED: Campaign Validation Failed
      */
     422: ResubmitTenDlcCampaignUnprocessableEntityProblem;
+    /**
+     * CAMPAIGN_PRECONDITION_REQUIRED: Campaign Precondition Required
+     */
+    428: CampaignPreconditionRequiredProblem;
     /**
      * RATE_LIMITED: Too Many Requests
      */
@@ -19167,11 +20818,23 @@ export type ResubmitTenDlcCampaignResult = ResubmitTenDlcCampaignResponses[keyof
 export type ListTenDlcCampaignReviewHistoryData = {
     body?: never;
     path: {
+        /**
+         * The campaign the request applies to.
+         */
         campaignId: string;
+        /**
+         * The organization that owns the campaign.
+         */
         organization_id: string;
     };
     query?: {
+        /**
+         * The most entries to return on this page. Defaults to 50, or with a pageToken to the size of the page that returned it.
+         */
         pageSize?: number;
+        /**
+         * The nextPageToken of the previous page. Omit it to get the first page.
+         */
         pageToken?: string;
     };
     url: '/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history';
@@ -19179,7 +20842,7 @@ export type ListTenDlcCampaignReviewHistoryData = {
 
 export type ListTenDlcCampaignReviewHistoryErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
     400: ListTenDlcCampaignReviewHistoryBadRequestProblem;
     /**
@@ -19267,7 +20930,7 @@ export type ListAttachmentsData = {
          */
         orderBy?: TimestampOrderBy;
         /**
-         * Items per page. A value above 100 returns at most 100 items.
+         * Items per page, from 1 to 100. Defaults to 50.
          */
         pageSize?: number;
         /**
@@ -19288,9 +20951,9 @@ export type ListAttachmentsData = {
 
 export type ListAttachmentsErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: ListAttachmentsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -19607,7 +21270,7 @@ export type ListMessagesData = {
          */
         orderBy?: TimestampOrderBy;
         /**
-         * Items per page. A value above 200 returns at most 200 items.
+         * Items per page, from 1 to 200. Defaults to 50.
          */
         pageSize?: number;
         /**
@@ -20117,7 +21780,7 @@ export type ListSpacesData = {
          */
         orderBy?: SpaceOrderBy;
         /**
-         * Items per page. A value above 100 returns at most 100 items.
+         * Items per page, from 1 to 100. Defaults to 50.
          */
         pageSize?: number;
         /**
@@ -20693,7 +22356,7 @@ export type ListUsersData = {
          */
         orderBy?: TimestampOrderBy;
         /**
-         * Items per page. A value above 100 returns at most 100 items.
+         * Items per page, from 1 to 100. Defaults to 50.
          */
         pageSize?: number;
         /**
@@ -21189,9 +22852,9 @@ export type UpdateProjectData = {
 
 export type UpdateProjectErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: InvalidApiVersionProblem;
+    400: UpdateProjectBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -21206,6 +22869,10 @@ export type UpdateProjectErrors = {
      * PROJECT_NOT_FOUND: Project Not Found
      */
     404: ProjectNotFoundProblem;
+    /**
+     * SLUG_TAKEN: Slug Already Taken
+     */
+    409: SlugTakenProblem;
     /**
      * PROJECT_DELETED: Project Deleted; RETIRED_API_VERSION: Retired API Version
      */
@@ -21783,6 +23450,10 @@ export type RevokeProjectApiKeyErrors = {
      */
     404: RevokeProjectApiKeyNotFoundProblem;
     /**
+     * API_KEY_MANAGED: API Key Managed
+     */
+    409: ApiKeyManagedProblem;
+    /**
      * PROJECT_DELETED: Project Deleted; RETIRED_API_VERSION: Retired API Version
      */
     410: RevokeProjectApiKeyGoneProblem;
@@ -21814,10 +23485,82 @@ export type RevokeProjectApiKeyResponses = {
     /**
      * The revoked key metadata. Repeated revocation is stable and never returns a secret.
      */
-    200: ProjectApiKeyResponse;
+    200: ApiKey;
 };
 
 export type RevokeProjectApiKeyResult = RevokeProjectApiKeyResponses[keyof RevokeProjectApiKeyResponses];
+
+export type GetProjectApiKeyData = {
+    body?: never;
+    path: {
+        /**
+         * API key ID, prefixed with pho_sk_.
+         */
+        apiKeyId: string;
+        /**
+         * Project ID, prefixed with pho_prj_.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/api-keys/{apiKeyId}';
+};
+
+export type GetProjectApiKeyErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetProjectApiKeyBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetProjectApiKeyForbiddenProblem;
+    /**
+     * PROJECT_NOT_FOUND: Project Not Found; API_KEY_NOT_FOUND: API Key Not Found
+     */
+    404: GetProjectApiKeyNotFoundProblem;
+    /**
+     * PROJECT_DELETED: Project Deleted; RETIRED_API_VERSION: Retired API Version
+     */
+    410: GetProjectApiKeyGoneProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: InternalErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout
+     */
+    504: RequestTimeoutProblem;
+};
+
+export type GetProjectApiKeyError = GetProjectApiKeyErrors[keyof GetProjectApiKeyErrors];
+
+export type GetProjectApiKeyResponses = {
+    /**
+     * The key, including a revoked or expired one. Never includes its secret.
+     */
+    200: ApiKey;
+};
+
+export type GetProjectApiKeyResult = GetProjectApiKeyResponses[keyof GetProjectApiKeyResponses];
 
 export type UpdateProjectApiKeyData = {
     body: UpdateProjectApiKeyRequest;
@@ -21855,9 +23598,9 @@ export type UpdateProjectApiKeyErrors = {
      */
     404: UpdateProjectApiKeyNotFoundProblem;
     /**
-     * API_KEY_REVOKED: API Key Revoked
+     * API_KEY_REVOKED: API Key Revoked; API_KEY_MANAGED: API Key Managed
      */
-    409: ApiKeyRevokedProblem;
+    409: UpdateProjectApiKeyConflictProblem;
     /**
      * PROJECT_DELETED: Project Deleted; RETIRED_API_VERSION: Retired API Version
      */
@@ -21892,86 +23635,14 @@ export type UpdateProjectApiKeyError = UpdateProjectApiKeyErrors[keyof UpdatePro
 
 export type UpdateProjectApiKeyResponses = {
     /**
-     * The key with its new permission list. Sending the list it already holds returns it unchanged and never returns a secret.
+     * The key after the update. Sending what it already holds returns it unchanged. Never includes a secret.
      */
-    200: ProjectApiKeyResponse;
+    200: ApiKey;
 };
 
 export type UpdateProjectApiKeyResult = UpdateProjectApiKeyResponses[keyof UpdateProjectApiKeyResponses];
 
-export type GetBillingOverviewData = {
-    body?: never;
-    path: {
-        /**
-         * The project being billed.
-         */
-        projectId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{projectId}/billing';
-};
-
-export type GetBillingOverviewErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
-     */
-    400: GetBillingOverviewBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetBillingOverviewForbiddenProblem;
-    /**
-     * FAILED_PRECONDITION: Failed Precondition; PROJECT_INITIALIZING: Project Initializing
-     */
-    409: GetBillingOverviewConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * VALIDATION_FAILED: Request Validation Failed
-     */
-    422: ValidationFailedProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: GetBillingOverviewInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: GetBillingOverviewServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: GetBillingOverviewGatewayTimeoutProblem;
-};
-
-export type GetBillingOverviewError = GetBillingOverviewErrors[keyof GetBillingOverviewErrors];
-
-export type GetBillingOverviewResponses = {
-    /**
-     * Plan, entitlements, and current-period usage.
-     */
-    200: GetBillingOverviewResponse;
-};
-
-export type GetBillingOverviewResult = GetBillingOverviewResponses[keyof GetBillingOverviewResponses];
-
-export type GetBillingOperationData = {
+export type GetProjectBillingOperationData = {
     body?: never;
     path: {
         /**
@@ -21979,7 +23650,7 @@ export type GetBillingOperationData = {
          */
         projectId: string;
         /**
-         * Operation id returned by a purchase or quantity change.
+         * Operation id returned by an asynchronous billing change.
          */
         operationId: string;
     };
@@ -21987,11 +23658,11 @@ export type GetBillingOperationData = {
     url: '/v1/projects/{projectId}/billing/operations/{operationId}';
 };
 
-export type GetBillingOperationErrors = {
+export type GetProjectBillingOperationErrors = {
     /**
      * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: GetBillingOperationBadRequestProblem;
+    400: GetProjectBillingOperationBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -22001,7 +23672,7 @@ export type GetBillingOperationErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: GetBillingOperationForbiddenProblem;
+    403: GetProjectBillingOperationForbiddenProblem;
     /**
      * OPERATION_NOT_FOUND: Operation Not Found
      */
@@ -22023,7 +23694,7 @@ export type GetBillingOperationErrors = {
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: GetBillingOperationInternalServerErrorProblem;
+    500: GetProjectBillingOperationInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
@@ -22035,22 +23706,22 @@ export type GetBillingOperationErrors = {
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
-    504: GetBillingOperationGatewayTimeoutProblem;
+    504: GetProjectBillingOperationGatewayTimeoutProblem;
 };
 
-export type GetBillingOperationError = GetBillingOperationErrors[keyof GetBillingOperationErrors];
+export type GetProjectBillingOperationError = GetProjectBillingOperationErrors[keyof GetProjectBillingOperationErrors];
 
-export type GetBillingOperationResponses = {
+export type GetProjectBillingOperationResponses = {
     /**
-     * Authoritative recovery snapshot for a billing operation.
+     * Authoritative state of the billing operation.
      */
     200: BillingOperation;
 };
 
-export type GetBillingOperationResult = GetBillingOperationResponses[keyof GetBillingOperationResponses];
+export type GetProjectBillingOperationResult = GetProjectBillingOperationResponses[keyof GetProjectBillingOperationResponses];
 
-export type ListBillingPlansData = {
-    body?: never;
+export type PreviewProjectBillingChangeData = {
+    body: ProjectBillingPreviewRequest;
     path: {
         /**
          * The project being billed.
@@ -22058,14 +23729,14 @@ export type ListBillingPlansData = {
         projectId: string;
     };
     query?: never;
-    url: '/v1/projects/{projectId}/billing/plans';
+    url: '/v1/projects/{projectId}/billing/preview';
 };
 
-export type ListBillingPlansErrors = {
+export type PreviewProjectBillingChangeErrors = {
     /**
      * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: ListBillingPlansBadRequestProblem;
+    400: PreviewProjectBillingChangeBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -22075,15 +23746,23 @@ export type ListBillingPlansErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: ListBillingPlansForbiddenProblem;
+    403: PreviewProjectBillingChangeForbiddenProblem;
     /**
-     * FAILED_PRECONDITION: Failed Precondition
+     * SUBSCRIPTION_NOT_FOUND: Subscription Not Found
      */
-    409: FailedPreconditionProblem;
+    404: SubscriptionNotFoundProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; PROJECT_INITIALIZING: Project Initializing; PROMOTION_CODE_REJECTED: Promotion Code Rejected
+     */
+    409: PreviewProjectBillingChangeConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
     410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
     /**
      * VALIDATION_FAILED: Request Validation Failed
      */
@@ -22093,31 +23772,33 @@ export type ListBillingPlansErrors = {
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: ListBillingPlansInternalServerErrorProblem;
+    500: PreviewProjectBillingChangeInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: PreviewProjectBillingChangeServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
-    504: ListBillingPlansGatewayTimeoutProblem;
+    504: PreviewProjectBillingChangeGatewayTimeoutProblem;
 };
 
-export type ListBillingPlansError = ListBillingPlansErrors[keyof ListBillingPlansErrors];
+export type PreviewProjectBillingChangeError = PreviewProjectBillingChangeErrors[keyof PreviewProjectBillingChangeErrors];
 
-export type ListBillingPlansResponses = {
+export type PreviewProjectBillingChangeResponses = {
     /**
-     * Billing plans grouped by their public plan-metadata type.
+     * Simulated invoice preview for the change.
      */
-    200: ListBillingPlansResponse;
+    200: BillingChangePreview;
 };
 
-export type ListBillingPlansResult = ListBillingPlansResponses[keyof ListBillingPlansResponses];
+export type PreviewProjectBillingChangeResult = PreviewProjectBillingChangeResponses[keyof PreviewProjectBillingChangeResponses];
 
 export type ListProjectSubscriptionsData = {
     body?: never;
@@ -22147,9 +23828,9 @@ export type ListProjectSubscriptionsErrors = {
      */
     403: ListProjectSubscriptionsForbiddenProblem;
     /**
-     * FAILED_PRECONDITION: Failed Precondition
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; PROJECT_INITIALIZING: Project Initializing
      */
-    409: FailedPreconditionProblem;
+    409: ListProjectSubscriptionsConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -22169,9 +23850,11 @@ export type ListProjectSubscriptionsErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: ListProjectSubscriptionsServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
@@ -22182,41 +23865,314 @@ export type ListProjectSubscriptionsError = ListProjectSubscriptionsErrors[keyof
 
 export type ListProjectSubscriptionsResponses = {
     /**
-     * The plan each category holds.
+     * Summaries of the subscriptions the project holds.
      */
     200: ListProjectSubscriptionsResponse;
 };
 
 export type ListProjectSubscriptionsResult = ListProjectSubscriptionsResponses[keyof ListProjectSubscriptionsResponses];
 
+export type GetProjectSubscriptionData = {
+    body?: never;
+    path: {
+        /**
+         * The project being billed.
+         */
+        projectId: string;
+        /**
+         * Subscription id, as listProjectSubscriptions returns it.
+         */
+        subscriptionId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/billing/subscriptions/{subscriptionId}';
+};
+
+export type GetProjectSubscriptionErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetProjectSubscriptionBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetProjectSubscriptionForbiddenProblem;
+    /**
+     * SUBSCRIPTION_NOT_FOUND: Subscription Not Found
+     */
+    404: SubscriptionNotFoundProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; PROJECT_INITIALIZING: Project Initializing
+     */
+    409: GetProjectSubscriptionConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetProjectSubscriptionInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_ENTITLEMENTS_PENDING: Billing Entitlements Pending; BILLING_NOT_PROVISIONED: Billing Not Provisioned
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: GetProjectSubscriptionServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetProjectSubscriptionGatewayTimeoutProblem;
+};
+
+export type GetProjectSubscriptionError = GetProjectSubscriptionErrors[keyof GetProjectSubscriptionErrors];
+
+export type GetProjectSubscriptionResponses = {
+    /**
+     * Authoritative live subscription.
+     */
+    200: BillingSubscription;
+};
+
+export type GetProjectSubscriptionResult = GetProjectSubscriptionResponses[keyof GetProjectSubscriptionResponses];
+
+export type ChangeProjectSubscriptionPlanData = {
+    body: ChangeProjectSubscriptionPlanRequest;
+    headers?: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        /**
+         * The project being billed.
+         */
+        projectId: string;
+        /**
+         * Subscription id, as listProjectSubscriptions returns it.
+         */
+        subscriptionId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan';
+};
+
+export type ChangeProjectSubscriptionPlanErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     */
+    400: ChangeProjectSubscriptionPlanBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * ENTITLEMENT_REQUIRED: Entitlement Required
+     */
+    402: EntitlementRequiredProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: ChangeProjectSubscriptionPlanForbiddenProblem;
+    /**
+     * SUBSCRIPTION_NOT_FOUND: Subscription Not Found
+     */
+    404: SubscriptionNotFoundProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; PROJECT_INITIALIZING: Project Initializing; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     */
+    409: ChangeProjectSubscriptionPlanConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: ChangeProjectSubscriptionPlanUnprocessableEntityProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: ChangeProjectSubscriptionPlanInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; BILLING_NOT_PROVISIONED: Billing Not Provisioned; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: ChangeProjectSubscriptionPlanServiceUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: ChangeProjectSubscriptionPlanGatewayTimeoutProblem;
+};
+
+export type ChangeProjectSubscriptionPlanError = ChangeProjectSubscriptionPlanErrors[keyof ChangeProjectSubscriptionPlanErrors];
+
+export type ChangeProjectSubscriptionPlanResponses = {
+    /**
+     * Plan change accepted. Poll the Location operation URL until succeeded or failed.
+     */
+    202: BillingOperation;
+};
+
+export type ChangeProjectSubscriptionPlanResult = ChangeProjectSubscriptionPlanResponses[keyof ChangeProjectSubscriptionPlanResponses];
+
+export type GetProjectBillingUsageData = {
+    body?: never;
+    path: {
+        /**
+         * The project being billed.
+         */
+        projectId: string;
+    };
+    query?: {
+        /**
+         * Filter results to a single subscription category.
+         */
+        category?: string;
+    };
+    url: '/v1/projects/{projectId}/billing/usage';
+};
+
+export type GetProjectBillingUsageErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
+     */
+    400: GetProjectBillingUsageBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetProjectBillingUsageForbiddenProblem;
+    /**
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; PROJECT_INITIALIZING: Project Initializing
+     */
+    409: GetProjectBillingUsageConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetProjectBillingUsageInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetProjectBillingUsageGatewayTimeoutProblem;
+};
+
+export type GetProjectBillingUsageError = GetProjectBillingUsageErrors[keyof GetProjectBillingUsageErrors];
+
+export type GetProjectBillingUsageResponses = {
+    /**
+     * Current-period metered usage and accrued cost.
+     */
+    200: GetProjectBillingUsageResponse;
+};
+
+export type GetProjectBillingUsageResult = GetProjectBillingUsageResponses[keyof GetProjectBillingUsageResponses];
+
 export type ListDeveloperOtelLogsData = {
     body?: never;
     path: {
+        /**
+         * The project whose telemetry to read.
+         */
         projectId: string;
     };
     query: {
         /**
-         * RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+         * Start of the time range, inclusive: an RFC 3339 timestamp with at most three fractional digits (millisecond precision).
          */
         from: string;
         /**
-         * RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+         * End of the time range, exclusive, and later than from: an RFC 3339 timestamp with at most three fractional digits (millisecond precision).
          */
         to: string;
+        /**
+         * Only log records with exactly this severity text, such as ERROR. The match is case-sensitive.
+         */
         severityText?: string;
+        /**
+         * Only log records at or above this OpenTelemetry severity number, from 1 (TRACE) to 24 (FATAL4). For example, 17 keeps ERROR and FATAL.
+         */
         minimumSeverityNumber?: number;
+        /**
+         * Only log records whose body contains this text, ignoring case.
+         */
         bodyContains?: string;
+        /**
+         * Only log records from this trace, by its OpenTelemetry trace ID: 32 lowercase hexadecimal characters.
+         */
         traceId?: string;
+        /**
+         * Only log records from this span, by its OpenTelemetry span ID: 16 lowercase hexadecimal characters.
+         */
         spanId?: string;
-        limit?: number;
-        offset?: number;
+        /**
+         * Maximum number of log records to return, from 1 to 100. Defaults to 50.
+         */
+        pageSize?: number;
+        /**
+         * The nextPageToken of the previous page, to read the page after it. Leave it out for the first page. Send the same from, to and filters as the first request; pageSize may change.
+         */
+        pageToken?: string;
     };
     url: '/v1/projects/{projectId}/developer/otel/logs';
 };
 
 export type ListDeveloperOtelLogsErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_QUERY: Invalid Developer OTel Query; FORBIDDEN_SQL: Forbidden Developer OTel SQL; INVALID_PARAMETER: Invalid Developer OTel Query Parameter; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_QUERY: Invalid Developer OTel Query; FORBIDDEN_SQL: Forbidden Developer OTel SQL; INVALID_PARAMETER: Invalid Developer OTel Query Parameter; INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
     400: ListDeveloperOtelLogsBadRequestProblem;
     /**
@@ -22279,6 +24235,9 @@ export type ListDeveloperOtelLogsResult = ListDeveloperOtelLogsResponses[keyof L
 export type GetDeveloperOtelQuerySchemaData = {
     body?: never;
     path: {
+        /**
+         * The project whose telemetry to read.
+         */
         projectId: string;
     };
     query?: never;
@@ -22347,38 +24306,148 @@ export type GetDeveloperOtelQuerySchemaResponses = {
 
 export type GetDeveloperOtelQuerySchemaResult = GetDeveloperOtelQuerySchemaResponses[keyof GetDeveloperOtelQuerySchemaResponses];
 
+export type QueryDeveloperOtelData = {
+    body: ClickHouseSqlQueryRequest;
+    path: {
+        /**
+         * The project whose telemetry to read.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/developer/otel/query';
+};
+
+export type QueryDeveloperOtelErrors = {
+    /**
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_QUERY: Invalid Developer OTel Query; FORBIDDEN_SQL: Forbidden Developer OTel SQL; INVALID_PARAMETER: Invalid Developer OTel Query Parameter; INVALID_API_VERSION: Invalid API Version
+     */
+    400: QueryDeveloperOtelBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: QueryDeveloperOtelForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PAYLOAD_TOO_LARGE: Payload Too Large
+     */
+    413: PayloadTooLargeProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; RESOURCE_LIMIT: Developer OTel Query Resource Limit; UNSUPPORTED_TYPE: Unsupported Developer OTel Query Type
+     */
+    422: QueryDeveloperOtelUnprocessableEntityProblem;
+    /**
+     * QUERY_CONCURRENCY_LIMIT: Query Concurrency Limit
+     */
+    429: QueryConcurrencyLimitProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: QueryDeveloperOtelInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure; EXECUTION_FAILED: Developer OTel Query Execution Failed
+     */
+    502: QueryDeveloperOtelBadGatewayProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout; TIMEOUT: Developer OTel Query Timeout
+     */
+    504: QueryDeveloperOtelGatewayTimeoutProblem;
+};
+
+export type QueryDeveloperOtelError = QueryDeveloperOtelErrors[keyof QueryDeveloperOtelErrors];
+
+export type QueryDeveloperOtelResponses = {
+    /**
+     * Dynamic SQL columns and rows followed by bounded ClickHouse read statistics.
+     */
+    200: QueryDeveloperOtelResponse;
+};
+
+export type QueryDeveloperOtelResult = QueryDeveloperOtelResponses[keyof QueryDeveloperOtelResponses];
+
 export type ListDeveloperTracesData = {
     body?: never;
     path: {
+        /**
+         * The project whose telemetry to read.
+         */
         projectId: string;
     };
     query: {
         /**
-         * RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+         * Start of the time range, inclusive: an RFC 3339 timestamp with at most three fractional digits (millisecond precision).
          */
         from: string;
         /**
-         * RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+         * End of the time range, exclusive, and later than from: an RFC 3339 timestamp with at most three fractional digits (millisecond precision).
          */
         to: string;
+        /**
+         * Only the trace of the API request with this request ID, which Photon returns in the X-Request-ID response header and as requestId in error responses.
+         */
         requestId?: string;
+        /**
+         * Only traces of API requests made with this API key, by its pho_sk_ ID.
+         */
         apiKeyId?: string;
+        /**
+         * Only traces whose root span has exactly this route template (http.route), with path parameters written as :name.
+         */
         route?: string;
+        /**
+         * Only traces of requests with this HTTP method, in upper case, such as POST.
+         */
         httpMethod?: string;
+        /**
+         * Only traces whose response had this HTTP status code, from 100 to 599.
+         */
         httpStatusCode?: number;
+        /**
+         * Only traces whose response status code is in this class, such as 5xx for server errors.
+         */
         httpStatusClass?: ListDeveloperTracesHttpStatusClassParam;
+        /**
+         * Only traces whose root span has this OpenTelemetry status. Unset also matches a root span with no recognized status.
+         */
         status?: ListDeveloperTracesStatusParam;
+        /**
+         * Only traces of this type: request for API requests, delivery for event deliveries to the project's webhooks and WebSocket connections.
+         */
         type?: ListDeveloperTracesTypeParam;
+        /**
+         * Only traces whose root span lasted at least this many milliseconds.
+         */
         minimumDurationMs?: number;
-        limit?: number;
-        offset?: number;
+        /**
+         * Maximum number of traces to return, from 1 to 100. Defaults to 50.
+         */
+        pageSize?: number;
+        /**
+         * The nextPageToken of the previous page, to read the page after it. Leave it out for the first page. Send the same from, to and filters as the first request; pageSize may change.
+         */
+        pageToken?: string;
     };
     url: '/v1/projects/{projectId}/developer/otel/traces';
 };
 
 export type ListDeveloperTracesErrors = {
     /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_QUERY: Invalid Developer OTel Query; FORBIDDEN_SQL: Forbidden Developer OTel SQL; INVALID_PARAMETER: Invalid Developer OTel Query Parameter; INVALID_API_VERSION: Invalid API Version
+     * INVALID_ARGUMENT: Invalid Argument; INVALID_QUERY: Invalid Developer OTel Query; FORBIDDEN_SQL: Forbidden Developer OTel SQL; INVALID_PARAMETER: Invalid Developer OTel Query Parameter; INVALID_PAGE_TOKEN: Invalid Page Token; INVALID_API_VERSION: Invalid API Version
      */
     400: ListDeveloperTracesBadRequestProblem;
     /**
@@ -22441,7 +24510,13 @@ export type ListDeveloperTracesResult = ListDeveloperTracesResponses[keyof ListD
 export type GetDeveloperTraceData = {
     body?: never;
     path: {
+        /**
+         * The project whose telemetry to read.
+         */
         projectId: string;
+        /**
+         * The trace to read, by its OpenTelemetry trace ID: 32 lowercase hexadecimal characters.
+         */
         traceId: string;
     };
     query?: never;
@@ -22514,23 +24589,23 @@ export type GetDeveloperTraceResponses = {
 
 export type GetDeveloperTraceResult = GetDeveloperTraceResponses[keyof GetDeveloperTraceResponses];
 
-export type GetMessageMetricsBackfillData = {
+export type GetEventQuerySchemaData = {
     body?: never;
     path: {
         /**
-         * The project whose metrics to read.
+         * The project whose change history to read.
          */
         projectId: string;
     };
     query?: never;
-    url: '/v1/projects/{projectId}/metrics/backfill';
+    url: '/v1/projects/{projectId}/events/query';
 };
 
-export type GetMessageMetricsBackfillErrors = {
+export type GetEventQuerySchemaErrors = {
     /**
      * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: GetMessageMetricsBackfillBadRequestProblem;
+    400: GetEventQuerySchemaBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -22540,7 +24615,7 @@ export type GetMessageMetricsBackfillErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: GetMessageMetricsBackfillForbiddenProblem;
+    403: GetEventQuerySchemaForbiddenProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -22559,90 +24634,34 @@ export type GetMessageMetricsBackfillErrors = {
     503: UpstreamUnavailableProblem;
 };
 
-export type GetMessageMetricsBackfillError = GetMessageMetricsBackfillErrors[keyof GetMessageMetricsBackfillErrors];
+export type GetEventQuerySchemaError = GetEventQuerySchemaErrors[keyof GetEventQuerySchemaErrors];
 
-export type GetMessageMetricsBackfillResponses = {
+export type GetEventQuerySchemaResponses = {
     /**
-     * Project-scoped backfill progress.
+     * The Project-scoped SQL surface of the selected API version.
      */
-    200: GetMessageMetricsBackfillResponse;
+    200: GetEventQuerySchemaResponse;
 };
 
-export type GetMessageMetricsBackfillResult = GetMessageMetricsBackfillResponses[keyof GetMessageMetricsBackfillResponses];
+export type GetEventQuerySchemaResult = GetEventQuerySchemaResponses[keyof GetEventQuerySchemaResponses];
 
-export type GetMessageMetricsSqlSchemaData = {
-    body?: never;
-    path: {
-        /**
-         * The project whose metrics to read.
-         */
-        projectId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{projectId}/metrics/query';
-};
-
-export type GetMessageMetricsSqlSchemaErrors = {
-    /**
-     * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
-     */
-    400: GetMessageMetricsSqlSchemaBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: GetMessageMetricsSqlSchemaForbiddenProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: InternalErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: UpstreamUnavailableProblem;
-};
-
-export type GetMessageMetricsSqlSchemaError = GetMessageMetricsSqlSchemaErrors[keyof GetMessageMetricsSqlSchemaErrors];
-
-export type GetMessageMetricsSqlSchemaResponses = {
-    /**
-     * The Project-scoped SQL surface of the resolved contracts date.
-     */
-    200: GetMessageMetricsSqlSchemaResponse;
-};
-
-export type GetMessageMetricsSqlSchemaResult = GetMessageMetricsSqlSchemaResponses[keyof GetMessageMetricsSqlSchemaResponses];
-
-export type QueryMessageMetricsData = {
+export type QueryEventsData = {
     body: ClickHouseSqlQueryRequest;
     path: {
         /**
-         * The project whose metrics to read.
+         * The project whose change history to read.
          */
         projectId: string;
     };
     query?: never;
-    url: '/v1/projects/{projectId}/metrics/query';
+    url: '/v1/projects/{projectId}/events/query';
 };
 
-export type QueryMessageMetricsErrors = {
+export type QueryEventsErrors = {
     /**
      * INVALID_ARGUMENT: Invalid Argument; INVALID_API_VERSION: Invalid API Version
      */
-    400: QueryMessageMetricsBadRequestProblem;
+    400: QueryEventsBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -22652,7 +24671,7 @@ export type QueryMessageMetricsErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: QueryMessageMetricsForbiddenProblem;
+    403: QueryEventsForbiddenProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -22660,7 +24679,7 @@ export type QueryMessageMetricsErrors = {
     /**
      * QUERY_RESOURCE_LIMIT: Query Resource Limit; VALIDATION_FAILED: Request Validation Failed
      */
-    422: QueryMessageMetricsUnprocessableEntityProblem;
+    422: QueryEventsUnprocessableEntityProblem;
     /**
      * QUERY_CONCURRENCY_LIMIT: Query Concurrency Limit
      */
@@ -22680,19 +24699,19 @@ export type QueryMessageMetricsErrors = {
     /**
      * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
-    504: QueryMessageMetricsGatewayTimeoutProblem;
+    504: QueryEventsGatewayTimeoutProblem;
 };
 
-export type QueryMessageMetricsError = QueryMessageMetricsErrors[keyof QueryMessageMetricsErrors];
+export type QueryEventsError = QueryEventsErrors[keyof QueryEventsErrors];
 
-export type QueryMessageMetricsResponses = {
+export type QueryEventsResponses = {
     /**
      * Dynamic SQL columns and rows followed by bounded ClickHouse read statistics.
      */
-    200: QueryMessageMetricsResponse;
+    200: QueryEventsResponse;
 };
 
-export type QueryMessageMetricsResult = QueryMessageMetricsResponses[keyof QueryMessageMetricsResponses];
+export type QueryEventsResult = QueryEventsResponses[keyof QueryEventsResponses];
 
 export type ListProjectPlatformsData = {
     body?: never;
@@ -26122,7 +28141,7 @@ export type DeleteVoiceProfileInboundError = DeleteVoiceProfileInboundErrors[key
 
 export type DeleteVoiceProfileInboundResponses = {
     /**
-     * The removed inbound configuration and next profile version.
+     * The removed inbound configuration and the profile version, unchanged when no destination was configured.
      */
     200: VoiceProfileInboundConfiguration;
 };
@@ -28397,6 +30416,10 @@ export type GetWebhookEventSchemaErrors = {
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
     403: GetWebhookEventSchemaForbiddenProblem;
+    /**
+     * EVENT_TYPE_NOT_FOUND: Event Type Not Found
+     */
+    404: EventTypeNotFoundProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */

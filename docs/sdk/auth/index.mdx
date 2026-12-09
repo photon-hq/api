@@ -154,7 +154,7 @@ client.create_organization_sso_portal_link(organization_id: String, body: &types
 **[Disable organization SSO](/api-client/sdk/auth/disable-organization-sso)**
 
 ```rust Rust
-client.disable_organization_sso(idempotency_key: String, organization_id: String, body: &types::DisableOrganizationSsoRequest).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<DisableOrganizationSsoError>>
+client.disable_organization_sso(organization_id: String, params: Option<DisableOrganizationSsoParams>, body: &types::DisableOrganizationSsoRequest).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<DisableOrganizationSsoError>>
 ```
 `POST /v1/auth/organizations/{organizationId}/sso/disable`
 

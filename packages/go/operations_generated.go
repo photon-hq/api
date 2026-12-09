@@ -31,8 +31,6 @@ type CheckOrganizationDeletionParams struct {
 
 // CloseOrganizationParams holds the parameters of CloseOrganization.
 type CloseOrganizationParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// Body is the request body.
@@ -329,12 +327,20 @@ type LeaveOrganizationParams struct {
 type ListOrganizationInvitationsParams struct {
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
 }
 
 // ListOrganizationMembersParams holds the parameters of ListOrganizationMembers.
 type ListOrganizationMembersParams struct {
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
 }
 
 // ListOrganizationOauthClientsParams holds the parameters of ListOrganizationOauthClients.
@@ -343,10 +349,22 @@ type ListOrganizationOauthClientsParams struct {
 	OrganizationID string
 }
 
+// ListOrganizationsParams holds the parameters of ListOrganizations.
+type ListOrganizationsParams struct {
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
+}
+
 // ListServiceIdentitiesParams holds the parameters of ListServiceIdentities.
 type ListServiceIdentitiesParams struct {
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
 }
 
 // ListServiceIdentityCredentialsParams holds the parameters of ListServiceIdentityCredentials.
@@ -365,14 +383,14 @@ type ListServiceIdentityPermissionsParams struct {
 
 // ListTenDlcBrandsParams holds the parameters of ListTenDlcBrands.
 type ListTenDlcBrandsParams struct {
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
 	// PageSize is the query parameter pageSize.
 	PageSize *int64
 	// PageToken is the query parameter pageToken.
 	PageToken *string
 	// Status is the query parameter status.
 	Status *string
-	// OrganizationID is the path parameter organization_id.
-	OrganizationID string
 }
 
 // ListTenDlcCampaignReviewHistoryParams holds the parameters of ListTenDlcCampaignReviewHistory.
@@ -389,18 +407,18 @@ type ListTenDlcCampaignReviewHistoryParams struct {
 
 // ListTenDlcCampaignsParams holds the parameters of ListTenDlcCampaigns.
 type ListTenDlcCampaignsParams struct {
+	// OrganizationID is the path parameter organization_id.
+	OrganizationID string
 	// BrandID is the query parameter brandId.
 	BrandID *string
-	// Cursor is the query parameter cursor.
-	Cursor *string
-	// Limit is the query parameter limit.
-	Limit *int64
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
 	// Status is the query parameter status.
 	Status *ListTenDlcCampaignsStatusParam
 	// UseCases is the query parameter useCases.
 	UseCases *string
-	// OrganizationID is the path parameter organization_id.
-	OrganizationID string
 }
 
 // ListTenDlcCampaignUseCasesParams holds the parameters of ListTenDlcCampaignUseCases.
@@ -417,8 +435,6 @@ type PreviewOrganizationInvitationParams struct {
 
 // RemoveOrganizationAvatarParams holds the parameters of RemoveOrganizationAvatar.
 type RemoveOrganizationAvatarParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// Body is the request body.
@@ -427,8 +443,6 @@ type RemoveOrganizationAvatarParams struct {
 
 // RemoveOrganizationMemberParams holds the parameters of RemoveOrganizationMember.
 type RemoveOrganizationMemberParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// MemberAccountID is the path parameter memberAccountId.
@@ -455,6 +469,8 @@ type ResubmitTenDlcCampaignParams struct {
 	OrganizationID string
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
+	// IfMatch is the header parameter If-Match.
+	IfMatch string
 	// Body is the request body.
 	Body ResubmitTenDlcCampaignRequest
 }
@@ -553,8 +569,6 @@ type TriggerTenDlcBrandOtpParams struct {
 
 // UpdateOrganizationParams holds the parameters of UpdateOrganization.
 type UpdateOrganizationParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// Body is the request body.
@@ -563,8 +577,6 @@ type UpdateOrganizationParams struct {
 
 // UpdateOrganizationMemberRoleParams holds the parameters of UpdateOrganizationMemberRole.
 type UpdateOrganizationMemberRoleParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// MemberAccountID is the path parameter memberAccountId.
@@ -587,8 +599,6 @@ type UpdateOrganizationOauthClientParams struct {
 
 // UpdateServiceIdentityParams holds the parameters of UpdateServiceIdentity.
 type UpdateServiceIdentityParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
 	// ServiceIdentityID is the path parameter serviceIdentityId.
@@ -617,6 +627,8 @@ type UpdateTenDlcCampaignParams struct {
 	OrganizationID string
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
+	// IfMatch is the header parameter If-Match.
+	IfMatch string
 	// Body is the request body.
 	Body UpdateTenDlcCampaignRequest
 }
@@ -631,134 +643,6 @@ type VerifyTenDlcBrandOtpParams struct {
 	OrganizationID string
 	// Body is the request body.
 	Body VerifyTenDlcBrandOtpRequest
-}
-
-// ChangePlanResponse is the body of ChangePlan: one schema per success status.
-type ChangePlanResponse struct {
-	Union
-	status int
-}
-
-// Status returns the HTTP status that produced this body, or 0 when the
-// value was not decoded from a response.
-func (u ChangePlanResponse) Status() int { return u.status }
-
-func (u *ChangePlanResponse) setStatus(code int) { u.status = code }
-
-// AsTerminalBillingOperation decodes the value as TerminalBillingOperation, the body of status 200.
-func (u ChangePlanResponse) AsTerminalBillingOperation() (TerminalBillingOperation, error) {
-	if u.status != 0 && u.status != 200 {
-		var zero TerminalBillingOperation
-		return zero, fmt.Errorf("photonapi: the status %d body is not TerminalBillingOperation (status 200)", u.status)
-	}
-	return UnionAs[TerminalBillingOperation](u.Union)
-}
-
-// AsPendingBillingOperation decodes the value as PendingBillingOperation, the body of status 202.
-func (u ChangePlanResponse) AsPendingBillingOperation() (PendingBillingOperation, error) {
-	if u.status != 0 && u.status != 202 {
-		var zero PendingBillingOperation
-		return zero, fmt.Errorf("photonapi: the status %d body is not PendingBillingOperation (status 202)", u.status)
-	}
-	return UnionAs[PendingBillingOperation](u.Union)
-}
-
-// ChangePlanParams holds the parameters of ChangePlan.
-type ChangePlanParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-	// ProjectID is the path parameter projectId.
-	ProjectID string
-	// Body is the request body.
-	Body ChangePlanRequest
-}
-
-// CreateOrganizationPaymentMethodCheckoutParams holds the parameters of CreateOrganizationPaymentMethodCheckout.
-type CreateOrganizationPaymentMethodCheckoutParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-}
-
-// GetEffectiveTermsParams holds the parameters of GetEffectiveTerms.
-type GetEffectiveTermsParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-	// ProjectID is the path parameter projectId.
-	ProjectID string
-}
-
-// GetOrganizationBillingOverviewParams holds the parameters of GetOrganizationBillingOverview.
-type GetOrganizationBillingOverviewParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-}
-
-// GetOrganizationCreditParams holds the parameters of GetOrganizationCredit.
-type GetOrganizationCreditParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-}
-
-// GetOrganizationPaymentMethodParams holds the parameters of GetOrganizationPaymentMethod.
-type GetOrganizationPaymentMethodParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-}
-
-// GetOrganizationTermsParams holds the parameters of GetOrganizationTerms.
-type GetOrganizationTermsParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-}
-
-// ListCreditActivityParams holds the parameters of ListCreditActivity.
-type ListCreditActivityParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-	// Page is the query parameter page.
-	Page *int64
-	// PageSize is the query parameter pageSize.
-	PageSize *int64
-	// PageToken is the query parameter pageToken.
-	PageToken *string
-}
-
-// ListInvoicesParams holds the parameters of ListInvoices.
-type ListInvoicesParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-	// Cursor is the query parameter cursor.
-	Cursor *string
-	// Limit is the query parameter limit.
-	Limit *int64
-	// PageSize is the query parameter pageSize.
-	PageSize *int64
-	// PageToken is the query parameter pageToken.
-	PageToken *string
-	// Subject is the query parameter subject.
-	Subject *ListInvoicesSubjectParam
-}
-
-// PreviewOrganizationChangeParams holds the parameters of PreviewOrganizationChange.
-type PreviewOrganizationChangeParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-	// Body is the request body.
-	Body PreviewOrganizationChangeRequest
-}
-
-// PreviewProjectChangeParams holds the parameters of PreviewProjectChange.
-type PreviewProjectChangeParams struct {
-	// OrganizationID is the path parameter organizationId.
-	OrganizationID string
-	// ProjectID is the path parameter projectId.
-	ProjectID string
-	// Body is the request body.
-	Body PreviewProjectChangeRequest
 }
 
 // CheckProjectSlugAvailabilityParams holds the parameters of CheckProjectSlugAvailability.
@@ -813,6 +697,140 @@ type ListProjectsParams struct {
 	PageSize *int64
 	// PageToken is the query parameter pageToken.
 	PageToken *string
+}
+
+// CreateOrganizationInvoicePaymentSessionParams holds the parameters of CreateOrganizationInvoicePaymentSession.
+type CreateOrganizationInvoicePaymentSessionParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// InvoiceID is the path parameter invoiceId.
+	InvoiceID string
+	// Body is the request body.
+	Body *BillingInvoicePaymentSessionRequest
+}
+
+// CreateOrganizationPaymentMethodSessionParams holds the parameters of CreateOrganizationPaymentMethodSession.
+type CreateOrganizationPaymentMethodSessionParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+}
+
+// GetOrganizationBillingAccountParams holds the parameters of GetOrganizationBillingAccount.
+type GetOrganizationBillingAccountParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+}
+
+// GetOrganizationBillingContactParams holds the parameters of GetOrganizationBillingContact.
+type GetOrganizationBillingContactParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+}
+
+// GetOrganizationBillingCurrentPeriodParams holds the parameters of GetOrganizationBillingCurrentPeriod.
+type GetOrganizationBillingCurrentPeriodParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+}
+
+// GetOrganizationBillingDetailsParams holds the parameters of GetOrganizationBillingDetails.
+type GetOrganizationBillingDetailsParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+}
+
+// GetOrganizationBillingOperationParams holds the parameters of GetOrganizationBillingOperation.
+type GetOrganizationBillingOperationParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// OperationID is the path parameter operationId.
+	OperationID string
+}
+
+// GetOrganizationCreditParams holds the parameters of GetOrganizationCredit.
+type GetOrganizationCreditParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+}
+
+// GetOrganizationInvoiceParams holds the parameters of GetOrganizationInvoice.
+type GetOrganizationInvoiceParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// InvoiceID is the path parameter invoiceId.
+	InvoiceID string
+}
+
+// GetOrganizationPaymentMethodParams holds the parameters of GetOrganizationPaymentMethod.
+type GetOrganizationPaymentMethodParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+}
+
+// GetOrganizationSubscriptionParams holds the parameters of GetOrganizationSubscription.
+type GetOrganizationSubscriptionParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+}
+
+// ListOrganizationCreditTransactionsParams holds the parameters of ListOrganizationCreditTransactions.
+type ListOrganizationCreditTransactionsParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
+}
+
+// ListOrganizationInvoicesParams holds the parameters of ListOrganizationInvoices.
+type ListOrganizationInvoicesParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
+	// Subject is the query parameter subject.
+	Subject *ListInvoicesSubjectParam
+}
+
+// ListOrganizationPaymentActionsParams holds the parameters of ListOrganizationPaymentActions.
+type ListOrganizationPaymentActionsParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
+	// Subject is the query parameter subject.
+	Subject *string
+}
+
+// PreviewOrganizationBillingChangeParams holds the parameters of PreviewOrganizationBillingChange.
+type PreviewOrganizationBillingChangeParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// Body is the request body.
+	Body OrganizationBillingPreviewRequest
+}
+
+// SetOrganizationBillingContactParams holds the parameters of SetOrganizationBillingContact.
+type SetOrganizationBillingContactParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// Body is the request body.
+	Body SetOrganizationBillingContactRequest
+}
+
+// UpdateOrganizationBillingDetailsParams holds the parameters of UpdateOrganizationBillingDetails.
+type UpdateOrganizationBillingDetailsParams struct {
+	// OrganizationID is the path parameter organizationId.
+	OrganizationID string
+	// Body is the request body.
+	Body UpdateOrganizationBillingDetailsRequest
 }
 
 // CountMessagesParams holds the parameters of CountMessages.
@@ -983,6 +1001,12 @@ type GetDeveloperTraceParams struct {
 	TraceID string
 }
 
+// GetEventQuerySchemaParams holds the parameters of GetEventQuerySchema.
+type GetEventQuerySchemaParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
 // GetMessageParams holds the parameters of GetMessage.
 type GetMessageParams struct {
 	// ID is the path parameter id.
@@ -993,20 +1017,16 @@ type GetMessageParams struct {
 	IfNoneMatch *string
 }
 
-// GetMessageMetricsBackfillParams holds the parameters of GetMessageMetricsBackfill.
-type GetMessageMetricsBackfillParams struct {
-	// ProjectID is the path parameter projectId.
-	ProjectID string
-}
-
-// GetMessageMetricsSqlSchemaParams holds the parameters of GetMessageMetricsSqlSchema.
-type GetMessageMetricsSqlSchemaParams struct {
-	// ProjectID is the path parameter projectId.
-	ProjectID string
-}
-
 // GetProjectParams holds the parameters of Get.
 type GetProjectParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
+// GetProjectApiKeyParams holds the parameters of GetProjectApiKey.
+type GetProjectApiKeyParams struct {
+	// APIKeyID is the path parameter apiKeyId.
+	APIKeyID string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 }
@@ -1089,10 +1109,10 @@ type ListDeveloperOtelLogsParams struct {
 	TraceID *string
 	// SpanID is the query parameter spanId.
 	SpanID *string
-	// Limit is the query parameter limit.
-	Limit *int64
-	// Offset is the query parameter offset.
-	Offset *int64
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
 }
 
 // ListDeveloperTracesParams holds the parameters of ListDeveloperTraces.
@@ -1121,10 +1141,10 @@ type ListDeveloperTracesParams struct {
 	Type *ListDeveloperTracesTypeParam
 	// MinimumDurationMs is the query parameter minimumDurationMs.
 	MinimumDurationMs *int64
-	// Limit is the query parameter limit.
-	Limit *int64
-	// Offset is the query parameter offset.
-	Offset *int64
+	// PageSize is the query parameter pageSize.
+	PageSize *int64
+	// PageToken is the query parameter pageToken.
+	PageToken *string
 }
 
 // ListMessagesParams holds the parameters of ListMessages.
@@ -1279,8 +1299,16 @@ type MarkMessageReadParams struct {
 	MessageID string
 }
 
-// QueryMessageMetricsParams holds the parameters of QueryMessageMetrics.
-type QueryMessageMetricsParams struct {
+// QueryDeveloperOtelParams holds the parameters of QueryDeveloperOtel.
+type QueryDeveloperOtelParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// Body is the request body.
+	Body ClickHouseSqlQueryRequest
+}
+
+// QueryEventsParams holds the parameters of QueryEvents.
+type QueryEventsParams struct {
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 	// Body is the request body.
@@ -1963,6 +1991,68 @@ type ReleaseSharedLineAssignmentParams struct {
 	ProjectID string
 }
 
+// ChangeProjectSubscriptionPlanParams holds the parameters of ChangeProjectSubscriptionPlan.
+type ChangeProjectSubscriptionPlanParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// SubscriptionID is the path parameter subscriptionId.
+	SubscriptionID string
+	// Body is the request body.
+	Body ChangeProjectSubscriptionPlanRequest
+}
+
+// GetBillingPlanParams holds the parameters of GetBillingPlan.
+type GetBillingPlanParams struct {
+	// PlanID is the path parameter planId.
+	PlanID string
+}
+
+// GetProjectBillingOperationParams holds the parameters of GetProjectBillingOperation.
+type GetProjectBillingOperationParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// OperationID is the path parameter operationId.
+	OperationID string
+}
+
+// GetProjectBillingUsageParams holds the parameters of GetProjectBillingUsage.
+type GetProjectBillingUsageParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// Category is the query parameter category.
+	Category *string
+}
+
+// GetProjectSubscriptionParams holds the parameters of GetProjectSubscription.
+type GetProjectSubscriptionParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// SubscriptionID is the path parameter subscriptionId.
+	SubscriptionID string
+}
+
+// ListBillingPlansParams holds the parameters of ListBillingPlans.
+type ListBillingPlansParams struct {
+	// Category is the query parameter category.
+	Category *string
+}
+
+// ListProjectSubscriptionsParams holds the parameters of ListProjectSubscriptions.
+type ListProjectSubscriptionsParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
+// PreviewProjectBillingChangeParams holds the parameters of PreviewProjectBillingChange.
+type PreviewProjectBillingChangeParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// Body is the request body.
+	Body ProjectBillingPreviewRequest
+}
+
 // CommitAgentProfileAvatarParams holds the parameters of CommitAvatar.
 type CommitAgentProfileAvatarParams struct {
 	// ProjectID is the path parameter projectId.
@@ -1999,36 +2089,8 @@ type UpdateAgentProfileParams struct {
 	Body UpdateAgentProfileRequest
 }
 
-// GetBillingOperationParams holds the parameters of GetOperation.
-type GetBillingOperationParams struct {
-	// ProjectID is the path parameter projectId.
-	ProjectID string
-	// OperationID is the path parameter operationId.
-	OperationID string
-}
-
-// GetBillingOverviewParams holds the parameters of GetOverview.
-type GetBillingOverviewParams struct {
-	// ProjectID is the path parameter projectId.
-	ProjectID string
-}
-
-// ListBillingPlansParams holds the parameters of ListBillingPlans.
-type ListBillingPlansParams struct {
-	// ProjectID is the path parameter projectId.
-	ProjectID string
-}
-
-// ListProjectSubscriptionsParams holds the parameters of ListProjectSubscriptions.
-type ListProjectSubscriptionsParams struct {
-	// ProjectID is the path parameter projectId.
-	ProjectID string
-}
-
 // CommitAccountProfilePictureParams holds the parameters of CommitProfilePicture.
 type CommitAccountProfilePictureParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// Body is the request body.
 	Body CommitAccountProfilePictureRequest
 }
@@ -2061,16 +2123,8 @@ type ListOAuthGrantsParams struct {
 	PageToken *string
 }
 
-// ResetAccountProfilePictureParams holds the parameters of ResetProfilePicture.
-type ResetAccountProfilePictureParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
-}
-
 // RevokeAccountServiceKeyParams holds the parameters of RevokeAccountServiceKey.
 type RevokeAccountServiceKeyParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// ServiceKeyID is the path parameter serviceKeyId.
 	ServiceKeyID string
 }
@@ -2083,8 +2137,6 @@ type RevokeOAuthGrantParams struct {
 
 // UpdateAccountParams holds the parameters of Update.
 type UpdateAccountParams struct {
-	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
-	IdempotencyKey string
 	// Body is the request body.
 	Body UpdateAccountRequest
 }
@@ -2153,6 +2205,20 @@ type DeviceTokenParams struct {
 	Body DeviceTokenRequest
 }
 
+// GetEventTypeSchemaParams holds the parameters of GetEventTypeSchema.
+type GetEventTypeSchemaParams struct {
+	// EventType is the path parameter eventType.
+	EventType string
+	// APIVersion is the query parameter apiVersion.
+	APIVersion *string
+}
+
+// ListEventTypesParams holds the parameters of ListEventTypes.
+type ListEventTypesParams struct {
+	// APIVersion is the query parameter apiVersion.
+	APIVersion *string
+}
+
 // Client calls the Photon API. Build one with NewClient.
 type Client struct {
 	c             *core
@@ -2160,6 +2226,7 @@ type Client struct {
 	Projects      *ProjectsService
 	Account       *AccountService
 	Auth          *AuthService
+	System        *SystemService
 }
 
 func newClient(c *core) *Client {
@@ -2168,26 +2235,27 @@ func newClient(c *core) *Client {
 	client.Projects = newProjectsService(c)
 	client.Account = newAccountService(c)
 	client.Auth = newAuthService(c)
+	client.System = newSystemService(c)
 	return client
 }
 
 // OrganizationsService groups the organizations operations.
 type OrganizationsService struct {
 	c        *core
-	Billing  *OrganizationsBillingService
 	Projects *OrganizationsProjectsService
+	Billing  *OrganizationsBillingService
 }
 
 func newOrganizationsService(c *core) *OrganizationsService {
 	s := &OrganizationsService{c: c}
-	s.Billing = newOrganizationsBillingService(c)
 	s.Projects = newOrganizationsProjectsService(c)
+	s.Billing = newOrganizationsBillingService(c)
 	return s
 }
 
 // Accept an invitation to all organization projects
 //
-// Accepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header.
+// Accepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) AcceptOrganizationInvitation(ctx context.Context, params *AcceptOrganizationInvitationParams, opts ...RequestOption) (*AcceptOrganizationInvitationResponse, error) {
 	if params == nil {
 		params = &AcceptOrganizationInvitationParams{}
@@ -2205,7 +2273,7 @@ func (s *OrganizationsService) AcceptOrganizationInvitation(ctx context.Context,
 
 // Cancel the SSO subscription
 //
-// Cancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header.
+// Cancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) CancelSsoSubscription(ctx context.Context, params *CancelSsoSubscriptionParams, opts ...RequestOption) (*CancelSsoSubscriptionResponse, error) {
 	if params == nil {
 		params = &CancelSsoSubscriptionParams{}
@@ -2240,14 +2308,12 @@ func (s *OrganizationsService) CheckOrganizationDeletion(ctx context.Context, pa
 
 // Delete organization
 //
-// Deletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO) and the required Idempotency-Key header.
+// Deletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO).
 func (s *OrganizationsService) CloseOrganization(ctx context.Context, params *CloseOrganizationParams, opts ...RequestOption) error {
 	if params == nil {
 		params = &CloseOrganizationParams{}
 	}
 	spec := newSpec("closeOrganization", "DELETE", "/v1/organizations/{organizationId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setJSON(params.Body)
 	return s.c.do(ctx, spec, nil, opts)
@@ -2255,7 +2321,7 @@ func (s *OrganizationsService) CloseOrganization(ctx context.Context, params *Cl
 
 // Commit an organization avatar
 //
-// Sets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+// Sets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) CommitOrganizationAvatar(ctx context.Context, params *CommitOrganizationAvatarParams, opts ...RequestOption) (*CommitOrganizationAvatarResponse, error) {
 	if params == nil {
 		params = &CommitOrganizationAvatarParams{}
@@ -2274,7 +2340,7 @@ func (s *OrganizationsService) CommitOrganizationAvatar(ctx context.Context, par
 
 // Create an organization
 //
-// Creates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header; an account that is closing gets 409.
+// Creates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and an optional Idempotency-Key header; an account that is closing gets 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) CreateOrganization(ctx context.Context, params *CreateOrganizationParams, opts ...RequestOption) (*CreateOrganizationResponse, error) {
 	if params == nil {
 		params = &CreateOrganizationParams{}
@@ -2309,7 +2375,7 @@ func (s *OrganizationsService) CreateOrganizationAvatarUpload(ctx context.Contex
 
 // Invite a Member or Viewer to all organization projects
 //
-// Invites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and the required Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429.
+// Invites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) CreateOrganizationInvitation(ctx context.Context, params *CreateOrganizationInvitationParams, opts ...RequestOption) (*CreateOrganizationInvitationResponse, error) {
 	if params == nil {
 		params = &CreateOrganizationInvitationParams{}
@@ -2328,7 +2394,7 @@ func (s *OrganizationsService) CreateOrganizationInvitation(ctx context.Context,
 
 // Create an organization OAuth client
 //
-// Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application.
+// Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or create a new application. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) CreateOrganizationOauthClient(ctx context.Context, params *CreateOrganizationOauthClientParams, opts ...RequestOption) (*CreateOrganizationOauthClientResult, error) {
 	if params == nil {
 		params = &CreateOrganizationOauthClientParams{}
@@ -2347,7 +2413,7 @@ func (s *OrganizationsService) CreateOrganizationOauthClient(ctx context.Context
 
 // Create an organization Service Identity
 //
-// Creates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and the required Idempotency-Key header.
+// Creates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) CreateServiceIdentity(ctx context.Context, params *CreateServiceIdentityParams, opts ...RequestOption) (*CreateServiceIdentityResponse, error) {
 	if params == nil {
 		params = &CreateServiceIdentityParams{}
@@ -2366,7 +2432,7 @@ func (s *OrganizationsService) CreateServiceIdentity(ctx context.Context, params
 
 // Create a Service Identity API key
 //
-// Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+// Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the key again, so a client that lost the 201 answer must delete it and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) CreateServiceIdentityApiKey(ctx context.Context, params *CreateServiceIdentityApiKeyParams, opts ...RequestOption) (*CreateServiceIdentityApiKeyResult, error) {
 	if params == nil {
 		params = &CreateServiceIdentityApiKeyParams{}
@@ -2386,7 +2452,7 @@ func (s *OrganizationsService) CreateServiceIdentityApiKey(ctx context.Context, 
 
 // Create a Service Identity M2M client
 //
-// Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+// Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or delete the client and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) CreateServiceIdentityM2MClient(ctx context.Context, params *CreateServiceIdentityM2MClientParams, opts ...RequestOption) (*CreateServiceIdentityM2MClientResult, error) {
 	if params == nil {
 		params = &CreateServiceIdentityM2MClientParams{}
@@ -2407,7 +2473,7 @@ func (s *OrganizationsService) CreateServiceIdentityM2MClient(ctx context.Contex
 // Register a brand
 //
 // Registers an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted.
-func (s *OrganizationsService) CreateTenDlcBrand(ctx context.Context, params *CreateTenDlcBrandParams, opts ...RequestOption) (*CreateTenDlcBrandResponse, error) {
+func (s *OrganizationsService) CreateTenDlcBrand(ctx context.Context, params *CreateTenDlcBrandParams, opts ...RequestOption) (*TenDlcBrand, error) {
 	if params == nil {
 		params = &CreateTenDlcBrandParams{}
 	}
@@ -2416,7 +2482,7 @@ func (s *OrganizationsService) CreateTenDlcBrand(ctx context.Context, params *Cr
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organization_id", params.OrganizationID)
 	spec.setJSON(params.Body)
-	var out CreateTenDlcBrandResponse
+	var out TenDlcBrand
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2577,7 +2643,7 @@ func (s *OrganizationsService) GetSsoSubscription(ctx context.Context, params *G
 // Get a redacted brand
 //
 // Returns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration.
-func (s *OrganizationsService) GetTenDlcBrand(ctx context.Context, params *GetTenDlcBrandParams, opts ...RequestOption) (*GetTenDlcBrandResponse, error) {
+func (s *OrganizationsService) GetTenDlcBrand(ctx context.Context, params *GetTenDlcBrandParams, opts ...RequestOption) (*TenDlcBrand, error) {
 	if params == nil {
 		params = &GetTenDlcBrandParams{}
 	}
@@ -2585,7 +2651,7 @@ func (s *OrganizationsService) GetTenDlcBrand(ctx context.Context, params *GetTe
 	spec.safe = true
 	spec.setPath("brandId", params.BrandID)
 	spec.setPath("organization_id", params.OrganizationID)
-	var out GetTenDlcBrandResponse
+	var out TenDlcBrand
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2595,7 +2661,7 @@ func (s *OrganizationsService) GetTenDlcBrand(ctx context.Context, params *GetTe
 // Get sole-proprietor OTP status
 //
 // Returns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration.
-func (s *OrganizationsService) GetTenDlcBrandOtp(ctx context.Context, params *GetTenDlcBrandOtpParams, opts ...RequestOption) (*GetTenDlcBrandOtpResponse, error) {
+func (s *OrganizationsService) GetTenDlcBrandOtp(ctx context.Context, params *GetTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error) {
 	if params == nil {
 		params = &GetTenDlcBrandOtpParams{}
 	}
@@ -2603,7 +2669,7 @@ func (s *OrganizationsService) GetTenDlcBrandOtp(ctx context.Context, params *Ge
 	spec.safe = true
 	spec.setPath("brandId", params.BrandID)
 	spec.setPath("organization_id", params.OrganizationID)
-	var out GetTenDlcBrandOtpResponse
+	var out TenDlcBrandOtp
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2613,7 +2679,7 @@ func (s *OrganizationsService) GetTenDlcBrandOtp(ctx context.Context, params *Ge
 // Get a campaign
 //
 // Returns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration.
-func (s *OrganizationsService) GetTenDlcCampaign(ctx context.Context, params *GetTenDlcCampaignParams, opts ...RequestOption) (*GetTenDlcCampaignResponse, error) {
+func (s *OrganizationsService) GetTenDlcCampaign(ctx context.Context, params *GetTenDlcCampaignParams, opts ...RequestOption) (*TenDlcCampaign, error) {
 	if params == nil {
 		params = &GetTenDlcCampaignParams{}
 	}
@@ -2621,7 +2687,7 @@ func (s *OrganizationsService) GetTenDlcCampaign(ctx context.Context, params *Ge
 	spec.safe = true
 	spec.setPath("campaignId", params.CampaignID)
 	spec.setPath("organization_id", params.OrganizationID)
-	var out GetTenDlcCampaignResponse
+	var out TenDlcCampaign
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2630,7 +2696,7 @@ func (s *OrganizationsService) GetTenDlcCampaign(ctx context.Context, params *Ge
 
 // Leave an organization; Owners must transfer or close first
 //
-// Removes the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+// Removes the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) LeaveOrganization(ctx context.Context, params *LeaveOrganizationParams, opts ...RequestOption) (*LeaveOrganizationResponse, error) {
 	if params == nil {
 		params = &LeaveOrganizationParams{}
@@ -2649,7 +2715,7 @@ func (s *OrganizationsService) LeaveOrganization(ctx context.Context, params *Le
 
 // List pending organization invitations
 //
-// Lists the organization's pending, unexpired invitations, newest first, in one unpaginated response; accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials.
+// Lists the organization's pending, unexpired invitations, newest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials.
 func (s *OrganizationsService) ListOrganizationInvitations(ctx context.Context, params *ListOrganizationInvitationsParams, opts ...RequestOption) (*ListOrganizationInvitationsResponse, error) {
 	if params == nil {
 		params = &ListOrganizationInvitationsParams{}
@@ -2657,6 +2723,8 @@ func (s *OrganizationsService) ListOrganizationInvitations(ctx context.Context, 
 	spec := newSpec("listOrganizationInvitations", "GET", "/v1/organizations/{organizationId}/invitations")
 	spec.safe = true
 	spec.setPath("organizationId", params.OrganizationID)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
 	var out ListOrganizationInvitationsResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -2666,7 +2734,7 @@ func (s *OrganizationsService) ListOrganizationInvitations(ctx context.Context, 
 
 // List current organization members
 //
-// Lists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. The list is not paginated.
+// Lists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. It returns one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page.
 func (s *OrganizationsService) ListOrganizationMembers(ctx context.Context, params *ListOrganizationMembersParams, opts ...RequestOption) (*ListOrganizationMembersResponse, error) {
 	if params == nil {
 		params = &ListOrganizationMembersParams{}
@@ -2674,6 +2742,8 @@ func (s *OrganizationsService) ListOrganizationMembers(ctx context.Context, para
 	spec := newSpec("listOrganizationMembers", "GET", "/v1/organizations/{organizationId}/members")
 	spec.safe = true
 	spec.setPath("organizationId", params.OrganizationID)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
 	var out ListOrganizationMembersResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -2700,10 +2770,15 @@ func (s *OrganizationsService) ListOrganizationOauthClients(ctx context.Context,
 
 // List organizations
 //
-// Lists the active organizations the authenticated account belongs to, oldest first, in one unpaginated response; ownedOrganizationIds marks the ones it owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused.
-func (s *OrganizationsService) ListOrganizations(ctx context.Context, opts ...RequestOption) (*ListOrganizationsResponse, error) {
+// Lists the active organizations the authenticated account belongs to, oldest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. ownedOrganizationIds marks the organizations on the page that the account owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused.
+func (s *OrganizationsService) ListOrganizations(ctx context.Context, params *ListOrganizationsParams, opts ...RequestOption) (*ListOrganizationsResponse, error) {
+	if params == nil {
+		params = &ListOrganizationsParams{}
+	}
 	spec := newSpec("listOrganizations", "GET", "/v1/organizations")
 	spec.safe = true
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
 	var out ListOrganizationsResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -2713,7 +2788,7 @@ func (s *OrganizationsService) ListOrganizations(ctx context.Context, opts ...Re
 
 // List organization Service Identities
 //
-// Lists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, in one unpaginated response. Any member can call it with account credentials. It returns identity metadata only, never credentials.
+// Lists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Any member can call it with account credentials. It returns identity metadata only, never credentials.
 func (s *OrganizationsService) ListServiceIdentities(ctx context.Context, params *ListServiceIdentitiesParams, opts ...RequestOption) (*ListServiceIdentitiesResponse, error) {
 	if params == nil {
 		params = &ListServiceIdentitiesParams{}
@@ -2721,6 +2796,8 @@ func (s *OrganizationsService) ListServiceIdentities(ctx context.Context, params
 	spec := newSpec("listServiceIdentities", "GET", "/v1/organizations/{organizationId}/service-identities")
 	spec.safe = true
 	spec.setPath("organizationId", params.OrganizationID)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
 	var out ListServiceIdentitiesResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -2765,17 +2842,17 @@ func (s *OrganizationsService) ListServiceIdentityPermissions(ctx context.Contex
 
 // List brands
 //
-// Lists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration.
+// Lists the selected organization's 10DLC brands, a page at a time. Use status to filter the result, and pageSize and pageToken to page through it: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration.
 func (s *OrganizationsService) ListTenDlcBrands(ctx context.Context, params *ListTenDlcBrandsParams, opts ...RequestOption) (*ListTenDlcBrandsResponse, error) {
 	if params == nil {
 		params = &ListTenDlcBrandsParams{}
 	}
 	spec := newSpec("listTenDlcBrands", "GET", "/v1/organizations/{organization_id}/10dlc/brands")
 	spec.safe = true
+	spec.setPath("organization_id", params.OrganizationID)
 	spec.addQuery("pageSize", params.PageSize)
 	spec.addQuery("pageToken", params.PageToken)
 	spec.addQuery("status", params.Status)
-	spec.setPath("organization_id", params.OrganizationID)
 	var out ListTenDlcBrandsResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -2805,19 +2882,19 @@ func (s *OrganizationsService) ListTenDlcCampaignReviewHistory(ctx context.Conte
 
 // List campaigns
 //
-// Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
+// Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases, and use pageSize and pageToken to page through the result: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
 func (s *OrganizationsService) ListTenDlcCampaigns(ctx context.Context, params *ListTenDlcCampaignsParams, opts ...RequestOption) (*ListTenDlcCampaignsResponse, error) {
 	if params == nil {
 		params = &ListTenDlcCampaignsParams{}
 	}
 	spec := newSpec("listTenDlcCampaigns", "GET", "/v1/organizations/{organization_id}/10dlc/campaigns")
 	spec.safe = true
+	spec.setPath("organization_id", params.OrganizationID)
 	spec.addQuery("brandId", params.BrandID)
-	spec.addQuery("cursor", params.Cursor)
-	spec.addQuery("limit", params.Limit)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
 	spec.addQuery("status", params.Status)
 	spec.addQuery("useCases", params.UseCases)
-	spec.setPath("organization_id", params.OrganizationID)
 	var out ListTenDlcCampaignsResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -2860,14 +2937,12 @@ func (s *OrganizationsService) PreviewOrganizationInvitation(ctx context.Context
 
 // Remove an organization avatar
 //
-// Removes the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+// Removes the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409.
 func (s *OrganizationsService) RemoveOrganizationAvatar(ctx context.Context, params *RemoveOrganizationAvatarParams, opts ...RequestOption) (*RemoveOrganizationAvatarResponse, error) {
 	if params == nil {
 		params = &RemoveOrganizationAvatarParams{}
 	}
 	spec := newSpec("removeOrganizationAvatar", "DELETE", "/v1/organizations/{organizationId}/avatar")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setJSON(params.Body)
 	var out RemoveOrganizationAvatarResponse
@@ -2879,14 +2954,12 @@ func (s *OrganizationsService) RemoveOrganizationAvatar(ctx context.Context, par
 
 // Remove a member from the organization
 //
-// Removes an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+// Removes an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409.
 func (s *OrganizationsService) RemoveOrganizationMember(ctx context.Context, params *RemoveOrganizationMemberParams, opts ...RequestOption) (*RemoveOrganizationMemberResponse, error) {
 	if params == nil {
 		params = &RemoveOrganizationMemberParams{}
 	}
 	spec := newSpec("removeOrganizationMember", "DELETE", "/v1/organizations/{organizationId}/members/{memberAccountId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setPath("memberAccountId", params.MemberAccountID)
 	spec.setJSON(params.Body)
@@ -2899,7 +2972,7 @@ func (s *OrganizationsService) RemoveOrganizationMember(ctx context.Context, par
 
 // Resend an organization invitation
 //
-// Emails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and the required Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429.
+// Emails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) ResendOrganizationInvitation(ctx context.Context, params *ResendOrganizationInvitationParams, opts ...RequestOption) (*ResendOrganizationInvitationResponse, error) {
 	if params == nil {
 		params = &ResendOrganizationInvitationParams{}
@@ -2918,7 +2991,7 @@ func (s *OrganizationsService) ResendOrganizationInvitation(ctx context.Context,
 
 // Resubmit a rejected campaign
 //
-// Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key.
+// Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key.
 func (s *OrganizationsService) ResubmitTenDlcCampaign(ctx context.Context, params *ResubmitTenDlcCampaignParams, opts ...RequestOption) (*ResubmitTenDlcCampaignResponse, error) {
 	if params == nil {
 		params = &ResubmitTenDlcCampaignParams{}
@@ -2928,6 +3001,7 @@ func (s *OrganizationsService) ResubmitTenDlcCampaign(ctx context.Context, param
 	spec.setPath("campaignId", params.CampaignID)
 	spec.setPath("organization_id", params.OrganizationID)
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setHeader("If-Match", params.IfMatch)
 	spec.setJSON(params.Body)
 	var out ResubmitTenDlcCampaignResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -2938,7 +3012,7 @@ func (s *OrganizationsService) ResubmitTenDlcCampaign(ctx context.Context, param
 
 // Revoke an organization invitation
 //
-// Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds.
+// Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) RevokeOrganizationInvitation(ctx context.Context, params *RevokeOrganizationInvitationParams, opts ...RequestOption) (*RevokeOrganizationInvitationResponse, error) {
 	if params == nil {
 		params = &RevokeOrganizationInvitationParams{}
@@ -2994,7 +3068,7 @@ func (s *OrganizationsService) RevokeServiceIdentityCredentialPreviousSecret(ctx
 
 // Rotate an organization OAuth client's secret
 //
-// Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced.
+// Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) RotateOrganizationOauthClientSecret(ctx context.Context, params *RotateOrganizationOauthClientSecretParams, opts ...RequestOption) (*RotateOrganizationOauthClientSecretResponse, error) {
 	if params == nil {
 		params = &RotateOrganizationOauthClientSecretParams{}
@@ -3015,7 +3089,7 @@ func (s *OrganizationsService) RotateOrganizationOauthClientSecret(ctx context.C
 
 // Rotate a Service Identity M2M client's secret
 //
-// Gives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409.
+// Gives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. An API key answers 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) RotateServiceIdentityCredentialSecret(ctx context.Context, params *RotateServiceIdentityCredentialSecretParams, opts ...RequestOption) (*RotateServiceIdentityCredentialSecretResponse, error) {
 	if params == nil {
 		params = &RotateServiceIdentityCredentialSecretParams{}
@@ -3037,7 +3111,7 @@ func (s *OrganizationsService) RotateServiceIdentityCredentialSecret(ctx context
 
 // Subscribe to organization SSO
 //
-// Starts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header.
+// Starts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) SubscribeSso(ctx context.Context, params *SubscribeSsoParams, opts ...RequestOption) (*SubscribeSsoResponse, error) {
 	if params == nil {
 		params = &SubscribeSsoParams{}
@@ -3056,7 +3130,7 @@ func (s *OrganizationsService) SubscribeSso(ctx context.Context, params *Subscri
 
 // Transfer organization ownership to an existing member
 //
-// Makes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and the required Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409.
+// Makes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and an optional Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 func (s *OrganizationsService) TransferOrganizationOwnership(ctx context.Context, params *TransferOrganizationOwnershipParams, opts ...RequestOption) (*TransferOrganizationOwnershipResponse, error) {
 	if params == nil {
 		params = &TransferOrganizationOwnershipParams{}
@@ -3076,7 +3150,7 @@ func (s *OrganizationsService) TransferOrganizationOwnership(ctx context.Context
 // Trigger sole-proprietor OTP
 //
 // Requests delivery of a verification code for an organization-owned sole-proprietor brand. A 202 response acknowledges the delivery request and does not mean the brand has been verified. Inspect the OTP status and submit the received code through verifyTenDlcBrandOtp. Requests may be rate limited. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration.
-func (s *OrganizationsService) TriggerTenDlcBrandOtp(ctx context.Context, params *TriggerTenDlcBrandOtpParams, opts ...RequestOption) (*TriggerTenDlcBrandOtpResponse, error) {
+func (s *OrganizationsService) TriggerTenDlcBrandOtp(ctx context.Context, params *TriggerTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error) {
 	if params == nil {
 		params = &TriggerTenDlcBrandOtpParams{}
 	}
@@ -3085,7 +3159,7 @@ func (s *OrganizationsService) TriggerTenDlcBrandOtp(ctx context.Context, params
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("brandId", params.BrandID)
 	spec.setPath("organization_id", params.OrganizationID)
-	var out TriggerTenDlcBrandOtpResponse
+	var out TenDlcBrandOtp
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -3094,14 +3168,12 @@ func (s *OrganizationsService) TriggerTenDlcBrandOtp(ctx context.Context, params
 
 // Change organization name
 //
-// Renames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+// Renames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409.
 func (s *OrganizationsService) UpdateOrganization(ctx context.Context, params *UpdateOrganizationParams, opts ...RequestOption) (*UpdateOrganizationResponse, error) {
 	if params == nil {
 		params = &UpdateOrganizationParams{}
 	}
 	spec := newSpec("updateOrganization", "PATCH", "/v1/organizations/{organizationId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setJSON(params.Body)
 	var out UpdateOrganizationResponse
@@ -3113,14 +3185,12 @@ func (s *OrganizationsService) UpdateOrganization(ctx context.Context, params *U
 
 // Change an organization member's role across all projects
 //
-// Changes an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+// Changes an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409.
 func (s *OrganizationsService) UpdateOrganizationMemberRole(ctx context.Context, params *UpdateOrganizationMemberRoleParams, opts ...RequestOption) (*UpdateOrganizationMemberRoleResponse, error) {
 	if params == nil {
 		params = &UpdateOrganizationMemberRoleParams{}
 	}
 	spec := newSpec("updateOrganizationMemberRole", "PATCH", "/v1/organizations/{organizationId}/members/{memberAccountId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setPath("memberAccountId", params.MemberAccountID)
 	spec.setJSON(params.Body)
@@ -3152,14 +3222,12 @@ func (s *OrganizationsService) UpdateOrganizationOauthClient(ctx context.Context
 
 // Update a Service Identity
 //
-// Changes a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+// Changes a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409.
 func (s *OrganizationsService) UpdateServiceIdentity(ctx context.Context, params *UpdateServiceIdentityParams, opts ...RequestOption) (*UpdateServiceIdentityResponse, error) {
 	if params == nil {
 		params = &UpdateServiceIdentityParams{}
 	}
 	spec := newSpec("updateServiceIdentity", "PATCH", "/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("organizationId", params.OrganizationID)
 	spec.setPath("serviceIdentityId", params.ServiceIdentityID)
 	spec.setJSON(params.Body)
@@ -3172,8 +3240,8 @@ func (s *OrganizationsService) UpdateServiceIdentity(ctx context.Context, params
 
 // Correct a brand
 //
-// Updates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
-func (s *OrganizationsService) UpdateTenDlcBrand(ctx context.Context, params *UpdateTenDlcBrandParams, opts ...RequestOption) (*UpdateTenDlcBrandResponse, error) {
+// Updates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
+func (s *OrganizationsService) UpdateTenDlcBrand(ctx context.Context, params *UpdateTenDlcBrandParams, opts ...RequestOption) (*TenDlcBrand, error) {
 	if params == nil {
 		params = &UpdateTenDlcBrandParams{}
 	}
@@ -3183,7 +3251,7 @@ func (s *OrganizationsService) UpdateTenDlcBrand(ctx context.Context, params *Up
 	spec.setPath("brandId", params.BrandID)
 	spec.setPath("organization_id", params.OrganizationID)
 	spec.setJSON(params.Body)
-	var out UpdateTenDlcBrandResponse
+	var out TenDlcBrand
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -3192,8 +3260,8 @@ func (s *OrganizationsService) UpdateTenDlcBrand(ctx context.Context, params *Up
 
 // Update a campaign
 //
-// Updates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.
-func (s *OrganizationsService) UpdateTenDlcCampaign(ctx context.Context, params *UpdateTenDlcCampaignParams, opts ...RequestOption) (*UpdateTenDlcCampaignResponse, error) {
+// Updates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.
+func (s *OrganizationsService) UpdateTenDlcCampaign(ctx context.Context, params *UpdateTenDlcCampaignParams, opts ...RequestOption) (*TenDlcCampaign, error) {
 	if params == nil {
 		params = &UpdateTenDlcCampaignParams{}
 	}
@@ -3202,8 +3270,9 @@ func (s *OrganizationsService) UpdateTenDlcCampaign(ctx context.Context, params 
 	spec.setPath("campaignId", params.CampaignID)
 	spec.setPath("organization_id", params.OrganizationID)
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setHeader("If-Match", params.IfMatch)
 	spec.setJSON(params.Body)
-	var out UpdateTenDlcCampaignResponse
+	var out TenDlcCampaign
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -3213,7 +3282,7 @@ func (s *OrganizationsService) UpdateTenDlcCampaign(ctx context.Context, params 
 // Verify sole-proprietor OTP
 //
 // Submits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration.
-func (s *OrganizationsService) VerifyTenDlcBrandOtp(ctx context.Context, params *VerifyTenDlcBrandOtpParams, opts ...RequestOption) (*VerifyTenDlcBrandOtpResponse, error) {
+func (s *OrganizationsService) VerifyTenDlcBrandOtp(ctx context.Context, params *VerifyTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error) {
 	if params == nil {
 		params = &VerifyTenDlcBrandOtpParams{}
 	}
@@ -3223,218 +3292,7 @@ func (s *OrganizationsService) VerifyTenDlcBrandOtp(ctx context.Context, params 
 	spec.setPath("brandId", params.BrandID)
 	spec.setPath("organization_id", params.OrganizationID)
 	spec.setJSON(params.Body)
-	var out VerifyTenDlcBrandOtpResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// OrganizationsBillingService groups the organizations.billing operations.
-type OrganizationsBillingService struct {
-	c *core
-}
-
-func newOrganizationsBillingService(c *core) *OrganizationsBillingService {
-	s := &OrganizationsBillingService{c: c}
-	return s
-}
-
-// Change plan
-//
-// Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization.
-func (s *OrganizationsBillingService) ChangePlan(ctx context.Context, params *ChangePlanParams, opts ...RequestOption) (*ChangePlanResponse, error) {
-	if params == nil {
-		params = &ChangePlanParams{}
-	}
-	spec := newSpec("changePlan", "POST", "/v1/organizations/{organizationId}/billing/projects/{projectId}/purchase")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.setPath("projectId", params.ProjectID)
-	spec.setJSON(params.Body)
-	var out ChangePlanResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Create payment method checkout
-//
-// Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
-func (s *OrganizationsBillingService) CreateOrganizationPaymentMethodCheckout(ctx context.Context, params *CreateOrganizationPaymentMethodCheckoutParams, opts ...RequestOption) (*CreateOrganizationPaymentMethodCheckoutResponse, error) {
-	if params == nil {
-		params = &CreateOrganizationPaymentMethodCheckoutParams{}
-	}
-	spec := newSpec("createOrganizationPaymentMethodCheckout", "POST", "/v1/organizations/{organizationId}/billing/checkout")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.setPath("organizationId", params.OrganizationID)
-	var out CreateOrganizationPaymentMethodCheckoutResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Get the project's effective billing terms
-//
-// Returns what the selected project is billed on now, per category it holds: the plan as its subscription has it, with any override applied, each fixed charge at the subscription's price and quantity, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. Supply both organizationId and projectId; the organization must pay for the project. This operation does not change billing.
-func (s *OrganizationsBillingService) GetEffectiveTerms(ctx context.Context, params *GetEffectiveTermsParams, opts ...RequestOption) (*GetEffectiveTermsResponse, error) {
-	if params == nil {
-		params = &GetEffectiveTermsParams{}
-	}
-	spec := newSpec("getEffectiveTerms", "GET", "/v1/organizations/{organizationId}/billing/projects/{projectId}/terms")
-	spec.safe = true
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.setPath("projectId", params.ProjectID)
-	var out GetEffectiveTermsResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Get organization billing overview
-//
-// Returns the selected organization’s billing subscription and entitlementsVersion. The subscription can be null. Read the returned plan, charges and entitlements to inspect organization billing; this operation does not purchase or change a plan.
-func (s *OrganizationsBillingService) GetOrganizationBillingOverview(ctx context.Context, params *GetOrganizationBillingOverviewParams, opts ...RequestOption) (*GetOrganizationBillingOverviewResponse, error) {
-	if params == nil {
-		params = &GetOrganizationBillingOverviewParams{}
-	}
-	spec := newSpec("getOrganizationBillingOverview", "GET", "/v1/organizations/{organizationId}/billing")
-	spec.safe = true
-	spec.setPath("organizationId", params.OrganizationID)
-	var out GetOrganizationBillingOverviewResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Get organization credit
-//
-// Returns the credit the selected organization holds: on credit notes, such as the unused time of a plan an upgrade replaced or the unused days of a prorated fixed charge it released, and in its wallet: the credit Photon granted it, such as a new account's first organization's welcome credit, and any prepaid credit it bought. It offsets that organization's invoices of any kind except one-off invoices, credit notes first. Reading it does not apply or change credit.
-func (s *OrganizationsBillingService) GetOrganizationCredit(ctx context.Context, params *GetOrganizationCreditParams, opts ...RequestOption) (*GetOrganizationCreditResponse, error) {
-	if params == nil {
-		params = &GetOrganizationCreditParams{}
-	}
-	spec := newSpec("getOrganizationCredit", "GET", "/v1/organizations/{organizationId}/billing/credit")
-	spec.safe = true
-	spec.setPath("organizationId", params.OrganizationID)
-	var out GetOrganizationCreditResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Get organization payment method
-//
-// Reports whether the selected organization has a card on file, its documented payment-method metadata, whether a purchase needs a card first (purchaseRefusal), and how it pays: by card, or by invoice on its contract's terms (agreement). Reading this endpoint does not collect a new card or create a checkout session.
-func (s *OrganizationsBillingService) GetOrganizationPaymentMethod(ctx context.Context, params *GetOrganizationPaymentMethodParams, opts ...RequestOption) (*GetOrganizationPaymentMethodResponse, error) {
-	if params == nil {
-		params = &GetOrganizationPaymentMethodParams{}
-	}
-	spec := newSpec("getOrganizationPaymentMethod", "GET", "/v1/organizations/{organizationId}/billing/payment-method")
-	spec.safe = true
-	spec.setPath("organizationId", params.OrganizationID)
-	var out GetOrganizationPaymentMethodResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Get the organization's effective billing terms
-//
-// Returns what the selected organization is billed on now on its own subscription, such as SSO and 10DLC campaigns: the plan as the subscription has it, with any override applied, each fixed charge at the subscription's price and the quantity the organization holds, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. subscription has a project subscription's terms without its category, and is null when the organization holds none. Project subscriptions are read per project. This operation does not change billing.
-func (s *OrganizationsBillingService) GetOrganizationTerms(ctx context.Context, params *GetOrganizationTermsParams, opts ...RequestOption) (*GetOrganizationTermsResponse, error) {
-	if params == nil {
-		params = &GetOrganizationTermsParams{}
-	}
-	spec := newSpec("getOrganizationTerms", "GET", "/v1/organizations/{organizationId}/billing/terms")
-	spec.safe = true
-	spec.setPath("organizationId", params.OrganizationID)
-	var out GetOrganizationTermsResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// List credit activity
-//
-// Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing.
-func (s *OrganizationsBillingService) ListCreditActivity(ctx context.Context, params *ListCreditActivityParams, opts ...RequestOption) (*ListCreditActivityResponse, error) {
-	if params == nil {
-		params = &ListCreditActivityParams{}
-	}
-	spec := newSpec("listCreditActivity", "GET", "/v1/organizations/{organizationId}/billing/credit/activity")
-	spec.safe = true
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.addQuery("page", params.Page)
-	spec.addQuery("pageSize", params.PageSize)
-	spec.addQuery("pageToken", params.PageToken)
-	var out ListCreditActivityResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// List invoices
-//
-// Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription.
-func (s *OrganizationsBillingService) ListInvoices(ctx context.Context, params *ListInvoicesParams, opts ...RequestOption) (*ListInvoicesResponse, error) {
-	if params == nil {
-		params = &ListInvoicesParams{}
-	}
-	spec := newSpec("listInvoices", "GET", "/v1/organizations/{organizationId}/billing/invoices")
-	spec.safe = true
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.addQuery("cursor", params.Cursor)
-	spec.addQuery("limit", params.Limit)
-	spec.addQuery("pageSize", params.PageSize)
-	spec.addQuery("pageToken", params.PageToken)
-	spec.addQuery("subject", params.Subject)
-	var out ListInvoicesResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Preview an organization billing change
-//
-// Previews a fixed-charge quantity change on the selected organization's own subscription, such as SSO. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives.
-func (s *OrganizationsBillingService) PreviewOrganizationChange(ctx context.Context, params *PreviewOrganizationChangeParams, opts ...RequestOption) (*PreviewOrganizationChangeResponse, error) {
-	if params == nil {
-		params = &PreviewOrganizationChangeParams{}
-	}
-	spec := newSpec("previewOrganizationChange", "POST", "/v1/organizations/{organizationId}/billing/preview")
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.setJSON(params.Body)
-	var out PreviewOrganizationChangeResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Preview a project billing change
-//
-// Previews a change on the selected project's subscription in the supplied category: a fixed-charge quantity change, or a plan change with the held fixed charges it carries over. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. An upgrade bills the replaced plan's usage to date and the new plan from now, less the replaced plan's unused time; a downgrade, or choosing the held plan again, bills nothing now; change says when it applies and which held fixed charges the target does not sell: released first for a change that applies now, released with a downgrade when it applies. additions quotes what is added once an upgrade applies, each billed when it is added, in dueLater and outside dueNow. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives. Supply both organizationId and projectId; the organization must pay for the project.
-func (s *OrganizationsBillingService) PreviewProjectChange(ctx context.Context, params *PreviewProjectChangeParams, opts ...RequestOption) (*PreviewProjectChangeResponse, error) {
-	if params == nil {
-		params = &PreviewProjectChangeParams{}
-	}
-	spec := newSpec("previewProjectChange", "POST", "/v1/organizations/{organizationId}/billing/projects/{projectId}/preview")
-	spec.setPath("organizationId", params.OrganizationID)
-	spec.setPath("projectId", params.ProjectID)
-	spec.setJSON(params.Body)
-	var out PreviewProjectChangeResponse
+	var out TenDlcBrandOtp
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -3453,7 +3311,7 @@ func newOrganizationsProjectsService(c *core) *OrganizationsProjectsService {
 
 // Check project slug availability
 //
-// Reports whether createProject would accept `slug` right now. Advisory: only the create itself allocates, so a caller must still handle SLUG_TAKEN. A malformed slug is rejected on shape; a reserved slug, a slug held by an active project, and a slug retired with a deleted project each answer `available: false` with a reason.
+// Reports whether createProject or updateProject would accept `slug` right now. Advisory: only the write itself takes the slug, so a caller must still handle SLUG_TAKEN. A slug they would refuse on shape, including one under 3 characters, is rejected with 422; a reserved slug and one a live project holds answer `available: false` with a reason. A deleted project's slug is available. A caller without a slug of its own omits it from createProject instead.
 func (s *OrganizationsProjectsService) CheckProjectSlugAvailability(ctx context.Context, params *CheckProjectSlugAvailabilityParams, opts ...RequestOption) (*CheckProjectSlugAvailabilityResponse, error) {
 	if params == nil {
 		params = &CheckProjectSlugAvailabilityParams{}
@@ -3491,7 +3349,7 @@ func (s *OrganizationsProjectsService) Count(ctx context.Context, params *CountP
 
 // Create project
 //
-// Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
+// Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The slug is optional: without one, it is derived from name, with a short suffix when that is taken. A sent slug is stored exactly as sent, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by another live project. Either way it is globally unique among live projects, and updateProject can change it later. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
 func (s *OrganizationsProjectsService) Create(ctx context.Context, params *CreateProjectParams, opts ...RequestOption) (*Project, error) {
 	if params == nil {
 		params = &CreateProjectParams{}
@@ -3548,19 +3406,332 @@ func (s *OrganizationsProjectsService) List(ctx context.Context, params *ListPro
 	return &out, nil
 }
 
+// OrganizationsBillingService groups the organizations.billing operations.
+type OrganizationsBillingService struct {
+	c *core
+}
+
+func newOrganizationsBillingService(c *core) *OrganizationsBillingService {
+	s := &OrganizationsBillingService{c: c}
+	return s
+}
+
+// Create an invoice payment session
+//
+// Creates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). Pass {} to use the default return URL, or { returnUrl } to override it. Direct the customer to the returned url to complete payment.
+func (s *OrganizationsBillingService) CreateOrganizationInvoicePaymentSession(ctx context.Context, params *CreateOrganizationInvoicePaymentSessionParams, opts ...RequestOption) (*BillingHostedSession, error) {
+	if params == nil {
+		params = &CreateOrganizationInvoicePaymentSessionParams{}
+	}
+	spec := newSpec("createOrganizationInvoicePaymentSession", "POST", "/v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions")
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setPath("invoiceId", params.InvoiceID)
+	if params.Body != nil {
+		spec.setJSON(params.Body)
+	}
+	var out BillingHostedSession
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create payment method setup session
+//
+// Creates a hosted payment-method setup session URL for adding or replacing the organization's card (no request body; redirect target is configured on the payment connection). Direct the customer to url, then check getOrganizationPaymentMethod to verify capture. Supply an optional Idempotency-Key header for safe retries.
+func (s *OrganizationsBillingService) CreateOrganizationPaymentMethodSession(ctx context.Context, params *CreateOrganizationPaymentMethodSessionParams, opts ...RequestOption) (*BillingHostedSession, error) {
+	if params == nil {
+		params = &CreateOrganizationPaymentMethodSessionParams{}
+	}
+	spec := newSpec("createOrganizationPaymentMethodSession", "POST", "/v1/organizations/{organizationId}/billing/payment-method/sessions")
+	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setPath("organizationId", params.OrganizationID)
+	var out BillingHostedSession
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get organization billing account
+//
+// Returns the organization's commercial billing account status: collectionMethod (charge_automatically or send_invoice), enterprise invoice agreement terms when applicable, dunning standing, purchaseEligibility, and billing timeZone. Does not modify billing.
+func (s *OrganizationsBillingService) GetOrganizationBillingAccount(ctx context.Context, params *GetOrganizationBillingAccountParams, opts ...RequestOption) (*OrganizationBillingAccount, error) {
+	if params == nil {
+		params = &GetOrganizationBillingAccountParams{}
+	}
+	spec := newSpec("getOrganizationBillingAccount", "GET", "/v1/organizations/{organizationId}/billing/account")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	var out OrganizationBillingAccount
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get organization billing email recipients
+//
+// Returns the organization's configured billing email recipients and currently resolved email addresses. Defaults to the organization Owner when unset.
+func (s *OrganizationsBillingService) GetOrganizationBillingContact(ctx context.Context, params *GetOrganizationBillingContactParams, opts ...RequestOption) (*BillingContact, error) {
+	if params == nil {
+		params = &GetOrganizationBillingContactParams{}
+	}
+	spec := newSpec("getOrganizationBillingContact", "GET", "/v1/organizations/{organizationId}/billing/contact")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	var out BillingContact
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get organization current billing period
+//
+// Returns current open billing-period charges for send_invoice organizations. Returns 404 BILLING_PERIOD_NOT_FOUND when the organization uses charge_automatically or its subscriptions do not yet share a consolidated billing period. Check getOrganizationBillingAccount for collectionMethod. Does not change billing.
+func (s *OrganizationsBillingService) GetOrganizationBillingCurrentPeriod(ctx context.Context, params *GetOrganizationBillingCurrentPeriodParams, opts ...RequestOption) (*OrganizationBillingPeriod, error) {
+	if params == nil {
+		params = &GetOrganizationBillingCurrentPeriodParams{}
+	}
+	spec := newSpec("getOrganizationBillingCurrentPeriod", "GET", "/v1/organizations/{organizationId}/billing/current-period")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	var out OrganizationBillingPeriod
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get organization billing details
+//
+// Returns the organization's invoice billing details (legal name, registration number, tax ID, address, and contact) printed under Bill to on future invoices. Unset fields are null.
+func (s *OrganizationsBillingService) GetOrganizationBillingDetails(ctx context.Context, params *GetOrganizationBillingDetailsParams, opts ...RequestOption) (*BillingDetails, error) {
+	if params == nil {
+		params = &GetOrganizationBillingDetailsParams{}
+	}
+	spec := newSpec("getOrganizationBillingDetails", "GET", "/v1/organizations/{organizationId}/billing/details")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	var out BillingDetails
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get organization billing operation
+//
+// Returns the authoritative ADS-0004 state of an asynchronous organization billing operation (such as a one-off invoice or organization fixed-charge change). Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed.
+func (s *OrganizationsBillingService) GetOrganizationBillingOperation(ctx context.Context, params *GetOrganizationBillingOperationParams, opts ...RequestOption) (*BillingOperation, error) {
+	if params == nil {
+		params = &GetOrganizationBillingOperationParams{}
+	}
+	spec := newSpec("getOrganizationBillingOperation", "GET", "/v1/organizations/{organizationId}/billing/operations/{operationId}")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setPath("operationId", params.OperationID)
+	var out BillingOperation
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get organization credit
+//
+// Returns the organization's available credit balance across credit notes, credit grants, and prepayments. Automatically offsets future subscription invoices. Does not change credit.
+func (s *OrganizationsBillingService) GetOrganizationCredit(ctx context.Context, params *GetOrganizationCreditParams, opts ...RequestOption) (*OrganizationBillingCredit, error) {
+	if params == nil {
+		params = &GetOrganizationCreditParams{}
+	}
+	spec := newSpec("getOrganizationCredit", "GET", "/v1/organizations/{organizationId}/billing/credit")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	var out OrganizationBillingCredit
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get an organization invoice
+//
+// Returns a single invoice belonging to the selected organization. Does not make a payment.
+func (s *OrganizationsBillingService) GetOrganizationInvoice(ctx context.Context, params *GetOrganizationInvoiceParams, opts ...RequestOption) (*BillingInvoice, error) {
+	if params == nil {
+		params = &GetOrganizationInvoiceParams{}
+	}
+	spec := newSpec("getOrganizationInvoice", "GET", "/v1/organizations/{organizationId}/billing/invoices/{invoiceId}")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setPath("invoiceId", params.InvoiceID)
+	var out BillingInvoice
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get organization payment method
+//
+// Returns whether the selected organization has a default card on file and its non-sensitive card metadata. For collectionMethod, enterprise contract terms, standing, and purchase eligibility, call getOrganizationBillingAccount.
+func (s *OrganizationsBillingService) GetOrganizationPaymentMethod(ctx context.Context, params *GetOrganizationPaymentMethodParams, opts ...RequestOption) (*OrganizationBillingPaymentMethod, error) {
+	if params == nil {
+		params = &GetOrganizationPaymentMethodParams{}
+	}
+	spec := newSpec("getOrganizationPaymentMethod", "GET", "/v1/organizations/{organizationId}/billing/payment-method")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	var out OrganizationBillingPaymentMethod
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get organization subscription
+//
+// Returns authoritative live state for the organization's own subscription, including plan details, overrides, held fixed charges, coupons, billing period, scheduled plan changes, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the organization holds no subscription. Does not change plans.
+func (s *OrganizationsBillingService) GetOrganizationSubscription(ctx context.Context, params *GetOrganizationSubscriptionParams, opts ...RequestOption) (*BillingSubscription, error) {
+	if params == nil {
+		params = &GetOrganizationSubscriptionParams{}
+	}
+	spec := newSpec("getOrganizationSubscription", "GET", "/v1/organizations/{organizationId}/billing/subscription")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	var out BillingSubscription
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List organization credit transactions
+//
+// Lists the organization's credit balance transactions, newest first, including credit notes issued, credit grants, invoice applications, restorations, and voids. Pass nextPageToken as pageToken to paginate. The ledger is append-only and read as a list: a transaction has no id and no route of its own, and a transaction recorded between two page reads can repeat the last row of the earlier page.
+func (s *OrganizationsBillingService) ListOrganizationCreditTransactions(ctx context.Context, params *ListOrganizationCreditTransactionsParams, opts ...RequestOption) (*ListOrganizationCreditTransactionsResponse, error) {
+	if params == nil {
+		params = &ListOrganizationCreditTransactionsParams{}
+	}
+	spec := newSpec("listOrganizationCreditTransactions", "GET", "/v1/organizations/{organizationId}/billing/credit-transactions")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
+	var out ListOrganizationCreditTransactionsResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List organization invoices
+//
+// Lists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, and nextPageToken as pageToken to paginate. Does not make a payment.
+func (s *OrganizationsBillingService) ListOrganizationInvoices(ctx context.Context, params *ListOrganizationInvoicesParams, opts ...RequestOption) (*ListOrganizationInvoicesResponse, error) {
+	if params == nil {
+		params = &ListOrganizationInvoicesParams{}
+	}
+	spec := newSpec("listOrganizationInvoices", "GET", "/v1/organizations/{organizationId}/billing/invoices")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
+	spec.addQuery("subject", params.Subject)
+	var out ListOrganizationInvoicesResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List organization payment actions
+//
+// Returns the selected organization's payments waiting on the customer's authentication (3DS), newest first, with what each pays for: a pending plan change, fixed-charge increase or one-off invoice, or an invoice such as a renewal. A plan change is not invoiced until it is paid, so its payment has no invoice number yet. Pass subject to list only the payments for the organization itself or one of its projects, and nextPageToken as pageToken to paginate. Pay an invoice to complete its payment; listing makes no payment.
+func (s *OrganizationsBillingService) ListOrganizationPaymentActions(ctx context.Context, params *ListOrganizationPaymentActionsParams, opts ...RequestOption) (*ListOrganizationPaymentActionsResponse, error) {
+	if params == nil {
+		params = &ListOrganizationPaymentActionsParams{}
+	}
+	spec := newSpec("listOrganizationPaymentActions", "GET", "/v1/organizations/{organizationId}/billing/payment-actions")
+	spec.safe = true
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
+	spec.addQuery("subject", params.Subject)
+	var out ListOrganizationPaymentActionsResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Preview an organization billing change
+//
+// Previews a fixed-charge quantity change on the organization's own subscription (such as SSO or 10DLC), returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Actual fixed-charge units are purchased or released via their owning product APIs. Including promotionCode requires billing:manage. Does not change billing.
+func (s *OrganizationsBillingService) PreviewOrganizationBillingChange(ctx context.Context, params *PreviewOrganizationBillingChangeParams, opts ...RequestOption) (*BillingChangePreview, error) {
+	if params == nil {
+		params = &PreviewOrganizationBillingChangeParams{}
+	}
+	spec := newSpec("previewOrganizationBillingChange", "POST", "/v1/organizations/{organizationId}/billing/preview")
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setJSON(params.Body)
+	var out BillingChangePreview
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Set organization billing email recipients
+//
+// Replaces the organization's billing email recipients. Each item is discriminated by type (account or email). Pass an empty list to restore the default (the Owner).
+func (s *OrganizationsBillingService) SetOrganizationBillingContact(ctx context.Context, params *SetOrganizationBillingContactParams, opts ...RequestOption) (*BillingContact, error) {
+	if params == nil {
+		params = &SetOrganizationBillingContactParams{}
+	}
+	spec := newSpec("setOrganizationBillingContact", "PUT", "/v1/organizations/{organizationId}/billing/contact")
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setJSON(params.Body)
+	var out BillingContact
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update organization billing details
+//
+// Partially updates the organization's billing details printed on future invoices. Omitted fields remain unchanged; null or empty string clears a field. Previously issued invoice PDFs are unchanged.
+func (s *OrganizationsBillingService) UpdateOrganizationBillingDetails(ctx context.Context, params *UpdateOrganizationBillingDetailsParams, opts ...RequestOption) (*BillingDetails, error) {
+	if params == nil {
+		params = &UpdateOrganizationBillingDetailsParams{}
+	}
+	spec := newSpec("updateOrganizationBillingDetails", "PATCH", "/v1/organizations/{organizationId}/billing/details")
+	spec.setPath("organizationId", params.OrganizationID)
+	spec.setJSON(params.Body)
+	var out BillingDetails
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ProjectsService groups the projects operations.
 type ProjectsService struct {
 	c            *core
 	Platforms    *ProjectsPlatformsService
-	AgentProfile *ProjectsAgentProfileService
 	Billing      *ProjectsBillingService
+	AgentProfile *ProjectsAgentProfileService
 }
 
 func newProjectsService(c *core) *ProjectsService {
 	s := &ProjectsService{c: c}
 	s.Platforms = newProjectsPlatformsService(c)
-	s.AgentProfile = newProjectsAgentProfileService(c)
 	s.Billing = newProjectsBillingService(c)
+	s.AgentProfile = newProjectsAgentProfileService(c)
 	return s
 }
 
@@ -3828,6 +3999,23 @@ func (s *ProjectsService) GetDeveloperTrace(ctx context.Context, params *GetDeve
 	return &out, nil
 }
 
+// Get the Events SQL schema
+//
+// Returns the SQL schema of the change history tables (message_events, space_events, user_events, call_events), supported queries, and limits for the selected API version.
+func (s *ProjectsService) GetEventQuerySchema(ctx context.Context, params *GetEventQuerySchemaParams, opts ...RequestOption) (*GetEventQuerySchemaResponse, error) {
+	if params == nil {
+		params = &GetEventQuerySchemaParams{}
+	}
+	spec := newSpec("getEventQuerySchema", "GET", "/v1/projects/{projectId}/events/query")
+	spec.safe = true
+	spec.setPath("projectId", params.ProjectID)
+	var out GetEventQuerySchemaResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Get a Message
 //
 // Returns one stored Message by canonical Photon Message ID on any supported contract platform. The globally unique Message ID is resolved within the authorized Project. Unsupported platform Messages are outside this collection and return MESSAGE_NOT_FOUND.
@@ -3848,40 +4036,6 @@ func (s *ProjectsService) GetMessage(ctx context.Context, params *GetMessagePara
 	return &out, nil
 }
 
-// Get metrics backfill status
-//
-// Returns historical metrics update progress. Completion reflects lastVerifiedAt; queries remain available during updates.
-func (s *ProjectsService) GetMessageMetricsBackfill(ctx context.Context, params *GetMessageMetricsBackfillParams, opts ...RequestOption) (*GetMessageMetricsBackfillResponse, error) {
-	if params == nil {
-		params = &GetMessageMetricsBackfillParams{}
-	}
-	spec := newSpec("getMessageMetricsBackfill", "GET", "/v1/projects/{projectId}/metrics/backfill")
-	spec.safe = true
-	spec.setPath("projectId", params.ProjectID)
-	var out GetMessageMetricsBackfillResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Get metrics SQL schema
-//
-// Returns the message_events and call_events SQL schema, supported queries, and limits for the selected API version.
-func (s *ProjectsService) GetMessageMetricsSqlSchema(ctx context.Context, params *GetMessageMetricsSqlSchemaParams, opts ...RequestOption) (*GetMessageMetricsSqlSchemaResponse, error) {
-	if params == nil {
-		params = &GetMessageMetricsSqlSchemaParams{}
-	}
-	spec := newSpec("getMessageMetricsSqlSchema", "GET", "/v1/projects/{projectId}/metrics/query")
-	spec.safe = true
-	spec.setPath("projectId", params.ProjectID)
-	var out GetMessageMetricsSqlSchemaResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // Get project
 //
 // Returns the identified project's settings for an authorized caller. The credential must be allowed to access that project; possession of an unrelated project's key does not provide access. Missing and deleted projects are reported through the documented error responses.
@@ -3893,6 +4047,24 @@ func (s *ProjectsService) Get(ctx context.Context, params *GetProjectParams, opt
 	spec.safe = true
 	spec.setPath("projectId", params.ProjectID)
 	var out Project
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get project API key
+//
+// Returns the identified key on the selected project. Revoked and expired keys are returned too: revokedAt and expiresAt tell them apart from a live key. The response contains key metadata and permissions, never the secret value.
+func (s *ProjectsService) GetProjectApiKey(ctx context.Context, params *GetProjectApiKeyParams, opts ...RequestOption) (*ApiKey, error) {
+	if params == nil {
+		params = &GetProjectApiKeyParams{}
+	}
+	spec := newSpec("getProjectApiKey", "GET", "/v1/projects/{projectId}/api-keys/{apiKeyId}")
+	spec.safe = true
+	spec.setPath("apiKeyId", params.APIKeyID)
+	spec.setPath("projectId", params.ProjectID)
+	var out ApiKey
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -4003,7 +4175,7 @@ func (s *ProjectsService) ListAttachments(ctx context.Context, params *ListAttac
 
 // List Developer OTel log records
 //
-// Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+// Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order; records that tie on all three keep the same order on every call. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken.
 func (s *ProjectsService) ListDeveloperOtelLogs(ctx context.Context, params *ListDeveloperOtelLogsParams, opts ...RequestOption) (*ListDeveloperOtelLogsResponse, error) {
 	if params == nil {
 		params = &ListDeveloperOtelLogsParams{}
@@ -4018,8 +4190,8 @@ func (s *ProjectsService) ListDeveloperOtelLogs(ctx context.Context, params *Lis
 	spec.addQuery("bodyContains", params.BodyContains)
 	spec.addQuery("traceId", params.TraceID)
 	spec.addQuery("spanId", params.SpanID)
-	spec.addQuery("limit", params.Limit)
-	spec.addQuery("offset", params.Offset)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
 	var out ListDeveloperOtelLogsResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4029,7 +4201,7 @@ func (s *ProjectsService) ListDeveloperOtelLogs(ctx context.Context, params *Lis
 
 // List Developer traces
 //
-// Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+// Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken.
 func (s *ProjectsService) ListDeveloperTraces(ctx context.Context, params *ListDeveloperTracesParams, opts ...RequestOption) (*ListDeveloperTracesResponse, error) {
 	if params == nil {
 		params = &ListDeveloperTracesParams{}
@@ -4048,8 +4220,8 @@ func (s *ProjectsService) ListDeveloperTraces(ctx context.Context, params *ListD
 	spec.addQuery("status", params.Status)
 	spec.addQuery("type", params.Type)
 	spec.addQuery("minimumDurationMs", params.MinimumDurationMs)
-	spec.addQuery("limit", params.Limit)
-	spec.addQuery("offset", params.Offset)
+	spec.addQuery("pageSize", params.PageSize)
+	spec.addQuery("pageToken", params.PageToken)
 	var out ListDeveloperTracesResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4259,19 +4431,36 @@ func (s *ProjectsService) MarkMessageRead(ctx context.Context, params *MarkMessa
 	return &out, nil
 }
 
-// Query metrics
+// Query Developer OTel data
 //
-// Runs one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.
-//
-// parameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total.
-func (s *ProjectsService) QueryMessageMetrics(ctx context.Context, params *QueryMessageMetricsParams, opts ...RequestOption) (*QueryMessageMetricsResponse, error) {
+// Executes one parameterized, read-only ClickHouse SELECT statement against the current Project's telemetry tables (otel_logs, otel_traces) and hourly rollup views (otel_request_hours, otel_delivery_duration_hours, otel_delivery_count_hours), plus the cluster-wide otel_rollup_hours completion watermark view. Supports non-recursive CTEs, subqueries, JOINs, and UNION; SELECT without FROM remains disabled, as do GLOBAL, ASOF, and PASTE JOIN. Every tenant source is subject to the authorized Project's Row Policies; otel_rollup_hours carries no tenant data. This advanced endpoint supplements the basic resource endpoints.
+func (s *ProjectsService) QueryDeveloperOtel(ctx context.Context, params *QueryDeveloperOtelParams, opts ...RequestOption) (*QueryDeveloperOtelResponse, error) {
 	if params == nil {
-		params = &QueryMessageMetricsParams{}
+		params = &QueryDeveloperOtelParams{}
 	}
-	spec := newSpec("queryMessageMetrics", "POST", "/v1/projects/{projectId}/metrics/query")
+	spec := newSpec("queryDeveloperOtel", "POST", "/v1/projects/{projectId}/developer/otel/query")
 	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
-	var out QueryMessageMetricsResponse
+	var out QueryDeveloperOtelResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Query events
+//
+// Runs one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.
+//
+// parameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total.
+func (s *ProjectsService) QueryEvents(ctx context.Context, params *QueryEventsParams, opts ...RequestOption) (*QueryEventsResponse, error) {
+	if params == nil {
+		params = &QueryEventsParams{}
+	}
+	spec := newSpec("queryEvents", "POST", "/v1/projects/{projectId}/events/query")
+	spec.setPath("projectId", params.ProjectID)
+	spec.setJSON(params.Body)
+	var out QueryEventsResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -4298,15 +4487,15 @@ func (s *ProjectsService) RetryWebhookDelivery(ctx context.Context, params *Retr
 
 // Revoke project API key
 //
-// Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret.
-func (s *ProjectsService) RevokeProjectApiKey(ctx context.Context, params *RevokeProjectApiKeyParams, opts ...RequestOption) (*ProjectApiKeyResponse, error) {
+// Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. A key whose managedBy is set is revoked only by that service and returns 409 API_KEY_MANAGED.
+func (s *ProjectsService) RevokeProjectApiKey(ctx context.Context, params *RevokeProjectApiKeyParams, opts ...RequestOption) (*ApiKey, error) {
 	if params == nil {
 		params = &RevokeProjectApiKeyParams{}
 	}
 	spec := newSpec("revokeProjectApiKey", "DELETE", "/v1/projects/{projectId}/api-keys/{apiKeyId}")
 	spec.setPath("apiKeyId", params.APIKeyID)
 	spec.setPath("projectId", params.ProjectID)
-	var out ProjectApiKeyResponse
+	var out ApiKey
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -4390,7 +4579,7 @@ func (s *ProjectsService) ShareSpaceProfile(ctx context.Context, params *ShareSp
 
 // Update project
 //
-// Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted.
+// Updates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted.
 func (s *ProjectsService) Update(ctx context.Context, params *UpdateProjectParams, opts ...RequestOption) (*Project, error) {
 	if params == nil {
 		params = &UpdateProjectParams{}
@@ -4405,10 +4594,10 @@ func (s *ProjectsService) Update(ctx context.Context, params *UpdateProjectParam
 	return &out, nil
 }
 
-// Update project API key permissions
+// Update project API key
 //
-// Replaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding.
-func (s *ProjectsService) UpdateProjectApiKey(ctx context.Context, params *UpdateProjectApiKeyParams, opts ...RequestOption) (*ProjectApiKeyResponse, error) {
+// Renames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED.
+func (s *ProjectsService) UpdateProjectApiKey(ctx context.Context, params *UpdateProjectApiKeyParams, opts ...RequestOption) (*ApiKey, error) {
 	if params == nil {
 		params = &UpdateProjectApiKeyParams{}
 	}
@@ -4416,7 +4605,7 @@ func (s *ProjectsService) UpdateProjectApiKey(ctx context.Context, params *Updat
 	spec.setPath("apiKeyId", params.APIKeyID)
 	spec.setPath("projectId", params.ProjectID)
 	spec.setJSON(params.Body)
-	var out ProjectApiKeyResponse
+	var out ApiKey
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -4730,7 +4919,7 @@ func (s *ProjectsPlatformsService) DeleteVoiceProfile(ctx context.Context, param
 
 // Delete Voice inbound configuration
 //
-// Removes a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Requires platforms:write bound to the path project.
+// Removes a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Removing a destination that is already absent changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
 func (s *ProjectsPlatformsService) DeleteVoiceProfileInbound(ctx context.Context, params *DeleteVoiceProfileInboundParams, opts ...RequestOption) (*VoiceProfileInboundConfiguration, error) {
 	if params == nil {
 		params = &DeleteVoiceProfileInboundParams{}
@@ -5357,7 +5546,7 @@ func (s *ProjectsPlatformsService) ReleaseWhatsappSharedLineAssignment(ctx conte
 
 // Replace Voice inbound configuration
 //
-// Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. Requires platforms:write bound to the path project.
+// Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
 func (s *ProjectsPlatformsService) ReplaceVoiceProfileInbound(ctx context.Context, params *ReplaceVoiceProfileInboundParams, opts ...RequestOption) (*VoiceProfileInboundConfiguration, error) {
 	if params == nil {
 		params = &ReplaceVoiceProfileInboundParams{}
@@ -5462,7 +5651,7 @@ func (s *ProjectsPlatformsService) UpdateVoiceProfile(ctx context.Context, param
 
 // Update Voice inbound configuration
 //
-// Updates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. Requires platforms:write bound to the path project.
+// Updates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. A request whose fields all match what is stored changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
 func (s *ProjectsPlatformsService) UpdateVoiceProfileInbound(ctx context.Context, params *UpdateVoiceProfileInboundParams, opts ...RequestOption) (*VoiceProfileInboundConfiguration, error) {
 	if params == nil {
 		params = &UpdateVoiceProfileInboundParams{}
@@ -5592,6 +5781,158 @@ func (s *ProjectsPlatformsImessageAssignmentsService) Release(ctx context.Contex
 	return &out, nil
 }
 
+// ProjectsBillingService groups the projects.billing operations.
+type ProjectsBillingService struct {
+	c *core
+}
+
+func newProjectsBillingService(c *core) *ProjectsBillingService {
+	s := &ProjectsBillingService{c: c}
+	return s
+}
+
+// Change a project subscription's plan
+//
+// Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry.
+func (s *ProjectsBillingService) ChangeProjectSubscriptionPlan(ctx context.Context, params *ChangeProjectSubscriptionPlanParams, opts ...RequestOption) (*BillingOperation, error) {
+	if params == nil {
+		params = &ChangeProjectSubscriptionPlanParams{}
+	}
+	spec := newSpec("changeProjectSubscriptionPlan", "POST", "/v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan")
+	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setPath("projectId", params.ProjectID)
+	spec.setPath("subscriptionId", params.SubscriptionID)
+	spec.setJSON(params.Body)
+	var out BillingOperation
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get a billing plan
+//
+// Returns a single published billing plan by its id. No authentication is required. Reading the catalog does not change billing.
+func (s *ProjectsBillingService) GetBillingPlan(ctx context.Context, params *GetBillingPlanParams, opts ...RequestOption) (*BillingPlan, error) {
+	if params == nil {
+		params = &GetBillingPlanParams{}
+	}
+	spec := newSpec("getBillingPlan", "GET", "/v1/billing/plans/{planId}")
+	spec.safe = true
+	spec.setPath("planId", params.PlanID)
+	var out BillingPlan
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get project billing operation
+//
+// Returns the authoritative ADS-0004 state of an asynchronous project billing operation. Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed.
+func (s *ProjectsBillingService) GetProjectBillingOperation(ctx context.Context, params *GetProjectBillingOperationParams, opts ...RequestOption) (*BillingOperation, error) {
+	if params == nil {
+		params = &GetProjectBillingOperationParams{}
+	}
+	spec := newSpec("getProjectBillingOperation", "GET", "/v1/projects/{projectId}/billing/operations/{operationId}")
+	spec.safe = true
+	spec.setPath("projectId", params.ProjectID)
+	spec.setPath("operationId", params.OperationID)
+	var out BillingOperation
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get project billing usage
+//
+// Returns the current billing-period metered usage of each subscription the project holds: its period, accrued cost, and usage per metric. Optionally filter by category. Requires project:read_usage. Does not modify billing.
+func (s *ProjectsBillingService) GetProjectBillingUsage(ctx context.Context, params *GetProjectBillingUsageParams, opts ...RequestOption) (*GetProjectBillingUsageResponse, error) {
+	if params == nil {
+		params = &GetProjectBillingUsageParams{}
+	}
+	spec := newSpec("getProjectBillingUsage", "GET", "/v1/projects/{projectId}/billing/usage")
+	spec.safe = true
+	spec.setPath("projectId", params.ProjectID)
+	spec.addQuery("category", params.Category)
+	var out GetProjectBillingUsageResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get a project subscription
+//
+// Returns the authoritative live state of one of the project's subscriptions: the summary fields plus active plan terms, overrides, held fixed charges, coupons, billing period, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the project holds no such subscription. Requires project:read_billing.
+func (s *ProjectsBillingService) GetProjectSubscription(ctx context.Context, params *GetProjectSubscriptionParams, opts ...RequestOption) (*BillingSubscription, error) {
+	if params == nil {
+		params = &GetProjectSubscriptionParams{}
+	}
+	spec := newSpec("getProjectSubscription", "GET", "/v1/projects/{projectId}/billing/subscriptions/{subscriptionId}")
+	spec.safe = true
+	spec.setPath("projectId", params.ProjectID)
+	spec.setPath("subscriptionId", params.SubscriptionID)
+	var out BillingSubscription
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List billing plans
+//
+// Lists published public billing plans. Optionally filter by category. No authentication is required. Reading the catalog does not change billing.
+func (s *ProjectsBillingService) ListBillingPlans(ctx context.Context, params *ListBillingPlansParams, opts ...RequestOption) (*ListBillingPlansResponse, error) {
+	if params == nil {
+		params = &ListBillingPlansParams{}
+	}
+	spec := newSpec("listBillingPlans", "GET", "/v1/billing/plans")
+	spec.safe = true
+	spec.addQuery("category", params.Category)
+	var out ListBillingPlansResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List project subscriptions
+//
+// Lists a summary of each subscription the project holds, from low-latency snapshots: the plan held, the feature entitlements in effect, the payer's standing, and a scheduled plan change. For pricing, held fixed charges, coupons, and the billing period, read the subscription by id with getProjectSubscription. Requires project:read_usage.
+func (s *ProjectsBillingService) ListProjectSubscriptions(ctx context.Context, params *ListProjectSubscriptionsParams, opts ...RequestOption) (*ListProjectSubscriptionsResponse, error) {
+	if params == nil {
+		params = &ListProjectSubscriptionsParams{}
+	}
+	spec := newSpec("listProjectSubscriptions", "GET", "/v1/projects/{projectId}/billing/subscriptions")
+	spec.safe = true
+	spec.setPath("projectId", params.ProjectID)
+	var out ListProjectSubscriptionsResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Preview a project billing change
+//
+// Previews a plan change (type: plan_change) or fixed-charge quantity change (type: fixed_charge) on one of the project's subscriptions, named by subscriptionId, returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Execute plan changes with changeProjectSubscriptionPlan; fixed-charge units (such as dedicated lines and phone numbers) are purchased or released via their owning product APIs. Including promotionCode requires project:manage_billing. Does not modify billing.
+func (s *ProjectsBillingService) PreviewProjectBillingChange(ctx context.Context, params *PreviewProjectBillingChangeParams, opts ...RequestOption) (*BillingChangePreview, error) {
+	if params == nil {
+		params = &PreviewProjectBillingChangeParams{}
+	}
+	spec := newSpec("previewProjectBillingChange", "POST", "/v1/projects/{projectId}/billing/preview")
+	spec.setPath("projectId", params.ProjectID)
+	spec.setJSON(params.Body)
+	var out BillingChangePreview
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ProjectsAgentProfileService groups the projects.agentProfile operations.
 type ProjectsAgentProfileService struct {
 	c *core
@@ -5686,85 +6027,6 @@ func (s *ProjectsAgentProfileService) Update(ctx context.Context, params *Update
 	return &out, nil
 }
 
-// ProjectsBillingService groups the projects.billing operations.
-type ProjectsBillingService struct {
-	c *core
-}
-
-func newProjectsBillingService(c *core) *ProjectsBillingService {
-	s := &ProjectsBillingService{c: c}
-	return s
-}
-
-// Get billing operation
-//
-// Returns the authoritative state of a billing operation belonging to the selected project. Use it to recover or poll a plan-change request until the operation reaches success or failure. An accepted request is not evidence that the plan change has completed.
-func (s *ProjectsBillingService) GetOperation(ctx context.Context, params *GetBillingOperationParams, opts ...RequestOption) (*BillingOperation, error) {
-	if params == nil {
-		params = &GetBillingOperationParams{}
-	}
-	spec := newSpec("getBillingOperation", "GET", "/v1/projects/{projectId}/billing/operations/{operationId}")
-	spec.safe = true
-	spec.setPath("projectId", params.ProjectID)
-	spec.setPath("operationId", params.OperationID)
-	var out BillingOperation
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Get project billing overview
-//
-// Returns the selected project's plan information, entitlements and current billing-period usage. This operation reads project billing state; it does not change plans or the payer's payment method. Organization-level plans are available through the organization billing overview.
-func (s *ProjectsBillingService) GetOverview(ctx context.Context, params *GetBillingOverviewParams, opts ...RequestOption) (*GetBillingOverviewResponse, error) {
-	if params == nil {
-		params = &GetBillingOverviewParams{}
-	}
-	spec := newSpec("getBillingOverview", "GET", "/v1/projects/{projectId}/billing")
-	spec.safe = true
-	spec.setPath("projectId", params.ProjectID)
-	var out GetBillingOverviewResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// List billing plans
-//
-// Lists the billing plan catalog, grouped by their public plan-metadata type. Use the returned plan information when choosing the category and planCode for a plan change. The catalog is the same for every project, and reading it does not purchase a plan.
-func (s *ProjectsBillingService) ListBillingPlans(ctx context.Context, params *ListBillingPlansParams, opts ...RequestOption) (*ListBillingPlansResponse, error) {
-	if params == nil {
-		params = &ListBillingPlansParams{}
-	}
-	spec := newSpec("listBillingPlans", "GET", "/v1/projects/{projectId}/billing/plans")
-	spec.safe = true
-	spec.setPath("projectId", params.ProjectID)
-	var out ListBillingPlansResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// List project subscriptions
-//
-// Lists the plan each of the selected project's categories holds, with its price and the payer's standing. It suits showing a project's plan wherever projects are listed; the billing overview adds billing periods, fixed charges, entitlements and usage.
-func (s *ProjectsBillingService) ListProjectSubscriptions(ctx context.Context, params *ListProjectSubscriptionsParams, opts ...RequestOption) (*ListProjectSubscriptionsResponse, error) {
-	if params == nil {
-		params = &ListProjectSubscriptionsParams{}
-	}
-	spec := newSpec("listProjectSubscriptions", "GET", "/v1/projects/{projectId}/billing/subscriptions")
-	spec.safe = true
-	spec.setPath("projectId", params.ProjectID)
-	var out ListProjectSubscriptionsResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // AccountService groups the account operations.
 type AccountService struct {
 	c *core
@@ -5777,14 +6039,12 @@ func newAccountService(c *core) *AccountService {
 
 // Commit profile picture
 //
-// Commits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account.
+// Commits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account.
 func (s *AccountService) CommitProfilePicture(ctx context.Context, params *CommitAccountProfilePictureParams, opts ...RequestOption) (*Account, error) {
 	if params == nil {
 		params = &CommitAccountProfilePictureParams{}
 	}
 	spec := newSpec("commitAccountProfilePicture", "PUT", "/v1/account/profile-picture")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setJSON(params.Body)
 	var out Account
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -5811,7 +6071,7 @@ func (s *AccountService) CreateProfilePictureUpload(ctx context.Context, params 
 
 // Create Account Service Key
 //
-// Creates a service key for the authenticated account with the supplied name and optional expiresAt. Returns key metadata and a one-time credential; store the credential securely because it cannot be retrieved through the listing endpoint. These credentials act as the account and must not be distributed as project-scoped keys. Supply the required Idempotency-Key header.
+// Creates a service key for the authenticated account with the supplied name and optional expiresAt. Returns 201 with key metadata and a one-time credential on creation; store the credential securely because a replay with the same Idempotency-Key returns secret set to null, the listing endpoint never returns credentials, and a client that lost the first response—including when the initial request times out on the server after the key commits—must revoke or recreate the credential. Completed Idempotency-Key outcomes are retained for 24 hours from completion without sliding on retries. A same-key retry sent after the key's own expiresAt has passed returns 400 instead of the replayed 201, because expiresAt is validated before execution. These credentials act as the account and must not be distributed as project-scoped keys.
 func (s *AccountService) CreateAccountServiceKey(ctx context.Context, params *CreateAccountServiceKeyParams, opts ...RequestOption) (*CreateAccountServiceKeyResponse, error) {
 	if params == nil {
 		params = &CreateAccountServiceKeyParams{}
@@ -5902,14 +6162,9 @@ func (s *AccountService) ListOAuthGrants(ctx context.Context, params *ListOAuthG
 
 // Remove profile picture
 //
-// Removes the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture. Supply the required Idempotency-Key header.
-func (s *AccountService) ResetProfilePicture(ctx context.Context, params *ResetAccountProfilePictureParams, opts ...RequestOption) (*Account, error) {
-	if params == nil {
-		params = &ResetAccountProfilePictureParams{}
-	}
+// Removes the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture.
+func (s *AccountService) ResetProfilePicture(ctx context.Context, opts ...RequestOption) (*Account, error) {
 	spec := newSpec("resetAccountProfilePicture", "DELETE", "/v1/account/profile-picture")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	var out Account
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -5919,14 +6174,12 @@ func (s *AccountService) ResetProfilePicture(ctx context.Context, params *ResetA
 
 // Revoke Account Service Key
 //
-// Revokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key. Supply the required Idempotency-Key header.
+// Revokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key.
 func (s *AccountService) RevokeAccountServiceKey(ctx context.Context, params *RevokeAccountServiceKeyParams, opts ...RequestOption) (*RevokeAccountServiceKeyResponse, error) {
 	if params == nil {
 		params = &RevokeAccountServiceKeyParams{}
 	}
 	spec := newSpec("revokeAccountServiceKey", "DELETE", "/v1/account/service-keys/{serviceKeyId}")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("serviceKeyId", params.ServiceKeyID)
 	var out RevokeAccountServiceKeyResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -5949,14 +6202,12 @@ func (s *AccountService) RevokeOAuthGrant(ctx context.Context, params *RevokeOAu
 
 // Update account
 //
-// Updates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header.
+// Updates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations.
 func (s *AccountService) Update(ctx context.Context, params *UpdateAccountParams, opts ...RequestOption) (*Account, error) {
 	if params == nil {
 		params = &UpdateAccountParams{}
 	}
 	spec := newSpec("updateAccount", "PATCH", "/v1/account")
-	spec.idempotent = true
-	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setJSON(params.Body)
 	var out Account
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
@@ -6013,7 +6264,7 @@ func (s *AuthService) CreateOrganizationSsoPortalLink(ctx context.Context, param
 
 // Disable organization SSO
 //
-// Deletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run.
+// Deletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run; completed outcomes are retained for a non-sliding 24-hour window.
 func (s *AuthService) DisableOrganizationSso(ctx context.Context, params *DisableOrganizationSsoParams, opts ...RequestOption) (*OrganizationSsoConfiguration, error) {
 	if params == nil {
 		params = &DisableOrganizationSsoParams{}
@@ -6158,6 +6409,51 @@ func (s *AuthDeviceService) Token(ctx context.Context, params *DeviceTokenParams
 	spec := newSpec("deviceToken", "POST", "/v1/auth/device/token")
 	spec.setJSON(params.Body)
 	var out DeviceTokenResponse
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SystemService groups the system operations.
+type SystemService struct {
+	c *core
+}
+
+func newSystemService(c *core) *SystemService {
+	s := &SystemService{c: c}
+	return s
+}
+
+// Get an event type's reader schema
+//
+// Returns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body.
+func (s *SystemService) GetEventTypeSchema(ctx context.Context, params *GetEventTypeSchemaParams, opts ...RequestOption) (*WebhookEventSchema, error) {
+	if params == nil {
+		params = &GetEventTypeSchemaParams{}
+	}
+	spec := newSpec("getEventTypeSchema", "GET", "/v1/event-types/{eventType}/schema")
+	spec.safe = true
+	spec.setPath("eventType", params.EventType)
+	spec.addQuery("apiVersion", params.APIVersion)
+	var out WebhookEventSchema
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List event types
+//
+// Lists the events for the selected payload date; GET /v1/event-types/{eventType}/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body.
+func (s *SystemService) ListEventTypes(ctx context.Context, params *ListEventTypesParams, opts ...RequestOption) (*ListEventTypesResponse, error) {
+	if params == nil {
+		params = &ListEventTypesParams{}
+	}
+	spec := newSpec("listEventTypes", "GET", "/v1/event-types")
+	spec.safe = true
+	spec.addQuery("apiVersion", params.APIVersion)
+	var out ListEventTypesResponse
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}

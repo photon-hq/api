@@ -6,7 +6,7 @@ description: "Disable organization SSO: disableOrganizationSso in the TypeScript
 
 `POST /v1/auth/organizations/{organizationId}/sso/disable`
 
-Deletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run.
+Deletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run; completed outcomes are retained for a non-sliding 24-hour window.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.auth.disable_organization_sso(input: DisableOrganizationSsoInput, *, opti
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.disable_organization_sso(idempotency_key: String, organization_id: String, body: &types::DisableOrganizationSsoRequest).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<DisableOrganizationSsoError>>
+client.disable_organization_sso(organization_id: String, params: Option<DisableOrganizationSsoParams>, body: &types::DisableOrganizationSsoRequest).await -> Result<ResponseValue<types::OrganizationSsoConfiguration>, Error<DisableOrganizationSsoError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.auth.disableOrganizationSso({
   path: {
     organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     expectedVersion: "0",
   },
@@ -63,9 +60,6 @@ result = photon.auth.disable_organization_sso(
         "path": {
             "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "expectedVersion": "0",
         },
@@ -82,8 +76,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .disable_organization_sso(
-        "idempotencyKey".to_owned(),
         "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "expectedVersion": "0",
         }))?,
@@ -111,7 +105,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Auth.DisableOrganizationSso(ctx, &photonapi.DisableOrganizationSsoParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
 	Body: body,
 })
@@ -154,7 +147,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 

@@ -6,7 +6,7 @@ description: "Subscribe to organization SSO: subscribeSso in the TypeScript, Pyt
 
 `POST /v1/organizations/{organizationId}/sso/subscription`
 
-Starts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header.
+Starts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.subscribe_sso(input: SubscribeSsoInput, *, options: Request
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.subscribe_sso(idempotency_key: String, organization_id: String, body: &types::SubscribeSsoRequest).await -> Result<ResponseValue<types::SubscribeSsoResponse>, Error<SubscribeSsoError>>
+client.subscribe_sso(organization_id: String, params: Option<SubscribeSsoParams>, body: &types::SubscribeSsoRequest).await -> Result<ResponseValue<types::SubscribeSsoResponse>, Error<SubscribeSsoError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -41,9 +41,6 @@ const photon = new Photon({
 const result = await photon.organizations.subscribeSso({
   path: {
     organizationId: "organizationId",
-  },
-  headers: {
-    idempotencyKey: "idempotencyKey",
   },
   body: {
     expectedAmount: "expectedAmount",
@@ -65,9 +62,6 @@ result = photon.organizations.subscribe_sso(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "expectedAmount": "expectedAmount",
             "expectedCurrency": "exp",
@@ -86,8 +80,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .subscribe_sso(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "expectedAmount": "expectedAmount",
             "expectedCurrency": "exp",
@@ -119,7 +113,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.SubscribeSso(ctx, &photonapi.SubscribeSsoParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	Body: body,
 })
@@ -146,7 +139,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
