@@ -134,7 +134,11 @@ Message origin: received or dispatched, including later delivery outcomes
 </ParamField>
 
 <ParamField query="excludeContentTypes" type={"string"}>
-Comma-separated content types to exclude from resource-scoped Message lists and counts. Requires resourceId. A group is excluded when group is selected or all of its parts are excluded; retained Messages are unchanged. Supported values: attachment, group, message.delete, message.read, message.update, poll, poll.update, poll.vote, reaction, space.background.update, space.participants.update, space.profile.share, space.typing.update, text, voice.
+Comma-separated content types to exclude from resource-scoped Message lists and counts. Requires resourceId. A group is excluded when group is selected or all of its parts are excluded; retained Messages are unchanged. Supported values: app, attachment, group, location.request, message.delete, message.read, message.update, poll, poll.vote, profile, reaction, space.background.update, space.profile.share, space.typing.update, sticker, text, typing, voice.
+</ParamField>
+
+<ParamField query="includeDeleted" type={"boolean"}>
+Whether soft-deleted Messages (deletedAt is non-null) are included. Defaults to true.
 </ParamField>
 
 <ParamField query="perspectiveUserId" type={"string"}>

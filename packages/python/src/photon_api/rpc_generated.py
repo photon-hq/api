@@ -25,6 +25,34 @@ class AcceptOrganizationInvitationInput(BaseModel):
     headers: AcceptOrganizationInvitationHeader | None = None
 
 
+class AddSpaceParticipantPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    id: str = Field(alias="id")
+    space_id: str = Field(alias="spaceId")
+
+
+class AddSpaceParticipantQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    actor_id: str | MISSING = Field(default=MISSING, alias="actorId")
+
+
+class AddSpaceParticipantHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
+
+
+class AddSpaceParticipantInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.AddSpaceParticipantRequest
+    path: AddSpaceParticipantPath
+    query: AddSpaceParticipantQuery | None = None
+    headers: AddSpaceParticipantHeader | None = None
+
+
 class AssignSmsLineCampaignPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -299,6 +327,7 @@ class CountMessagesQuery(BaseModel):
     created_since: str | MISSING = Field(default=MISSING, alias="createdSince")
     direction: models.MessageDirection | MISSING = Field(default=MISSING, alias="direction")
     exclude_content_types: str | MISSING = Field(default=MISSING, alias="excludeContentTypes")
+    include_deleted: bool | MISSING = Field(default=MISSING, alias="includeDeleted")
     perspective_user_id: str | MISSING = Field(default=MISSING, alias="perspectiveUserId")
     platform: models.Platform | MISSING = Field(default=MISSING, alias="platform")
     resource_id: str | MISSING = Field(default=MISSING, alias="resourceId")
@@ -590,6 +619,12 @@ class CreateOrGetSpacePath(BaseModel):
     id: str = Field(alias="id")
 
 
+class CreateOrGetSpaceQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    actor_id: str | MISSING = Field(default=MISSING, alias="actorId")
+
+
 class CreateOrGetSpaceHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -601,6 +636,7 @@ class CreateOrGetSpaceInput(BaseModel):
 
     body: models.CreateOrGetSpaceRequest
     path: CreateOrGetSpacePath
+    query: CreateOrGetSpaceQuery | None = None
     headers: CreateOrGetSpaceHeader | None = None
 
 
@@ -855,6 +891,19 @@ class CreateWhatsappVoipSenderInput(BaseModel):
 
 class DeleteAccountInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+
+class DeleteMessagePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    id: str = Field(alias="id")
+    message_id: str = Field(alias="messageId")
+
+
+class DeleteMessageInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: DeleteMessagePath
 
 
 class DeleteOrganizationOauthClientPath(BaseModel):
@@ -1588,6 +1637,27 @@ class GetSpaceInput(BaseModel):
     headers: GetSpaceHeader | None = None
 
 
+class GetSpaceParticipantPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    id: str = Field(alias="id")
+    space_id: str = Field(alias="spaceId")
+    user_id: str = Field(alias="userId")
+
+
+class GetSpaceParticipantHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    if_none_match: str | MISSING = Field(default=MISSING, alias="if-none-match")
+
+
+class GetSpaceParticipantInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetSpaceParticipantPath
+    headers: GetSpaceParticipantHeader | None = None
+
+
 class GetSsoSubscriptionPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -1955,6 +2025,7 @@ class ListMessagesQuery(BaseModel):
     created_since: str | MISSING = Field(default=MISSING, alias="createdSince")
     direction: models.MessageDirection | MISSING = Field(default=MISSING, alias="direction")
     exclude_content_types: str | MISSING = Field(default=MISSING, alias="excludeContentTypes")
+    include_deleted: bool | MISSING = Field(default=MISSING, alias="includeDeleted")
     order: models.SortOrder | MISSING = Field(default=MISSING, alias="order")
     order_by: models.TimestampOrderBy | MISSING = Field(default=MISSING, alias="orderBy")
     page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
@@ -2625,24 +2696,31 @@ class ListWhatsappSharedLineAssignmentsInput(BaseModel):
     query: ListWhatsappSharedLineAssignmentsQuery | None = None
 
 
-class MarkMessageReadPath(BaseModel):
+class MarkSpaceReadPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     id: str = Field(alias="id")
-    message_id: str = Field(alias="messageId")
+    space_id: str = Field(alias="spaceId")
 
 
-class MarkMessageReadHeader(BaseModel):
+class MarkSpaceReadQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    actor_id: str | MISSING = Field(default=MISSING, alias="actorId")
+
+
+class MarkSpaceReadHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
-class MarkMessageReadInput(BaseModel):
+class MarkSpaceReadInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    path: MarkMessageReadPath
-    headers: MarkMessageReadHeader | None = None
+    path: MarkSpaceReadPath
+    query: MarkSpaceReadQuery | None = None
+    headers: MarkSpaceReadHeader | None = None
 
 
 class PreviewOrganizationBillingChangePath(BaseModel):
@@ -2865,6 +2943,27 @@ class RemoveOrganizationMemberInput(BaseModel):
 
     body: models.RemoveOrganizationMemberRequest
     path: RemoveOrganizationMemberPath
+
+
+class RemoveSpaceParticipantPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    id: str = Field(alias="id")
+    space_id: str = Field(alias="spaceId")
+    user_id: str = Field(alias="userId")
+
+
+class RemoveSpaceParticipantQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    actor_id: str | MISSING = Field(default=MISSING, alias="actorId")
+
+
+class RemoveSpaceParticipantInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: RemoveSpaceParticipantPath
+    query: RemoveSpaceParticipantQuery | None = None
 
 
 class ReplaceVoiceProfileInboundPath(BaseModel):
@@ -3183,34 +3282,6 @@ class SetOrganizationBillingContactInput(BaseModel):
     path: SetOrganizationBillingContactPath
 
 
-class SetSpaceTypingPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    id: str = Field(alias="id")
-    space_id: str = Field(alias="spaceId")
-
-
-class SetSpaceTypingInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    body: models.SetSpaceTypingRequest
-    path: SetSpaceTypingPath
-
-
-class ShareSpaceProfilePath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    id: str = Field(alias="id")
-    space_id: str = Field(alias="spaceId")
-
-
-class ShareSpaceProfileInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    body: models.ShareSpaceProfileRequest
-    path: ShareSpaceProfilePath
-
-
 class SubscribeSsoPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -3471,6 +3542,34 @@ class UpdateServiceIdentityInput(BaseModel):
     path: UpdateServiceIdentityPath
 
 
+class UpdateSpacePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    id: str = Field(alias="id")
+    space_id: str = Field(alias="spaceId")
+
+
+class UpdateSpaceQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    actor_id: str | MISSING = Field(default=MISSING, alias="actorId")
+
+
+class UpdateSpaceHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
+
+
+class UpdateSpaceInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.UpdateSpaceRequest
+    path: UpdateSpacePath
+    query: UpdateSpaceQuery | None = None
+    headers: UpdateSpaceHeader | None = None
+
+
 class UpdateTenDlcBrandPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -3626,6 +3725,21 @@ _OP_ACCEPT_ORGANIZATION_INVITATION = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.AcceptOrganizationInvitationResponse),
+    },
+)
+
+_OP_ADD_SPACE_PARTICIPANT = OperationSpec(
+    operation_id="addSpaceParticipant",
+    method="POST",
+    path="/v1/projects/{id}/spaces/{spaceId}/participants",
+    safe=False,
+    idempotency_key_required=False,
+    idempotent=True,
+    request_media_type="application/json",
+    accept_media_types=("application/problem+json",),
+    success_responses={
+        "202": None,
+        "204": None,
     },
 )
 
@@ -4157,6 +4271,7 @@ _OP_CREATE_OR_GET_SPACE = OperationSpec(
     success_responses={
         "200": TypeAdapter(models.PlatformSpace),
         "201": TypeAdapter(models.PlatformSpace),
+        "202": None,
     },
 )
 
@@ -4395,6 +4510,19 @@ _OP_DELETE_ACCOUNT = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.Account),
+    },
+)
+
+_OP_DELETE_MESSAGE = OperationSpec(
+    operation_id="deleteMessage",
+    method="DELETE",
+    path="/v1/projects/{id}/messages/{messageId}",
+    safe=False,
+    idempotency_key_required=False,
+    accept_media_types=("application/problem+json",),
+    success_responses={
+        "202": None,
+        "204": None,
     },
 )
 
@@ -5201,6 +5329,22 @@ _OP_GET_SPACE = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.PlatformSpace),
+        "304": None,
+    },
+)
+
+_OP_GET_SPACE_PARTICIPANT = OperationSpec(
+    operation_id="getSpaceParticipant",
+    method="GET",
+    path="/v1/projects/{id}/spaces/{spaceId}/participants/{userId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.PlatformUser),
         "304": None,
     },
 )
@@ -6063,19 +6207,17 @@ _OP_LIST_WHATSAPP_SHARED_LINE_ASSIGNMENTS = OperationSpec(
     },
 )
 
-_OP_MARK_MESSAGE_READ = OperationSpec(
-    operation_id="markMessageRead",
+_OP_MARK_SPACE_READ = OperationSpec(
+    operation_id="markSpaceRead",
     method="POST",
-    path="/v1/projects/{id}/messages/{messageId}/read",
+    path="/v1/projects/{id}/spaces/{spaceId}/read",
     safe=False,
     idempotency_key_required=False,
     idempotent=True,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
+    accept_media_types=("application/problem+json",),
     success_responses={
-        "202": TypeAdapter(models.MarkMessageReadResponse),
+        "202": None,
+        "204": None,
     },
 )
 
@@ -6332,6 +6474,19 @@ _OP_REMOVE_ORGANIZATION_MEMBER = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.RemoveOrganizationMemberResponse),
+    },
+)
+
+_OP_REMOVE_SPACE_PARTICIPANT = OperationSpec(
+    operation_id="removeSpaceParticipant",
+    method="DELETE",
+    path="/v1/projects/{id}/spaces/{spaceId}/participants/{userId}",
+    safe=False,
+    idempotency_key_required=False,
+    accept_media_types=("application/problem+json",),
+    success_responses={
+        "202": None,
+        "204": None,
     },
 )
 
@@ -6635,38 +6790,6 @@ _OP_SET_ORGANIZATION_BILLING_CONTACT = OperationSpec(
     },
 )
 
-_OP_SET_SPACE_TYPING = OperationSpec(
-    operation_id="setSpaceTyping",
-    method="POST",
-    path="/v1/projects/{id}/spaces/{spaceId}/typing",
-    safe=False,
-    idempotency_key_required=False,
-    request_media_type="application/json",
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "202": TypeAdapter(models.SetSpaceTypingResponse),
-    },
-)
-
-_OP_SHARE_SPACE_PROFILE = OperationSpec(
-    operation_id="shareSpaceProfile",
-    method="POST",
-    path="/v1/projects/{id}/spaces/{spaceId}/profile/share",
-    safe=False,
-    idempotency_key_required=False,
-    request_media_type="application/json",
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "202": TypeAdapter(models.ShareSpaceProfileResponse),
-    },
-)
-
 _OP_SUBSCRIBE_SSO = OperationSpec(
     operation_id="subscribeSso",
     method="POST",
@@ -6934,6 +7057,20 @@ _OP_UPDATE_SERVICE_IDENTITY = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.UpdateServiceIdentityResponse),
+    },
+)
+
+_OP_UPDATE_SPACE = OperationSpec(
+    operation_id="updateSpace",
+    method="PATCH",
+    path="/v1/projects/{id}/spaces/{spaceId}",
+    safe=False,
+    idempotency_key_required=False,
+    idempotent=True,
+    request_media_type="application/json",
+    accept_media_types=("application/problem+json",),
+    success_responses={
+        "202": None,
     },
 )
 
@@ -8288,6 +8425,13 @@ class SyncRawProjectsResource:
         self.billing = SyncRawProjectsBillingResource(transport)
         self.platforms = SyncRawProjectsPlatformsResource(transport)
 
+    def add_space_participant(
+        self, input: AddSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Add a Space participant\n\nAdds a Project User to a Space that supports participant management. Returns 204 when the User already participates, or an empty 202 when accepted."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_ADD_SPACE_PARTICIPANT, payload, options)
+
     def count_messages(
         self, input: CountMessagesInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CountMessagesResponse]:
@@ -8311,8 +8455,8 @@ class SyncRawProjectsResource:
 
     def create_or_get_space(
         self, input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.PlatformSpace]:
-        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
+    ) -> RawResponse[models.PlatformSpace | None]:
+        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_OR_GET_SPACE, payload, options)
 
@@ -8343,6 +8487,13 @@ class SyncRawProjectsResource:
         "Delete project\n\nStarts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_DELETE_PROJECT, payload, options)
+
+    def delete_message(
+        self, input: DeleteMessageInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Delete a Message\n\nDeletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_DELETE_MESSAGE, payload, options)
 
     def delete_webhook_destination(
         self, input: DeleteWebhookDestinationInput, *, options: RequestOptions | None = None
@@ -8414,6 +8565,13 @@ class SyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_SPACE, payload, options)
 
+    def get_space_participant(
+        self, input: GetSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.PlatformUser | None]:
+        "Get a Space participant\n\nReturns one User participating in the Space. Returns SPACE_NOT_FOUND when the Space does not exist, PARTICIPANT_NOT_FOUND when the User is not a participant in this Space, or USER_NOT_FOUND when the participant's User record cannot be read."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_SPACE_PARTICIPANT, payload, options)
+
     def get_user(
         self, input: GetUserInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.PlatformUser | None]:
@@ -8459,7 +8617,7 @@ class SyncRawProjectsResource:
     def list_messages(
         self, input: ListMessagesInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.MessagePage]:
-        "List Messages\n\nLists the Project's Messages, with optional resource, conversation, and time filters. Results are eventually consistent."
+        "List Messages\n\nLists the Project's Messages, with optional resource, conversation, soft-delete, and time filters. Results are eventually consistent."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_MESSAGES, payload, options)
 
@@ -8512,12 +8670,12 @@ class SyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_WEBHOOK_EVENT_TYPES, payload, options)
 
-    def mark_message_read(
-        self, input: MarkMessageReadInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.MarkMessageReadResponse]:
-        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
+    def mark_space_read(
+        self, input: MarkSpaceReadInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Mark a Space as read\n\nMarks a Space as read on platforms that support conversation-level read receipts. Returns 204 when no unread change remains, or an empty 202 when accepted; success is reported as space.reads.updated, failure as space.read.failed."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_MARK_MESSAGE_READ, payload, options)
+        return self._transport.request(_OP_MARK_SPACE_READ, payload, options)
 
     def query_developer_otel(
         self, input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None
@@ -8532,6 +8690,13 @@ class SyncRawProjectsResource:
         "Query events\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_QUERY_EVENTS, payload, options)
+
+    def remove_space_participant(
+        self, input: RemoveSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Remove a Space participant\n\nRemoves a participant User from a Space that supports participant management, or leaves the group when userId is the Agent line itself. Returns 204 when the User is already absent, or an empty 202 when accepted."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_REMOVE_SPACE_PARTICIPANT, payload, options)
 
     def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
@@ -8561,20 +8726,6 @@ class SyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_SEND_MESSAGE, payload, options)
 
-    def set_space_typing(
-        self, input: SetSpaceTypingInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.SetSpaceTypingResponse]:
-        "Set typing in a Space\n\nSaves one transient typing update as an authorized Agent in this Space. Returns the dispatched Message with HTTP 202. Successful provider handoff ends in accepted; rejection or expiry ends in failed. Repeat true to refresh; false stops where supported. Callers control refreshes. Unsupported platforms return OPERATION_UNAVAILABLE."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_SET_SPACE_TYPING, payload, options)
-
-    def share_space_profile(
-        self, input: ShareSpaceProfileInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ShareSpaceProfileResponse]:
-        "Share a profile in a Space\n\nSaves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_SHARE_SPACE_PROFILE, payload, options)
-
     def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
@@ -8588,6 +8739,13 @@ class SyncRawProjectsResource:
         "Update project API key\n\nRenames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_PROJECT_API_KEY, payload, options)
+
+    def update_space(
+        self, input: UpdateSpaceInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Update a Space\n\nUpdates Space metadata (name, avatar, or background) on a supported Space kind. Returns an empty 202 when accepted; subscribe to space.updated and space.update.failed for the outcome."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_UPDATE_SPACE, payload, options)
 
     def update_webhook_destination(
         self, input: UpdateWebhookDestinationInput, *, options: RequestOptions | None = None
@@ -9897,6 +10055,12 @@ class SyncProjectsResource:
         self.billing = SyncProjectsBillingResource(transport)
         self.platforms = SyncProjectsPlatformsResource(transport)
 
+    def add_space_participant(
+        self, input: AddSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Add a Space participant\n\nAdds a Project User to a Space that supports participant management. Returns 204 when the User already participates, or an empty 202 when accepted."
+        return (self._raw_resource.add_space_participant(input, options=options)).data
+
     def count_messages(
         self, input: CountMessagesInput, *, options: RequestOptions | None = None
     ) -> models.CountMessagesResponse:
@@ -9917,8 +10081,8 @@ class SyncProjectsResource:
 
     def create_or_get_space(
         self, input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None
-    ) -> models.PlatformSpace:
-        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
+    ) -> models.PlatformSpace | None:
+        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
         return (self._raw_resource.create_or_get_space(input, options=options)).data
 
     def create_or_get_user(
@@ -9944,6 +10108,12 @@ class SyncProjectsResource:
     ) -> models.Project:
         "Delete project\n\nStarts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation."
         return (self._raw_resource.delete(input, options=options)).data
+
+    def delete_message(
+        self, input: DeleteMessageInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Delete a Message\n\nDeletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution."
+        return (self._raw_resource.delete_message(input, options=options)).data
 
     def delete_webhook_destination(
         self, input: DeleteWebhookDestinationInput, *, options: RequestOptions | None = None
@@ -10005,6 +10175,12 @@ class SyncProjectsResource:
         "Get a Space\n\nReturns one stored Space by canonical Photon Space ID. A Space of a kind its platform does not support returns OPERATION_UNAVAILABLE."
         return (self._raw_resource.get_space(input, options=options)).data
 
+    def get_space_participant(
+        self, input: GetSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> models.PlatformUser | None:
+        "Get a Space participant\n\nReturns one User participating in the Space. Returns SPACE_NOT_FOUND when the Space does not exist, PARTICIPANT_NOT_FOUND when the User is not a participant in this Space, or USER_NOT_FOUND when the participant's User record cannot be read."
+        return (self._raw_resource.get_space_participant(input, options=options)).data
+
     def get_user(
         self, input: GetUserInput, *, options: RequestOptions | None = None
     ) -> models.PlatformUser | None:
@@ -10044,7 +10220,7 @@ class SyncProjectsResource:
     def list_messages(
         self, input: ListMessagesInput, *, options: RequestOptions | None = None
     ) -> models.MessagePage:
-        "List Messages\n\nLists the Project's Messages, with optional resource, conversation, and time filters. Results are eventually consistent."
+        "List Messages\n\nLists the Project's Messages, with optional resource, conversation, soft-delete, and time filters. Results are eventually consistent."
         return (self._raw_resource.list_messages(input, options=options)).data
 
     def list_project_api_keys(
@@ -10089,11 +10265,11 @@ class SyncProjectsResource:
         "List webhook event types\n\nLists the webhook event types available in the requested apiVersion, including their descriptions, audiences and reader-schema URLs. Use this versioned catalog when selecting a destination's enabledEvents. The response may include version-retirement information; an authorized conditional request can return 304 without a body."
         return (self._raw_resource.list_webhook_event_types(input, options=options)).data
 
-    def mark_message_read(
-        self, input: MarkMessageReadInput, *, options: RequestOptions | None = None
-    ) -> models.MarkMessageReadResponse:
-        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
-        return (self._raw_resource.mark_message_read(input, options=options)).data
+    def mark_space_read(
+        self, input: MarkSpaceReadInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Mark a Space as read\n\nMarks a Space as read on platforms that support conversation-level read receipts. Returns 204 when no unread change remains, or an empty 202 when accepted; success is reported as space.reads.updated, failure as space.read.failed."
+        return (self._raw_resource.mark_space_read(input, options=options)).data
 
     def query_developer_otel(
         self, input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None
@@ -10106,6 +10282,12 @@ class SyncProjectsResource:
     ) -> models.QueryEventsResponse:
         "Query events\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
         return (self._raw_resource.query_events(input, options=options)).data
+
+    def remove_space_participant(
+        self, input: RemoveSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Remove a Space participant\n\nRemoves a participant User from a Space that supports participant management, or leaves the group when userId is the Agent line itself. Returns 204 when the User is already absent, or an empty 202 when accepted."
+        return (self._raw_resource.remove_space_participant(input, options=options)).data
 
     def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
@@ -10131,18 +10313,6 @@ class SyncProjectsResource:
         "Send a Message\n\nSends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network. Accepts an optional Idempotency-Key scoped to the Project and sendMessage operation, retaining deduplication records for at least 24 hours; omitting it sends a new Message."
         return (self._raw_resource.send_message(input, options=options)).data
 
-    def set_space_typing(
-        self, input: SetSpaceTypingInput, *, options: RequestOptions | None = None
-    ) -> models.SetSpaceTypingResponse:
-        "Set typing in a Space\n\nSaves one transient typing update as an authorized Agent in this Space. Returns the dispatched Message with HTTP 202. Successful provider handoff ends in accepted; rejection or expiry ends in failed. Repeat true to refresh; false stops where supported. Callers control refreshes. Unsupported platforms return OPERATION_UNAVAILABLE."
-        return (self._raw_resource.set_space_typing(input, options=options)).data
-
-    def share_space_profile(
-        self, input: ShareSpaceProfileInput, *, options: RequestOptions | None = None
-    ) -> models.ShareSpaceProfileResponse:
-        "Share a profile in a Space\n\nSaves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE."
-        return (self._raw_resource.share_space_profile(input, options=options)).data
-
     def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> models.Project:
@@ -10154,6 +10324,12 @@ class SyncProjectsResource:
     ) -> models.ApiKey:
         "Update project API key\n\nRenames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED."
         return (self._raw_resource.update_project_api_key(input, options=options)).data
+
+    def update_space(
+        self, input: UpdateSpaceInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Update a Space\n\nUpdates Space metadata (name, avatar, or background) on a supported Space kind. Returns an empty 202 when accepted; subscribe to space.updated and space.update.failed for the outcome."
+        return (self._raw_resource.update_space(input, options=options)).data
 
     def update_webhook_destination(
         self, input: UpdateWebhookDestinationInput, *, options: RequestOptions | None = None
@@ -11605,6 +11781,13 @@ class AsyncRawProjectsResource:
         self.billing = AsyncRawProjectsBillingResource(transport)
         self.platforms = AsyncRawProjectsPlatformsResource(transport)
 
+    async def add_space_participant(
+        self, input: AddSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Add a Space participant\n\nAdds a Project User to a Space that supports participant management. Returns 204 when the User already participates, or an empty 202 when accepted."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_ADD_SPACE_PARTICIPANT, payload, options)
+
     async def count_messages(
         self, input: CountMessagesInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CountMessagesResponse]:
@@ -11628,8 +11811,8 @@ class AsyncRawProjectsResource:
 
     async def create_or_get_space(
         self, input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.PlatformSpace]:
-        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
+    ) -> RawResponse[models.PlatformSpace | None]:
+        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_OR_GET_SPACE, payload, options)
 
@@ -11660,6 +11843,13 @@ class AsyncRawProjectsResource:
         "Delete project\n\nStarts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_DELETE_PROJECT, payload, options)
+
+    async def delete_message(
+        self, input: DeleteMessageInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Delete a Message\n\nDeletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_DELETE_MESSAGE, payload, options)
 
     async def delete_webhook_destination(
         self, input: DeleteWebhookDestinationInput, *, options: RequestOptions | None = None
@@ -11731,6 +11921,13 @@ class AsyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_SPACE, payload, options)
 
+    async def get_space_participant(
+        self, input: GetSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.PlatformUser | None]:
+        "Get a Space participant\n\nReturns one User participating in the Space. Returns SPACE_NOT_FOUND when the Space does not exist, PARTICIPANT_NOT_FOUND when the User is not a participant in this Space, or USER_NOT_FOUND when the participant's User record cannot be read."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_SPACE_PARTICIPANT, payload, options)
+
     async def get_user(
         self, input: GetUserInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.PlatformUser | None]:
@@ -11776,7 +11973,7 @@ class AsyncRawProjectsResource:
     async def list_messages(
         self, input: ListMessagesInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.MessagePage]:
-        "List Messages\n\nLists the Project's Messages, with optional resource, conversation, and time filters. Results are eventually consistent."
+        "List Messages\n\nLists the Project's Messages, with optional resource, conversation, soft-delete, and time filters. Results are eventually consistent."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_MESSAGES, payload, options)
 
@@ -11829,12 +12026,12 @@ class AsyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_WEBHOOK_EVENT_TYPES, payload, options)
 
-    async def mark_message_read(
-        self, input: MarkMessageReadInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.MarkMessageReadResponse]:
-        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
+    async def mark_space_read(
+        self, input: MarkSpaceReadInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Mark a Space as read\n\nMarks a Space as read on platforms that support conversation-level read receipts. Returns 204 when no unread change remains, or an empty 202 when accepted; success is reported as space.reads.updated, failure as space.read.failed."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_MARK_MESSAGE_READ, payload, options)
+        return await self._transport.request(_OP_MARK_SPACE_READ, payload, options)
 
     async def query_developer_otel(
         self, input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None
@@ -11849,6 +12046,13 @@ class AsyncRawProjectsResource:
         "Query events\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_QUERY_EVENTS, payload, options)
+
+    async def remove_space_participant(
+        self, input: RemoveSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Remove a Space participant\n\nRemoves a participant User from a Space that supports participant management, or leaves the group when userId is the Agent line itself. Returns 204 when the User is already absent, or an empty 202 when accepted."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_REMOVE_SPACE_PARTICIPANT, payload, options)
 
     async def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
@@ -11878,20 +12082,6 @@ class AsyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_SEND_MESSAGE, payload, options)
 
-    async def set_space_typing(
-        self, input: SetSpaceTypingInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.SetSpaceTypingResponse]:
-        "Set typing in a Space\n\nSaves one transient typing update as an authorized Agent in this Space. Returns the dispatched Message with HTTP 202. Successful provider handoff ends in accepted; rejection or expiry ends in failed. Repeat true to refresh; false stops where supported. Callers control refreshes. Unsupported platforms return OPERATION_UNAVAILABLE."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_SET_SPACE_TYPING, payload, options)
-
-    async def share_space_profile(
-        self, input: ShareSpaceProfileInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ShareSpaceProfileResponse]:
-        "Share a profile in a Space\n\nSaves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_SHARE_SPACE_PROFILE, payload, options)
-
     async def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
@@ -11905,6 +12095,13 @@ class AsyncRawProjectsResource:
         "Update project API key\n\nRenames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_PROJECT_API_KEY, payload, options)
+
+    async def update_space(
+        self, input: UpdateSpaceInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[None]:
+        "Update a Space\n\nUpdates Space metadata (name, avatar, or background) on a supported Space kind. Returns an empty 202 when accepted; subscribe to space.updated and space.update.failed for the outcome."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_UPDATE_SPACE, payload, options)
 
     async def update_webhook_destination(
         self, input: UpdateWebhookDestinationInput, *, options: RequestOptions | None = None
@@ -13326,6 +13523,12 @@ class AsyncProjectsResource:
         self.billing = AsyncProjectsBillingResource(transport)
         self.platforms = AsyncProjectsPlatformsResource(transport)
 
+    async def add_space_participant(
+        self, input: AddSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Add a Space participant\n\nAdds a Project User to a Space that supports participant management. Returns 204 when the User already participates, or an empty 202 when accepted."
+        return (await self._raw_resource.add_space_participant(input, options=options)).data
+
     async def count_messages(
         self, input: CountMessagesInput, *, options: RequestOptions | None = None
     ) -> models.CountMessagesResponse:
@@ -13346,8 +13549,8 @@ class AsyncProjectsResource:
 
     async def create_or_get_space(
         self, input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None
-    ) -> models.PlatformSpace:
-        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
+    ) -> models.PlatformSpace | None:
+        "Create or get a Space\n\nCreates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request."
         return (await self._raw_resource.create_or_get_space(input, options=options)).data
 
     async def create_or_get_user(
@@ -13373,6 +13576,12 @@ class AsyncProjectsResource:
     ) -> models.Project:
         "Delete project\n\nStarts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation."
         return (await self._raw_resource.delete(input, options=options)).data
+
+    async def delete_message(
+        self, input: DeleteMessageInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Delete a Message\n\nDeletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution."
+        return (await self._raw_resource.delete_message(input, options=options)).data
 
     async def delete_webhook_destination(
         self, input: DeleteWebhookDestinationInput, *, options: RequestOptions | None = None
@@ -13436,6 +13645,12 @@ class AsyncProjectsResource:
         "Get a Space\n\nReturns one stored Space by canonical Photon Space ID. A Space of a kind its platform does not support returns OPERATION_UNAVAILABLE."
         return (await self._raw_resource.get_space(input, options=options)).data
 
+    async def get_space_participant(
+        self, input: GetSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> models.PlatformUser | None:
+        "Get a Space participant\n\nReturns one User participating in the Space. Returns SPACE_NOT_FOUND when the Space does not exist, PARTICIPANT_NOT_FOUND when the User is not a participant in this Space, or USER_NOT_FOUND when the participant's User record cannot be read."
+        return (await self._raw_resource.get_space_participant(input, options=options)).data
+
     async def get_user(
         self, input: GetUserInput, *, options: RequestOptions | None = None
     ) -> models.PlatformUser | None:
@@ -13475,7 +13690,7 @@ class AsyncProjectsResource:
     async def list_messages(
         self, input: ListMessagesInput, *, options: RequestOptions | None = None
     ) -> models.MessagePage:
-        "List Messages\n\nLists the Project's Messages, with optional resource, conversation, and time filters. Results are eventually consistent."
+        "List Messages\n\nLists the Project's Messages, with optional resource, conversation, soft-delete, and time filters. Results are eventually consistent."
         return (await self._raw_resource.list_messages(input, options=options)).data
 
     async def list_project_api_keys(
@@ -13520,11 +13735,11 @@ class AsyncProjectsResource:
         "List webhook event types\n\nLists the webhook event types available in the requested apiVersion, including their descriptions, audiences and reader-schema URLs. Use this versioned catalog when selecting a destination's enabledEvents. The response may include version-retirement information; an authorized conditional request can return 304 without a body."
         return (await self._raw_resource.list_webhook_event_types(input, options=options)).data
 
-    async def mark_message_read(
-        self, input: MarkMessageReadInput, *, options: RequestOptions | None = None
-    ) -> models.MarkMessageReadResponse:
-        "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
-        return (await self._raw_resource.mark_message_read(input, options=options)).data
+    async def mark_space_read(
+        self, input: MarkSpaceReadInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Mark a Space as read\n\nMarks a Space as read on platforms that support conversation-level read receipts. Returns 204 when no unread change remains, or an empty 202 when accepted; success is reported as space.reads.updated, failure as space.read.failed."
+        return (await self._raw_resource.mark_space_read(input, options=options)).data
 
     async def query_developer_otel(
         self, input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None
@@ -13537,6 +13752,12 @@ class AsyncProjectsResource:
     ) -> models.QueryEventsResponse:
         "Query events\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
         return (await self._raw_resource.query_events(input, options=options)).data
+
+    async def remove_space_participant(
+        self, input: RemoveSpaceParticipantInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Remove a Space participant\n\nRemoves a participant User from a Space that supports participant management, or leaves the group when userId is the Agent line itself. Returns 204 when the User is already absent, or an empty 202 when accepted."
+        return (await self._raw_resource.remove_space_participant(input, options=options)).data
 
     async def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
@@ -13562,18 +13783,6 @@ class AsyncProjectsResource:
         "Send a Message\n\nSends SMS, email, WhatsApp Personal, WhatsApp Business, iMessage, or Telegram text and image messages. A shared iMessage line sends only in direct Spaces, only to a peer with an active Assignment who has messaged it since that Assignment. SMS and MMS require current Platforms authorization for the sender and every recipient; campaign eligibility is required unless every recipient is in-network. Accepts an optional Idempotency-Key scoped to the Project and sendMessage operation, retaining deduplication records for at least 24 hours; omitting it sends a new Message."
         return (await self._raw_resource.send_message(input, options=options)).data
 
-    async def set_space_typing(
-        self, input: SetSpaceTypingInput, *, options: RequestOptions | None = None
-    ) -> models.SetSpaceTypingResponse:
-        "Set typing in a Space\n\nSaves one transient typing update as an authorized Agent in this Space. Returns the dispatched Message with HTTP 202. Successful provider handoff ends in accepted; rejection or expiry ends in failed. Repeat true to refresh; false stops where supported. Callers control refreshes. Unsupported platforms return OPERATION_UNAVAILABLE."
-        return (await self._raw_resource.set_space_typing(input, options=options)).data
-
-    async def share_space_profile(
-        self, input: ShareSpaceProfileInput, *, options: RequestOptions | None = None
-    ) -> models.ShareSpaceProfileResponse:
-        "Share a profile in a Space\n\nSaves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE."
-        return (await self._raw_resource.share_space_profile(input, options=options)).data
-
     async def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> models.Project:
@@ -13585,6 +13794,12 @@ class AsyncProjectsResource:
     ) -> models.ApiKey:
         "Update project API key\n\nRenames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED."
         return (await self._raw_resource.update_project_api_key(input, options=options)).data
+
+    async def update_space(
+        self, input: UpdateSpaceInput, *, options: RequestOptions | None = None
+    ) -> None:
+        "Update a Space\n\nUpdates Space metadata (name, avatar, or background) on a supported Space kind. Returns an empty 202 when accepted; subscribe to space.updated and space.update.failed for the outcome."
+        return (await self._raw_resource.update_space(input, options=options)).data
 
     async def update_webhook_destination(
         self, input: UpdateWebhookDestinationInput, *, options: RequestOptions | None = None

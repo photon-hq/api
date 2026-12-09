@@ -77,6 +77,14 @@ export type AccountServiceKeyZodInput = z.input<typeof zAccountServiceKey>;
 
 export type AccountServiceKeyZodOutput = z.output<typeof zAccountServiceKey>;
 
+export const zAddSpaceParticipantRequest = /* @__PURE__ */ (() => z.looseObject({
+    userId: z.string()
+}))();
+
+export type AddSpaceParticipantRequestZodInput = z.input<typeof zAddSpaceParticipantRequest>;
+
+export type AddSpaceParticipantRequestZodOutput = z.output<typeof zAddSpaceParticipantRequest>;
+
 export const zAgentProfile = /* @__PURE__ */ (() => z.looseObject({
     avatarUrl: z.string().readonly(),
     firstName: z.string(),
@@ -197,6 +205,20 @@ export const zAttachmentId = /* @__PURE__ */ (() => z.string())();
 export type AttachmentIdZodInput = z.input<typeof zAttachmentId>;
 
 export type AttachmentIdZodOutput = z.output<typeof zAttachmentId>;
+
+export const zAppContentLayout = /* @__PURE__ */ (() => z.looseObject({
+    imageAttachmentId: zAttachmentId.optional(),
+    imageSubtitle: z.string().optional(),
+    imageTitle: z.string().optional(),
+    subtitle: z.string().optional(),
+    title: z.string().optional(),
+    trailingSubtitle: z.string().optional(),
+    trailingTitle: z.string().optional()
+}))();
+
+export type AppContentLayoutZodInput = z.input<typeof zAppContentLayout>;
+
+export type AppContentLayoutZodOutput = z.output<typeof zAppContentLayout>;
 
 export const zAttachmentNotReadyRetryAfter = /* @__PURE__ */ (() => z.enum(['5']))();
 
@@ -1437,7 +1459,34 @@ export const zContentIssueCode = /* @__PURE__ */ (() => openEnum([
     'voice_requires_audio',
     'space_background_requires_image',
     'attachment_mime_type_mismatch',
-    'attachment_size_mismatch'
+    'attachment_size_mismatch',
+    'platform_options_mismatch',
+    'option_content_mismatch',
+    'server_only_field',
+    'field_not_allowed',
+    'field_required',
+    'too_few_participants',
+    'too_many_participants',
+    'unsupported_content_type',
+    'unsupported_text_format',
+    'unsupported_part_type',
+    'unsupported_poll_question',
+    'unsupported_selection_mode',
+    'unsupported_xml_tag',
+    'unsupported_xml_effect',
+    'too_few_parts',
+    'too_many_parts',
+    'too_few_options',
+    'empty_option_ids',
+    'unsupported_reaction',
+    'reaction_conflict',
+    'reaction_missing',
+    'parent_message_forbidden',
+    'parent_message_required',
+    'parent_message_not_targetable',
+    'invalid_caption',
+    'invalid_xml',
+    'invalid_mention'
 ]))();
 
 export type ContentIssueCodeZodInput = z.input<typeof zContentIssueCode>;
@@ -1454,6 +1503,15 @@ export const zContentIssue = /* @__PURE__ */ (() => z.looseObject({
 export type ContentIssueZodInput = z.input<typeof zContentIssue>;
 
 export type ContentIssueZodOutput = z.output<typeof zContentIssue>;
+
+export const zContractProblemRemediation = /* @__PURE__ */ (() => z.looseObject({
+    action: z.string(),
+    documentation: z.string().optional()
+}))();
+
+export type ContractProblemRemediationZodInput = z.input<typeof zContractProblemRemediation>;
+
+export type ContractProblemRemediationZodOutput = z.output<typeof zContractProblemRemediation>;
 
 export const zCreateAccountServiceKeyRequest = /* @__PURE__ */ (() => z.looseObject({
     expiresAt: z.string().optional(),
@@ -2533,6 +2591,25 @@ export type GetWhatsappBusinessVerificationCodeResponseZodInput = z.input<typeof
 
 export type GetWhatsappBusinessVerificationCodeResponseZodOutput = z.output<typeof zGetWhatsappBusinessVerificationCodeResponse>;
 
+export const zImessageAppOptions = z.looseObject({
+    appStoreId: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    bundleId: z.string(),
+    name: z.string().optional(),
+    teamId: z.string().optional()
+});
+
+export type ImessageAppOptionsZodInput = z.input<typeof zImessageAppOptions>;
+
+export type ImessageAppOptionsZodOutput = z.output<typeof zImessageAppOptions>;
+
+export const zImessageAppMetadata = z.looseObject({
+    app: zImessageAppOptions.optional()
+});
+
+export type ImessageAppMetadataZodInput = z.input<typeof zImessageAppMetadata>;
+
+export type ImessageAppMetadataZodOutput = z.output<typeof zImessageAppMetadata>;
+
 export const zImessageHandle = /* @__PURE__ */ (() => z.string())();
 
 export type ImessageHandleZodInput = z.input<typeof zImessageHandle>;
@@ -2550,11 +2627,46 @@ export type CreateSharedLineAssignmentRequestZodInput = z.input<typeof zCreateSh
 
 export type CreateSharedLineAssignmentRequestZodOutput = z.output<typeof zCreateSharedLineAssignmentRequest>;
 
+export const zImessageSendEffectMetadata = /* @__PURE__ */ (() => z.looseObject({
+    sendEffect: z.string().optional()
+}))();
+
+export type ImessageSendEffectMetadataZodInput = z.input<typeof zImessageSendEffectMetadata>;
+
+export type ImessageSendEffectMetadataZodOutput = z.output<typeof zImessageSendEffectMetadata>;
+
 export const zImessageSpaceDetails = /* @__PURE__ */ (() => z.looseObject({}))();
 
 export type ImessageSpaceDetailsZodInput = z.input<typeof zImessageSpaceDetails>;
 
 export type ImessageSpaceDetailsZodOutput = z.output<typeof zImessageSpaceDetails>;
+
+export const zImessageStickerPlacement = /* @__PURE__ */ (() => z.looseObject({
+    rotation: z.number().optional(),
+    scale: z.number().optional(),
+    x: z.number().optional(),
+    y: z.number().optional()
+}))();
+
+export type ImessageStickerPlacementZodInput = z.input<typeof zImessageStickerPlacement>;
+
+export type ImessageStickerPlacementZodOutput = z.output<typeof zImessageStickerPlacement>;
+
+export const zImessageStickerOptions = /* @__PURE__ */ (() => z.looseObject({
+    placement: zImessageStickerPlacement.optional()
+}))();
+
+export type ImessageStickerOptionsZodInput = z.input<typeof zImessageStickerOptions>;
+
+export type ImessageStickerOptionsZodOutput = z.output<typeof zImessageStickerOptions>;
+
+export const zImessageStickerMetadata = /* @__PURE__ */ (() => z.looseObject({
+    sticker: zImessageStickerOptions.optional()
+}))();
+
+export type ImessageStickerMetadataZodInput = z.input<typeof zImessageStickerMetadata>;
+
+export type ImessageStickerMetadataZodOutput = z.output<typeof zImessageStickerMetadata>;
 
 export const zJsonValue = /* @__PURE__ */ (() => z.union([
     z.string(),
@@ -3996,6 +4108,15 @@ export type InvalidAuthContextProblemZodInput = z.input<typeof zInvalidAuthConte
 
 export type InvalidAuthContextProblemZodOutput = z.output<typeof zInvalidAuthContextProblem>;
 
+export const zAddSpaceParticipantInternalServerErrorProblem: z.ZodType<PhotonWireTypes.AddSpaceParticipantInternalServerErrorProblem, PhotonWireTypes.AddSpaceParticipantInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type AddSpaceParticipantInternalServerErrorProblemZodInput = z.input<typeof zAddSpaceParticipantInternalServerErrorProblem>;
+
+export type AddSpaceParticipantInternalServerErrorProblemZodOutput = z.output<typeof zAddSpaceParticipantInternalServerErrorProblem>;
+
 export const zAssignSmsLineCampaignInternalServerErrorProblem: z.ZodType<PhotonWireTypes.AssignSmsLineCampaignInternalServerErrorProblem, PhotonWireTypes.AssignSmsLineCampaignInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
@@ -4265,6 +4386,15 @@ export const zDeleteAccountInternalServerErrorProblem: z.ZodType<PhotonWireTypes
 export type DeleteAccountInternalServerErrorProblemZodInput = z.input<typeof zDeleteAccountInternalServerErrorProblem>;
 
 export type DeleteAccountInternalServerErrorProblemZodOutput = z.output<typeof zDeleteAccountInternalServerErrorProblem>;
+
+export const zDeleteMessageInternalServerErrorProblem: z.ZodType<PhotonWireTypes.DeleteMessageInternalServerErrorProblem, PhotonWireTypes.DeleteMessageInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type DeleteMessageInternalServerErrorProblemZodInput = z.input<typeof zDeleteMessageInternalServerErrorProblem>;
+
+export type DeleteMessageInternalServerErrorProblemZodOutput = z.output<typeof zDeleteMessageInternalServerErrorProblem>;
 
 export const zDeleteOrganizationOauthClientInternalServerErrorProblem: z.ZodType<PhotonWireTypes.DeleteOrganizationOauthClientInternalServerErrorProblem, PhotonWireTypes.DeleteOrganizationOauthClientInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -4608,6 +4738,15 @@ export type GetSpaceInternalServerErrorProblemZodInput = z.input<typeof zGetSpac
 
 export type GetSpaceInternalServerErrorProblemZodOutput = z.output<typeof zGetSpaceInternalServerErrorProblem>;
 
+export const zGetSpaceParticipantInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetSpaceParticipantInternalServerErrorProblem, PhotonWireTypes.GetSpaceParticipantInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type GetSpaceParticipantInternalServerErrorProblemZodInput = z.input<typeof zGetSpaceParticipantInternalServerErrorProblem>;
+
+export type GetSpaceParticipantInternalServerErrorProblemZodOutput = z.output<typeof zGetSpaceParticipantInternalServerErrorProblem>;
+
 export const zGetTenDlcBrandInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandInternalServerErrorProblem, PhotonWireTypes.GetTenDlcBrandInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
@@ -4819,6 +4958,17 @@ export type InvalidRequestProblemZodInput = z.input<typeof zInvalidRequestProble
 
 export type InvalidRequestProblemZodOutput = z.output<typeof zInvalidRequestProblem>;
 
+export const zAddSpaceParticipantBadRequestProblem: z.ZodType<PhotonWireTypes.AddSpaceParticipantBadRequestProblem, PhotonWireTypes.AddSpaceParticipantBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zHttpErrorProblem,
+    zInvalidRequestProblem,
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
+]))();
+
+export type AddSpaceParticipantBadRequestProblemZodInput = z.input<typeof zAddSpaceParticipantBadRequestProblem>;
+
+export type AddSpaceParticipantBadRequestProblemZodOutput = z.output<typeof zAddSpaceParticipantBadRequestProblem>;
+
 export const zCreateOrGetSpaceBadRequestProblem: z.ZodType<PhotonWireTypes.CreateOrGetSpaceBadRequestProblem, PhotonWireTypes.CreateOrGetSpaceBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zHttpErrorProblem,
     zInvalidRequestProblem,
@@ -4829,6 +4979,15 @@ export const zCreateOrGetSpaceBadRequestProblem: z.ZodType<PhotonWireTypes.Creat
 export type CreateOrGetSpaceBadRequestProblemZodInput = z.input<typeof zCreateOrGetSpaceBadRequestProblem>;
 
 export type CreateOrGetSpaceBadRequestProblemZodOutput = z.output<typeof zCreateOrGetSpaceBadRequestProblem>;
+
+export const zDeleteMessageBadRequestProblem: z.ZodType<PhotonWireTypes.DeleteMessageBadRequestProblem, PhotonWireTypes.DeleteMessageBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidRequestProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type DeleteMessageBadRequestProblemZodInput = z.input<typeof zDeleteMessageBadRequestProblem>;
+
+export type DeleteMessageBadRequestProblemZodOutput = z.output<typeof zDeleteMessageBadRequestProblem>;
 
 export const zInvalidReturnToProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('INVALID_RETURN_TO'),
@@ -5840,31 +5999,37 @@ export type ManagerIdZodInput = z.input<typeof zManagerId>;
 
 export type ManagerIdZodOutput = z.output<typeof zManagerId>;
 
-export const zMarkMessageReadBadRequestProblem: z.ZodType<PhotonWireTypes.MarkMessageReadBadRequestProblem, PhotonWireTypes.MarkMessageReadBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+export const zMarkSpaceReadBadRequestProblem: z.ZodType<PhotonWireTypes.MarkSpaceReadBadRequestProblem, PhotonWireTypes.MarkSpaceReadBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zHttpErrorProblem,
     zInvalidRequestProblem,
     zInvalidApiVersionProblem,
     zIdempotencyKeyInvalidProblem
 ]))();
 
-export type MarkMessageReadBadRequestProblemZodInput = z.input<typeof zMarkMessageReadBadRequestProblem>;
+export type MarkSpaceReadBadRequestProblemZodInput = z.input<typeof zMarkSpaceReadBadRequestProblem>;
 
-export type MarkMessageReadBadRequestProblemZodOutput = z.output<typeof zMarkMessageReadBadRequestProblem>;
+export type MarkSpaceReadBadRequestProblemZodOutput = z.output<typeof zMarkSpaceReadBadRequestProblem>;
 
-export const zMarkMessageReadInternalServerErrorProblem: z.ZodType<PhotonWireTypes.MarkMessageReadInternalServerErrorProblem, PhotonWireTypes.MarkMessageReadInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+export const zMarkSpaceReadInternalServerErrorProblem: z.ZodType<PhotonWireTypes.MarkSpaceReadInternalServerErrorProblem, PhotonWireTypes.MarkSpaceReadInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
 ]))();
 
-export type MarkMessageReadInternalServerErrorProblemZodInput = z.input<typeof zMarkMessageReadInternalServerErrorProblem>;
+export type MarkSpaceReadInternalServerErrorProblemZodInput = z.input<typeof zMarkSpaceReadInternalServerErrorProblem>;
 
-export type MarkMessageReadInternalServerErrorProblemZodOutput = z.output<typeof zMarkMessageReadInternalServerErrorProblem>;
+export type MarkSpaceReadInternalServerErrorProblemZodOutput = z.output<typeof zMarkSpaceReadInternalServerErrorProblem>;
 
 export const zMessageBlockedByCarrierFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_blocked_by_carrier'),
+    code: z.literal('MESSAGE_BLOCKED_BY_CARRIER'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(422),
+    title: z.literal('Message Blocked By Carrier'),
+    type: z.literal('https://photon.codes/docs/problems/message-blocked-by-carrier')
 }))();
 
 export type MessageBlockedByCarrierFailureZodInput = z.input<typeof zMessageBlockedByCarrierFailure>;
@@ -5873,10 +6038,15 @@ export type MessageBlockedByCarrierFailureZodOutput = z.output<typeof zMessageBl
 
 export const zMessageBlockedFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_blocked'),
+    code: z.literal('MESSAGE_BLOCKED'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(422),
+    title: z.literal('Message Blocked'),
+    type: z.literal('https://photon.codes/docs/problems/message-blocked')
 }))();
 
 export type MessageBlockedFailureZodInput = z.input<typeof zMessageBlockedFailure>;
@@ -5885,10 +6055,15 @@ export type MessageBlockedFailureZodOutput = z.output<typeof zMessageBlockedFail
 
 export const zMessageContentInvalidFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_content_invalid'),
+    code: z.literal('MESSAGE_CONTENT_INVALID'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(422),
+    title: z.literal('Message Content Invalid'),
+    type: z.literal('https://photon.codes/docs/problems/message-content-invalid')
 }))();
 
 export type MessageContentInvalidFailureZodInput = z.input<typeof zMessageContentInvalidFailure>;
@@ -5897,10 +6072,15 @@ export type MessageContentInvalidFailureZodOutput = z.output<typeof zMessageCont
 
 export const zMessageDeliveryFailedFailure = z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_delivery_failed'),
+    code: z.literal('MESSAGE_DELIVERY_FAILED'),
     confirmedRecipientCount: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(502),
+    title: z.literal('Message Delivery Failed'),
+    type: z.literal('https://photon.codes/docs/problems/message-delivery-failed')
 });
 
 export type MessageDeliveryFailedFailureZodInput = z.input<typeof zMessageDeliveryFailedFailure>;
@@ -5915,10 +6095,15 @@ export type MessageDirectionZodOutput = z.output<typeof zMessageDirection>;
 
 export const zMessageExpiredFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_expired'),
+    code: z.literal('MESSAGE_EXPIRED'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(503),
+    title: z.literal('Message Expired'),
+    type: z.literal('https://photon.codes/docs/problems/message-expired')
 }))();
 
 export type MessageExpiredFailureZodInput = z.input<typeof zMessageExpiredFailure>;
@@ -5927,10 +6112,15 @@ export type MessageExpiredFailureZodOutput = z.output<typeof zMessageExpiredFail
 
 export const zMessageFailedFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_failed'),
+    code: z.literal('MESSAGE_FAILED'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(502),
+    title: z.literal('Message Failed'),
+    type: z.literal('https://photon.codes/docs/problems/message-failed')
 }))();
 
 export type MessageFailedFailureZodInput = z.input<typeof zMessageFailedFailure>;
@@ -5942,6 +6132,21 @@ export const zMessageId = /* @__PURE__ */ (() => z.string())();
 export type MessageIdZodInput = z.input<typeof zMessageId>;
 
 export type MessageIdZodOutput = z.output<typeof zMessageId>;
+
+export const zMessageNotDeletableProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('MESSAGE_NOT_DELETABLE'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(409),
+    title: z.literal('Message Not Deletable'),
+    type: z.literal('https://photon.codes/docs/problems/message-not-deletable')
+}).catchall(zJsonValue))();
+
+export type MessageNotDeletableProblemZodInput = z.input<typeof zMessageNotDeletableProblem>;
+
+export type MessageNotDeletableProblemZodOutput = z.output<typeof zMessageNotDeletableProblem>;
 
 export const zMessageNotFoundProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('MESSAGE_NOT_FOUND'),
@@ -5958,27 +6163,17 @@ export type MessageNotFoundProblemZodInput = z.input<typeof zMessageNotFoundProb
 
 export type MessageNotFoundProblemZodOutput = z.output<typeof zMessageNotFoundProblem>;
 
-export const zMessageNotReadableProblem = /* @__PURE__ */ (() => z.object({
-    code: z.literal('MESSAGE_NOT_READABLE'),
-    detail: z.string().optional(),
-    instance: z.string().optional(),
-    remediation: absent().optional(),
-    requestId: z.string().optional(),
-    status: z.literal(409),
-    title: z.literal('Message Not Readable'),
-    type: z.literal('https://photon.codes/docs/problems/message-not-readable')
-}).catchall(zJsonValue))();
-
-export type MessageNotReadableProblemZodInput = z.input<typeof zMessageNotReadableProblem>;
-
-export type MessageNotReadableProblemZodOutput = z.output<typeof zMessageNotReadableProblem>;
-
 export const zMessageRateLimitedFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_rate_limited'),
+    code: z.literal('MESSAGE_RATE_LIMITED'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(429),
+    title: z.literal('Message Rate Limited'),
+    type: z.literal('https://photon.codes/docs/problems/message-rate-limited')
 }))();
 
 export type MessageRateLimitedFailureZodInput = z.input<typeof zMessageRateLimitedFailure>;
@@ -5987,10 +6182,15 @@ export type MessageRateLimitedFailureZodOutput = z.output<typeof zMessageRateLim
 
 export const zMessageRejectedFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_rejected'),
+    code: z.literal('MESSAGE_REJECTED'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(422),
+    title: z.literal('Message Rejected'),
+    type: z.literal('https://photon.codes/docs/problems/message-rejected')
 }))();
 
 export type MessageRejectedFailureZodInput = z.input<typeof zMessageRejectedFailure>;
@@ -6061,10 +6261,15 @@ export type CountMessagesResponseZodOutput = z.output<typeof zCountMessagesRespo
 
 export const zMessageSubmissionUnknownFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_submission_unknown'),
+    code: z.literal('MESSAGE_SUBMISSION_UNKNOWN'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(504),
+    title: z.literal('Message Submission Unknown'),
+    type: z.literal('https://photon.codes/docs/problems/message-submission-unknown')
 }))();
 
 export type MessageSubmissionUnknownFailureZodInput = z.input<typeof zMessageSubmissionUnknownFailure>;
@@ -6073,10 +6278,15 @@ export type MessageSubmissionUnknownFailureZodOutput = z.output<typeof zMessageS
 
 export const zMessageTooLargeFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_too_large'),
+    code: z.literal('MESSAGE_TOO_LARGE'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(413),
+    title: z.literal('Message Too Large'),
+    type: z.literal('https://photon.codes/docs/problems/message-too-large')
 }))();
 
 export type MessageTooLargeFailureZodInput = z.input<typeof zMessageTooLargeFailure>;
@@ -6100,10 +6310,15 @@ export type MessageTooLongProblemZodOutput = z.output<typeof zMessageTooLongProb
 
 export const zMessageTypeUnsupportedFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('message_type_unsupported'),
+    code: z.literal('MESSAGE_TYPE_UNSUPPORTED'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(422),
+    title: z.literal('Message Type Unsupported'),
+    type: z.literal('https://photon.codes/docs/problems/message-type-unsupported')
 }))();
 
 export type MessageTypeUnsupportedFailureZodInput = z.input<typeof zMessageTypeUnsupportedFailure>;
@@ -6112,10 +6327,15 @@ export type MessageTypeUnsupportedFailureZodOutput = z.output<typeof zMessageTyp
 
 export const zMessagingUnavailableFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('messaging_unavailable'),
+    code: z.literal('MESSAGING_UNAVAILABLE'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(503),
+    title: z.literal('Messaging Unavailable'),
+    type: z.literal('https://photon.codes/docs/problems/messaging-unavailable')
 }))();
 
 export type MessagingUnavailableFailureZodInput = z.input<typeof zMessagingUnavailableFailure>;
@@ -7583,6 +7803,21 @@ export type OtpVerificationRejectedProblemZodInput = z.input<typeof zOtpVerifica
 
 export type OtpVerificationRejectedProblemZodOutput = z.output<typeof zOtpVerificationRejectedProblem>;
 
+export const zParticipantNotFoundProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('PARTICIPANT_NOT_FOUND'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(404),
+    title: z.literal('Participant Not Found'),
+    type: z.literal('https://photon.codes/docs/problems/participant-not-found')
+}).catchall(zJsonValue))();
+
+export type ParticipantNotFoundProblemZodInput = z.input<typeof zParticipantNotFoundProblem>;
+
+export type ParticipantNotFoundProblemZodOutput = z.output<typeof zParticipantNotFoundProblem>;
+
 export const zPayloadTooLargeProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('PAYLOAD_TOO_LARGE'),
     detail: z.string().optional(),
@@ -7706,6 +7941,15 @@ export type PlatformZodInput = z.input<typeof zPlatform>;
 
 export type PlatformZodOutput = z.output<typeof zPlatform>;
 
+export const zCreateOrGetSpaceRequest = /* @__PURE__ */ (() => z.looseObject({
+    participantIds: z.array(z.string()),
+    platform: zPlatform
+}))();
+
+export type CreateOrGetSpaceRequestZodInput = z.input<typeof zCreateOrGetSpaceRequest>;
+
+export type CreateOrGetSpaceRequestZodOutput = z.output<typeof zCreateOrGetSpaceRequest>;
+
 export const zCreateOrGetUserRequest = /* @__PURE__ */ (() => z.looseObject({
     handle: z.string(),
     platform: zPlatform
@@ -7722,7 +7966,7 @@ export type PlatformIdentifierZodInput = z.input<typeof zPlatformIdentifier>;
 export type PlatformIdentifierZodOutput = z.output<typeof zPlatformIdentifier>;
 
 export const zPollOption = /* @__PURE__ */ (() => z.looseObject({
-    id: z.string(),
+    id: z.string().optional(),
     text: z.string()
 }))();
 
@@ -8226,21 +8470,6 @@ export type ProblemDetailsZodInput = z.input<typeof zProblemDetails>;
 
 export type ProblemDetailsZodOutput = z.output<typeof zProblemDetails>;
 
-export const zProfileNotReadyProblem = /* @__PURE__ */ (() => z.object({
-    code: z.literal('PROFILE_NOT_READY'),
-    detail: z.string().optional(),
-    instance: z.string().optional(),
-    remediation: absent().optional(),
-    requestId: z.string().optional(),
-    status: z.literal(409),
-    title: z.literal('Profile Not Ready'),
-    type: z.literal('https://photon.codes/docs/problems/profile-not-ready')
-}).catchall(zJsonValue))();
-
-export type ProfileNotReadyProblemZodInput = z.input<typeof zProfileNotReadyProblem>;
-
-export type ProfileNotReadyProblemZodOutput = z.output<typeof zProfileNotReadyProblem>;
-
 export const zProfilePictureContentType = /* @__PURE__ */ (() => openEnum([
     'image/jpeg',
     'image/png',
@@ -8275,21 +8504,6 @@ export const zProfilePictureUploadRequest = /* @__PURE__ */ (() => z.looseObject
 export type ProfilePictureUploadRequestZodInput = z.input<typeof zProfilePictureUploadRequest>;
 
 export type ProfilePictureUploadRequestZodOutput = z.output<typeof zProfilePictureUploadRequest>;
-
-export const zProfileUnavailableProblem = /* @__PURE__ */ (() => z.object({
-    code: z.literal('PROFILE_UNAVAILABLE'),
-    detail: z.string().optional(),
-    instance: z.string().optional(),
-    remediation: absent().optional(),
-    requestId: z.string().optional(),
-    status: z.literal(409),
-    title: z.literal('Profile Unavailable'),
-    type: z.literal('https://photon.codes/docs/problems/profile-unavailable')
-}).catchall(zJsonValue))();
-
-export type ProfileUnavailableProblemZodInput = z.input<typeof zProfileUnavailableProblem>;
-
-export type ProfileUnavailableProblemZodOutput = z.output<typeof zProfileUnavailableProblem>;
 
 export const zProjectBillingInitialization = /* @__PURE__ */ (() => openEnum([
     'pending',
@@ -8791,6 +9005,15 @@ export type CreateTenDlcBrandTooManyRequestsProblemZodInput = z.input<typeof zCr
 
 export type CreateTenDlcBrandTooManyRequestsProblemZodOutput = z.output<typeof zCreateTenDlcBrandTooManyRequestsProblem>;
 
+/**
+ * emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
+ */
+export const zReactionKind = /* @__PURE__ */ (() => openEnum(['emoji', 'native']))();
+
+export type ReactionKindZodInput = z.input<typeof zReactionKind>;
+
+export type ReactionKindZodOutput = z.output<typeof zReactionKind>;
+
 export const zReceivedMessageTimestamps = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
     deliveredAt: absent().optional(),
@@ -8805,10 +9028,15 @@ export type ReceivedMessageTimestampsZodOutput = z.output<typeof zReceivedMessag
 
 export const zRecipientInvalidFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('recipient_invalid'),
+    code: z.literal('RECIPIENT_INVALID'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(422),
+    title: z.literal('Recipient Invalid'),
+    type: z.literal('https://photon.codes/docs/problems/recipient-invalid')
 }))();
 
 export type RecipientInvalidFailureZodInput = z.input<typeof zRecipientInvalidFailure>;
@@ -8817,10 +9045,15 @@ export type RecipientInvalidFailureZodOutput = z.output<typeof zRecipientInvalid
 
 export const zRecipientOptedOutFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('recipient_opted_out'),
+    code: z.literal('RECIPIENT_OPTED_OUT'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(422),
+    title: z.literal('Recipient Opted Out'),
+    type: z.literal('https://photon.codes/docs/problems/recipient-opted-out')
 }))();
 
 export type RecipientOptedOutFailureZodInput = z.input<typeof zRecipientOptedOutFailure>;
@@ -8829,10 +9062,15 @@ export type RecipientOptedOutFailureZodOutput = z.output<typeof zRecipientOptedO
 
 export const zRecipientUnreachableFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('recipient_unreachable'),
+    code: z.literal('RECIPIENT_UNREACHABLE'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(422),
+    title: z.literal('Recipient Unreachable'),
+    type: z.literal('https://photon.codes/docs/problems/recipient-unreachable')
 }))();
 
 export type RecipientUnreachableFailureZodInput = z.input<typeof zRecipientUnreachableFailure>;
@@ -9039,6 +9277,24 @@ export type RemoveOrganizationMemberResponseZodInput = z.input<typeof zRemoveOrg
 
 export type RemoveOrganizationMemberResponseZodOutput = z.output<typeof zRemoveOrganizationMemberResponse>;
 
+export const zRemoveSpaceParticipantBadRequestProblem: z.ZodType<PhotonWireTypes.RemoveSpaceParticipantBadRequestProblem, PhotonWireTypes.RemoveSpaceParticipantBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidRequestProblem,
+    zInvalidApiVersionProblem
+]))();
+
+export type RemoveSpaceParticipantBadRequestProblemZodInput = z.input<typeof zRemoveSpaceParticipantBadRequestProblem>;
+
+export type RemoveSpaceParticipantBadRequestProblemZodOutput = z.output<typeof zRemoveSpaceParticipantBadRequestProblem>;
+
+export const zRemoveSpaceParticipantInternalServerErrorProblem: z.ZodType<PhotonWireTypes.RemoveSpaceParticipantInternalServerErrorProblem, PhotonWireTypes.RemoveSpaceParticipantInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type RemoveSpaceParticipantInternalServerErrorProblemZodInput = z.input<typeof zRemoveSpaceParticipantInternalServerErrorProblem>;
+
+export type RemoveSpaceParticipantInternalServerErrorProblemZodOutput = z.output<typeof zRemoveSpaceParticipantInternalServerErrorProblem>;
+
 export const zReplaceVoiceProfileInboundInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ReplaceVoiceProfileInboundInternalServerErrorProblem, PhotonWireTypes.ReplaceVoiceProfileInboundInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
@@ -9200,6 +9456,17 @@ export const zAcceptOrganizationInvitationForbiddenProblem: z.ZodType<PhotonWire
 export type AcceptOrganizationInvitationForbiddenProblemZodInput = z.input<typeof zAcceptOrganizationInvitationForbiddenProblem>;
 
 export type AcceptOrganizationInvitationForbiddenProblemZodOutput = z.output<typeof zAcceptOrganizationInvitationForbiddenProblem>;
+
+export const zAddSpaceParticipantForbiddenProblem: z.ZodType<PhotonWireTypes.AddSpaceParticipantForbiddenProblem, PhotonWireTypes.AddSpaceParticipantForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type AddSpaceParticipantForbiddenProblemZodInput = z.input<typeof zAddSpaceParticipantForbiddenProblem>;
+
+export type AddSpaceParticipantForbiddenProblemZodOutput = z.output<typeof zAddSpaceParticipantForbiddenProblem>;
 
 export const zAssignVoiceLineProfileForbiddenProblem: z.ZodType<PhotonWireTypes.AssignVoiceLineProfileForbiddenProblem, PhotonWireTypes.AssignVoiceLineProfileForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -9675,6 +9942,17 @@ export const zDeleteAccountForbiddenProblem: z.ZodType<PhotonWireTypes.DeleteAcc
 export type DeleteAccountForbiddenProblemZodInput = z.input<typeof zDeleteAccountForbiddenProblem>;
 
 export type DeleteAccountForbiddenProblemZodOutput = z.output<typeof zDeleteAccountForbiddenProblem>;
+
+export const zDeleteMessageForbiddenProblem: z.ZodType<PhotonWireTypes.DeleteMessageForbiddenProblem, PhotonWireTypes.DeleteMessageForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type DeleteMessageForbiddenProblemZodInput = z.input<typeof zDeleteMessageForbiddenProblem>;
+
+export type DeleteMessageForbiddenProblemZodOutput = z.output<typeof zDeleteMessageForbiddenProblem>;
 
 export const zDeleteOrganizationOauthClientForbiddenProblem: z.ZodType<PhotonWireTypes.DeleteOrganizationOauthClientForbiddenProblem, PhotonWireTypes.DeleteOrganizationOauthClientForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -10170,6 +10448,17 @@ export const zGetSpaceForbiddenProblem: z.ZodType<PhotonWireTypes.GetSpaceForbid
 export type GetSpaceForbiddenProblemZodInput = z.input<typeof zGetSpaceForbiddenProblem>;
 
 export type GetSpaceForbiddenProblemZodOutput = z.output<typeof zGetSpaceForbiddenProblem>;
+
+export const zGetSpaceParticipantForbiddenProblem: z.ZodType<PhotonWireTypes.GetSpaceParticipantForbiddenProblem, PhotonWireTypes.GetSpaceParticipantForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type GetSpaceParticipantForbiddenProblemZodInput = z.input<typeof zGetSpaceParticipantForbiddenProblem>;
+
+export type GetSpaceParticipantForbiddenProblemZodOutput = z.output<typeof zGetSpaceParticipantForbiddenProblem>;
 
 export const zGetTenDlcBrandForbiddenProblem: z.ZodType<PhotonWireTypes.GetTenDlcBrandForbiddenProblem, PhotonWireTypes.GetTenDlcBrandForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -10745,16 +11034,16 @@ export type ListWhatsappSharedLineAssignmentsForbiddenProblemZodInput = z.input<
 
 export type ListWhatsappSharedLineAssignmentsForbiddenProblemZodOutput = z.output<typeof zListWhatsappSharedLineAssignmentsForbiddenProblem>;
 
-export const zMarkMessageReadForbiddenProblem: z.ZodType<PhotonWireTypes.MarkMessageReadForbiddenProblem, PhotonWireTypes.MarkMessageReadForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+export const zMarkSpaceReadForbiddenProblem: z.ZodType<PhotonWireTypes.MarkSpaceReadForbiddenProblem, PhotonWireTypes.MarkSpaceReadForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
     zOrganizationSsoRequiredProblem,
     zResourceMismatchProblem
 ]))();
 
-export type MarkMessageReadForbiddenProblemZodInput = z.input<typeof zMarkMessageReadForbiddenProblem>;
+export type MarkSpaceReadForbiddenProblemZodInput = z.input<typeof zMarkSpaceReadForbiddenProblem>;
 
-export type MarkMessageReadForbiddenProblemZodOutput = z.output<typeof zMarkMessageReadForbiddenProblem>;
+export type MarkSpaceReadForbiddenProblemZodOutput = z.output<typeof zMarkSpaceReadForbiddenProblem>;
 
 export const zPreviewOrganizationBillingChangeForbiddenProblem: z.ZodType<PhotonWireTypes.PreviewOrganizationBillingChangeForbiddenProblem, PhotonWireTypes.PreviewOrganizationBillingChangeForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -10922,6 +11211,17 @@ export const zRemoveOrganizationMemberForbiddenProblem: z.ZodType<PhotonWireType
 export type RemoveOrganizationMemberForbiddenProblemZodInput = z.input<typeof zRemoveOrganizationMemberForbiddenProblem>;
 
 export type RemoveOrganizationMemberForbiddenProblemZodOutput = z.output<typeof zRemoveOrganizationMemberForbiddenProblem>;
+
+export const zRemoveSpaceParticipantForbiddenProblem: z.ZodType<PhotonWireTypes.RemoveSpaceParticipantForbiddenProblem, PhotonWireTypes.RemoveSpaceParticipantForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type RemoveSpaceParticipantForbiddenProblemZodInput = z.input<typeof zRemoveSpaceParticipantForbiddenProblem>;
+
+export type RemoveSpaceParticipantForbiddenProblemZodOutput = z.output<typeof zRemoveSpaceParticipantForbiddenProblem>;
 
 export const zReplaceVoiceProfileInboundForbiddenProblem: z.ZodType<PhotonWireTypes.ReplaceVoiceProfileInboundForbiddenProblem, PhotonWireTypes.ReplaceVoiceProfileInboundForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -11773,6 +12073,17 @@ export type ListOAuthGrantsResponseZodInput = z.input<typeof zListOAuthGrantsRes
 
 export type ListOAuthGrantsResponseZodOutput = z.output<typeof zListOAuthGrantsResponse>;
 
+export const zSendAppContent = /* @__PURE__ */ (() => z.looseObject({
+    fallbackText: z.string().optional(),
+    layout: zAppContentLayout,
+    type: z.literal('app'),
+    url: z.string().optional()
+}))();
+
+export type SendAppContentZodInput = z.input<typeof zSendAppContent>;
+
+export type SendAppContentZodOutput = z.output<typeof zSendAppContent>;
+
 /**
  * Text shown with the attachment. Accepted on: telegram.
  */
@@ -11824,6 +12135,15 @@ export type SendEmailOptionsZodInput = z.input<typeof zSendEmailOptions>;
 
 export type SendEmailOptionsZodOutput = z.output<typeof zSendEmailOptions>;
 
+export const zSendLocationRequestContent = /* @__PURE__ */ (() => z.looseObject({
+    text: z.string().optional(),
+    type: z.literal('location.request')
+}))();
+
+export type SendLocationRequestContentZodInput = z.input<typeof zSendLocationRequestContent>;
+
+export type SendLocationRequestContentZodOutput = z.output<typeof zSendLocationRequestContent>;
+
 export const zSendMessageBadRequestProblem: z.ZodType<PhotonWireTypes.SendMessageBadRequestProblem, PhotonWireTypes.SendMessageBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidRequestProblem,
     zInvalidApiVersionProblem,
@@ -11861,30 +12181,8 @@ export type SendMessageReadContentZodInput = z.input<typeof zSendMessageReadCont
 
 export type SendMessageReadContentZodOutput = z.output<typeof zSendMessageReadContent>;
 
-export const zSendPollContent = /* @__PURE__ */ (() => z.looseObject({
-    options: z.array(zPollOption),
-    question: z.string(),
-    selectionMode: zPollSelectionMode,
-    type: z.literal('poll')
-}))();
-
-export type SendPollContentZodInput = z.input<typeof zSendPollContent>;
-
-export type SendPollContentZodOutput = z.output<typeof zSendPollContent>;
-
-export const zSendPollUpdateContent = /* @__PURE__ */ (() => z.looseObject({
-    options: z.array(zPollOption),
-    question: z.string(),
-    selectionMode: zPollSelectionMode,
-    type: z.literal('poll.update')
-}))();
-
-export type SendPollUpdateContentZodInput = z.input<typeof zSendPollUpdateContent>;
-
-export type SendPollUpdateContentZodOutput = z.output<typeof zSendPollUpdateContent>;
-
 export const zSendPollVoteContent = /* @__PURE__ */ (() => z.looseObject({
-    selectedOptions: z.array(zPollOption),
+    optionIds: z.array(z.string()),
     type: z.literal('poll.vote')
 }))();
 
@@ -11892,8 +12190,17 @@ export type SendPollVoteContentZodInput = z.input<typeof zSendPollVoteContent>;
 
 export type SendPollVoteContentZodOutput = z.output<typeof zSendPollVoteContent>;
 
+export const zSendProfileContent = /* @__PURE__ */ (() => z.looseObject({
+    type: z.literal('profile')
+}))();
+
+export type SendProfileContentZodInput = z.input<typeof zSendProfileContent>;
+
+export type SendProfileContentZodOutput = z.output<typeof zSendProfileContent>;
+
 export const zSendReactionContent = /* @__PURE__ */ (() => z.looseObject({
     action: absent().optional(),
+    kind: zReactionKind.optional(),
     reaction: z.string(),
     type: z.literal('reaction')
 }))();
@@ -11902,22 +12209,14 @@ export type SendReactionContentZodInput = z.input<typeof zSendReactionContent>;
 
 export type SendReactionContentZodOutput = z.output<typeof zSendReactionContent>;
 
-export const zSendSpaceProfileShareContent = /* @__PURE__ */ (() => z.looseObject({
-    type: z.literal('space.profile.share')
+export const zSendStickerContent = /* @__PURE__ */ (() => z.looseObject({
+    attachmentId: zAttachmentId,
+    type: z.literal('sticker')
 }))();
 
-export type SendSpaceProfileShareContentZodInput = z.input<typeof zSendSpaceProfileShareContent>;
+export type SendStickerContentZodInput = z.input<typeof zSendStickerContent>;
 
-export type SendSpaceProfileShareContentZodOutput = z.output<typeof zSendSpaceProfileShareContent>;
-
-export const zSendSpaceTypingUpdateContent = /* @__PURE__ */ (() => z.looseObject({
-    type: z.literal('space.typing.update'),
-    typing: z.boolean()
-}))();
-
-export type SendSpaceTypingUpdateContentZodInput = z.input<typeof zSendSpaceTypingUpdateContent>;
-
-export type SendSpaceTypingUpdateContentZodOutput = z.output<typeof zSendSpaceTypingUpdateContent>;
+export type SendStickerContentZodOutput = z.output<typeof zSendStickerContent>;
 
 export const zSendTextContent = /* @__PURE__ */ (() => z.looseObject({
     format: z.string(),
@@ -11929,6 +12228,15 @@ export type SendTextContentZodInput = z.input<typeof zSendTextContent>;
 
 export type SendTextContentZodOutput = z.output<typeof zSendTextContent>;
 
+export const zSendTypingContent = /* @__PURE__ */ (() => z.looseObject({
+    active: z.boolean(),
+    type: z.literal('typing')
+}))();
+
+export type SendTypingContentZodInput = z.input<typeof zSendTypingContent>;
+
+export type SendTypingContentZodOutput = z.output<typeof zSendTypingContent>;
+
 export const zSendVoiceContent = /* @__PURE__ */ (() => z.looseObject({
     attachmentId: zAttachmentId,
     type: z.literal('voice')
@@ -11938,49 +12246,17 @@ export type SendVoiceContentZodInput = z.input<typeof zSendVoiceContent>;
 
 export type SendVoiceContentZodOutput = z.output<typeof zSendVoiceContent>;
 
-export const zSendMessageUpdateGroupContentPart: z.ZodType<PhotonWireTypes.SendMessageUpdateGroupContentPart, PhotonWireTypes.SendMessageUpdateGroupContentPart> = /* @__PURE__ */ (() => z.union([
-    zSendTextContent,
-    zSendAttachmentContent,
-    zSendVoiceContent
-]))();
-
-export type SendMessageUpdateGroupContentPartZodInput = z.input<typeof zSendMessageUpdateGroupContentPart>;
-
-export type SendMessageUpdateGroupContentPartZodOutput = z.output<typeof zSendMessageUpdateGroupContentPart>;
-
-export const zSendMessageUpdateGroupContent = /* @__PURE__ */ (() => z.looseObject({
-    parts: z.array(zSendMessageUpdateGroupContentPart),
-    type: z.literal('group')
-}))();
-
-export type SendMessageUpdateGroupContentZodInput = z.input<typeof zSendMessageUpdateGroupContent>;
-
-export type SendMessageUpdateGroupContentZodOutput = z.output<typeof zSendMessageUpdateGroupContent>;
-
-export const zSendMessageUpdateValue: z.ZodType<PhotonWireTypes.SendMessageUpdateValue, PhotonWireTypes.SendMessageUpdateValue> = /* @__PURE__ */ (() => z.union([
-    zSendMessageUpdateGroupContentPart,
-    zSendMessageUpdateGroupContent
-]))();
-
-export type SendMessageUpdateValueZodInput = z.input<typeof zSendMessageUpdateValue>;
-
-export type SendMessageUpdateValueZodOutput = z.output<typeof zSendMessageUpdateValue>;
-
-export const zSendMessageUpdateContent = /* @__PURE__ */ (() => z.looseObject({
-    content: zSendMessageUpdateValue,
-    type: z.literal('message.update')
-}))();
-
-export type SendMessageUpdateContentZodInput = z.input<typeof zSendMessageUpdateContent>;
-
-export type SendMessageUpdateContentZodOutput = z.output<typeof zSendMessageUpdateContent>;
-
 export const zSenderNotAuthorizedFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('sender_not_authorized'),
+    code: z.literal('SENDER_NOT_AUTHORIZED'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(403),
+    title: z.literal('Sender Not Authorized'),
+    type: z.literal('https://photon.codes/docs/problems/sender-not-authorized')
 }))();
 
 export type SenderNotAuthorizedFailureZodInput = z.input<typeof zSenderNotAuthorizedFailure>;
@@ -12017,12 +12293,44 @@ export type SenderNotSendableProblemZodInput = z.input<typeof zSenderNotSendable
 
 export type SenderNotSendableProblemZodOutput = z.output<typeof zSenderNotSendableProblem>;
 
+export const zAddSpaceParticipantConflictProblem: z.ZodType<PhotonWireTypes.AddSpaceParticipantConflictProblem, PhotonWireTypes.AddSpaceParticipantConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zSenderNotSendableProblem,
+    zIdempotencyRequestInProgressProblem
+]))();
+
+export type AddSpaceParticipantConflictProblemZodInput = z.input<typeof zAddSpaceParticipantConflictProblem>;
+
+export type AddSpaceParticipantConflictProblemZodOutput = z.output<typeof zAddSpaceParticipantConflictProblem>;
+
+export const zDeleteMessageConflictProblem: z.ZodType<PhotonWireTypes.DeleteMessageConflictProblem, PhotonWireTypes.DeleteMessageConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zSenderNotSendableProblem,
+    zMessageNotDeletableProblem
+]))();
+
+export type DeleteMessageConflictProblemZodInput = z.input<typeof zDeleteMessageConflictProblem>;
+
+export type DeleteMessageConflictProblemZodOutput = z.output<typeof zDeleteMessageConflictProblem>;
+
+export const zMarkSpaceReadConflictProblem: z.ZodType<PhotonWireTypes.MarkSpaceReadConflictProblem, PhotonWireTypes.MarkSpaceReadConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zSenderNotSendableProblem,
+    zIdempotencyRequestInProgressProblem
+]))();
+
+export type MarkSpaceReadConflictProblemZodInput = z.input<typeof zMarkSpaceReadConflictProblem>;
+
+export type MarkSpaceReadConflictProblemZodOutput = z.output<typeof zMarkSpaceReadConflictProblem>;
+
 export const zSenderRegistrationRequiredFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('sender_registration_required'),
+    code: z.literal('SENDER_REGISTRATION_REQUIRED'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(409),
+    title: z.literal('Sender Registration Required'),
+    type: z.literal('https://photon.codes/docs/problems/sender-registration-required')
 }))();
 
 export type SenderRegistrationRequiredFailureZodInput = z.input<typeof zSenderRegistrationRequiredFailure>;
@@ -12031,10 +12339,15 @@ export type SenderRegistrationRequiredFailureZodOutput = z.output<typeof zSender
 
 export const zSenderUnavailableFailure = /* @__PURE__ */ (() => z.looseObject({
     acceptedAt: absent().optional(),
-    code: z.literal('sender_unavailable'),
+    code: z.literal('SENDER_UNAVAILABLE'),
     confirmedRecipientCount: absent().optional(),
+    detail: z.string().optional(),
     failedAt: absent().optional(),
-    message: z.string()
+    message: absent().optional(),
+    remediation: zContractProblemRemediation.optional(),
+    status: z.literal(503),
+    title: z.literal('Sender Unavailable'),
+    type: z.literal('https://photon.codes/docs/problems/sender-unavailable')
 }))();
 
 export type SenderUnavailableFailureZodInput = z.input<typeof zSenderUnavailableFailure>;
@@ -12678,90 +12991,6 @@ export const zSetOrganizationBillingContactRequest = /* @__PURE__ */ (() => z.lo
 export type SetOrganizationBillingContactRequestZodInput = z.input<typeof zSetOrganizationBillingContactRequest>;
 
 export type SetOrganizationBillingContactRequestZodOutput = z.output<typeof zSetOrganizationBillingContactRequest>;
-
-export const zSetSpaceTypingBadRequestProblem: z.ZodType<PhotonWireTypes.SetSpaceTypingBadRequestProblem, PhotonWireTypes.SetSpaceTypingBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zHttpErrorProblem,
-    zInvalidApiVersionProblem
-]))();
-
-export type SetSpaceTypingBadRequestProblemZodInput = z.input<typeof zSetSpaceTypingBadRequestProblem>;
-
-export type SetSpaceTypingBadRequestProblemZodOutput = z.output<typeof zSetSpaceTypingBadRequestProblem>;
-
-export const zSetSpaceTypingForbiddenProblem: z.ZodType<PhotonWireTypes.SetSpaceTypingForbiddenProblem, PhotonWireTypes.SetSpaceTypingForbiddenProblem> = /* @__PURE__ */ (() => z.union([
-    zForbiddenProblem,
-    zInsufficientScopeProblem,
-    zOrganizationSsoRequiredProblem,
-    zResourceMismatchProblem
-]))();
-
-export type SetSpaceTypingForbiddenProblemZodInput = z.input<typeof zSetSpaceTypingForbiddenProblem>;
-
-export type SetSpaceTypingForbiddenProblemZodOutput = z.output<typeof zSetSpaceTypingForbiddenProblem>;
-
-export const zSetSpaceTypingInternalServerErrorProblem: z.ZodType<PhotonWireTypes.SetSpaceTypingInternalServerErrorProblem, PhotonWireTypes.SetSpaceTypingInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
-    zInternalErrorProblem,
-    zInvalidAuthContextProblem
-]))();
-
-export type SetSpaceTypingInternalServerErrorProblemZodInput = z.input<typeof zSetSpaceTypingInternalServerErrorProblem>;
-
-export type SetSpaceTypingInternalServerErrorProblemZodOutput = z.output<typeof zSetSpaceTypingInternalServerErrorProblem>;
-
-export const zSetSpaceTypingRequest = /* @__PURE__ */ (() => z.looseObject({
-    senderId: z.string(),
-    typing: z.boolean()
-}))();
-
-export type SetSpaceTypingRequestZodInput = z.input<typeof zSetSpaceTypingRequest>;
-
-export type SetSpaceTypingRequestZodOutput = z.output<typeof zSetSpaceTypingRequest>;
-
-export const zShareSpaceProfileBadRequestProblem: z.ZodType<PhotonWireTypes.ShareSpaceProfileBadRequestProblem, PhotonWireTypes.ShareSpaceProfileBadRequestProblem> = /* @__PURE__ */ (() => z.union([
-    zHttpErrorProblem,
-    zInvalidApiVersionProblem
-]))();
-
-export type ShareSpaceProfileBadRequestProblemZodInput = z.input<typeof zShareSpaceProfileBadRequestProblem>;
-
-export type ShareSpaceProfileBadRequestProblemZodOutput = z.output<typeof zShareSpaceProfileBadRequestProblem>;
-
-export const zShareSpaceProfileConflictProblem: z.ZodType<PhotonWireTypes.ShareSpaceProfileConflictProblem, PhotonWireTypes.ShareSpaceProfileConflictProblem> = /* @__PURE__ */ (() => z.union([
-    zProfileNotReadyProblem,
-    zProfileUnavailableProblem
-]))();
-
-export type ShareSpaceProfileConflictProblemZodInput = z.input<typeof zShareSpaceProfileConflictProblem>;
-
-export type ShareSpaceProfileConflictProblemZodOutput = z.output<typeof zShareSpaceProfileConflictProblem>;
-
-export const zShareSpaceProfileForbiddenProblem: z.ZodType<PhotonWireTypes.ShareSpaceProfileForbiddenProblem, PhotonWireTypes.ShareSpaceProfileForbiddenProblem> = /* @__PURE__ */ (() => z.union([
-    zForbiddenProblem,
-    zInsufficientScopeProblem,
-    zOrganizationSsoRequiredProblem,
-    zResourceMismatchProblem
-]))();
-
-export type ShareSpaceProfileForbiddenProblemZodInput = z.input<typeof zShareSpaceProfileForbiddenProblem>;
-
-export type ShareSpaceProfileForbiddenProblemZodOutput = z.output<typeof zShareSpaceProfileForbiddenProblem>;
-
-export const zShareSpaceProfileInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ShareSpaceProfileInternalServerErrorProblem, PhotonWireTypes.ShareSpaceProfileInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
-    zInternalErrorProblem,
-    zInvalidAuthContextProblem
-]))();
-
-export type ShareSpaceProfileInternalServerErrorProblemZodInput = z.input<typeof zShareSpaceProfileInternalServerErrorProblem>;
-
-export type ShareSpaceProfileInternalServerErrorProblemZodOutput = z.output<typeof zShareSpaceProfileInternalServerErrorProblem>;
-
-export const zShareSpaceProfileRequest = /* @__PURE__ */ (() => z.looseObject({
-    senderId: z.string()
-}))();
-
-export type ShareSpaceProfileRequestZodInput = z.input<typeof zShareSpaceProfileRequest>;
-
-export type ShareSpaceProfileRequestZodOutput = z.output<typeof zShareSpaceProfileRequest>;
 
 /**
  * pending until the end user texts the assigned line from their handle after the assignment was created, then received. Treat a value you do not recognize as not opted in.
@@ -13452,6 +13681,8 @@ export type SpaceAmbiguousProblemZodOutput = z.output<typeof zSpaceAmbiguousProb
 
 export const zCreateOrGetSpaceConflictProblem: z.ZodType<PhotonWireTypes.CreateOrGetSpaceConflictProblem, PhotonWireTypes.CreateOrGetSpaceConflictProblem> = /* @__PURE__ */ (() => z.union([
     zSpaceAmbiguousProblem,
+    zAttachmentNotReadyProblem,
+    zSenderNotSendableProblem,
     zIdempotencyRequestInProgressProblem
 ]))();
 
@@ -13459,22 +13690,68 @@ export type CreateOrGetSpaceConflictProblemZodInput = z.input<typeof zCreateOrGe
 
 export type CreateOrGetSpaceConflictProblemZodOutput = z.output<typeof zCreateOrGetSpaceConflictProblem>;
 
+export const zSpaceAvatar = /* @__PURE__ */ (() => z.looseObject({
+    attachmentId: zAttachmentId,
+    url: z.string().optional()
+}))();
+
+export type SpaceAvatarZodInput = z.input<typeof zSpaceAvatar>;
+
+export type SpaceAvatarZodOutput = z.output<typeof zSpaceAvatar>;
+
+export const zSpaceAvatarInput = /* @__PURE__ */ (() => z.looseObject({
+    attachmentId: zAttachmentId
+}))();
+
+export type SpaceAvatarInputZodInput = z.input<typeof zSpaceAvatarInput>;
+
+export type SpaceAvatarInputZodOutput = z.output<typeof zSpaceAvatarInput>;
+
 export const zSpaceBackgroundImage = /* @__PURE__ */ (() => z.looseObject({
     attachmentId: zAttachmentId,
-    type: z.literal('image')
+    type: z.literal('image'),
+    url: z.string().optional()
 }))();
 
 export type SpaceBackgroundImageZodInput = z.input<typeof zSpaceBackgroundImage>;
 
 export type SpaceBackgroundImageZodOutput = z.output<typeof zSpaceBackgroundImage>;
 
-export const zSpaceBackgroundNone = /* @__PURE__ */ (() => z.looseObject({
-    type: z.literal('none')
+export const zSpaceBackgroundImageInput = /* @__PURE__ */ (() => z.looseObject({
+    attachmentId: zAttachmentId,
+    type: z.literal('image')
 }))();
 
-export type SpaceBackgroundNoneZodInput = z.input<typeof zSpaceBackgroundNone>;
+export type SpaceBackgroundImageInputZodInput = z.input<typeof zSpaceBackgroundImageInput>;
 
-export type SpaceBackgroundNoneZodOutput = z.output<typeof zSpaceBackgroundNone>;
+export type SpaceBackgroundImageInputZodOutput = z.output<typeof zSpaceBackgroundImageInput>;
+
+export const zSpaceBackgroundPreset = /* @__PURE__ */ (() => z.looseObject({
+    preset: z.string(),
+    type: z.literal('preset')
+}))();
+
+export type SpaceBackgroundPresetZodInput = z.input<typeof zSpaceBackgroundPreset>;
+
+export type SpaceBackgroundPresetZodOutput = z.output<typeof zSpaceBackgroundPreset>;
+
+export const zSpaceBackground: z.ZodType<PhotonWireTypes.SpaceBackground, PhotonWireTypes.SpaceBackground> = /* @__PURE__ */ (() => z.union([
+    zSpaceBackgroundPreset,
+    zSpaceBackgroundImage
+]))();
+
+export type SpaceBackgroundZodInput = z.input<typeof zSpaceBackground>;
+
+export type SpaceBackgroundZodOutput = z.output<typeof zSpaceBackground>;
+
+export const zSpaceBackgroundInput: z.ZodType<PhotonWireTypes.SpaceBackgroundInput, PhotonWireTypes.SpaceBackgroundInput> = /* @__PURE__ */ (() => z.union([
+    zSpaceBackgroundPreset,
+    zSpaceBackgroundImageInput
+]))();
+
+export type SpaceBackgroundInputZodInput = z.input<typeof zSpaceBackgroundInput>;
+
+export type SpaceBackgroundInputZodOutput = z.output<typeof zSpaceBackgroundInput>;
 
 /**
  * A built-in chat background.
@@ -13510,36 +13787,44 @@ export type SpaceBackgroundPresetNameZodInput = z.input<typeof zSpaceBackgroundP
 
 export type SpaceBackgroundPresetNameZodOutput = z.output<typeof zSpaceBackgroundPresetName>;
 
-export const zSpaceBackgroundPreset = /* @__PURE__ */ (() => z.looseObject({
+export const zSpaceBackgroundUpdateImage = /* @__PURE__ */ (() => z.looseObject({
+    attachmentId: zAttachmentId,
+    type: z.literal('image')
+}))();
+
+export type SpaceBackgroundUpdateImageZodInput = z.input<typeof zSpaceBackgroundUpdateImage>;
+
+export type SpaceBackgroundUpdateImageZodOutput = z.output<typeof zSpaceBackgroundUpdateImage>;
+
+export const zSpaceBackgroundUpdateNone = /* @__PURE__ */ (() => z.looseObject({
+    type: z.literal('none')
+}))();
+
+export type SpaceBackgroundUpdateNoneZodInput = z.input<typeof zSpaceBackgroundUpdateNone>;
+
+export type SpaceBackgroundUpdateNoneZodOutput = z.output<typeof zSpaceBackgroundUpdateNone>;
+
+export const zSpaceBackgroundUpdatePreset = /* @__PURE__ */ (() => z.looseObject({
     preset: zSpaceBackgroundPresetName,
     type: z.literal('preset')
 }))();
 
-export type SpaceBackgroundPresetZodInput = z.input<typeof zSpaceBackgroundPreset>;
+export type SpaceBackgroundUpdatePresetZodInput = z.input<typeof zSpaceBackgroundUpdatePreset>;
 
-export type SpaceBackgroundPresetZodOutput = z.output<typeof zSpaceBackgroundPreset>;
+export type SpaceBackgroundUpdatePresetZodOutput = z.output<typeof zSpaceBackgroundUpdatePreset>;
 
 /**
  * The Space's background after the change.
  */
-export const zSpaceBackground: z.ZodType<PhotonWireTypes.SpaceBackground, PhotonWireTypes.SpaceBackground> = /* @__PURE__ */ (() => z.union([
-    zSpaceBackgroundImage,
-    zSpaceBackgroundPreset,
-    zSpaceBackgroundNone
+export const zSpaceBackgroundUpdateValue: z.ZodType<PhotonWireTypes.SpaceBackgroundUpdateValue, PhotonWireTypes.SpaceBackgroundUpdateValue> = /* @__PURE__ */ (() => z.union([
+    zSpaceBackgroundUpdateImage,
+    zSpaceBackgroundUpdatePreset,
+    zSpaceBackgroundUpdateNone
 ]))();
 
-export type SpaceBackgroundZodInput = z.input<typeof zSpaceBackground>;
+export type SpaceBackgroundUpdateValueZodInput = z.input<typeof zSpaceBackgroundUpdateValue>;
 
-export type SpaceBackgroundZodOutput = z.output<typeof zSpaceBackground>;
-
-export const zSendSpaceBackgroundUpdateContent = /* @__PURE__ */ (() => z.looseObject({
-    background: zSpaceBackground,
-    type: z.literal('space.background.update')
-}))();
-
-export type SendSpaceBackgroundUpdateContentZodInput = z.input<typeof zSendSpaceBackgroundUpdateContent>;
-
-export type SendSpaceBackgroundUpdateContentZodOutput = z.output<typeof zSendSpaceBackgroundUpdateContent>;
+export type SpaceBackgroundUpdateValueZodOutput = z.output<typeof zSpaceBackgroundUpdateValue>;
 
 export const zSpaceCount = z.looseObject({
     count: z.number().refine(Number.isInteger, { message: 'Expected an integer' })
@@ -13570,15 +13855,14 @@ export type SpaceNotFoundProblemZodInput = z.input<typeof zSpaceNotFoundProblem>
 
 export type SpaceNotFoundProblemZodOutput = z.output<typeof zSpaceNotFoundProblem>;
 
-export const zMarkMessageReadNotFoundProblem: z.ZodType<PhotonWireTypes.MarkMessageReadNotFoundProblem, PhotonWireTypes.MarkMessageReadNotFoundProblem> = /* @__PURE__ */ (() => z.union([
-    zSenderNotFoundProblem,
+export const zMarkSpaceReadNotFoundProblem: z.ZodType<PhotonWireTypes.MarkSpaceReadNotFoundProblem, PhotonWireTypes.MarkSpaceReadNotFoundProblem> = /* @__PURE__ */ (() => z.union([
     zSpaceNotFoundProblem,
-    zMessageNotFoundProblem
+    zSenderNotFoundProblem
 ]))();
 
-export type MarkMessageReadNotFoundProblemZodInput = z.input<typeof zMarkMessageReadNotFoundProblem>;
+export type MarkSpaceReadNotFoundProblemZodInput = z.input<typeof zMarkSpaceReadNotFoundProblem>;
 
-export type MarkMessageReadNotFoundProblemZodOutput = z.output<typeof zMarkMessageReadNotFoundProblem>;
+export type MarkSpaceReadNotFoundProblemZodOutput = z.output<typeof zMarkSpaceReadNotFoundProblem>;
 
 export const zSendMessageNotFoundProblem: z.ZodType<PhotonWireTypes.SendMessageNotFoundProblem, PhotonWireTypes.SendMessageNotFoundProblem> = /* @__PURE__ */ (() => z.union([
     zSpaceNotFoundProblem,
@@ -13606,17 +13890,6 @@ export type SpaceNotSendableProblemZodInput = z.input<typeof zSpaceNotSendablePr
 
 export type SpaceNotSendableProblemZodOutput = z.output<typeof zSpaceNotSendableProblem>;
 
-export const zMarkMessageReadConflictProblem: z.ZodType<PhotonWireTypes.MarkMessageReadConflictProblem, PhotonWireTypes.MarkMessageReadConflictProblem> = /* @__PURE__ */ (() => z.union([
-    zSenderNotSendableProblem,
-    zSpaceNotSendableProblem,
-    zMessageNotReadableProblem,
-    zIdempotencyRequestInProgressProblem
-]))();
-
-export type MarkMessageReadConflictProblemZodInput = z.input<typeof zMarkMessageReadConflictProblem>;
-
-export type MarkMessageReadConflictProblemZodOutput = z.output<typeof zMarkMessageReadConflictProblem>;
-
 export const zSpaceOrderBy = /* @__PURE__ */ (() => openEnum([
     'created_at',
     'updated_at',
@@ -13627,11 +13900,20 @@ export type SpaceOrderByZodInput = z.input<typeof zSpaceOrderBy>;
 
 export type SpaceOrderByZodOutput = z.output<typeof zSpaceOrderBy>;
 
-export const zSpaceProfileShareCacheControl = /* @__PURE__ */ (() => z.enum(['no-store']))();
+export const zSpaceParticipantLimitProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('SPACE_PARTICIPANT_LIMIT'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(422),
+    title: z.literal('Space Participant Limit'),
+    type: z.literal('https://photon.codes/docs/problems/space-participant-limit')
+}).catchall(zJsonValue))();
 
-export type SpaceProfileShareCacheControlZodInput = z.input<typeof zSpaceProfileShareCacheControl>;
+export type SpaceParticipantLimitProblemZodInput = z.input<typeof zSpaceParticipantLimitProblem>;
 
-export type SpaceProfileShareCacheControlZodOutput = z.output<typeof zSpaceProfileShareCacheControl>;
+export type SpaceParticipantLimitProblemZodOutput = z.output<typeof zSpaceParticipantLimitProblem>;
 
 export const zSpaceRequiresOwnedAgentProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('SPACE_REQUIRES_OWNED_AGENT'),
@@ -13647,12 +13929,6 @@ export const zSpaceRequiresOwnedAgentProblem = /* @__PURE__ */ (() => z.object({
 export type SpaceRequiresOwnedAgentProblemZodInput = z.input<typeof zSpaceRequiresOwnedAgentProblem>;
 
 export type SpaceRequiresOwnedAgentProblemZodOutput = z.output<typeof zSpaceRequiresOwnedAgentProblem>;
-
-export const zSpaceTypingCacheControl = /* @__PURE__ */ (() => z.enum(['no-store']))();
-
-export type SpaceTypingCacheControlZodInput = z.input<typeof zSpaceTypingCacheControl>;
-
-export type SpaceTypingCacheControlZodOutput = z.output<typeof zSpaceTypingCacheControl>;
 
 export const zSpamClassification = /* @__PURE__ */ (() => z.looseObject({
     classifiedAt: z.string().optional(),
@@ -15437,6 +15713,67 @@ export type UpdateServiceIdentityResponseZodInput = z.input<typeof zUpdateServic
 
 export type UpdateServiceIdentityResponseZodOutput = z.output<typeof zUpdateServiceIdentityResponse>;
 
+export const zUpdateSpaceBadRequestProblem: z.ZodType<PhotonWireTypes.UpdateSpaceBadRequestProblem, PhotonWireTypes.UpdateSpaceBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zHttpErrorProblem,
+    zInvalidRequestProblem,
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
+]))();
+
+export type UpdateSpaceBadRequestProblemZodInput = z.input<typeof zUpdateSpaceBadRequestProblem>;
+
+export type UpdateSpaceBadRequestProblemZodOutput = z.output<typeof zUpdateSpaceBadRequestProblem>;
+
+export const zUpdateSpaceConflictProblem: z.ZodType<PhotonWireTypes.UpdateSpaceConflictProblem, PhotonWireTypes.UpdateSpaceConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zAttachmentNotReadyProblem,
+    zSenderNotSendableProblem,
+    zIdempotencyRequestInProgressProblem
+]))();
+
+export type UpdateSpaceConflictProblemZodInput = z.input<typeof zUpdateSpaceConflictProblem>;
+
+export type UpdateSpaceConflictProblemZodOutput = z.output<typeof zUpdateSpaceConflictProblem>;
+
+export const zUpdateSpaceForbiddenProblem: z.ZodType<PhotonWireTypes.UpdateSpaceForbiddenProblem, PhotonWireTypes.UpdateSpaceForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type UpdateSpaceForbiddenProblemZodInput = z.input<typeof zUpdateSpaceForbiddenProblem>;
+
+export type UpdateSpaceForbiddenProblemZodOutput = z.output<typeof zUpdateSpaceForbiddenProblem>;
+
+export const zUpdateSpaceInternalServerErrorProblem: z.ZodType<PhotonWireTypes.UpdateSpaceInternalServerErrorProblem, PhotonWireTypes.UpdateSpaceInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type UpdateSpaceInternalServerErrorProblemZodInput = z.input<typeof zUpdateSpaceInternalServerErrorProblem>;
+
+export type UpdateSpaceInternalServerErrorProblemZodOutput = z.output<typeof zUpdateSpaceInternalServerErrorProblem>;
+
+export const zUpdateSpaceNotFoundProblem: z.ZodType<PhotonWireTypes.UpdateSpaceNotFoundProblem, PhotonWireTypes.UpdateSpaceNotFoundProblem> = /* @__PURE__ */ (() => z.union([
+    zSpaceNotFoundProblem,
+    zAttachmentNotFoundProblem,
+    zSenderNotFoundProblem
+]))();
+
+export type UpdateSpaceNotFoundProblemZodInput = z.input<typeof zUpdateSpaceNotFoundProblem>;
+
+export type UpdateSpaceNotFoundProblemZodOutput = z.output<typeof zUpdateSpaceNotFoundProblem>;
+
+export const zUpdateSpaceRequest = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatarInput.nullish(),
+    background: zSpaceBackgroundInput.nullish(),
+    name: z.string().nullish()
+}))();
+
+export type UpdateSpaceRequestZodInput = z.input<typeof zUpdateSpaceRequest>;
+
+export type UpdateSpaceRequestZodOutput = z.output<typeof zUpdateSpaceRequest>;
+
 export const zUpdateTenDlcBrandBadRequestProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandBadRequestProblem, PhotonWireTypes.UpdateTenDlcBrandBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zIdempotencyKeyRequiredProblem,
     zIdempotencyKeyInvalidProblem,
@@ -15996,6 +16333,15 @@ export type AcceptOrganizationInvitationGatewayTimeoutProblemZodInput = z.input<
 
 export type AcceptOrganizationInvitationGatewayTimeoutProblemZodOutput = z.output<typeof zAcceptOrganizationInvitationGatewayTimeoutProblem>;
 
+export const zAddSpaceParticipantGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.AddSpaceParticipantGatewayTimeoutProblem, PhotonWireTypes.AddSpaceParticipantGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type AddSpaceParticipantGatewayTimeoutProblemZodInput = z.input<typeof zAddSpaceParticipantGatewayTimeoutProblem>;
+
+export type AddSpaceParticipantGatewayTimeoutProblemZodOutput = z.output<typeof zAddSpaceParticipantGatewayTimeoutProblem>;
+
 export const zAssignSmsLineCampaignGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.AssignSmsLineCampaignGatewayTimeoutProblem, PhotonWireTypes.AssignSmsLineCampaignGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
     zUpstreamTimeoutProblem
@@ -16391,6 +16737,15 @@ export const zDeleteAccountGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.Dele
 export type DeleteAccountGatewayTimeoutProblemZodInput = z.input<typeof zDeleteAccountGatewayTimeoutProblem>;
 
 export type DeleteAccountGatewayTimeoutProblemZodOutput = z.output<typeof zDeleteAccountGatewayTimeoutProblem>;
+
+export const zDeleteMessageGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.DeleteMessageGatewayTimeoutProblem, PhotonWireTypes.DeleteMessageGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type DeleteMessageGatewayTimeoutProblemZodInput = z.input<typeof zDeleteMessageGatewayTimeoutProblem>;
+
+export type DeleteMessageGatewayTimeoutProblemZodOutput = z.output<typeof zDeleteMessageGatewayTimeoutProblem>;
 
 export const zDeleteOrganizationOauthClientGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.DeleteOrganizationOauthClientGatewayTimeoutProblem, PhotonWireTypes.DeleteOrganizationOauthClientGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zUpstreamTimeoutProblem,
@@ -16835,6 +17190,15 @@ export type GetSpaceGatewayTimeoutProblemZodInput = z.input<typeof zGetSpaceGate
 
 export type GetSpaceGatewayTimeoutProblemZodOutput = z.output<typeof zGetSpaceGatewayTimeoutProblem>;
 
+export const zGetSpaceParticipantGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetSpaceParticipantGatewayTimeoutProblem, PhotonWireTypes.GetSpaceParticipantGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type GetSpaceParticipantGatewayTimeoutProblemZodInput = z.input<typeof zGetSpaceParticipantGatewayTimeoutProblem>;
+
+export type GetSpaceParticipantGatewayTimeoutProblemZodOutput = z.output<typeof zGetSpaceParticipantGatewayTimeoutProblem>;
+
 export const zGetSsoSubscriptionGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetSsoSubscriptionGatewayTimeoutProblem, PhotonWireTypes.GetSsoSubscriptionGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zUpstreamTimeoutProblem,
     zRequestTimeoutProblem
@@ -17251,14 +17615,14 @@ export type ListWhatsappSharedLineAssignmentsGatewayTimeoutProblemZodInput = z.i
 
 export type ListWhatsappSharedLineAssignmentsGatewayTimeoutProblemZodOutput = z.output<typeof zListWhatsappSharedLineAssignmentsGatewayTimeoutProblem>;
 
-export const zMarkMessageReadGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.MarkMessageReadGatewayTimeoutProblem, PhotonWireTypes.MarkMessageReadGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
-    zRequestTimeoutProblem,
-    zUpstreamTimeoutProblem
+export const zMarkSpaceReadGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.MarkSpaceReadGatewayTimeoutProblem, PhotonWireTypes.MarkSpaceReadGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
 ]))();
 
-export type MarkMessageReadGatewayTimeoutProblemZodInput = z.input<typeof zMarkMessageReadGatewayTimeoutProblem>;
+export type MarkSpaceReadGatewayTimeoutProblemZodInput = z.input<typeof zMarkSpaceReadGatewayTimeoutProblem>;
 
-export type MarkMessageReadGatewayTimeoutProblemZodOutput = z.output<typeof zMarkMessageReadGatewayTimeoutProblem>;
+export type MarkSpaceReadGatewayTimeoutProblemZodOutput = z.output<typeof zMarkSpaceReadGatewayTimeoutProblem>;
 
 export const zPreviewOrganizationBillingChangeGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.PreviewOrganizationBillingChangeGatewayTimeoutProblem, PhotonWireTypes.PreviewOrganizationBillingChangeGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
@@ -17405,6 +17769,15 @@ export type RemoveOrganizationMemberGatewayTimeoutProblemZodInput = z.input<type
 
 export type RemoveOrganizationMemberGatewayTimeoutProblemZodOutput = z.output<typeof zRemoveOrganizationMemberGatewayTimeoutProblem>;
 
+export const zRemoveSpaceParticipantGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.RemoveSpaceParticipantGatewayTimeoutProblem, PhotonWireTypes.RemoveSpaceParticipantGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type RemoveSpaceParticipantGatewayTimeoutProblemZodInput = z.input<typeof zRemoveSpaceParticipantGatewayTimeoutProblem>;
+
+export type RemoveSpaceParticipantGatewayTimeoutProblemZodOutput = z.output<typeof zRemoveSpaceParticipantGatewayTimeoutProblem>;
+
 export const zReplaceVoiceProfileInboundGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ReplaceVoiceProfileInboundGatewayTimeoutProblem, PhotonWireTypes.ReplaceVoiceProfileInboundGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
     zUpstreamTimeoutProblem
@@ -17549,24 +17922,6 @@ export type SetOrganizationBillingContactGatewayTimeoutProblemZodInput = z.input
 
 export type SetOrganizationBillingContactGatewayTimeoutProblemZodOutput = z.output<typeof zSetOrganizationBillingContactGatewayTimeoutProblem>;
 
-export const zSetSpaceTypingGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.SetSpaceTypingGatewayTimeoutProblem, PhotonWireTypes.SetSpaceTypingGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
-    zRequestTimeoutProblem,
-    zUpstreamTimeoutProblem
-]))();
-
-export type SetSpaceTypingGatewayTimeoutProblemZodInput = z.input<typeof zSetSpaceTypingGatewayTimeoutProblem>;
-
-export type SetSpaceTypingGatewayTimeoutProblemZodOutput = z.output<typeof zSetSpaceTypingGatewayTimeoutProblem>;
-
-export const zShareSpaceProfileGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ShareSpaceProfileGatewayTimeoutProblem, PhotonWireTypes.ShareSpaceProfileGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
-    zRequestTimeoutProblem,
-    zUpstreamTimeoutProblem
-]))();
-
-export type ShareSpaceProfileGatewayTimeoutProblemZodInput = z.input<typeof zShareSpaceProfileGatewayTimeoutProblem>;
-
-export type ShareSpaceProfileGatewayTimeoutProblemZodOutput = z.output<typeof zShareSpaceProfileGatewayTimeoutProblem>;
-
 export const zSubscribeSsoGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.SubscribeSsoGatewayTimeoutProblem, PhotonWireTypes.SubscribeSsoGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zUpstreamTimeoutProblem,
     zRequestTimeoutProblem
@@ -17702,6 +18057,15 @@ export type UpdateServiceIdentityGatewayTimeoutProblemZodInput = z.input<typeof 
 
 export type UpdateServiceIdentityGatewayTimeoutProblemZodOutput = z.output<typeof zUpdateServiceIdentityGatewayTimeoutProblem>;
 
+export const zUpdateSpaceGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.UpdateSpaceGatewayTimeoutProblem, PhotonWireTypes.UpdateSpaceGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamTimeoutProblem,
+    zRequestTimeoutProblem
+]))();
+
+export type UpdateSpaceGatewayTimeoutProblemZodInput = z.input<typeof zUpdateSpaceGatewayTimeoutProblem>;
+
+export type UpdateSpaceGatewayTimeoutProblemZodOutput = z.output<typeof zUpdateSpaceGatewayTimeoutProblem>;
+
 export const zUpdateVoiceProfileGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.UpdateVoiceProfileGatewayTimeoutProblem, PhotonWireTypes.UpdateVoiceProfileGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
     zUpstreamTimeoutProblem
@@ -17770,6 +18134,15 @@ export const zAcceptOrganizationInvitationServiceUnavailableProblem: z.ZodType<P
 export type AcceptOrganizationInvitationServiceUnavailableProblemZodInput = z.input<typeof zAcceptOrganizationInvitationServiceUnavailableProblem>;
 
 export type AcceptOrganizationInvitationServiceUnavailableProblemZodOutput = z.output<typeof zAcceptOrganizationInvitationServiceUnavailableProblem>;
+
+export const zAddSpaceParticipantServiceUnavailableProblem: z.ZodType<PhotonWireTypes.AddSpaceParticipantServiceUnavailableProblem, PhotonWireTypes.AddSpaceParticipantServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type AddSpaceParticipantServiceUnavailableProblemZodInput = z.input<typeof zAddSpaceParticipantServiceUnavailableProblem>;
+
+export type AddSpaceParticipantServiceUnavailableProblemZodOutput = z.output<typeof zAddSpaceParticipantServiceUnavailableProblem>;
 
 export const zAssignSmsLineCampaignServiceUnavailableProblem: z.ZodType<PhotonWireTypes.AssignSmsLineCampaignServiceUnavailableProblem, PhotonWireTypes.AssignSmsLineCampaignServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zSmsCampaignContextUnavailableProblem,
@@ -18184,14 +18557,14 @@ export type ListTenDlcCampaignsServiceUnavailableProblemZodInput = z.input<typeo
 
 export type ListTenDlcCampaignsServiceUnavailableProblemZodOutput = z.output<typeof zListTenDlcCampaignsServiceUnavailableProblem>;
 
-export const zMarkMessageReadServiceUnavailableProblem: z.ZodType<PhotonWireTypes.MarkMessageReadServiceUnavailableProblem, PhotonWireTypes.MarkMessageReadServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+export const zMarkSpaceReadServiceUnavailableProblem: z.ZodType<PhotonWireTypes.MarkSpaceReadServiceUnavailableProblem, PhotonWireTypes.MarkSpaceReadServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zIdempotencyUnavailableProblem,
     zUpstreamUnavailableProblem
 ]))();
 
-export type MarkMessageReadServiceUnavailableProblemZodInput = z.input<typeof zMarkMessageReadServiceUnavailableProblem>;
+export type MarkSpaceReadServiceUnavailableProblemZodInput = z.input<typeof zMarkSpaceReadServiceUnavailableProblem>;
 
-export type MarkMessageReadServiceUnavailableProblemZodOutput = z.output<typeof zMarkMessageReadServiceUnavailableProblem>;
+export type MarkSpaceReadServiceUnavailableProblemZodOutput = z.output<typeof zMarkSpaceReadServiceUnavailableProblem>;
 
 export const zPreviewOrganizationBillingChangeServiceUnavailableProblem: z.ZodType<PhotonWireTypes.PreviewOrganizationBillingChangeServiceUnavailableProblem, PhotonWireTypes.PreviewOrganizationBillingChangeServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zBillingNotProvisionedProblem,
@@ -18361,6 +18734,15 @@ export type UpdateOrganizationBillingDetailsServiceUnavailableProblemZodInput = 
 
 export type UpdateOrganizationBillingDetailsServiceUnavailableProblemZodOutput = z.output<typeof zUpdateOrganizationBillingDetailsServiceUnavailableProblem>;
 
+export const zUpdateSpaceServiceUnavailableProblem: z.ZodType<PhotonWireTypes.UpdateSpaceServiceUnavailableProblem, PhotonWireTypes.UpdateSpaceServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type UpdateSpaceServiceUnavailableProblemZodInput = z.input<typeof zUpdateSpaceServiceUnavailableProblem>;
+
+export type UpdateSpaceServiceUnavailableProblemZodOutput = z.output<typeof zUpdateSpaceServiceUnavailableProblem>;
+
 export const zUpdateTenDlcBrandServiceUnavailableProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandServiceUnavailableProblem, PhotonWireTypes.UpdateTenDlcBrandServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zServiceUnavailableProblem,
     zUpstreamUnavailableProblem
@@ -18411,15 +18793,6 @@ export type ConfirmedRecipientZodInput = z.input<typeof zConfirmedRecipient>;
 
 export type ConfirmedRecipientZodOutput = z.output<typeof zConfirmedRecipient>;
 
-export const zCreateOrGetSpaceRequest = /* @__PURE__ */ (() => z.looseObject({
-    participantIds: z.array(zUserId),
-    platform: zPlatform
-}))();
-
-export type CreateOrGetSpaceRequestZodInput = z.input<typeof zCreateOrGetSpaceRequest>;
-
-export type CreateOrGetSpaceRequestZodOutput = z.output<typeof zCreateOrGetSpaceRequest>;
-
 export const zDeliveryPartiallyConfirmedAcceptance = z.looseObject({
     acceptedAt: absent().optional(),
     code: z.literal('delivery_partially_confirmed'),
@@ -18464,31 +18837,19 @@ export type EmailSpaceDetailsZodInput = z.input<typeof zEmailSpaceDetails>;
 
 export type EmailSpaceDetailsZodOutput = z.output<typeof zEmailSpaceDetails>;
 
-export const zEmailSpace = /* @__PURE__ */ (() => z.looseObject({
-    createdAt: z.string(),
-    details: zEmailSpaceDetails,
-    id: zSpaceId,
-    kind: z.string(),
-    metadata: zResourceMetadata,
-    participantIds: z.array(zUserId),
-    platform: z.literal('email'),
-    projectId: zProjectId,
-    updatedAt: z.string()
-}))();
-
-export type EmailSpaceZodInput = z.input<typeof zEmailSpace>;
-
-export type EmailSpaceZodOutput = z.output<typeof zEmailSpace>;
-
 export const zEmailSpaceSnapshot = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullish(),
+    background: zSpaceBackground.nullish(),
     createdAt: absent().optional(),
     details: zEmailSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullish(),
     participantIds: z.array(zUserId),
     platform: z.literal('email'),
     projectId: zProjectId,
+    reads: absent().optional(),
     updatedAt: absent().optional()
 }))();
 
@@ -18528,31 +18889,19 @@ export type EmailUserSnapshotZodInput = z.input<typeof zEmailUserSnapshot>;
 
 export type EmailUserSnapshotZodOutput = z.output<typeof zEmailUserSnapshot>;
 
-export const zImessageSpace = /* @__PURE__ */ (() => z.looseObject({
-    createdAt: z.string(),
-    details: zImessageSpaceDetails,
-    id: zSpaceId,
-    kind: z.string(),
-    metadata: zResourceMetadata,
-    participantIds: z.array(zUserId),
-    platform: z.literal('imessage'),
-    projectId: zProjectId,
-    updatedAt: z.string()
-}))();
-
-export type ImessageSpaceZodInput = z.input<typeof zImessageSpace>;
-
-export type ImessageSpaceZodOutput = z.output<typeof zImessageSpace>;
-
 export const zImessageSpaceSnapshot = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullish(),
+    background: zSpaceBackground.nullish(),
     createdAt: absent().optional(),
     details: zImessageSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullish(),
     participantIds: z.array(zUserId),
     platform: z.literal('imessage'),
     projectId: zProjectId,
+    reads: absent().optional(),
     updatedAt: absent().optional()
 }))();
 
@@ -18571,31 +18920,103 @@ export type MessageAcceptanceZodInput = z.input<typeof zMessageAcceptance>;
 
 export type MessageAcceptanceZodOutput = z.output<typeof zMessageAcceptance>;
 
-export const zSmsSpace = /* @__PURE__ */ (() => z.looseObject({
-    createdAt: z.string(),
-    details: zSmsSpaceDetails,
-    id: zSpaceId,
-    kind: z.string(),
-    metadata: zResourceMetadata,
-    participantIds: z.array(zUserId),
-    platform: z.literal('sms'),
-    projectId: zProjectId,
-    updatedAt: z.string()
+export const zPollVotes = /* @__PURE__ */ (() => z.looseObject({
+    optionIds: z.array(z.string()),
+    userId: zUserId
 }))();
 
-export type SmsSpaceZodInput = z.input<typeof zSmsSpace>;
+export type PollVotesZodInput = z.input<typeof zPollVotes>;
 
-export type SmsSpaceZodOutput = z.output<typeof zSmsSpace>;
+export type PollVotesZodOutput = z.output<typeof zPollVotes>;
+
+export const zSendPollContent = /* @__PURE__ */ (() => z.looseObject({
+    options: z.array(zPollOption),
+    question: z.string().optional(),
+    selectionMode: zPollSelectionMode.optional(),
+    type: z.literal('poll'),
+    votes: z.array(zPollVotes).optional()
+}))();
+
+export type SendPollContentZodInput = z.input<typeof zSendPollContent>;
+
+export type SendPollContentZodOutput = z.output<typeof zSendPollContent>;
+
+export const zSendContentPart: z.ZodType<PhotonWireTypes.SendContentPart, PhotonWireTypes.SendContentPart> = /* @__PURE__ */ (() => z.union([
+    zSendTextContent,
+    zSendAttachmentContent,
+    zSendVoiceContent,
+    zSendStickerContent,
+    zSendAppContent,
+    zSendLocationRequestContent,
+    zSendReactionContent,
+    zSendMessageReadContent,
+    zSendMessageDeleteContent,
+    zSendPollContent,
+    zSendPollVoteContent,
+    zSendTypingContent,
+    zSendProfileContent
+]))();
+
+export type SendContentPartZodInput = z.input<typeof zSendContentPart>;
+
+export type SendContentPartZodOutput = z.output<typeof zSendContentPart>;
+
+export const zSendGroupContent = /* @__PURE__ */ (() => z.looseObject({
+    parts: z.array(zSendContentPart),
+    type: z.literal('group')
+}))();
+
+export type SendGroupContentZodInput = z.input<typeof zSendGroupContent>;
+
+export type SendGroupContentZodOutput = z.output<typeof zSendGroupContent>;
+
+export const zSendContent: z.ZodType<PhotonWireTypes.SendContent, PhotonWireTypes.SendContent> = /* @__PURE__ */ (() => z.union([
+    zSendTextContent,
+    zSendAttachmentContent,
+    zSendVoiceContent,
+    zSendStickerContent,
+    zSendAppContent,
+    zSendLocationRequestContent,
+    zSendReactionContent,
+    zSendMessageReadContent,
+    zSendMessageDeleteContent,
+    zSendPollContent,
+    zSendPollVoteContent,
+    zSendTypingContent,
+    zSendProfileContent,
+    zSendGroupContent
+]))();
+
+export type SendContentZodInput = z.input<typeof zSendContent>;
+
+export type SendContentZodOutput = z.output<typeof zSendContent>;
+
+export const zSendMessageRequest = /* @__PURE__ */ (() => z.looseObject({
+    content: zSendContent,
+    email: zSendEmailOptions.optional(),
+    parentMessageId: z.string().optional(),
+    senderId: z.string(),
+    spaceId: z.string(),
+    telegram: zSendTelegramOptions.optional()
+}))();
+
+export type SendMessageRequestZodInput = z.input<typeof zSendMessageRequest>;
+
+export type SendMessageRequestZodOutput = z.output<typeof zSendMessageRequest>;
 
 export const zSmsSpaceSnapshot = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullish(),
+    background: zSpaceBackground.nullish(),
     createdAt: absent().optional(),
     details: zSmsSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullish(),
     participantIds: z.array(zUserId),
     platform: z.literal('sms'),
     projectId: zProjectId,
+    reads: absent().optional(),
     updatedAt: absent().optional()
 }))();
 
@@ -18635,15 +19056,89 @@ export type SmsUserSnapshotZodInput = z.input<typeof zSmsUserSnapshot>;
 
 export type SmsUserSnapshotZodOutput = z.output<typeof zSmsUserSnapshot>;
 
+export const zSpaceRead = /* @__PURE__ */ (() => z.looseObject({
+    lastReadMessageId: zMessageId,
+    readAt: z.string(),
+    userId: zUserId
+}))();
+
+export type SpaceReadZodInput = z.input<typeof zSpaceRead>;
+
+export type SpaceReadZodOutput = z.output<typeof zSpaceRead>;
+
+export const zEmailSpace = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullable(),
+    background: zSpaceBackground.nullable(),
+    createdAt: z.string(),
+    details: zEmailSpaceDetails,
+    id: zSpaceId,
+    kind: z.string(),
+    metadata: zResourceMetadata,
+    name: z.string().nullable(),
+    participantIds: z.array(zUserId),
+    platform: z.literal('email'),
+    projectId: zProjectId,
+    reads: z.array(zSpaceRead),
+    updatedAt: z.string()
+}))();
+
+export type EmailSpaceZodInput = z.input<typeof zEmailSpace>;
+
+export type EmailSpaceZodOutput = z.output<typeof zEmailSpace>;
+
+export const zImessageSpace = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullable(),
+    background: zSpaceBackground.nullable(),
+    createdAt: z.string(),
+    details: zImessageSpaceDetails,
+    id: zSpaceId,
+    kind: z.string(),
+    metadata: zResourceMetadata,
+    name: z.string().nullable(),
+    participantIds: z.array(zUserId),
+    platform: z.literal('imessage'),
+    projectId: zProjectId,
+    reads: z.array(zSpaceRead),
+    updatedAt: z.string()
+}))();
+
+export type ImessageSpaceZodInput = z.input<typeof zImessageSpace>;
+
+export type ImessageSpaceZodOutput = z.output<typeof zImessageSpace>;
+
+export const zSmsSpace = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullable(),
+    background: zSpaceBackground.nullable(),
+    createdAt: z.string(),
+    details: zSmsSpaceDetails,
+    id: zSpaceId,
+    kind: z.string(),
+    metadata: zResourceMetadata,
+    name: z.string().nullable(),
+    participantIds: z.array(zUserId),
+    platform: z.literal('sms'),
+    projectId: zProjectId,
+    reads: z.array(zSpaceRead),
+    updatedAt: z.string()
+}))();
+
+export type SmsSpaceZodInput = z.input<typeof zSmsSpace>;
+
+export type SmsSpaceZodOutput = z.output<typeof zSmsSpace>;
+
 export const zTelegramSpace = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullable(),
+    background: zSpaceBackground.nullable(),
     createdAt: z.string(),
     details: zTelegramSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullable(),
     participantIds: z.array(zUserId),
     platform: z.literal('telegram'),
     projectId: zProjectId,
+    reads: z.array(zSpaceRead),
     updatedAt: z.string()
 }))();
 
@@ -18652,14 +19147,18 @@ export type TelegramSpaceZodInput = z.input<typeof zTelegramSpace>;
 export type TelegramSpaceZodOutput = z.output<typeof zTelegramSpace>;
 
 export const zTelegramSpaceSnapshot = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullish(),
+    background: zSpaceBackground.nullish(),
     createdAt: absent().optional(),
     details: zTelegramSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullish(),
     participantIds: z.array(zUserId),
     platform: z.literal('telegram'),
     projectId: zProjectId,
+    reads: absent().optional(),
     updatedAt: absent().optional()
 }))();
 
@@ -18700,14 +19199,18 @@ export type TelegramUserSnapshotZodInput = z.input<typeof zTelegramUserSnapshot>
 export type TelegramUserSnapshotZodOutput = z.output<typeof zTelegramUserSnapshot>;
 
 export const zUnknownSpace = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullable(),
+    background: zSpaceBackground.nullable(),
     createdAt: z.string(),
     details: z.object({}).catchall(zJsonValue),
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullable(),
     participantIds: z.array(zUserId),
     platform: zPlatformIdentifier,
     projectId: zProjectId,
+    reads: z.array(zSpaceRead),
     updatedAt: z.string()
 }))();
 
@@ -18716,14 +19219,18 @@ export type UnknownSpaceZodInput = z.input<typeof zUnknownSpace>;
 export type UnknownSpaceZodOutput = z.output<typeof zUnknownSpace>;
 
 export const zUnknownSpaceSnapshot = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullish(),
+    background: zSpaceBackground.nullish(),
     createdAt: absent().optional(),
     details: z.object({}).catchall(zJsonValue),
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullish(),
     participantIds: z.array(zUserId),
     platform: zPlatformIdentifier,
     projectId: zProjectId,
+    reads: absent().optional(),
     updatedAt: absent().optional()
 }))();
 
@@ -18839,23 +19346,45 @@ export type UserNotFoundProblemZodInput = z.input<typeof zUserNotFoundProblem>;
 
 export type UserNotFoundProblemZodOutput = z.output<typeof zUserNotFoundProblem>;
 
-export const zSetSpaceTypingNotFoundProblem: z.ZodType<PhotonWireTypes.SetSpaceTypingNotFoundProblem, PhotonWireTypes.SetSpaceTypingNotFoundProblem> = /* @__PURE__ */ (() => z.union([
+export const zAddSpaceParticipantNotFoundProblem: z.ZodType<PhotonWireTypes.AddSpaceParticipantNotFoundProblem, PhotonWireTypes.AddSpaceParticipantNotFoundProblem> = /* @__PURE__ */ (() => z.union([
     zSpaceNotFoundProblem,
+    zUserNotFoundProblem,
+    zSenderNotFoundProblem
+]))();
+
+export type AddSpaceParticipantNotFoundProblemZodInput = z.input<typeof zAddSpaceParticipantNotFoundProblem>;
+
+export type AddSpaceParticipantNotFoundProblemZodOutput = z.output<typeof zAddSpaceParticipantNotFoundProblem>;
+
+export const zCreateOrGetSpaceNotFoundProblem: z.ZodType<PhotonWireTypes.CreateOrGetSpaceNotFoundProblem, PhotonWireTypes.CreateOrGetSpaceNotFoundProblem> = /* @__PURE__ */ (() => z.union([
+    zSenderNotFoundProblem,
+    zAttachmentNotFoundProblem,
     zUserNotFoundProblem
 ]))();
 
-export type SetSpaceTypingNotFoundProblemZodInput = z.input<typeof zSetSpaceTypingNotFoundProblem>;
+export type CreateOrGetSpaceNotFoundProblemZodInput = z.input<typeof zCreateOrGetSpaceNotFoundProblem>;
 
-export type SetSpaceTypingNotFoundProblemZodOutput = z.output<typeof zSetSpaceTypingNotFoundProblem>;
+export type CreateOrGetSpaceNotFoundProblemZodOutput = z.output<typeof zCreateOrGetSpaceNotFoundProblem>;
 
-export const zShareSpaceProfileNotFoundProblem: z.ZodType<PhotonWireTypes.ShareSpaceProfileNotFoundProblem, PhotonWireTypes.ShareSpaceProfileNotFoundProblem> = /* @__PURE__ */ (() => z.union([
+export const zGetSpaceParticipantNotFoundProblem: z.ZodType<PhotonWireTypes.GetSpaceParticipantNotFoundProblem, PhotonWireTypes.GetSpaceParticipantNotFoundProblem> = /* @__PURE__ */ (() => z.union([
     zSpaceNotFoundProblem,
-    zUserNotFoundProblem
+    zUserNotFoundProblem,
+    zParticipantNotFoundProblem
 ]))();
 
-export type ShareSpaceProfileNotFoundProblemZodInput = z.input<typeof zShareSpaceProfileNotFoundProblem>;
+export type GetSpaceParticipantNotFoundProblemZodInput = z.input<typeof zGetSpaceParticipantNotFoundProblem>;
 
-export type ShareSpaceProfileNotFoundProblemZodOutput = z.output<typeof zShareSpaceProfileNotFoundProblem>;
+export type GetSpaceParticipantNotFoundProblemZodOutput = z.output<typeof zGetSpaceParticipantNotFoundProblem>;
+
+export const zRemoveSpaceParticipantNotFoundProblem: z.ZodType<PhotonWireTypes.RemoveSpaceParticipantNotFoundProblem, PhotonWireTypes.RemoveSpaceParticipantNotFoundProblem> = /* @__PURE__ */ (() => z.union([
+    zSpaceNotFoundProblem,
+    zUserNotFoundProblem,
+    zSenderNotFoundProblem
+]))();
+
+export type RemoveSpaceParticipantNotFoundProblemZodInput = z.input<typeof zRemoveSpaceParticipantNotFoundProblem>;
+
+export type RemoveSpaceParticipantNotFoundProblemZodOutput = z.output<typeof zRemoveSpaceParticipantNotFoundProblem>;
 
 export const zValidationLocation = /* @__PURE__ */ (() => openEnum([
     'body',
@@ -18906,6 +19435,18 @@ export const zAcceptOrganizationInvitationUnprocessableEntityProblem: z.ZodType<
 export type AcceptOrganizationInvitationUnprocessableEntityProblemZodInput = z.input<typeof zAcceptOrganizationInvitationUnprocessableEntityProblem>;
 
 export type AcceptOrganizationInvitationUnprocessableEntityProblemZodOutput = z.output<typeof zAcceptOrganizationInvitationUnprocessableEntityProblem>;
+
+export const zAddSpaceParticipantUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.AddSpaceParticipantUnprocessableEntityProblem, PhotonWireTypes.AddSpaceParticipantUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zSpaceParticipantLimitProblem,
+    zSharedLineGroupUnsupportedProblem,
+    zValidationFailedProblem,
+    zOperationUnavailableProblem,
+    zIdempotencyKeyReusedProblem
+]))();
+
+export type AddSpaceParticipantUnprocessableEntityProblemZodInput = z.input<typeof zAddSpaceParticipantUnprocessableEntityProblem>;
+
+export type AddSpaceParticipantUnprocessableEntityProblemZodOutput = z.output<typeof zAddSpaceParticipantUnprocessableEntityProblem>;
 
 export const zCancelSsoSubscriptionUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CancelSsoSubscriptionUnprocessableEntityProblem, PhotonWireTypes.CancelSsoSubscriptionUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
@@ -18972,6 +19513,7 @@ export type CreateAccountServiceKeyUnprocessableEntityProblemZodOutput = z.outpu
 
 export const zCreateOrGetSpaceUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CreateOrGetSpaceUnprocessableEntityProblem, PhotonWireTypes.CreateOrGetSpaceUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zSpaceRequiresOwnedAgentProblem,
+    zSharedLineGroupUnsupportedProblem,
     zOperationUnavailableProblem,
     zValidationFailedProblem,
     zIdempotencyKeyReusedProblem
@@ -19119,6 +19661,15 @@ export type CreateWhatsappSharedLineAssignmentUnprocessableEntityProblemZodInput
 
 export type CreateWhatsappSharedLineAssignmentUnprocessableEntityProblemZodOutput = z.output<typeof zCreateWhatsappSharedLineAssignmentUnprocessableEntityProblem>;
 
+export const zDeleteMessageUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.DeleteMessageUnprocessableEntityProblem, PhotonWireTypes.DeleteMessageUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zValidationFailedProblem,
+    zOperationUnavailableProblem
+]))();
+
+export type DeleteMessageUnprocessableEntityProblemZodInput = z.input<typeof zDeleteMessageUnprocessableEntityProblem>;
+
+export type DeleteMessageUnprocessableEntityProblemZodOutput = z.output<typeof zDeleteMessageUnprocessableEntityProblem>;
+
 export const zDisableOrganizationSsoUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.DisableOrganizationSsoUnprocessableEntityProblem, PhotonWireTypes.DisableOrganizationSsoUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
     zIdempotencyKeyReusedProblem
@@ -19145,6 +19696,15 @@ export const zGetDeveloperTraceUnprocessableEntityProblem: z.ZodType<PhotonWireT
 export type GetDeveloperTraceUnprocessableEntityProblemZodInput = z.input<typeof zGetDeveloperTraceUnprocessableEntityProblem>;
 
 export type GetDeveloperTraceUnprocessableEntityProblemZodOutput = z.output<typeof zGetDeveloperTraceUnprocessableEntityProblem>;
+
+export const zGetSpaceParticipantUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.GetSpaceParticipantUnprocessableEntityProblem, PhotonWireTypes.GetSpaceParticipantUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zOperationUnavailableProblem,
+    zValidationFailedProblem
+]))();
+
+export type GetSpaceParticipantUnprocessableEntityProblemZodInput = z.input<typeof zGetSpaceParticipantUnprocessableEntityProblem>;
+
+export type GetSpaceParticipantUnprocessableEntityProblemZodOutput = z.output<typeof zGetSpaceParticipantUnprocessableEntityProblem>;
 
 export const zGetSpaceUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.GetSpaceUnprocessableEntityProblem, PhotonWireTypes.GetSpaceUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zOperationUnavailableProblem,
@@ -19191,15 +19751,16 @@ export type ListDeveloperTracesUnprocessableEntityProblemZodInput = z.input<type
 
 export type ListDeveloperTracesUnprocessableEntityProblemZodOutput = z.output<typeof zListDeveloperTracesUnprocessableEntityProblem>;
 
-export const zMarkMessageReadUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.MarkMessageReadUnprocessableEntityProblem, PhotonWireTypes.MarkMessageReadUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zOperationUnavailableProblem,
+export const zMarkSpaceReadUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.MarkSpaceReadUnprocessableEntityProblem, PhotonWireTypes.MarkSpaceReadUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zSharedLineGroupUnsupportedProblem,
     zValidationFailedProblem,
+    zOperationUnavailableProblem,
     zIdempotencyKeyReusedProblem
 ]))();
 
-export type MarkMessageReadUnprocessableEntityProblemZodInput = z.input<typeof zMarkMessageReadUnprocessableEntityProblem>;
+export type MarkSpaceReadUnprocessableEntityProblemZodInput = z.input<typeof zMarkSpaceReadUnprocessableEntityProblem>;
 
-export type MarkMessageReadUnprocessableEntityProblemZodOutput = z.output<typeof zMarkMessageReadUnprocessableEntityProblem>;
+export type MarkSpaceReadUnprocessableEntityProblemZodOutput = z.output<typeof zMarkSpaceReadUnprocessableEntityProblem>;
 
 export const zProvisionImessageDedicatedLineUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.ProvisionImessageDedicatedLineUnprocessableEntityProblem, PhotonWireTypes.ProvisionImessageDedicatedLineUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
@@ -19246,6 +19807,17 @@ export const zQueryEventsUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.Q
 export type QueryEventsUnprocessableEntityProblemZodInput = z.input<typeof zQueryEventsUnprocessableEntityProblem>;
 
 export type QueryEventsUnprocessableEntityProblemZodOutput = z.output<typeof zQueryEventsUnprocessableEntityProblem>;
+
+export const zRemoveSpaceParticipantUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.RemoveSpaceParticipantUnprocessableEntityProblem, PhotonWireTypes.RemoveSpaceParticipantUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zSpaceParticipantLimitProblem,
+    zSharedLineGroupUnsupportedProblem,
+    zValidationFailedProblem,
+    zOperationUnavailableProblem
+]))();
+
+export type RemoveSpaceParticipantUnprocessableEntityProblemZodInput = z.input<typeof zRemoveSpaceParticipantUnprocessableEntityProblem>;
+
+export type RemoveSpaceParticipantUnprocessableEntityProblemZodOutput = z.output<typeof zRemoveSpaceParticipantUnprocessableEntityProblem>;
 
 export const zResendOrganizationInvitationUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.ResendOrganizationInvitationUnprocessableEntityProblem, PhotonWireTypes.ResendOrganizationInvitationUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
@@ -19326,24 +19898,6 @@ export type SendMessageUnprocessableEntityProblemZodInput = z.input<typeof zSend
 
 export type SendMessageUnprocessableEntityProblemZodOutput = z.output<typeof zSendMessageUnprocessableEntityProblem>;
 
-export const zSetSpaceTypingUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.SetSpaceTypingUnprocessableEntityProblem, PhotonWireTypes.SetSpaceTypingUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zOperationUnavailableProblem,
-    zValidationFailedProblem
-]))();
-
-export type SetSpaceTypingUnprocessableEntityProblemZodInput = z.input<typeof zSetSpaceTypingUnprocessableEntityProblem>;
-
-export type SetSpaceTypingUnprocessableEntityProblemZodOutput = z.output<typeof zSetSpaceTypingUnprocessableEntityProblem>;
-
-export const zShareSpaceProfileUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.ShareSpaceProfileUnprocessableEntityProblem, PhotonWireTypes.ShareSpaceProfileUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
-    zOperationUnavailableProblem,
-    zValidationFailedProblem
-]))();
-
-export type ShareSpaceProfileUnprocessableEntityProblemZodInput = z.input<typeof zShareSpaceProfileUnprocessableEntityProblem>;
-
-export type ShareSpaceProfileUnprocessableEntityProblemZodOutput = z.output<typeof zShareSpaceProfileUnprocessableEntityProblem>;
-
 export const zSubscribeSsoUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.SubscribeSsoUnprocessableEntityProblem, PhotonWireTypes.SubscribeSsoUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
     zIdempotencyKeyReusedProblem
@@ -19372,6 +19926,19 @@ export const zTriggerTenDlcBrandOtpUnprocessableEntityProblem: z.ZodType<PhotonW
 export type TriggerTenDlcBrandOtpUnprocessableEntityProblemZodInput = z.input<typeof zTriggerTenDlcBrandOtpUnprocessableEntityProblem>;
 
 export type TriggerTenDlcBrandOtpUnprocessableEntityProblemZodOutput = z.output<typeof zTriggerTenDlcBrandOtpUnprocessableEntityProblem>;
+
+export const zUpdateSpaceUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UpdateSpaceUnprocessableEntityProblem, PhotonWireTypes.UpdateSpaceUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zSharedLineGroupUnsupportedProblem,
+    zUnsupportedContentProblem,
+    zMessageTooLongProblem,
+    zValidationFailedProblem,
+    zOperationUnavailableProblem,
+    zIdempotencyKeyReusedProblem
+]))();
+
+export type UpdateSpaceUnprocessableEntityProblemZodInput = z.input<typeof zUpdateSpaceUnprocessableEntityProblem>;
+
+export type UpdateSpaceUnprocessableEntityProblemZodOutput = z.output<typeof zUpdateSpaceUnprocessableEntityProblem>;
 
 export const zUpdateTenDlcBrandUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.UpdateTenDlcBrandUnprocessableEntityProblem, PhotonWireTypes.UpdateTenDlcBrandUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
@@ -19644,12 +20211,25 @@ export type VoiceMetadataZodOutput = z.output<typeof zVoiceMetadata>;
 
 export const zContentMetadata = z.object({
     email: zEmailMetadata.optional(),
+    imessage: absent().optional(),
     voice: zVoiceMetadata.optional()
 }).catchall(z.object({}).catchall(zJsonValue));
 
 export type ContentMetadataZodInput = z.input<typeof zContentMetadata>;
 
 export type ContentMetadataZodOutput = z.output<typeof zContentMetadata>;
+
+export const zAppContent = z.looseObject({
+    fallbackText: z.string().optional(),
+    layout: zAppContentLayout,
+    metadata: zContentMetadata.optional(),
+    type: z.literal('app'),
+    url: z.string().optional()
+});
+
+export type AppContentZodInput = z.input<typeof zAppContent>;
+
+export type AppContentZodOutput = z.output<typeof zAppContent>;
 
 export const zAttachmentContent = z.looseObject({
     attachmentId: zAttachmentId,
@@ -19660,6 +20240,109 @@ export const zAttachmentContent = z.looseObject({
 export type AttachmentContentZodInput = z.input<typeof zAttachmentContent>;
 
 export type AttachmentContentZodOutput = z.output<typeof zAttachmentContent>;
+
+export const zImessageAppContentMetadata = z.object({
+    email: zEmailMetadata.optional(),
+    imessage: zImessageAppMetadata.optional(),
+    voice: zVoiceMetadata.optional()
+}).catchall(z.object({}).catchall(zJsonValue));
+
+export type ImessageAppContentMetadataZodInput = z.input<typeof zImessageAppContentMetadata>;
+
+export type ImessageAppContentMetadataZodOutput = z.output<typeof zImessageAppContentMetadata>;
+
+export const zImessageAppContent = z.looseObject({
+    fallbackText: z.string().optional(),
+    layout: zAppContentLayout,
+    metadata: zImessageAppContentMetadata.optional(),
+    type: z.literal('app'),
+    url: z.string().optional()
+});
+
+export type ImessageAppContentZodInput = z.input<typeof zImessageAppContent>;
+
+export type ImessageAppContentZodOutput = z.output<typeof zImessageAppContent>;
+
+export const zImessageAttachmentContentMetadata = z.object({
+    email: zEmailMetadata.optional(),
+    imessage: zImessageSendEffectMetadata.optional(),
+    voice: zVoiceMetadata.optional()
+}).catchall(z.object({}).catchall(zJsonValue));
+
+export type ImessageAttachmentContentMetadataZodInput = z.input<typeof zImessageAttachmentContentMetadata>;
+
+export type ImessageAttachmentContentMetadataZodOutput = z.output<typeof zImessageAttachmentContentMetadata>;
+
+export const zImessageAttachmentContent = z.looseObject({
+    attachmentId: zAttachmentId,
+    metadata: zImessageAttachmentContentMetadata.optional(),
+    type: z.literal('attachment')
+});
+
+export type ImessageAttachmentContentZodInput = z.input<typeof zImessageAttachmentContent>;
+
+export type ImessageAttachmentContentZodOutput = z.output<typeof zImessageAttachmentContent>;
+
+export const zImessageGroupContentMetadata = z.object({
+    email: zEmailMetadata.optional(),
+    imessage: zImessageSendEffectMetadata.optional(),
+    voice: zVoiceMetadata.optional()
+}).catchall(z.object({}).catchall(zJsonValue));
+
+export type ImessageGroupContentMetadataZodInput = z.input<typeof zImessageGroupContentMetadata>;
+
+export type ImessageGroupContentMetadataZodOutput = z.output<typeof zImessageGroupContentMetadata>;
+
+export const zImessageStickerContentMetadata = z.object({
+    email: zEmailMetadata.optional(),
+    imessage: zImessageStickerMetadata.optional(),
+    voice: zVoiceMetadata.optional()
+}).catchall(z.object({}).catchall(zJsonValue));
+
+export type ImessageStickerContentMetadataZodInput = z.input<typeof zImessageStickerContentMetadata>;
+
+export type ImessageStickerContentMetadataZodOutput = z.output<typeof zImessageStickerContentMetadata>;
+
+export const zImessageStickerContent = z.looseObject({
+    attachmentId: zAttachmentId,
+    metadata: zImessageStickerContentMetadata.optional(),
+    type: z.literal('sticker')
+});
+
+export type ImessageStickerContentZodInput = z.input<typeof zImessageStickerContent>;
+
+export type ImessageStickerContentZodOutput = z.output<typeof zImessageStickerContent>;
+
+export const zImessageTextContentMetadata = z.object({
+    email: zEmailMetadata.optional(),
+    imessage: zImessageSendEffectMetadata.optional(),
+    voice: zVoiceMetadata.optional()
+}).catchall(z.object({}).catchall(zJsonValue));
+
+export type ImessageTextContentMetadataZodInput = z.input<typeof zImessageTextContentMetadata>;
+
+export type ImessageTextContentMetadataZodOutput = z.output<typeof zImessageTextContentMetadata>;
+
+export const zImessageTextContent = z.looseObject({
+    format: z.string(),
+    metadata: zImessageTextContentMetadata.optional(),
+    text: z.string(),
+    type: z.literal('text')
+});
+
+export type ImessageTextContentZodInput = z.input<typeof zImessageTextContent>;
+
+export type ImessageTextContentZodOutput = z.output<typeof zImessageTextContent>;
+
+export const zLocationRequestContent = z.looseObject({
+    metadata: zContentMetadata.optional(),
+    text: z.string().optional(),
+    type: z.literal('location.request')
+});
+
+export type LocationRequestContentZodInput = z.input<typeof zLocationRequestContent>;
+
+export type LocationRequestContentZodOutput = z.output<typeof zLocationRequestContent>;
 
 export const zMessageDeleteContent = z.looseObject({
     metadata: zContentMetadata.optional(),
@@ -19684,30 +20367,19 @@ export type MessageReadContentZodOutput = z.output<typeof zMessageReadContent>;
 export const zPollContent = z.looseObject({
     metadata: zContentMetadata.optional(),
     options: z.array(zPollOption),
-    question: z.string(),
-    selectionMode: zPollSelectionMode,
-    type: z.literal('poll')
+    question: z.string().optional(),
+    selectionMode: zPollSelectionMode.optional(),
+    type: z.literal('poll'),
+    votes: z.array(zPollVotes).optional()
 });
 
 export type PollContentZodInput = z.input<typeof zPollContent>;
 
 export type PollContentZodOutput = z.output<typeof zPollContent>;
 
-export const zPollUpdateContent = z.looseObject({
-    metadata: zContentMetadata.optional(),
-    options: z.array(zPollOption),
-    question: z.string(),
-    selectionMode: zPollSelectionMode,
-    type: z.literal('poll.update')
-});
-
-export type PollUpdateContentZodInput = z.input<typeof zPollUpdateContent>;
-
-export type PollUpdateContentZodOutput = z.output<typeof zPollUpdateContent>;
-
 export const zPollVoteContent = z.looseObject({
     metadata: zContentMetadata.optional(),
-    selectedOptions: z.array(zPollOption),
+    optionIds: z.array(z.string()),
     type: z.literal('poll.vote')
 });
 
@@ -19715,8 +20387,18 @@ export type PollVoteContentZodInput = z.input<typeof zPollVoteContent>;
 
 export type PollVoteContentZodOutput = z.output<typeof zPollVoteContent>;
 
+export const zProfileContent = z.looseObject({
+    metadata: zContentMetadata.optional(),
+    type: z.literal('profile')
+});
+
+export type ProfileContentZodInput = z.input<typeof zProfileContent>;
+
+export type ProfileContentZodOutput = z.output<typeof zProfileContent>;
+
 export const zReactionContent = z.looseObject({
     action: absent().optional(),
+    kind: zReactionKind.optional(),
     metadata: zContentMetadata.optional(),
     reaction: z.string(),
     type: z.literal('reaction')
@@ -19727,7 +20409,7 @@ export type ReactionContentZodInput = z.input<typeof zReactionContent>;
 export type ReactionContentZodOutput = z.output<typeof zReactionContent>;
 
 export const zSpaceBackgroundUpdateContent = z.looseObject({
-    background: zSpaceBackground,
+    background: zSpaceBackgroundUpdateValue,
     metadata: zContentMetadata.optional(),
     type: z.literal('space.background.update')
 });
@@ -19745,15 +20427,6 @@ export type SpaceProfileShareContentZodInput = z.input<typeof zSpaceProfileShare
 
 export type SpaceProfileShareContentZodOutput = z.output<typeof zSpaceProfileShareContent>;
 
-export const zShareSpaceProfileConstraint = /* @__PURE__ */ (() => z.looseObject({
-    content: zSpaceProfileShareContent,
-    status: z.literal('dispatched')
-}))();
-
-export type ShareSpaceProfileConstraintZodInput = z.input<typeof zShareSpaceProfileConstraint>;
-
-export type ShareSpaceProfileConstraintZodOutput = z.output<typeof zShareSpaceProfileConstraint>;
-
 export const zSpaceTypingUpdateContent = z.looseObject({
     metadata: zContentMetadata.optional(),
     type: z.literal('space.typing.update'),
@@ -19764,14 +20437,15 @@ export type SpaceTypingUpdateContentZodInput = z.input<typeof zSpaceTypingUpdate
 
 export type SpaceTypingUpdateContentZodOutput = z.output<typeof zSpaceTypingUpdateContent>;
 
-export const zSetSpaceTypingConstraint = /* @__PURE__ */ (() => z.looseObject({
-    content: zSpaceTypingUpdateContent,
-    status: z.literal('dispatched')
-}))();
+export const zStickerContent = z.looseObject({
+    attachmentId: zAttachmentId,
+    metadata: zContentMetadata.optional(),
+    type: z.literal('sticker')
+});
 
-export type SetSpaceTypingConstraintZodInput = z.input<typeof zSetSpaceTypingConstraint>;
+export type StickerContentZodInput = z.input<typeof zStickerContent>;
 
-export type SetSpaceTypingConstraintZodOutput = z.output<typeof zSetSpaceTypingConstraint>;
+export type StickerContentZodOutput = z.output<typeof zStickerContent>;
 
 export const zTextContent = z.looseObject({
     format: z.string(),
@@ -19783,6 +20457,16 @@ export const zTextContent = z.looseObject({
 export type TextContentZodInput = z.input<typeof zTextContent>;
 
 export type TextContentZodOutput = z.output<typeof zTextContent>;
+
+export const zTypingContent = z.looseObject({
+    active: z.boolean(),
+    metadata: zContentMetadata.optional(),
+    type: z.literal('typing')
+});
+
+export type TypingContentZodInput = z.input<typeof zTypingContent>;
+
+export type TypingContentZodOutput = z.output<typeof zTypingContent>;
 
 export const zUnknownContent = z.looseObject({
     metadata: zContentMetadata.optional(),
@@ -19803,14 +20487,88 @@ export type VoiceContentZodInput = z.input<typeof zVoiceContent>;
 
 export type VoiceContentZodOutput = z.output<typeof zVoiceContent>;
 
+export const zEmailGroupContentPart: z.ZodType<PhotonWireTypes.EmailGroupContentPart, PhotonWireTypes.EmailGroupContentPart> = /* @__PURE__ */ (() => z.union([
+    zTextContent,
+    zAttachmentContent,
+    zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
+    zMessageReadContent,
+    zMessageDeleteContent,
+    zSpaceTypingUpdateContent,
+    zSpaceBackgroundUpdateContent,
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent
+]))();
+
+export type EmailGroupContentPartZodInput = z.input<typeof zEmailGroupContentPart>;
+
+export type EmailGroupContentPartZodOutput = z.output<typeof zEmailGroupContentPart>;
+
+export const zEmailGroupContent = z.looseObject({
+    metadata: zContentMetadata.optional(),
+    parts: z.array(zEmailGroupContentPart),
+    type: z.literal('group')
+});
+
+export type EmailGroupContentZodInput = z.input<typeof zEmailGroupContent>;
+
+export type EmailGroupContentZodOutput = z.output<typeof zEmailGroupContent>;
+
+export const zGroupContentPart: z.ZodType<PhotonWireTypes.GroupContentPart, PhotonWireTypes.GroupContentPart> = /* @__PURE__ */ (() => z.union([
+    zTextContent,
+    zAttachmentContent,
+    zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
+    zMessageReadContent,
+    zMessageDeleteContent,
+    zSpaceTypingUpdateContent,
+    zSpaceBackgroundUpdateContent,
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent
+]))();
+
+export type GroupContentPartZodInput = z.input<typeof zGroupContentPart>;
+
+export type GroupContentPartZodOutput = z.output<typeof zGroupContentPart>;
+
+export const zGroupContent = z.looseObject({
+    metadata: zContentMetadata.optional(),
+    parts: z.array(zGroupContentPart),
+    type: z.literal('group')
+});
+
+export type GroupContentZodInput = z.input<typeof zGroupContent>;
+
+export type GroupContentZodOutput = z.output<typeof zGroupContent>;
+
 export const zImessageGroupContentPart: z.ZodType<PhotonWireTypes.ImessageGroupContentPart, PhotonWireTypes.ImessageGroupContentPart> = /* @__PURE__ */ (() => z.union([
     zTextContent,
     zAttachmentContent,
     zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
     zMessageReadContent,
     zSpaceTypingUpdateContent,
     zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent
 ]))();
 
 export type ImessageGroupContentPartZodInput = z.input<typeof zImessageGroupContentPart>;
@@ -19818,7 +20576,7 @@ export type ImessageGroupContentPartZodInput = z.input<typeof zImessageGroupCont
 export type ImessageGroupContentPartZodOutput = z.output<typeof zImessageGroupContentPart>;
 
 export const zImessageGroupContent = z.looseObject({
-    metadata: zContentMetadata.optional(),
+    metadata: zImessageGroupContentMetadata.optional(),
     parts: z.array(zImessageGroupContentPart),
     type: z.literal('group')
 });
@@ -19828,13 +20586,21 @@ export type ImessageGroupContentZodInput = z.input<typeof zImessageGroupContent>
 export type ImessageGroupContentZodOutput = z.output<typeof zImessageGroupContent>;
 
 export const zImessageMessageContent: z.ZodType<PhotonWireTypes.ImessageMessageContent, PhotonWireTypes.ImessageMessageContent> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
+    zImessageTextContent,
+    zImessageAttachmentContent,
     zVoiceContent,
+    zImessageStickerContent,
+    zImessageAppContent,
+    zLocationRequestContent,
+    zReactionContent,
     zMessageReadContent,
     zSpaceTypingUpdateContent,
     zSpaceBackgroundUpdateContent,
     zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent,
     zImessageGroupContent
 ]))();
 
@@ -19881,12 +20647,121 @@ export type MessageUpdateContentZodInput = z.input<typeof zMessageUpdateContent>
 
 export type MessageUpdateContentZodOutput = z.output<typeof zMessageUpdateContent>;
 
+export const zContent: z.ZodType<PhotonWireTypes.Content, PhotonWireTypes.Content> = /* @__PURE__ */ (() => z.union([
+    zTextContent,
+    zAttachmentContent,
+    zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
+    zMessageReadContent,
+    zMessageDeleteContent,
+    zSpaceTypingUpdateContent,
+    zSpaceBackgroundUpdateContent,
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent,
+    zGroupContent,
+    zMessageUpdateContent
+]))();
+
+export type ContentZodInput = z.input<typeof zContent>;
+
+export type ContentZodOutput = z.output<typeof zContent>;
+
+export const zEmailMessageContent: z.ZodType<PhotonWireTypes.EmailMessageContent, PhotonWireTypes.EmailMessageContent> = /* @__PURE__ */ (() => z.union([
+    zTextContent,
+    zAttachmentContent,
+    zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
+    zMessageReadContent,
+    zMessageDeleteContent,
+    zSpaceTypingUpdateContent,
+    zSpaceBackgroundUpdateContent,
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent,
+    zEmailGroupContent,
+    zMessageUpdateContent
+]))();
+
+export type EmailMessageContentZodInput = z.input<typeof zEmailMessageContent>;
+
+export type EmailMessageContentZodOutput = z.output<typeof zEmailMessageContent>;
+
+export const zSmsGroupContentPart: z.ZodType<PhotonWireTypes.SmsGroupContentPart, PhotonWireTypes.SmsGroupContentPart> = /* @__PURE__ */ (() => z.union([
+    zTextContent,
+    zAttachmentContent,
+    zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
+    zMessageReadContent,
+    zMessageDeleteContent,
+    zSpaceTypingUpdateContent,
+    zSpaceBackgroundUpdateContent,
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent
+]))();
+
+export type SmsGroupContentPartZodInput = z.input<typeof zSmsGroupContentPart>;
+
+export type SmsGroupContentPartZodOutput = z.output<typeof zSmsGroupContentPart>;
+
+export const zSmsGroupContent = z.looseObject({
+    metadata: zContentMetadata.optional(),
+    parts: z.array(zSmsGroupContentPart),
+    type: z.literal('group')
+});
+
+export type SmsGroupContentZodInput = z.input<typeof zSmsGroupContent>;
+
+export type SmsGroupContentZodOutput = z.output<typeof zSmsGroupContent>;
+
+export const zSmsMessageContent: z.ZodType<PhotonWireTypes.SmsMessageContent, PhotonWireTypes.SmsMessageContent> = /* @__PURE__ */ (() => z.union([
+    zTextContent,
+    zAttachmentContent,
+    zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
+    zMessageReadContent,
+    zMessageDeleteContent,
+    zSpaceTypingUpdateContent,
+    zSpaceBackgroundUpdateContent,
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent,
+    zSmsGroupContent,
+    zMessageUpdateContent
+]))();
+
+export type SmsMessageContentZodInput = z.input<typeof zSmsMessageContent>;
+
+export type SmsMessageContentZodOutput = z.output<typeof zSmsMessageContent>;
+
 export const zTelegramGroupContentPart: z.ZodType<PhotonWireTypes.TelegramGroupContentPart, PhotonWireTypes.TelegramGroupContentPart> = /* @__PURE__ */ (() => z.union([
     zTextContent,
     zAttachmentContent,
     zVoiceContent,
     zMessageDeleteContent,
-    zSpaceTypingUpdateContent
+    zSpaceTypingUpdateContent,
+    zTypingContent
 ]))();
 
 export type TelegramGroupContentPartZodInput = z.input<typeof zTelegramGroupContentPart>;
@@ -19909,6 +20784,7 @@ export const zTelegramMessageContent: z.ZodType<PhotonWireTypes.TelegramMessageC
     zVoiceContent,
     zMessageDeleteContent,
     zSpaceTypingUpdateContent,
+    zTypingContent,
     zTelegramGroupContent,
     zMessageUpdateContent
 ]))();
@@ -20280,14 +21156,18 @@ export type VoiceSpaceDetailsZodInput = z.input<typeof zVoiceSpaceDetails>;
 export type VoiceSpaceDetailsZodOutput = z.output<typeof zVoiceSpaceDetails>;
 
 export const zVoiceSpace = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullable(),
+    background: zSpaceBackground.nullable(),
     createdAt: z.string(),
     details: zVoiceSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullable(),
     participantIds: z.array(zUserId),
     platform: z.literal('voice'),
     projectId: zProjectId,
+    reads: z.array(zSpaceRead),
     updatedAt: z.string()
 }))();
 
@@ -20296,14 +21176,18 @@ export type VoiceSpaceZodInput = z.input<typeof zVoiceSpace>;
 export type VoiceSpaceZodOutput = z.output<typeof zVoiceSpace>;
 
 export const zVoiceSpaceSnapshot = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullish(),
+    background: zSpaceBackground.nullish(),
     createdAt: absent().optional(),
     details: zVoiceSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullish(),
     participantIds: z.array(zUserId),
     platform: z.literal('voice'),
     projectId: zProjectId,
+    reads: absent().optional(),
     updatedAt: absent().optional()
 }))();
 
@@ -20740,6 +21624,64 @@ export type WhatsappBusinessAccountAlertZodInput = z.input<typeof zWhatsappBusin
 
 export type WhatsappBusinessAccountAlertZodOutput = z.output<typeof zWhatsappBusinessAccountAlert>;
 
+export const zWhatsappBusinessGroupContentPart: z.ZodType<PhotonWireTypes.WhatsappBusinessGroupContentPart, PhotonWireTypes.WhatsappBusinessGroupContentPart> = /* @__PURE__ */ (() => z.union([
+    zTextContent,
+    zAttachmentContent,
+    zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
+    zMessageReadContent,
+    zMessageDeleteContent,
+    zSpaceTypingUpdateContent,
+    zSpaceBackgroundUpdateContent,
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent
+]))();
+
+export type WhatsappBusinessGroupContentPartZodInput = z.input<typeof zWhatsappBusinessGroupContentPart>;
+
+export type WhatsappBusinessGroupContentPartZodOutput = z.output<typeof zWhatsappBusinessGroupContentPart>;
+
+export const zWhatsappBusinessGroupContent = z.looseObject({
+    metadata: zContentMetadata.optional(),
+    parts: z.array(zWhatsappBusinessGroupContentPart),
+    type: z.literal('group')
+});
+
+export type WhatsappBusinessGroupContentZodInput = z.input<typeof zWhatsappBusinessGroupContent>;
+
+export type WhatsappBusinessGroupContentZodOutput = z.output<typeof zWhatsappBusinessGroupContent>;
+
+export const zWhatsappBusinessMessageContent: z.ZodType<PhotonWireTypes.WhatsappBusinessMessageContent, PhotonWireTypes.WhatsappBusinessMessageContent> = /* @__PURE__ */ (() => z.union([
+    zTextContent,
+    zAttachmentContent,
+    zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
+    zMessageReadContent,
+    zMessageDeleteContent,
+    zSpaceTypingUpdateContent,
+    zSpaceBackgroundUpdateContent,
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent,
+    zWhatsappBusinessGroupContent,
+    zMessageUpdateContent
+]))();
+
+export type WhatsappBusinessMessageContentZodInput = z.input<typeof zWhatsappBusinessMessageContent>;
+
+export type WhatsappBusinessMessageContentZodOutput = z.output<typeof zWhatsappBusinessMessageContent>;
+
 export const zWhatsappBusinessSpaceDetails = /* @__PURE__ */ (() => z.looseObject({}))();
 
 export type WhatsappBusinessSpaceDetailsZodInput = z.input<typeof zWhatsappBusinessSpaceDetails>;
@@ -20747,14 +21689,18 @@ export type WhatsappBusinessSpaceDetailsZodInput = z.input<typeof zWhatsappBusin
 export type WhatsappBusinessSpaceDetailsZodOutput = z.output<typeof zWhatsappBusinessSpaceDetails>;
 
 export const zWhatsappBusinessSpace = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullable(),
+    background: zSpaceBackground.nullable(),
     createdAt: z.string(),
     details: zWhatsappBusinessSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullable(),
     participantIds: z.array(zUserId),
     platform: z.literal('whatsapp_business'),
     projectId: zProjectId,
+    reads: z.array(zSpaceRead),
     updatedAt: z.string()
 }))();
 
@@ -20763,14 +21709,18 @@ export type WhatsappBusinessSpaceZodInput = z.input<typeof zWhatsappBusinessSpac
 export type WhatsappBusinessSpaceZodOutput = z.output<typeof zWhatsappBusinessSpace>;
 
 export const zWhatsappBusinessSpaceSnapshot = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullish(),
+    background: zSpaceBackground.nullish(),
     createdAt: absent().optional(),
     details: zWhatsappBusinessSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullish(),
     participantIds: z.array(zUserId),
     platform: z.literal('whatsapp_business'),
     projectId: zProjectId,
+    reads: absent().optional(),
     updatedAt: absent().optional()
 }))();
 
@@ -20949,6 +21899,64 @@ export const zWhatsappEmbeddedSignupWabaNotAuthorizedProblem = /* @__PURE__ */ (
 export type WhatsappEmbeddedSignupWabaNotAuthorizedProblemZodInput = z.input<typeof zWhatsappEmbeddedSignupWabaNotAuthorizedProblem>;
 
 export type WhatsappEmbeddedSignupWabaNotAuthorizedProblemZodOutput = z.output<typeof zWhatsappEmbeddedSignupWabaNotAuthorizedProblem>;
+
+export const zWhatsappGroupContentPart: z.ZodType<PhotonWireTypes.WhatsappGroupContentPart, PhotonWireTypes.WhatsappGroupContentPart> = /* @__PURE__ */ (() => z.union([
+    zTextContent,
+    zAttachmentContent,
+    zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
+    zMessageReadContent,
+    zMessageDeleteContent,
+    zSpaceTypingUpdateContent,
+    zSpaceBackgroundUpdateContent,
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent
+]))();
+
+export type WhatsappGroupContentPartZodInput = z.input<typeof zWhatsappGroupContentPart>;
+
+export type WhatsappGroupContentPartZodOutput = z.output<typeof zWhatsappGroupContentPart>;
+
+export const zWhatsappGroupContent = z.looseObject({
+    metadata: zContentMetadata.optional(),
+    parts: z.array(zWhatsappGroupContentPart),
+    type: z.literal('group')
+});
+
+export type WhatsappGroupContentZodInput = z.input<typeof zWhatsappGroupContent>;
+
+export type WhatsappGroupContentZodOutput = z.output<typeof zWhatsappGroupContent>;
+
+export const zWhatsappMessageContent: z.ZodType<PhotonWireTypes.WhatsappMessageContent, PhotonWireTypes.WhatsappMessageContent> = /* @__PURE__ */ (() => z.union([
+    zTextContent,
+    zAttachmentContent,
+    zVoiceContent,
+    zStickerContent,
+    zAppContent,
+    zLocationRequestContent,
+    zReactionContent,
+    zMessageReadContent,
+    zMessageDeleteContent,
+    zSpaceTypingUpdateContent,
+    zSpaceBackgroundUpdateContent,
+    zSpaceProfileShareContent,
+    zPollContent,
+    zPollVoteContent,
+    zTypingContent,
+    zProfileContent,
+    zWhatsappGroupContent,
+    zMessageUpdateContent
+]))();
+
+export type WhatsappMessageContentZodInput = z.input<typeof zWhatsappMessageContent>;
+
+export type WhatsappMessageContentZodOutput = z.output<typeof zWhatsappMessageContent>;
 
 export const zWhatsappModeDedicatedProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('WHATSAPP_MODE_DEDICATED'),
@@ -21234,14 +22242,18 @@ export type WhatsappSpaceDetailsZodInput = z.input<typeof zWhatsappSpaceDetails>
 export type WhatsappSpaceDetailsZodOutput = z.output<typeof zWhatsappSpaceDetails>;
 
 export const zWhatsappSpace = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullable(),
+    background: zSpaceBackground.nullable(),
     createdAt: z.string(),
     details: zWhatsappSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullable(),
     participantIds: z.array(zUserId),
     platform: z.literal('whatsapp'),
     projectId: zProjectId,
+    reads: z.array(zSpaceRead),
     updatedAt: z.string()
 }))();
 
@@ -21280,14 +22292,18 @@ export type SpacePageZodInput = z.input<typeof zSpacePage>;
 export type SpacePageZodOutput = z.output<typeof zSpacePage>;
 
 export const zWhatsappSpaceSnapshot = /* @__PURE__ */ (() => z.looseObject({
+    avatar: zSpaceAvatar.nullish(),
+    background: zSpaceBackground.nullish(),
     createdAt: absent().optional(),
     details: zWhatsappSpaceDetails,
     id: zSpaceId,
     kind: z.string(),
     metadata: zResourceMetadata,
+    name: z.string().nullish(),
     participantIds: z.array(zUserId),
     platform: z.literal('whatsapp'),
     projectId: zProjectId,
+    reads: absent().optional(),
     updatedAt: absent().optional()
 }))();
 
@@ -21413,326 +22429,12 @@ export type UserSnapshotZodInput = z.input<typeof zUserSnapshot>;
 
 export type UserSnapshotZodOutput = z.output<typeof zUserSnapshot>;
 
-export const zAcceptedImessageMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: zMessageAcceptance,
-    addressedTo: zUserSnapshot.optional(),
-    content: zImessageMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('imessage'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('accepted'),
-    timestamp: absent().optional(),
-    timestamps: zAcceptedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type AcceptedImessageMessageZodInput = z.input<typeof zAcceptedImessageMessage>;
-
-export type AcceptedImessageMessageZodOutput = z.output<typeof zAcceptedImessageMessage>;
-
-export const zAcceptedTelegramMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: zMessageAcceptance,
-    addressedTo: zUserSnapshot.optional(),
-    content: zTelegramMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('telegram'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('accepted'),
-    timestamp: absent().optional(),
-    timestamps: zAcceptedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type AcceptedTelegramMessageZodInput = z.input<typeof zAcceptedTelegramMessage>;
-
-export type AcceptedTelegramMessageZodOutput = z.output<typeof zAcceptedTelegramMessage>;
-
-export const zDeliveredImessageMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zImessageMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('imessage'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('delivered'),
-    timestamp: absent().optional(),
-    timestamps: zDeliveredMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type DeliveredImessageMessageZodInput = z.input<typeof zDeliveredImessageMessage>;
-
-export type DeliveredImessageMessageZodOutput = z.output<typeof zDeliveredImessageMessage>;
-
-export const zDeliveredTelegramMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zTelegramMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('telegram'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('delivered'),
-    timestamp: absent().optional(),
-    timestamps: zDeliveredMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type DeliveredTelegramMessageZodInput = z.input<typeof zDeliveredTelegramMessage>;
-
-export type DeliveredTelegramMessageZodOutput = z.output<typeof zDeliveredTelegramMessage>;
-
-export const zDispatchedImessageMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zImessageMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('imessage'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('dispatched'),
-    timestamp: absent().optional(),
-    timestamps: zDispatchedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type DispatchedImessageMessageZodInput = z.input<typeof zDispatchedImessageMessage>;
-
-export type DispatchedImessageMessageZodOutput = z.output<typeof zDispatchedImessageMessage>;
-
-export const zDispatchedTelegramMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zTelegramMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('telegram'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('dispatched'),
-    timestamp: absent().optional(),
-    timestamps: zDispatchedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type DispatchedTelegramMessageZodInput = z.input<typeof zDispatchedTelegramMessage>;
-
-export type DispatchedTelegramMessageZodOutput = z.output<typeof zDispatchedTelegramMessage>;
-
-export const zFailedImessageMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zImessageMessageContent,
-    createdAt: z.string(),
-    failure: zMessageFailure,
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('imessage'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('failed'),
-    timestamp: absent().optional(),
-    timestamps: zFailedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type FailedImessageMessageZodInput = z.input<typeof zFailedImessageMessage>;
-
-export type FailedImessageMessageZodOutput = z.output<typeof zFailedImessageMessage>;
-
-export const zFailedTelegramMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zTelegramMessageContent,
-    createdAt: z.string(),
-    failure: zMessageFailure,
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('telegram'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('failed'),
-    timestamp: absent().optional(),
-    timestamps: zFailedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type FailedTelegramMessageZodInput = z.input<typeof zFailedTelegramMessage>;
-
-export type FailedTelegramMessageZodOutput = z.output<typeof zFailedTelegramMessage>;
-
-export const zReceivedImessageMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zImessageMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('imessage'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('received'),
-    timestamp: absent().optional(),
-    timestamps: zReceivedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type ReceivedImessageMessageZodInput = z.input<typeof zReceivedImessageMessage>;
-
-export type ReceivedImessageMessageZodOutput = z.output<typeof zReceivedImessageMessage>;
-
-export const zImessageMessage: z.ZodType<PhotonWireTypes.ImessageMessage, PhotonWireTypes.ImessageMessage> = /* @__PURE__ */ (() => z.union([
-    zReceivedImessageMessage,
-    zDispatchedImessageMessage,
-    zAcceptedImessageMessage,
-    zDeliveredImessageMessage,
-    zFailedImessageMessage
-]))();
-
-export type ImessageMessageZodInput = z.input<typeof zImessageMessage>;
-
-export type ImessageMessageZodOutput = z.output<typeof zImessageMessage>;
-
-export const zReceivedTelegramMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zTelegramMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('telegram'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('received'),
-    timestamp: absent().optional(),
-    timestamps: zReceivedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type ReceivedTelegramMessageZodInput = z.input<typeof zReceivedTelegramMessage>;
-
-export type ReceivedTelegramMessageZodOutput = z.output<typeof zReceivedTelegramMessage>;
-
-export const zSpaceParticipantsUpdateContent = z.looseObject({
-    added: z.array(zUserSnapshot),
-    metadata: zContentMetadata.optional(),
-    removed: z.array(zUserSnapshot),
-    type: z.literal('space.participants.update')
-});
-
-export type SpaceParticipantsUpdateContentZodInput = z.input<typeof zSpaceParticipantsUpdateContent>;
-
-export type SpaceParticipantsUpdateContentZodOutput = z.output<typeof zSpaceParticipantsUpdateContent>;
-
-export const zEmailGroupContentPart: z.ZodType<PhotonWireTypes.EmailGroupContentPart, PhotonWireTypes.EmailGroupContentPart> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
-    zVoiceContent,
-    zReactionContent,
-    zMessageDeleteContent,
-    zMessageReadContent,
-    zSpaceParticipantsUpdateContent,
-    zSpaceTypingUpdateContent,
-    zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent,
-    zPollContent,
-    zPollVoteContent,
-    zPollUpdateContent
-]))();
-
-export type EmailGroupContentPartZodInput = z.input<typeof zEmailGroupContentPart>;
-
-export type EmailGroupContentPartZodOutput = z.output<typeof zEmailGroupContentPart>;
-
-export const zEmailGroupContent = z.looseObject({
-    metadata: zContentMetadata.optional(),
-    parts: z.array(zEmailGroupContentPart),
-    type: z.literal('group')
-});
-
-export type EmailGroupContentZodInput = z.input<typeof zEmailGroupContent>;
-
-export type EmailGroupContentZodOutput = z.output<typeof zEmailGroupContent>;
-
-export const zEmailMessageContent: z.ZodType<PhotonWireTypes.EmailMessageContent, PhotonWireTypes.EmailMessageContent> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
-    zVoiceContent,
-    zReactionContent,
-    zMessageDeleteContent,
-    zMessageReadContent,
-    zSpaceParticipantsUpdateContent,
-    zSpaceTypingUpdateContent,
-    zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent,
-    zPollContent,
-    zPollVoteContent,
-    zPollUpdateContent,
-    zEmailGroupContent,
-    zMessageUpdateContent
-]))();
-
-export type EmailMessageContentZodInput = z.input<typeof zEmailMessageContent>;
-
-export type EmailMessageContentZodOutput = z.output<typeof zEmailMessageContent>;
-
 export const zAcceptedEmailMessage = /* @__PURE__ */ (() => z.looseObject({
     acceptance: zMessageAcceptance,
     addressedTo: zUserSnapshot.optional(),
     content: zEmailMessageContent,
     createdAt: z.string(),
+    deletedAt: z.string().nullable(),
     failure: absent().optional(),
     id: zMessageId,
     metadata: zResourceMetadata,
@@ -21752,135 +22454,87 @@ export type AcceptedEmailMessageZodInput = z.input<typeof zAcceptedEmailMessage>
 
 export type AcceptedEmailMessageZodOutput = z.output<typeof zAcceptedEmailMessage>;
 
-export const zDeliveredEmailMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
+export const zAcceptedImessageMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: zMessageAcceptance,
     addressedTo: zUserSnapshot.optional(),
-    content: zEmailMessageContent,
+    content: zImessageMessageContent,
     createdAt: z.string(),
+    deletedAt: z.string().nullable(),
     failure: absent().optional(),
     id: zMessageId,
     metadata: zResourceMetadata,
     parentMessageId: zMessageId.optional(),
-    platform: z.literal('email'),
+    platform: z.literal('imessage'),
     projectId: zProjectId,
     receivedBy: zUserSnapshot.optional(),
     sentBy: zUserSnapshot,
     space: zSpaceSnapshot,
-    status: z.literal('delivered'),
+    status: z.literal('accepted'),
     timestamp: absent().optional(),
-    timestamps: zDeliveredMessageTimestamps,
+    timestamps: zAcceptedMessageTimestamps,
     updatedAt: z.string()
 }))();
 
-export type DeliveredEmailMessageZodInput = z.input<typeof zDeliveredEmailMessage>;
+export type AcceptedImessageMessageZodInput = z.input<typeof zAcceptedImessageMessage>;
 
-export type DeliveredEmailMessageZodOutput = z.output<typeof zDeliveredEmailMessage>;
+export type AcceptedImessageMessageZodOutput = z.output<typeof zAcceptedImessageMessage>;
 
-export const zDispatchedEmailMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
+export const zAcceptedSmsMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: zMessageAcceptance,
     addressedTo: zUserSnapshot.optional(),
-    content: zEmailMessageContent,
+    content: zSmsMessageContent,
     createdAt: z.string(),
+    deletedAt: z.string().nullable(),
     failure: absent().optional(),
     id: zMessageId,
     metadata: zResourceMetadata,
     parentMessageId: zMessageId.optional(),
-    platform: z.literal('email'),
+    platform: z.literal('sms'),
     projectId: zProjectId,
     receivedBy: zUserSnapshot.optional(),
     sentBy: zUserSnapshot,
     space: zSpaceSnapshot,
-    status: z.literal('dispatched'),
+    status: z.literal('accepted'),
     timestamp: absent().optional(),
-    timestamps: zDispatchedMessageTimestamps,
+    timestamps: zAcceptedMessageTimestamps,
     updatedAt: z.string()
 }))();
 
-export type DispatchedEmailMessageZodInput = z.input<typeof zDispatchedEmailMessage>;
+export type AcceptedSmsMessageZodInput = z.input<typeof zAcceptedSmsMessage>;
 
-export type DispatchedEmailMessageZodOutput = z.output<typeof zDispatchedEmailMessage>;
+export type AcceptedSmsMessageZodOutput = z.output<typeof zAcceptedSmsMessage>;
 
-export const zFailedEmailMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
+export const zAcceptedTelegramMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: zMessageAcceptance,
     addressedTo: zUserSnapshot.optional(),
-    content: zEmailMessageContent,
+    content: zTelegramMessageContent,
     createdAt: z.string(),
-    failure: zMessageFailure,
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
     id: zMessageId,
     metadata: zResourceMetadata,
     parentMessageId: zMessageId.optional(),
-    platform: z.literal('email'),
+    platform: z.literal('telegram'),
     projectId: zProjectId,
     receivedBy: zUserSnapshot.optional(),
     sentBy: zUserSnapshot,
     space: zSpaceSnapshot,
-    status: z.literal('failed'),
+    status: z.literal('accepted'),
     timestamp: absent().optional(),
-    timestamps: zFailedMessageTimestamps,
+    timestamps: zAcceptedMessageTimestamps,
     updatedAt: z.string()
 }))();
 
-export type FailedEmailMessageZodInput = z.input<typeof zFailedEmailMessage>;
+export type AcceptedTelegramMessageZodInput = z.input<typeof zAcceptedTelegramMessage>;
 
-export type FailedEmailMessageZodOutput = z.output<typeof zFailedEmailMessage>;
-
-export const zGroupContentPart: z.ZodType<PhotonWireTypes.GroupContentPart, PhotonWireTypes.GroupContentPart> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
-    zVoiceContent,
-    zReactionContent,
-    zMessageDeleteContent,
-    zMessageReadContent,
-    zSpaceParticipantsUpdateContent,
-    zSpaceTypingUpdateContent,
-    zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent,
-    zPollContent,
-    zPollVoteContent,
-    zPollUpdateContent
-]))();
-
-export type GroupContentPartZodInput = z.input<typeof zGroupContentPart>;
-
-export type GroupContentPartZodOutput = z.output<typeof zGroupContentPart>;
-
-export const zGroupContent = z.looseObject({
-    metadata: zContentMetadata.optional(),
-    parts: z.array(zGroupContentPart),
-    type: z.literal('group')
-});
-
-export type GroupContentZodInput = z.input<typeof zGroupContent>;
-
-export type GroupContentZodOutput = z.output<typeof zGroupContent>;
-
-export const zContent: z.ZodType<PhotonWireTypes.Content, PhotonWireTypes.Content> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
-    zVoiceContent,
-    zReactionContent,
-    zMessageDeleteContent,
-    zMessageReadContent,
-    zSpaceParticipantsUpdateContent,
-    zSpaceTypingUpdateContent,
-    zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent,
-    zPollContent,
-    zPollVoteContent,
-    zPollUpdateContent,
-    zGroupContent,
-    zMessageUpdateContent
-]))();
-
-export type ContentZodInput = z.input<typeof zContent>;
-
-export type ContentZodOutput = z.output<typeof zContent>;
+export type AcceptedTelegramMessageZodOutput = z.output<typeof zAcceptedTelegramMessage>;
 
 export const zAcceptedUnknownMessage = /* @__PURE__ */ (() => z.looseObject({
     acceptance: zMessageAcceptance,
     addressedTo: zUserSnapshot.optional(),
     content: zContent,
     createdAt: z.string(),
+    deletedAt: z.string().nullable(),
     failure: absent().optional(),
     id: zMessageId,
     metadata: zResourceMetadata,
@@ -21900,11 +22554,162 @@ export type AcceptedUnknownMessageZodInput = z.input<typeof zAcceptedUnknownMess
 
 export type AcceptedUnknownMessageZodOutput = z.output<typeof zAcceptedUnknownMessage>;
 
+export const zAcceptedWhatsappBusinessMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: zMessageAcceptance,
+    addressedTo: zUserSnapshot.optional(),
+    content: zWhatsappBusinessMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('whatsapp_business'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('accepted'),
+    timestamp: absent().optional(),
+    timestamps: zAcceptedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type AcceptedWhatsappBusinessMessageZodInput = z.input<typeof zAcceptedWhatsappBusinessMessage>;
+
+export type AcceptedWhatsappBusinessMessageZodOutput = z.output<typeof zAcceptedWhatsappBusinessMessage>;
+
+export const zAcceptedWhatsappMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: zMessageAcceptance,
+    addressedTo: zUserSnapshot.optional(),
+    content: zWhatsappMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('whatsapp'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('accepted'),
+    timestamp: absent().optional(),
+    timestamps: zAcceptedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type AcceptedWhatsappMessageZodInput = z.input<typeof zAcceptedWhatsappMessage>;
+
+export type AcceptedWhatsappMessageZodOutput = z.output<typeof zAcceptedWhatsappMessage>;
+
+export const zDeliveredEmailMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zEmailMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('email'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('delivered'),
+    timestamp: absent().optional(),
+    timestamps: zDeliveredMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DeliveredEmailMessageZodInput = z.input<typeof zDeliveredEmailMessage>;
+
+export type DeliveredEmailMessageZodOutput = z.output<typeof zDeliveredEmailMessage>;
+
+export const zDeliveredImessageMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zImessageMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('imessage'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('delivered'),
+    timestamp: absent().optional(),
+    timestamps: zDeliveredMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DeliveredImessageMessageZodInput = z.input<typeof zDeliveredImessageMessage>;
+
+export type DeliveredImessageMessageZodOutput = z.output<typeof zDeliveredImessageMessage>;
+
+export const zDeliveredSmsMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zSmsMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('sms'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('delivered'),
+    timestamp: absent().optional(),
+    timestamps: zDeliveredMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DeliveredSmsMessageZodInput = z.input<typeof zDeliveredSmsMessage>;
+
+export type DeliveredSmsMessageZodOutput = z.output<typeof zDeliveredSmsMessage>;
+
+export const zDeliveredTelegramMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zTelegramMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('telegram'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('delivered'),
+    timestamp: absent().optional(),
+    timestamps: zDeliveredMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DeliveredTelegramMessageZodInput = z.input<typeof zDeliveredTelegramMessage>;
+
+export type DeliveredTelegramMessageZodOutput = z.output<typeof zDeliveredTelegramMessage>;
+
 export const zDeliveredUnknownMessage = /* @__PURE__ */ (() => z.looseObject({
     acceptance: absent().optional(),
     addressedTo: zUserSnapshot.optional(),
     content: zContent,
     createdAt: z.string(),
+    deletedAt: z.string().nullable(),
     failure: absent().optional(),
     id: zMessageId,
     metadata: zResourceMetadata,
@@ -21924,11 +22729,162 @@ export type DeliveredUnknownMessageZodInput = z.input<typeof zDeliveredUnknownMe
 
 export type DeliveredUnknownMessageZodOutput = z.output<typeof zDeliveredUnknownMessage>;
 
+export const zDeliveredWhatsappBusinessMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zWhatsappBusinessMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('whatsapp_business'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('delivered'),
+    timestamp: absent().optional(),
+    timestamps: zDeliveredMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DeliveredWhatsappBusinessMessageZodInput = z.input<typeof zDeliveredWhatsappBusinessMessage>;
+
+export type DeliveredWhatsappBusinessMessageZodOutput = z.output<typeof zDeliveredWhatsappBusinessMessage>;
+
+export const zDeliveredWhatsappMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zWhatsappMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('whatsapp'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('delivered'),
+    timestamp: absent().optional(),
+    timestamps: zDeliveredMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DeliveredWhatsappMessageZodInput = z.input<typeof zDeliveredWhatsappMessage>;
+
+export type DeliveredWhatsappMessageZodOutput = z.output<typeof zDeliveredWhatsappMessage>;
+
+export const zDispatchedEmailMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zEmailMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('email'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('dispatched'),
+    timestamp: absent().optional(),
+    timestamps: zDispatchedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DispatchedEmailMessageZodInput = z.input<typeof zDispatchedEmailMessage>;
+
+export type DispatchedEmailMessageZodOutput = z.output<typeof zDispatchedEmailMessage>;
+
+export const zDispatchedImessageMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zImessageMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('imessage'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('dispatched'),
+    timestamp: absent().optional(),
+    timestamps: zDispatchedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DispatchedImessageMessageZodInput = z.input<typeof zDispatchedImessageMessage>;
+
+export type DispatchedImessageMessageZodOutput = z.output<typeof zDispatchedImessageMessage>;
+
+export const zDispatchedSmsMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zSmsMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('sms'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('dispatched'),
+    timestamp: absent().optional(),
+    timestamps: zDispatchedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DispatchedSmsMessageZodInput = z.input<typeof zDispatchedSmsMessage>;
+
+export type DispatchedSmsMessageZodOutput = z.output<typeof zDispatchedSmsMessage>;
+
+export const zDispatchedTelegramMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zTelegramMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('telegram'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('dispatched'),
+    timestamp: absent().optional(),
+    timestamps: zDispatchedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DispatchedTelegramMessageZodInput = z.input<typeof zDispatchedTelegramMessage>;
+
+export type DispatchedTelegramMessageZodOutput = z.output<typeof zDispatchedTelegramMessage>;
+
 export const zDispatchedUnknownMessage = /* @__PURE__ */ (() => z.looseObject({
     acceptance: absent().optional(),
     addressedTo: zUserSnapshot.optional(),
     content: zContent,
     createdAt: z.string(),
+    deletedAt: z.string().nullable(),
     failure: absent().optional(),
     id: zMessageId,
     metadata: zResourceMetadata,
@@ -21948,11 +22904,162 @@ export type DispatchedUnknownMessageZodInput = z.input<typeof zDispatchedUnknown
 
 export type DispatchedUnknownMessageZodOutput = z.output<typeof zDispatchedUnknownMessage>;
 
+export const zDispatchedWhatsappBusinessMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zWhatsappBusinessMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('whatsapp_business'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('dispatched'),
+    timestamp: absent().optional(),
+    timestamps: zDispatchedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DispatchedWhatsappBusinessMessageZodInput = z.input<typeof zDispatchedWhatsappBusinessMessage>;
+
+export type DispatchedWhatsappBusinessMessageZodOutput = z.output<typeof zDispatchedWhatsappBusinessMessage>;
+
+export const zDispatchedWhatsappMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zWhatsappMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('whatsapp'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('dispatched'),
+    timestamp: absent().optional(),
+    timestamps: zDispatchedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type DispatchedWhatsappMessageZodInput = z.input<typeof zDispatchedWhatsappMessage>;
+
+export type DispatchedWhatsappMessageZodOutput = z.output<typeof zDispatchedWhatsappMessage>;
+
+export const zFailedEmailMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zEmailMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: zMessageFailure,
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('email'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('failed'),
+    timestamp: absent().optional(),
+    timestamps: zFailedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type FailedEmailMessageZodInput = z.input<typeof zFailedEmailMessage>;
+
+export type FailedEmailMessageZodOutput = z.output<typeof zFailedEmailMessage>;
+
+export const zFailedImessageMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zImessageMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: zMessageFailure,
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('imessage'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('failed'),
+    timestamp: absent().optional(),
+    timestamps: zFailedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type FailedImessageMessageZodInput = z.input<typeof zFailedImessageMessage>;
+
+export type FailedImessageMessageZodOutput = z.output<typeof zFailedImessageMessage>;
+
+export const zFailedSmsMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zSmsMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: zMessageFailure,
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('sms'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('failed'),
+    timestamp: absent().optional(),
+    timestamps: zFailedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type FailedSmsMessageZodInput = z.input<typeof zFailedSmsMessage>;
+
+export type FailedSmsMessageZodOutput = z.output<typeof zFailedSmsMessage>;
+
+export const zFailedTelegramMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zTelegramMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: zMessageFailure,
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('telegram'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('failed'),
+    timestamp: absent().optional(),
+    timestamps: zFailedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type FailedTelegramMessageZodInput = z.input<typeof zFailedTelegramMessage>;
+
+export type FailedTelegramMessageZodOutput = z.output<typeof zFailedTelegramMessage>;
+
 export const zFailedUnknownMessage = /* @__PURE__ */ (() => z.looseObject({
     acceptance: absent().optional(),
     addressedTo: zUserSnapshot.optional(),
     content: zContent,
     createdAt: z.string(),
+    deletedAt: z.string().nullable(),
     failure: zMessageFailure,
     id: zMessageId,
     metadata: zResourceMetadata,
@@ -21972,11 +23079,62 @@ export type FailedUnknownMessageZodInput = z.input<typeof zFailedUnknownMessage>
 
 export type FailedUnknownMessageZodOutput = z.output<typeof zFailedUnknownMessage>;
 
+export const zFailedWhatsappBusinessMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zWhatsappBusinessMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: zMessageFailure,
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('whatsapp_business'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('failed'),
+    timestamp: absent().optional(),
+    timestamps: zFailedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type FailedWhatsappBusinessMessageZodInput = z.input<typeof zFailedWhatsappBusinessMessage>;
+
+export type FailedWhatsappBusinessMessageZodOutput = z.output<typeof zFailedWhatsappBusinessMessage>;
+
+export const zFailedWhatsappMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zWhatsappMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: zMessageFailure,
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('whatsapp'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('failed'),
+    timestamp: absent().optional(),
+    timestamps: zFailedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type FailedWhatsappMessageZodInput = z.input<typeof zFailedWhatsappMessage>;
+
+export type FailedWhatsappMessageZodOutput = z.output<typeof zFailedWhatsappMessage>;
+
 export const zReceivedEmailMessage = /* @__PURE__ */ (() => z.looseObject({
     acceptance: absent().optional(),
     addressedTo: zUserSnapshot.optional(),
     content: zEmailMessageContent,
     createdAt: z.string(),
+    deletedAt: z.string().nullable(),
     failure: absent().optional(),
     id: zMessageId,
     metadata: zResourceMetadata,
@@ -22008,11 +23166,99 @@ export type EmailMessageZodInput = z.input<typeof zEmailMessage>;
 
 export type EmailMessageZodOutput = z.output<typeof zEmailMessage>;
 
+export const zReceivedImessageMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zImessageMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('imessage'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('received'),
+    timestamp: absent().optional(),
+    timestamps: zReceivedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type ReceivedImessageMessageZodInput = z.input<typeof zReceivedImessageMessage>;
+
+export type ReceivedImessageMessageZodOutput = z.output<typeof zReceivedImessageMessage>;
+
+export const zImessageMessage: z.ZodType<PhotonWireTypes.ImessageMessage, PhotonWireTypes.ImessageMessage> = /* @__PURE__ */ (() => z.union([
+    zReceivedImessageMessage,
+    zDispatchedImessageMessage,
+    zAcceptedImessageMessage,
+    zDeliveredImessageMessage,
+    zFailedImessageMessage
+]))();
+
+export type ImessageMessageZodInput = z.input<typeof zImessageMessage>;
+
+export type ImessageMessageZodOutput = z.output<typeof zImessageMessage>;
+
+export const zReceivedSmsMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zSmsMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('sms'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('received'),
+    timestamp: absent().optional(),
+    timestamps: zReceivedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type ReceivedSmsMessageZodInput = z.input<typeof zReceivedSmsMessage>;
+
+export type ReceivedSmsMessageZodOutput = z.output<typeof zReceivedSmsMessage>;
+
+export const zReceivedTelegramMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zTelegramMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('telegram'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('received'),
+    timestamp: absent().optional(),
+    timestamps: zReceivedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type ReceivedTelegramMessageZodInput = z.input<typeof zReceivedTelegramMessage>;
+
+export type ReceivedTelegramMessageZodOutput = z.output<typeof zReceivedTelegramMessage>;
+
 export const zReceivedUnknownMessage = /* @__PURE__ */ (() => z.looseObject({
     acceptance: absent().optional(),
     addressedTo: zUserSnapshot.optional(),
     content: zContent,
     createdAt: z.string(),
+    deletedAt: z.string().nullable(),
     failure: absent().optional(),
     id: zMessageId,
     metadata: zResourceMetadata,
@@ -22032,164 +23278,17 @@ export type ReceivedUnknownMessageZodInput = z.input<typeof zReceivedUnknownMess
 
 export type ReceivedUnknownMessageZodOutput = z.output<typeof zReceivedUnknownMessage>;
 
-export const zSmsGroupContentPart: z.ZodType<PhotonWireTypes.SmsGroupContentPart, PhotonWireTypes.SmsGroupContentPart> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
-    zVoiceContent,
-    zReactionContent,
-    zMessageDeleteContent,
-    zMessageReadContent,
-    zSpaceParticipantsUpdateContent,
-    zSpaceTypingUpdateContent,
-    zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent,
-    zPollContent,
-    zPollVoteContent,
-    zPollUpdateContent
-]))();
-
-export type SmsGroupContentPartZodInput = z.input<typeof zSmsGroupContentPart>;
-
-export type SmsGroupContentPartZodOutput = z.output<typeof zSmsGroupContentPart>;
-
-export const zSmsGroupContent = z.looseObject({
-    metadata: zContentMetadata.optional(),
-    parts: z.array(zSmsGroupContentPart),
-    type: z.literal('group')
-});
-
-export type SmsGroupContentZodInput = z.input<typeof zSmsGroupContent>;
-
-export type SmsGroupContentZodOutput = z.output<typeof zSmsGroupContent>;
-
-export const zSmsMessageContent: z.ZodType<PhotonWireTypes.SmsMessageContent, PhotonWireTypes.SmsMessageContent> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
-    zVoiceContent,
-    zReactionContent,
-    zMessageDeleteContent,
-    zMessageReadContent,
-    zSpaceParticipantsUpdateContent,
-    zSpaceTypingUpdateContent,
-    zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent,
-    zPollContent,
-    zPollVoteContent,
-    zPollUpdateContent,
-    zSmsGroupContent,
-    zMessageUpdateContent
-]))();
-
-export type SmsMessageContentZodInput = z.input<typeof zSmsMessageContent>;
-
-export type SmsMessageContentZodOutput = z.output<typeof zSmsMessageContent>;
-
-export const zAcceptedSmsMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: zMessageAcceptance,
+export const zReceivedWhatsappBusinessMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
     addressedTo: zUserSnapshot.optional(),
-    content: zSmsMessageContent,
+    content: zWhatsappBusinessMessageContent,
     createdAt: z.string(),
+    deletedAt: z.string().nullable(),
     failure: absent().optional(),
     id: zMessageId,
     metadata: zResourceMetadata,
     parentMessageId: zMessageId.optional(),
-    platform: z.literal('sms'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('accepted'),
-    timestamp: absent().optional(),
-    timestamps: zAcceptedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type AcceptedSmsMessageZodInput = z.input<typeof zAcceptedSmsMessage>;
-
-export type AcceptedSmsMessageZodOutput = z.output<typeof zAcceptedSmsMessage>;
-
-export const zDeliveredSmsMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zSmsMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('sms'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('delivered'),
-    timestamp: absent().optional(),
-    timestamps: zDeliveredMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type DeliveredSmsMessageZodInput = z.input<typeof zDeliveredSmsMessage>;
-
-export type DeliveredSmsMessageZodOutput = z.output<typeof zDeliveredSmsMessage>;
-
-export const zDispatchedSmsMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zSmsMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('sms'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('dispatched'),
-    timestamp: absent().optional(),
-    timestamps: zDispatchedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type DispatchedSmsMessageZodInput = z.input<typeof zDispatchedSmsMessage>;
-
-export type DispatchedSmsMessageZodOutput = z.output<typeof zDispatchedSmsMessage>;
-
-export const zFailedSmsMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zSmsMessageContent,
-    createdAt: z.string(),
-    failure: zMessageFailure,
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('sms'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('failed'),
-    timestamp: absent().optional(),
-    timestamps: zFailedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type FailedSmsMessageZodInput = z.input<typeof zFailedSmsMessage>;
-
-export type FailedSmsMessageZodOutput = z.output<typeof zFailedSmsMessage>;
-
-export const zReceivedSmsMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zSmsMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('sms'),
+    platform: z.literal('whatsapp_business'),
     projectId: zProjectId,
     receivedBy: zUserSnapshot.optional(),
     sentBy: zUserSnapshot,
@@ -22200,9 +23299,34 @@ export const zReceivedSmsMessage = /* @__PURE__ */ (() => z.looseObject({
     updatedAt: z.string()
 }))();
 
-export type ReceivedSmsMessageZodInput = z.input<typeof zReceivedSmsMessage>;
+export type ReceivedWhatsappBusinessMessageZodInput = z.input<typeof zReceivedWhatsappBusinessMessage>;
 
-export type ReceivedSmsMessageZodOutput = z.output<typeof zReceivedSmsMessage>;
+export type ReceivedWhatsappBusinessMessageZodOutput = z.output<typeof zReceivedWhatsappBusinessMessage>;
+
+export const zReceivedWhatsappMessage = /* @__PURE__ */ (() => z.looseObject({
+    acceptance: absent().optional(),
+    addressedTo: zUserSnapshot.optional(),
+    content: zWhatsappMessageContent,
+    createdAt: z.string(),
+    deletedAt: z.string().nullable(),
+    failure: absent().optional(),
+    id: zMessageId,
+    metadata: zResourceMetadata,
+    parentMessageId: zMessageId.optional(),
+    platform: z.literal('whatsapp'),
+    projectId: zProjectId,
+    receivedBy: zUserSnapshot.optional(),
+    sentBy: zUserSnapshot,
+    space: zSpaceSnapshot,
+    status: z.literal('received'),
+    timestamp: absent().optional(),
+    timestamps: zReceivedMessageTimestamps,
+    updatedAt: z.string()
+}))();
+
+export type ReceivedWhatsappMessageZodInput = z.input<typeof zReceivedWhatsappMessage>;
+
+export type ReceivedWhatsappMessageZodOutput = z.output<typeof zReceivedWhatsappMessage>;
 
 export const zSmsMessage: z.ZodType<PhotonWireTypes.SmsMessage, PhotonWireTypes.SmsMessage> = /* @__PURE__ */ (() => z.union([
     zReceivedSmsMessage,
@@ -22240,266 +23364,6 @@ export type UnknownMessageZodInput = z.input<typeof zUnknownMessage>;
 
 export type UnknownMessageZodOutput = z.output<typeof zUnknownMessage>;
 
-export const zUserSnapshotInput: z.ZodType<PhotonWireTypes.UserSnapshotInput, PhotonWireTypes.UserSnapshotInput> = /* @__PURE__ */ (() => z.union([
-    zSmsUserSnapshot,
-    zWhatsappUserSnapshot,
-    zWhatsappBusinessUserSnapshot,
-    zEmailUserSnapshot,
-    zVoiceUserSnapshot,
-    zImessageUserSnapshot,
-    zTelegramUserSnapshot
-]))();
-
-export type UserSnapshotInputZodInput = z.input<typeof zUserSnapshotInput>;
-
-export type UserSnapshotInputZodOutput = z.output<typeof zUserSnapshotInput>;
-
-export const zSendSpaceParticipantsUpdateContent = /* @__PURE__ */ (() => z.looseObject({
-    added: z.array(zUserSnapshotInput),
-    removed: z.array(zUserSnapshotInput),
-    type: z.literal('space.participants.update')
-}))();
-
-export type SendSpaceParticipantsUpdateContentZodInput = z.input<typeof zSendSpaceParticipantsUpdateContent>;
-
-export type SendSpaceParticipantsUpdateContentZodOutput = z.output<typeof zSendSpaceParticipantsUpdateContent>;
-
-export const zSendContentPart: z.ZodType<PhotonWireTypes.SendContentPart, PhotonWireTypes.SendContentPart> = /* @__PURE__ */ (() => z.union([
-    zSendTextContent,
-    zSendAttachmentContent,
-    zSendVoiceContent,
-    zSendReactionContent,
-    zSendMessageDeleteContent,
-    zSendMessageReadContent,
-    zSendSpaceParticipantsUpdateContent,
-    zSendSpaceTypingUpdateContent,
-    zSendSpaceBackgroundUpdateContent,
-    zSendSpaceProfileShareContent,
-    zSendPollContent,
-    zSendPollVoteContent,
-    zSendPollUpdateContent
-]))();
-
-export type SendContentPartZodInput = z.input<typeof zSendContentPart>;
-
-export type SendContentPartZodOutput = z.output<typeof zSendContentPart>;
-
-export const zSendGroupContent = /* @__PURE__ */ (() => z.looseObject({
-    parts: z.array(zSendContentPart),
-    type: z.literal('group')
-}))();
-
-export type SendGroupContentZodInput = z.input<typeof zSendGroupContent>;
-
-export type SendGroupContentZodOutput = z.output<typeof zSendGroupContent>;
-
-export const zSendContent: z.ZodType<PhotonWireTypes.SendContent, PhotonWireTypes.SendContent> = /* @__PURE__ */ (() => z.union([
-    zSendTextContent,
-    zSendAttachmentContent,
-    zSendVoiceContent,
-    zSendReactionContent,
-    zSendMessageDeleteContent,
-    zSendMessageReadContent,
-    zSendSpaceParticipantsUpdateContent,
-    zSendSpaceTypingUpdateContent,
-    zSendSpaceBackgroundUpdateContent,
-    zSendSpaceProfileShareContent,
-    zSendPollContent,
-    zSendPollVoteContent,
-    zSendPollUpdateContent,
-    zSendGroupContent,
-    zSendMessageUpdateContent
-]))();
-
-export type SendContentZodInput = z.input<typeof zSendContent>;
-
-export type SendContentZodOutput = z.output<typeof zSendContent>;
-
-export const zSendMessageRequest = /* @__PURE__ */ (() => z.looseObject({
-    content: zSendContent,
-    email: zSendEmailOptions.optional(),
-    parentMessageId: z.string().optional(),
-    senderId: z.string(),
-    spaceId: z.string(),
-    telegram: zSendTelegramOptions.optional()
-}))();
-
-export type SendMessageRequestZodInput = z.input<typeof zSendMessageRequest>;
-
-export type SendMessageRequestZodOutput = z.output<typeof zSendMessageRequest>;
-
-export const zWhatsappBusinessGroupContentPart: z.ZodType<PhotonWireTypes.WhatsappBusinessGroupContentPart, PhotonWireTypes.WhatsappBusinessGroupContentPart> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
-    zVoiceContent,
-    zReactionContent,
-    zMessageDeleteContent,
-    zMessageReadContent,
-    zSpaceParticipantsUpdateContent,
-    zSpaceTypingUpdateContent,
-    zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent,
-    zPollContent,
-    zPollVoteContent,
-    zPollUpdateContent
-]))();
-
-export type WhatsappBusinessGroupContentPartZodInput = z.input<typeof zWhatsappBusinessGroupContentPart>;
-
-export type WhatsappBusinessGroupContentPartZodOutput = z.output<typeof zWhatsappBusinessGroupContentPart>;
-
-export const zWhatsappBusinessGroupContent = z.looseObject({
-    metadata: zContentMetadata.optional(),
-    parts: z.array(zWhatsappBusinessGroupContentPart),
-    type: z.literal('group')
-});
-
-export type WhatsappBusinessGroupContentZodInput = z.input<typeof zWhatsappBusinessGroupContent>;
-
-export type WhatsappBusinessGroupContentZodOutput = z.output<typeof zWhatsappBusinessGroupContent>;
-
-export const zWhatsappBusinessMessageContent: z.ZodType<PhotonWireTypes.WhatsappBusinessMessageContent, PhotonWireTypes.WhatsappBusinessMessageContent> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
-    zVoiceContent,
-    zReactionContent,
-    zMessageDeleteContent,
-    zMessageReadContent,
-    zSpaceParticipantsUpdateContent,
-    zSpaceTypingUpdateContent,
-    zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent,
-    zPollContent,
-    zPollVoteContent,
-    zPollUpdateContent,
-    zWhatsappBusinessGroupContent,
-    zMessageUpdateContent
-]))();
-
-export type WhatsappBusinessMessageContentZodInput = z.input<typeof zWhatsappBusinessMessageContent>;
-
-export type WhatsappBusinessMessageContentZodOutput = z.output<typeof zWhatsappBusinessMessageContent>;
-
-export const zAcceptedWhatsappBusinessMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: zMessageAcceptance,
-    addressedTo: zUserSnapshot.optional(),
-    content: zWhatsappBusinessMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('whatsapp_business'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('accepted'),
-    timestamp: absent().optional(),
-    timestamps: zAcceptedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type AcceptedWhatsappBusinessMessageZodInput = z.input<typeof zAcceptedWhatsappBusinessMessage>;
-
-export type AcceptedWhatsappBusinessMessageZodOutput = z.output<typeof zAcceptedWhatsappBusinessMessage>;
-
-export const zDeliveredWhatsappBusinessMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zWhatsappBusinessMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('whatsapp_business'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('delivered'),
-    timestamp: absent().optional(),
-    timestamps: zDeliveredMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type DeliveredWhatsappBusinessMessageZodInput = z.input<typeof zDeliveredWhatsappBusinessMessage>;
-
-export type DeliveredWhatsappBusinessMessageZodOutput = z.output<typeof zDeliveredWhatsappBusinessMessage>;
-
-export const zDispatchedWhatsappBusinessMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zWhatsappBusinessMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('whatsapp_business'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('dispatched'),
-    timestamp: absent().optional(),
-    timestamps: zDispatchedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type DispatchedWhatsappBusinessMessageZodInput = z.input<typeof zDispatchedWhatsappBusinessMessage>;
-
-export type DispatchedWhatsappBusinessMessageZodOutput = z.output<typeof zDispatchedWhatsappBusinessMessage>;
-
-export const zFailedWhatsappBusinessMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zWhatsappBusinessMessageContent,
-    createdAt: z.string(),
-    failure: zMessageFailure,
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('whatsapp_business'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('failed'),
-    timestamp: absent().optional(),
-    timestamps: zFailedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type FailedWhatsappBusinessMessageZodInput = z.input<typeof zFailedWhatsappBusinessMessage>;
-
-export type FailedWhatsappBusinessMessageZodOutput = z.output<typeof zFailedWhatsappBusinessMessage>;
-
-export const zReceivedWhatsappBusinessMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zWhatsappBusinessMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('whatsapp_business'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('received'),
-    timestamp: absent().optional(),
-    timestamps: zReceivedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type ReceivedWhatsappBusinessMessageZodInput = z.input<typeof zReceivedWhatsappBusinessMessage>;
-
-export type ReceivedWhatsappBusinessMessageZodOutput = z.output<typeof zReceivedWhatsappBusinessMessage>;
-
 export const zWhatsappBusinessMessage: z.ZodType<PhotonWireTypes.WhatsappBusinessMessage, PhotonWireTypes.WhatsappBusinessMessage> = /* @__PURE__ */ (() => z.union([
     zReceivedWhatsappBusinessMessage,
     zDispatchedWhatsappBusinessMessage,
@@ -22511,178 +23375,6 @@ export const zWhatsappBusinessMessage: z.ZodType<PhotonWireTypes.WhatsappBusines
 export type WhatsappBusinessMessageZodInput = z.input<typeof zWhatsappBusinessMessage>;
 
 export type WhatsappBusinessMessageZodOutput = z.output<typeof zWhatsappBusinessMessage>;
-
-export const zWhatsappGroupContentPart: z.ZodType<PhotonWireTypes.WhatsappGroupContentPart, PhotonWireTypes.WhatsappGroupContentPart> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
-    zVoiceContent,
-    zReactionContent,
-    zMessageDeleteContent,
-    zMessageReadContent,
-    zSpaceParticipantsUpdateContent,
-    zSpaceTypingUpdateContent,
-    zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent,
-    zPollContent,
-    zPollVoteContent,
-    zPollUpdateContent
-]))();
-
-export type WhatsappGroupContentPartZodInput = z.input<typeof zWhatsappGroupContentPart>;
-
-export type WhatsappGroupContentPartZodOutput = z.output<typeof zWhatsappGroupContentPart>;
-
-export const zWhatsappGroupContent = z.looseObject({
-    metadata: zContentMetadata.optional(),
-    parts: z.array(zWhatsappGroupContentPart),
-    type: z.literal('group')
-});
-
-export type WhatsappGroupContentZodInput = z.input<typeof zWhatsappGroupContent>;
-
-export type WhatsappGroupContentZodOutput = z.output<typeof zWhatsappGroupContent>;
-
-export const zWhatsappMessageContent: z.ZodType<PhotonWireTypes.WhatsappMessageContent, PhotonWireTypes.WhatsappMessageContent> = /* @__PURE__ */ (() => z.union([
-    zTextContent,
-    zAttachmentContent,
-    zVoiceContent,
-    zReactionContent,
-    zMessageDeleteContent,
-    zMessageReadContent,
-    zSpaceParticipantsUpdateContent,
-    zSpaceTypingUpdateContent,
-    zSpaceBackgroundUpdateContent,
-    zSpaceProfileShareContent,
-    zPollContent,
-    zPollVoteContent,
-    zPollUpdateContent,
-    zWhatsappGroupContent,
-    zMessageUpdateContent
-]))();
-
-export type WhatsappMessageContentZodInput = z.input<typeof zWhatsappMessageContent>;
-
-export type WhatsappMessageContentZodOutput = z.output<typeof zWhatsappMessageContent>;
-
-export const zAcceptedWhatsappMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: zMessageAcceptance,
-    addressedTo: zUserSnapshot.optional(),
-    content: zWhatsappMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('whatsapp'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('accepted'),
-    timestamp: absent().optional(),
-    timestamps: zAcceptedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type AcceptedWhatsappMessageZodInput = z.input<typeof zAcceptedWhatsappMessage>;
-
-export type AcceptedWhatsappMessageZodOutput = z.output<typeof zAcceptedWhatsappMessage>;
-
-export const zDeliveredWhatsappMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zWhatsappMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('whatsapp'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('delivered'),
-    timestamp: absent().optional(),
-    timestamps: zDeliveredMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type DeliveredWhatsappMessageZodInput = z.input<typeof zDeliveredWhatsappMessage>;
-
-export type DeliveredWhatsappMessageZodOutput = z.output<typeof zDeliveredWhatsappMessage>;
-
-export const zDispatchedWhatsappMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zWhatsappMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('whatsapp'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('dispatched'),
-    timestamp: absent().optional(),
-    timestamps: zDispatchedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type DispatchedWhatsappMessageZodInput = z.input<typeof zDispatchedWhatsappMessage>;
-
-export type DispatchedWhatsappMessageZodOutput = z.output<typeof zDispatchedWhatsappMessage>;
-
-export const zFailedWhatsappMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zWhatsappMessageContent,
-    createdAt: z.string(),
-    failure: zMessageFailure,
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('whatsapp'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('failed'),
-    timestamp: absent().optional(),
-    timestamps: zFailedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type FailedWhatsappMessageZodInput = z.input<typeof zFailedWhatsappMessage>;
-
-export type FailedWhatsappMessageZodOutput = z.output<typeof zFailedWhatsappMessage>;
-
-export const zReceivedWhatsappMessage = /* @__PURE__ */ (() => z.looseObject({
-    acceptance: absent().optional(),
-    addressedTo: zUserSnapshot.optional(),
-    content: zWhatsappMessageContent,
-    createdAt: z.string(),
-    failure: absent().optional(),
-    id: zMessageId,
-    metadata: zResourceMetadata,
-    parentMessageId: zMessageId.optional(),
-    platform: z.literal('whatsapp'),
-    projectId: zProjectId,
-    receivedBy: zUserSnapshot.optional(),
-    sentBy: zUserSnapshot,
-    space: zSpaceSnapshot,
-    status: z.literal('received'),
-    timestamp: absent().optional(),
-    timestamps: zReceivedMessageTimestamps,
-    updatedAt: z.string()
-}))();
-
-export type ReceivedWhatsappMessageZodInput = z.input<typeof zReceivedWhatsappMessage>;
-
-export type ReceivedWhatsappMessageZodOutput = z.output<typeof zReceivedWhatsappMessage>;
 
 export const zWhatsappMessage: z.ZodType<PhotonWireTypes.WhatsappMessage, PhotonWireTypes.WhatsappMessage> = /* @__PURE__ */ (() => z.union([
     zReceivedWhatsappMessage,
@@ -22710,12 +23402,6 @@ export type MessageZodInput = z.input<typeof zMessage>;
 
 export type MessageZodOutput = z.output<typeof zMessage>;
 
-export const zMarkMessageReadResponse = /* @__PURE__ */ (() => narrowed(zMessage, zSupportedPlatformConstraint, zSentMessageConstraint))();
-
-export type MarkMessageReadResponseZodInput = z.input<typeof zMarkMessageReadResponse>;
-
-export type MarkMessageReadResponseZodOutput = z.output<typeof zMarkMessageReadResponse>;
-
 export const zPlatformMessage = /* @__PURE__ */ (() => narrowed(zMessage, zSupportedPlatformConstraint))();
 
 export type PlatformMessageZodInput = z.input<typeof zPlatformMessage>;
@@ -22736,18 +23422,6 @@ export const zSentMessage = /* @__PURE__ */ (() => narrowed(zMessage, zSupported
 export type SentMessageZodInput = z.input<typeof zSentMessage>;
 
 export type SentMessageZodOutput = z.output<typeof zSentMessage>;
-
-export const zSetSpaceTypingResponse = /* @__PURE__ */ (() => narrowed(zMessage, zSetSpaceTypingConstraint))();
-
-export type SetSpaceTypingResponseZodInput = z.input<typeof zSetSpaceTypingResponse>;
-
-export type SetSpaceTypingResponseZodOutput = z.output<typeof zSetSpaceTypingResponse>;
-
-export const zShareSpaceProfileResponse = /* @__PURE__ */ (() => narrowed(zMessage, zShareSpaceProfileConstraint))();
-
-export type ShareSpaceProfileResponseZodInput = z.input<typeof zShareSpaceProfileResponse>;
-
-export type ShareSpaceProfileResponseZodOutput = z.output<typeof zShareSpaceProfileResponse>;
 
 export const zWhatsappVerificationCodeNotFoundProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('WHATSAPP_VERIFICATION_CODE_NOT_FOUND'),
@@ -24766,6 +25440,7 @@ export const zListMessagesQuery = z.looseObject({
     createdSince: z.string().optional(),
     direction: zMessageDirection.optional(),
     excludeContentTypes: z.string().optional(),
+    includeDeleted: z.boolean().optional(),
     order: zSortOrder.optional(),
     orderBy: zTimestampOrderBy.optional(),
     pageSize: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
@@ -24811,6 +25486,7 @@ export const zCountMessagesQuery = /* @__PURE__ */ (() => z.looseObject({
     createdSince: z.string().optional(),
     direction: zMessageDirection.optional(),
     excludeContentTypes: z.string().optional(),
+    includeDeleted: z.boolean().optional(),
     perspectiveUserId: z.string().optional(),
     platform: zPlatform.optional(),
     resourceId: z.string().optional(),
@@ -24828,6 +25504,18 @@ export const zCountMessagesResult = zCountMessagesResponse;
 
 export type countMessagesResultZodOutput = z.output<typeof zCountMessagesResult>;
 
+export const zDeleteMessagePath = /* @__PURE__ */ (() => z.looseObject({
+    id: z.string(),
+    messageId: z.string()
+}))();
+
+export const zDeleteMessageResult: z.ZodType<PhotonWireTypes.DeleteMessageResult, PhotonWireTypes.DeleteMessageResult> = /* @__PURE__ */ (() => z.union([
+    z.unknown(),
+    z.void()
+]))();
+
+export type deleteMessageResultZodOutput = z.output<typeof zDeleteMessageResult>;
+
 export const zGetMessageHeaders = /* @__PURE__ */ (() => z.looseObject({
     'if-none-match': z.string().optional()
 }))();
@@ -24843,22 +25531,6 @@ export const zGetMessagePath = /* @__PURE__ */ (() => z.looseObject({
 export const zGetMessageResult = zPlatformMessage;
 
 export type getMessageResultZodOutput = z.output<typeof zGetMessageResult>;
-
-export const zMarkMessageReadHeaders = /* @__PURE__ */ (() => z.looseObject({
-    'Idempotency-Key': z.string().optional()
-}))();
-
-export const zMarkMessageReadPath = /* @__PURE__ */ (() => z.looseObject({
-    id: z.string(),
-    messageId: z.string()
-}))();
-
-/**
- * The read request was persisted for execution.
- */
-export const zMarkMessageReadResult = zMarkMessageReadResponse;
-
-export type markMessageReadResultZodOutput = z.output<typeof zMarkMessageReadResult>;
 
 export const zListSpacesPath = /* @__PURE__ */ (() => z.looseObject({
     id: z.string()
@@ -24900,10 +25572,14 @@ export const zCreateOrGetSpacePath = /* @__PURE__ */ (() => z.looseObject({
     id: z.string()
 }))();
 
-/**
- * The Space already existed and is returned in its authoritative stored state.
- */
-export const zCreateOrGetSpaceResult = zPlatformSpace;
+export const zCreateOrGetSpaceQuery = /* @__PURE__ */ (() => z.looseObject({
+    actorId: z.string().optional()
+}))();
+
+export const zCreateOrGetSpaceResult: z.ZodType<PhotonWireTypes.CreateOrGetSpaceResult, PhotonWireTypes.CreateOrGetSpaceResult> = /* @__PURE__ */ (() => z.union([
+    zPlatformSpace,
+    z.unknown()
+]))();
 
 export type createOrGetSpaceResultZodOutput = z.output<typeof zCreateOrGetSpaceResult>;
 
@@ -24949,33 +25625,96 @@ export const zGetSpaceResult = zPlatformSpace;
 
 export type getSpaceResultZodOutput = z.output<typeof zGetSpaceResult>;
 
-export const zShareSpaceProfileBody = zShareSpaceProfileRequest;
+export const zUpdateSpaceBody = zUpdateSpaceRequest;
 
-export const zShareSpaceProfilePath = /* @__PURE__ */ (() => z.looseObject({
+export const zUpdateSpaceHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'Idempotency-Key': z.string().optional()
+}))();
+
+export const zUpdateSpacePath = /* @__PURE__ */ (() => z.looseObject({
     id: z.string(),
     spaceId: z.string()
 }))();
 
-/**
- * The profile share Message was dispatched.
- */
-export const zShareSpaceProfileResult = zShareSpaceProfileResponse;
+export const zUpdateSpaceQuery = /* @__PURE__ */ (() => z.looseObject({
+    actorId: z.string().optional()
+}))();
 
-export type shareSpaceProfileResultZodOutput = z.output<typeof zShareSpaceProfileResult>;
+export const zAddSpaceParticipantBody = zAddSpaceParticipantRequest;
 
-export const zSetSpaceTypingBody = zSetSpaceTypingRequest;
+export const zAddSpaceParticipantHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'Idempotency-Key': z.string().optional()
+}))();
 
-export const zSetSpaceTypingPath = /* @__PURE__ */ (() => z.looseObject({
+export const zAddSpaceParticipantPath = /* @__PURE__ */ (() => z.looseObject({
     id: z.string(),
     spaceId: z.string()
 }))();
 
-/**
- * The typing Message was dispatched.
- */
-export const zSetSpaceTypingResult = zSetSpaceTypingResponse;
+export const zAddSpaceParticipantQuery = /* @__PURE__ */ (() => z.looseObject({
+    actorId: z.string().optional()
+}))();
 
-export type setSpaceTypingResultZodOutput = z.output<typeof zSetSpaceTypingResult>;
+export const zAddSpaceParticipantResult: z.ZodType<PhotonWireTypes.AddSpaceParticipantResult, PhotonWireTypes.AddSpaceParticipantResult> = /* @__PURE__ */ (() => z.union([
+    z.unknown(),
+    z.void()
+]))();
+
+export type addSpaceParticipantResultZodOutput = z.output<typeof zAddSpaceParticipantResult>;
+
+export const zRemoveSpaceParticipantPath = /* @__PURE__ */ (() => z.looseObject({
+    id: z.string(),
+    spaceId: z.string(),
+    userId: z.string()
+}))();
+
+export const zRemoveSpaceParticipantQuery = /* @__PURE__ */ (() => z.looseObject({
+    actorId: z.string().optional()
+}))();
+
+export const zRemoveSpaceParticipantResult: z.ZodType<PhotonWireTypes.RemoveSpaceParticipantResult, PhotonWireTypes.RemoveSpaceParticipantResult> = /* @__PURE__ */ (() => z.union([
+    z.unknown(),
+    z.void()
+]))();
+
+export type removeSpaceParticipantResultZodOutput = z.output<typeof zRemoveSpaceParticipantResult>;
+
+export const zGetSpaceParticipantHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'if-none-match': z.string().optional()
+}))();
+
+export const zGetSpaceParticipantPath = /* @__PURE__ */ (() => z.looseObject({
+    id: z.string(),
+    spaceId: z.string(),
+    userId: z.string()
+}))();
+
+/**
+ * The requested Space participant User.
+ */
+export const zGetSpaceParticipantResult = zPlatformUser;
+
+export type getSpaceParticipantResultZodOutput = z.output<typeof zGetSpaceParticipantResult>;
+
+export const zMarkSpaceReadHeaders = /* @__PURE__ */ (() => z.looseObject({
+    'Idempotency-Key': z.string().optional()
+}))();
+
+export const zMarkSpaceReadPath = /* @__PURE__ */ (() => z.looseObject({
+    id: z.string(),
+    spaceId: z.string()
+}))();
+
+export const zMarkSpaceReadQuery = /* @__PURE__ */ (() => z.looseObject({
+    actorId: z.string().optional()
+}))();
+
+export const zMarkSpaceReadResult: z.ZodType<PhotonWireTypes.MarkSpaceReadResult, PhotonWireTypes.MarkSpaceReadResult> = /* @__PURE__ */ (() => z.union([
+    z.unknown(),
+    z.void()
+]))();
+
+export type markSpaceReadResultZodOutput = z.output<typeof zMarkSpaceReadResult>;
 
 export const zListUsersPath = /* @__PURE__ */ (() => z.looseObject({
     id: z.string()

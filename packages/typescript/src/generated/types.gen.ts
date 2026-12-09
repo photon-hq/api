@@ -41,6 +41,7 @@ export type AcceptedEmailMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -67,6 +68,7 @@ export type AcceptedImessageMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -107,6 +109,7 @@ export type AcceptedSmsMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -133,6 +136,7 @@ export type AcceptedTelegramMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -159,6 +163,7 @@ export type AcceptedUnknownMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -185,6 +190,7 @@ export type AcceptedWhatsappBusinessMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -211,6 +217,7 @@ export type AcceptedWhatsappMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -334,6 +341,29 @@ export type AccountServiceKeyNotFoundProblem = {
     [key: string]: JsonValue | 'ACCOUNT_SERVICE_KEY_NOT_FOUND' | string | never | 404 | 'Account Service Key Not Found' | 'https://photon.codes/docs/problems/account-service-key-not-found' | undefined;
 };
 
+export type AddSpaceParticipantBadRequestProblem = HttpErrorProblem | InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type AddSpaceParticipantConflictProblem = SenderNotSendableProblem | IdempotencyRequestInProgressProblem;
+
+export type AddSpaceParticipantForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type AddSpaceParticipantGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type AddSpaceParticipantInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type AddSpaceParticipantNotFoundProblem = SpaceNotFoundProblem | UserNotFoundProblem | SenderNotFoundProblem;
+
+export type AddSpaceParticipantRequest = {
+    /**
+     * ID of the User in this Project to add to the Space.
+     */
+    userId: string;
+};
+
+export type AddSpaceParticipantServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
+export type AddSpaceParticipantUnprocessableEntityProblem = SpaceParticipantLimitProblem | SharedLineGroupUnsupportedProblem | ValidationFailedProblem | OperationUnavailableProblem | IdempotencyKeyReusedProblem;
+
 export type AgentProfile = {
     readonly avatarUrl: string;
     firstName: string;
@@ -429,6 +459,24 @@ export type ApiKeyRevokedProblem = {
     title: 'API Key Revoked';
     type: 'https://photon.codes/docs/problems/api-key-revoked';
     [key: string]: JsonValue | 'API_KEY_REVOKED' | string | never | 409 | 'API Key Revoked' | 'https://photon.codes/docs/problems/api-key-revoked' | undefined;
+};
+
+export type AppContent = {
+    fallbackText?: string;
+    layout: AppContentLayout;
+    metadata?: ContentMetadata;
+    type: 'app';
+    url?: string;
+};
+
+export type AppContentLayout = {
+    imageAttachmentId?: AttachmentId;
+    imageSubtitle?: string;
+    imageTitle?: string;
+    subtitle?: string;
+    title?: string;
+    trailingSubtitle?: string;
+    trailingTitle?: string;
 };
 
 export type AppInstallationConflictProblem = {
@@ -2321,7 +2369,7 @@ export type ConnectTelegramBotServiceUnavailableProblem = IdempotencyUnavailable
 
 export type ConnectTelegramBotUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type Content = TextContent | AttachmentContent | VoiceContent | ReactionContent | MessageDeleteContent | MessageReadContent | SpaceParticipantsUpdateContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | PollUpdateContent | GroupContent | MessageUpdateContent;
+export type Content = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | GroupContent | MessageUpdateContent;
 
 export type ContentIssue = {
     code: ContentIssueCode;
@@ -2330,14 +2378,20 @@ export type ContentIssue = {
     path: string;
 };
 
-export type ContentIssueCode = 'metadata_server_owned' | 'markdown_html_forbidden' | 'voice_requires_audio' | 'space_background_requires_image' | 'attachment_mime_type_mismatch' | 'attachment_size_mismatch' | (string & {});
+export type ContentIssueCode = 'metadata_server_owned' | 'markdown_html_forbidden' | 'voice_requires_audio' | 'space_background_requires_image' | 'attachment_mime_type_mismatch' | 'attachment_size_mismatch' | 'platform_options_mismatch' | 'option_content_mismatch' | 'server_only_field' | 'field_not_allowed' | 'field_required' | 'too_few_participants' | 'too_many_participants' | 'unsupported_content_type' | 'unsupported_text_format' | 'unsupported_part_type' | 'unsupported_poll_question' | 'unsupported_selection_mode' | 'unsupported_xml_tag' | 'unsupported_xml_effect' | 'too_few_parts' | 'too_many_parts' | 'too_few_options' | 'empty_option_ids' | 'unsupported_reaction' | 'reaction_conflict' | 'reaction_missing' | 'parent_message_forbidden' | 'parent_message_required' | 'parent_message_not_targetable' | 'invalid_caption' | 'invalid_xml' | 'invalid_mention' | (string & {});
 
 export type ContentMetadata = {
     email?: EmailMetadata;
+    imessage?: never;
     voice?: VoiceMetadata;
     [key: string]: {
         [key: string]: JsonValue;
-    } | EmailMetadata | VoiceMetadata | undefined;
+    } | EmailMetadata | never | VoiceMetadata | undefined;
+};
+
+export type ContractProblemRemediation = {
+    action: string;
+    documentation?: string;
 };
 
 export type CountFilteredVerificationCodesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -2451,7 +2505,7 @@ export type CreateDefaultVoiceProfileRequest = {
 
 export type CreateOrGetSpaceBadRequestProblem = HttpErrorProblem | InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateOrGetSpaceConflictProblem = SpaceAmbiguousProblem | IdempotencyRequestInProgressProblem;
+export type CreateOrGetSpaceConflictProblem = SpaceAmbiguousProblem | AttachmentNotReadyProblem | SenderNotSendableProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateOrGetSpaceForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -2459,11 +2513,13 @@ export type CreateOrGetSpaceGatewayTimeoutProblem = UpstreamTimeoutProblem | Req
 
 export type CreateOrGetSpaceInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type CreateOrGetSpaceNotFoundProblem = SenderNotFoundProblem | AttachmentNotFoundProblem | UserNotFoundProblem;
+
 export type CreateOrGetSpaceRequest = {
     /**
-     * Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
+     * Canonical Photon User IDs from this project and platform, in any order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent. Use the optional actorId query parameter to select which project-owned Agent creates the Space when multiple lines participate.
      */
-    participantIds: Array<UserId>;
+    participantIds: Array<string>;
     /**
      * Platform of the Space. Every participant must be a User on this platform.
      */
@@ -2472,7 +2528,7 @@ export type CreateOrGetSpaceRequest = {
 
 export type CreateOrGetSpaceServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
-export type CreateOrGetSpaceUnprocessableEntityProblem = SpaceRequiresOwnedAgentProblem | OperationUnavailableProblem | ValidationFailedProblem | IdempotencyKeyReusedProblem;
+export type CreateOrGetSpaceUnprocessableEntityProblem = SpaceRequiresOwnedAgentProblem | SharedLineGroupUnsupportedProblem | OperationUnavailableProblem | ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type CreateOrGetUserBadRequestProblem = HttpErrorProblem | InvalidApiVersionProblem;
 
@@ -3284,6 +3340,18 @@ export type DeleteAccountGatewayTimeoutProblem = UpstreamTimeoutProblem | Reques
 
 export type DeleteAccountInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type DeleteMessageBadRequestProblem = InvalidRequestProblem | InvalidApiVersionProblem;
+
+export type DeleteMessageConflictProblem = SenderNotSendableProblem | MessageNotDeletableProblem;
+
+export type DeleteMessageForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type DeleteMessageGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type DeleteMessageInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type DeleteMessageUnprocessableEntityProblem = ValidationFailedProblem | OperationUnavailableProblem;
+
 export type DeleteOrganizationOauthClientBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
 
 export type DeleteOrganizationOauthClientForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
@@ -3347,6 +3415,7 @@ export type DeliveredEmailMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3373,6 +3442,7 @@ export type DeliveredImessageMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3413,6 +3483,7 @@ export type DeliveredSmsMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3439,6 +3510,7 @@ export type DeliveredTelegramMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3465,6 +3537,7 @@ export type DeliveredUnknownMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3491,6 +3564,7 @@ export type DeliveredWhatsappBusinessMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3517,6 +3591,7 @@ export type DeliveredWhatsappMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3750,6 +3825,7 @@ export type DispatchedEmailMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3776,6 +3852,7 @@ export type DispatchedImessageMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3813,6 +3890,7 @@ export type DispatchedSmsMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3839,6 +3917,7 @@ export type DispatchedTelegramMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3865,6 +3944,7 @@ export type DispatchedUnknownMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3891,6 +3971,7 @@ export type DispatchedWhatsappBusinessMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -3917,6 +3998,7 @@ export type DispatchedWhatsappMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -4117,7 +4199,7 @@ export type EmailGroupContent = {
     type: 'group';
 };
 
-export type EmailGroupContentPart = TextContent | AttachmentContent | VoiceContent | ReactionContent | MessageDeleteContent | MessageReadContent | SpaceParticipantsUpdateContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | PollUpdateContent;
+export type EmailGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent;
 
 export type EmailMailbox = {
     address: EmailMailboxAddress;
@@ -4138,7 +4220,7 @@ export type EmailMailboxAddress = string;
 
 export type EmailMessage = ReceivedEmailMessage | DispatchedEmailMessage | AcceptedEmailMessage | DeliveredEmailMessage | FailedEmailMessage;
 
-export type EmailMessageContent = TextContent | AttachmentContent | VoiceContent | ReactionContent | MessageDeleteContent | MessageReadContent | SpaceParticipantsUpdateContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | PollUpdateContent | EmailGroupContent | MessageUpdateContent;
+export type EmailMessageContent = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | EmailGroupContent | MessageUpdateContent;
 
 export type EmailMetadata = {
     contentDisposition?: EmailContentDisposition;
@@ -4288,6 +4370,8 @@ export type EmailSendingSetupCoverage = {
 };
 
 export type EmailSpace = {
+    avatar: SpaceAvatar | null;
+    background: SpaceBackground | null;
     /**
      * When Photon first persisted this resource.
      */
@@ -4296,9 +4380,11 @@ export type EmailSpace = {
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name: string | null;
     participantIds: Array<UserId>;
     platform: 'email';
     projectId: ProjectId;
+    reads: Array<SpaceRead>;
     /**
      * When Photon last persisted a change to this resource's public state.
      */
@@ -4313,14 +4399,18 @@ export type EmailSpaceDetails = {
 };
 
 export type EmailSpaceSnapshot = {
+    avatar?: SpaceAvatar | null;
+    background?: SpaceBackground | null;
     createdAt?: never;
     details: EmailSpaceDetails;
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name?: string | null;
     participantIds: Array<UserId>;
     platform: 'email';
     projectId: ProjectId;
+    reads?: never;
     updatedAt?: never;
 };
 
@@ -4557,6 +4647,7 @@ export type FailedEmailMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure: MessageFailure;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -4583,6 +4674,7 @@ export type FailedImessageMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure: MessageFailure;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -4635,6 +4727,7 @@ export type FailedSmsMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure: MessageFailure;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -4661,6 +4754,7 @@ export type FailedTelegramMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure: MessageFailure;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -4687,6 +4781,7 @@ export type FailedUnknownMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure: MessageFailure;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -4713,6 +4808,7 @@ export type FailedWhatsappBusinessMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure: MessageFailure;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -4739,6 +4835,7 @@ export type FailedWhatsappMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure: MessageFailure;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -5308,6 +5405,16 @@ export type GetSpaceGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTime
 
 export type GetSpaceInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type GetSpaceParticipantForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetSpaceParticipantGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type GetSpaceParticipantInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetSpaceParticipantNotFoundProblem = SpaceNotFoundProblem | UserNotFoundProblem | ParticipantNotFoundProblem;
+
+export type GetSpaceParticipantUnprocessableEntityProblem = OperationUnavailableProblem | ValidationFailedProblem;
+
 export type GetSpaceUnprocessableEntityProblem = OperationUnavailableProblem | ValidationFailedProblem;
 
 export type GetSsoSubscriptionBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
@@ -5430,7 +5537,7 @@ export type GroupContent = {
     type: 'group';
 };
 
-export type GroupContentPart = TextContent | AttachmentContent | VoiceContent | ReactionContent | MessageDeleteContent | MessageReadContent | SpaceParticipantsUpdateContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | PollUpdateContent;
+export type GroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent;
 
 export type HttpErrorProblem = {
     code: 'HTTP_ERROR';
@@ -5516,19 +5623,71 @@ export type IdempotencyUnavailableProblem = {
     [key: string]: JsonValue | 'IDEMPOTENCY_UNAVAILABLE' | string | never | 503 | 'Idempotency Unavailable' | 'https://photon.codes/docs/problems/idempotency-unavailable' | undefined;
 };
 
+export type ImessageAppContent = {
+    fallbackText?: string;
+    layout: AppContentLayout;
+    metadata?: ImessageAppContentMetadata;
+    type: 'app';
+    url?: string;
+};
+
+export type ImessageAppContentMetadata = {
+    email?: EmailMetadata;
+    imessage?: ImessageAppMetadata;
+    voice?: VoiceMetadata;
+    [key: string]: {
+        [key: string]: JsonValue;
+    } | EmailMetadata | ImessageAppMetadata | VoiceMetadata | undefined;
+};
+
+export type ImessageAppMetadata = {
+    app?: ImessageAppOptions;
+};
+
+export type ImessageAppOptions = {
+    appStoreId?: number;
+    bundleId: string;
+    name?: string;
+    teamId?: string;
+};
+
+export type ImessageAttachmentContent = {
+    attachmentId: AttachmentId;
+    metadata?: ImessageAttachmentContentMetadata;
+    type: 'attachment';
+};
+
+export type ImessageAttachmentContentMetadata = {
+    email?: EmailMetadata;
+    imessage?: ImessageSendEffectMetadata;
+    voice?: VoiceMetadata;
+    [key: string]: {
+        [key: string]: JsonValue;
+    } | EmailMetadata | ImessageSendEffectMetadata | VoiceMetadata | undefined;
+};
+
 export type ImessageGroupContent = {
-    metadata?: ContentMetadata;
+    metadata?: ImessageGroupContentMetadata;
     parts: Array<ImessageGroupContentPart>;
     type: 'group';
 };
 
-export type ImessageGroupContentPart = TextContent | AttachmentContent | VoiceContent | MessageReadContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent;
+export type ImessageGroupContentMetadata = {
+    email?: EmailMetadata;
+    imessage?: ImessageSendEffectMetadata;
+    voice?: VoiceMetadata;
+    [key: string]: {
+        [key: string]: JsonValue;
+    } | EmailMetadata | ImessageSendEffectMetadata | VoiceMetadata | undefined;
+};
+
+export type ImessageGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent;
 
 export type ImessageHandle = string;
 
 export type ImessageMessage = ReceivedImessageMessage | DispatchedImessageMessage | AcceptedImessageMessage | DeliveredImessageMessage | FailedImessageMessage;
 
-export type ImessageMessageContent = TextContent | AttachmentContent | VoiceContent | MessageReadContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | ImessageGroupContent;
+export type ImessageMessageContent = ImessageTextContent | ImessageAttachmentContent | VoiceContent | ImessageStickerContent | ImessageAppContent | LocationRequestContent | ReactionContent | MessageReadContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | ImessageGroupContent;
 
 export type ImessageModeDedicatedProblem = {
     code: 'IMESSAGE_MODE_DEDICATED';
@@ -5542,7 +5701,13 @@ export type ImessageModeDedicatedProblem = {
     [key: string]: JsonValue | 'IMESSAGE_MODE_DEDICATED' | string | never | 409 | 'iMessage Mode Is Dedicated' | 'https://photon.codes/docs/problems/imessage-mode-dedicated' | undefined;
 };
 
+export type ImessageSendEffectMetadata = {
+    sendEffect?: string;
+};
+
 export type ImessageSpace = {
+    avatar: SpaceAvatar | null;
+    background: SpaceBackground | null;
     /**
      * When Photon first persisted this resource.
      */
@@ -5551,9 +5716,11 @@ export type ImessageSpace = {
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name: string | null;
     participantIds: Array<UserId>;
     platform: 'imessage';
     projectId: ProjectId;
+    reads: Array<SpaceRead>;
     /**
      * When Photon last persisted a change to this resource's public state.
      */
@@ -5563,15 +5730,74 @@ export type ImessageSpace = {
 export type ImessageSpaceDetails = Record<string, unknown>;
 
 export type ImessageSpaceSnapshot = {
+    avatar?: SpaceAvatar | null;
+    background?: SpaceBackground | null;
     createdAt?: never;
     details: ImessageSpaceDetails;
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name?: string | null;
     participantIds: Array<UserId>;
     platform: 'imessage';
     projectId: ProjectId;
+    reads?: never;
     updatedAt?: never;
+};
+
+export type ImessageStickerContent = {
+    attachmentId: AttachmentId;
+    metadata?: ImessageStickerContentMetadata;
+    type: 'sticker';
+};
+
+export type ImessageStickerContentMetadata = {
+    email?: EmailMetadata;
+    imessage?: ImessageStickerMetadata;
+    voice?: VoiceMetadata;
+    [key: string]: {
+        [key: string]: JsonValue;
+    } | EmailMetadata | ImessageStickerMetadata | VoiceMetadata | undefined;
+};
+
+export type ImessageStickerMetadata = {
+    sticker?: ImessageStickerOptions;
+};
+
+export type ImessageStickerOptions = {
+    placement?: ImessageStickerPlacement;
+};
+
+export type ImessageStickerPlacement = {
+    /**
+     * Clockwise rotation in degrees.
+     */
+    rotation?: number;
+    scale?: number;
+    /**
+     * Horizontal position relative to the target bubble: 0 is its left edge and 1 its right edge; values outside 0..1 place the sticker beyond the bubble.
+     */
+    x?: number;
+    /**
+     * Vertical position relative to the target bubble: 0 is its top edge and 1 its bottom edge; values outside 0..1 place the sticker beyond the bubble.
+     */
+    y?: number;
+};
+
+export type ImessageTextContent = {
+    format: string;
+    metadata?: ImessageTextContentMetadata;
+    text: string;
+    type: 'text';
+};
+
+export type ImessageTextContentMetadata = {
+    email?: EmailMetadata;
+    imessage?: ImessageSendEffectMetadata;
+    voice?: VoiceMetadata;
+    [key: string]: {
+        [key: string]: JsonValue;
+    } | EmailMetadata | ImessageSendEffectMetadata | VoiceMetadata | undefined;
 };
 
 export type ImessageUser = {
@@ -6668,25 +6894,29 @@ export type ListWhatsappSharedLineAssignmentsGatewayTimeoutProblem = RequestTime
 
 export type ListWhatsappSharedLineAssignmentsInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
+export type LocationRequestContent = {
+    metadata?: ContentMetadata;
+    text?: string;
+    type: 'location.request';
+};
+
 export type ManagerId = string;
 
-export type MarkMessageReadBadRequestProblem = InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+export type MarkSpaceReadBadRequestProblem = HttpErrorProblem | InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type MarkMessageReadConflictProblem = SenderNotSendableProblem | SpaceNotSendableProblem | MessageNotReadableProblem | IdempotencyRequestInProgressProblem;
+export type MarkSpaceReadConflictProblem = SenderNotSendableProblem | IdempotencyRequestInProgressProblem;
 
-export type MarkMessageReadForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+export type MarkSpaceReadForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
-export type MarkMessageReadGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+export type MarkSpaceReadGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
 
-export type MarkMessageReadInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+export type MarkSpaceReadInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
-export type MarkMessageReadNotFoundProblem = SenderNotFoundProblem | SpaceNotFoundProblem | MessageNotFoundProblem;
+export type MarkSpaceReadNotFoundProblem = SpaceNotFoundProblem | SenderNotFoundProblem;
 
-export type MarkMessageReadResponse = Message & SupportedPlatformConstraint & SentMessageConstraint;
+export type MarkSpaceReadServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
-export type MarkMessageReadServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
-
-export type MarkMessageReadUnprocessableEntityProblem = OperationUnavailableProblem | ValidationFailedProblem | IdempotencyKeyReusedProblem;
+export type MarkSpaceReadUnprocessableEntityProblem = SharedLineGroupUnsupportedProblem | ValidationFailedProblem | OperationUnavailableProblem | IdempotencyKeyReusedProblem;
 
 export type Message = SmsMessage | WhatsappMessage | WhatsappBusinessMessage | EmailMessage | ImessageMessage | TelegramMessage | {
     platform: 'UNKNOWN';
@@ -6697,26 +6927,41 @@ export type MessageAcceptance = DeliveryConfirmationUnavailableAcceptance | Deli
 
 export type MessageBlockedByCarrierFailure = {
     acceptedAt?: never;
-    code: 'message_blocked_by_carrier';
+    code: 'MESSAGE_BLOCKED_BY_CARRIER';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 422;
+    title: 'Message Blocked By Carrier';
+    type: 'https://photon.codes/docs/problems/message-blocked-by-carrier';
 };
 
 export type MessageBlockedFailure = {
     acceptedAt?: never;
-    code: 'message_blocked';
+    code: 'MESSAGE_BLOCKED';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 422;
+    title: 'Message Blocked';
+    type: 'https://photon.codes/docs/problems/message-blocked';
 };
 
 export type MessageContentInvalidFailure = {
     acceptedAt?: never;
-    code: 'message_content_invalid';
+    code: 'MESSAGE_CONTENT_INVALID';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 422;
+    title: 'Message Content Invalid';
+    type: 'https://photon.codes/docs/problems/message-content-invalid';
 };
 
 export type MessageCount = {
@@ -6740,36 +6985,63 @@ export type MessageDeleteContent = {
 
 export type MessageDeliveryFailedFailure = {
     acceptedAt?: never;
-    code: 'message_delivery_failed';
+    code: 'MESSAGE_DELIVERY_FAILED';
     /**
      * Unique recipients with authoritative delivery confirmation for the original send; omission means evidence is not supplied.
      */
     confirmedRecipientCount?: number;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 502;
+    title: 'Message Delivery Failed';
+    type: 'https://photon.codes/docs/problems/message-delivery-failed';
 };
 
 export type MessageDirection = 'received' | 'sent' | (string & {});
 
 export type MessageExpiredFailure = {
     acceptedAt?: never;
-    code: 'message_expired';
+    code: 'MESSAGE_EXPIRED';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 503;
+    title: 'Message Expired';
+    type: 'https://photon.codes/docs/problems/message-expired';
 };
 
 export type MessageFailedFailure = {
     acceptedAt?: never;
-    code: 'message_failed';
+    code: 'MESSAGE_FAILED';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 502;
+    title: 'Message Failed';
+    type: 'https://photon.codes/docs/problems/message-failed';
 };
 
 export type MessageFailure = SenderNotAuthorizedFailure | SenderUnavailableFailure | SenderRegistrationRequiredFailure | RecipientInvalidFailure | RecipientUnreachableFailure | RecipientOptedOutFailure | MessageTypeUnsupportedFailure | MessageContentInvalidFailure | MessageTooLargeFailure | MessageBlockedFailure | MessageBlockedByCarrierFailure | MessageRateLimitedFailure | MessageRejectedFailure | MessageExpiredFailure | MessageDeliveryFailedFailure | MessageSubmissionUnknownFailure | MessagingUnavailableFailure | MessageFailedFailure;
 
 export type MessageId = string;
+
+export type MessageNotDeletableProblem = {
+    code: 'MESSAGE_NOT_DELETABLE';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'Message Not Deletable';
+    type: 'https://photon.codes/docs/problems/message-not-deletable';
+    [key: string]: JsonValue | 'MESSAGE_NOT_DELETABLE' | string | never | 409 | 'Message Not Deletable' | 'https://photon.codes/docs/problems/message-not-deletable' | undefined;
+};
 
 export type MessageNotFoundProblem = {
     code: 'MESSAGE_NOT_FOUND';
@@ -6781,18 +7053,6 @@ export type MessageNotFoundProblem = {
     title: 'Message Not Found';
     type: 'https://photon.codes/docs/problems/message-not-found';
     [key: string]: JsonValue | 'MESSAGE_NOT_FOUND' | string | never | 404 | 'Message Not Found' | 'https://photon.codes/docs/problems/message-not-found' | undefined;
-};
-
-export type MessageNotReadableProblem = {
-    code: 'MESSAGE_NOT_READABLE';
-    detail?: string;
-    instance?: string;
-    remediation?: never;
-    requestId?: string;
-    status: 409;
-    title: 'Message Not Readable';
-    type: 'https://photon.codes/docs/problems/message-not-readable';
-    [key: string]: JsonValue | 'MESSAGE_NOT_READABLE' | string | never | 409 | 'Message Not Readable' | 'https://photon.codes/docs/problems/message-not-readable' | undefined;
 };
 
 export type MessagePage = {
@@ -6808,10 +7068,15 @@ export type MessagePage = {
 
 export type MessageRateLimitedFailure = {
     acceptedAt?: never;
-    code: 'message_rate_limited';
+    code: 'MESSAGE_RATE_LIMITED';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 429;
+    title: 'Message Rate Limited';
+    type: 'https://photon.codes/docs/problems/message-rate-limited';
 };
 
 export type MessageReadContent = {
@@ -6821,10 +7086,15 @@ export type MessageReadContent = {
 
 export type MessageRejectedFailure = {
     acceptedAt?: never;
-    code: 'message_rejected';
+    code: 'MESSAGE_REJECTED';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 422;
+    title: 'Message Rejected';
+    type: 'https://photon.codes/docs/problems/message-rejected';
 };
 
 export type MessageStatus = 'received' | 'dispatched' | 'accepted' | 'delivered' | 'failed' | (string & {});
@@ -6836,18 +7106,28 @@ export type MessageStatusCount = {
 
 export type MessageSubmissionUnknownFailure = {
     acceptedAt?: never;
-    code: 'message_submission_unknown';
+    code: 'MESSAGE_SUBMISSION_UNKNOWN';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 504;
+    title: 'Message Submission Unknown';
+    type: 'https://photon.codes/docs/problems/message-submission-unknown';
 };
 
 export type MessageTooLargeFailure = {
     acceptedAt?: never;
-    code: 'message_too_large';
+    code: 'MESSAGE_TOO_LARGE';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 413;
+    title: 'Message Too Large';
+    type: 'https://photon.codes/docs/problems/message-too-large';
 };
 
 export type MessageTooLongProblem = {
@@ -6864,10 +7144,15 @@ export type MessageTooLongProblem = {
 
 export type MessageTypeUnsupportedFailure = {
     acceptedAt?: never;
-    code: 'message_type_unsupported';
+    code: 'MESSAGE_TYPE_UNSUPPORTED';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 422;
+    title: 'Message Type Unsupported';
+    type: 'https://photon.codes/docs/problems/message-type-unsupported';
 };
 
 export type MessageUpdateContent = {
@@ -6888,10 +7173,15 @@ export type MessageUpdateValue = MessageUpdateGroupContentPart | MessageUpdateGr
 
 export type MessagingUnavailableFailure = {
     acceptedAt?: never;
-    code: 'messaging_unavailable';
+    code: 'MESSAGING_UNAVAILABLE';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 503;
+    title: 'Messaging Unavailable';
+    type: 'https://photon.codes/docs/problems/messaging-unavailable';
 };
 
 export type NotAuthenticatedProblem = {
@@ -7823,6 +8113,18 @@ export type OtpVerificationRejectedProblem = {
     [key: string]: JsonValue | 'OTP_VERIFICATION_REJECTED' | string | never | 422 | 'OTP Verification Rejected' | 'https://photon.codes/docs/problems/otp-verification-rejected' | undefined;
 };
 
+export type ParticipantNotFoundProblem = {
+    code: 'PARTICIPANT_NOT_FOUND';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 404;
+    title: 'Participant Not Found';
+    type: 'https://photon.codes/docs/problems/participant-not-found';
+    [key: string]: JsonValue | 'PARTICIPANT_NOT_FOUND' | string | never | 404 | 'Participant Not Found' | 'https://photon.codes/docs/problems/participant-not-found' | undefined;
+};
+
 export type PayloadTooLargeProblem = {
     code: 'PAYLOAD_TOO_LARGE';
     detail?: string;
@@ -7931,30 +8233,28 @@ export type PlatformUser = User & SupportedPlatformConstraint;
 export type PollContent = {
     metadata?: ContentMetadata;
     options: Array<PollOption>;
-    question: string;
-    selectionMode: PollSelectionMode;
+    question?: string;
+    selectionMode?: PollSelectionMode;
     type: 'poll';
+    votes?: Array<PollVotes>;
 };
 
 export type PollOption = {
-    id: string;
+    id?: string;
     text: string;
 };
 
 export type PollSelectionMode = 'single' | 'multiple' | (string & {});
 
-export type PollUpdateContent = {
-    metadata?: ContentMetadata;
-    options: Array<PollOption>;
-    question: string;
-    selectionMode: PollSelectionMode;
-    type: 'poll.update';
-};
-
 export type PollVoteContent = {
     metadata?: ContentMetadata;
-    selectedOptions: Array<PollOption>;
+    optionIds: Array<string>;
     type: 'poll.vote';
+};
+
+export type PollVotes = {
+    optionIds: Array<string>;
+    userId: UserId;
 };
 
 export type PreviewOrganizationBillingChangeBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem;
@@ -8048,16 +8348,9 @@ export type ProblemRemediation = {
     documentation?: string;
 };
 
-export type ProfileNotReadyProblem = {
-    code: 'PROFILE_NOT_READY';
-    detail?: string;
-    instance?: string;
-    remediation?: never;
-    requestId?: string;
-    status: 409;
-    title: 'Profile Not Ready';
-    type: 'https://photon.codes/docs/problems/profile-not-ready';
-    [key: string]: JsonValue | 'PROFILE_NOT_READY' | string | never | 409 | 'Profile Not Ready' | 'https://photon.codes/docs/problems/profile-not-ready' | undefined;
+export type ProfileContent = {
+    metadata?: ContentMetadata;
+    type: 'profile';
 };
 
 export type ProfilePictureContentType = 'image/jpeg' | 'image/png' | 'image/webp' | (string & {});
@@ -8078,18 +8371,6 @@ export type ProfilePictureUploadRequest = {
      * Media type of the image you will upload: image/jpeg, image/png or image/webp. The returned form fields fix this type for the upload, and the commit rejects a file whose bytes are another type.
      */
     contentType: ProfilePictureContentType;
-};
-
-export type ProfileUnavailableProblem = {
-    code: 'PROFILE_UNAVAILABLE';
-    detail?: string;
-    instance?: string;
-    remediation?: never;
-    requestId?: string;
-    status: 409;
-    title: 'Profile Unavailable';
-    type: 'https://photon.codes/docs/problems/profile-unavailable';
-    [key: string]: JsonValue | 'PROFILE_UNAVAILABLE' | string | never | 409 | 'Profile Unavailable' | 'https://photon.codes/docs/problems/profile-unavailable' | undefined;
 };
 
 export type Project = {
@@ -8346,10 +8627,19 @@ export type RateLimitedProblem = {
 
 export type ReactionContent = {
     action?: never;
+    kind?: ReactionKind;
     metadata?: ContentMetadata;
+    /**
+     * The emoji, or the platform's name for a native reaction.
+     */
     reaction: string;
     type: 'reaction';
 };
+
+/**
+ * emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
+ */
+export type ReactionKind = 'emoji' | 'native' | (string & {});
 
 export type ReceivedEmailMessage = {
     acceptance?: never;
@@ -8359,6 +8649,7 @@ export type ReceivedEmailMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -8385,6 +8676,7 @@ export type ReceivedImessageMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -8422,6 +8714,7 @@ export type ReceivedSmsMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -8448,6 +8741,7 @@ export type ReceivedTelegramMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -8474,6 +8768,7 @@ export type ReceivedUnknownMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -8500,6 +8795,7 @@ export type ReceivedWhatsappBusinessMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -8526,6 +8822,7 @@ export type ReceivedWhatsappMessage = {
      * When Photon first persisted this resource.
      */
     createdAt: string;
+    deletedAt: string | null;
     failure?: never;
     id: MessageId;
     metadata: ResourceMetadata;
@@ -8546,26 +8843,41 @@ export type ReceivedWhatsappMessage = {
 
 export type RecipientInvalidFailure = {
     acceptedAt?: never;
-    code: 'recipient_invalid';
+    code: 'RECIPIENT_INVALID';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 422;
+    title: 'Recipient Invalid';
+    type: 'https://photon.codes/docs/problems/recipient-invalid';
 };
 
 export type RecipientOptedOutFailure = {
     acceptedAt?: never;
-    code: 'recipient_opted_out';
+    code: 'RECIPIENT_OPTED_OUT';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 422;
+    title: 'Recipient Opted Out';
+    type: 'https://photon.codes/docs/problems/recipient-opted-out';
 };
 
 export type RecipientUnreachableFailure = {
     acceptedAt?: never;
-    code: 'recipient_unreachable';
+    code: 'RECIPIENT_UNREACHABLE';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 422;
+    title: 'Recipient Unreachable';
+    type: 'https://photon.codes/docs/problems/recipient-unreachable';
 };
 
 export type RefreshOrganizationSsoConnectionBadRequestProblem = InvalidReturnToProblem | InvalidArgumentProblem | InvalidApiVersionProblem;
@@ -8685,6 +8997,18 @@ export type RemoveOrganizationMemberResponse = {
     updatedAt: string;
     version: string;
 };
+
+export type RemoveSpaceParticipantBadRequestProblem = InvalidRequestProblem | InvalidApiVersionProblem;
+
+export type RemoveSpaceParticipantForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type RemoveSpaceParticipantGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type RemoveSpaceParticipantInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type RemoveSpaceParticipantNotFoundProblem = SpaceNotFoundProblem | UserNotFoundProblem | SenderNotFoundProblem;
+
+export type RemoveSpaceParticipantUnprocessableEntityProblem = SpaceParticipantLimitProblem | SharedLineGroupUnsupportedProblem | ValidationFailedProblem | OperationUnavailableProblem;
 
 export type ReplaceVoiceProfileInboundConflictProblem = ProjectClosingProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem;
 
@@ -9196,6 +9520,13 @@ export type SelectedOAuthGrantProjectScope = {
     projectIds: Array<string>;
 };
 
+export type SendAppContent = {
+    fallbackText?: string;
+    layout: AppContentLayout;
+    type: 'app';
+    url?: string;
+};
+
 /**
  * Text shown with the attachment. Accepted on: telegram.
  */
@@ -9214,9 +9545,9 @@ export type SendAttachmentMetadata = {
     caption?: SendAttachmentCaption;
 };
 
-export type SendContent = SendTextContent | SendAttachmentContent | SendVoiceContent | SendReactionContent | SendMessageDeleteContent | SendMessageReadContent | SendSpaceParticipantsUpdateContent | SendSpaceTypingUpdateContent | SendSpaceBackgroundUpdateContent | SendSpaceProfileShareContent | SendPollContent | SendPollVoteContent | SendPollUpdateContent | SendGroupContent | SendMessageUpdateContent;
+export type SendContent = SendTextContent | SendAttachmentContent | SendVoiceContent | SendStickerContent | SendAppContent | SendLocationRequestContent | SendReactionContent | SendMessageReadContent | SendMessageDeleteContent | SendPollContent | SendPollVoteContent | SendTypingContent | SendProfileContent | SendGroupContent;
 
-export type SendContentPart = SendTextContent | SendAttachmentContent | SendVoiceContent | SendReactionContent | SendMessageDeleteContent | SendMessageReadContent | SendSpaceParticipantsUpdateContent | SendSpaceTypingUpdateContent | SendSpaceBackgroundUpdateContent | SendSpaceProfileShareContent | SendPollContent | SendPollVoteContent | SendPollUpdateContent;
+export type SendContentPart = SendTextContent | SendAttachmentContent | SendVoiceContent | SendStickerContent | SendAppContent | SendLocationRequestContent | SendReactionContent | SendMessageReadContent | SendMessageDeleteContent | SendPollContent | SendPollVoteContent | SendTypingContent | SendProfileContent;
 
 export type SendEmailMailbox = {
     address: string;
@@ -9234,6 +9565,11 @@ export type SendEmailOptions = {
 export type SendGroupContent = {
     parts: Array<SendContentPart>;
     type: 'group';
+};
+
+export type SendLocationRequestContent = {
+    text?: string;
+    type: 'location.request';
 };
 
 export type SendMessageBadRequestProblem = InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
@@ -9260,7 +9596,7 @@ export type SendMessageReadContent = {
 
 export type SendMessageRequest = {
     /**
-     * What to send, selected by type: text, an attachment, voice, a poll or a group of parts, or an action such as a reaction, an edit or a delete of the Message in parentMessageId. Each platform accepts a different set of types.
+     * What to send, selected by type: text, an attachment, voice, a poll, a reaction, typing, profile share, or a group of parts. Each platform accepts a different set of types.
      */
     content: SendContent;
     /**
@@ -9268,7 +9604,7 @@ export type SendMessageRequest = {
      */
     email?: SendEmailOptions;
     /**
-     * An earlier Message in the same Space that this one replies to or acts on. For email, it selects the Message to reply to.
+     * An earlier Message in the same Space that this one replies to or reacts to. For email, it selects the Message to reply to.
      */
     parentMessageId?: string;
     /**
@@ -9289,66 +9625,36 @@ export type SendMessageServiceUnavailableProblem = IdempotencyUnavailableProblem
 
 export type SendMessageUnprocessableEntityProblem = EmailRecipientSuppressedProblem | OperationUnavailableProblem | SharedLineGroupUnsupportedProblem | ValidationFailedProblem | InvalidContentProblem | UnsupportedContentProblem | MessageTooLongProblem | IdempotencyKeyReusedProblem;
 
-export type SendMessageUpdateContent = {
-    content: SendMessageUpdateValue;
-    type: 'message.update';
-};
-
-export type SendMessageUpdateGroupContent = {
-    parts: Array<SendMessageUpdateGroupContentPart>;
-    type: 'group';
-};
-
-export type SendMessageUpdateGroupContentPart = SendTextContent | SendAttachmentContent | SendVoiceContent;
-
-export type SendMessageUpdateValue = SendMessageUpdateGroupContentPart | SendMessageUpdateGroupContent;
-
 export type SendPollContent = {
     options: Array<PollOption>;
-    question: string;
-    selectionMode: PollSelectionMode;
+    question?: string;
+    selectionMode?: PollSelectionMode;
     type: 'poll';
-};
-
-export type SendPollUpdateContent = {
-    options: Array<PollOption>;
-    question: string;
-    selectionMode: PollSelectionMode;
-    type: 'poll.update';
+    votes?: Array<PollVotes>;
 };
 
 export type SendPollVoteContent = {
-    selectedOptions: Array<PollOption>;
+    optionIds: Array<string>;
     type: 'poll.vote';
+};
+
+export type SendProfileContent = {
+    type: 'profile';
 };
 
 export type SendReactionContent = {
     action?: never;
+    kind?: ReactionKind;
+    /**
+     * The emoji, or the platform's name for a native reaction.
+     */
     reaction: string;
     type: 'reaction';
 };
 
-export type SendSpaceBackgroundUpdateContent = {
-    background: SpaceBackground;
-    type: 'space.background.update';
-};
-
-export type SendSpaceParticipantsUpdateContent = {
-    added: Array<UserSnapshotInput>;
-    removed: Array<UserSnapshotInput>;
-    type: 'space.participants.update';
-};
-
-export type SendSpaceProfileShareContent = {
-    type: 'space.profile.share';
-};
-
-export type SendSpaceTypingUpdateContent = {
-    type: 'space.typing.update';
-    /**
-     * True starts or refreshes typing; false stops it or reports a stop.
-     */
-    typing: boolean;
+export type SendStickerContent = {
+    attachmentId: AttachmentId;
+    type: 'sticker';
 };
 
 export type SendTelegramOptions = {
@@ -9365,6 +9671,14 @@ export type SendTextContent = {
     type: 'text';
 };
 
+export type SendTypingContent = {
+    /**
+     * True starts or refreshes typing; false stops it or reports a stop.
+     */
+    active: boolean;
+    type: 'typing';
+};
+
 export type SendVoiceContent = {
     attachmentId: AttachmentId;
     type: 'voice';
@@ -9372,10 +9686,15 @@ export type SendVoiceContent = {
 
 export type SenderNotAuthorizedFailure = {
     acceptedAt?: never;
-    code: 'sender_not_authorized';
+    code: 'SENDER_NOT_AUTHORIZED';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 403;
+    title: 'Sender Not Authorized';
+    type: 'https://photon.codes/docs/problems/sender-not-authorized';
 };
 
 export type SenderNotFoundProblem = {
@@ -9404,18 +9723,28 @@ export type SenderNotSendableProblem = {
 
 export type SenderRegistrationRequiredFailure = {
     acceptedAt?: never;
-    code: 'sender_registration_required';
+    code: 'SENDER_REGISTRATION_REQUIRED';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 409;
+    title: 'Sender Registration Required';
+    type: 'https://photon.codes/docs/problems/sender-registration-required';
 };
 
 export type SenderUnavailableFailure = {
     acceptedAt?: never;
-    code: 'sender_unavailable';
+    code: 'SENDER_UNAVAILABLE';
     confirmedRecipientCount?: never;
+    detail?: string;
     failedAt?: never;
-    message: string;
+    message?: never;
+    remediation?: ContractProblemRemediation;
+    status: 503;
+    title: 'Sender Unavailable';
+    type: 'https://photon.codes/docs/problems/sender-unavailable';
 };
 
 export type SentMessage = Message & SupportedPlatformConstraint & SentMessageConstraint;
@@ -9555,66 +9884,6 @@ export type SetOrganizationBillingContactRequest = {
      */
     recipients: Array<BillingContactRecipientInput>;
 };
-
-export type SetSpaceTypingBadRequestProblem = HttpErrorProblem | InvalidApiVersionProblem;
-
-export type SetSpaceTypingConstraint = {
-    content: SpaceTypingUpdateContent;
-    status: 'dispatched';
-    [key: string]: unknown;
-};
-
-export type SetSpaceTypingForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type SetSpaceTypingGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
-
-export type SetSpaceTypingInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type SetSpaceTypingNotFoundProblem = SpaceNotFoundProblem | UserNotFoundProblem;
-
-export type SetSpaceTypingRequest = {
-    /**
-     * Agent shown as typing. It must be a participant in the Space.
-     */
-    senderId: string;
-    /**
-     * True starts or refreshes typing; false stops it.
-     */
-    typing: boolean;
-};
-
-export type SetSpaceTypingResponse = Message & SetSpaceTypingConstraint;
-
-export type SetSpaceTypingUnprocessableEntityProblem = OperationUnavailableProblem | ValidationFailedProblem;
-
-export type ShareSpaceProfileBadRequestProblem = HttpErrorProblem | InvalidApiVersionProblem;
-
-export type ShareSpaceProfileConflictProblem = ProfileNotReadyProblem | ProfileUnavailableProblem;
-
-export type ShareSpaceProfileConstraint = {
-    content: SpaceProfileShareContent;
-    status: 'dispatched';
-    [key: string]: unknown;
-};
-
-export type ShareSpaceProfileForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
-
-export type ShareSpaceProfileGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
-
-export type ShareSpaceProfileInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
-
-export type ShareSpaceProfileNotFoundProblem = SpaceNotFoundProblem | UserNotFoundProblem;
-
-export type ShareSpaceProfileRequest = {
-    /**
-     * Agent whose line's contact profile (name and photo) is shared. It must be a participant in the Space.
-     */
-    senderId: string;
-};
-
-export type ShareSpaceProfileResponse = Message & ShareSpaceProfileConstraint;
-
-export type ShareSpaceProfileUnprocessableEntityProblem = OperationUnavailableProblem | ValidationFailedProblem;
 
 export type SharedLineAssignment = {
     assignedPhoneNumber: string;
@@ -9941,7 +10210,7 @@ export type SmsGroupContent = {
     type: 'group';
 };
 
-export type SmsGroupContentPart = TextContent | AttachmentContent | VoiceContent | ReactionContent | MessageDeleteContent | MessageReadContent | SpaceParticipantsUpdateContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | PollUpdateContent;
+export type SmsGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent;
 
 export type SmsLineCampaign = {
     id: string;
@@ -9976,9 +10245,11 @@ export type SmsLineUnsupportedProblem = {
 
 export type SmsMessage = ReceivedSmsMessage | DispatchedSmsMessage | AcceptedSmsMessage | DeliveredSmsMessage | FailedSmsMessage;
 
-export type SmsMessageContent = TextContent | AttachmentContent | VoiceContent | ReactionContent | MessageDeleteContent | MessageReadContent | SpaceParticipantsUpdateContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | PollUpdateContent | SmsGroupContent | MessageUpdateContent;
+export type SmsMessageContent = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | SmsGroupContent | MessageUpdateContent;
 
 export type SmsSpace = {
+    avatar: SpaceAvatar | null;
+    background: SpaceBackground | null;
     /**
      * When Photon first persisted this resource.
      */
@@ -9987,9 +10258,11 @@ export type SmsSpace = {
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name: string | null;
     participantIds: Array<UserId>;
     platform: 'sms';
     projectId: ProjectId;
+    reads: Array<SpaceRead>;
     /**
      * When Photon last persisted a change to this resource's public state.
      */
@@ -9999,14 +10272,18 @@ export type SmsSpace = {
 export type SmsSpaceDetails = Record<string, unknown>;
 
 export type SmsSpaceSnapshot = {
+    avatar?: SpaceAvatar | null;
+    background?: SpaceBackground | null;
     createdAt?: never;
     details: SmsSpaceDetails;
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name?: string | null;
     participantIds: Array<UserId>;
     platform: 'sms';
     projectId: ProjectId;
+    reads?: never;
     updatedAt?: never;
 };
 
@@ -10100,25 +10377,38 @@ export type SpaceAmbiguousProblem = {
     [key: string]: JsonValue | 'SPACE_AMBIGUOUS' | string | never | 409 | 'Multiple Matching Spaces' | 'https://photon.codes/docs/problems/space-ambiguous' | undefined;
 };
 
-/**
- * The Space's background after the change.
- */
-export type SpaceBackground = SpaceBackgroundImage | SpaceBackgroundPreset | SpaceBackgroundNone;
+export type SpaceAvatar = {
+    attachmentId: AttachmentId;
+    /**
+     * Read-only download address.
+     */
+    url?: string;
+};
+
+export type SpaceAvatarInput = {
+    attachmentId: AttachmentId;
+};
+
+export type SpaceBackground = SpaceBackgroundPreset | SpaceBackgroundImage;
 
 export type SpaceBackgroundImage = {
+    attachmentId: AttachmentId;
+    type: 'image';
     /**
-     * The uploaded image to use.
+     * Read-only download address.
      */
+    url?: string;
+};
+
+export type SpaceBackgroundImageInput = {
     attachmentId: AttachmentId;
     type: 'image';
 };
 
-export type SpaceBackgroundNone = {
-    type: 'none';
-};
+export type SpaceBackgroundInput = SpaceBackgroundPreset | SpaceBackgroundImageInput;
 
 export type SpaceBackgroundPreset = {
-    preset: SpaceBackgroundPresetName;
+    preset: string;
     type: 'preset';
 };
 
@@ -10128,10 +10418,32 @@ export type SpaceBackgroundPreset = {
 export type SpaceBackgroundPresetName = 'skyDusk' | 'skyHaze' | 'skySunset' | 'skyClear' | 'skySunrise' | 'skyDawn' | 'waterLight' | 'waterDark' | 'auroraGreen' | 'auroraPurple' | 'auroraPink' | 'colorMango' | 'colorIce' | 'colorPlum' | 'colorDeepSea' | 'colorGreenApple' | 'colorCherry' | 'colorBubblegum' | 'colorTangerine' | 'colorMagenta' | 'colorLime' | 'colorSilver' | 'colorCarbon' | 'colorStone' | (string & {});
 
 export type SpaceBackgroundUpdateContent = {
-    background: SpaceBackground;
+    background: SpaceBackgroundUpdateValue;
     metadata?: ContentMetadata;
     type: 'space.background.update';
 };
+
+export type SpaceBackgroundUpdateImage = {
+    /**
+     * The uploaded image to use.
+     */
+    attachmentId: AttachmentId;
+    type: 'image';
+};
+
+export type SpaceBackgroundUpdateNone = {
+    type: 'none';
+};
+
+export type SpaceBackgroundUpdatePreset = {
+    preset: SpaceBackgroundPresetName;
+    type: 'preset';
+};
+
+/**
+ * The Space's background after the change.
+ */
+export type SpaceBackgroundUpdateValue = SpaceBackgroundUpdateImage | SpaceBackgroundUpdatePreset | SpaceBackgroundUpdateNone;
 
 export type SpaceCount = {
     count: number;
@@ -10176,18 +10488,27 @@ export type SpacePage = {
     nextPageToken?: string;
 };
 
-export type SpaceParticipantsUpdateContent = {
-    added: Array<UserSnapshot>;
-    metadata?: ContentMetadata;
-    removed: Array<UserSnapshot>;
-    type: 'space.participants.update';
+export type SpaceParticipantLimitProblem = {
+    code: 'SPACE_PARTICIPANT_LIMIT';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 422;
+    title: 'Space Participant Limit';
+    type: 'https://photon.codes/docs/problems/space-participant-limit';
+    [key: string]: JsonValue | 'SPACE_PARTICIPANT_LIMIT' | string | never | 422 | 'Space Participant Limit' | 'https://photon.codes/docs/problems/space-participant-limit' | undefined;
 };
-
-export type SpaceProfileShareCacheControl = 'no-store';
 
 export type SpaceProfileShareContent = {
     metadata?: ContentMetadata;
     type: 'space.profile.share';
+};
+
+export type SpaceRead = {
+    lastReadMessageId: MessageId;
+    readAt: string;
+    userId: UserId;
 };
 
 export type SpaceRequiresOwnedAgentProblem = {
@@ -10206,8 +10527,6 @@ export type SpaceSnapshot = SmsSpaceSnapshot | WhatsappSpaceSnapshot | WhatsappB
     platform: 'UNKNOWN';
     raw: UnknownSpaceSnapshot;
 };
-
-export type SpaceTypingCacheControl = 'no-store';
 
 export type SpaceTypingUpdateContent = {
     metadata?: ContentMetadata;
@@ -10235,6 +10554,12 @@ export type SsoSubscriptionRequiredProblem = {
     title: 'SSO Subscription Required';
     type: 'https://photon.codes/docs/problems/sso-subscription-required';
     [key: string]: JsonValue | 'SSO_SUBSCRIPTION_REQUIRED' | string | never | 412 | 'SSO Subscription Required' | 'https://photon.codes/docs/problems/sso-subscription-required' | undefined;
+};
+
+export type StickerContent = {
+    attachmentId: AttachmentId;
+    metadata?: ContentMetadata;
+    type: 'sticker';
 };
 
 export type SubscribeSsoBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
@@ -10356,11 +10681,11 @@ export type TelegramGroupContent = {
     type: 'group';
 };
 
-export type TelegramGroupContentPart = TextContent | AttachmentContent | VoiceContent | MessageDeleteContent | SpaceTypingUpdateContent;
+export type TelegramGroupContentPart = TextContent | AttachmentContent | VoiceContent | MessageDeleteContent | SpaceTypingUpdateContent | TypingContent;
 
 export type TelegramMessage = ReceivedTelegramMessage | DispatchedTelegramMessage | AcceptedTelegramMessage | DeliveredTelegramMessage | FailedTelegramMessage;
 
-export type TelegramMessageContent = TextContent | AttachmentContent | VoiceContent | MessageDeleteContent | SpaceTypingUpdateContent | TelegramGroupContent | MessageUpdateContent;
+export type TelegramMessageContent = TextContent | AttachmentContent | VoiceContent | MessageDeleteContent | SpaceTypingUpdateContent | TypingContent | TelegramGroupContent | MessageUpdateContent;
 
 export type TelegramProjectDeletedProblem = {
     code: 'TELEGRAM_PROJECT_DELETED';
@@ -10406,6 +10731,8 @@ export type TelegramReleaseFailedProblem = {
 export type TelegramSendAs = 'file';
 
 export type TelegramSpace = {
+    avatar: SpaceAvatar | null;
+    background: SpaceBackground | null;
     /**
      * When Photon first persisted this resource.
      */
@@ -10414,9 +10741,11 @@ export type TelegramSpace = {
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name: string | null;
     participantIds: Array<UserId>;
     platform: 'telegram';
     projectId: ProjectId;
+    reads: Array<SpaceRead>;
     /**
      * When Photon last persisted a change to this resource's public state.
      */
@@ -10426,14 +10755,18 @@ export type TelegramSpace = {
 export type TelegramSpaceDetails = Record<string, unknown>;
 
 export type TelegramSpaceSnapshot = {
+    avatar?: SpaceAvatar | null;
+    background?: SpaceBackground | null;
     createdAt?: never;
     details: TelegramSpaceDetails;
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name?: string | null;
     participantIds: Array<UserId>;
     platform: 'telegram';
     projectId: ProjectId;
+    reads?: never;
     updatedAt?: never;
 };
 
@@ -10797,6 +11130,15 @@ export type TriggerTenDlcBrandOtpTooManyRequestsProblem = RateLimitedProblem | O
 
 export type TriggerTenDlcBrandOtpUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem | UnsupportedEntityTypeProblem | PhoneNotSmsCapableProblem;
 
+export type TypingContent = {
+    /**
+     * True starts or refreshes typing; false stops it or reports a stop.
+     */
+    active: boolean;
+    metadata?: ContentMetadata;
+    type: 'typing';
+};
+
 export type UnassignSmsLineCampaignBadRequestProblem = SmsCampaignInvalidRequestProblem | InvalidApiVersionProblem;
 
 export type UnassignSmsLineCampaignConflictProblem = ProjectClosingProblem | SmsLineUnsupportedProblem | SmsCampaignNotReadyProblem | SmsCampaignVersionConflictProblem | SmsCampaignCapacityExceededProblem | SmsCampaignReconciliationRequiredProblem | SmsCampaignMutationInProgressProblem;
@@ -10833,6 +11175,8 @@ export type UnknownContent = {
 export type UnknownMessage = ReceivedUnknownMessage | DispatchedUnknownMessage | AcceptedUnknownMessage | DeliveredUnknownMessage | FailedUnknownMessage;
 
 export type UnknownSpace = {
+    avatar: SpaceAvatar | null;
+    background: SpaceBackground | null;
     /**
      * When Photon first persisted this resource.
      */
@@ -10843,9 +11187,11 @@ export type UnknownSpace = {
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name: string | null;
     participantIds: Array<UserId>;
     platform: PlatformIdentifier;
     projectId: ProjectId;
+    reads: Array<SpaceRead>;
     /**
      * When Photon last persisted a change to this resource's public state.
      */
@@ -10853,6 +11199,8 @@ export type UnknownSpace = {
 };
 
 export type UnknownSpaceSnapshot = {
+    avatar?: SpaceAvatar | null;
+    background?: SpaceBackground | null;
     createdAt?: never;
     details: {
         [key: string]: JsonValue;
@@ -10860,9 +11208,11 @@ export type UnknownSpaceSnapshot = {
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name?: string | null;
     participantIds: Array<UserId>;
     platform: PlatformIdentifier;
     projectId: ProjectId;
+    reads?: never;
     updatedAt?: never;
 };
 
@@ -11281,6 +11631,37 @@ export type UpdateServiceIdentityResponse = {
     updatedByAccountId: string;
     version: string;
 };
+
+export type UpdateSpaceBadRequestProblem = HttpErrorProblem | InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type UpdateSpaceConflictProblem = AttachmentNotReadyProblem | SenderNotSendableProblem | IdempotencyRequestInProgressProblem;
+
+export type UpdateSpaceForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type UpdateSpaceGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestTimeoutProblem;
+
+export type UpdateSpaceInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type UpdateSpaceNotFoundProblem = SpaceNotFoundProblem | AttachmentNotFoundProblem | SenderNotFoundProblem;
+
+export type UpdateSpaceRequest = {
+    /**
+     * Replacement Space avatar Attachment, or null to clear the avatar.
+     */
+    avatar?: SpaceAvatarInput | null;
+    /**
+     * Replacement chat background preset or image Attachment, or null to clear the background.
+     */
+    background?: SpaceBackgroundInput | null;
+    /**
+     * Replacement display name for the Space, or null to clear the name.
+     */
+    name?: string | null;
+};
+
+export type UpdateSpaceServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
+export type UpdateSpaceUnprocessableEntityProblem = SharedLineGroupUnsupportedProblem | UnsupportedContentProblem | MessageTooLongProblem | ValidationFailedProblem | OperationUnavailableProblem | IdempotencyKeyReusedProblem;
 
 export type UpdateTenDlcBrandBadGatewayProblem = ServiceFailureProblem | UpstreamFailureProblem;
 
@@ -11703,8 +12084,6 @@ export type UserSnapshot = SmsUserSnapshot | WhatsappUserSnapshot | WhatsappBusi
     raw: UnknownUserSnapshot;
 };
 
-export type UserSnapshotInput = SmsUserSnapshot | WhatsappUserSnapshot | WhatsappBusinessUserSnapshot | EmailUserSnapshot | VoiceUserSnapshot | ImessageUserSnapshot | TelegramUserSnapshot;
-
 export type ValidationFailedProblem = {
     code: 'VALIDATION_FAILED';
     detail?: string;
@@ -11978,6 +12357,8 @@ export type VoiceProfileVersionConflictProblem = {
 };
 
 export type VoiceSpace = {
+    avatar: SpaceAvatar | null;
+    background: SpaceBackground | null;
     /**
      * When Photon first persisted this resource.
      */
@@ -11986,9 +12367,11 @@ export type VoiceSpace = {
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name: string | null;
     participantIds: Array<UserId>;
     platform: 'voice';
     projectId: ProjectId;
+    reads: Array<SpaceRead>;
     /**
      * When Photon last persisted a change to this resource's public state.
      */
@@ -11998,14 +12381,18 @@ export type VoiceSpace = {
 export type VoiceSpaceDetails = Record<string, unknown>;
 
 export type VoiceSpaceSnapshot = {
+    avatar?: SpaceAvatar | null;
+    background?: SpaceBackground | null;
     createdAt?: never;
     details: VoiceSpaceDetails;
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name?: string | null;
     participantIds: Array<UserId>;
     platform: 'voice';
     projectId: ProjectId;
+    reads?: never;
     updatedAt?: never;
 };
 
@@ -12211,13 +12598,15 @@ export type WhatsappBusinessGroupContent = {
     type: 'group';
 };
 
-export type WhatsappBusinessGroupContentPart = TextContent | AttachmentContent | VoiceContent | ReactionContent | MessageDeleteContent | MessageReadContent | SpaceParticipantsUpdateContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | PollUpdateContent;
+export type WhatsappBusinessGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent;
 
 export type WhatsappBusinessMessage = ReceivedWhatsappBusinessMessage | DispatchedWhatsappBusinessMessage | AcceptedWhatsappBusinessMessage | DeliveredWhatsappBusinessMessage | FailedWhatsappBusinessMessage;
 
-export type WhatsappBusinessMessageContent = TextContent | AttachmentContent | VoiceContent | ReactionContent | MessageDeleteContent | MessageReadContent | SpaceParticipantsUpdateContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | PollUpdateContent | WhatsappBusinessGroupContent | MessageUpdateContent;
+export type WhatsappBusinessMessageContent = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | WhatsappBusinessGroupContent | MessageUpdateContent;
 
 export type WhatsappBusinessSpace = {
+    avatar: SpaceAvatar | null;
+    background: SpaceBackground | null;
     /**
      * When Photon first persisted this resource.
      */
@@ -12226,9 +12615,11 @@ export type WhatsappBusinessSpace = {
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name: string | null;
     participantIds: Array<UserId>;
     platform: 'whatsapp_business';
     projectId: ProjectId;
+    reads: Array<SpaceRead>;
     /**
      * When Photon last persisted a change to this resource's public state.
      */
@@ -12238,14 +12629,18 @@ export type WhatsappBusinessSpace = {
 export type WhatsappBusinessSpaceDetails = Record<string, unknown>;
 
 export type WhatsappBusinessSpaceSnapshot = {
+    avatar?: SpaceAvatar | null;
+    background?: SpaceBackground | null;
     createdAt?: never;
     details: WhatsappBusinessSpaceDetails;
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name?: string | null;
     participantIds: Array<UserId>;
     platform: 'whatsapp_business';
     projectId: ProjectId;
+    reads?: never;
     updatedAt?: never;
 };
 
@@ -12387,11 +12782,11 @@ export type WhatsappGroupContent = {
     type: 'group';
 };
 
-export type WhatsappGroupContentPart = TextContent | AttachmentContent | VoiceContent | ReactionContent | MessageDeleteContent | MessageReadContent | SpaceParticipantsUpdateContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | PollUpdateContent;
+export type WhatsappGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent;
 
 export type WhatsappMessage = ReceivedWhatsappMessage | DispatchedWhatsappMessage | AcceptedWhatsappMessage | DeliveredWhatsappMessage | FailedWhatsappMessage;
 
-export type WhatsappMessageContent = TextContent | AttachmentContent | VoiceContent | ReactionContent | MessageDeleteContent | MessageReadContent | SpaceParticipantsUpdateContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | PollUpdateContent | WhatsappGroupContent | MessageUpdateContent;
+export type WhatsappMessageContent = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | WhatsappGroupContent | MessageUpdateContent;
 
 export type WhatsappModeDedicatedProblem = {
     code: 'WHATSAPP_MODE_DEDICATED';
@@ -12522,6 +12917,8 @@ export type WhatsappSignupExpiredProblem = {
 };
 
 export type WhatsappSpace = {
+    avatar: SpaceAvatar | null;
+    background: SpaceBackground | null;
     /**
      * When Photon first persisted this resource.
      */
@@ -12530,9 +12927,11 @@ export type WhatsappSpace = {
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name: string | null;
     participantIds: Array<UserId>;
     platform: 'whatsapp';
     projectId: ProjectId;
+    reads: Array<SpaceRead>;
     /**
      * When Photon last persisted a change to this resource's public state.
      */
@@ -12542,14 +12941,18 @@ export type WhatsappSpace = {
 export type WhatsappSpaceDetails = Record<string, unknown>;
 
 export type WhatsappSpaceSnapshot = {
+    avatar?: SpaceAvatar | null;
+    background?: SpaceBackground | null;
     createdAt?: never;
     details: WhatsappSpaceDetails;
     id: SpaceId;
     kind: string;
     metadata: ResourceMetadata;
+    name?: string | null;
     participantIds: Array<UserId>;
     platform: 'whatsapp';
     projectId: ProjectId;
+    reads?: never;
     updatedAt?: never;
 };
 
@@ -21258,9 +21661,13 @@ export type ListMessagesData = {
          */
         direction?: MessageDirection;
         /**
-         * Comma-separated content types to exclude from resource-scoped Message lists and counts. Requires resourceId. A group is excluded when group is selected or all of its parts are excluded; retained Messages are unchanged. Supported values: attachment, group, message.delete, message.read, message.update, poll, poll.update, poll.vote, reaction, space.background.update, space.participants.update, space.profile.share, space.typing.update, text, voice.
+         * Comma-separated content types to exclude from resource-scoped Message lists and counts. Requires resourceId. A group is excluded when group is selected or all of its parts are excluded; retained Messages are unchanged. Supported values: app, attachment, group, location.request, message.delete, message.read, message.update, poll, poll.vote, profile, reaction, space.background.update, space.profile.share, space.typing.update, sticker, text, typing, voice.
          */
         excludeContentTypes?: string;
+        /**
+         * @default true
+         */
+        includeDeleted?: boolean;
         /**
          * Direction along orderBy; desc, the default, is newest first
          */
@@ -21471,9 +21878,13 @@ export type CountMessagesData = {
          */
         direction?: MessageDirection;
         /**
-         * Comma-separated content types to exclude from resource-scoped Message lists and counts. Requires resourceId. A group is excluded when group is selected or all of its parts are excluded; retained Messages are unchanged. Supported values: attachment, group, message.delete, message.read, message.update, poll, poll.update, poll.vote, reaction, space.background.update, space.participants.update, space.profile.share, space.typing.update, text, voice.
+         * Comma-separated content types to exclude from resource-scoped Message lists and counts. Requires resourceId. A group is excluded when group is selected or all of its parts are excluded; retained Messages are unchanged. Supported values: app, attachment, group, location.request, message.delete, message.read, message.update, poll, poll.vote, profile, reaction, space.background.update, space.profile.share, space.typing.update, sticker, text, typing, voice.
          */
         excludeContentTypes?: string;
+        /**
+         * @default true
+         */
+        includeDeleted?: boolean;
         /**
          * Selects this User's sent or received Messages. Requires spaceId; cannot combine with resourceId.
          */
@@ -21564,6 +21975,88 @@ export type CountMessagesResponses = {
 
 export type CountMessagesResult = CountMessagesResponses[keyof CountMessagesResponses];
 
+export type DeleteMessageData = {
+    body?: never;
+    path: {
+        /**
+         * ID of the Project that owns the Messages.
+         */
+        id: string;
+        /**
+         * ID of a Message in this Project.
+         */
+        messageId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{id}/messages/{messageId}';
+};
+
+export type DeleteMessageErrors = {
+    /**
+     * INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version
+     */
+    400: DeleteMessageBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: DeleteMessageForbiddenProblem;
+    /**
+     * MESSAGE_NOT_FOUND: Message Not Found
+     */
+    404: MessageNotFoundProblem;
+    /**
+     * SENDER_NOT_SENDABLE: Sender Not Sendable; MESSAGE_NOT_DELETABLE: Message Not Deletable
+     */
+    409: DeleteMessageConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; OPERATION_UNAVAILABLE: Operation Unavailable
+     */
+    422: DeleteMessageUnprocessableEntityProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: DeleteMessageInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: DeleteMessageGatewayTimeoutProblem;
+};
+
+export type DeleteMessageError = DeleteMessageErrors[keyof DeleteMessageErrors];
+
+export type DeleteMessageResponses = {
+    /**
+     * The deletion was accepted, or one is already in progress; subscribe to message.deleted and message.delete.failed for the outcome.
+     */
+    202: unknown;
+    /**
+     * The Message is already deleted.
+     */
+    204: void;
+};
+
+export type DeleteMessageResult = DeleteMessageResponses[keyof DeleteMessageResponses];
+
 export type GetMessageData = {
     body?: never;
     headers?: {
@@ -21643,96 +22136,6 @@ export type GetMessageResponses = {
 };
 
 export type GetMessageResult = GetMessageResponses[keyof GetMessageResponses];
-
-export type MarkMessageReadData = {
-    body?: never;
-    headers?: {
-        /**
-         * Identifies one logical mutation across retries.
-         */
-        'Idempotency-Key'?: string;
-    };
-    path: {
-        /**
-         * ID of the Project that owns the Messages.
-         */
-        id: string;
-        /**
-         * ID of a Message in this Project.
-         */
-        messageId: string;
-    };
-    query?: never;
-    url: '/v1/projects/{id}/messages/{messageId}/read';
-};
-
-export type MarkMessageReadErrors = {
-    /**
-     * INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
-     */
-    400: MarkMessageReadBadRequestProblem;
-    /**
-     * NOT_AUTHENTICATED: Not Authenticated
-     */
-    401: NotAuthenticatedProblem;
-    /**
-     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
-     *
-     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
-     */
-    403: MarkMessageReadForbiddenProblem;
-    /**
-     * SENDER_NOT_FOUND: Sender Not Found; SPACE_NOT_FOUND: Space Not Found; MESSAGE_NOT_FOUND: Message Not Found
-     */
-    404: MarkMessageReadNotFoundProblem;
-    /**
-     * SENDER_NOT_SENDABLE: Sender Not Sendable; SPACE_NOT_SENDABLE: Space Not Sendable; MESSAGE_NOT_READABLE: Message Not Readable; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
-     */
-    409: MarkMessageReadConflictProblem;
-    /**
-     * RETIRED_API_VERSION: Retired API Version
-     */
-    410: RetiredApiVersionProblem;
-    /**
-     * PAYLOAD_TOO_LARGE: Payload Too Large
-     */
-    413: PayloadTooLargeProblem;
-    /**
-     * OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
-     */
-    422: MarkMessageReadUnprocessableEntityProblem;
-    /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
-     *
-     * INTERNAL_ERROR: Internal Server Error
-     */
-    500: MarkMessageReadInternalServerErrorProblem;
-    /**
-     * UPSTREAM_FAILURE: Upstream Service Failure
-     */
-    502: UpstreamFailureProblem;
-    /**
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
-     *
-     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
-     */
-    503: MarkMessageReadServiceUnavailableProblem;
-    /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
-     */
-    504: MarkMessageReadGatewayTimeoutProblem;
-};
-
-export type MarkMessageReadError = MarkMessageReadErrors[keyof MarkMessageReadErrors];
-
-export type MarkMessageReadResponses = {
-    /**
-     * The read request was persisted for execution.
-     */
-    202: MarkMessageReadResponse;
-};
-
-export type MarkMessageReadResult = MarkMessageReadResponses[keyof MarkMessageReadResponses];
 
 export type ListSpacesData = {
     body?: never;
@@ -21879,7 +22282,12 @@ export type CreateOrGetSpaceData = {
          */
         id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Project-owned Agent User ID that performs the operation. When omitted, Photon infers the executing line from the Space participants.
+         */
+        actorId?: string;
+    };
     url: '/v1/projects/{id}/spaces';
 };
 
@@ -21899,11 +22307,11 @@ export type CreateOrGetSpaceErrors = {
      */
     403: CreateOrGetSpaceForbiddenProblem;
     /**
-     * USER_NOT_FOUND: User Not Found
+     * SENDER_NOT_FOUND: Sender Not Found; ATTACHMENT_NOT_FOUND: Attachment Not Found; USER_NOT_FOUND: User Not Found
      */
-    404: UserNotFoundProblem;
+    404: CreateOrGetSpaceNotFoundProblem;
     /**
-     * SPACE_AMBIGUOUS: Multiple Matching Spaces; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     * SPACE_AMBIGUOUS: Multiple Matching Spaces; ATTACHMENT_NOT_READY: Attachment Not Ready; SENDER_NOT_SENDABLE: Sender Not Sendable; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateOrGetSpaceConflictProblem;
     /**
@@ -21915,7 +22323,7 @@ export type CreateOrGetSpaceErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * SPACE_REQUIRES_OWNED_AGENT: Space Requires Owned Agent; OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     * SPACE_REQUIRES_OWNED_AGENT: Space Requires Owned Agent; SHARED_LINE_GROUP_UNSUPPORTED: Shared Line Group Unsupported; OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
     422: CreateOrGetSpaceUnprocessableEntityProblem;
     /**
@@ -21951,6 +22359,10 @@ export type CreateOrGetSpaceResponses = {
      * The Space was created.
      */
     201: PlatformSpace;
+    /**
+     * Space creation was accepted for asynchronous execution; subscribe to space.created and space.create.failed for the outcome.
+     */
+    202: unknown;
 };
 
 export type CreateOrGetSpaceResult = CreateOrGetSpaceResponses[keyof CreateOrGetSpaceResponses];
@@ -22150,8 +22562,14 @@ export type GetSpaceResponses = {
 
 export type GetSpaceResult = GetSpaceResponses[keyof GetSpaceResponses];
 
-export type ShareSpaceProfileData = {
-    body: ShareSpaceProfileRequest;
+export type UpdateSpaceData = {
+    body: UpdateSpaceRequest;
+    headers?: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * ID of the Project that owns the Spaces.
@@ -22162,15 +22580,20 @@ export type ShareSpaceProfileData = {
          */
         spaceId: string;
     };
-    query?: never;
-    url: '/v1/projects/{id}/spaces/{spaceId}/profile/share';
+    query?: {
+        /**
+         * Project-owned Agent User ID that performs the operation. When omitted, Photon infers the executing line from the Space participants.
+         */
+        actorId?: string;
+    };
+    url: '/v1/projects/{id}/spaces/{spaceId}';
 };
 
-export type ShareSpaceProfileErrors = {
+export type UpdateSpaceErrors = {
     /**
-     * HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
+     * HTTP_ERROR: Request Failed; INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
-    400: ShareSpaceProfileBadRequestProblem;
+    400: UpdateSpaceBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -22180,15 +22603,15 @@ export type ShareSpaceProfileErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: ShareSpaceProfileForbiddenProblem;
+    403: UpdateSpaceForbiddenProblem;
     /**
-     * SPACE_NOT_FOUND: Space Not Found; USER_NOT_FOUND: User Not Found
+     * SPACE_NOT_FOUND: Space Not Found; ATTACHMENT_NOT_FOUND: Attachment Not Found; SENDER_NOT_FOUND: Sender Not Found
      */
-    404: ShareSpaceProfileNotFoundProblem;
+    404: UpdateSpaceNotFoundProblem;
     /**
-     * PROFILE_NOT_READY: Profile Not Ready; PROFILE_UNAVAILABLE: Profile Unavailable
+     * ATTACHMENT_NOT_READY: Attachment Not Ready; SENDER_NOT_SENDABLE: Sender Not Sendable; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
-    409: ShareSpaceProfileConflictProblem;
+    409: UpdateSpaceConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -22198,42 +22621,48 @@ export type ShareSpaceProfileErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed
+     * SHARED_LINE_GROUP_UNSUPPORTED: Shared Line Group Unsupported; UNSUPPORTED_CONTENT: Unsupported Content; MESSAGE_TOO_LONG: Message Too Long; VALIDATION_FAILED: Request Validation Failed; OPERATION_UNAVAILABLE: Operation Unavailable; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
-    422: ShareSpaceProfileUnprocessableEntityProblem;
+    422: UpdateSpaceUnprocessableEntityProblem;
     /**
      * INVALID_AUTH_CONTEXT: Invalid Authentication Context
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: ShareSpaceProfileInternalServerErrorProblem;
+    500: UpdateSpaceInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: UpdateSpaceServiceUnavailableProblem;
     /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
-    504: ShareSpaceProfileGatewayTimeoutProblem;
+    504: UpdateSpaceGatewayTimeoutProblem;
 };
 
-export type ShareSpaceProfileError = ShareSpaceProfileErrors[keyof ShareSpaceProfileErrors];
+export type UpdateSpaceError = UpdateSpaceErrors[keyof UpdateSpaceErrors];
 
-export type ShareSpaceProfileResponses = {
+export type UpdateSpaceResponses = {
     /**
-     * The profile share Message was dispatched.
+     * The Space update was accepted; subscribe to space.updated and space.update.failed for the outcome.
      */
-    202: ShareSpaceProfileResponse;
+    202: unknown;
 };
 
-export type ShareSpaceProfileResult = ShareSpaceProfileResponses[keyof ShareSpaceProfileResponses];
-
-export type SetSpaceTypingData = {
-    body: SetSpaceTypingRequest;
+export type AddSpaceParticipantData = {
+    body: AddSpaceParticipantRequest;
+    headers?: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * ID of the Project that owns the Spaces.
@@ -22244,15 +22673,20 @@ export type SetSpaceTypingData = {
          */
         spaceId: string;
     };
-    query?: never;
-    url: '/v1/projects/{id}/spaces/{spaceId}/typing';
+    query?: {
+        /**
+         * Project-owned Agent User ID that performs the operation. When omitted, Photon infers the executing line from the Space participants.
+         */
+        actorId?: string;
+    };
+    url: '/v1/projects/{id}/spaces/{spaceId}/participants';
 };
 
-export type SetSpaceTypingErrors = {
+export type AddSpaceParticipantErrors = {
     /**
-     * HTTP_ERROR: Request Failed; INVALID_API_VERSION: Invalid API Version
+     * HTTP_ERROR: Request Failed; INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
-    400: SetSpaceTypingBadRequestProblem;
+    400: AddSpaceParticipantBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -22262,11 +22696,15 @@ export type SetSpaceTypingErrors = {
      *
      * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
      */
-    403: SetSpaceTypingForbiddenProblem;
+    403: AddSpaceParticipantForbiddenProblem;
     /**
-     * SPACE_NOT_FOUND: Space Not Found; USER_NOT_FOUND: User Not Found
+     * SPACE_NOT_FOUND: Space Not Found; USER_NOT_FOUND: User Not Found; SENDER_NOT_FOUND: Sender Not Found
      */
-    404: SetSpaceTypingNotFoundProblem;
+    404: AddSpaceParticipantNotFoundProblem;
+    /**
+     * SENDER_NOT_SENDABLE: Sender Not Sendable; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     */
+    409: AddSpaceParticipantConflictProblem;
     /**
      * RETIRED_API_VERSION: Retired API Version
      */
@@ -22276,15 +22714,108 @@ export type SetSpaceTypingErrors = {
      */
     413: PayloadTooLargeProblem;
     /**
-     * OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed
+     * SPACE_PARTICIPANT_LIMIT: Space Participant Limit; SHARED_LINE_GROUP_UNSUPPORTED: Shared Line Group Unsupported; VALIDATION_FAILED: Request Validation Failed; OPERATION_UNAVAILABLE: Operation Unavailable; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
-    422: SetSpaceTypingUnprocessableEntityProblem;
+    422: AddSpaceParticipantUnprocessableEntityProblem;
     /**
      * INVALID_AUTH_CONTEXT: Invalid Authentication Context
      *
      * INTERNAL_ERROR: Internal Server Error
      */
-    500: SetSpaceTypingInternalServerErrorProblem;
+    500: AddSpaceParticipantInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: AddSpaceParticipantServiceUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: AddSpaceParticipantGatewayTimeoutProblem;
+};
+
+export type AddSpaceParticipantError = AddSpaceParticipantErrors[keyof AddSpaceParticipantErrors];
+
+export type AddSpaceParticipantResponses = {
+    /**
+     * Adding the participant was accepted; subscribe to space.updated and space.participants.add.failed for the outcome.
+     */
+    202: unknown;
+    /**
+     * The User already participates in this Space.
+     */
+    204: void;
+};
+
+export type AddSpaceParticipantResult = AddSpaceParticipantResponses[keyof AddSpaceParticipantResponses];
+
+export type RemoveSpaceParticipantData = {
+    body?: never;
+    path: {
+        /**
+         * ID of the Project that owns the Spaces.
+         */
+        id: string;
+        /**
+         * ID of a Space in this Project.
+         */
+        spaceId: string;
+        /**
+         * ID of a User participant in this Space.
+         */
+        userId: string;
+    };
+    query?: {
+        /**
+         * Project-owned Agent User ID that performs the operation. When omitted, Photon infers the executing line from the Space participants.
+         */
+        actorId?: string;
+    };
+    url: '/v1/projects/{id}/spaces/{spaceId}/participants/{userId}';
+};
+
+export type RemoveSpaceParticipantErrors = {
+    /**
+     * INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version
+     */
+    400: RemoveSpaceParticipantBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: RemoveSpaceParticipantForbiddenProblem;
+    /**
+     * SPACE_NOT_FOUND: Space Not Found; USER_NOT_FOUND: User Not Found; SENDER_NOT_FOUND: Sender Not Found
+     */
+    404: RemoveSpaceParticipantNotFoundProblem;
+    /**
+     * SENDER_NOT_SENDABLE: Sender Not Sendable
+     */
+    409: SenderNotSendableProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * SPACE_PARTICIPANT_LIMIT: Space Participant Limit; SHARED_LINE_GROUP_UNSUPPORTED: Shared Line Group Unsupported; VALIDATION_FAILED: Request Validation Failed; OPERATION_UNAVAILABLE: Operation Unavailable
+     */
+    422: RemoveSpaceParticipantUnprocessableEntityProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: RemoveSpaceParticipantInternalServerErrorProblem;
     /**
      * UPSTREAM_FAILURE: Upstream Service Failure
      */
@@ -22294,21 +22825,204 @@ export type SetSpaceTypingErrors = {
      */
     503: UpstreamUnavailableProblem;
     /**
-     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
      */
-    504: SetSpaceTypingGatewayTimeoutProblem;
+    504: RemoveSpaceParticipantGatewayTimeoutProblem;
 };
 
-export type SetSpaceTypingError = SetSpaceTypingErrors[keyof SetSpaceTypingErrors];
+export type RemoveSpaceParticipantError = RemoveSpaceParticipantErrors[keyof RemoveSpaceParticipantErrors];
 
-export type SetSpaceTypingResponses = {
+export type RemoveSpaceParticipantResponses = {
     /**
-     * The typing Message was dispatched.
+     * Removing the participant was accepted; subscribe to space.updated and space.participants.remove.failed for the outcome.
      */
-    202: SetSpaceTypingResponse;
+    202: unknown;
+    /**
+     * The User is not a participant in this Space.
+     */
+    204: void;
 };
 
-export type SetSpaceTypingResult = SetSpaceTypingResponses[keyof SetSpaceTypingResponses];
+export type RemoveSpaceParticipantResult = RemoveSpaceParticipantResponses[keyof RemoveSpaceParticipantResponses];
+
+export type GetSpaceParticipantData = {
+    body?: never;
+    headers?: {
+        /**
+         * ETag from an earlier response for the same resource. While it still matches, the response is 304 with no body.
+         */
+        'if-none-match'?: string;
+    };
+    path: {
+        /**
+         * ID of the Project that owns the Spaces.
+         */
+        id: string;
+        /**
+         * ID of a Space in this Project.
+         */
+        spaceId: string;
+        /**
+         * ID of a User participant in this Space.
+         */
+        userId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{id}/spaces/{spaceId}/participants/{userId}';
+};
+
+export type GetSpaceParticipantErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetSpaceParticipantForbiddenProblem;
+    /**
+     * SPACE_NOT_FOUND: Space Not Found; USER_NOT_FOUND: User Not Found; PARTICIPANT_NOT_FOUND: Participant Not Found
+     */
+    404: GetSpaceParticipantNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * OPERATION_UNAVAILABLE: Operation Unavailable; VALIDATION_FAILED: Request Validation Failed
+     */
+    422: GetSpaceParticipantUnprocessableEntityProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetSpaceParticipantInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: GetSpaceParticipantGatewayTimeoutProblem;
+};
+
+export type GetSpaceParticipantError = GetSpaceParticipantErrors[keyof GetSpaceParticipantErrors];
+
+export type GetSpaceParticipantResponses = {
+    /**
+     * The requested Space participant User.
+     */
+    200: PlatformUser;
+};
+
+export type GetSpaceParticipantResult = GetSpaceParticipantResponses[keyof GetSpaceParticipantResponses];
+
+export type MarkSpaceReadData = {
+    body?: never;
+    headers?: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        /**
+         * ID of the Project that owns the Spaces.
+         */
+        id: string;
+        /**
+         * ID of a Space in this Project.
+         */
+        spaceId: string;
+    };
+    query?: {
+        /**
+         * Project-owned Agent User ID that performs the operation. When omitted, Photon infers the executing line from the Space participants.
+         */
+        actorId?: string;
+    };
+    url: '/v1/projects/{id}/spaces/{spaceId}/read';
+};
+
+export type MarkSpaceReadErrors = {
+    /**
+     * HTTP_ERROR: Request Failed; INVALID_REQUEST: Invalid Request; INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
+     */
+    400: MarkSpaceReadBadRequestProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: MarkSpaceReadForbiddenProblem;
+    /**
+     * SPACE_NOT_FOUND: Space Not Found; SENDER_NOT_FOUND: Sender Not Found
+     */
+    404: MarkSpaceReadNotFoundProblem;
+    /**
+     * SENDER_NOT_SENDABLE: Sender Not Sendable; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     */
+    409: MarkSpaceReadConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * SHARED_LINE_GROUP_UNSUPPORTED: Shared Line Group Unsupported; VALIDATION_FAILED: Request Validation Failed; OPERATION_UNAVAILABLE: Operation Unavailable; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
+     */
+    422: MarkSpaceReadUnprocessableEntityProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: MarkSpaceReadInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: MarkSpaceReadServiceUnavailableProblem;
+    /**
+     * UPSTREAM_TIMEOUT: Upstream Service Timeout; REQUEST_TIMEOUT: Request Timeout
+     */
+    504: MarkSpaceReadGatewayTimeoutProblem;
+};
+
+export type MarkSpaceReadError = MarkSpaceReadErrors[keyof MarkSpaceReadErrors];
+
+export type MarkSpaceReadResponses = {
+    /**
+     * The read state update was accepted; subscribe to space.reads.updated and space.read.failed for the outcome.
+     */
+    202: unknown;
+    /**
+     * The Space is already marked as read.
+     */
+    204: void;
+};
+
+export type MarkSpaceReadResult = MarkSpaceReadResponses[keyof MarkSpaceReadResponses];
 
 export type ListUsersData = {
     body?: never;

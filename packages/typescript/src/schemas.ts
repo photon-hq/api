@@ -25,6 +25,30 @@ export const AcceptOrganizationInvitationOutputSchemas: OutputSchemas<AcceptOrga
     "200": GeneratedZod.zAcceptOrganizationInvitationResponse,
 }))();
 
+export const AddSpaceParticipantInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zAddSpaceParticipantBody,
+    path: GeneratedZod.zAddSpaceParticipantPath.strict(),
+    query: GeneratedZod.zAddSpaceParticipantQuery.strict().optional(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zAddSpaceParticipantHeaders.shape["Idempotency-Key"],
+    }).optional(),
+}))();
+export type AddSpaceParticipantInput = {
+    body: WireTypes.AddSpaceParticipantData["body"];
+    path: NonNullable<WireTypes.AddSpaceParticipantData["path"]>;
+    query?: NonNullable<WireTypes.AddSpaceParticipantData["query"]>;
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.AddSpaceParticipantData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const AddSpaceParticipantOutputSchema = z.undefined();
+export type AddSpaceParticipantOutput = z.output<typeof AddSpaceParticipantOutputSchema>;
+export const AddSpaceParticipantOutputSchemas: OutputSchemas<AddSpaceParticipantOutput> = /* @__PURE__ */ (() => ({
+    "202": z.undefined(),
+    "204": z.undefined(),
+}))();
+
 export const AssignSmsLineCampaignInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zAssignSmsLineCampaignBody,
     path: GeneratedZod.zAssignSmsLineCampaignPath.strict(),
@@ -562,6 +586,7 @@ export const CreateOrganizationSsoPortalLinkOutputSchemas: OutputSchemas<CreateO
 export const CreateOrGetSpaceInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zCreateOrGetSpaceBody,
     path: GeneratedZod.zCreateOrGetSpacePath.strict(),
+    query: GeneratedZod.zCreateOrGetSpaceQuery.strict().optional(),
     headers: z.strictObject({
         idempotencyKey: GeneratedZod.zCreateOrGetSpaceHeaders.shape["Idempotency-Key"],
     }).optional(),
@@ -569,16 +594,18 @@ export const CreateOrGetSpaceInputSchema = /* @__PURE__ */ (() => z.strictObject
 export type CreateOrGetSpaceInput = {
     body: WireTypes.CreateOrGetSpaceData["body"];
     path: NonNullable<WireTypes.CreateOrGetSpaceData["path"]>;
+    query?: NonNullable<WireTypes.CreateOrGetSpaceData["query"]>;
     headers?: {
         idempotencyKey?: NonNullable<WireTypes.CreateOrGetSpaceData["headers"]>["Idempotency-Key"];
     };
 };
 
-export const CreateOrGetSpaceOutputSchema = GeneratedZod.zPlatformSpace;
+export const CreateOrGetSpaceOutputSchema = /* @__PURE__ */ (() => z.union([GeneratedZod.zPlatformSpace, z.undefined()]))();
 export type CreateOrGetSpaceOutput = z.output<typeof CreateOrGetSpaceOutputSchema>;
 export const CreateOrGetSpaceOutputSchemas: OutputSchemas<CreateOrGetSpaceOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zPlatformSpace,
     "201": GeneratedZod.zPlatformSpace,
+    "202": z.undefined(),
 }))();
 
 export const CreateOrGetUserInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -855,6 +882,20 @@ export const DeleteAccountOutputSchema = GeneratedZod.zAccount;
 export type DeleteAccountOutput = z.output<typeof DeleteAccountOutputSchema>;
 export const DeleteAccountOutputSchemas: OutputSchemas<DeleteAccountOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zAccount,
+}))();
+
+export const DeleteMessageInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zDeleteMessagePath.strict(),
+}))();
+export type DeleteMessageInput = {
+    path: NonNullable<WireTypes.DeleteMessageData["path"]>;
+};
+
+export const DeleteMessageOutputSchema = z.undefined();
+export type DeleteMessageOutput = z.output<typeof DeleteMessageOutputSchema>;
+export const DeleteMessageOutputSchemas: OutputSchemas<DeleteMessageOutput> = /* @__PURE__ */ (() => ({
+    "202": z.undefined(),
+    "204": z.undefined(),
 }))();
 
 export const DeleteOrganizationOauthClientInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -1599,6 +1640,26 @@ export const GetSpaceOutputSchema = /* @__PURE__ */ (() => z.union([GeneratedZod
 export type GetSpaceOutput = z.output<typeof GetSpaceOutputSchema>;
 export const GetSpaceOutputSchemas: OutputSchemas<GetSpaceOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zPlatformSpace,
+    "304": z.undefined(),
+}))();
+
+export const GetSpaceParticipantInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetSpaceParticipantPath.strict(),
+    headers: z.strictObject({
+        "if-none-match": GeneratedZod.zGetSpaceParticipantHeaders.shape["if-none-match"],
+    }).optional(),
+}))();
+export type GetSpaceParticipantInput = {
+    path: NonNullable<WireTypes.GetSpaceParticipantData["path"]>;
+    headers?: {
+        "if-none-match"?: NonNullable<WireTypes.GetSpaceParticipantData["headers"]>["if-none-match"];
+    };
+};
+
+export const GetSpaceParticipantOutputSchema = /* @__PURE__ */ (() => z.union([GeneratedZod.zPlatformUser, z.undefined()]))();
+export type GetSpaceParticipantOutput = z.output<typeof GetSpaceParticipantOutputSchema>;
+export const GetSpaceParticipantOutputSchemas: OutputSchemas<GetSpaceParticipantOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zPlatformUser,
     "304": z.undefined(),
 }))();
 
@@ -2414,23 +2475,26 @@ export const ListWhatsappSharedLineAssignmentsOutputSchemas: OutputSchemas<ListW
     "200": GeneratedZod.zSharedLineAssignmentPage,
 }))();
 
-export const MarkMessageReadInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    path: GeneratedZod.zMarkMessageReadPath.strict(),
+export const MarkSpaceReadInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zMarkSpaceReadPath.strict(),
+    query: GeneratedZod.zMarkSpaceReadQuery.strict().optional(),
     headers: z.strictObject({
-        idempotencyKey: GeneratedZod.zMarkMessageReadHeaders.shape["Idempotency-Key"],
+        idempotencyKey: GeneratedZod.zMarkSpaceReadHeaders.shape["Idempotency-Key"],
     }).optional(),
 }))();
-export type MarkMessageReadInput = {
-    path: NonNullable<WireTypes.MarkMessageReadData["path"]>;
+export type MarkSpaceReadInput = {
+    path: NonNullable<WireTypes.MarkSpaceReadData["path"]>;
+    query?: NonNullable<WireTypes.MarkSpaceReadData["query"]>;
     headers?: {
-        idempotencyKey?: NonNullable<WireTypes.MarkMessageReadData["headers"]>["Idempotency-Key"];
+        idempotencyKey?: NonNullable<WireTypes.MarkSpaceReadData["headers"]>["Idempotency-Key"];
     };
 };
 
-export const MarkMessageReadOutputSchema = GeneratedZod.zMarkMessageReadResponse;
-export type MarkMessageReadOutput = z.output<typeof MarkMessageReadOutputSchema>;
-export const MarkMessageReadOutputSchemas: OutputSchemas<MarkMessageReadOutput> = /* @__PURE__ */ (() => ({
-    "202": GeneratedZod.zMarkMessageReadResponse,
+export const MarkSpaceReadOutputSchema = z.undefined();
+export type MarkSpaceReadOutput = z.output<typeof MarkSpaceReadOutputSchema>;
+export const MarkSpaceReadOutputSchemas: OutputSchemas<MarkSpaceReadOutput> = /* @__PURE__ */ (() => ({
+    "202": z.undefined(),
+    "204": z.undefined(),
 }))();
 
 export const PreviewOrganizationBillingChangeInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -2678,6 +2742,22 @@ export const RemoveOrganizationMemberOutputSchema = GeneratedZod.zRemoveOrganiza
 export type RemoveOrganizationMemberOutput = z.output<typeof RemoveOrganizationMemberOutputSchema>;
 export const RemoveOrganizationMemberOutputSchemas: OutputSchemas<RemoveOrganizationMemberOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zRemoveOrganizationMemberResponse,
+}))();
+
+export const RemoveSpaceParticipantInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zRemoveSpaceParticipantPath.strict(),
+    query: GeneratedZod.zRemoveSpaceParticipantQuery.strict().optional(),
+}))();
+export type RemoveSpaceParticipantInput = {
+    path: NonNullable<WireTypes.RemoveSpaceParticipantData["path"]>;
+    query?: NonNullable<WireTypes.RemoveSpaceParticipantData["query"]>;
+};
+
+export const RemoveSpaceParticipantOutputSchema = z.undefined();
+export type RemoveSpaceParticipantOutput = z.output<typeof RemoveSpaceParticipantOutputSchema>;
+export const RemoveSpaceParticipantOutputSchemas: OutputSchemas<RemoveSpaceParticipantOutput> = /* @__PURE__ */ (() => ({
+    "202": z.undefined(),
+    "204": z.undefined(),
 }))();
 
 export const ReplaceVoiceProfileInboundInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -3010,36 +3090,6 @@ export const SetOrganizationBillingContactOutputSchemas: OutputSchemas<SetOrgani
     "200": GeneratedZod.zBillingContact,
 }))();
 
-export const SetSpaceTypingInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    body: GeneratedZod.zSetSpaceTypingBody,
-    path: GeneratedZod.zSetSpaceTypingPath.strict(),
-}))();
-export type SetSpaceTypingInput = {
-    body: WireTypes.SetSpaceTypingData["body"];
-    path: NonNullable<WireTypes.SetSpaceTypingData["path"]>;
-};
-
-export const SetSpaceTypingOutputSchema = GeneratedZod.zSetSpaceTypingResponse;
-export type SetSpaceTypingOutput = z.output<typeof SetSpaceTypingOutputSchema>;
-export const SetSpaceTypingOutputSchemas: OutputSchemas<SetSpaceTypingOutput> = /* @__PURE__ */ (() => ({
-    "202": GeneratedZod.zSetSpaceTypingResponse,
-}))();
-
-export const ShareSpaceProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    body: GeneratedZod.zShareSpaceProfileBody,
-    path: GeneratedZod.zShareSpaceProfilePath.strict(),
-}))();
-export type ShareSpaceProfileInput = {
-    body: WireTypes.ShareSpaceProfileData["body"];
-    path: NonNullable<WireTypes.ShareSpaceProfileData["path"]>;
-};
-
-export const ShareSpaceProfileOutputSchema = GeneratedZod.zShareSpaceProfileResponse;
-export type ShareSpaceProfileOutput = z.output<typeof ShareSpaceProfileOutputSchema>;
-export const ShareSpaceProfileOutputSchemas: OutputSchemas<ShareSpaceProfileOutput> = /* @__PURE__ */ (() => ({
-    "202": GeneratedZod.zShareSpaceProfileResponse,
-}))();
-
 export const SubscribeSsoInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zSubscribeSsoBody,
     path: GeneratedZod.zSubscribeSsoPath.strict(),
@@ -3314,6 +3364,29 @@ export const UpdateServiceIdentityOutputSchema = GeneratedZod.zUpdateServiceIden
 export type UpdateServiceIdentityOutput = z.output<typeof UpdateServiceIdentityOutputSchema>;
 export const UpdateServiceIdentityOutputSchemas: OutputSchemas<UpdateServiceIdentityOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zUpdateServiceIdentityResponse,
+}))();
+
+export const UpdateSpaceInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zUpdateSpaceBody,
+    path: GeneratedZod.zUpdateSpacePath.strict(),
+    query: GeneratedZod.zUpdateSpaceQuery.strict().optional(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zUpdateSpaceHeaders.shape["Idempotency-Key"],
+    }).optional(),
+}))();
+export type UpdateSpaceInput = {
+    body: WireTypes.UpdateSpaceData["body"];
+    path: NonNullable<WireTypes.UpdateSpaceData["path"]>;
+    query?: NonNullable<WireTypes.UpdateSpaceData["query"]>;
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.UpdateSpaceData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const UpdateSpaceOutputSchema = z.undefined();
+export type UpdateSpaceOutput = z.output<typeof UpdateSpaceOutputSchema>;
+export const UpdateSpaceOutputSchemas: OutputSchemas<UpdateSpaceOutput> = /* @__PURE__ */ (() => ({
+    "202": z.undefined(),
 }))();
 
 export const UpdateTenDlcBrandInputSchema = /* @__PURE__ */ (() => z.strictObject({

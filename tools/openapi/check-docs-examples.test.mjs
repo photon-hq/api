@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import test from "node:test";
+import { isDeepStrictEqual } from "node:util";
 import { Webhook } from "standardwebhooks";
 import {
   answer, checkDelivery, checkResponse, collectExamples, createMock, ENVIRONMENT, extractBlocks, readContract, redirectBuilders, SKIP_MARKER,
@@ -74,6 +77,12 @@ test("every block of the language is checked, except other languages and skipped
   assert.deepEqual(extractBlocks(page, "python"), [{ line: 10, code: 'print("py")\n' }]);
   assert.deepEqual(extractBlocks(page, "rust"), [{ line: 24, code: "fn main() {}\n" }]);
   assert.throws(() => extractBlocks("```ts\nopen\n", "typescript"), /Unclosed code block/);
+});
+
+test("the mock answers from the public contract, also in the internal repository, whose own contract is staging's", () => {
+  const root = resolve(import.meta.dirname, "../..");
+  const path = ["public/openapi/openapi.json", "openapi/openapi.json"].find((candidate) => existsSync(join(root, candidate)));
+  assert.ok(isDeepStrictEqual(readContract(), JSON.parse(readFileSync(join(root, path), "utf8"))), `The mock does not answer from ${path}`);
 });
 
 test("the mock serves the guide's operations to the credentials their security requirements accept", () => {
@@ -173,7 +182,9 @@ test("receiver examples get a delivery signed with the check's secret and a tamp
   assert.throws(() => verifier.verify(tampered.body, tampered.headers), /signature/);
   const message = `/v1/projects/${event.data.projectId}/messages/${event.data.object.id}`;
   assert.equal(answer({ method: "GET", url: message, headers: projectKey }).body.id, event.data.object.id);
-  assert.equal(answer({ method: "POST", url: `${message}/read`, headers: { ...projectKey, "idempotency-key": "k" } }).status, 202);
+  const read = answer({ method: "POST", url: `/v1/projects/${event.data.projectId}/spaces/${event.data.object.space.id}/read`, headers: { ...projectKey, "idempotency-key": "k" } });
+  assert.equal(read.status, 422);
+  assert.equal(read.body.code, "OPERATION_UNAVAILABLE");
   const other = `/v1/projects/${event.data.projectId}/messages/pho_msg_00000000000000000000000009`;
   assert.equal(answer({ method: "GET", url: other, headers: projectKey }).unexpected,
     `getMessage: message pho_msg_00000000000000000000000009 in project ${event.data.projectId}`);

@@ -43,6 +43,7 @@ function sentMessageResponse(id = MESSAGE_ID): Response {
     {
       content: { format: "plain", text: "Hello", type: "text" },
       createdAt: "2026-01-01T00:00:00.000Z",
+      deletedAt: null,
       id,
       metadata: {},
       platform: "whatsapp",

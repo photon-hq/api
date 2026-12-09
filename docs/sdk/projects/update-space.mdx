@@ -1,0 +1,172 @@
+---
+title: "Update a Space"
+icon: pencil
+description: "Update a Space: updateSpace in the TypeScript, Python, Rust and Go clients."
+---
+
+`PATCH /v1/projects/{id}/spaces/{spaceId}`
+
+Updates Space metadata (name, avatar, or background) on a supported Space kind. Returns an empty 202 when accepted; subscribe to space.updated and space.update.failed for the outcome.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.updateSpace(input: UpdateSpaceInput, options?: RequestOptions): Promise<UpdateSpaceOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.update_space(input: UpdateSpaceInput, *, options: RequestOptions | None = None) -> None
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.update_space(id: String, space_id: String, params: Option<UpdateSpaceParams>, body: &types::UpdateSpaceRequest).await -> Result<ResponseValue<()>, Error<UpdateSpaceError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.UpdateSpace(ctx context.Context, params *UpdateSpaceParams, opts ...RequestOption) error
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+await photon.projects.updateSpace({
+  path: {
+    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    spaceId: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+  },
+  body: {
+    avatar: {
+      attachmentId: "pho_att_7mkmjkjmkmrzvmnjztqtaanj9z",
+    },
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import UpdateSpaceInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+photon.projects.update_space(
+    UpdateSpaceInput.model_validate({
+        "path": {
+            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "spaceId": "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+        },
+        "body": {
+            "avatar": {
+                "attachmentId": "pho_att_7mkmjkjmkmrzvmnjztqtaanj9z",
+            },
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+client
+    .update_space(
+        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+        "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m".to_owned(),
+        None,
+        &serde_json::from_value(serde_json::json!({
+            "avatar": {
+                "attachmentId": "pho_att_7mkmjkjmkmrzvmnjztqtaanj9z",
+            },
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?;
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.UpdateSpaceRequest
+if err := json.Unmarshal([]byte(`{
+	"avatar": {
+		"attachmentId": "pho_att_7mkmjkjmkmrzvmnjztqtaanj9z"
+	}
+}`), &body); err != nil {
+	return err
+}
+err := client.Projects.UpdateSpace(ctx, &photonapi.UpdateSpaceParams{
+	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	SpaceID: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+```
+
+</RequestExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
+<ParamField path="id" type={"string"} required>
+ID of the Project that owns the Spaces.
+</ParamField>
+
+<ParamField path="spaceId" type={"string"} required>
+ID of a Space in this Project.
+</ParamField>
+
+<ParamField query="actorId" type={"string"}>
+Project-owned Agent User ID that performs the operation. When omitted, Photon infers the executing line from the Space participants.
+</ParamField>
+
+
+## Body
+
+<ParamField body="avatar" type={"SpaceAvatarInput | null"}>
+Replacement Space avatar Attachment, or null to clear the avatar.
+</ParamField>
+
+<ParamField body="background" type={"SpaceBackgroundInput | null"}>
+Replacement chat background preset or image Attachment, or null to clear the background.
+</ParamField>
+
+<ParamField body="name" type={"string | null"}>
+Replacement display name for the Space, or null to clear the name.
+</ParamField>
+
+
+## Returns
+
+**`202`** The Space update was accepted; subscribe to space.updated and space.update.failed for the outcome. No body.
+
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

@@ -1,6 +1,6 @@
 {
-  "sourceSha256": "38ee8589c6ea993e1e823afd3d9b108da767037f258f36c34514268b601f54ba",
-  "operationCount": 222,
+  "sourceSha256": "324faf1d12758a7e5ba29f880b64620c659806de07b6f423a6ec680200ce927f",
+  "operationCount": 225,
   "operations": [
     {
       "operationId": "acceptOrganizationInvitation",
@@ -73,6 +73,109 @@
         "required": true,
         "content": {
           "application/json": "#/components/schemas/AcceptOrganizationInvitationRequest"
+        }
+      }
+    },
+    {
+      "operationId": "addSpaceParticipant",
+      "rpcMethod": "addSpaceParticipant",
+      "namespace": [
+        "projects"
+      ],
+      "httpMethod": "POST",
+      "path": "/v1/projects/{id}/spaces/{spaceId}/participants",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "idempotencyKey",
+          "wireName": "Idempotency-Key",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[\\x21-\\x7e]{1,255}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "id",
+          "wireName": "id",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "spaceId",
+          "wireName": "spaceId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_spc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "actorId",
+          "wireName": "actorId",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "pattern": "^pho_usr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "202": {},
+        "204": {},
+        "400": {
+          "application/problem+json": "#/components/schemas/AddSpaceParticipantBadRequestProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/AddSpaceParticipantForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/AddSpaceParticipantNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/AddSpaceParticipantConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "413": {
+          "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/AddSpaceParticipantUnprocessableEntityProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/AddSpaceParticipantInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/AddSpaceParticipantServiceUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/AddSpaceParticipantGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Add a Space participant",
+      "description": "Adds a Project User to a Space that supports participant management. Returns 204 when the User already participates, or an empty 202 when accepted.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": "#/components/schemas/AddSpaceParticipantRequest"
         }
       }
     },
@@ -1388,6 +1491,16 @@
           "schema": {
             "maxLength": 1024,
             "type": "string"
+          }
+        },
+        {
+          "name": "includeDeleted",
+          "wireName": "includeDeleted",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "default": true,
+            "type": "boolean"
           }
         },
         {
@@ -2886,6 +2999,16 @@
             "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string"
           }
+        },
+        {
+          "name": "actorId",
+          "wireName": "actorId",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "pattern": "^pho_usr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
         }
       ],
       "responses": {
@@ -2895,6 +3018,7 @@
         "201": {
           "application/json": "#/components/schemas/PlatformSpace"
         },
+        "202": {},
         "400": {
           "application/problem+json": "#/components/schemas/CreateOrGetSpaceBadRequestProblem"
         },
@@ -2905,7 +3029,7 @@
           "application/problem+json": "#/components/schemas/CreateOrGetSpaceForbiddenProblem"
         },
         "404": {
-          "application/problem+json": "#/components/schemas/UserNotFoundProblem"
+          "application/problem+json": "#/components/schemas/CreateOrGetSpaceNotFoundProblem"
         },
         "409": {
           "application/problem+json": "#/components/schemas/CreateOrGetSpaceConflictProblem"
@@ -2933,7 +3057,7 @@
         }
       },
       "summary": "Create or get a Space",
-      "description": "Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.",
+      "description": "Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.",
       "requestBody": {
         "required": true,
         "content": {
@@ -4089,6 +4213,78 @@
       },
       "summary": "Delete account",
       "description": "Deletes the authenticated account and returns its account tombstone. The operation is rejected while the account still owns organizations; transfer or close those organizations before retrying. This endpoint acts on the caller's account and does not accept another account's identifier."
+    },
+    {
+      "operationId": "deleteMessage",
+      "rpcMethod": "deleteMessage",
+      "namespace": [
+        "projects"
+      ],
+      "httpMethod": "DELETE",
+      "path": "/v1/projects/{id}/messages/{messageId}",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "id",
+          "wireName": "id",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "messageId",
+          "wireName": "messageId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_msg_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "202": {},
+        "204": {},
+        "400": {
+          "application/problem+json": "#/components/schemas/DeleteMessageBadRequestProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/DeleteMessageForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/MessageNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/DeleteMessageConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/DeleteMessageUnprocessableEntityProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/DeleteMessageInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/DeleteMessageGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Delete a Message",
+      "description": "Deletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution."
     },
     {
       "operationId": "deleteOrganizationOauthClient",
@@ -7712,6 +7908,97 @@
       "description": "Returns one stored Space by canonical Photon Space ID. A Space of a kind its platform does not support returns OPERATION_UNAVAILABLE."
     },
     {
+      "operationId": "getSpaceParticipant",
+      "rpcMethod": "getSpaceParticipant",
+      "namespace": [
+        "projects"
+      ],
+      "httpMethod": "GET",
+      "path": "/v1/projects/{id}/spaces/{spaceId}/participants/{userId}",
+      "safe": true,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "id",
+          "wireName": "id",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "spaceId",
+          "wireName": "spaceId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_spc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "userId",
+          "wireName": "userId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_usr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "if-none-match",
+          "wireName": "if-none-match",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/PlatformUser"
+        },
+        "304": {},
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/GetSpaceParticipantForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/GetSpaceParticipantNotFoundProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/GetSpaceParticipantUnprocessableEntityProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/GetSpaceParticipantInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/GetSpaceParticipantGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Get a Space participant",
+      "description": "Returns one User participating in the Space. Returns SPACE_NOT_FOUND when the Space does not exist, PARTICIPANT_NOT_FOUND when the User is not a participant in this Space, or USER_NOT_FOUND when the participant's User record cannot be read."
+    },
+    {
       "operationId": "getSsoSubscription",
       "rpcMethod": "getSsoSubscription",
       "namespace": [
@@ -9558,6 +9845,16 @@
           }
         },
         {
+          "name": "includeDeleted",
+          "wireName": "includeDeleted",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        {
           "name": "order",
           "wireName": "order",
           "location": "query",
@@ -9691,7 +9988,7 @@
         }
       },
       "summary": "List Messages",
-      "description": "Lists the Project's Messages, with optional resource, conversation, and time filters. Results are eventually consistent."
+      "description": "Lists the Project's Messages, with optional resource, conversation, soft-delete, and time filters. Results are eventually consistent."
     },
     {
       "operationId": "listNumberAreaCodes",
@@ -12754,13 +13051,13 @@
       "description": "Lists the project's WhatsApp shared line assignments, oldest first. Released assignments are excluded unless includeReleased is set. Requires the platforms:read permission bound to the project resource in the path."
     },
     {
-      "operationId": "markMessageRead",
-      "rpcMethod": "markMessageRead",
+      "operationId": "markSpaceRead",
+      "rpcMethod": "markSpaceRead",
       "namespace": [
         "projects"
       ],
       "httpMethod": "POST",
-      "path": "/v1/projects/{id}/messages/{messageId}/read",
+      "path": "/v1/projects/{id}/spaces/{spaceId}/read",
       "safe": false,
       "idempotencyKeyRequired": false,
       "parameters": [
@@ -12787,59 +13084,65 @@
           }
         },
         {
-          "name": "messageId",
-          "wireName": "messageId",
+          "name": "spaceId",
+          "wireName": "spaceId",
           "location": "path",
           "required": true,
           "schema": {
-            "pattern": "^pho_msg_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "pattern": "^pho_spc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "actorId",
+          "wireName": "actorId",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "pattern": "^pho_usr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string"
           }
         }
       ],
       "responses": {
-        "202": {
-          "application/json": "#/components/schemas/MarkMessageReadResponse"
-        },
+        "202": {},
+        "204": {},
         "400": {
-          "application/problem+json": "#/components/schemas/MarkMessageReadBadRequestProblem"
+          "application/problem+json": "#/components/schemas/MarkSpaceReadBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
-          "application/problem+json": "#/components/schemas/MarkMessageReadForbiddenProblem"
+          "application/problem+json": "#/components/schemas/MarkSpaceReadForbiddenProblem"
         },
         "404": {
-          "application/problem+json": "#/components/schemas/MarkMessageReadNotFoundProblem"
+          "application/problem+json": "#/components/schemas/MarkSpaceReadNotFoundProblem"
         },
         "409": {
-          "application/problem+json": "#/components/schemas/MarkMessageReadConflictProblem"
+          "application/problem+json": "#/components/schemas/MarkSpaceReadConflictProblem"
         },
         "410": {
           "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
-        "413": {
-          "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
-        },
         "422": {
-          "application/problem+json": "#/components/schemas/MarkMessageReadUnprocessableEntityProblem"
+          "application/problem+json": "#/components/schemas/MarkSpaceReadUnprocessableEntityProblem"
         },
         "500": {
-          "application/problem+json": "#/components/schemas/MarkMessageReadInternalServerErrorProblem"
+          "application/problem+json": "#/components/schemas/MarkSpaceReadInternalServerErrorProblem"
         },
         "502": {
           "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
         },
         "503": {
-          "application/problem+json": "#/components/schemas/MarkMessageReadServiceUnavailableProblem"
+          "application/problem+json": "#/components/schemas/MarkSpaceReadServiceUnavailableProblem"
         },
         "504": {
-          "application/problem+json": "#/components/schemas/MarkMessageReadGatewayTimeoutProblem"
+          "application/problem+json": "#/components/schemas/MarkSpaceReadGatewayTimeoutProblem"
         }
       },
-      "summary": "Mark a Message as read",
-      "description": "Persists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
+      "summary": "Mark a Space as read",
+      "description": "Marks a Space as read on platforms that support conversation-level read receipts. Returns 204 when no unread change remains, or an empty 202 when accepted; success is reported as space.reads.updated, failure as space.read.failed."
     },
     {
       "operationId": "previewOrganizationBillingChange",
@@ -14019,6 +14322,98 @@
           "application/json": "#/components/schemas/RemoveOrganizationMemberRequest"
         }
       }
+    },
+    {
+      "operationId": "removeSpaceParticipant",
+      "rpcMethod": "removeSpaceParticipant",
+      "namespace": [
+        "projects"
+      ],
+      "httpMethod": "DELETE",
+      "path": "/v1/projects/{id}/spaces/{spaceId}/participants/{userId}",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "id",
+          "wireName": "id",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "spaceId",
+          "wireName": "spaceId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_spc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "userId",
+          "wireName": "userId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_usr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "actorId",
+          "wireName": "actorId",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "pattern": "^pho_usr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "202": {},
+        "204": {},
+        "400": {
+          "application/problem+json": "#/components/schemas/RemoveSpaceParticipantBadRequestProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/RemoveSpaceParticipantForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/RemoveSpaceParticipantNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/SenderNotSendableProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/RemoveSpaceParticipantUnprocessableEntityProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/RemoveSpaceParticipantInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/RemoveSpaceParticipantGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Remove a Space participant",
+      "description": "Removes a participant User from a Space that supports participant management, or leaves the group when userId is the Agent line itself. Returns 204 when the User is already absent, or an empty 202 when accepted."
     },
     {
       "operationId": "replaceVoiceProfileInbound",
@@ -15582,167 +15977,6 @@
       }
     },
     {
-      "operationId": "setSpaceTyping",
-      "rpcMethod": "setSpaceTyping",
-      "namespace": [
-        "projects"
-      ],
-      "httpMethod": "POST",
-      "path": "/v1/projects/{id}/spaces/{spaceId}/typing",
-      "safe": false,
-      "idempotencyKeyRequired": false,
-      "parameters": [
-        {
-          "name": "id",
-          "wireName": "id",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "type": "string"
-          }
-        },
-        {
-          "name": "spaceId",
-          "wireName": "spaceId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "pattern": "^pho_spc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "type": "string"
-          }
-        }
-      ],
-      "responses": {
-        "202": {
-          "application/json": "#/components/schemas/SetSpaceTypingResponse"
-        },
-        "400": {
-          "application/problem+json": "#/components/schemas/SetSpaceTypingBadRequestProblem"
-        },
-        "401": {
-          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
-        },
-        "403": {
-          "application/problem+json": "#/components/schemas/SetSpaceTypingForbiddenProblem"
-        },
-        "404": {
-          "application/problem+json": "#/components/schemas/SetSpaceTypingNotFoundProblem"
-        },
-        "410": {
-          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
-        },
-        "413": {
-          "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
-        },
-        "422": {
-          "application/problem+json": "#/components/schemas/SetSpaceTypingUnprocessableEntityProblem"
-        },
-        "500": {
-          "application/problem+json": "#/components/schemas/SetSpaceTypingInternalServerErrorProblem"
-        },
-        "502": {
-          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
-        },
-        "503": {
-          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
-        },
-        "504": {
-          "application/problem+json": "#/components/schemas/SetSpaceTypingGatewayTimeoutProblem"
-        }
-      },
-      "summary": "Set typing in a Space",
-      "description": "Saves one transient typing update as an authorized Agent in this Space. Returns the dispatched Message with HTTP 202. Successful provider handoff ends in accepted; rejection or expiry ends in failed. Repeat true to refresh; false stops where supported. Callers control refreshes. Unsupported platforms return OPERATION_UNAVAILABLE.",
-      "requestBody": {
-        "required": true,
-        "content": {
-          "application/json": "#/components/schemas/SetSpaceTypingRequest"
-        }
-      }
-    },
-    {
-      "operationId": "shareSpaceProfile",
-      "rpcMethod": "shareSpaceProfile",
-      "namespace": [
-        "projects"
-      ],
-      "httpMethod": "POST",
-      "path": "/v1/projects/{id}/spaces/{spaceId}/profile/share",
-      "safe": false,
-      "idempotencyKeyRequired": false,
-      "parameters": [
-        {
-          "name": "id",
-          "wireName": "id",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "type": "string"
-          }
-        },
-        {
-          "name": "spaceId",
-          "wireName": "spaceId",
-          "location": "path",
-          "required": true,
-          "schema": {
-            "pattern": "^pho_spc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "type": "string"
-          }
-        }
-      ],
-      "responses": {
-        "202": {
-          "application/json": "#/components/schemas/ShareSpaceProfileResponse"
-        },
-        "400": {
-          "application/problem+json": "#/components/schemas/ShareSpaceProfileBadRequestProblem"
-        },
-        "401": {
-          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
-        },
-        "403": {
-          "application/problem+json": "#/components/schemas/ShareSpaceProfileForbiddenProblem"
-        },
-        "404": {
-          "application/problem+json": "#/components/schemas/ShareSpaceProfileNotFoundProblem"
-        },
-        "409": {
-          "application/problem+json": "#/components/schemas/ShareSpaceProfileConflictProblem"
-        },
-        "410": {
-          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
-        },
-        "413": {
-          "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
-        },
-        "422": {
-          "application/problem+json": "#/components/schemas/ShareSpaceProfileUnprocessableEntityProblem"
-        },
-        "500": {
-          "application/problem+json": "#/components/schemas/ShareSpaceProfileInternalServerErrorProblem"
-        },
-        "502": {
-          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
-        },
-        "503": {
-          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
-        },
-        "504": {
-          "application/problem+json": "#/components/schemas/ShareSpaceProfileGatewayTimeoutProblem"
-        }
-      },
-      "summary": "Share a profile in a Space",
-      "description": "Saves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE.",
-      "requestBody": {
-        "required": true,
-        "content": {
-          "application/json": "#/components/schemas/ShareSpaceProfileRequest"
-        }
-      }
-    },
-    {
       "operationId": "subscribeSso",
       "rpcMethod": "subscribeSso",
       "namespace": [
@@ -17037,6 +17271,108 @@
       }
     },
     {
+      "operationId": "updateSpace",
+      "rpcMethod": "updateSpace",
+      "namespace": [
+        "projects"
+      ],
+      "httpMethod": "PATCH",
+      "path": "/v1/projects/{id}/spaces/{spaceId}",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "idempotencyKey",
+          "wireName": "Idempotency-Key",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[\\x21-\\x7e]{1,255}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "id",
+          "wireName": "id",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_prj_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "spaceId",
+          "wireName": "spaceId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_spc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "actorId",
+          "wireName": "actorId",
+          "location": "query",
+          "required": false,
+          "schema": {
+            "pattern": "^pho_usr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "202": {},
+        "400": {
+          "application/problem+json": "#/components/schemas/UpdateSpaceBadRequestProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/UpdateSpaceForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/UpdateSpaceNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/UpdateSpaceConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "413": {
+          "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/UpdateSpaceUnprocessableEntityProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/UpdateSpaceInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpdateSpaceServiceUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/UpdateSpaceGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Update a Space",
+      "description": "Updates Space metadata (name, avatar, or background) on a supported Space kind. Returns an empty 202 when accepted; subscribe to space.updated and space.update.failed for the outcome.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": "#/components/schemas/UpdateSpaceRequest"
+        }
+      }
+    },
+    {
       "operationId": "updateTenDlcBrand",
       "rpcMethod": "updateTenDlcBrand",
       "namespace": [
@@ -17759,5 +18095,5 @@
       }
     }
   ],
-  "sourceMetadataSha256": "c45dae879cf529494334e61c6d74d536383b49d133f7b7b315c26eb13ee5b126"
+  "sourceMetadataSha256": "bf1e51b49180a795c6131237467dc3a68edf30093b2de5e9b15381b889f468dd"
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0 (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* update the public API from production (breaking)
+
+### Features
+
+* update the public API from production (breaking)
+
 ## 0.11.0 (2026-12-09)
 
 

@@ -833,6 +833,20 @@ type UpdateOrganizationBillingDetailsParams struct {
 	Body UpdateOrganizationBillingDetailsRequest
 }
 
+// AddSpaceParticipantParams holds the parameters of AddSpaceParticipant.
+type AddSpaceParticipantParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// ID is the path parameter id.
+	ID string
+	// SpaceID is the path parameter spaceId.
+	SpaceID string
+	// ActorID is the query parameter actorId.
+	ActorID *string
+	// Body is the request body.
+	Body AddSpaceParticipantRequest
+}
+
 // CountMessagesParams holds the parameters of CountMessages.
 type CountMessagesParams struct {
 	// ID is the path parameter id.
@@ -845,6 +859,8 @@ type CountMessagesParams struct {
 	Direction *MessageDirection
 	// ExcludeContentTypes is the query parameter excludeContentTypes.
 	ExcludeContentTypes *string
+	// IncludeDeleted is the query parameter includeDeleted.
+	IncludeDeleted *bool
 	// PerspectiveUserID is the query parameter perspectiveUserId.
 	PerspectiveUserID *string
 	// Platform is the query parameter platform.
@@ -925,6 +941,8 @@ type CreateOrGetSpaceParams struct {
 	IdempotencyKey string
 	// ID is the path parameter id.
 	ID string
+	// ActorID is the query parameter actorId.
+	ActorID *string
 	// Body is the request body.
 	Body CreateOrGetSpaceRequest
 }
@@ -955,6 +973,14 @@ type CreateWebhookDestinationParams struct {
 	ProjectID string
 	// Body is the request body.
 	Body CreateWebhookDestinationRequest
+}
+
+// DeleteMessageParams holds the parameters of DeleteMessage.
+type DeleteMessageParams struct {
+	// ID is the path parameter id.
+	ID string
+	// MessageID is the path parameter messageId.
+	MessageID string
 }
 
 // DeleteProjectParams holds the parameters of Delete.
@@ -1037,6 +1063,18 @@ type GetSpaceParams struct {
 	ID string
 	// SpaceID is the path parameter spaceId.
 	SpaceID string
+	// IfNoneMatch is the header parameter if-none-match.
+	IfNoneMatch *string
+}
+
+// GetSpaceParticipantParams holds the parameters of GetSpaceParticipant.
+type GetSpaceParticipantParams struct {
+	// ID is the path parameter id.
+	ID string
+	// SpaceID is the path parameter spaceId.
+	SpaceID string
+	// UserID is the path parameter userId.
+	UserID string
 	// IfNoneMatch is the header parameter if-none-match.
 	IfNoneMatch *string
 }
@@ -1159,6 +1197,8 @@ type ListMessagesParams struct {
 	Direction *MessageDirection
 	// ExcludeContentTypes is the query parameter excludeContentTypes.
 	ExcludeContentTypes *string
+	// IncludeDeleted is the query parameter includeDeleted.
+	IncludeDeleted *bool
 	// Order is the query parameter order.
 	Order *SortOrder
 	// OrderBy is the query parameter orderBy.
@@ -1289,14 +1329,16 @@ type ListWebhookEventTypesParams struct {
 	APIVersion string
 }
 
-// MarkMessageReadParams holds the parameters of MarkMessageRead.
-type MarkMessageReadParams struct {
+// MarkSpaceReadParams holds the parameters of MarkSpaceRead.
+type MarkSpaceReadParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
 	// ID is the path parameter id.
 	ID string
-	// MessageID is the path parameter messageId.
-	MessageID string
+	// SpaceID is the path parameter spaceId.
+	SpaceID string
+	// ActorID is the query parameter actorId.
+	ActorID *string
 }
 
 // QueryDeveloperOtelParams holds the parameters of QueryDeveloperOtel.
@@ -1313,6 +1355,18 @@ type QueryEventsParams struct {
 	ProjectID string
 	// Body is the request body.
 	Body ClickHouseSqlQueryRequest
+}
+
+// RemoveSpaceParticipantParams holds the parameters of RemoveSpaceParticipant.
+type RemoveSpaceParticipantParams struct {
+	// ID is the path parameter id.
+	ID string
+	// SpaceID is the path parameter spaceId.
+	SpaceID string
+	// UserID is the path parameter userId.
+	UserID string
+	// ActorID is the query parameter actorId.
+	ActorID *string
 }
 
 // RetryWebhookDeliveryParams holds the parameters of RetryWebhookDelivery.
@@ -1355,26 +1409,6 @@ type SendMessageParams struct {
 	Body SendMessageRequest
 }
 
-// SetSpaceTypingParams holds the parameters of SetSpaceTyping.
-type SetSpaceTypingParams struct {
-	// ID is the path parameter id.
-	ID string
-	// SpaceID is the path parameter spaceId.
-	SpaceID string
-	// Body is the request body.
-	Body SetSpaceTypingRequest
-}
-
-// ShareSpaceProfileParams holds the parameters of ShareSpaceProfile.
-type ShareSpaceProfileParams struct {
-	// ID is the path parameter id.
-	ID string
-	// SpaceID is the path parameter spaceId.
-	SpaceID string
-	// Body is the request body.
-	Body ShareSpaceProfileRequest
-}
-
 // UpdateProjectParams holds the parameters of Update.
 type UpdateProjectParams struct {
 	// ProjectID is the path parameter projectId.
@@ -1391,6 +1425,20 @@ type UpdateProjectApiKeyParams struct {
 	ProjectID string
 	// Body is the request body.
 	Body UpdateProjectApiKeyRequest
+}
+
+// UpdateSpaceParams holds the parameters of UpdateSpace.
+type UpdateSpaceParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// ID is the path parameter id.
+	ID string
+	// SpaceID is the path parameter spaceId.
+	SpaceID string
+	// ActorID is the query parameter actorId.
+	ActorID *string
+	// Body is the request body.
+	Body UpdateSpaceRequest
 }
 
 // UpdateWebhookDestinationParams holds the parameters of UpdateWebhookDestination.
@@ -3735,6 +3783,23 @@ func newProjectsService(c *core) *ProjectsService {
 	return s
 }
 
+// Add a Space participant
+//
+// Adds a Project User to a Space that supports participant management. Returns 204 when the User already participates, or an empty 202 when accepted.
+func (s *ProjectsService) AddSpaceParticipant(ctx context.Context, params *AddSpaceParticipantParams, opts ...RequestOption) error {
+	if params == nil {
+		params = &AddSpaceParticipantParams{}
+	}
+	spec := newSpec("addSpaceParticipant", "POST", "/v1/projects/{id}/spaces/{spaceId}/participants")
+	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setPath("id", params.ID)
+	spec.setPath("spaceId", params.SpaceID)
+	spec.addQuery("actorId", params.ActorID)
+	spec.setJSON(params.Body)
+	return s.c.do(ctx, spec, nil, opts)
+}
+
 // Count Messages
 //
 // Counts matching Messages before pagination. Delivery updates do not add Messages; results are eventually consistent.
@@ -3749,6 +3814,7 @@ func (s *ProjectsService) CountMessages(ctx context.Context, params *CountMessag
 	spec.addQuery("createdSince", params.CreatedSince)
 	spec.addQuery("direction", params.Direction)
 	spec.addQuery("excludeContentTypes", params.ExcludeContentTypes)
+	spec.addQuery("includeDeleted", params.IncludeDeleted)
 	spec.addQuery("perspectiveUserId", params.PerspectiveUserID)
 	spec.addQuery("platform", params.Platform)
 	spec.addQuery("resourceId", params.ResourceID)
@@ -3822,8 +3888,8 @@ func (s *ProjectsService) CountUsers(ctx context.Context, params *CountUsersPara
 
 // Create or get a Space
 //
-// Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
-func (s *ProjectsService) CreateOrGetSpace(ctx context.Context, params *CreateOrGetSpaceParams, opts ...RequestOption) (*PlatformSpace, error) {
+// Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
+func (s *ProjectsService) CreateOrGetSpace(ctx context.Context, params *CreateOrGetSpaceParams, opts ...RequestOption) (*Union, error) {
 	if params == nil {
 		params = &CreateOrGetSpaceParams{}
 	}
@@ -3831,8 +3897,9 @@ func (s *ProjectsService) CreateOrGetSpace(ctx context.Context, params *CreateOr
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("id", params.ID)
+	spec.addQuery("actorId", params.ActorID)
 	spec.setJSON(params.Body)
-	var out PlatformSpace
+	var out Union
 	if err := s.c.do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -3892,6 +3959,19 @@ func (s *ProjectsService) CreateWebhookDestination(ctx context.Context, params *
 		return nil, err
 	}
 	return &out, nil
+}
+
+// Delete a Message
+//
+// Deletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
+func (s *ProjectsService) DeleteMessage(ctx context.Context, params *DeleteMessageParams, opts ...RequestOption) error {
+	if params == nil {
+		params = &DeleteMessageParams{}
+	}
+	spec := newSpec("deleteMessage", "DELETE", "/v1/projects/{id}/messages/{messageId}")
+	spec.setPath("id", params.ID)
+	spec.setPath("messageId", params.MessageID)
+	return s.c.do(ctx, spec, nil, opts)
 }
 
 // Delete project
@@ -4091,6 +4171,27 @@ func (s *ProjectsService) GetSpace(ctx context.Context, params *GetSpaceParams, 
 	return &out, nil
 }
 
+// Get a Space participant
+//
+// Returns one User participating in the Space. Returns SPACE_NOT_FOUND when the Space does not exist, PARTICIPANT_NOT_FOUND when the User is not a participant in this Space, or USER_NOT_FOUND when the participant's User record cannot be read.
+func (s *ProjectsService) GetSpaceParticipant(ctx context.Context, params *GetSpaceParticipantParams, opts ...RequestOption) (*PlatformUser, error) {
+	if params == nil {
+		params = &GetSpaceParticipantParams{}
+	}
+	spec := newSpec("getSpaceParticipant", "GET", "/v1/projects/{id}/spaces/{spaceId}/participants/{userId}")
+	spec.safe = true
+	spec.notModified = true
+	spec.setPath("id", params.ID)
+	spec.setPath("spaceId", params.SpaceID)
+	spec.setPath("userId", params.UserID)
+	spec.setHeader("if-none-match", params.IfNoneMatch)
+	var out PlatformUser
+	if err := s.c.do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Get an User
 //
 // Returns one User after refreshing its Human or Agent classification and project ownership where supported. iMessage email identities retain their producer-observed classification and ownership because no current email ownership lookup is available. WhatsApp, WhatsApp Business and iMessage perform no provider fetch; only SMS Human classifications perform a phone number lookup. Current-project Agents expose resourceId; external-project Agents expose only pairwise managedBy. Conditional response evaluation uses the post-reconciliation representation. Stored reads use each platform definition; projection requires adapter support.
@@ -4231,7 +4332,7 @@ func (s *ProjectsService) ListDeveloperTraces(ctx context.Context, params *ListD
 
 // List Messages
 //
-// Lists the Project's Messages, with optional resource, conversation, and time filters. Results are eventually consistent.
+// Lists the Project's Messages, with optional resource, conversation, soft-delete, and time filters. Results are eventually consistent.
 func (s *ProjectsService) ListMessages(ctx context.Context, params *ListMessagesParams, opts ...RequestOption) (*MessagePage, error) {
 	if params == nil {
 		params = &ListMessagesParams{}
@@ -4243,6 +4344,7 @@ func (s *ProjectsService) ListMessages(ctx context.Context, params *ListMessages
 	spec.addQuery("createdSince", params.CreatedSince)
 	spec.addQuery("direction", params.Direction)
 	spec.addQuery("excludeContentTypes", params.ExcludeContentTypes)
+	spec.addQuery("includeDeleted", params.IncludeDeleted)
 	spec.addQuery("order", params.Order)
 	spec.addQuery("orderBy", params.OrderBy)
 	spec.addQuery("pageSize", params.PageSize)
@@ -4412,23 +4514,20 @@ func (s *ProjectsService) ListWebhookEventTypes(ctx context.Context, params *Lis
 	return &out, nil
 }
 
-// Mark a Message as read
+// Mark a Space as read
 //
-// Persists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility.
-func (s *ProjectsService) MarkMessageRead(ctx context.Context, params *MarkMessageReadParams, opts ...RequestOption) (*MarkMessageReadResponse, error) {
+// Marks a Space as read on platforms that support conversation-level read receipts. Returns 204 when no unread change remains, or an empty 202 when accepted; success is reported as space.reads.updated, failure as space.read.failed.
+func (s *ProjectsService) MarkSpaceRead(ctx context.Context, params *MarkSpaceReadParams, opts ...RequestOption) error {
 	if params == nil {
-		params = &MarkMessageReadParams{}
+		params = &MarkSpaceReadParams{}
 	}
-	spec := newSpec("markMessageRead", "POST", "/v1/projects/{id}/messages/{messageId}/read")
+	spec := newSpec("markSpaceRead", "POST", "/v1/projects/{id}/spaces/{spaceId}/read")
 	spec.idempotent = true
 	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.setPath("id", params.ID)
-	spec.setPath("messageId", params.MessageID)
-	var out MarkMessageReadResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
+	spec.setPath("spaceId", params.SpaceID)
+	spec.addQuery("actorId", params.ActorID)
+	return s.c.do(ctx, spec, nil, opts)
 }
 
 // Query Developer OTel data
@@ -4465,6 +4564,21 @@ func (s *ProjectsService) QueryEvents(ctx context.Context, params *QueryEventsPa
 		return nil, err
 	}
 	return &out, nil
+}
+
+// Remove a Space participant
+//
+// Removes a participant User from a Space that supports participant management, or leaves the group when userId is the Agent line itself. Returns 204 when the User is already absent, or an empty 202 when accepted.
+func (s *ProjectsService) RemoveSpaceParticipant(ctx context.Context, params *RemoveSpaceParticipantParams, opts ...RequestOption) error {
+	if params == nil {
+		params = &RemoveSpaceParticipantParams{}
+	}
+	spec := newSpec("removeSpaceParticipant", "DELETE", "/v1/projects/{id}/spaces/{spaceId}/participants/{userId}")
+	spec.setPath("id", params.ID)
+	spec.setPath("spaceId", params.SpaceID)
+	spec.setPath("userId", params.UserID)
+	spec.addQuery("actorId", params.ActorID)
+	return s.c.do(ctx, spec, nil, opts)
 }
 
 // Retry webhook delivery
@@ -4541,42 +4655,6 @@ func (s *ProjectsService) SendMessage(ctx context.Context, params *SendMessagePa
 	return &out, nil
 }
 
-// Set typing in a Space
-//
-// Saves one transient typing update as an authorized Agent in this Space. Returns the dispatched Message with HTTP 202. Successful provider handoff ends in accepted; rejection or expiry ends in failed. Repeat true to refresh; false stops where supported. Callers control refreshes. Unsupported platforms return OPERATION_UNAVAILABLE.
-func (s *ProjectsService) SetSpaceTyping(ctx context.Context, params *SetSpaceTypingParams, opts ...RequestOption) (*SetSpaceTypingResponse, error) {
-	if params == nil {
-		params = &SetSpaceTypingParams{}
-	}
-	spec := newSpec("setSpaceTyping", "POST", "/v1/projects/{id}/spaces/{spaceId}/typing")
-	spec.setPath("id", params.ID)
-	spec.setPath("spaceId", params.SpaceID)
-	spec.setJSON(params.Body)
-	var out SetSpaceTypingResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Share a profile in a Space
-//
-// Saves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE.
-func (s *ProjectsService) ShareSpaceProfile(ctx context.Context, params *ShareSpaceProfileParams, opts ...RequestOption) (*ShareSpaceProfileResponse, error) {
-	if params == nil {
-		params = &ShareSpaceProfileParams{}
-	}
-	spec := newSpec("shareSpaceProfile", "POST", "/v1/projects/{id}/spaces/{spaceId}/profile/share")
-	spec.setPath("id", params.ID)
-	spec.setPath("spaceId", params.SpaceID)
-	spec.setJSON(params.Body)
-	var out ShareSpaceProfileResponse
-	if err := s.c.do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // Update project
 //
 // Updates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted.
@@ -4610,6 +4688,23 @@ func (s *ProjectsService) UpdateProjectApiKey(ctx context.Context, params *Updat
 		return nil, err
 	}
 	return &out, nil
+}
+
+// Update a Space
+//
+// Updates Space metadata (name, avatar, or background) on a supported Space kind. Returns an empty 202 when accepted; subscribe to space.updated and space.update.failed for the outcome.
+func (s *ProjectsService) UpdateSpace(ctx context.Context, params *UpdateSpaceParams, opts ...RequestOption) error {
+	if params == nil {
+		params = &UpdateSpaceParams{}
+	}
+	spec := newSpec("updateSpace", "PATCH", "/v1/projects/{id}/spaces/{spaceId}")
+	spec.idempotent = true
+	spec.setHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.setPath("id", params.ID)
+	spec.setPath("spaceId", params.SpaceID)
+	spec.addQuery("actorId", params.ActorID)
+	spec.setJSON(params.Body)
+	return s.c.do(ctx, spec, nil, opts)
 }
 
 // Update webhook destination
