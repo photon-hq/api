@@ -6,7 +6,7 @@ description: "Accept an invitation to all organization projects: acceptOrganizat
 
 `POST /v1/organizations/invitations/accept`
 
-Accepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header.
+Accepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.accept_organization_invitation(input: AcceptOrganizationInv
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.accept_organization_invitation(idempotency_key: String, body: &types::AcceptOrganizationInvitationRequest).await -> Result<ResponseValue<types::AcceptOrganizationInvitationResponse>, Error<AcceptOrganizationInvitationError>>
+client.accept_organization_invitation(params: Option<AcceptOrganizationInvitationParams>, body: &types::AcceptOrganizationInvitationRequest).await -> Result<ResponseValue<types::AcceptOrganizationInvitationResponse>, Error<AcceptOrganizationInvitationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -39,9 +39,6 @@ const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
 });
 const result = await photon.organizations.acceptOrganizationInvitation({
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     token: "ZZ0_Aq99z_A_-zxiZ5zSuA_zqz-_dz-_--w_e-3Mza-",
   },
@@ -57,9 +54,6 @@ from photon_api.rpc_generated import AcceptOrganizationInvitationInput
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.accept_organization_invitation(
     AcceptOrganizationInvitationInput.model_validate({
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "token": "ZZ0_Aq99z_A_-zxiZ5zSuA_zqz-_dz-_--w_e-3Mza-",
         },
@@ -76,7 +70,7 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .accept_organization_invitation(
-        "idempotencyKey".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "token": "ZZ0_Aq99z_A_-zxiZ5zSuA_zqz-_dz-_--w_e-3Mza-",
         }))?,
@@ -104,7 +98,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.AcceptOrganizationInvitation(ctx, &photonapi.AcceptOrganizationInvitationParams{
-	IdempotencyKey: "idempotencyKey",
 	Body: body,
 })
 if err != nil {
@@ -134,7 +127,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 

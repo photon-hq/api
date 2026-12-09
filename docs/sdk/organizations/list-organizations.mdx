@@ -6,7 +6,7 @@ description: "List organizations: listOrganizations in the TypeScript, Python, R
 
 `GET /v1/organizations`
 
-Lists the active organizations the authenticated account belongs to, oldest first, in one unpaginated response; ownedOrganizationIds marks the ones it owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused.
+Lists the active organizations the authenticated account belongs to, oldest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. ownedOrganizationIds marks the organizations on the page that the account owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,12 +21,12 @@ photon.organizations.list_organizations(input: ListOrganizationsInput | None = N
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_organizations().await -> Result<ResponseValue<types::ListOrganizationsResponse>, Error<ListOrganizationsError>>
+client.list_organizations(params: Option<ListOrganizationsParams>).await -> Result<ResponseValue<types::ListOrganizationsResponse>, Error<ListOrganizationsError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Organizations.ListOrganizations(ctx context.Context, opts ...RequestOption) (*ListOrganizationsResponse, error)
+client.Organizations.ListOrganizations(ctx context.Context, params *ListOrganizationsParams, opts ...RequestOption) (*ListOrganizationsResponse, error)
 ```
 </Tab>
 </Tabs>
@@ -58,7 +58,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_organizations()
+    .list_organizations(None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -74,7 +74,7 @@ import (
 
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
-result, err := client.Organizations.ListOrganizations(ctx)
+result, err := client.Organizations.ListOrganizations(ctx, nil)
 if err != nil {
 	return err
 }
@@ -87,6 +87,7 @@ _ = result
 ```json 200
 {
   "acquisitionQuestionnaireExempt": true,
+  "nextPageToken": "string",
   "organizations": [
     {
       "avatarUrl": null,
@@ -112,15 +113,27 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
+<ParamField query="pageSize" type={"integer"}>
+The most items to return on this page, 1 to 100. Defaults to 50. A page can hold fewer, even when more follow.
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+nextPageToken from the previous page of this list, with the same path. Omit it for the first page.
+</ParamField>
+
 
 ## Returns
 
-**`200`** The account's accessible organizations. ListOrganizationsResponse
+**`200`** A page of the account's accessible organizations. ListOrganizationsResponse
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="acquisitionQuestionnaireExempt" type={"boolean"} required>
 An active invitation membership exempts acquisition questions; not CRM completion or phone verification.
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
 </ResponseField>
 
 <ResponseField name="organizations" type={"array of Organization"} required>
@@ -128,10 +141,10 @@ An active invitation membership exempts acquisition questions; not CRM completio
 </ResponseField>
 
 <ResponseField name="ownedOrganizationIds" type={"array of string"} required>
-Listed organizations where the caller is the Owner.
+Organizations on this page where the caller is the Owner.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

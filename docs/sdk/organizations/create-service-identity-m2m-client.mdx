@@ -6,7 +6,7 @@ description: "Create a Service Identity M2M client: createServiceIdentityM2MClie
 
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/m2m-clients`
 
-Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or delete the client and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">

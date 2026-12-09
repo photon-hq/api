@@ -1,0 +1,146 @@
+---
+title: "Create an invoice payment session"
+icon: arrow-up-right
+description: "Create an invoice payment session: createOrganizationInvoicePaymentSession in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions`
+
+Creates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). Pass &#123;&#125; to use the default return URL, or &#123; returnUrl &#125; to override it. Direct the customer to the returned url to complete payment.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.createOrganizationInvoicePaymentSession(input: CreateOrganizationInvoicePaymentSessionInput, options?: RequestOptions): Promise<CreateOrganizationInvoicePaymentSessionOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.create_organization_invoice_payment_session(input: CreateOrganizationInvoicePaymentSessionInput, *, options: RequestOptions | None = None,) -> models.BillingHostedSession
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.create_organization_invoice_payment_session(organization_id: String, invoice_id: String, body: Option<&types::BillingInvoicePaymentSessionRequest>).await -> Result<ResponseValue<types::BillingHostedSession>, Error<CreateOrganizationInvoicePaymentSessionError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.CreateOrganizationInvoicePaymentSession(ctx context.Context, params *CreateOrganizationInvoicePaymentSessionParams, opts ...RequestOption) (*BillingHostedSession, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.createOrganizationInvoicePaymentSession({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+    invoiceId: "pho_inv_7tn0tgten9ptznmjmzmkmnknnj",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import CreateOrganizationInvoicePaymentSessionInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.create_organization_invoice_payment_session(
+    CreateOrganizationInvoicePaymentSessionInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+            "invoiceId": "pho_inv_7tn0tgten9ptznmjmzmkmnknnj",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .create_organization_invoice_payment_session(
+        "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(),
+        "pho_inv_7tn0tgten9ptznmjmzmkmnknnj".to_owned(),
+        None,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.CreateOrganizationInvoicePaymentSession(ctx, &photonapi.CreateOrganizationInvoicePaymentSessionParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+	InvoiceID: "pho_inv_7tn0tgten9ptznmjmzmkmnknnj",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 201
+{
+  "url": "https://example.com"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+<ParamField path="invoiceId" type={"string"} required>
+Invoice id.
+</ParamField>
+
+
+## Body
+
+<ParamField body="returnUrl" type={"string (uri)"}>
+URL to return the customer to after hosted payment completion when its origin is allowed.
+</ParamField>
+
+
+## Returns
+
+**`201`** Hosted payment or authentication URL for the invoice. BillingHostedSession
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="url" type={"string (uri)"} required>
+Hosted session URL. Direct the customer to this URL to complete the flow.
+</ResponseField>
+

@@ -6,7 +6,7 @@ description: "Change an organization member's role across all projects: updateOr
 
 `PATCH /v1/organizations/{organizationId}/members/{memberAccountId}`
 
-Changes an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+Changes an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.update_organization_member_role(input: UpdateOrganizationMe
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_organization_member_role(idempotency_key: String, organization_id: String, member_account_id: String, body: &types::UpdateOrganizationMemberRoleRequest).await -> Result<ResponseValue<types::UpdateOrganizationMemberRoleResponse>, Error<UpdateOrganizationMemberRoleError>>
+client.update_organization_member_role(organization_id: String, member_account_id: String, body: &types::UpdateOrganizationMemberRoleRequest).await -> Result<ResponseValue<types::UpdateOrganizationMemberRoleResponse>, Error<UpdateOrganizationMemberRoleError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -43,9 +43,6 @@ const result = await photon.organizations.updateOrganizationMemberRole({
     organizationId: "organizationId",
     memberAccountId: "memberAccountId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     expectedVersion: "199907994739909",
     role: "admin",
@@ -66,9 +63,6 @@ result = photon.organizations.update_organization_member_role(
             "organizationId": "organizationId",
             "memberAccountId": "memberAccountId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "expectedVersion": "199907994739909",
             "role": "admin",
@@ -86,7 +80,6 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_organization_member_role(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
         "memberAccountId".to_owned(),
         &serde_json::from_value(serde_json::json!({
@@ -118,7 +111,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.UpdateOrganizationMemberRole(ctx, &photonapi.UpdateOrganizationMemberRoleParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	MemberAccountID: "memberAccountId",
 	Body: body,
@@ -155,10 +147,6 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
-</ParamField>
-
 <ParamField path="organizationId" type={"string"} required>
 The organization's ID (pho_org_...).
 </ParamField>
@@ -183,7 +171,7 @@ The member's new role. Only the Owner can make someone an Admin.
 
 **`200`** Committed membership result; refresh the member list for current state. UpdateOrganizationMemberRoleResponse
 
-Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="accountId" type={"string"} required>
 

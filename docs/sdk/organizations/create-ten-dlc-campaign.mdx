@@ -212,11 +212,11 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="brandId" type={"string"} required>
-
+The brand the campaign is registered for.
 </ParamField>
 
 <ParamField path="organization_id" type={"string"} required>
-
+The organization that owns the brand.
 </ParamField>
 
 <ParamField header="Idempotency-Key" type={"string"} required>
@@ -227,55 +227,55 @@ Identifies one campaign mutation across retries. UUIDs are recommended.
 ## Body
 
 <ParamField body="description" type={"string"} required>
-
+What the campaign is for and what it sends, for the registry's reviewers. Age-restricted, direct-lending and other unsupported programs are refused.
 </ParamField>
 
 <ParamField body="embeddedLinkSample" type={"string (uri)"}>
-
+An example of a link the campaign's messages contain, as a public HTTPS URL. Required when embeddedLinks is true, and must be omitted when it is false.
 </ParamField>
 
 <ParamField body="embeddedLinks" type={"boolean"} required>
-
+Whether the campaign's messages contain links. It must be true when a sample message contains a URL.
 </ParamField>
 
 <ParamField body="embeddedPhoneNumbers" type={"boolean"} required>
-
+Whether the campaign's messages contain phone numbers. It must be true when a sample message contains one.
 </ParamField>
 
 <ParamField body="helpKeywords" type={"array of string"}>
-
+Keywords a recipient texts to get helpMessage. They must include HELP, and default to HELP when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
 </ParamField>
 
 <ParamField body="helpMessage" type={"string"}>
-
+The reply to a help keyword. When the campaign is created without it, it defaults to "&lt;displayName>: For help, email &lt;supportEmail>. Reply STOP to opt out.", with the brand's displayName and supportEmail.
 </ParamField>
 
 <ParamField body="messageFlow" type={"string"} required>
-
+How recipients opt in to the campaign's messages: where they sign up, what they do, and the consent text they see. A reviewer must be able to follow it.
 </ParamField>
 
 <ParamField body="name" type={"string"} required>
-
+Your label for the campaign, on one line. It is never sent to the registry, and it can be changed in any campaign status.
 </ParamField>
 
 <ParamField body="optInKeywords" type={"array of string"}>
-
+Keywords a recipient texts to subscribe. They must include START, and default to START, YES and SUBSCRIBE when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
 </ParamField>
 
 <ParamField body="optInMessage" type={"string"}>
-
+The reply to an opt-in keyword. When the campaign is created without it, it defaults to "&lt;displayName>: You are subscribed. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out.", with the brand's displayName.
 </ParamField>
 
 <ParamField body="optOutKeywords" type={"array of string"}>
-
+Keywords a recipient texts to unsubscribe. They must include STOP, UNSUBSCRIBE, CANCEL, END and QUIT, which are also the default when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
 </ParamField>
 
 <ParamField body="optOutMessage" type={"string"}>
-
+The reply to an opt-out keyword. When the campaign is created without it, it defaults to "You are unsubscribed and will receive no further messages."
 </ParamField>
 
 <ParamField body="privacyPolicyUrl" type={"string (uri)"} required>
-
+Public HTTPS URL of the privacy policy that covers the campaign's messages.
 </ParamField>
 
 <ParamField body="promotionCode" type={"string"}>
@@ -283,31 +283,31 @@ A promotion code for the monthly campaign fee. It is checked now, and one billin
 </ParamField>
 
 <ParamField body="sampleMessages" type={"array of string"} required>
-
+Examples of messages the campaign will send, each different and none of them placeholder text. Send at least as many as useCases has, and at least two.
 </ParamField>
 
 <ParamField body="subscriberHelp" type={"true"} required>
-
+Confirms that recipients who text a help keyword get help. Must be true.
 </ParamField>
 
 <ParamField body="subscriberOptIn" type={"true"} required>
-
+Confirms that recipients opt in before the campaign messages them. Must be true.
 </ParamField>
 
 <ParamField body="subscriberOptOut" type={"true"} required>
-
+Confirms that recipients can text an opt-out keyword to stop the messages. Must be true.
 </ParamField>
 
 <ParamField body="termsAndConditionsAccepted" type={"true"} required>
-
+Confirms that you accept the terms of 10DLC campaign registration. Must be true.
 </ParamField>
 
 <ParamField body="termsAndConditionsUrl" type={"string (uri)"} required>
-
+Public HTTPS URL of the terms and conditions for the campaign's messages.
 </ParamField>
 
 <ParamField body="useCases" type={"array of TenDlcCampaignUseCase"} required>
-
+What the campaign's messages are for, each named once, from listTenDlcCampaignUseCases.
 </ParamField>
 
 
@@ -315,7 +315,7 @@ A promotion code for the monthly campaign fee. It is checked now, and one billin
 
 **`202`** The request is awaiting registration settlement, or the campaign has started submission. CreateTenDlcCampaignResponse
 
-Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 **One of: TenDlcCampaignPending**
 
@@ -327,9 +327,153 @@ Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response c
 
 </ResponseField>
 
-**One of: TenDlcCampaignStarted**
+**One of: TenDlcCampaign**
 
-<ResponseField name="campaign" type={"TenDlcCampaign"} required>
+<ResponseField name="brandId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="capabilities" type={"TenDlcCampaignCapabilities"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="currentStep" type={"TenDlcCampaignCurrentStep | null"} required>
+The current or blocked step; null when no active step is known.
+</ResponseField>
+
+<ResponseField name="description" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="embeddedLinkSample" type={"string (uri) | null"} required>
+An example of a link the campaign's messages contain; null when the campaign has none.
+</ResponseField>
+
+<ResponseField name="embeddedLinks" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="embeddedPhoneNumbers" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="etag" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="failureReasons" type={"array of TenDlcCampaignFailureReason"} required>
+Photon review failure explanations. Empty when none are available for the current attempt.
+</ResponseField>
+
+<ResponseField name="hasUnsubmittedChanges" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="helpKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="helpMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="messageFlow" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="optInKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="optInMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="optOutKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="optOutMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="privacyPolicyUrl" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="readyAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="reviewRevision" type={"integer | null"} required>
+
+</ResponseField>
+
+<ResponseField name="revision" type={"integer"} required>
+
+</ResponseField>
+
+<ResponseField name="sampleMessages" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"TenDlcCampaignStatus"} required>
+Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
+</ResponseField>
+
+<ResponseField name="statusMessage" type={"string"} required>
+A plain-language explanation of the current campaign state.
+</ResponseField>
+
+<ResponseField name="statusReason" type={"TenDlcCampaignStatusReason"}>
+
+</ResponseField>
+
+<ResponseField name="submittedAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="submittedRevision" type={"integer | null"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberHelp" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberOptIn" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberOptOut" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="termsAndConditionsAccepted" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="termsAndConditionsUrl" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="useCases" type={"array of TenDlcCampaignUseCase"} required>
 
 </ResponseField>
 

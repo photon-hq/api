@@ -6,7 +6,7 @@ description: "Revoke project API key: revokeProjectApiKey in the TypeScript, Pyt
 
 `DELETE /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
-Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret.
+Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. A key whose managedBy is set is revoked only by that service and returns 409 API_KEY_MANAGED.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,17 +16,17 @@ photon.projects.revokeProjectApiKey(input: RevokeProjectApiKeyInput, options?: R
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.revoke_project_api_key(input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ProjectApiKeyResponse
+photon.projects.revoke_project_api_key(input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ApiKey
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.revoke_project_api_key(api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ProjectApiKeyResponse>, Error<RevokeProjectApiKeyError>>
+client.revoke_project_api_key(api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ApiKey>, Error<RevokeProjectApiKeyError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Projects.RevokeProjectApiKey(ctx context.Context, params *RevokeProjectApiKeyParams, opts ...RequestOption) (*ProjectApiKeyResponse, error)
+client.Projects.RevokeProjectApiKey(ctx context.Context, params *RevokeProjectApiKeyParams, opts ...RequestOption) (*ApiKey, error)
 ```
 </Tab>
 </Tabs>
@@ -102,19 +102,18 @@ _ = result
 <ResponseExample>
 ```json 200
 {
-  "apiKey": {
-    "apiKeyId": "string",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "createdByAccountId": "string",
-    "expiresAt": null,
-    "name": "string",
-    "permissions": [
-      "string"
-    ],
-    "permissionsUpdatedAt": null,
-    "projectId": "string",
-    "revokedAt": null
-  }
+  "apiKeyId": "string",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "createdByAccountId": "string",
+  "expiresAt": null,
+  "managedBy": null,
+  "name": "string",
+  "permissions": [
+    "string"
+  ],
+  "permissionsUpdatedAt": null,
+  "projectId": "string",
+  "revokedAt": null
 }
 ```
 
@@ -137,11 +136,47 @@ Project ID, prefixed with pho_prj_.
 
 ## Returns
 
-**`200`** The revoked key metadata. Repeated revocation is stable and never returns a secret. ProjectApiKeyResponse
+**`200`** The revoked key metadata. Repeated revocation is stable and never returns a secret. ApiKey
 
 Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="apiKey" type={"ApiKey"} required>
+<ResponseField name="apiKeyId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdByAccountId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this key, or null. A managed key can't be renamed, have its permissions updated or be revoked here; those requests return 409 API_KEY_MANAGED. It is always null on the key a create returns.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="permissions" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="permissionsUpdatedAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="revokedAt" type={"string (date-time) | null"} required>
 
 </ResponseField>
 

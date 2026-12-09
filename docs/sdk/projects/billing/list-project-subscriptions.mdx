@@ -6,7 +6,7 @@ description: "List project subscriptions: listProjectSubscriptions in the TypeSc
 
 `GET /v1/projects/{projectId}/billing/subscriptions`
 
-Lists the plan each of the selected project's categories holds, with its price and the payer's standing. It suits showing a project's plan wherever projects are listed; the billing overview adds billing periods, fixed charges, entitlements and usage.
+Lists a summary of each subscription the project holds, from low-latency snapshots: the plan held, the feature entitlements in effect, the payer's standing, and a scheduled plan change. For pricing, held fixed charges, coupons, and the billing period, read the subscription by id with getProjectSubscription. Requires project:read_usage.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.billing.listProjectSubscriptions({
   path: {
-    projectId: "projectId",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.billing.list_project_subscriptions(
     ListProjectSubscriptionsInput.model_validate({
         "path": {
-            "projectId": "projectId",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_project_subscriptions("projectId".to_owned())
+    .list_project_subscriptions("pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Billing.ListProjectSubscriptions(ctx, &photonapi.ListProjectSubscriptionsParams{
-	ProjectID: "projectId",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 })
 if err != nil {
 	return err
@@ -101,15 +101,21 @@ _ = result
 {
   "subscriptions": [
     {
-      "baseAmountCents": 0,
       "category": "string",
-      "categoryDisplayName": null,
-      "currency": "string",
-      "minimumCommitment": null,
-      "planCode": "string",
-      "planName": "string",
-      "status": "active",
-      "tierDisplayName": null
+      "entitlements": [
+        {
+          "featureKey": "string",
+          "value": "string"
+        }
+      ],
+      "id": "string",
+      "planId": "string",
+      "scheduledPlanChange": null,
+      "standing": "active",
+      "subject": {
+        "projectId": "string",
+        "type": "project"
+      }
     }
   ]
 }
@@ -130,12 +136,12 @@ The project being billed.
 
 ## Returns
 
-**`200`** The plan each category holds. ListProjectSubscriptionsResponse
+**`200`** Summaries of the subscriptions the project holds. ListProjectSubscriptionsResponse
 
 Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="subscriptions" type={"array of ProjectHeldPlan"} required>
-One entry per category that currently holds a subscription. Empty means none do — cancelled, or never opened.
+<ResponseField name="subscriptions" type={"array of BillingSubscriptionSummary"} required>
+Summaries of the subscriptions the project holds, one per category, ordered by category. Empty when none are held.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.

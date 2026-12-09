@@ -7,8 +7,8 @@
     "oauth2": {
       "flows": {
         "authorizationCode": {
-          "authorizationUrl": "https://auth.photon.codes/oauth2/authorize",
-          "tokenUrl": "https://auth.photon.codes/oauth2/token"
+          "authorizationUrl": "https://oauth.photon.codes/oauth2/auth",
+          "tokenUrl": "https://oauth.photon.codes/oauth2/token"
         }
       }
     }

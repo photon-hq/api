@@ -16,17 +16,17 @@ photon.organizations.triggerTenDlcBrandOtp(input: TriggerTenDlcBrandOtpInput, op
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TriggerTenDlcBrandOtpResponse
+photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.trigger_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TriggerTenDlcBrandOtpResponse>, Error<TriggerTenDlcBrandOtpError>>
+client.trigger_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<TriggerTenDlcBrandOtpError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Organizations.TriggerTenDlcBrandOtp(ctx context.Context, params *TriggerTenDlcBrandOtpParams, opts ...RequestOption) (*TriggerTenDlcBrandOtpResponse, error)
+client.Organizations.TriggerTenDlcBrandOtp(ctx context.Context, params *TriggerTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error)
 ```
 </Tab>
 </Tabs>
@@ -113,14 +113,12 @@ _ = result
 <ResponseExample>
 ```json 202
 {
-  "data": {
-    "attemptsRemaining": 0,
-    "brandId": "string",
-    "expiresAt": "2026-01-01T00:00:00.000Z",
-    "phoneLast4": "string",
-    "retryAfterSeconds": 0,
-    "status": "not_requested"
-  }
+  "attemptsRemaining": 0,
+  "brandId": "string",
+  "expiresAt": "2026-01-01T00:00:00.000Z",
+  "phoneLast4": "string",
+  "retryAfterSeconds": 0,
+  "status": "not_requested"
 }
 ```
 
@@ -147,11 +145,31 @@ The organization that owns the brand registration.
 
 ## Returns
 
-**`202`** OTP delivery was accepted. TriggerTenDlcBrandOtpResponse
+**`202`** OTP delivery was accepted. TenDlcBrandOtp
 
 Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="data" type={"TenDlcBrandOtp"} required>
+<ResponseField name="attemptsRemaining" type={"integer"}>
+
+</ResponseField>
+
+<ResponseField name="brandId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="phoneLast4" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="retryAfterSeconds" type={"integer"}>
+
+</ResponseField>
+
+<ResponseField name="status" type={"TenDlcBrandOtpStatus"} required>
 
 </ResponseField>
 

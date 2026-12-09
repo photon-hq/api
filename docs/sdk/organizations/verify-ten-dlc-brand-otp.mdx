@@ -16,17 +16,17 @@ photon.organizations.verifyTenDlcBrandOtp(input: VerifyTenDlcBrandOtpInput, opti
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.VerifyTenDlcBrandOtpResponse
+photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.verify_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::VerifyTenDlcBrandOtpResponse>, Error<VerifyTenDlcBrandOtpError>>
+client.verify_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<VerifyTenDlcBrandOtpError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Organizations.VerifyTenDlcBrandOtp(ctx context.Context, params *VerifyTenDlcBrandOtpParams, opts ...RequestOption) (*VerifyTenDlcBrandOtpResponse, error)
+client.Organizations.VerifyTenDlcBrandOtp(ctx context.Context, params *VerifyTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error)
 ```
 </Tab>
 </Tabs>
@@ -130,14 +130,12 @@ _ = result
 <ResponseExample>
 ```json 200
 {
-  "data": {
-    "attemptsRemaining": 0,
-    "brandId": "string",
-    "expiresAt": "2026-01-01T00:00:00.000Z",
-    "phoneLast4": "string",
-    "retryAfterSeconds": 0,
-    "status": "not_requested"
-  }
+  "attemptsRemaining": 0,
+  "brandId": "string",
+  "expiresAt": "2026-01-01T00:00:00.000Z",
+  "phoneLast4": "string",
+  "retryAfterSeconds": 0,
+  "status": "not_requested"
 }
 ```
 
@@ -171,11 +169,31 @@ The verification code sent by text message to the brand's phone.
 
 ## Returns
 
-**`200`** The updated redacted OTP status. VerifyTenDlcBrandOtpResponse
+**`200`** The updated redacted OTP status. TenDlcBrandOtp
 
 Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="data" type={"TenDlcBrandOtp"} required>
+<ResponseField name="attemptsRemaining" type={"integer"}>
+
+</ResponseField>
+
+<ResponseField name="brandId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="phoneLast4" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="retryAfterSeconds" type={"integer"}>
+
+</ResponseField>
+
+<ResponseField name="status" type={"TenDlcBrandOtpStatus"} required>
 
 </ResponseField>
 

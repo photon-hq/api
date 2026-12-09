@@ -505,6 +505,8 @@ function rustArgument(document: JsonObject, operation: ManifestOperation, inputs
     return `&UploadFile::new(${JSON.stringify(inputs.body.value)}, ${JSON.stringify(inputs.body.mediaType)}).filename(${JSON.stringify(FILE_NAME)})`;
   }
   if (argument.name === "body") {
+    // An optional body is not a required input: the sample leaves it out, as the other languages do.
+    if (!inputs.body && /^Option</.test(argument.type)) return "None";
     assert(inputs.body, `${operation.operationId}: Rust takes a body the contract does not require`);
     if (inputs.body.binary) return `&${JSON.stringify(inputs.body.value)}.into()`;
     return `&serde_json::from_value(serde_json::json!(${rustJson(inputs.body.value, "        ")}))?`;

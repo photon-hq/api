@@ -6,7 +6,7 @@ description: "Update project: updateProject in the TypeScript, Python, Rust and 
 
 `PATCH /v1/projects/{projectId}`
 
-Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted.
+Updates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -126,6 +126,7 @@ _ = result
   "billingInitialization": "pending",
   "createdAt": "2026-01-01T00:00:00.000Z",
   "deletedAt": null,
+  "managedBy": null,
   "name": "string",
   "organizationId": "string",
   "projectId": "string",
@@ -153,6 +154,10 @@ Project ID, prefixed with pho_prj_.
 Display name, 1 to 256 characters after trimming.
 </ParamField>
 
+<ParamField body="slug" type={"string"}>
+Project's globally unique handle: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Optional on create: when omitted, it is derived from name, with a short suffix when that is taken. When sent, it is stored exactly as sent, never rewritten; a reserved slug returns 400 INVALID_ARGUMENT, and one another live project holds returns 409 SLUG_TAKEN. It can be changed later; the old slug is freed at once and does not redirect, and a deleted project's slug is freed too.
+</ParamField>
+
 
 ## Returns
 
@@ -174,6 +179,10 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 
 <ResponseField name="deletedAt" type={"string (date-time) | null"} required>
 
+</ResponseField>
+
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
 </ResponseField>
 
 <ResponseField name="name" type={"string"} required>

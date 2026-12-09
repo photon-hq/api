@@ -148,8 +148,6 @@ Most recently issued refresh token. Required for a refresh grant; replace it wit
 
 **`200`** Token pair (snake_case OAuth wire format). Body (form-encoded or JSON): grant_type=urn:ietf:params:oauth:grant-type:device_code with device_code, or grant_type=refresh_token with refresh_token. Refresh tokens rotate on every grant — always store the new one. DeviceTokenResponse
 
-Headers: `Idempotent-Replayed`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
-
 <ResponseField name="access_token" type={"string"} required>
 Bearer access token for authenticated Photon API requests.
 </ResponseField>

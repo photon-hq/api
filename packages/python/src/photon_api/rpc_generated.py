@@ -15,14 +15,14 @@ from .uploads import UploadFile
 class AcceptOrganizationInvitationHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class AcceptOrganizationInvitationInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.AcceptOrganizationInvitationRequest
-    headers: AcceptOrganizationInvitationHeader
+    headers: AcceptOrganizationInvitationHeader | None = None
 
 
 class AssignSmsLineCampaignPath(BaseModel):
@@ -88,35 +88,35 @@ class CancelSsoSubscriptionPath(BaseModel):
 class CancelSsoSubscriptionHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CancelSsoSubscriptionInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: CancelSsoSubscriptionPath
-    headers: CancelSsoSubscriptionHeader
+    headers: CancelSsoSubscriptionHeader | None = None
 
 
-class ChangePlanPath(BaseModel):
+class ChangeProjectSubscriptionPlanPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    organization_id: str = Field(alias="organizationId")
     project_id: str = Field(alias="projectId")
+    subscription_id: str = Field(alias="subscriptionId")
 
 
-class ChangePlanHeader(BaseModel):
+class ChangeProjectSubscriptionPlanHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
-class ChangePlanInput(BaseModel):
+class ChangeProjectSubscriptionPlanInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    body: models.ChangePlanRequest
-    path: ChangePlanPath
-    headers: ChangePlanHeader | None = None
+    body: models.ChangeProjectSubscriptionPlanRequest
+    path: ChangeProjectSubscriptionPlanPath
+    headers: ChangeProjectSubscriptionPlanHeader | None = None
 
 
 class CheckOrganizationDeletionPath(BaseModel):
@@ -156,31 +156,17 @@ class CloseOrganizationPath(BaseModel):
     organization_id: str = Field(alias="organizationId")
 
 
-class CloseOrganizationHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class CloseOrganizationInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.CloseOrganizationRequest
     path: CloseOrganizationPath
-    headers: CloseOrganizationHeader
-
-
-class CommitAccountProfilePictureHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
 
 
 class CommitAccountProfilePictureInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.CommitAccountProfilePictureRequest
-    headers: CommitAccountProfilePictureHeader
 
 
 class CommitAgentProfileAvatarPath(BaseModel):
@@ -205,7 +191,7 @@ class CommitOrganizationAvatarPath(BaseModel):
 class CommitOrganizationAvatarHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CommitOrganizationAvatarInput(BaseModel):
@@ -213,7 +199,7 @@ class CommitOrganizationAvatarInput(BaseModel):
 
     body: models.CommitOrganizationAvatarRequest
     path: CommitOrganizationAvatarPath
-    headers: CommitOrganizationAvatarHeader
+    headers: CommitOrganizationAvatarHeader | None = None
 
 
 class ConfigureVoiceProfileOutboundPath(BaseModel):
@@ -450,14 +436,14 @@ class CreateAccountProfilePictureUploadInput(BaseModel):
 class CreateAccountServiceKeyHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateAccountServiceKeyInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.CreateAccountServiceKeyRequest
-    headers: CreateAccountServiceKeyHeader
+    headers: CreateAccountServiceKeyHeader | None = None
 
 
 class CreateAgentProfileAvatarUploadPath(BaseModel):
@@ -489,14 +475,14 @@ class CreateDefaultVoiceProfileInput(BaseModel):
 class CreateOrganizationHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateOrganizationInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.CreateOrganizationRequest
-    headers: CreateOrganizationHeader
+    headers: CreateOrganizationHeader | None = None
 
 
 class CreateOrganizationAvatarUploadPath(BaseModel):
@@ -521,7 +507,7 @@ class CreateOrganizationInvitationPath(BaseModel):
 class CreateOrganizationInvitationHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateOrganizationInvitationInput(BaseModel):
@@ -529,7 +515,21 @@ class CreateOrganizationInvitationInput(BaseModel):
 
     body: models.CreateOrganizationInvitationRequest
     path: CreateOrganizationInvitationPath
-    headers: CreateOrganizationInvitationHeader
+    headers: CreateOrganizationInvitationHeader | None = None
+
+
+class CreateOrganizationInvoicePaymentSessionPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+    invoice_id: str = Field(alias="invoiceId")
+
+
+class CreateOrganizationInvoicePaymentSessionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.BillingInvoicePaymentSessionRequest | None = None
+    path: CreateOrganizationInvoicePaymentSessionPath
 
 
 class CreateOrganizationOauthClientPath(BaseModel):
@@ -552,23 +552,23 @@ class CreateOrganizationOauthClientInput(BaseModel):
     headers: CreateOrganizationOauthClientHeader | None = None
 
 
-class CreateOrganizationPaymentMethodCheckoutPath(BaseModel):
+class CreateOrganizationPaymentMethodSessionPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     organization_id: str = Field(alias="organizationId")
 
 
-class CreateOrganizationPaymentMethodCheckoutHeader(BaseModel):
+class CreateOrganizationPaymentMethodSessionHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
-class CreateOrganizationPaymentMethodCheckoutInput(BaseModel):
+class CreateOrganizationPaymentMethodSessionInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    path: CreateOrganizationPaymentMethodCheckoutPath
-    headers: CreateOrganizationPaymentMethodCheckoutHeader | None = None
+    path: CreateOrganizationPaymentMethodSessionPath
+    headers: CreateOrganizationPaymentMethodSessionHeader | None = None
 
 
 class CreateOrganizationSsoPortalLinkPath(BaseModel):
@@ -666,7 +666,7 @@ class CreateServiceIdentityPath(BaseModel):
 class CreateServiceIdentityHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class CreateServiceIdentityInput(BaseModel):
@@ -674,7 +674,7 @@ class CreateServiceIdentityInput(BaseModel):
 
     body: models.CreateServiceIdentityRequest
     path: CreateServiceIdentityPath
-    headers: CreateServiceIdentityHeader
+    headers: CreateServiceIdentityHeader | None = None
 
 
 class CreateServiceIdentityApiKeyPath(BaseModel):
@@ -1003,7 +1003,7 @@ class DisableOrganizationSsoPath(BaseModel):
 class DisableOrganizationSsoHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class DisableOrganizationSsoInput(BaseModel):
@@ -1011,7 +1011,7 @@ class DisableOrganizationSsoInput(BaseModel):
 
     body: models.DisableOrganizationSsoRequest
     path: DisableOrganizationSsoPath
-    headers: DisableOrganizationSsoHeader
+    headers: DisableOrganizationSsoHeader | None = None
 
 
 class DisconnectWhatsappBusinessAccountPath(BaseModel):
@@ -1068,29 +1068,16 @@ class GetAttachmentInput(BaseModel):
     path: GetAttachmentPath
 
 
-class GetBillingOperationPath(BaseModel):
+class GetBillingPlanPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    project_id: str = Field(alias="projectId")
-    operation_id: str = Field(alias="operationId")
+    plan_id: str = Field(alias="planId")
 
 
-class GetBillingOperationInput(BaseModel):
+class GetBillingPlanInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    path: GetBillingOperationPath
-
-
-class GetBillingOverviewPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    project_id: str = Field(alias="projectId")
-
-
-class GetBillingOverviewInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    path: GetBillingOverviewPath
+    path: GetBillingPlanPath
 
 
 class GetCurrentOrganizationInput(BaseModel):
@@ -1134,19 +1121,6 @@ class GetDeveloperTraceInput(BaseModel):
     path: GetDeveloperTracePath
 
 
-class GetEffectiveTermsPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    organization_id: str = Field(alias="organizationId")
-    project_id: str = Field(alias="projectId")
-
-
-class GetEffectiveTermsInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    path: GetEffectiveTermsPath
-
-
 class GetEmailDeliveryMetricsPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -1180,6 +1154,37 @@ class GetEmailSendingPoliciesInput(BaseModel):
     path: GetEmailSendingPoliciesPath
 
 
+class GetEventQuerySchemaPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+
+
+class GetEventQuerySchemaInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetEventQuerySchemaPath
+
+
+class GetEventTypeSchemaPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    event_type: str = Field(alias="eventType")
+
+
+class GetEventTypeSchemaQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    api_version: str | MISSING = Field(default=MISSING, alias="apiVersion")
+
+
+class GetEventTypeSchemaInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetEventTypeSchemaPath
+    query: GetEventTypeSchemaQuery | None = None
+
+
 class GetMessagePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -1198,30 +1203,6 @@ class GetMessageInput(BaseModel):
 
     path: GetMessagePath
     headers: GetMessageHeader | None = None
-
-
-class GetMessageMetricsBackfillPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    project_id: str = Field(alias="projectId")
-
-
-class GetMessageMetricsBackfillInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    path: GetMessageMetricsBackfillPath
-
-
-class GetMessageMetricsSqlSchemaPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    project_id: str = Field(alias="projectId")
-
-
-class GetMessageMetricsSqlSchemaInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    path: GetMessageMetricsSqlSchemaPath
 
 
 class GetOAuthGrantPath(BaseModel):
@@ -1261,16 +1242,65 @@ class GetOrganizationInput(BaseModel):
     path: GetOrganizationPath
 
 
-class GetOrganizationBillingOverviewPath(BaseModel):
+class GetOrganizationBillingAccountPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     organization_id: str = Field(alias="organizationId")
 
 
-class GetOrganizationBillingOverviewInput(BaseModel):
+class GetOrganizationBillingAccountInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    path: GetOrganizationBillingOverviewPath
+    path: GetOrganizationBillingAccountPath
+
+
+class GetOrganizationBillingContactPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+
+
+class GetOrganizationBillingContactInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetOrganizationBillingContactPath
+
+
+class GetOrganizationBillingCurrentPeriodPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+
+
+class GetOrganizationBillingCurrentPeriodInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetOrganizationBillingCurrentPeriodPath
+
+
+class GetOrganizationBillingDetailsPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+
+
+class GetOrganizationBillingDetailsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetOrganizationBillingDetailsPath
+
+
+class GetOrganizationBillingOperationPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+    operation_id: str = Field(alias="operationId")
+
+
+class GetOrganizationBillingOperationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetOrganizationBillingOperationPath
 
 
 class GetOrganizationConnectionStatusPath(BaseModel):
@@ -1295,6 +1325,19 @@ class GetOrganizationCreditInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: GetOrganizationCreditPath
+
+
+class GetOrganizationInvoicePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+    invoice_id: str = Field(alias="invoiceId")
+
+
+class GetOrganizationInvoiceInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetOrganizationInvoicePath
 
 
 class GetOrganizationOauthClientPath(BaseModel):
@@ -1334,16 +1377,16 @@ class GetOrganizationSsoConfigurationInput(BaseModel):
     path: GetOrganizationSsoConfigurationPath
 
 
-class GetOrganizationTermsPath(BaseModel):
+class GetOrganizationSubscriptionPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     organization_id: str = Field(alias="organizationId")
 
 
-class GetOrganizationTermsInput(BaseModel):
+class GetOrganizationSubscriptionInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    path: GetOrganizationTermsPath
+    path: GetOrganizationSubscriptionPath
 
 
 class GetProjectPath(BaseModel):
@@ -1356,6 +1399,51 @@ class GetProjectInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: GetProjectPath
+
+
+class GetProjectApiKeyPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    api_key_id: str = Field(alias="apiKeyId")
+    project_id: str = Field(alias="projectId")
+
+
+class GetProjectApiKeyInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetProjectApiKeyPath
+
+
+class GetProjectBillingOperationPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+    operation_id: str = Field(alias="operationId")
+
+
+class GetProjectBillingOperationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetProjectBillingOperationPath
+
+
+class GetProjectBillingUsagePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+
+
+class GetProjectBillingUsageQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    category: str | MISSING = Field(default=MISSING, alias="category")
+
+
+class GetProjectBillingUsageInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetProjectBillingUsagePath
+    query: GetProjectBillingUsageQuery | None = None
 
 
 class GetProjectClosureStatusPath(BaseModel):
@@ -1387,6 +1475,19 @@ class GetProjectImessagePlatformInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: GetProjectImessagePlatformPath
+
+
+class GetProjectSubscriptionPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+    subscription_id: str = Field(alias="subscriptionId")
+
+
+class GetProjectSubscriptionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetProjectSubscriptionPath
 
 
 class GetProjectWhatsappPlatformPath(BaseModel):
@@ -1671,7 +1772,7 @@ class LeaveOrganizationPath(BaseModel):
 class LeaveOrganizationHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class LeaveOrganizationInput(BaseModel):
@@ -1679,7 +1780,7 @@ class LeaveOrganizationInput(BaseModel):
 
     body: models.LeaveOrganizationRequest
     path: LeaveOrganizationPath
-    headers: LeaveOrganizationHeader
+    headers: LeaveOrganizationHeader | None = None
 
 
 class ListAccountServiceKeysInput(BaseModel):
@@ -1712,37 +1813,16 @@ class ListAttachmentsInput(BaseModel):
     query: ListAttachmentsQuery | None = None
 
 
-class ListBillingPlansPath(BaseModel):
+class ListBillingPlansQuery(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    project_id: str = Field(alias="projectId")
+    category: str | MISSING = Field(default=MISSING, alias="category")
 
 
 class ListBillingPlansInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    path: ListBillingPlansPath
-
-
-class ListCreditActivityPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    organization_id: str = Field(alias="organizationId")
-
-
-class ListCreditActivityQuery(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    page: int | MISSING = Field(default=MISSING, alias="page")
-    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
-    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
-
-
-class ListCreditActivityInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    path: ListCreditActivityPath
-    query: ListCreditActivityQuery | None = None
+    query: ListBillingPlansQuery | None = None
 
 
 class ListDeveloperOtelLogsPath(BaseModel):
@@ -1761,8 +1841,8 @@ class ListDeveloperOtelLogsQuery(BaseModel):
     body_contains: str | MISSING = Field(default=MISSING, alias="bodyContains")
     trace_id: str | MISSING = Field(default=MISSING, alias="traceId")
     span_id: str | MISSING = Field(default=MISSING, alias="spanId")
-    limit: int | MISSING = Field(default=MISSING, alias="limit")
-    offset: int | MISSING = Field(default=MISSING, alias="offset")
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
 
 
 class ListDeveloperOtelLogsInput(BaseModel):
@@ -1794,8 +1874,8 @@ class ListDeveloperTracesQuery(BaseModel):
     status: models.ListDeveloperTracesStatusParam | MISSING = Field(default=MISSING, alias="status")
     type: models.ListDeveloperTracesTypeParam | MISSING = Field(default=MISSING, alias="type")
     minimum_duration_ms: int | MISSING = Field(default=MISSING, alias="minimumDurationMs")
-    limit: int | MISSING = Field(default=MISSING, alias="limit")
-    offset: int | MISSING = Field(default=MISSING, alias="offset")
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
 
 
 class ListDeveloperTracesInput(BaseModel):
@@ -1825,6 +1905,18 @@ class ListEmailRecommendationsInput(BaseModel):
     query: ListEmailRecommendationsQuery | None = None
 
 
+class ListEventTypesQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    api_version: str | MISSING = Field(default=MISSING, alias="apiVersion")
+
+
+class ListEventTypesInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    query: ListEventTypesQuery | None = None
+
+
 class ListFilteredVerificationCodesPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -1848,29 +1940,6 @@ class ListFilteredVerificationCodesInput(BaseModel):
 
     path: ListFilteredVerificationCodesPath
     query: ListFilteredVerificationCodesQuery | None = None
-
-
-class ListInvoicesPath(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    organization_id: str = Field(alias="organizationId")
-
-
-class ListInvoicesQuery(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    cursor: str | MISSING = Field(default=MISSING, alias="cursor")
-    limit: int | MISSING = Field(default=MISSING, alias="limit")
-    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
-    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
-    subject: models.ListInvoicesSubjectParam | MISSING = Field(default=MISSING, alias="subject")
-
-
-class ListInvoicesInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    path: ListInvoicesPath
-    query: ListInvoicesQuery | None = None
 
 
 class ListMessagesPath(BaseModel):
@@ -1977,16 +2046,65 @@ class ListOperationsInput(BaseModel):
     query: ListOperationsQuery | None = None
 
 
+class ListOrganizationCreditTransactionsPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+
+
+class ListOrganizationCreditTransactionsQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+
+
+class ListOrganizationCreditTransactionsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: ListOrganizationCreditTransactionsPath
+    query: ListOrganizationCreditTransactionsQuery | None = None
+
+
 class ListOrganizationInvitationsPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     organization_id: str = Field(alias="organizationId")
 
 
+class ListOrganizationInvitationsQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+
+
 class ListOrganizationInvitationsInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: ListOrganizationInvitationsPath
+    query: ListOrganizationInvitationsQuery | None = None
+
+
+class ListOrganizationInvoicesPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+
+
+class ListOrganizationInvoicesQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+    subject: models.ListInvoicesSubjectParam | MISSING = Field(default=MISSING, alias="subject")
+
+
+class ListOrganizationInvoicesInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: ListOrganizationInvoicesPath
+    query: ListOrganizationInvoicesQuery | None = None
 
 
 class ListOrganizationMembersPath(BaseModel):
@@ -1995,10 +2113,18 @@ class ListOrganizationMembersPath(BaseModel):
     organization_id: str = Field(alias="organizationId")
 
 
+class ListOrganizationMembersQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+
+
 class ListOrganizationMembersInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: ListOrganizationMembersPath
+    query: ListOrganizationMembersQuery | None = None
 
 
 class ListOrganizationOauthClientsPath(BaseModel):
@@ -2013,8 +2139,38 @@ class ListOrganizationOauthClientsInput(BaseModel):
     path: ListOrganizationOauthClientsPath
 
 
+class ListOrganizationPaymentActionsPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+
+
+class ListOrganizationPaymentActionsQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+    subject: str | MISSING = Field(default=MISSING, alias="subject")
+
+
+class ListOrganizationPaymentActionsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: ListOrganizationPaymentActionsPath
+    query: ListOrganizationPaymentActionsQuery | None = None
+
+
+class ListOrganizationsQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+
+
 class ListOrganizationsInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    query: ListOrganizationsQuery | None = None
 
 
 class ListProjectApiKeysPath(BaseModel):
@@ -2131,10 +2287,18 @@ class ListServiceIdentitiesPath(BaseModel):
     organization_id: str = Field(alias="organizationId")
 
 
+class ListServiceIdentitiesQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
+
+
 class ListServiceIdentitiesInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: ListServiceIdentitiesPath
+    query: ListServiceIdentitiesQuery | None = None
 
 
 class ListServiceIdentityCredentialsPath(BaseModel):
@@ -2273,8 +2437,8 @@ class ListTenDlcCampaignsQuery(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     brand_id: str | MISSING = Field(default=MISSING, alias="brandId")
-    cursor: str | MISSING = Field(default=MISSING, alias="cursor")
-    limit: int | MISSING = Field(default=MISSING, alias="limit")
+    page_size: int | MISSING = Field(default=MISSING, alias="pageSize")
+    page_token: str | MISSING = Field(default=MISSING, alias="pageToken")
     status: models.ListTenDlcCampaignsStatusParam | MISSING = Field(default=MISSING, alias="status")
     use_cases: str | MISSING = Field(default=MISSING, alias="useCases")
 
@@ -2481,17 +2645,17 @@ class MarkMessageReadInput(BaseModel):
     headers: MarkMessageReadHeader | None = None
 
 
-class PreviewOrganizationChangePath(BaseModel):
+class PreviewOrganizationBillingChangePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     organization_id: str = Field(alias="organizationId")
 
 
-class PreviewOrganizationChangeInput(BaseModel):
+class PreviewOrganizationBillingChangeInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    body: models.PreviewOrganizationChangeRequest
-    path: PreviewOrganizationChangePath
+    body: models.OrganizationBillingPreviewRequest
+    path: PreviewOrganizationBillingChangePath
 
 
 class PreviewOrganizationInvitationInput(BaseModel):
@@ -2500,18 +2664,17 @@ class PreviewOrganizationInvitationInput(BaseModel):
     body: models.PreviewOrganizationInvitationRequest
 
 
-class PreviewProjectChangePath(BaseModel):
+class PreviewProjectBillingChangePath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    organization_id: str = Field(alias="organizationId")
     project_id: str = Field(alias="projectId")
 
 
-class PreviewProjectChangeInput(BaseModel):
+class PreviewProjectBillingChangeInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    body: models.PreviewProjectChangeRequest
-    path: PreviewProjectChangePath
+    body: models.ProjectBillingPreviewRequest
+    path: PreviewProjectBillingChangePath
 
 
 class ProvisionImessageDedicatedLinePath(BaseModel):
@@ -2574,17 +2737,30 @@ class PurchaseSmsNumberInput(BaseModel):
     headers: PurchaseSmsNumberHeader | None = None
 
 
-class QueryMessageMetricsPath(BaseModel):
+class QueryDeveloperOtelPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     project_id: str = Field(alias="projectId")
 
 
-class QueryMessageMetricsInput(BaseModel):
+class QueryDeveloperOtelInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.ClickHouseSqlQueryRequest
-    path: QueryMessageMetricsPath
+    path: QueryDeveloperOtelPath
+
+
+class QueryEventsPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+
+
+class QueryEventsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.ClickHouseSqlQueryRequest
+    path: QueryEventsPath
 
 
 class RefreshOrganizationSsoConnectionPath(BaseModel):
@@ -2670,18 +2846,11 @@ class RemoveOrganizationAvatarPath(BaseModel):
     organization_id: str = Field(alias="organizationId")
 
 
-class RemoveOrganizationAvatarHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class RemoveOrganizationAvatarInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.RemoveOrganizationAvatarRequest
     path: RemoveOrganizationAvatarPath
-    headers: RemoveOrganizationAvatarHeader
 
 
 class RemoveOrganizationMemberPath(BaseModel):
@@ -2691,18 +2860,11 @@ class RemoveOrganizationMemberPath(BaseModel):
     member_account_id: str = Field(alias="memberAccountId")
 
 
-class RemoveOrganizationMemberHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class RemoveOrganizationMemberInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.RemoveOrganizationMemberRequest
     path: RemoveOrganizationMemberPath
-    headers: RemoveOrganizationMemberHeader
 
 
 class ReplaceVoiceProfileInboundPath(BaseModel):
@@ -2729,26 +2891,18 @@ class ResendOrganizationInvitationPath(BaseModel):
 class ResendOrganizationInvitationHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class ResendOrganizationInvitationInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: ResendOrganizationInvitationPath
-    headers: ResendOrganizationInvitationHeader
-
-
-class ResetAccountProfilePictureHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    headers: ResendOrganizationInvitationHeader | None = None
 
 
 class ResetAccountProfilePictureInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    headers: ResetAccountProfilePictureHeader
 
 
 class ResetAgentProfileAvatarPath(BaseModel):
@@ -2774,6 +2928,7 @@ class ResubmitTenDlcCampaignHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     idempotency_key: str = Field(alias="Idempotency-Key")
+    if_match: str = Field(alias="If-Match")
 
 
 class ResubmitTenDlcCampaignInput(BaseModel):
@@ -2816,17 +2971,10 @@ class RevokeAccountServiceKeyPath(BaseModel):
     service_key_id: str = Field(alias="serviceKeyId")
 
 
-class RevokeAccountServiceKeyHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class RevokeAccountServiceKeyInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: RevokeAccountServiceKeyPath
-    headers: RevokeAccountServiceKeyHeader
 
 
 class RevokeOAuthGrantPath(BaseModel):
@@ -2851,14 +2999,14 @@ class RevokeOrganizationInvitationPath(BaseModel):
 class RevokeOrganizationInvitationHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class RevokeOrganizationInvitationInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     path: RevokeOrganizationInvitationPath
-    headers: RevokeOrganizationInvitationHeader
+    headers: RevokeOrganizationInvitationHeader | None = None
 
 
 class RevokeOrganizationOauthClientPreviousSecretPath(BaseModel):
@@ -2925,7 +3073,7 @@ class RotateOrganizationOauthClientSecretPath(BaseModel):
 class RotateOrganizationOauthClientSecretHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
     if_match: str | MISSING = Field(default=MISSING, alias="if-match")
 
 
@@ -2934,7 +3082,7 @@ class RotateOrganizationOauthClientSecretInput(BaseModel):
 
     body: models.RotateOrganizationOauthClientSecretRequest
     path: RotateOrganizationOauthClientSecretPath
-    headers: RotateOrganizationOauthClientSecretHeader
+    headers: RotateOrganizationOauthClientSecretHeader | None = None
 
 
 class RotateServiceIdentityCredentialSecretPath(BaseModel):
@@ -2948,7 +3096,7 @@ class RotateServiceIdentityCredentialSecretPath(BaseModel):
 class RotateServiceIdentityCredentialSecretHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
     if_match: str | MISSING = Field(default=MISSING, alias="if-match")
 
 
@@ -2957,7 +3105,7 @@ class RotateServiceIdentityCredentialSecretInput(BaseModel):
 
     body: models.RotateServiceIdentityCredentialSecretRequest
     path: RotateServiceIdentityCredentialSecretPath
-    headers: RotateServiceIdentityCredentialSecretHeader
+    headers: RotateServiceIdentityCredentialSecretHeader | None = None
 
 
 class RotateVoiceProfileOutboundCredentialPath(BaseModel):
@@ -3022,6 +3170,19 @@ class SendMessageInput(BaseModel):
     headers: SendMessageHeader | None = None
 
 
+class SetOrganizationBillingContactPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+
+
+class SetOrganizationBillingContactInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.SetOrganizationBillingContactRequest
+    path: SetOrganizationBillingContactPath
+
+
 class SetSpaceTypingPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -3059,7 +3220,7 @@ class SubscribeSsoPath(BaseModel):
 class SubscribeSsoHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class SubscribeSsoInput(BaseModel):
@@ -3067,7 +3228,7 @@ class SubscribeSsoInput(BaseModel):
 
     body: models.SubscribeSsoRequest
     path: SubscribeSsoPath
-    headers: SubscribeSsoHeader
+    headers: SubscribeSsoHeader | None = None
 
 
 class TransferOrganizationOwnershipPath(BaseModel):
@@ -3079,7 +3240,7 @@ class TransferOrganizationOwnershipPath(BaseModel):
 class TransferOrganizationOwnershipHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    idempotency_key: str = Field(alias="Idempotency-Key")
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
 
 
 class TransferOrganizationOwnershipInput(BaseModel):
@@ -3087,7 +3248,7 @@ class TransferOrganizationOwnershipInput(BaseModel):
 
     body: models.TransferOrganizationOwnershipRequest
     path: TransferOrganizationOwnershipPath
-    headers: TransferOrganizationOwnershipHeader
+    headers: TransferOrganizationOwnershipHeader | None = None
 
 
 class TriggerTenDlcBrandOtpPath(BaseModel):
@@ -3150,17 +3311,10 @@ class UnassignVoiceLineProfileInput(BaseModel):
     query: UnassignVoiceLineProfileQuery
 
 
-class UpdateAccountHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class UpdateAccountInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.UpdateAccountRequest
-    headers: UpdateAccountHeader
 
 
 class UpdateAgentProfilePath(BaseModel):
@@ -3208,18 +3362,24 @@ class UpdateOrganizationPath(BaseModel):
     organization_id: str = Field(alias="organizationId")
 
 
-class UpdateOrganizationHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class UpdateOrganizationInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.UpdateOrganizationRequest
     path: UpdateOrganizationPath
-    headers: UpdateOrganizationHeader
+
+
+class UpdateOrganizationBillingDetailsPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    organization_id: str = Field(alias="organizationId")
+
+
+class UpdateOrganizationBillingDetailsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.UpdateOrganizationBillingDetailsRequest
+    path: UpdateOrganizationBillingDetailsPath
 
 
 class UpdateOrganizationMemberRolePath(BaseModel):
@@ -3229,18 +3389,11 @@ class UpdateOrganizationMemberRolePath(BaseModel):
     member_account_id: str = Field(alias="memberAccountId")
 
 
-class UpdateOrganizationMemberRoleHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class UpdateOrganizationMemberRoleInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.UpdateOrganizationMemberRoleRequest
     path: UpdateOrganizationMemberRolePath
-    headers: UpdateOrganizationMemberRoleHeader
 
 
 class UpdateOrganizationOauthClientPath(BaseModel):
@@ -3311,18 +3464,11 @@ class UpdateServiceIdentityPath(BaseModel):
     service_identity_id: str = Field(alias="serviceIdentityId")
 
 
-class UpdateServiceIdentityHeader(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    idempotency_key: str = Field(alias="Idempotency-Key")
-
-
 class UpdateServiceIdentityInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.UpdateServiceIdentityRequest
     path: UpdateServiceIdentityPath
-    headers: UpdateServiceIdentityHeader
 
 
 class UpdateTenDlcBrandPath(BaseModel):
@@ -3357,6 +3503,7 @@ class UpdateTenDlcCampaignHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     idempotency_key: str = Field(alias="Idempotency-Key")
+    if_match: str = Field(alias="If-Match")
 
 
 class UpdateTenDlcCampaignInput(BaseModel):
@@ -3470,7 +3617,7 @@ _OP_ACCEPT_ORGANIZATION_INVITATION = OperationSpec(
     method="POST",
     path="/v1/organizations/invitations/accept",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -3551,7 +3698,7 @@ _OP_CANCEL_SSO_SUBSCRIPTION = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/sso/subscription/cancel",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     accept_media_types=(
         "application/json",
@@ -3562,10 +3709,10 @@ _OP_CANCEL_SSO_SUBSCRIPTION = OperationSpec(
     },
 )
 
-_OP_CHANGE_PLAN = OperationSpec(
-    operation_id="changePlan",
+_OP_CHANGE_PROJECT_SUBSCRIPTION_PLAN = OperationSpec(
+    operation_id="changeProjectSubscriptionPlan",
     method="POST",
-    path="/v1/organizations/{organizationId}/billing/projects/{projectId}/purchase",
+    path="/v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan",
     safe=False,
     idempotency_key_required=False,
     idempotent=True,
@@ -3575,8 +3722,7 @@ _OP_CHANGE_PLAN = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.TerminalBillingOperation),
-        "202": TypeAdapter(models.PendingBillingOperation),
+        "202": TypeAdapter(models.BillingOperation),
     },
 )
 
@@ -3615,8 +3761,7 @@ _OP_CLOSE_ORGANIZATION = OperationSpec(
     method="DELETE",
     path="/v1/organizations/{organizationId}",
     safe=False,
-    idempotency_key_required=True,
-    idempotent=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=("application/problem+json",),
     success_responses={
@@ -3629,8 +3774,7 @@ _OP_COMMIT_ACCOUNT_PROFILE_PICTURE = OperationSpec(
     method="PUT",
     path="/v1/account/profile-picture",
     safe=False,
-    idempotency_key_required=True,
-    idempotent=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -3662,7 +3806,7 @@ _OP_COMMIT_ORGANIZATION_AVATAR = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/avatar/commit",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -3837,7 +3981,7 @@ _OP_CREATE_ACCOUNT_SERVICE_KEY = OperationSpec(
     method="POST",
     path="/v1/account/service-keys",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -3887,7 +4031,7 @@ _OP_CREATE_ORGANIZATION = OperationSpec(
     method="POST",
     path="/v1/organizations",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -3920,7 +4064,7 @@ _OP_CREATE_ORGANIZATION_INVITATION = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/invitations",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -3929,6 +4073,22 @@ _OP_CREATE_ORGANIZATION_INVITATION = OperationSpec(
     ),
     success_responses={
         "201": TypeAdapter(models.CreateOrganizationInvitationResponse),
+    },
+)
+
+_OP_CREATE_ORGANIZATION_INVOICE_PAYMENT_SESSION = OperationSpec(
+    operation_id="createOrganizationInvoicePaymentSession",
+    method="POST",
+    path="/v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions",
+    safe=False,
+    idempotency_key_required=False,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "201": TypeAdapter(models.BillingHostedSession),
     },
 )
 
@@ -3950,10 +4110,10 @@ _OP_CREATE_ORGANIZATION_OAUTH_CLIENT = OperationSpec(
     },
 )
 
-_OP_CREATE_ORGANIZATION_PAYMENT_METHOD_CHECKOUT = OperationSpec(
-    operation_id="createOrganizationPaymentMethodCheckout",
+_OP_CREATE_ORGANIZATION_PAYMENT_METHOD_SESSION = OperationSpec(
+    operation_id="createOrganizationPaymentMethodSession",
     method="POST",
-    path="/v1/organizations/{organizationId}/billing/checkout",
+    path="/v1/organizations/{organizationId}/billing/payment-method/sessions",
     safe=False,
     idempotency_key_required=False,
     idempotent=True,
@@ -3962,7 +4122,7 @@ _OP_CREATE_ORGANIZATION_PAYMENT_METHOD_CHECKOUT = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.CreateOrganizationPaymentMethodCheckoutResponse),
+        "201": TypeAdapter(models.BillingHostedSession),
     },
 )
 
@@ -4057,7 +4217,7 @@ _OP_CREATE_SERVICE_IDENTITY = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/service-identities",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -4135,7 +4295,7 @@ _OP_CREATE_TEN_DLC_BRAND = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "202": TypeAdapter(models.CreateTenDlcBrandResponse),
+        "202": TypeAdapter(models.TenDlcBrand),
     },
 )
 
@@ -4370,7 +4530,7 @@ _OP_DISABLE_ORGANIZATION_SSO = OperationSpec(
     method="POST",
     path="/v1/auth/organizations/{organizationId}/sso/disable",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -4458,10 +4618,10 @@ _OP_GET_ATTACHMENT = OperationSpec(
     },
 )
 
-_OP_GET_BILLING_OPERATION = OperationSpec(
-    operation_id="getBillingOperation",
+_OP_GET_BILLING_PLAN = OperationSpec(
+    operation_id="getBillingPlan",
     method="GET",
-    path="/v1/projects/{projectId}/billing/operations/{operationId}",
+    path="/v1/billing/plans/{planId}",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4469,22 +4629,7 @@ _OP_GET_BILLING_OPERATION = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.BillingOperation),
-    },
-)
-
-_OP_GET_BILLING_OVERVIEW = OperationSpec(
-    operation_id="getBillingOverview",
-    method="GET",
-    path="/v1/projects/{projectId}/billing",
-    safe=True,
-    idempotency_key_required=False,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.GetBillingOverviewResponse),
+        "200": TypeAdapter(models.BillingPlan),
     },
 )
 
@@ -4548,21 +4693,6 @@ _OP_GET_DEVELOPER_TRACE = OperationSpec(
     },
 )
 
-_OP_GET_EFFECTIVE_TERMS = OperationSpec(
-    operation_id="getEffectiveTerms",
-    method="GET",
-    path="/v1/organizations/{organizationId}/billing/projects/{projectId}/terms",
-    safe=True,
-    idempotency_key_required=False,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.GetEffectiveTermsResponse),
-    },
-)
-
 _OP_GET_EMAIL_DELIVERY_METRICS = OperationSpec(
     operation_id="getEmailDeliveryMetrics",
     method="GET",
@@ -4593,6 +4723,36 @@ _OP_GET_EMAIL_SENDING_POLICIES = OperationSpec(
     },
 )
 
+_OP_GET_EVENT_QUERY_SCHEMA = OperationSpec(
+    operation_id="getEventQuerySchema",
+    method="GET",
+    path="/v1/projects/{projectId}/events/query",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.GetEventQuerySchemaResponse),
+    },
+)
+
+_OP_GET_EVENT_TYPE_SCHEMA = OperationSpec(
+    operation_id="getEventTypeSchema",
+    method="GET",
+    path="/v1/event-types/{eventType}/schema",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/schema+json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.WebhookEventSchema),
+    },
+)
+
 _OP_GET_MESSAGE = OperationSpec(
     operation_id="getMessage",
     method="GET",
@@ -4606,36 +4766,6 @@ _OP_GET_MESSAGE = OperationSpec(
     success_responses={
         "200": TypeAdapter(models.PlatformMessage),
         "304": None,
-    },
-)
-
-_OP_GET_MESSAGE_METRICS_BACKFILL = OperationSpec(
-    operation_id="getMessageMetricsBackfill",
-    method="GET",
-    path="/v1/projects/{projectId}/metrics/backfill",
-    safe=True,
-    idempotency_key_required=False,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.GetMessageMetricsBackfillResponse),
-    },
-)
-
-_OP_GET_MESSAGE_METRICS_SQL_SCHEMA = OperationSpec(
-    operation_id="getMessageMetricsSqlSchema",
-    method="GET",
-    path="/v1/projects/{projectId}/metrics/query",
-    safe=True,
-    idempotency_key_required=False,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.GetMessageMetricsSqlSchemaResponse),
     },
 )
 
@@ -4684,10 +4814,10 @@ _OP_GET_ORGANIZATION = OperationSpec(
     },
 )
 
-_OP_GET_ORGANIZATION_BILLING_OVERVIEW = OperationSpec(
-    operation_id="getOrganizationBillingOverview",
+_OP_GET_ORGANIZATION_BILLING_ACCOUNT = OperationSpec(
+    operation_id="getOrganizationBillingAccount",
     method="GET",
-    path="/v1/organizations/{organizationId}/billing",
+    path="/v1/organizations/{organizationId}/billing/account",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4695,7 +4825,67 @@ _OP_GET_ORGANIZATION_BILLING_OVERVIEW = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.GetOrganizationBillingOverviewResponse),
+        "200": TypeAdapter(models.OrganizationBillingAccount),
+    },
+)
+
+_OP_GET_ORGANIZATION_BILLING_CONTACT = OperationSpec(
+    operation_id="getOrganizationBillingContact",
+    method="GET",
+    path="/v1/organizations/{organizationId}/billing/contact",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.BillingContact),
+    },
+)
+
+_OP_GET_ORGANIZATION_BILLING_CURRENT_PERIOD = OperationSpec(
+    operation_id="getOrganizationBillingCurrentPeriod",
+    method="GET",
+    path="/v1/organizations/{organizationId}/billing/current-period",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.OrganizationBillingPeriod),
+    },
+)
+
+_OP_GET_ORGANIZATION_BILLING_DETAILS = OperationSpec(
+    operation_id="getOrganizationBillingDetails",
+    method="GET",
+    path="/v1/organizations/{organizationId}/billing/details",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.BillingDetails),
+    },
+)
+
+_OP_GET_ORGANIZATION_BILLING_OPERATION = OperationSpec(
+    operation_id="getOrganizationBillingOperation",
+    method="GET",
+    path="/v1/organizations/{organizationId}/billing/operations/{operationId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.BillingOperation),
     },
 )
 
@@ -4725,7 +4915,22 @@ _OP_GET_ORGANIZATION_CREDIT = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.GetOrganizationCreditResponse),
+        "200": TypeAdapter(models.OrganizationBillingCredit),
+    },
+)
+
+_OP_GET_ORGANIZATION_INVOICE = OperationSpec(
+    operation_id="getOrganizationInvoice",
+    method="GET",
+    path="/v1/organizations/{organizationId}/billing/invoices/{invoiceId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.BillingInvoice),
     },
 )
 
@@ -4755,7 +4960,7 @@ _OP_GET_ORGANIZATION_PAYMENT_METHOD = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.GetOrganizationPaymentMethodResponse),
+        "200": TypeAdapter(models.OrganizationBillingPaymentMethod),
     },
 )
 
@@ -4774,10 +4979,10 @@ _OP_GET_ORGANIZATION_SSO_CONFIGURATION = OperationSpec(
     },
 )
 
-_OP_GET_ORGANIZATION_TERMS = OperationSpec(
-    operation_id="getOrganizationTerms",
+_OP_GET_ORGANIZATION_SUBSCRIPTION = OperationSpec(
+    operation_id="getOrganizationSubscription",
     method="GET",
-    path="/v1/organizations/{organizationId}/billing/terms",
+    path="/v1/organizations/{organizationId}/billing/subscription",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -4785,7 +4990,7 @@ _OP_GET_ORGANIZATION_TERMS = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.GetOrganizationTermsResponse),
+        "200": TypeAdapter(models.BillingSubscription),
     },
 )
 
@@ -4801,6 +5006,51 @@ _OP_GET_PROJECT = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.Project),
+    },
+)
+
+_OP_GET_PROJECT_API_KEY = OperationSpec(
+    operation_id="getProjectApiKey",
+    method="GET",
+    path="/v1/projects/{projectId}/api-keys/{apiKeyId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ApiKey),
+    },
+)
+
+_OP_GET_PROJECT_BILLING_OPERATION = OperationSpec(
+    operation_id="getProjectBillingOperation",
+    method="GET",
+    path="/v1/projects/{projectId}/billing/operations/{operationId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.BillingOperation),
+    },
+)
+
+_OP_GET_PROJECT_BILLING_USAGE = OperationSpec(
+    operation_id="getProjectBillingUsage",
+    method="GET",
+    path="/v1/projects/{projectId}/billing/usage",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.GetProjectBillingUsageResponse),
     },
 )
 
@@ -4831,6 +5081,21 @@ _OP_GET_PROJECT_IMESSAGE_PLATFORM = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.ProjectPlatformSettings),
+    },
+)
+
+_OP_GET_PROJECT_SUBSCRIPTION = OperationSpec(
+    operation_id="getProjectSubscription",
+    method="GET",
+    path="/v1/projects/{projectId}/billing/subscriptions/{subscriptionId}",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.BillingSubscription),
     },
 )
 
@@ -4966,7 +5231,7 @@ _OP_GET_TEN_DLC_BRAND = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.GetTenDlcBrandResponse),
+        "200": TypeAdapter(models.TenDlcBrand),
     },
 )
 
@@ -4981,7 +5246,7 @@ _OP_GET_TEN_DLC_BRAND_OTP = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.GetTenDlcBrandOtpResponse),
+        "200": TypeAdapter(models.TenDlcBrandOtp),
     },
 )
 
@@ -4996,7 +5261,7 @@ _OP_GET_TEN_DLC_CAMPAIGN = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.GetTenDlcCampaignResponse),
+        "200": TypeAdapter(models.TenDlcCampaign),
     },
 )
 
@@ -5126,7 +5391,7 @@ _OP_LEAVE_ORGANIZATION = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/leave",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -5171,7 +5436,7 @@ _OP_LIST_ATTACHMENTS = OperationSpec(
 _OP_LIST_BILLING_PLANS = OperationSpec(
     operation_id="listBillingPlans",
     method="GET",
-    path="/v1/projects/{projectId}/billing/plans",
+    path="/v1/billing/plans",
     safe=True,
     idempotency_key_required=False,
     accept_media_types=(
@@ -5180,21 +5445,6 @@ _OP_LIST_BILLING_PLANS = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.ListBillingPlansResponse),
-    },
-)
-
-_OP_LIST_CREDIT_ACTIVITY = OperationSpec(
-    operation_id="listCreditActivity",
-    method="GET",
-    path="/v1/organizations/{organizationId}/billing/credit/activity",
-    safe=True,
-    idempotency_key_required=False,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.ListCreditActivityResponse),
     },
 )
 
@@ -5243,6 +5493,21 @@ _OP_LIST_EMAIL_RECOMMENDATIONS = OperationSpec(
     },
 )
 
+_OP_LIST_EVENT_TYPES = OperationSpec(
+    operation_id="listEventTypes",
+    method="GET",
+    path="/v1/event-types",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListEventTypesResponse),
+    },
+)
+
 _OP_LIST_FILTERED_VERIFICATION_CODES = OperationSpec(
     operation_id="listFilteredVerificationCodes",
     method="GET",
@@ -5255,21 +5520,6 @@ _OP_LIST_FILTERED_VERIFICATION_CODES = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.FilteredVerificationCodePage),
-    },
-)
-
-_OP_LIST_INVOICES = OperationSpec(
-    operation_id="listInvoices",
-    method="GET",
-    path="/v1/organizations/{organizationId}/billing/invoices",
-    safe=True,
-    idempotency_key_required=False,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
-    success_responses={
-        "200": TypeAdapter(models.ListInvoicesResponse),
     },
 )
 
@@ -5363,6 +5613,21 @@ _OP_LIST_OPERATIONS = OperationSpec(
     },
 )
 
+_OP_LIST_ORGANIZATION_CREDIT_TRANSACTIONS = OperationSpec(
+    operation_id="listOrganizationCreditTransactions",
+    method="GET",
+    path="/v1/organizations/{organizationId}/billing/credit-transactions",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListOrganizationCreditTransactionsResponse),
+    },
+)
+
 _OP_LIST_ORGANIZATION_INVITATIONS = OperationSpec(
     operation_id="listOrganizationInvitations",
     method="GET",
@@ -5375,6 +5640,21 @@ _OP_LIST_ORGANIZATION_INVITATIONS = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.ListOrganizationInvitationsResponse),
+    },
+)
+
+_OP_LIST_ORGANIZATION_INVOICES = OperationSpec(
+    operation_id="listOrganizationInvoices",
+    method="GET",
+    path="/v1/organizations/{organizationId}/billing/invoices",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListOrganizationInvoicesResponse),
     },
 )
 
@@ -5405,6 +5685,21 @@ _OP_LIST_ORGANIZATION_OAUTH_CLIENTS = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.ListOrganizationOauthClientsResponse),
+    },
+)
+
+_OP_LIST_ORGANIZATION_PAYMENT_ACTIONS = OperationSpec(
+    operation_id="listOrganizationPaymentActions",
+    method="GET",
+    path="/v1/organizations/{organizationId}/billing/payment-actions",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ListOrganizationPaymentActionsResponse),
     },
 )
 
@@ -5784,8 +6079,8 @@ _OP_MARK_MESSAGE_READ = OperationSpec(
     },
 )
 
-_OP_PREVIEW_ORGANIZATION_CHANGE = OperationSpec(
-    operation_id="previewOrganizationChange",
+_OP_PREVIEW_ORGANIZATION_BILLING_CHANGE = OperationSpec(
+    operation_id="previewOrganizationBillingChange",
     method="POST",
     path="/v1/organizations/{organizationId}/billing/preview",
     safe=False,
@@ -5796,7 +6091,7 @@ _OP_PREVIEW_ORGANIZATION_CHANGE = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.PreviewOrganizationChangeResponse),
+        "200": TypeAdapter(models.BillingChangePreview),
     },
 )
 
@@ -5816,10 +6111,10 @@ _OP_PREVIEW_ORGANIZATION_INVITATION = OperationSpec(
     },
 )
 
-_OP_PREVIEW_PROJECT_CHANGE = OperationSpec(
-    operation_id="previewProjectChange",
+_OP_PREVIEW_PROJECT_BILLING_CHANGE = OperationSpec(
+    operation_id="previewProjectBillingChange",
     method="POST",
-    path="/v1/organizations/{organizationId}/billing/projects/{projectId}/preview",
+    path="/v1/projects/{projectId}/billing/preview",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -5828,7 +6123,7 @@ _OP_PREVIEW_PROJECT_CHANGE = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.PreviewProjectChangeResponse),
+        "200": TypeAdapter(models.BillingChangePreview),
     },
 )
 
@@ -5883,10 +6178,10 @@ _OP_PURCHASE_SMS_NUMBER = OperationSpec(
     },
 )
 
-_OP_QUERY_MESSAGE_METRICS = OperationSpec(
-    operation_id="queryMessageMetrics",
+_OP_QUERY_DEVELOPER_OTEL = OperationSpec(
+    operation_id="queryDeveloperOtel",
     method="POST",
-    path="/v1/projects/{projectId}/metrics/query",
+    path="/v1/projects/{projectId}/developer/otel/query",
     safe=False,
     idempotency_key_required=False,
     request_media_type="application/json",
@@ -5895,7 +6190,23 @@ _OP_QUERY_MESSAGE_METRICS = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.QueryMessageMetricsResponse),
+        "200": TypeAdapter(models.QueryDeveloperOtelResponse),
+    },
+)
+
+_OP_QUERY_EVENTS = OperationSpec(
+    operation_id="queryEvents",
+    method="POST",
+    path="/v1/projects/{projectId}/events/query",
+    safe=False,
+    idempotency_key_required=False,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.QueryEventsResponse),
     },
 )
 
@@ -5997,8 +6308,7 @@ _OP_REMOVE_ORGANIZATION_AVATAR = OperationSpec(
     method="DELETE",
     path="/v1/organizations/{organizationId}/avatar",
     safe=False,
-    idempotency_key_required=True,
-    idempotent=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -6014,8 +6324,7 @@ _OP_REMOVE_ORGANIZATION_MEMBER = OperationSpec(
     method="DELETE",
     path="/v1/organizations/{organizationId}/members/{memberAccountId}",
     safe=False,
-    idempotency_key_required=True,
-    idempotent=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -6048,7 +6357,7 @@ _OP_RESEND_ORGANIZATION_INVITATION = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/invitations/{invitationId}/resend",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     accept_media_types=(
         "application/json",
@@ -6064,8 +6373,7 @@ _OP_RESET_ACCOUNT_PROFILE_PICTURE = OperationSpec(
     method="DELETE",
     path="/v1/account/profile-picture",
     safe=False,
-    idempotency_key_required=True,
-    idempotent=True,
+    idempotency_key_required=False,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -6143,8 +6451,7 @@ _OP_REVOKE_ACCOUNT_SERVICE_KEY = OperationSpec(
     method="DELETE",
     path="/v1/account/service-keys/{serviceKeyId}",
     safe=False,
-    idempotency_key_required=True,
-    idempotent=True,
+    idempotency_key_required=False,
     accept_media_types=(
         "application/json",
         "application/problem+json",
@@ -6171,7 +6478,7 @@ _OP_REVOKE_ORGANIZATION_INVITATION = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/invitations/{invitationId}/revoke",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     accept_media_types=(
         "application/json",
@@ -6208,7 +6515,7 @@ _OP_REVOKE_PROJECT_API_KEY = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.ProjectApiKeyResponse),
+        "200": TypeAdapter(models.ApiKey),
     },
 )
 
@@ -6232,7 +6539,7 @@ _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -6249,7 +6556,7 @@ _OP_ROTATE_SERVICE_IDENTITY_CREDENTIAL_SECRET = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -6312,6 +6619,22 @@ _OP_SEND_MESSAGE = OperationSpec(
     },
 )
 
+_OP_SET_ORGANIZATION_BILLING_CONTACT = OperationSpec(
+    operation_id="setOrganizationBillingContact",
+    method="PUT",
+    path="/v1/organizations/{organizationId}/billing/contact",
+    safe=False,
+    idempotency_key_required=False,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.BillingContact),
+    },
+)
+
 _OP_SET_SPACE_TYPING = OperationSpec(
     operation_id="setSpaceTyping",
     method="POST",
@@ -6349,7 +6672,7 @@ _OP_SUBSCRIBE_SSO = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/sso/subscription",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -6366,7 +6689,7 @@ _OP_TRANSFER_ORGANIZATION_OWNERSHIP = OperationSpec(
     method="POST",
     path="/v1/organizations/{organizationId}/transfer-ownership",
     safe=False,
-    idempotency_key_required=True,
+    idempotency_key_required=False,
     idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
@@ -6390,7 +6713,7 @@ _OP_TRIGGER_TEN_DLC_BRAND_OTP = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "202": TypeAdapter(models.TriggerTenDlcBrandOtpResponse),
+        "202": TypeAdapter(models.TenDlcBrandOtp),
     },
 )
 
@@ -6427,8 +6750,7 @@ _OP_UPDATE_ACCOUNT = OperationSpec(
     method="PATCH",
     path="/v1/account",
     safe=False,
-    idempotency_key_required=True,
-    idempotent=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -6492,8 +6814,7 @@ _OP_UPDATE_ORGANIZATION = OperationSpec(
     method="PATCH",
     path="/v1/organizations/{organizationId}",
     safe=False,
-    idempotency_key_required=True,
-    idempotent=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -6504,13 +6825,28 @@ _OP_UPDATE_ORGANIZATION = OperationSpec(
     },
 )
 
+_OP_UPDATE_ORGANIZATION_BILLING_DETAILS = OperationSpec(
+    operation_id="updateOrganizationBillingDetails",
+    method="PATCH",
+    path="/v1/organizations/{organizationId}/billing/details",
+    safe=False,
+    idempotency_key_required=False,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.BillingDetails),
+    },
+)
+
 _OP_UPDATE_ORGANIZATION_MEMBER_ROLE = OperationSpec(
     operation_id="updateOrganizationMemberRole",
     method="PATCH",
     path="/v1/organizations/{organizationId}/members/{memberAccountId}",
     safe=False,
-    idempotency_key_required=True,
-    idempotent=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -6581,7 +6917,7 @@ _OP_UPDATE_PROJECT_API_KEY = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.ProjectApiKeyResponse),
+        "200": TypeAdapter(models.ApiKey),
     },
 )
 
@@ -6590,8 +6926,7 @@ _OP_UPDATE_SERVICE_IDENTITY = OperationSpec(
     method="PATCH",
     path="/v1/organizations/{organizationId}/service-identities/{serviceIdentityId}",
     safe=False,
-    idempotency_key_required=True,
-    idempotent=True,
+    idempotency_key_required=False,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -6615,8 +6950,8 @@ _OP_UPDATE_TEN_DLC_BRAND = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.UpdateTenDlcBrandResponse),
-        "202": TypeAdapter(models.UpdateTenDlcBrandResponse),
+        "200": TypeAdapter(models.TenDlcBrand),
+        "202": TypeAdapter(models.TenDlcBrand),
     },
 )
 
@@ -6633,8 +6968,8 @@ _OP_UPDATE_TEN_DLC_CAMPAIGN = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.UpdateTenDlcCampaignResponse),
-        "202": TypeAdapter(models.UpdateTenDlcCampaignResponse),
+        "200": TypeAdapter(models.TenDlcCampaign),
+        "202": TypeAdapter(models.TenDlcCampaign),
     },
 )
 
@@ -6733,96 +7068,9 @@ _OP_VERIFY_TEN_DLC_BRAND_OTP = OperationSpec(
         "application/problem+json",
     ),
     success_responses={
-        "200": TypeAdapter(models.VerifyTenDlcBrandOtpResponse),
+        "200": TypeAdapter(models.TenDlcBrandOtp),
     },
 )
-
-
-class SyncRawOrganizationsBillingResource:
-    def __init__(self, transport: SyncTransport) -> None:
-        self._transport = transport
-
-    def change_plan(
-        self, input: ChangePlanInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.TerminalBillingOperation | models.PendingBillingOperation]:
-        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_CHANGE_PLAN, payload, options)
-
-    def create_organization_payment_method_checkout(
-        self,
-        input: CreateOrganizationPaymentMethodCheckoutInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> RawResponse[models.CreateOrganizationPaymentMethodCheckoutResponse]:
-        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(
-            _OP_CREATE_ORGANIZATION_PAYMENT_METHOD_CHECKOUT, payload, options
-        )
-
-    def get_effective_terms(
-        self, input: GetEffectiveTermsInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetEffectiveTermsResponse]:
-        "Get the project's effective billing terms\n\nReturns what the selected project is billed on now, per category it holds: the plan as its subscription has it, with any override applied, each fixed charge at the subscription's price and quantity, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. Supply both organizationId and projectId; the organization must pay for the project. This operation does not change billing."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_GET_EFFECTIVE_TERMS, payload, options)
-
-    def get_organization_billing_overview(
-        self, input: GetOrganizationBillingOverviewInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetOrganizationBillingOverviewResponse]:
-        "Get organization billing overview\n\nReturns the selected organization’s billing subscription and entitlementsVersion. The subscription can be null. Read the returned plan, charges and entitlements to inspect organization billing; this operation does not purchase or change a plan."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_GET_ORGANIZATION_BILLING_OVERVIEW, payload, options)
-
-    def get_organization_credit(
-        self, input: GetOrganizationCreditInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetOrganizationCreditResponse]:
-        "Get organization credit\n\nReturns the credit the selected organization holds: on credit notes, such as the unused time of a plan an upgrade replaced or the unused days of a prorated fixed charge it released, and in its wallet: the credit Photon granted it, such as a new account's first organization's welcome credit, and any prepaid credit it bought. It offsets that organization's invoices of any kind except one-off invoices, credit notes first. Reading it does not apply or change credit."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_GET_ORGANIZATION_CREDIT, payload, options)
-
-    def get_organization_payment_method(
-        self, input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetOrganizationPaymentMethodResponse]:
-        "Get organization payment method\n\nReports whether the selected organization has a card on file, its documented payment-method metadata, whether a purchase needs a card first (purchaseRefusal), and how it pays: by card, or by invoice on its contract's terms (agreement). Reading this endpoint does not collect a new card or create a checkout session."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_GET_ORGANIZATION_PAYMENT_METHOD, payload, options)
-
-    def get_organization_terms(
-        self, input: GetOrganizationTermsInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetOrganizationTermsResponse]:
-        "Get the organization's effective billing terms\n\nReturns what the selected organization is billed on now on its own subscription, such as SSO and 10DLC campaigns: the plan as the subscription has it, with any override applied, each fixed charge at the subscription's price and the quantity the organization holds, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. subscription has a project subscription's terms without its category, and is null when the organization holds none. Project subscriptions are read per project. This operation does not change billing."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_GET_ORGANIZATION_TERMS, payload, options)
-
-    def list_credit_activity(
-        self, input: ListCreditActivityInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ListCreditActivityResponse]:
-        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_LIST_CREDIT_ACTIVITY, payload, options)
-
-    def list_invoices(
-        self, input: ListInvoicesInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ListInvoicesResponse]:
-        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_LIST_INVOICES, payload, options)
-
-    def preview_organization_change(
-        self, input: PreviewOrganizationChangeInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.PreviewOrganizationChangeResponse]:
-        "Preview an organization billing change\n\nPreviews a fixed-charge quantity change on the selected organization's own subscription, such as SSO. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_PREVIEW_ORGANIZATION_CHANGE, payload, options)
-
-    def preview_project_change(
-        self, input: PreviewProjectChangeInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.PreviewProjectChangeResponse]:
-        "Preview a project billing change\n\nPreviews a change on the selected project's subscription in the supplied category: a fixed-charge quantity change, or a plan change with the held fixed charges it carries over. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. An upgrade bills the replaced plan's usage to date and the new plan from now, less the replaced plan's unused time; a downgrade, or choosing the held plan again, bills nothing now; change says when it applies and which held fixed charges the target does not sell: released first for a change that applies now, released with a downgrade when it applies. additions quotes what is added once an upgrade applies, each billed when it is added, in dueLater and outside dueNow. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives. Supply both organizationId and projectId; the organization must pay for the project."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_PREVIEW_PROJECT_CHANGE, payload, options)
 
 
 class SyncRawOrganizationsProjectsResource:
@@ -6832,7 +7080,7 @@ class SyncRawOrganizationsProjectsResource:
     def check_project_slug_availability(
         self, input: CheckProjectSlugAvailabilityInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CheckProjectSlugAvailabilityResponse]:
-        "Check project slug availability\n\nReports whether createProject would accept `slug` right now. Advisory: only the create itself allocates, so a caller must still handle SLUG_TAKEN. A malformed slug is rejected on shape; a reserved slug, a slug held by an active project, and a slug retired with a deleted project each answer `available: false` with a reason."
+        "Check project slug availability\n\nReports whether createProject or updateProject would accept `slug` right now. Advisory: only the write itself takes the slug, so a caller must still handle SLUG_TAKEN. A slug they would refuse on shape, including one under 3 characters, is rejected with 422; a reserved slug and one a live project holds answer `available: false` with a reason. A deleted project's slug is available. A caller without a slug of its own omits it from createProject instead."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CHECK_PROJECT_SLUG_AVAILABILITY, payload, options)
 
@@ -6846,7 +7094,7 @@ class SyncRawOrganizationsProjectsResource:
     def create(
         self, input: CreateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
-        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
+        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The slug is optional: without one, it is derived from name, with a short suffix when that is taken. A sent slug is stored exactly as sent, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by another live project. Either way it is globally unique among live projects, and updateProject can change it later. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_PROJECT, payload, options)
 
@@ -6865,6 +7113,148 @@ class SyncRawOrganizationsProjectsResource:
         return self._transport.request(_OP_LIST_PROJECTS, payload, options)
 
 
+class SyncRawOrganizationsBillingResource:
+    def __init__(self, transport: SyncTransport) -> None:
+        self._transport = transport
+
+    def create_organization_invoice_payment_session(
+        self,
+        input: CreateOrganizationInvoicePaymentSessionInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.BillingHostedSession]:
+        "Create an invoice payment session\n\nCreates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). Pass {} to use the default return URL, or { returnUrl } to override it. Direct the customer to the returned url to complete payment."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            _OP_CREATE_ORGANIZATION_INVOICE_PAYMENT_SESSION, payload, options
+        )
+
+    def create_organization_payment_method_session(
+        self,
+        input: CreateOrganizationPaymentMethodSessionInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.BillingHostedSession]:
+        "Create payment method setup session\n\nCreates a hosted payment-method setup session URL for adding or replacing the organization's card (no request body; redirect target is configured on the payment connection). Direct the customer to url, then check getOrganizationPaymentMethod to verify capture. Supply an optional Idempotency-Key header for safe retries."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            _OP_CREATE_ORGANIZATION_PAYMENT_METHOD_SESSION, payload, options
+        )
+
+    def get_organization_billing_account(
+        self, input: GetOrganizationBillingAccountInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.OrganizationBillingAccount]:
+        "Get organization billing account\n\nReturns the organization's commercial billing account status: collectionMethod (charge_automatically or send_invoice), enterprise invoice agreement terms when applicable, dunning standing, purchaseEligibility, and billing timeZone. Does not modify billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_ORGANIZATION_BILLING_ACCOUNT, payload, options)
+
+    def get_organization_billing_contact(
+        self, input: GetOrganizationBillingContactInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingContact]:
+        "Get organization billing email recipients\n\nReturns the organization's configured billing email recipients and currently resolved email addresses. Defaults to the organization Owner when unset."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_ORGANIZATION_BILLING_CONTACT, payload, options)
+
+    def get_organization_billing_current_period(
+        self,
+        input: GetOrganizationBillingCurrentPeriodInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.OrganizationBillingPeriod]:
+        "Get organization current billing period\n\nReturns current open billing-period charges for send_invoice organizations. Returns 404 BILLING_PERIOD_NOT_FOUND when the organization uses charge_automatically or its subscriptions do not yet share a consolidated billing period. Check getOrganizationBillingAccount for collectionMethod. Does not change billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            _OP_GET_ORGANIZATION_BILLING_CURRENT_PERIOD, payload, options
+        )
+
+    def get_organization_billing_details(
+        self, input: GetOrganizationBillingDetailsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingDetails]:
+        "Get organization billing details\n\nReturns the organization's invoice billing details (legal name, registration number, tax ID, address, and contact) printed under Bill to on future invoices. Unset fields are null."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_ORGANIZATION_BILLING_DETAILS, payload, options)
+
+    def get_organization_billing_operation(
+        self, input: GetOrganizationBillingOperationInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingOperation]:
+        "Get organization billing operation\n\nReturns the authoritative ADS-0004 state of an asynchronous organization billing operation (such as a one-off invoice or organization fixed-charge change). Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_ORGANIZATION_BILLING_OPERATION, payload, options)
+
+    def get_organization_credit(
+        self, input: GetOrganizationCreditInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.OrganizationBillingCredit]:
+        "Get organization credit\n\nReturns the organization's available credit balance across credit notes, credit grants, and prepayments. Automatically offsets future subscription invoices. Does not change credit."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_ORGANIZATION_CREDIT, payload, options)
+
+    def get_organization_invoice(
+        self, input: GetOrganizationInvoiceInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingInvoice]:
+        "Get an organization invoice\n\nReturns a single invoice belonging to the selected organization. Does not make a payment."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_ORGANIZATION_INVOICE, payload, options)
+
+    def get_organization_payment_method(
+        self, input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.OrganizationBillingPaymentMethod]:
+        "Get organization payment method\n\nReturns whether the selected organization has a default card on file and its non-sensitive card metadata. For collectionMethod, enterprise contract terms, standing, and purchase eligibility, call getOrganizationBillingAccount."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_ORGANIZATION_PAYMENT_METHOD, payload, options)
+
+    def get_organization_subscription(
+        self, input: GetOrganizationSubscriptionInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingSubscription]:
+        "Get organization subscription\n\nReturns authoritative live state for the organization's own subscription, including plan details, overrides, held fixed charges, coupons, billing period, scheduled plan changes, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the organization holds no subscription. Does not change plans."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_ORGANIZATION_SUBSCRIPTION, payload, options)
+
+    def list_organization_credit_transactions(
+        self,
+        input: ListOrganizationCreditTransactionsInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.ListOrganizationCreditTransactionsResponse]:
+        "List organization credit transactions\n\nLists the organization's credit balance transactions, newest first, including credit notes issued, credit grants, invoice applications, restorations, and voids. Pass nextPageToken as pageToken to paginate. The ledger is append-only and read as a list: a transaction has no id and no route of its own, and a transaction recorded between two page reads can repeat the last row of the earlier page."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_LIST_ORGANIZATION_CREDIT_TRANSACTIONS, payload, options)
+
+    def list_organization_invoices(
+        self, input: ListOrganizationInvoicesInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListOrganizationInvoicesResponse]:
+        "List organization invoices\n\nLists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, and nextPageToken as pageToken to paginate. Does not make a payment."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_LIST_ORGANIZATION_INVOICES, payload, options)
+
+    def list_organization_payment_actions(
+        self, input: ListOrganizationPaymentActionsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListOrganizationPaymentActionsResponse]:
+        "List organization payment actions\n\nReturns the selected organization's payments waiting on the customer's authentication (3DS), newest first, with what each pays for: a pending plan change, fixed-charge increase or one-off invoice, or an invoice such as a renewal. A plan change is not invoiced until it is paid, so its payment has no invoice number yet. Pass subject to list only the payments for the organization itself or one of its projects, and nextPageToken as pageToken to paginate. Pay an invoice to complete its payment; listing makes no payment."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_LIST_ORGANIZATION_PAYMENT_ACTIONS, payload, options)
+
+    def preview_organization_billing_change(
+        self, input: PreviewOrganizationBillingChangeInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingChangePreview]:
+        "Preview an organization billing change\n\nPreviews a fixed-charge quantity change on the organization's own subscription (such as SSO or 10DLC), returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Actual fixed-charge units are purchased or released via their owning product APIs. Including promotionCode requires billing:manage. Does not change billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_PREVIEW_ORGANIZATION_BILLING_CHANGE, payload, options)
+
+    def set_organization_billing_contact(
+        self, input: SetOrganizationBillingContactInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingContact]:
+        "Set organization billing email recipients\n\nReplaces the organization's billing email recipients. Each item is discriminated by type (account or email). Pass an empty list to restore the default (the Owner)."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_SET_ORGANIZATION_BILLING_CONTACT, payload, options)
+
+    def update_organization_billing_details(
+        self, input: UpdateOrganizationBillingDetailsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingDetails]:
+        "Update organization billing details\n\nPartially updates the organization's billing details printed on future invoices. Omitted fields remain unchanged; null or empty string clears a field. Previously issued invoice PDFs are unchanged."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_UPDATE_ORGANIZATION_BILLING_DETAILS, payload, options)
+
+
 class SyncRawOrganizationsResource:
     def __init__(self, transport: SyncTransport) -> None:
         self._transport = transport
@@ -6874,14 +7264,14 @@ class SyncRawOrganizationsResource:
     def accept_organization_invitation(
         self, input: AcceptOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.AcceptOrganizationInvitationResponse]:
-        "Accept an invitation to all organization projects\n\nAccepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header."
+        "Accept an invitation to all organization projects\n\nAccepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_ACCEPT_ORGANIZATION_INVITATION, payload, options)
 
     def cancel_sso_subscription(
         self, input: CancelSsoSubscriptionInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CancelSsoSubscriptionResponse]:
-        "Cancel the SSO subscription\n\nCancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header."
+        "Cancel the SSO subscription\n\nCancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CANCEL_SSO_SUBSCRIPTION, payload, options)
 
@@ -6895,21 +7285,21 @@ class SyncRawOrganizationsResource:
     def close_organization(
         self, input: CloseOrganizationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[None]:
-        "Delete organization\n\nDeletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO) and the required Idempotency-Key header."
+        "Delete organization\n\nDeletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO)."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CLOSE_ORGANIZATION, payload, options)
 
     def commit_organization_avatar(
         self, input: CommitOrganizationAvatarInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CommitOrganizationAvatarResponse]:
-        "Commit an organization avatar\n\nSets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Commit an organization avatar\n\nSets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_COMMIT_ORGANIZATION_AVATAR, payload, options)
 
     def create_organization(
         self, input: CreateOrganizationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateOrganizationResponse]:
-        "Create an organization\n\nCreates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header; an account that is closing gets 409."
+        "Create an organization\n\nCreates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and an optional Idempotency-Key header; an account that is closing gets 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_ORGANIZATION, payload, options)
 
@@ -6923,7 +7313,7 @@ class SyncRawOrganizationsResource:
     def create_organization_invitation(
         self, input: CreateOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateOrganizationInvitationResponse]:
-        "Invite a Member or Viewer to all organization projects\n\nInvites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and the required Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429."
+        "Invite a Member or Viewer to all organization projects\n\nInvites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_ORGANIZATION_INVITATION, payload, options)
 
@@ -6933,14 +7323,14 @@ class SyncRawOrganizationsResource:
         models.CreateOrganizationOauthClientResponse
         | models.CreateOrganizationOauthClientCreatedResponse
     ]:
-        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application."
+        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or create a new application. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_ORGANIZATION_OAUTH_CLIENT, payload, options)
 
     def create_service_identity(
         self, input: CreateServiceIdentityInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateServiceIdentityResponse]:
-        "Create an organization Service Identity\n\nCreates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and the required Idempotency-Key header."
+        "Create an organization Service Identity\n\nCreates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_SERVICE_IDENTITY, payload, options)
 
@@ -6950,7 +7340,7 @@ class SyncRawOrganizationsResource:
         models.CreateServiceIdentityApiKeyResponse
         | models.CreateServiceIdentityApiKeyCreatedResponse
     ]:
-        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the key again, so a client that lost the 201 answer must delete it and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_SERVICE_IDENTITY_API_KEY, payload, options)
 
@@ -6960,13 +7350,13 @@ class SyncRawOrganizationsResource:
         models.CreateServiceIdentityM2MClientResponse
         | models.CreateServiceIdentityM2MClientCreatedResponse
     ]:
-        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or delete the client and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_SERVICE_IDENTITY_M2M_CLIENT, payload, options)
 
     def create_ten_dlc_brand(
         self, input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.CreateTenDlcBrandResponse]:
+    ) -> RawResponse[models.TenDlcBrand]:
         "Register a brand\n\nRegisters an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_TEN_DLC_BRAND, payload, options)
@@ -7041,21 +7431,21 @@ class SyncRawOrganizationsResource:
 
     def get_ten_dlc_brand(
         self, input: GetTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetTenDlcBrandResponse]:
+    ) -> RawResponse[models.TenDlcBrand]:
         "Get a redacted brand\n\nReturns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_TEN_DLC_BRAND, payload, options)
 
     def get_ten_dlc_brand_otp(
         self, input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetTenDlcBrandOtpResponse]:
+    ) -> RawResponse[models.TenDlcBrandOtp]:
         "Get sole-proprietor OTP status\n\nReturns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_TEN_DLC_BRAND_OTP, payload, options)
 
     def get_ten_dlc_campaign(
         self, input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetTenDlcCampaignResponse]:
+    ) -> RawResponse[models.TenDlcCampaign]:
         "Get a campaign\n\nReturns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_TEN_DLC_CAMPAIGN, payload, options)
@@ -7063,21 +7453,21 @@ class SyncRawOrganizationsResource:
     def leave_organization(
         self, input: LeaveOrganizationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.LeaveOrganizationResponse]:
-        "Leave an organization; Owners must transfer or close first\n\nRemoves the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Leave an organization; Owners must transfer or close first\n\nRemoves the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LEAVE_ORGANIZATION, payload, options)
 
     def list_organization_invitations(
         self, input: ListOrganizationInvitationsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListOrganizationInvitationsResponse]:
-        "List pending organization invitations\n\nLists the organization's pending, unexpired invitations, newest first, in one unpaginated response; accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials."
+        "List pending organization invitations\n\nLists the organization's pending, unexpired invitations, newest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_ORGANIZATION_INVITATIONS, payload, options)
 
     def list_organization_members(
         self, input: ListOrganizationMembersInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListOrganizationMembersResponse]:
-        "List current organization members\n\nLists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. The list is not paginated."
+        "List current organization members\n\nLists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. It returns one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_ORGANIZATION_MEMBERS, payload, options)
 
@@ -7091,7 +7481,7 @@ class SyncRawOrganizationsResource:
     def list_organizations(
         self, input: ListOrganizationsInput | None = None, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListOrganizationsResponse]:
-        "List organizations\n\nLists the active organizations the authenticated account belongs to, oldest first, in one unpaginated response; ownedOrganizationIds marks the ones it owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused."
+        "List organizations\n\nLists the active organizations the authenticated account belongs to, oldest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. ownedOrganizationIds marks the organizations on the page that the account owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused."
         payload = (input or ListOrganizationsInput()).model_dump(
             mode="json", by_alias=True, exclude_unset=True
         )
@@ -7100,7 +7490,7 @@ class SyncRawOrganizationsResource:
     def list_service_identities(
         self, input: ListServiceIdentitiesInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListServiceIdentitiesResponse]:
-        "List organization Service Identities\n\nLists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, in one unpaginated response. Any member can call it with account credentials. It returns identity metadata only, never credentials."
+        "List organization Service Identities\n\nLists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Any member can call it with account credentials. It returns identity metadata only, never credentials."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_SERVICE_IDENTITIES, payload, options)
 
@@ -7121,7 +7511,7 @@ class SyncRawOrganizationsResource:
     def list_ten_dlc_brands(
         self, input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListTenDlcBrandsResponse]:
-        "List brands\n\nLists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
+        "List brands\n\nLists the selected organization's 10DLC brands, a page at a time. Use status to filter the result, and pageSize and pageToken to page through it: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_TEN_DLC_BRANDS, payload, options)
 
@@ -7135,7 +7525,7 @@ class SyncRawOrganizationsResource:
     def list_ten_dlc_campaigns(
         self, input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListTenDlcCampaignsResponse]:
-        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
+        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases, and use pageSize and pageToken to page through the result: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_TEN_DLC_CAMPAIGNS, payload, options)
 
@@ -7156,35 +7546,35 @@ class SyncRawOrganizationsResource:
     def remove_organization_avatar(
         self, input: RemoveOrganizationAvatarInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RemoveOrganizationAvatarResponse]:
-        "Remove an organization avatar\n\nRemoves the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Remove an organization avatar\n\nRemoves the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REMOVE_ORGANIZATION_AVATAR, payload, options)
 
     def remove_organization_member(
         self, input: RemoveOrganizationMemberInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RemoveOrganizationMemberResponse]:
-        "Remove a member from the organization\n\nRemoves an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Remove a member from the organization\n\nRemoves an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REMOVE_ORGANIZATION_MEMBER, payload, options)
 
     def resend_organization_invitation(
         self, input: ResendOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ResendOrganizationInvitationResponse]:
-        "Resend an organization invitation\n\nEmails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and the required Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429."
+        "Resend an organization invitation\n\nEmails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_RESEND_ORGANIZATION_INVITATION, payload, options)
 
     def resubmit_ten_dlc_campaign(
         self, input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ResubmitTenDlcCampaignResponse]:
-        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key."
+        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_RESUBMIT_TEN_DLC_CAMPAIGN, payload, options)
 
     def revoke_organization_invitation(
         self, input: RevokeOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RevokeOrganizationInvitationResponse]:
-        "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds."
+        "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REVOKE_ORGANIZATION_INVITATION, payload, options)
 
@@ -7218,7 +7608,7 @@ class SyncRawOrganizationsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.RotateOrganizationOauthClientSecretResponse]:
-        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced."
+        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(
             _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options
@@ -7230,7 +7620,7 @@ class SyncRawOrganizationsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.RotateServiceIdentityCredentialSecretResponse]:
-        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409."
+        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. An API key answers 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(
             _OP_ROTATE_SERVICE_IDENTITY_CREDENTIAL_SECRET, payload, options
@@ -7239,20 +7629,20 @@ class SyncRawOrganizationsResource:
     def subscribe_sso(
         self, input: SubscribeSsoInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.SubscribeSsoResponse]:
-        "Subscribe to organization SSO\n\nStarts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header."
+        "Subscribe to organization SSO\n\nStarts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_SUBSCRIBE_SSO, payload, options)
 
     def transfer_organization_ownership(
         self, input: TransferOrganizationOwnershipInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.TransferOrganizationOwnershipResponse]:
-        "Transfer organization ownership to an existing member\n\nMakes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and the required Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409."
+        "Transfer organization ownership to an existing member\n\nMakes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and an optional Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_TRANSFER_ORGANIZATION_OWNERSHIP, payload, options)
 
     def trigger_ten_dlc_brand_otp(
         self, input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.TriggerTenDlcBrandOtpResponse]:
+    ) -> RawResponse[models.TenDlcBrandOtp]:
         "Trigger sole-proprietor OTP\n\nRequests delivery of a verification code for an organization-owned sole-proprietor brand. A 202 response acknowledges the delivery request and does not mean the brand has been verified. Inspect the OTP status and submit the received code through verifyTenDlcBrandOtp. Requests may be rate limited. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_TRIGGER_TEN_DLC_BRAND_OTP, payload, options)
@@ -7260,14 +7650,14 @@ class SyncRawOrganizationsResource:
     def update_organization(
         self, input: UpdateOrganizationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.UpdateOrganizationResponse]:
-        "Change organization name\n\nRenames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Change organization name\n\nRenames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_ORGANIZATION, payload, options)
 
     def update_organization_member_role(
         self, input: UpdateOrganizationMemberRoleInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.UpdateOrganizationMemberRoleResponse]:
-        "Change an organization member's role across all projects\n\nChanges an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Change an organization member's role across all projects\n\nChanges an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_ORGANIZATION_MEMBER_ROLE, payload, options)
 
@@ -7281,27 +7671,27 @@ class SyncRawOrganizationsResource:
     def update_service_identity(
         self, input: UpdateServiceIdentityInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.UpdateServiceIdentityResponse]:
-        "Update a Service Identity\n\nChanges a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Update a Service Identity\n\nChanges a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_SERVICE_IDENTITY, payload, options)
 
     def update_ten_dlc_brand(
         self, input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.UpdateTenDlcBrandResponse]:
-        "Correct a brand\n\nUpdates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
+    ) -> RawResponse[models.TenDlcBrand]:
+        "Correct a brand\n\nUpdates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_TEN_DLC_BRAND, payload, options)
 
     def update_ten_dlc_campaign(
         self, input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.UpdateTenDlcCampaignResponse]:
-        "Update a campaign\n\nUpdates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
+    ) -> RawResponse[models.TenDlcCampaign]:
+        "Update a campaign\n\nUpdates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_TEN_DLC_CAMPAIGN, payload, options)
 
     def verify_ten_dlc_brand_otp(
         self, input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.VerifyTenDlcBrandOtpResponse]:
+    ) -> RawResponse[models.TenDlcBrandOtp]:
         "Verify sole-proprietor OTP\n\nSubmits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_VERIFY_TEN_DLC_BRAND_OTP, payload, options)
@@ -7465,7 +7855,7 @@ class SyncRawProjectsPlatformsResource:
     def delete_voice_profile_inbound(
         self, input: DeleteVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VoiceProfileInboundConfiguration]:
-        "Delete Voice inbound configuration\n\nRemoves a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Requires platforms:write bound to the path project."
+        "Delete Voice inbound configuration\n\nRemoves a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Removing a destination that is already absent changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_DELETE_VOICE_PROFILE_INBOUND, payload, options)
 
@@ -7724,7 +8114,7 @@ class SyncRawProjectsPlatformsResource:
     def replace_voice_profile_inbound(
         self, input: ReplaceVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VoiceProfileInboundConfiguration]:
-        "Replace Voice inbound configuration\n\nCreates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. Requires platforms:write bound to the path project."
+        "Replace Voice inbound configuration\n\nCreates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REPLACE_VOICE_PROFILE_INBOUND, payload, options)
 
@@ -7771,7 +8161,7 @@ class SyncRawProjectsPlatformsResource:
     def update_voice_profile_inbound(
         self, input: UpdateVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VoiceProfileInboundConfiguration]:
-        "Update Voice inbound configuration\n\nUpdates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. Requires platforms:write bound to the path project."
+        "Update Voice inbound configuration\n\nUpdates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. A request whose fields all match what is stored changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_VOICE_PROFILE_INBOUND, payload, options)
 
@@ -7786,6 +8176,69 @@ class SyncRawProjectsPlatformsResource:
         return self._transport.request(
             _OP_UPDATE_VOICE_PROFILE_OUTBOUND_AUTHENTICATION, payload, options
         )
+
+
+class SyncRawProjectsBillingResource:
+    def __init__(self, transport: SyncTransport) -> None:
+        self._transport = transport
+
+    def change_project_subscription_plan(
+        self, input: ChangeProjectSubscriptionPlanInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingOperation]:
+        "Change a project subscription's plan\n\nChanges the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_CHANGE_PROJECT_SUBSCRIPTION_PLAN, payload, options)
+
+    def get_billing_plan(
+        self, input: GetBillingPlanInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingPlan]:
+        "Get a billing plan\n\nReturns a single published billing plan by its id. No authentication is required. Reading the catalog does not change billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_BILLING_PLAN, payload, options)
+
+    def get_project_billing_operation(
+        self, input: GetProjectBillingOperationInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingOperation]:
+        "Get project billing operation\n\nReturns the authoritative ADS-0004 state of an asynchronous project billing operation. Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_PROJECT_BILLING_OPERATION, payload, options)
+
+    def get_project_billing_usage(
+        self, input: GetProjectBillingUsageInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetProjectBillingUsageResponse]:
+        "Get project billing usage\n\nReturns the current billing-period metered usage of each subscription the project holds: its period, accrued cost, and usage per metric. Optionally filter by category. Requires project:read_usage. Does not modify billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_PROJECT_BILLING_USAGE, payload, options)
+
+    def get_project_subscription(
+        self, input: GetProjectSubscriptionInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingSubscription]:
+        "Get a project subscription\n\nReturns the authoritative live state of one of the project's subscriptions: the summary fields plus active plan terms, overrides, held fixed charges, coupons, billing period, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the project holds no such subscription. Requires project:read_billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_PROJECT_SUBSCRIPTION, payload, options)
+
+    def list_billing_plans(
+        self, input: ListBillingPlansInput | None = None, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListBillingPlansResponse]:
+        "List billing plans\n\nLists published public billing plans. Optionally filter by category. No authentication is required. Reading the catalog does not change billing."
+        payload = (input or ListBillingPlansInput()).model_dump(
+            mode="json", by_alias=True, exclude_unset=True
+        )
+        return self._transport.request(_OP_LIST_BILLING_PLANS, payload, options)
+
+    def list_project_subscriptions(
+        self, input: ListProjectSubscriptionsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListProjectSubscriptionsResponse]:
+        "List project subscriptions\n\nLists a summary of each subscription the project holds, from low-latency snapshots: the plan held, the feature entitlements in effect, the payer's standing, and a scheduled plan change. For pricing, held fixed charges, coupons, and the billing period, read the subscription by id with getProjectSubscription. Requires project:read_usage."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_LIST_PROJECT_SUBSCRIPTIONS, payload, options)
+
+    def preview_project_billing_change(
+        self, input: PreviewProjectBillingChangeInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingChangePreview]:
+        "Preview a project billing change\n\nPreviews a plan change (type: plan_change) or fixed-charge quantity change (type: fixed_charge) on one of the project's subscriptions, named by subscriptionId, returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Execute plan changes with changeProjectSubscriptionPlan; fixed-charge units (such as dedicated lines and phone numbers) are purchased or released via their owning product APIs. Including promotionCode requires project:manage_billing. Does not modify billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_PREVIEW_PROJECT_BILLING_CHANGE, payload, options)
 
 
 class SyncRawProjectsAgentProfileResource:
@@ -7826,39 +8279,6 @@ class SyncRawProjectsAgentProfileResource:
         "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_AGENT_PROFILE, payload, options)
-
-
-class SyncRawProjectsBillingResource:
-    def __init__(self, transport: SyncTransport) -> None:
-        self._transport = transport
-
-    def get_operation(
-        self, input: GetBillingOperationInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.BillingOperation]:
-        "Get billing operation\n\nReturns the authoritative state of a billing operation belonging to the selected project. Use it to recover or poll a plan-change request until the operation reaches success or failure. An accepted request is not evidence that the plan change has completed."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_GET_BILLING_OPERATION, payload, options)
-
-    def get_overview(
-        self, input: GetBillingOverviewInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetBillingOverviewResponse]:
-        "Get project billing overview\n\nReturns the selected project's plan information, entitlements and current billing-period usage. This operation reads project billing state; it does not change plans or the payer's payment method. Organization-level plans are available through the organization billing overview."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_GET_BILLING_OVERVIEW, payload, options)
-
-    def list_billing_plans(
-        self, input: ListBillingPlansInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ListBillingPlansResponse]:
-        "List billing plans\n\nLists the billing plan catalog, grouped by their public plan-metadata type. Use the returned plan information when choosing the category and planCode for a plan change. The catalog is the same for every project, and reading it does not purchase a plan."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_LIST_BILLING_PLANS, payload, options)
-
-    def list_project_subscriptions(
-        self, input: ListProjectSubscriptionsInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ListProjectSubscriptionsResponse]:
-        "List project subscriptions\n\nLists the plan each of the selected project's categories holds, with its price and the payer's standing. It suits showing a project's plan wherever projects are listed; the billing overview adds billing periods, fixed charges, entitlements and usage."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_LIST_PROJECT_SUBSCRIPTIONS, payload, options)
 
 
 class SyncRawProjectsResource:
@@ -7966,6 +8386,13 @@ class SyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_DEVELOPER_TRACE, payload, options)
 
+    def get_event_query_schema(
+        self, input: GetEventQuerySchemaInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetEventQuerySchemaResponse]:
+        "Get the Events SQL schema\n\nReturns the SQL schema of the change history tables (message_events, space_events, user_events, call_events), supported queries, and limits for the selected API version."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_EVENT_QUERY_SCHEMA, payload, options)
+
     def get_message(
         self, input: GetMessageInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.PlatformMessage | None]:
@@ -7973,19 +8400,12 @@ class SyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_MESSAGE, payload, options)
 
-    def get_message_metrics_backfill(
-        self, input: GetMessageMetricsBackfillInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetMessageMetricsBackfillResponse]:
-        "Get metrics backfill status\n\nReturns historical metrics update progress. Completion reflects lastVerifiedAt; queries remain available during updates."
+    def get_project_api_key(
+        self, input: GetProjectApiKeyInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ApiKey]:
+        "Get project API key\n\nReturns the identified key on the selected project. Revoked and expired keys are returned too: revokedAt and expiresAt tell them apart from a live key. The response contains key metadata and permissions, never the secret value."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_GET_MESSAGE_METRICS_BACKFILL, payload, options)
-
-    def get_message_metrics_sql_schema(
-        self, input: GetMessageMetricsSqlSchemaInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetMessageMetricsSqlSchemaResponse]:
-        "Get metrics SQL schema\n\nReturns the message_events and call_events SQL schema, supported queries, and limits for the selected API version."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_GET_MESSAGE_METRICS_SQL_SCHEMA, payload, options)
+        return self._transport.request(_OP_GET_PROJECT_API_KEY, payload, options)
 
     def get_space(
         self, input: GetSpaceInput, *, options: RequestOptions | None = None
@@ -8025,14 +8445,14 @@ class SyncRawProjectsResource:
     def list_developer_otel_logs(
         self, input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListDeveloperOtelLogsResponse]:
-        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order; records that tie on all three keep the same order on every call. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_DEVELOPER_OTEL_LOGS, payload, options)
 
     def list_developer_traces(
         self, input: ListDeveloperTracesInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListDeveloperTracesResponse]:
-        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_LIST_DEVELOPER_TRACES, payload, options)
 
@@ -8099,12 +8519,19 @@ class SyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_MARK_MESSAGE_READ, payload, options)
 
-    def query_message_metrics(
-        self, input: QueryMessageMetricsInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.QueryMessageMetricsResponse]:
-        "Query metrics\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
+    def query_developer_otel(
+        self, input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.QueryDeveloperOtelResponse]:
+        "Query Developer OTel data\n\nExecutes one parameterized, read-only ClickHouse SELECT statement against the current Project's telemetry tables (otel_logs, otel_traces) and hourly rollup views (otel_request_hours, otel_delivery_duration_hours, otel_delivery_count_hours), plus the cluster-wide otel_rollup_hours completion watermark view. Supports non-recursive CTEs, subqueries, JOINs, and UNION; SELECT without FROM remains disabled, as do GLOBAL, ASOF, and PASTE JOIN. Every tenant source is subject to the authorized Project's Row Policies; otel_rollup_hours carries no tenant data. This advanced endpoint supplements the basic resource endpoints."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return self._transport.request(_OP_QUERY_MESSAGE_METRICS, payload, options)
+        return self._transport.request(_OP_QUERY_DEVELOPER_OTEL, payload, options)
+
+    def query_events(
+        self, input: QueryEventsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.QueryEventsResponse]:
+        "Query events\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_QUERY_EVENTS, payload, options)
 
     def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
@@ -8115,8 +8542,8 @@ class SyncRawProjectsResource:
 
     def revoke_project_api_key(
         self, input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ProjectApiKeyResponse]:
-        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret."
+    ) -> RawResponse[models.ApiKey]:
+        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. A key whose managedBy is set is revoked only by that service and returns 409 API_KEY_MANAGED."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REVOKE_PROJECT_API_KEY, payload, options)
 
@@ -8151,14 +8578,14 @@ class SyncRawProjectsResource:
     def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
-        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted."
+        "Update project\n\nUpdates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_PROJECT, payload, options)
 
     def update_project_api_key(
         self, input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ProjectApiKeyResponse]:
-        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding."
+    ) -> RawResponse[models.ApiKey]:
+        "Update project API key\n\nRenames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_PROJECT_API_KEY, payload, options)
 
@@ -8185,14 +8612,14 @@ class SyncRawAccountResource:
     def commit_profile_picture(
         self, input: CommitAccountProfilePictureInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Account]:
-        "Commit profile picture\n\nCommits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account."
+        "Commit profile picture\n\nCommits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_COMMIT_ACCOUNT_PROFILE_PICTURE, payload, options)
 
     def create_account_service_key(
         self, input: CreateAccountServiceKeyInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateAccountServiceKeyResponse]:
-        "Create Account Service Key\n\nCreates a service key for the authenticated account with the supplied name and optional expiresAt. Returns key metadata and a one-time credential; store the credential securely because it cannot be retrieved through the listing endpoint. These credentials act as the account and must not be distributed as project-scoped keys. Supply the required Idempotency-Key header."
+        "Create Account Service Key\n\nCreates a service key for the authenticated account with the supplied name and optional expiresAt. Returns 201 with key metadata and a one-time credential on creation; store the credential securely because a replay with the same Idempotency-Key returns secret set to null, the listing endpoint never returns credentials, and a client that lost the first response—including when the initial request times out on the server after the key commits—must revoke or recreate the credential. Completed Idempotency-Key outcomes are retained for 24 hours from completion without sliding on retries. A same-key retry sent after the key's own expiresAt has passed returns 400 instead of the replayed 201, because expiresAt is validated before execution. These credentials act as the account and must not be distributed as project-scoped keys."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_ACCOUNT_SERVICE_KEY, payload, options)
 
@@ -8253,16 +8680,21 @@ class SyncRawAccountResource:
         return self._transport.request(_OP_LIST_OAUTH_GRANTS, payload, options)
 
     def reset_profile_picture(
-        self, input: ResetAccountProfilePictureInput, *, options: RequestOptions | None = None
+        self,
+        input: ResetAccountProfilePictureInput | None = None,
+        *,
+        options: RequestOptions | None = None,
     ) -> RawResponse[models.Account]:
-        "Remove profile picture\n\nRemoves the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture. Supply the required Idempotency-Key header."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        "Remove profile picture\n\nRemoves the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture."
+        payload = (input or ResetAccountProfilePictureInput()).model_dump(
+            mode="json", by_alias=True, exclude_unset=True
+        )
         return self._transport.request(_OP_RESET_ACCOUNT_PROFILE_PICTURE, payload, options)
 
     def revoke_account_service_key(
         self, input: RevokeAccountServiceKeyInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RevokeAccountServiceKeyResponse]:
-        "Revoke Account Service Key\n\nRevokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key. Supply the required Idempotency-Key header."
+        "Revoke Account Service Key\n\nRevokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_REVOKE_ACCOUNT_SERVICE_KEY, payload, options)
 
@@ -8276,7 +8708,7 @@ class SyncRawAccountResource:
     def update(
         self, input: UpdateAccountInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Account]:
-        "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header."
+        "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_UPDATE_ACCOUNT, payload, options)
 
@@ -8324,7 +8756,7 @@ class SyncRawAuthResource:
     def disable_organization_sso(
         self, input: DisableOrganizationSsoInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.OrganizationSsoConfiguration]:
-        "Disable organization SSO\n\nDeletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run."
+        "Disable organization SSO\n\nDeletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run; completed outcomes are retained for a non-sliding 24-hour window."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_DISABLE_ORGANIZATION_SSO, payload, options)
 
@@ -8373,80 +8805,25 @@ class SyncRawAuthResource:
         return self._transport.request(_OP_UPDATE_ORGANIZATION_SSO_POLICY, payload, options)
 
 
-class SyncOrganizationsBillingResource:
+class SyncRawSystemResource:
     def __init__(self, transport: SyncTransport) -> None:
-        self._raw_resource = SyncRawOrganizationsBillingResource(transport)
+        self._transport = transport
 
-    def change_plan(
-        self, input: ChangePlanInput, *, options: RequestOptions | None = None
-    ) -> models.TerminalBillingOperation | models.PendingBillingOperation:
-        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization."
-        return (self._raw_resource.change_plan(input, options=options)).data
+    def get_event_type_schema(
+        self, input: GetEventTypeSchemaInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.WebhookEventSchema]:
+        "Get an event type's reader schema\n\nReturns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_EVENT_TYPE_SCHEMA, payload, options)
 
-    def create_organization_payment_method_checkout(
-        self,
-        input: CreateOrganizationPaymentMethodCheckoutInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> models.CreateOrganizationPaymentMethodCheckoutResponse:
-        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
-        return (
-            self._raw_resource.create_organization_payment_method_checkout(input, options=options)
-        ).data
-
-    def get_effective_terms(
-        self, input: GetEffectiveTermsInput, *, options: RequestOptions | None = None
-    ) -> models.GetEffectiveTermsResponse:
-        "Get the project's effective billing terms\n\nReturns what the selected project is billed on now, per category it holds: the plan as its subscription has it, with any override applied, each fixed charge at the subscription's price and quantity, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. Supply both organizationId and projectId; the organization must pay for the project. This operation does not change billing."
-        return (self._raw_resource.get_effective_terms(input, options=options)).data
-
-    def get_organization_billing_overview(
-        self, input: GetOrganizationBillingOverviewInput, *, options: RequestOptions | None = None
-    ) -> models.GetOrganizationBillingOverviewResponse:
-        "Get organization billing overview\n\nReturns the selected organization’s billing subscription and entitlementsVersion. The subscription can be null. Read the returned plan, charges and entitlements to inspect organization billing; this operation does not purchase or change a plan."
-        return (self._raw_resource.get_organization_billing_overview(input, options=options)).data
-
-    def get_organization_credit(
-        self, input: GetOrganizationCreditInput, *, options: RequestOptions | None = None
-    ) -> models.GetOrganizationCreditResponse:
-        "Get organization credit\n\nReturns the credit the selected organization holds: on credit notes, such as the unused time of a plan an upgrade replaced or the unused days of a prorated fixed charge it released, and in its wallet: the credit Photon granted it, such as a new account's first organization's welcome credit, and any prepaid credit it bought. It offsets that organization's invoices of any kind except one-off invoices, credit notes first. Reading it does not apply or change credit."
-        return (self._raw_resource.get_organization_credit(input, options=options)).data
-
-    def get_organization_payment_method(
-        self, input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None
-    ) -> models.GetOrganizationPaymentMethodResponse:
-        "Get organization payment method\n\nReports whether the selected organization has a card on file, its documented payment-method metadata, whether a purchase needs a card first (purchaseRefusal), and how it pays: by card, or by invoice on its contract's terms (agreement). Reading this endpoint does not collect a new card or create a checkout session."
-        return (self._raw_resource.get_organization_payment_method(input, options=options)).data
-
-    def get_organization_terms(
-        self, input: GetOrganizationTermsInput, *, options: RequestOptions | None = None
-    ) -> models.GetOrganizationTermsResponse:
-        "Get the organization's effective billing terms\n\nReturns what the selected organization is billed on now on its own subscription, such as SSO and 10DLC campaigns: the plan as the subscription has it, with any override applied, each fixed charge at the subscription's price and the quantity the organization holds, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. subscription has a project subscription's terms without its category, and is null when the organization holds none. Project subscriptions are read per project. This operation does not change billing."
-        return (self._raw_resource.get_organization_terms(input, options=options)).data
-
-    def list_credit_activity(
-        self, input: ListCreditActivityInput, *, options: RequestOptions | None = None
-    ) -> models.ListCreditActivityResponse:
-        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing."
-        return (self._raw_resource.list_credit_activity(input, options=options)).data
-
-    def list_invoices(
-        self, input: ListInvoicesInput, *, options: RequestOptions | None = None
-    ) -> models.ListInvoicesResponse:
-        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription."
-        return (self._raw_resource.list_invoices(input, options=options)).data
-
-    def preview_organization_change(
-        self, input: PreviewOrganizationChangeInput, *, options: RequestOptions | None = None
-    ) -> models.PreviewOrganizationChangeResponse:
-        "Preview an organization billing change\n\nPreviews a fixed-charge quantity change on the selected organization's own subscription, such as SSO. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives."
-        return (self._raw_resource.preview_organization_change(input, options=options)).data
-
-    def preview_project_change(
-        self, input: PreviewProjectChangeInput, *, options: RequestOptions | None = None
-    ) -> models.PreviewProjectChangeResponse:
-        "Preview a project billing change\n\nPreviews a change on the selected project's subscription in the supplied category: a fixed-charge quantity change, or a plan change with the held fixed charges it carries over. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. An upgrade bills the replaced plan's usage to date and the new plan from now, less the replaced plan's unused time; a downgrade, or choosing the held plan again, bills nothing now; change says when it applies and which held fixed charges the target does not sell: released first for a change that applies now, released with a downgrade when it applies. additions quotes what is added once an upgrade applies, each billed when it is added, in dueLater and outside dueNow. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives. Supply both organizationId and projectId; the organization must pay for the project."
-        return (self._raw_resource.preview_project_change(input, options=options)).data
+    def list_event_types(
+        self, input: ListEventTypesInput | None = None, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListEventTypesResponse]:
+        "List event types\n\nLists the events for the selected payload date; GET /v1/event-types/{eventType}/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body."
+        payload = (input or ListEventTypesInput()).model_dump(
+            mode="json", by_alias=True, exclude_unset=True
+        )
+        return self._transport.request(_OP_LIST_EVENT_TYPES, payload, options)
 
 
 class SyncOrganizationsProjectsResource:
@@ -8456,7 +8833,7 @@ class SyncOrganizationsProjectsResource:
     def check_project_slug_availability(
         self, input: CheckProjectSlugAvailabilityInput, *, options: RequestOptions | None = None
     ) -> models.CheckProjectSlugAvailabilityResponse:
-        "Check project slug availability\n\nReports whether createProject would accept `slug` right now. Advisory: only the create itself allocates, so a caller must still handle SLUG_TAKEN. A malformed slug is rejected on shape; a reserved slug, a slug held by an active project, and a slug retired with a deleted project each answer `available: false` with a reason."
+        "Check project slug availability\n\nReports whether createProject or updateProject would accept `slug` right now. Advisory: only the write itself takes the slug, so a caller must still handle SLUG_TAKEN. A slug they would refuse on shape, including one under 3 characters, is rejected with 422; a reserved slug and one a live project holds answer `available: false` with a reason. A deleted project's slug is available. A caller without a slug of its own omits it from createProject instead."
         return (self._raw_resource.check_project_slug_availability(input, options=options)).data
 
     def count(
@@ -8468,7 +8845,7 @@ class SyncOrganizationsProjectsResource:
     def create(
         self, input: CreateProjectInput, *, options: RequestOptions | None = None
     ) -> models.Project:
-        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
+        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The slug is optional: without one, it is derived from name, with a short suffix when that is taken. A sent slug is stored exactly as sent, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by another live project. Either way it is globally unique among live projects, and updateProject can change it later. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
         return (self._raw_resource.create(input, options=options)).data
 
     def get_project_closure_status(
@@ -8484,6 +8861,133 @@ class SyncOrganizationsProjectsResource:
         return (self._raw_resource.list(input, options=options)).data
 
 
+class SyncOrganizationsBillingResource:
+    def __init__(self, transport: SyncTransport) -> None:
+        self._raw_resource = SyncRawOrganizationsBillingResource(transport)
+
+    def create_organization_invoice_payment_session(
+        self,
+        input: CreateOrganizationInvoicePaymentSessionInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.BillingHostedSession:
+        "Create an invoice payment session\n\nCreates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). Pass {} to use the default return URL, or { returnUrl } to override it. Direct the customer to the returned url to complete payment."
+        return (
+            self._raw_resource.create_organization_invoice_payment_session(input, options=options)
+        ).data
+
+    def create_organization_payment_method_session(
+        self,
+        input: CreateOrganizationPaymentMethodSessionInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.BillingHostedSession:
+        "Create payment method setup session\n\nCreates a hosted payment-method setup session URL for adding or replacing the organization's card (no request body; redirect target is configured on the payment connection). Direct the customer to url, then check getOrganizationPaymentMethod to verify capture. Supply an optional Idempotency-Key header for safe retries."
+        return (
+            self._raw_resource.create_organization_payment_method_session(input, options=options)
+        ).data
+
+    def get_organization_billing_account(
+        self, input: GetOrganizationBillingAccountInput, *, options: RequestOptions | None = None
+    ) -> models.OrganizationBillingAccount:
+        "Get organization billing account\n\nReturns the organization's commercial billing account status: collectionMethod (charge_automatically or send_invoice), enterprise invoice agreement terms when applicable, dunning standing, purchaseEligibility, and billing timeZone. Does not modify billing."
+        return (self._raw_resource.get_organization_billing_account(input, options=options)).data
+
+    def get_organization_billing_contact(
+        self, input: GetOrganizationBillingContactInput, *, options: RequestOptions | None = None
+    ) -> models.BillingContact:
+        "Get organization billing email recipients\n\nReturns the organization's configured billing email recipients and currently resolved email addresses. Defaults to the organization Owner when unset."
+        return (self._raw_resource.get_organization_billing_contact(input, options=options)).data
+
+    def get_organization_billing_current_period(
+        self,
+        input: GetOrganizationBillingCurrentPeriodInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.OrganizationBillingPeriod:
+        "Get organization current billing period\n\nReturns current open billing-period charges for send_invoice organizations. Returns 404 BILLING_PERIOD_NOT_FOUND when the organization uses charge_automatically or its subscriptions do not yet share a consolidated billing period. Check getOrganizationBillingAccount for collectionMethod. Does not change billing."
+        return (
+            self._raw_resource.get_organization_billing_current_period(input, options=options)
+        ).data
+
+    def get_organization_billing_details(
+        self, input: GetOrganizationBillingDetailsInput, *, options: RequestOptions | None = None
+    ) -> models.BillingDetails:
+        "Get organization billing details\n\nReturns the organization's invoice billing details (legal name, registration number, tax ID, address, and contact) printed under Bill to on future invoices. Unset fields are null."
+        return (self._raw_resource.get_organization_billing_details(input, options=options)).data
+
+    def get_organization_billing_operation(
+        self, input: GetOrganizationBillingOperationInput, *, options: RequestOptions | None = None
+    ) -> models.BillingOperation:
+        "Get organization billing operation\n\nReturns the authoritative ADS-0004 state of an asynchronous organization billing operation (such as a one-off invoice or organization fixed-charge change). Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed."
+        return (self._raw_resource.get_organization_billing_operation(input, options=options)).data
+
+    def get_organization_credit(
+        self, input: GetOrganizationCreditInput, *, options: RequestOptions | None = None
+    ) -> models.OrganizationBillingCredit:
+        "Get organization credit\n\nReturns the organization's available credit balance across credit notes, credit grants, and prepayments. Automatically offsets future subscription invoices. Does not change credit."
+        return (self._raw_resource.get_organization_credit(input, options=options)).data
+
+    def get_organization_invoice(
+        self, input: GetOrganizationInvoiceInput, *, options: RequestOptions | None = None
+    ) -> models.BillingInvoice:
+        "Get an organization invoice\n\nReturns a single invoice belonging to the selected organization. Does not make a payment."
+        return (self._raw_resource.get_organization_invoice(input, options=options)).data
+
+    def get_organization_payment_method(
+        self, input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None
+    ) -> models.OrganizationBillingPaymentMethod:
+        "Get organization payment method\n\nReturns whether the selected organization has a default card on file and its non-sensitive card metadata. For collectionMethod, enterprise contract terms, standing, and purchase eligibility, call getOrganizationBillingAccount."
+        return (self._raw_resource.get_organization_payment_method(input, options=options)).data
+
+    def get_organization_subscription(
+        self, input: GetOrganizationSubscriptionInput, *, options: RequestOptions | None = None
+    ) -> models.BillingSubscription:
+        "Get organization subscription\n\nReturns authoritative live state for the organization's own subscription, including plan details, overrides, held fixed charges, coupons, billing period, scheduled plan changes, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the organization holds no subscription. Does not change plans."
+        return (self._raw_resource.get_organization_subscription(input, options=options)).data
+
+    def list_organization_credit_transactions(
+        self,
+        input: ListOrganizationCreditTransactionsInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.ListOrganizationCreditTransactionsResponse:
+        "List organization credit transactions\n\nLists the organization's credit balance transactions, newest first, including credit notes issued, credit grants, invoice applications, restorations, and voids. Pass nextPageToken as pageToken to paginate. The ledger is append-only and read as a list: a transaction has no id and no route of its own, and a transaction recorded between two page reads can repeat the last row of the earlier page."
+        return (
+            self._raw_resource.list_organization_credit_transactions(input, options=options)
+        ).data
+
+    def list_organization_invoices(
+        self, input: ListOrganizationInvoicesInput, *, options: RequestOptions | None = None
+    ) -> models.ListOrganizationInvoicesResponse:
+        "List organization invoices\n\nLists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, and nextPageToken as pageToken to paginate. Does not make a payment."
+        return (self._raw_resource.list_organization_invoices(input, options=options)).data
+
+    def list_organization_payment_actions(
+        self, input: ListOrganizationPaymentActionsInput, *, options: RequestOptions | None = None
+    ) -> models.ListOrganizationPaymentActionsResponse:
+        "List organization payment actions\n\nReturns the selected organization's payments waiting on the customer's authentication (3DS), newest first, with what each pays for: a pending plan change, fixed-charge increase or one-off invoice, or an invoice such as a renewal. A plan change is not invoiced until it is paid, so its payment has no invoice number yet. Pass subject to list only the payments for the organization itself or one of its projects, and nextPageToken as pageToken to paginate. Pay an invoice to complete its payment; listing makes no payment."
+        return (self._raw_resource.list_organization_payment_actions(input, options=options)).data
+
+    def preview_organization_billing_change(
+        self, input: PreviewOrganizationBillingChangeInput, *, options: RequestOptions | None = None
+    ) -> models.BillingChangePreview:
+        "Preview an organization billing change\n\nPreviews a fixed-charge quantity change on the organization's own subscription (such as SSO or 10DLC), returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Actual fixed-charge units are purchased or released via their owning product APIs. Including promotionCode requires billing:manage. Does not change billing."
+        return (self._raw_resource.preview_organization_billing_change(input, options=options)).data
+
+    def set_organization_billing_contact(
+        self, input: SetOrganizationBillingContactInput, *, options: RequestOptions | None = None
+    ) -> models.BillingContact:
+        "Set organization billing email recipients\n\nReplaces the organization's billing email recipients. Each item is discriminated by type (account or email). Pass an empty list to restore the default (the Owner)."
+        return (self._raw_resource.set_organization_billing_contact(input, options=options)).data
+
+    def update_organization_billing_details(
+        self, input: UpdateOrganizationBillingDetailsInput, *, options: RequestOptions | None = None
+    ) -> models.BillingDetails:
+        "Update organization billing details\n\nPartially updates the organization's billing details printed on future invoices. Omitted fields remain unchanged; null or empty string clears a field. Previously issued invoice PDFs are unchanged."
+        return (self._raw_resource.update_organization_billing_details(input, options=options)).data
+
+
 class SyncOrganizationsResource:
     def __init__(self, transport: SyncTransport) -> None:
         self._raw_resource = SyncRawOrganizationsResource(transport)
@@ -8493,13 +8997,13 @@ class SyncOrganizationsResource:
     def accept_organization_invitation(
         self, input: AcceptOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.AcceptOrganizationInvitationResponse:
-        "Accept an invitation to all organization projects\n\nAccepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header."
+        "Accept an invitation to all organization projects\n\nAccepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.accept_organization_invitation(input, options=options)).data
 
     def cancel_sso_subscription(
         self, input: CancelSsoSubscriptionInput, *, options: RequestOptions | None = None
     ) -> models.CancelSsoSubscriptionResponse:
-        "Cancel the SSO subscription\n\nCancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header."
+        "Cancel the SSO subscription\n\nCancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.cancel_sso_subscription(input, options=options)).data
 
     def check_organization_deletion(
@@ -8511,19 +9015,19 @@ class SyncOrganizationsResource:
     def close_organization(
         self, input: CloseOrganizationInput, *, options: RequestOptions | None = None
     ) -> None:
-        "Delete organization\n\nDeletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO) and the required Idempotency-Key header."
+        "Delete organization\n\nDeletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO)."
         return (self._raw_resource.close_organization(input, options=options)).data
 
     def commit_organization_avatar(
         self, input: CommitOrganizationAvatarInput, *, options: RequestOptions | None = None
     ) -> models.CommitOrganizationAvatarResponse:
-        "Commit an organization avatar\n\nSets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Commit an organization avatar\n\nSets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.commit_organization_avatar(input, options=options)).data
 
     def create_organization(
         self, input: CreateOrganizationInput, *, options: RequestOptions | None = None
     ) -> models.CreateOrganizationResponse:
-        "Create an organization\n\nCreates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header; an account that is closing gets 409."
+        "Create an organization\n\nCreates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and an optional Idempotency-Key header; an account that is closing gets 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.create_organization(input, options=options)).data
 
     def create_organization_avatar_upload(
@@ -8535,7 +9039,7 @@ class SyncOrganizationsResource:
     def create_organization_invitation(
         self, input: CreateOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.CreateOrganizationInvitationResponse:
-        "Invite a Member or Viewer to all organization projects\n\nInvites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and the required Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429."
+        "Invite a Member or Viewer to all organization projects\n\nInvites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.create_organization_invitation(input, options=options)).data
 
     def create_organization_oauth_client(
@@ -8544,13 +9048,13 @@ class SyncOrganizationsResource:
         models.CreateOrganizationOauthClientResponse
         | models.CreateOrganizationOauthClientCreatedResponse
     ):
-        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application."
+        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or create a new application. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.create_organization_oauth_client(input, options=options)).data
 
     def create_service_identity(
         self, input: CreateServiceIdentityInput, *, options: RequestOptions | None = None
     ) -> models.CreateServiceIdentityResponse:
-        "Create an organization Service Identity\n\nCreates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and the required Idempotency-Key header."
+        "Create an organization Service Identity\n\nCreates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.create_service_identity(input, options=options)).data
 
     def create_service_identity_api_key(
@@ -8559,7 +9063,7 @@ class SyncOrganizationsResource:
         models.CreateServiceIdentityApiKeyResponse
         | models.CreateServiceIdentityApiKeyCreatedResponse
     ):
-        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the key again, so a client that lost the 201 answer must delete it and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.create_service_identity_api_key(input, options=options)).data
 
     def create_service_identity_m2m_client(
@@ -8568,12 +9072,12 @@ class SyncOrganizationsResource:
         models.CreateServiceIdentityM2MClientResponse
         | models.CreateServiceIdentityM2MClientCreatedResponse
     ):
-        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or delete the client and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.create_service_identity_m2m_client(input, options=options)).data
 
     def create_ten_dlc_brand(
         self, input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> models.CreateTenDlcBrandResponse:
+    ) -> models.TenDlcBrand:
         "Register a brand\n\nRegisters an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted."
         return (self._raw_resource.create_ten_dlc_brand(input, options=options)).data
 
@@ -8636,38 +9140,38 @@ class SyncOrganizationsResource:
 
     def get_ten_dlc_brand(
         self, input: GetTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> models.GetTenDlcBrandResponse:
+    ) -> models.TenDlcBrand:
         "Get a redacted brand\n\nReturns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration."
         return (self._raw_resource.get_ten_dlc_brand(input, options=options)).data
 
     def get_ten_dlc_brand_otp(
         self, input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> models.GetTenDlcBrandOtpResponse:
+    ) -> models.TenDlcBrandOtp:
         "Get sole-proprietor OTP status\n\nReturns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration."
         return (self._raw_resource.get_ten_dlc_brand_otp(input, options=options)).data
 
     def get_ten_dlc_campaign(
         self, input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None
-    ) -> models.GetTenDlcCampaignResponse:
+    ) -> models.TenDlcCampaign:
         "Get a campaign\n\nReturns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration."
         return (self._raw_resource.get_ten_dlc_campaign(input, options=options)).data
 
     def leave_organization(
         self, input: LeaveOrganizationInput, *, options: RequestOptions | None = None
     ) -> models.LeaveOrganizationResponse:
-        "Leave an organization; Owners must transfer or close first\n\nRemoves the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Leave an organization; Owners must transfer or close first\n\nRemoves the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.leave_organization(input, options=options)).data
 
     def list_organization_invitations(
         self, input: ListOrganizationInvitationsInput, *, options: RequestOptions | None = None
     ) -> models.ListOrganizationInvitationsResponse:
-        "List pending organization invitations\n\nLists the organization's pending, unexpired invitations, newest first, in one unpaginated response; accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials."
+        "List pending organization invitations\n\nLists the organization's pending, unexpired invitations, newest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials."
         return (self._raw_resource.list_organization_invitations(input, options=options)).data
 
     def list_organization_members(
         self, input: ListOrganizationMembersInput, *, options: RequestOptions | None = None
     ) -> models.ListOrganizationMembersResponse:
-        "List current organization members\n\nLists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. The list is not paginated."
+        "List current organization members\n\nLists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. It returns one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page."
         return (self._raw_resource.list_organization_members(input, options=options)).data
 
     def list_organization_oauth_clients(
@@ -8679,13 +9183,13 @@ class SyncOrganizationsResource:
     def list_organizations(
         self, input: ListOrganizationsInput | None = None, *, options: RequestOptions | None = None
     ) -> models.ListOrganizationsResponse:
-        "List organizations\n\nLists the active organizations the authenticated account belongs to, oldest first, in one unpaginated response; ownedOrganizationIds marks the ones it owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused."
+        "List organizations\n\nLists the active organizations the authenticated account belongs to, oldest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. ownedOrganizationIds marks the organizations on the page that the account owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused."
         return (self._raw_resource.list_organizations(input, options=options)).data
 
     def list_service_identities(
         self, input: ListServiceIdentitiesInput, *, options: RequestOptions | None = None
     ) -> models.ListServiceIdentitiesResponse:
-        "List organization Service Identities\n\nLists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, in one unpaginated response. Any member can call it with account credentials. It returns identity metadata only, never credentials."
+        "List organization Service Identities\n\nLists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Any member can call it with account credentials. It returns identity metadata only, never credentials."
         return (self._raw_resource.list_service_identities(input, options=options)).data
 
     def list_service_identity_credentials(
@@ -8703,7 +9207,7 @@ class SyncOrganizationsResource:
     def list_ten_dlc_brands(
         self, input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None
     ) -> models.ListTenDlcBrandsResponse:
-        "List brands\n\nLists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
+        "List brands\n\nLists the selected organization's 10DLC brands, a page at a time. Use status to filter the result, and pageSize and pageToken to page through it: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
         return (self._raw_resource.list_ten_dlc_brands(input, options=options)).data
 
     def list_ten_dlc_campaign_review_history(
@@ -8717,7 +9221,7 @@ class SyncOrganizationsResource:
     def list_ten_dlc_campaigns(
         self, input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None
     ) -> models.ListTenDlcCampaignsResponse:
-        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
+        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases, and use pageSize and pageToken to page through the result: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
         return (self._raw_resource.list_ten_dlc_campaigns(input, options=options)).data
 
     def list_ten_dlc_campaign_use_cases(
@@ -8735,31 +9239,31 @@ class SyncOrganizationsResource:
     def remove_organization_avatar(
         self, input: RemoveOrganizationAvatarInput, *, options: RequestOptions | None = None
     ) -> models.RemoveOrganizationAvatarResponse:
-        "Remove an organization avatar\n\nRemoves the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Remove an organization avatar\n\nRemoves the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409."
         return (self._raw_resource.remove_organization_avatar(input, options=options)).data
 
     def remove_organization_member(
         self, input: RemoveOrganizationMemberInput, *, options: RequestOptions | None = None
     ) -> models.RemoveOrganizationMemberResponse:
-        "Remove a member from the organization\n\nRemoves an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Remove a member from the organization\n\nRemoves an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409."
         return (self._raw_resource.remove_organization_member(input, options=options)).data
 
     def resend_organization_invitation(
         self, input: ResendOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.ResendOrganizationInvitationResponse:
-        "Resend an organization invitation\n\nEmails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and the required Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429."
+        "Resend an organization invitation\n\nEmails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.resend_organization_invitation(input, options=options)).data
 
     def resubmit_ten_dlc_campaign(
         self, input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None
     ) -> models.ResubmitTenDlcCampaignResponse:
-        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key."
+        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key."
         return (self._raw_resource.resubmit_ten_dlc_campaign(input, options=options)).data
 
     def revoke_organization_invitation(
         self, input: RevokeOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.RevokeOrganizationInvitationResponse:
-        "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds."
+        "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.revoke_organization_invitation(input, options=options)).data
 
     def revoke_organization_oauth_client_previous_secret(
@@ -8794,7 +9298,7 @@ class SyncOrganizationsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.RotateOrganizationOauthClientSecretResponse:
-        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced."
+        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             self._raw_resource.rotate_organization_oauth_client_secret(input, options=options)
         ).data
@@ -8805,7 +9309,7 @@ class SyncOrganizationsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.RotateServiceIdentityCredentialSecretResponse:
-        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409."
+        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. An API key answers 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             self._raw_resource.rotate_service_identity_credential_secret(input, options=options)
         ).data
@@ -8813,31 +9317,31 @@ class SyncOrganizationsResource:
     def subscribe_sso(
         self, input: SubscribeSsoInput, *, options: RequestOptions | None = None
     ) -> models.SubscribeSsoResponse:
-        "Subscribe to organization SSO\n\nStarts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header."
+        "Subscribe to organization SSO\n\nStarts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.subscribe_sso(input, options=options)).data
 
     def transfer_organization_ownership(
         self, input: TransferOrganizationOwnershipInput, *, options: RequestOptions | None = None
     ) -> models.TransferOrganizationOwnershipResponse:
-        "Transfer organization ownership to an existing member\n\nMakes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and the required Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409."
+        "Transfer organization ownership to an existing member\n\nMakes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and an optional Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (self._raw_resource.transfer_organization_ownership(input, options=options)).data
 
     def trigger_ten_dlc_brand_otp(
         self, input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> models.TriggerTenDlcBrandOtpResponse:
+    ) -> models.TenDlcBrandOtp:
         "Trigger sole-proprietor OTP\n\nRequests delivery of a verification code for an organization-owned sole-proprietor brand. A 202 response acknowledges the delivery request and does not mean the brand has been verified. Inspect the OTP status and submit the received code through verifyTenDlcBrandOtp. Requests may be rate limited. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration."
         return (self._raw_resource.trigger_ten_dlc_brand_otp(input, options=options)).data
 
     def update_organization(
         self, input: UpdateOrganizationInput, *, options: RequestOptions | None = None
     ) -> models.UpdateOrganizationResponse:
-        "Change organization name\n\nRenames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Change organization name\n\nRenames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409."
         return (self._raw_resource.update_organization(input, options=options)).data
 
     def update_organization_member_role(
         self, input: UpdateOrganizationMemberRoleInput, *, options: RequestOptions | None = None
     ) -> models.UpdateOrganizationMemberRoleResponse:
-        "Change an organization member's role across all projects\n\nChanges an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Change an organization member's role across all projects\n\nChanges an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409."
         return (self._raw_resource.update_organization_member_role(input, options=options)).data
 
     def update_organization_oauth_client(
@@ -8849,24 +9353,24 @@ class SyncOrganizationsResource:
     def update_service_identity(
         self, input: UpdateServiceIdentityInput, *, options: RequestOptions | None = None
     ) -> models.UpdateServiceIdentityResponse:
-        "Update a Service Identity\n\nChanges a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Update a Service Identity\n\nChanges a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409."
         return (self._raw_resource.update_service_identity(input, options=options)).data
 
     def update_ten_dlc_brand(
         self, input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> models.UpdateTenDlcBrandResponse:
-        "Correct a brand\n\nUpdates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
+    ) -> models.TenDlcBrand:
+        "Correct a brand\n\nUpdates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
         return (self._raw_resource.update_ten_dlc_brand(input, options=options)).data
 
     def update_ten_dlc_campaign(
         self, input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None
-    ) -> models.UpdateTenDlcCampaignResponse:
-        "Update a campaign\n\nUpdates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
+    ) -> models.TenDlcCampaign:
+        "Update a campaign\n\nUpdates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
         return (self._raw_resource.update_ten_dlc_campaign(input, options=options)).data
 
     def verify_ten_dlc_brand_otp(
         self, input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> models.VerifyTenDlcBrandOtpResponse:
+    ) -> models.TenDlcBrandOtp:
         "Verify sole-proprietor OTP\n\nSubmits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration."
         return (self._raw_resource.verify_ten_dlc_brand_otp(input, options=options)).data
 
@@ -9013,7 +9517,7 @@ class SyncProjectsPlatformsResource:
     def delete_voice_profile_inbound(
         self, input: DeleteVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> models.VoiceProfileInboundConfiguration:
-        "Delete Voice inbound configuration\n\nRemoves a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Requires platforms:write bound to the path project."
+        "Delete Voice inbound configuration\n\nRemoves a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Removing a destination that is already absent changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         return (self._raw_resource.delete_voice_profile_inbound(input, options=options)).data
 
     def delete_voice_profile_outbound(
@@ -9242,7 +9746,7 @@ class SyncProjectsPlatformsResource:
     def replace_voice_profile_inbound(
         self, input: ReplaceVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> models.VoiceProfileInboundConfiguration:
-        "Replace Voice inbound configuration\n\nCreates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. Requires platforms:write bound to the path project."
+        "Replace Voice inbound configuration\n\nCreates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         return (self._raw_resource.replace_voice_profile_inbound(input, options=options)).data
 
     def rotate_voice_profile_outbound_credential(
@@ -9283,7 +9787,7 @@ class SyncProjectsPlatformsResource:
     def update_voice_profile_inbound(
         self, input: UpdateVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> models.VoiceProfileInboundConfiguration:
-        "Update Voice inbound configuration\n\nUpdates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. Requires platforms:write bound to the path project."
+        "Update Voice inbound configuration\n\nUpdates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. A request whose fields all match what is stored changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         return (self._raw_resource.update_voice_profile_inbound(input, options=options)).data
 
     def update_voice_profile_outbound_authentication(
@@ -9296,6 +9800,59 @@ class SyncProjectsPlatformsResource:
         return (
             self._raw_resource.update_voice_profile_outbound_authentication(input, options=options)
         ).data
+
+
+class SyncProjectsBillingResource:
+    def __init__(self, transport: SyncTransport) -> None:
+        self._raw_resource = SyncRawProjectsBillingResource(transport)
+
+    def change_project_subscription_plan(
+        self, input: ChangeProjectSubscriptionPlanInput, *, options: RequestOptions | None = None
+    ) -> models.BillingOperation:
+        "Change a project subscription's plan\n\nChanges the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry."
+        return (self._raw_resource.change_project_subscription_plan(input, options=options)).data
+
+    def get_billing_plan(
+        self, input: GetBillingPlanInput, *, options: RequestOptions | None = None
+    ) -> models.BillingPlan:
+        "Get a billing plan\n\nReturns a single published billing plan by its id. No authentication is required. Reading the catalog does not change billing."
+        return (self._raw_resource.get_billing_plan(input, options=options)).data
+
+    def get_project_billing_operation(
+        self, input: GetProjectBillingOperationInput, *, options: RequestOptions | None = None
+    ) -> models.BillingOperation:
+        "Get project billing operation\n\nReturns the authoritative ADS-0004 state of an asynchronous project billing operation. Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed."
+        return (self._raw_resource.get_project_billing_operation(input, options=options)).data
+
+    def get_project_billing_usage(
+        self, input: GetProjectBillingUsageInput, *, options: RequestOptions | None = None
+    ) -> models.GetProjectBillingUsageResponse:
+        "Get project billing usage\n\nReturns the current billing-period metered usage of each subscription the project holds: its period, accrued cost, and usage per metric. Optionally filter by category. Requires project:read_usage. Does not modify billing."
+        return (self._raw_resource.get_project_billing_usage(input, options=options)).data
+
+    def get_project_subscription(
+        self, input: GetProjectSubscriptionInput, *, options: RequestOptions | None = None
+    ) -> models.BillingSubscription:
+        "Get a project subscription\n\nReturns the authoritative live state of one of the project's subscriptions: the summary fields plus active plan terms, overrides, held fixed charges, coupons, billing period, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the project holds no such subscription. Requires project:read_billing."
+        return (self._raw_resource.get_project_subscription(input, options=options)).data
+
+    def list_billing_plans(
+        self, input: ListBillingPlansInput | None = None, *, options: RequestOptions | None = None
+    ) -> models.ListBillingPlansResponse:
+        "List billing plans\n\nLists published public billing plans. Optionally filter by category. No authentication is required. Reading the catalog does not change billing."
+        return (self._raw_resource.list_billing_plans(input, options=options)).data
+
+    def list_project_subscriptions(
+        self, input: ListProjectSubscriptionsInput, *, options: RequestOptions | None = None
+    ) -> models.ListProjectSubscriptionsResponse:
+        "List project subscriptions\n\nLists a summary of each subscription the project holds, from low-latency snapshots: the plan held, the feature entitlements in effect, the payer's standing, and a scheduled plan change. For pricing, held fixed charges, coupons, and the billing period, read the subscription by id with getProjectSubscription. Requires project:read_usage."
+        return (self._raw_resource.list_project_subscriptions(input, options=options)).data
+
+    def preview_project_billing_change(
+        self, input: PreviewProjectBillingChangeInput, *, options: RequestOptions | None = None
+    ) -> models.BillingChangePreview:
+        "Preview a project billing change\n\nPreviews a plan change (type: plan_change) or fixed-charge quantity change (type: fixed_charge) on one of the project's subscriptions, named by subscriptionId, returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Execute plan changes with changeProjectSubscriptionPlan; fixed-charge units (such as dedicated lines and phone numbers) are purchased or released via their owning product APIs. Including promotionCode requires project:manage_billing. Does not modify billing."
+        return (self._raw_resource.preview_project_billing_change(input, options=options)).data
 
 
 class SyncProjectsAgentProfileResource:
@@ -9331,35 +9888,6 @@ class SyncProjectsAgentProfileResource:
     ) -> models.AgentProfile:
         "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project."
         return (self._raw_resource.update(input, options=options)).data
-
-
-class SyncProjectsBillingResource:
-    def __init__(self, transport: SyncTransport) -> None:
-        self._raw_resource = SyncRawProjectsBillingResource(transport)
-
-    def get_operation(
-        self, input: GetBillingOperationInput, *, options: RequestOptions | None = None
-    ) -> models.BillingOperation:
-        "Get billing operation\n\nReturns the authoritative state of a billing operation belonging to the selected project. Use it to recover or poll a plan-change request until the operation reaches success or failure. An accepted request is not evidence that the plan change has completed."
-        return (self._raw_resource.get_operation(input, options=options)).data
-
-    def get_overview(
-        self, input: GetBillingOverviewInput, *, options: RequestOptions | None = None
-    ) -> models.GetBillingOverviewResponse:
-        "Get project billing overview\n\nReturns the selected project's plan information, entitlements and current billing-period usage. This operation reads project billing state; it does not change plans or the payer's payment method. Organization-level plans are available through the organization billing overview."
-        return (self._raw_resource.get_overview(input, options=options)).data
-
-    def list_billing_plans(
-        self, input: ListBillingPlansInput, *, options: RequestOptions | None = None
-    ) -> models.ListBillingPlansResponse:
-        "List billing plans\n\nLists the billing plan catalog, grouped by their public plan-metadata type. Use the returned plan information when choosing the category and planCode for a plan change. The catalog is the same for every project, and reading it does not purchase a plan."
-        return (self._raw_resource.list_billing_plans(input, options=options)).data
-
-    def list_project_subscriptions(
-        self, input: ListProjectSubscriptionsInput, *, options: RequestOptions | None = None
-    ) -> models.ListProjectSubscriptionsResponse:
-        "List project subscriptions\n\nLists the plan each of the selected project's categories holds, with its price and the payer's standing. It suits showing a project's plan wherever projects are listed; the billing overview adds billing periods, fixed charges, entitlements and usage."
-        return (self._raw_resource.list_project_subscriptions(input, options=options)).data
 
 
 class SyncProjectsResource:
@@ -9453,23 +9981,23 @@ class SyncProjectsResource:
         "Get a Developer trace\n\nReturns the complete Project-visible stored OTLP trace without rewriting Span fields or attributes."
         return (self._raw_resource.get_developer_trace(input, options=options)).data
 
+    def get_event_query_schema(
+        self, input: GetEventQuerySchemaInput, *, options: RequestOptions | None = None
+    ) -> models.GetEventQuerySchemaResponse:
+        "Get the Events SQL schema\n\nReturns the SQL schema of the change history tables (message_events, space_events, user_events, call_events), supported queries, and limits for the selected API version."
+        return (self._raw_resource.get_event_query_schema(input, options=options)).data
+
     def get_message(
         self, input: GetMessageInput, *, options: RequestOptions | None = None
     ) -> models.PlatformMessage | None:
         "Get a Message\n\nReturns one stored Message by canonical Photon Message ID on any supported contract platform. The globally unique Message ID is resolved within the authorized Project. Unsupported platform Messages are outside this collection and return MESSAGE_NOT_FOUND."
         return (self._raw_resource.get_message(input, options=options)).data
 
-    def get_message_metrics_backfill(
-        self, input: GetMessageMetricsBackfillInput, *, options: RequestOptions | None = None
-    ) -> models.GetMessageMetricsBackfillResponse:
-        "Get metrics backfill status\n\nReturns historical metrics update progress. Completion reflects lastVerifiedAt; queries remain available during updates."
-        return (self._raw_resource.get_message_metrics_backfill(input, options=options)).data
-
-    def get_message_metrics_sql_schema(
-        self, input: GetMessageMetricsSqlSchemaInput, *, options: RequestOptions | None = None
-    ) -> models.GetMessageMetricsSqlSchemaResponse:
-        "Get metrics SQL schema\n\nReturns the message_events and call_events SQL schema, supported queries, and limits for the selected API version."
-        return (self._raw_resource.get_message_metrics_sql_schema(input, options=options)).data
+    def get_project_api_key(
+        self, input: GetProjectApiKeyInput, *, options: RequestOptions | None = None
+    ) -> models.ApiKey:
+        "Get project API key\n\nReturns the identified key on the selected project. Revoked and expired keys are returned too: revokedAt and expiresAt tell them apart from a live key. The response contains key metadata and permissions, never the secret value."
+        return (self._raw_resource.get_project_api_key(input, options=options)).data
 
     def get_space(
         self, input: GetSpaceInput, *, options: RequestOptions | None = None
@@ -9504,13 +10032,13 @@ class SyncProjectsResource:
     def list_developer_otel_logs(
         self, input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None
     ) -> models.ListDeveloperOtelLogsResponse:
-        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order; records that tie on all three keep the same order on every call. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken."
         return (self._raw_resource.list_developer_otel_logs(input, options=options)).data
 
     def list_developer_traces(
         self, input: ListDeveloperTracesInput, *, options: RequestOptions | None = None
     ) -> models.ListDeveloperTracesResponse:
-        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken."
         return (self._raw_resource.list_developer_traces(input, options=options)).data
 
     def list_messages(
@@ -9567,11 +10095,17 @@ class SyncProjectsResource:
         "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
         return (self._raw_resource.mark_message_read(input, options=options)).data
 
-    def query_message_metrics(
-        self, input: QueryMessageMetricsInput, *, options: RequestOptions | None = None
-    ) -> models.QueryMessageMetricsResponse:
-        "Query metrics\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
-        return (self._raw_resource.query_message_metrics(input, options=options)).data
+    def query_developer_otel(
+        self, input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None
+    ) -> models.QueryDeveloperOtelResponse:
+        "Query Developer OTel data\n\nExecutes one parameterized, read-only ClickHouse SELECT statement against the current Project's telemetry tables (otel_logs, otel_traces) and hourly rollup views (otel_request_hours, otel_delivery_duration_hours, otel_delivery_count_hours), plus the cluster-wide otel_rollup_hours completion watermark view. Supports non-recursive CTEs, subqueries, JOINs, and UNION; SELECT without FROM remains disabled, as do GLOBAL, ASOF, and PASTE JOIN. Every tenant source is subject to the authorized Project's Row Policies; otel_rollup_hours carries no tenant data. This advanced endpoint supplements the basic resource endpoints."
+        return (self._raw_resource.query_developer_otel(input, options=options)).data
+
+    def query_events(
+        self, input: QueryEventsInput, *, options: RequestOptions | None = None
+    ) -> models.QueryEventsResponse:
+        "Query events\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
+        return (self._raw_resource.query_events(input, options=options)).data
 
     def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
@@ -9581,8 +10115,8 @@ class SyncProjectsResource:
 
     def revoke_project_api_key(
         self, input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None
-    ) -> models.ProjectApiKeyResponse:
-        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret."
+    ) -> models.ApiKey:
+        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. A key whose managedBy is set is revoked only by that service and returns 409 API_KEY_MANAGED."
         return (self._raw_resource.revoke_project_api_key(input, options=options)).data
 
     def rotate_webhook_signing_secret(
@@ -9612,13 +10146,13 @@ class SyncProjectsResource:
     def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> models.Project:
-        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted."
+        "Update project\n\nUpdates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted."
         return (self._raw_resource.update(input, options=options)).data
 
     def update_project_api_key(
         self, input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None
-    ) -> models.ProjectApiKeyResponse:
-        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding."
+    ) -> models.ApiKey:
+        "Update project API key\n\nRenames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED."
         return (self._raw_resource.update_project_api_key(input, options=options)).data
 
     def update_webhook_destination(
@@ -9641,13 +10175,13 @@ class SyncAccountResource:
     def commit_profile_picture(
         self, input: CommitAccountProfilePictureInput, *, options: RequestOptions | None = None
     ) -> models.Account:
-        "Commit profile picture\n\nCommits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account."
+        "Commit profile picture\n\nCommits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account."
         return (self._raw_resource.commit_profile_picture(input, options=options)).data
 
     def create_account_service_key(
         self, input: CreateAccountServiceKeyInput, *, options: RequestOptions | None = None
     ) -> models.CreateAccountServiceKeyResponse:
-        "Create Account Service Key\n\nCreates a service key for the authenticated account with the supplied name and optional expiresAt. Returns key metadata and a one-time credential; store the credential securely because it cannot be retrieved through the listing endpoint. These credentials act as the account and must not be distributed as project-scoped keys. Supply the required Idempotency-Key header."
+        "Create Account Service Key\n\nCreates a service key for the authenticated account with the supplied name and optional expiresAt. Returns 201 with key metadata and a one-time credential on creation; store the credential securely because a replay with the same Idempotency-Key returns secret set to null, the listing endpoint never returns credentials, and a client that lost the first response—including when the initial request times out on the server after the key commits—must revoke or recreate the credential. Completed Idempotency-Key outcomes are retained for 24 hours from completion without sliding on retries. A same-key retry sent after the key's own expiresAt has passed returns 400 instead of the replayed 201, because expiresAt is validated before execution. These credentials act as the account and must not be distributed as project-scoped keys."
         return (self._raw_resource.create_account_service_key(input, options=options)).data
 
     def create_profile_picture_upload(
@@ -9693,15 +10227,18 @@ class SyncAccountResource:
         return (self._raw_resource.list_oauth_grants(input, options=options)).data
 
     def reset_profile_picture(
-        self, input: ResetAccountProfilePictureInput, *, options: RequestOptions | None = None
+        self,
+        input: ResetAccountProfilePictureInput | None = None,
+        *,
+        options: RequestOptions | None = None,
     ) -> models.Account:
-        "Remove profile picture\n\nRemoves the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture. Supply the required Idempotency-Key header."
+        "Remove profile picture\n\nRemoves the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture."
         return (self._raw_resource.reset_profile_picture(input, options=options)).data
 
     def revoke_account_service_key(
         self, input: RevokeAccountServiceKeyInput, *, options: RequestOptions | None = None
     ) -> models.RevokeAccountServiceKeyResponse:
-        "Revoke Account Service Key\n\nRevokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key. Supply the required Idempotency-Key header."
+        "Revoke Account Service Key\n\nRevokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key."
         return (self._raw_resource.revoke_account_service_key(input, options=options)).data
 
     def revoke_oauth_grant(
@@ -9713,7 +10250,7 @@ class SyncAccountResource:
     def update(
         self, input: UpdateAccountInput, *, options: RequestOptions | None = None
     ) -> models.Account:
-        "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header."
+        "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations."
         return (self._raw_resource.update(input, options=options)).data
 
     def update_oauth_grant(
@@ -9754,7 +10291,7 @@ class SyncAuthResource:
     def disable_organization_sso(
         self, input: DisableOrganizationSsoInput, *, options: RequestOptions | None = None
     ) -> models.OrganizationSsoConfiguration:
-        "Disable organization SSO\n\nDeletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run."
+        "Disable organization SSO\n\nDeletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run; completed outcomes are retained for a non-sliding 24-hour window."
         return (self._raw_resource.disable_organization_sso(input, options=options)).data
 
     def get_organization_connection_status(
@@ -9794,93 +10331,21 @@ class SyncAuthResource:
         return (self._raw_resource.update_organization_sso_policy(input, options=options)).data
 
 
-class AsyncRawOrganizationsBillingResource:
-    def __init__(self, transport: AsyncTransport) -> None:
-        self._transport = transport
+class SyncSystemResource:
+    def __init__(self, transport: SyncTransport) -> None:
+        self._raw_resource = SyncRawSystemResource(transport)
 
-    async def change_plan(
-        self, input: ChangePlanInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.TerminalBillingOperation | models.PendingBillingOperation]:
-        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_CHANGE_PLAN, payload, options)
+    def get_event_type_schema(
+        self, input: GetEventTypeSchemaInput, *, options: RequestOptions | None = None
+    ) -> models.WebhookEventSchema:
+        "Get an event type's reader schema\n\nReturns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body."
+        return (self._raw_resource.get_event_type_schema(input, options=options)).data
 
-    async def create_organization_payment_method_checkout(
-        self,
-        input: CreateOrganizationPaymentMethodCheckoutInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> RawResponse[models.CreateOrganizationPaymentMethodCheckoutResponse]:
-        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(
-            _OP_CREATE_ORGANIZATION_PAYMENT_METHOD_CHECKOUT, payload, options
-        )
-
-    async def get_effective_terms(
-        self, input: GetEffectiveTermsInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetEffectiveTermsResponse]:
-        "Get the project's effective billing terms\n\nReturns what the selected project is billed on now, per category it holds: the plan as its subscription has it, with any override applied, each fixed charge at the subscription's price and quantity, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. Supply both organizationId and projectId; the organization must pay for the project. This operation does not change billing."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_GET_EFFECTIVE_TERMS, payload, options)
-
-    async def get_organization_billing_overview(
-        self, input: GetOrganizationBillingOverviewInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetOrganizationBillingOverviewResponse]:
-        "Get organization billing overview\n\nReturns the selected organization’s billing subscription and entitlementsVersion. The subscription can be null. Read the returned plan, charges and entitlements to inspect organization billing; this operation does not purchase or change a plan."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(
-            _OP_GET_ORGANIZATION_BILLING_OVERVIEW, payload, options
-        )
-
-    async def get_organization_credit(
-        self, input: GetOrganizationCreditInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetOrganizationCreditResponse]:
-        "Get organization credit\n\nReturns the credit the selected organization holds: on credit notes, such as the unused time of a plan an upgrade replaced or the unused days of a prorated fixed charge it released, and in its wallet: the credit Photon granted it, such as a new account's first organization's welcome credit, and any prepaid credit it bought. It offsets that organization's invoices of any kind except one-off invoices, credit notes first. Reading it does not apply or change credit."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_GET_ORGANIZATION_CREDIT, payload, options)
-
-    async def get_organization_payment_method(
-        self, input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetOrganizationPaymentMethodResponse]:
-        "Get organization payment method\n\nReports whether the selected organization has a card on file, its documented payment-method metadata, whether a purchase needs a card first (purchaseRefusal), and how it pays: by card, or by invoice on its contract's terms (agreement). Reading this endpoint does not collect a new card or create a checkout session."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_GET_ORGANIZATION_PAYMENT_METHOD, payload, options)
-
-    async def get_organization_terms(
-        self, input: GetOrganizationTermsInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetOrganizationTermsResponse]:
-        "Get the organization's effective billing terms\n\nReturns what the selected organization is billed on now on its own subscription, such as SSO and 10DLC campaigns: the plan as the subscription has it, with any override applied, each fixed charge at the subscription's price and the quantity the organization holds, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. subscription has a project subscription's terms without its category, and is null when the organization holds none. Project subscriptions are read per project. This operation does not change billing."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_GET_ORGANIZATION_TERMS, payload, options)
-
-    async def list_credit_activity(
-        self, input: ListCreditActivityInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ListCreditActivityResponse]:
-        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_LIST_CREDIT_ACTIVITY, payload, options)
-
-    async def list_invoices(
-        self, input: ListInvoicesInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ListInvoicesResponse]:
-        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_LIST_INVOICES, payload, options)
-
-    async def preview_organization_change(
-        self, input: PreviewOrganizationChangeInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.PreviewOrganizationChangeResponse]:
-        "Preview an organization billing change\n\nPreviews a fixed-charge quantity change on the selected organization's own subscription, such as SSO. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_PREVIEW_ORGANIZATION_CHANGE, payload, options)
-
-    async def preview_project_change(
-        self, input: PreviewProjectChangeInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.PreviewProjectChangeResponse]:
-        "Preview a project billing change\n\nPreviews a change on the selected project's subscription in the supplied category: a fixed-charge quantity change, or a plan change with the held fixed charges it carries over. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. An upgrade bills the replaced plan's usage to date and the new plan from now, less the replaced plan's unused time; a downgrade, or choosing the held plan again, bills nothing now; change says when it applies and which held fixed charges the target does not sell: released first for a change that applies now, released with a downgrade when it applies. additions quotes what is added once an upgrade applies, each billed when it is added, in dueLater and outside dueNow. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives. Supply both organizationId and projectId; the organization must pay for the project."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_PREVIEW_PROJECT_CHANGE, payload, options)
+    def list_event_types(
+        self, input: ListEventTypesInput | None = None, *, options: RequestOptions | None = None
+    ) -> models.ListEventTypesResponse:
+        "List event types\n\nLists the events for the selected payload date; GET /v1/event-types/{eventType}/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body."
+        return (self._raw_resource.list_event_types(input, options=options)).data
 
 
 class AsyncRawOrganizationsProjectsResource:
@@ -9890,7 +10355,7 @@ class AsyncRawOrganizationsProjectsResource:
     async def check_project_slug_availability(
         self, input: CheckProjectSlugAvailabilityInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CheckProjectSlugAvailabilityResponse]:
-        "Check project slug availability\n\nReports whether createProject would accept `slug` right now. Advisory: only the create itself allocates, so a caller must still handle SLUG_TAKEN. A malformed slug is rejected on shape; a reserved slug, a slug held by an active project, and a slug retired with a deleted project each answer `available: false` with a reason."
+        "Check project slug availability\n\nReports whether createProject or updateProject would accept `slug` right now. Advisory: only the write itself takes the slug, so a caller must still handle SLUG_TAKEN. A slug they would refuse on shape, including one under 3 characters, is rejected with 422; a reserved slug and one a live project holds answer `available: false` with a reason. A deleted project's slug is available. A caller without a slug of its own omits it from createProject instead."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CHECK_PROJECT_SLUG_AVAILABILITY, payload, options)
 
@@ -9904,7 +10369,7 @@ class AsyncRawOrganizationsProjectsResource:
     async def create(
         self, input: CreateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
-        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
+        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The slug is optional: without one, it is derived from name, with a short suffix when that is taken. A sent slug is stored exactly as sent, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by another live project. Either way it is globally unique among live projects, and updateProject can change it later. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_PROJECT, payload, options)
 
@@ -9923,6 +10388,158 @@ class AsyncRawOrganizationsProjectsResource:
         return await self._transport.request(_OP_LIST_PROJECTS, payload, options)
 
 
+class AsyncRawOrganizationsBillingResource:
+    def __init__(self, transport: AsyncTransport) -> None:
+        self._transport = transport
+
+    async def create_organization_invoice_payment_session(
+        self,
+        input: CreateOrganizationInvoicePaymentSessionInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.BillingHostedSession]:
+        "Create an invoice payment session\n\nCreates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). Pass {} to use the default return URL, or { returnUrl } to override it. Direct the customer to the returned url to complete payment."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_CREATE_ORGANIZATION_INVOICE_PAYMENT_SESSION, payload, options
+        )
+
+    async def create_organization_payment_method_session(
+        self,
+        input: CreateOrganizationPaymentMethodSessionInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.BillingHostedSession]:
+        "Create payment method setup session\n\nCreates a hosted payment-method setup session URL for adding or replacing the organization's card (no request body; redirect target is configured on the payment connection). Direct the customer to url, then check getOrganizationPaymentMethod to verify capture. Supply an optional Idempotency-Key header for safe retries."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_CREATE_ORGANIZATION_PAYMENT_METHOD_SESSION, payload, options
+        )
+
+    async def get_organization_billing_account(
+        self, input: GetOrganizationBillingAccountInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.OrganizationBillingAccount]:
+        "Get organization billing account\n\nReturns the organization's commercial billing account status: collectionMethod (charge_automatically or send_invoice), enterprise invoice agreement terms when applicable, dunning standing, purchaseEligibility, and billing timeZone. Does not modify billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_ORGANIZATION_BILLING_ACCOUNT, payload, options)
+
+    async def get_organization_billing_contact(
+        self, input: GetOrganizationBillingContactInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingContact]:
+        "Get organization billing email recipients\n\nReturns the organization's configured billing email recipients and currently resolved email addresses. Defaults to the organization Owner when unset."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_ORGANIZATION_BILLING_CONTACT, payload, options)
+
+    async def get_organization_billing_current_period(
+        self,
+        input: GetOrganizationBillingCurrentPeriodInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.OrganizationBillingPeriod]:
+        "Get organization current billing period\n\nReturns current open billing-period charges for send_invoice organizations. Returns 404 BILLING_PERIOD_NOT_FOUND when the organization uses charge_automatically or its subscriptions do not yet share a consolidated billing period. Check getOrganizationBillingAccount for collectionMethod. Does not change billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_GET_ORGANIZATION_BILLING_CURRENT_PERIOD, payload, options
+        )
+
+    async def get_organization_billing_details(
+        self, input: GetOrganizationBillingDetailsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingDetails]:
+        "Get organization billing details\n\nReturns the organization's invoice billing details (legal name, registration number, tax ID, address, and contact) printed under Bill to on future invoices. Unset fields are null."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_ORGANIZATION_BILLING_DETAILS, payload, options)
+
+    async def get_organization_billing_operation(
+        self, input: GetOrganizationBillingOperationInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingOperation]:
+        "Get organization billing operation\n\nReturns the authoritative ADS-0004 state of an asynchronous organization billing operation (such as a one-off invoice or organization fixed-charge change). Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_GET_ORGANIZATION_BILLING_OPERATION, payload, options
+        )
+
+    async def get_organization_credit(
+        self, input: GetOrganizationCreditInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.OrganizationBillingCredit]:
+        "Get organization credit\n\nReturns the organization's available credit balance across credit notes, credit grants, and prepayments. Automatically offsets future subscription invoices. Does not change credit."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_ORGANIZATION_CREDIT, payload, options)
+
+    async def get_organization_invoice(
+        self, input: GetOrganizationInvoiceInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingInvoice]:
+        "Get an organization invoice\n\nReturns a single invoice belonging to the selected organization. Does not make a payment."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_ORGANIZATION_INVOICE, payload, options)
+
+    async def get_organization_payment_method(
+        self, input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.OrganizationBillingPaymentMethod]:
+        "Get organization payment method\n\nReturns whether the selected organization has a default card on file and its non-sensitive card metadata. For collectionMethod, enterprise contract terms, standing, and purchase eligibility, call getOrganizationBillingAccount."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_ORGANIZATION_PAYMENT_METHOD, payload, options)
+
+    async def get_organization_subscription(
+        self, input: GetOrganizationSubscriptionInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingSubscription]:
+        "Get organization subscription\n\nReturns authoritative live state for the organization's own subscription, including plan details, overrides, held fixed charges, coupons, billing period, scheduled plan changes, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the organization holds no subscription. Does not change plans."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_ORGANIZATION_SUBSCRIPTION, payload, options)
+
+    async def list_organization_credit_transactions(
+        self,
+        input: ListOrganizationCreditTransactionsInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.ListOrganizationCreditTransactionsResponse]:
+        "List organization credit transactions\n\nLists the organization's credit balance transactions, newest first, including credit notes issued, credit grants, invoice applications, restorations, and voids. Pass nextPageToken as pageToken to paginate. The ledger is append-only and read as a list: a transaction has no id and no route of its own, and a transaction recorded between two page reads can repeat the last row of the earlier page."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_LIST_ORGANIZATION_CREDIT_TRANSACTIONS, payload, options
+        )
+
+    async def list_organization_invoices(
+        self, input: ListOrganizationInvoicesInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListOrganizationInvoicesResponse]:
+        "List organization invoices\n\nLists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, and nextPageToken as pageToken to paginate. Does not make a payment."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_LIST_ORGANIZATION_INVOICES, payload, options)
+
+    async def list_organization_payment_actions(
+        self, input: ListOrganizationPaymentActionsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListOrganizationPaymentActionsResponse]:
+        "List organization payment actions\n\nReturns the selected organization's payments waiting on the customer's authentication (3DS), newest first, with what each pays for: a pending plan change, fixed-charge increase or one-off invoice, or an invoice such as a renewal. A plan change is not invoiced until it is paid, so its payment has no invoice number yet. Pass subject to list only the payments for the organization itself or one of its projects, and nextPageToken as pageToken to paginate. Pay an invoice to complete its payment; listing makes no payment."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_LIST_ORGANIZATION_PAYMENT_ACTIONS, payload, options
+        )
+
+    async def preview_organization_billing_change(
+        self, input: PreviewOrganizationBillingChangeInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingChangePreview]:
+        "Preview an organization billing change\n\nPreviews a fixed-charge quantity change on the organization's own subscription (such as SSO or 10DLC), returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Actual fixed-charge units are purchased or released via their owning product APIs. Including promotionCode requires billing:manage. Does not change billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_PREVIEW_ORGANIZATION_BILLING_CHANGE, payload, options
+        )
+
+    async def set_organization_billing_contact(
+        self, input: SetOrganizationBillingContactInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingContact]:
+        "Set organization billing email recipients\n\nReplaces the organization's billing email recipients. Each item is discriminated by type (account or email). Pass an empty list to restore the default (the Owner)."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_SET_ORGANIZATION_BILLING_CONTACT, payload, options)
+
+    async def update_organization_billing_details(
+        self, input: UpdateOrganizationBillingDetailsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingDetails]:
+        "Update organization billing details\n\nPartially updates the organization's billing details printed on future invoices. Omitted fields remain unchanged; null or empty string clears a field. Previously issued invoice PDFs are unchanged."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_UPDATE_ORGANIZATION_BILLING_DETAILS, payload, options
+        )
+
+
 class AsyncRawOrganizationsResource:
     def __init__(self, transport: AsyncTransport) -> None:
         self._transport = transport
@@ -9932,14 +10549,14 @@ class AsyncRawOrganizationsResource:
     async def accept_organization_invitation(
         self, input: AcceptOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.AcceptOrganizationInvitationResponse]:
-        "Accept an invitation to all organization projects\n\nAccepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header."
+        "Accept an invitation to all organization projects\n\nAccepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_ACCEPT_ORGANIZATION_INVITATION, payload, options)
 
     async def cancel_sso_subscription(
         self, input: CancelSsoSubscriptionInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CancelSsoSubscriptionResponse]:
-        "Cancel the SSO subscription\n\nCancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header."
+        "Cancel the SSO subscription\n\nCancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CANCEL_SSO_SUBSCRIPTION, payload, options)
 
@@ -9953,21 +10570,21 @@ class AsyncRawOrganizationsResource:
     async def close_organization(
         self, input: CloseOrganizationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[None]:
-        "Delete organization\n\nDeletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO) and the required Idempotency-Key header."
+        "Delete organization\n\nDeletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO)."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CLOSE_ORGANIZATION, payload, options)
 
     async def commit_organization_avatar(
         self, input: CommitOrganizationAvatarInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CommitOrganizationAvatarResponse]:
-        "Commit an organization avatar\n\nSets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Commit an organization avatar\n\nSets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_COMMIT_ORGANIZATION_AVATAR, payload, options)
 
     async def create_organization(
         self, input: CreateOrganizationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateOrganizationResponse]:
-        "Create an organization\n\nCreates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header; an account that is closing gets 409."
+        "Create an organization\n\nCreates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and an optional Idempotency-Key header; an account that is closing gets 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_ORGANIZATION, payload, options)
 
@@ -9983,7 +10600,7 @@ class AsyncRawOrganizationsResource:
     async def create_organization_invitation(
         self, input: CreateOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateOrganizationInvitationResponse]:
-        "Invite a Member or Viewer to all organization projects\n\nInvites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and the required Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429."
+        "Invite a Member or Viewer to all organization projects\n\nInvites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_ORGANIZATION_INVITATION, payload, options)
 
@@ -9993,14 +10610,14 @@ class AsyncRawOrganizationsResource:
         models.CreateOrganizationOauthClientResponse
         | models.CreateOrganizationOauthClientCreatedResponse
     ]:
-        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application."
+        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or create a new application. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_ORGANIZATION_OAUTH_CLIENT, payload, options)
 
     async def create_service_identity(
         self, input: CreateServiceIdentityInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateServiceIdentityResponse]:
-        "Create an organization Service Identity\n\nCreates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and the required Idempotency-Key header."
+        "Create an organization Service Identity\n\nCreates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_SERVICE_IDENTITY, payload, options)
 
@@ -10010,7 +10627,7 @@ class AsyncRawOrganizationsResource:
         models.CreateServiceIdentityApiKeyResponse
         | models.CreateServiceIdentityApiKeyCreatedResponse
     ]:
-        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the key again, so a client that lost the 201 answer must delete it and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_SERVICE_IDENTITY_API_KEY, payload, options)
 
@@ -10020,7 +10637,7 @@ class AsyncRawOrganizationsResource:
         models.CreateServiceIdentityM2MClientResponse
         | models.CreateServiceIdentityM2MClientCreatedResponse
     ]:
-        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or delete the client and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_CREATE_SERVICE_IDENTITY_M2M_CLIENT, payload, options
@@ -10028,7 +10645,7 @@ class AsyncRawOrganizationsResource:
 
     async def create_ten_dlc_brand(
         self, input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.CreateTenDlcBrandResponse]:
+    ) -> RawResponse[models.TenDlcBrand]:
         "Register a brand\n\nRegisters an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_TEN_DLC_BRAND, payload, options)
@@ -10105,21 +10722,21 @@ class AsyncRawOrganizationsResource:
 
     async def get_ten_dlc_brand(
         self, input: GetTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetTenDlcBrandResponse]:
+    ) -> RawResponse[models.TenDlcBrand]:
         "Get a redacted brand\n\nReturns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_TEN_DLC_BRAND, payload, options)
 
     async def get_ten_dlc_brand_otp(
         self, input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetTenDlcBrandOtpResponse]:
+    ) -> RawResponse[models.TenDlcBrandOtp]:
         "Get sole-proprietor OTP status\n\nReturns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_TEN_DLC_BRAND_OTP, payload, options)
 
     async def get_ten_dlc_campaign(
         self, input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetTenDlcCampaignResponse]:
+    ) -> RawResponse[models.TenDlcCampaign]:
         "Get a campaign\n\nReturns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_TEN_DLC_CAMPAIGN, payload, options)
@@ -10127,21 +10744,21 @@ class AsyncRawOrganizationsResource:
     async def leave_organization(
         self, input: LeaveOrganizationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.LeaveOrganizationResponse]:
-        "Leave an organization; Owners must transfer or close first\n\nRemoves the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Leave an organization; Owners must transfer or close first\n\nRemoves the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LEAVE_ORGANIZATION, payload, options)
 
     async def list_organization_invitations(
         self, input: ListOrganizationInvitationsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListOrganizationInvitationsResponse]:
-        "List pending organization invitations\n\nLists the organization's pending, unexpired invitations, newest first, in one unpaginated response; accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials."
+        "List pending organization invitations\n\nLists the organization's pending, unexpired invitations, newest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_ORGANIZATION_INVITATIONS, payload, options)
 
     async def list_organization_members(
         self, input: ListOrganizationMembersInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListOrganizationMembersResponse]:
-        "List current organization members\n\nLists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. The list is not paginated."
+        "List current organization members\n\nLists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. It returns one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_ORGANIZATION_MEMBERS, payload, options)
 
@@ -10155,7 +10772,7 @@ class AsyncRawOrganizationsResource:
     async def list_organizations(
         self, input: ListOrganizationsInput | None = None, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListOrganizationsResponse]:
-        "List organizations\n\nLists the active organizations the authenticated account belongs to, oldest first, in one unpaginated response; ownedOrganizationIds marks the ones it owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused."
+        "List organizations\n\nLists the active organizations the authenticated account belongs to, oldest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. ownedOrganizationIds marks the organizations on the page that the account owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused."
         payload = (input or ListOrganizationsInput()).model_dump(
             mode="json", by_alias=True, exclude_unset=True
         )
@@ -10164,7 +10781,7 @@ class AsyncRawOrganizationsResource:
     async def list_service_identities(
         self, input: ListServiceIdentitiesInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListServiceIdentitiesResponse]:
-        "List organization Service Identities\n\nLists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, in one unpaginated response. Any member can call it with account credentials. It returns identity metadata only, never credentials."
+        "List organization Service Identities\n\nLists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Any member can call it with account credentials. It returns identity metadata only, never credentials."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_SERVICE_IDENTITIES, payload, options)
 
@@ -10189,7 +10806,7 @@ class AsyncRawOrganizationsResource:
     async def list_ten_dlc_brands(
         self, input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListTenDlcBrandsResponse]:
-        "List brands\n\nLists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
+        "List brands\n\nLists the selected organization's 10DLC brands, a page at a time. Use status to filter the result, and pageSize and pageToken to page through it: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_TEN_DLC_BRANDS, payload, options)
 
@@ -10205,7 +10822,7 @@ class AsyncRawOrganizationsResource:
     async def list_ten_dlc_campaigns(
         self, input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListTenDlcCampaignsResponse]:
-        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
+        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases, and use pageSize and pageToken to page through the result: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_TEN_DLC_CAMPAIGNS, payload, options)
 
@@ -10226,35 +10843,35 @@ class AsyncRawOrganizationsResource:
     async def remove_organization_avatar(
         self, input: RemoveOrganizationAvatarInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RemoveOrganizationAvatarResponse]:
-        "Remove an organization avatar\n\nRemoves the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Remove an organization avatar\n\nRemoves the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REMOVE_ORGANIZATION_AVATAR, payload, options)
 
     async def remove_organization_member(
         self, input: RemoveOrganizationMemberInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RemoveOrganizationMemberResponse]:
-        "Remove a member from the organization\n\nRemoves an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Remove a member from the organization\n\nRemoves an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REMOVE_ORGANIZATION_MEMBER, payload, options)
 
     async def resend_organization_invitation(
         self, input: ResendOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ResendOrganizationInvitationResponse]:
-        "Resend an organization invitation\n\nEmails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and the required Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429."
+        "Resend an organization invitation\n\nEmails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_RESEND_ORGANIZATION_INVITATION, payload, options)
 
     async def resubmit_ten_dlc_campaign(
         self, input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ResubmitTenDlcCampaignResponse]:
-        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key."
+        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_RESUBMIT_TEN_DLC_CAMPAIGN, payload, options)
 
     async def revoke_organization_invitation(
         self, input: RevokeOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RevokeOrganizationInvitationResponse]:
-        "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds."
+        "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REVOKE_ORGANIZATION_INVITATION, payload, options)
 
@@ -10288,7 +10905,7 @@ class AsyncRawOrganizationsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.RotateOrganizationOauthClientSecretResponse]:
-        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced."
+        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_ROTATE_ORGANIZATION_OAUTH_CLIENT_SECRET, payload, options
@@ -10300,7 +10917,7 @@ class AsyncRawOrganizationsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.RotateServiceIdentityCredentialSecretResponse]:
-        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409."
+        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. An API key answers 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(
             _OP_ROTATE_SERVICE_IDENTITY_CREDENTIAL_SECRET, payload, options
@@ -10309,20 +10926,20 @@ class AsyncRawOrganizationsResource:
     async def subscribe_sso(
         self, input: SubscribeSsoInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.SubscribeSsoResponse]:
-        "Subscribe to organization SSO\n\nStarts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header."
+        "Subscribe to organization SSO\n\nStarts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_SUBSCRIBE_SSO, payload, options)
 
     async def transfer_organization_ownership(
         self, input: TransferOrganizationOwnershipInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.TransferOrganizationOwnershipResponse]:
-        "Transfer organization ownership to an existing member\n\nMakes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and the required Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409."
+        "Transfer organization ownership to an existing member\n\nMakes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and an optional Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_TRANSFER_ORGANIZATION_OWNERSHIP, payload, options)
 
     async def trigger_ten_dlc_brand_otp(
         self, input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.TriggerTenDlcBrandOtpResponse]:
+    ) -> RawResponse[models.TenDlcBrandOtp]:
         "Trigger sole-proprietor OTP\n\nRequests delivery of a verification code for an organization-owned sole-proprietor brand. A 202 response acknowledges the delivery request and does not mean the brand has been verified. Inspect the OTP status and submit the received code through verifyTenDlcBrandOtp. Requests may be rate limited. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_TRIGGER_TEN_DLC_BRAND_OTP, payload, options)
@@ -10330,14 +10947,14 @@ class AsyncRawOrganizationsResource:
     async def update_organization(
         self, input: UpdateOrganizationInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.UpdateOrganizationResponse]:
-        "Change organization name\n\nRenames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Change organization name\n\nRenames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_ORGANIZATION, payload, options)
 
     async def update_organization_member_role(
         self, input: UpdateOrganizationMemberRoleInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.UpdateOrganizationMemberRoleResponse]:
-        "Change an organization member's role across all projects\n\nChanges an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Change an organization member's role across all projects\n\nChanges an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_ORGANIZATION_MEMBER_ROLE, payload, options)
 
@@ -10351,27 +10968,27 @@ class AsyncRawOrganizationsResource:
     async def update_service_identity(
         self, input: UpdateServiceIdentityInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.UpdateServiceIdentityResponse]:
-        "Update a Service Identity\n\nChanges a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Update a Service Identity\n\nChanges a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_SERVICE_IDENTITY, payload, options)
 
     async def update_ten_dlc_brand(
         self, input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.UpdateTenDlcBrandResponse]:
-        "Correct a brand\n\nUpdates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
+    ) -> RawResponse[models.TenDlcBrand]:
+        "Correct a brand\n\nUpdates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_TEN_DLC_BRAND, payload, options)
 
     async def update_ten_dlc_campaign(
         self, input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.UpdateTenDlcCampaignResponse]:
-        "Update a campaign\n\nUpdates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
+    ) -> RawResponse[models.TenDlcCampaign]:
+        "Update a campaign\n\nUpdates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_TEN_DLC_CAMPAIGN, payload, options)
 
     async def verify_ten_dlc_brand_otp(
         self, input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.VerifyTenDlcBrandOtpResponse]:
+    ) -> RawResponse[models.TenDlcBrandOtp]:
         "Verify sole-proprietor OTP\n\nSubmits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_VERIFY_TEN_DLC_BRAND_OTP, payload, options)
@@ -10539,7 +11156,7 @@ class AsyncRawProjectsPlatformsResource:
     async def delete_voice_profile_inbound(
         self, input: DeleteVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VoiceProfileInboundConfiguration]:
-        "Delete Voice inbound configuration\n\nRemoves a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Requires platforms:write bound to the path project."
+        "Delete Voice inbound configuration\n\nRemoves a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Removing a destination that is already absent changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_DELETE_VOICE_PROFILE_INBOUND, payload, options)
 
@@ -10812,7 +11429,7 @@ class AsyncRawProjectsPlatformsResource:
     async def replace_voice_profile_inbound(
         self, input: ReplaceVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VoiceProfileInboundConfiguration]:
-        "Replace Voice inbound configuration\n\nCreates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. Requires platforms:write bound to the path project."
+        "Replace Voice inbound configuration\n\nCreates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REPLACE_VOICE_PROFILE_INBOUND, payload, options)
 
@@ -10859,7 +11476,7 @@ class AsyncRawProjectsPlatformsResource:
     async def update_voice_profile_inbound(
         self, input: UpdateVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.VoiceProfileInboundConfiguration]:
-        "Update Voice inbound configuration\n\nUpdates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. Requires platforms:write bound to the path project."
+        "Update Voice inbound configuration\n\nUpdates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. A request whose fields all match what is stored changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_VOICE_PROFILE_INBOUND, payload, options)
 
@@ -10874,6 +11491,69 @@ class AsyncRawProjectsPlatformsResource:
         return await self._transport.request(
             _OP_UPDATE_VOICE_PROFILE_OUTBOUND_AUTHENTICATION, payload, options
         )
+
+
+class AsyncRawProjectsBillingResource:
+    def __init__(self, transport: AsyncTransport) -> None:
+        self._transport = transport
+
+    async def change_project_subscription_plan(
+        self, input: ChangeProjectSubscriptionPlanInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingOperation]:
+        "Change a project subscription's plan\n\nChanges the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_CHANGE_PROJECT_SUBSCRIPTION_PLAN, payload, options)
+
+    async def get_billing_plan(
+        self, input: GetBillingPlanInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingPlan]:
+        "Get a billing plan\n\nReturns a single published billing plan by its id. No authentication is required. Reading the catalog does not change billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_BILLING_PLAN, payload, options)
+
+    async def get_project_billing_operation(
+        self, input: GetProjectBillingOperationInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingOperation]:
+        "Get project billing operation\n\nReturns the authoritative ADS-0004 state of an asynchronous project billing operation. Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_PROJECT_BILLING_OPERATION, payload, options)
+
+    async def get_project_billing_usage(
+        self, input: GetProjectBillingUsageInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetProjectBillingUsageResponse]:
+        "Get project billing usage\n\nReturns the current billing-period metered usage of each subscription the project holds: its period, accrued cost, and usage per metric. Optionally filter by category. Requires project:read_usage. Does not modify billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_PROJECT_BILLING_USAGE, payload, options)
+
+    async def get_project_subscription(
+        self, input: GetProjectSubscriptionInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingSubscription]:
+        "Get a project subscription\n\nReturns the authoritative live state of one of the project's subscriptions: the summary fields plus active plan terms, overrides, held fixed charges, coupons, billing period, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the project holds no such subscription. Requires project:read_billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_PROJECT_SUBSCRIPTION, payload, options)
+
+    async def list_billing_plans(
+        self, input: ListBillingPlansInput | None = None, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListBillingPlansResponse]:
+        "List billing plans\n\nLists published public billing plans. Optionally filter by category. No authentication is required. Reading the catalog does not change billing."
+        payload = (input or ListBillingPlansInput()).model_dump(
+            mode="json", by_alias=True, exclude_unset=True
+        )
+        return await self._transport.request(_OP_LIST_BILLING_PLANS, payload, options)
+
+    async def list_project_subscriptions(
+        self, input: ListProjectSubscriptionsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListProjectSubscriptionsResponse]:
+        "List project subscriptions\n\nLists a summary of each subscription the project holds, from low-latency snapshots: the plan held, the feature entitlements in effect, the payer's standing, and a scheduled plan change. For pricing, held fixed charges, coupons, and the billing period, read the subscription by id with getProjectSubscription. Requires project:read_usage."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_LIST_PROJECT_SUBSCRIPTIONS, payload, options)
+
+    async def preview_project_billing_change(
+        self, input: PreviewProjectBillingChangeInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.BillingChangePreview]:
+        "Preview a project billing change\n\nPreviews a plan change (type: plan_change) or fixed-charge quantity change (type: fixed_charge) on one of the project's subscriptions, named by subscriptionId, returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Execute plan changes with changeProjectSubscriptionPlan; fixed-charge units (such as dedicated lines and phone numbers) are purchased or released via their owning product APIs. Including promotionCode requires project:manage_billing. Does not modify billing."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_PREVIEW_PROJECT_BILLING_CHANGE, payload, options)
 
 
 class AsyncRawProjectsAgentProfileResource:
@@ -10916,39 +11596,6 @@ class AsyncRawProjectsAgentProfileResource:
         "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_AGENT_PROFILE, payload, options)
-
-
-class AsyncRawProjectsBillingResource:
-    def __init__(self, transport: AsyncTransport) -> None:
-        self._transport = transport
-
-    async def get_operation(
-        self, input: GetBillingOperationInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.BillingOperation]:
-        "Get billing operation\n\nReturns the authoritative state of a billing operation belonging to the selected project. Use it to recover or poll a plan-change request until the operation reaches success or failure. An accepted request is not evidence that the plan change has completed."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_GET_BILLING_OPERATION, payload, options)
-
-    async def get_overview(
-        self, input: GetBillingOverviewInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetBillingOverviewResponse]:
-        "Get project billing overview\n\nReturns the selected project's plan information, entitlements and current billing-period usage. This operation reads project billing state; it does not change plans or the payer's payment method. Organization-level plans are available through the organization billing overview."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_GET_BILLING_OVERVIEW, payload, options)
-
-    async def list_billing_plans(
-        self, input: ListBillingPlansInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ListBillingPlansResponse]:
-        "List billing plans\n\nLists the billing plan catalog, grouped by their public plan-metadata type. Use the returned plan information when choosing the category and planCode for a plan change. The catalog is the same for every project, and reading it does not purchase a plan."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_LIST_BILLING_PLANS, payload, options)
-
-    async def list_project_subscriptions(
-        self, input: ListProjectSubscriptionsInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ListProjectSubscriptionsResponse]:
-        "List project subscriptions\n\nLists the plan each of the selected project's categories holds, with its price and the payer's standing. It suits showing a project's plan wherever projects are listed; the billing overview adds billing periods, fixed charges, entitlements and usage."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_LIST_PROJECT_SUBSCRIPTIONS, payload, options)
 
 
 class AsyncRawProjectsResource:
@@ -11056,6 +11703,13 @@ class AsyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_DEVELOPER_TRACE, payload, options)
 
+    async def get_event_query_schema(
+        self, input: GetEventQuerySchemaInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.GetEventQuerySchemaResponse]:
+        "Get the Events SQL schema\n\nReturns the SQL schema of the change history tables (message_events, space_events, user_events, call_events), supported queries, and limits for the selected API version."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_EVENT_QUERY_SCHEMA, payload, options)
+
     async def get_message(
         self, input: GetMessageInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.PlatformMessage | None]:
@@ -11063,19 +11717,12 @@ class AsyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_MESSAGE, payload, options)
 
-    async def get_message_metrics_backfill(
-        self, input: GetMessageMetricsBackfillInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetMessageMetricsBackfillResponse]:
-        "Get metrics backfill status\n\nReturns historical metrics update progress. Completion reflects lastVerifiedAt; queries remain available during updates."
+    async def get_project_api_key(
+        self, input: GetProjectApiKeyInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ApiKey]:
+        "Get project API key\n\nReturns the identified key on the selected project. Revoked and expired keys are returned too: revokedAt and expiresAt tell them apart from a live key. The response contains key metadata and permissions, never the secret value."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_GET_MESSAGE_METRICS_BACKFILL, payload, options)
-
-    async def get_message_metrics_sql_schema(
-        self, input: GetMessageMetricsSqlSchemaInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.GetMessageMetricsSqlSchemaResponse]:
-        "Get metrics SQL schema\n\nReturns the message_events and call_events SQL schema, supported queries, and limits for the selected API version."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_GET_MESSAGE_METRICS_SQL_SCHEMA, payload, options)
+        return await self._transport.request(_OP_GET_PROJECT_API_KEY, payload, options)
 
     async def get_space(
         self, input: GetSpaceInput, *, options: RequestOptions | None = None
@@ -11115,14 +11762,14 @@ class AsyncRawProjectsResource:
     async def list_developer_otel_logs(
         self, input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListDeveloperOtelLogsResponse]:
-        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order; records that tie on all three keep the same order on every call. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_DEVELOPER_OTEL_LOGS, payload, options)
 
     async def list_developer_traces(
         self, input: ListDeveloperTracesInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.ListDeveloperTracesResponse]:
-        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_LIST_DEVELOPER_TRACES, payload, options)
 
@@ -11189,12 +11836,19 @@ class AsyncRawProjectsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_MARK_MESSAGE_READ, payload, options)
 
-    async def query_message_metrics(
-        self, input: QueryMessageMetricsInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.QueryMessageMetricsResponse]:
-        "Query metrics\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
+    async def query_developer_otel(
+        self, input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.QueryDeveloperOtelResponse]:
+        "Query Developer OTel data\n\nExecutes one parameterized, read-only ClickHouse SELECT statement against the current Project's telemetry tables (otel_logs, otel_traces) and hourly rollup views (otel_request_hours, otel_delivery_duration_hours, otel_delivery_count_hours), plus the cluster-wide otel_rollup_hours completion watermark view. Supports non-recursive CTEs, subqueries, JOINs, and UNION; SELECT without FROM remains disabled, as do GLOBAL, ASOF, and PASTE JOIN. Every tenant source is subject to the authorized Project's Row Policies; otel_rollup_hours carries no tenant data. This advanced endpoint supplements the basic resource endpoints."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        return await self._transport.request(_OP_QUERY_MESSAGE_METRICS, payload, options)
+        return await self._transport.request(_OP_QUERY_DEVELOPER_OTEL, payload, options)
+
+    async def query_events(
+        self, input: QueryEventsInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.QueryEventsResponse]:
+        "Query events\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_QUERY_EVENTS, payload, options)
 
     async def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
@@ -11205,8 +11859,8 @@ class AsyncRawProjectsResource:
 
     async def revoke_project_api_key(
         self, input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ProjectApiKeyResponse]:
-        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret."
+    ) -> RawResponse[models.ApiKey]:
+        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. A key whose managedBy is set is revoked only by that service and returns 409 API_KEY_MANAGED."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REVOKE_PROJECT_API_KEY, payload, options)
 
@@ -11241,14 +11895,14 @@ class AsyncRawProjectsResource:
     async def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Project]:
-        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted."
+        "Update project\n\nUpdates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_PROJECT, payload, options)
 
     async def update_project_api_key(
         self, input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None
-    ) -> RawResponse[models.ProjectApiKeyResponse]:
-        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding."
+    ) -> RawResponse[models.ApiKey]:
+        "Update project API key\n\nRenames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_PROJECT_API_KEY, payload, options)
 
@@ -11275,14 +11929,14 @@ class AsyncRawAccountResource:
     async def commit_profile_picture(
         self, input: CommitAccountProfilePictureInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Account]:
-        "Commit profile picture\n\nCommits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account."
+        "Commit profile picture\n\nCommits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_COMMIT_ACCOUNT_PROFILE_PICTURE, payload, options)
 
     async def create_account_service_key(
         self, input: CreateAccountServiceKeyInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.CreateAccountServiceKeyResponse]:
-        "Create Account Service Key\n\nCreates a service key for the authenticated account with the supplied name and optional expiresAt. Returns key metadata and a one-time credential; store the credential securely because it cannot be retrieved through the listing endpoint. These credentials act as the account and must not be distributed as project-scoped keys. Supply the required Idempotency-Key header."
+        "Create Account Service Key\n\nCreates a service key for the authenticated account with the supplied name and optional expiresAt. Returns 201 with key metadata and a one-time credential on creation; store the credential securely because a replay with the same Idempotency-Key returns secret set to null, the listing endpoint never returns credentials, and a client that lost the first response—including when the initial request times out on the server after the key commits—must revoke or recreate the credential. Completed Idempotency-Key outcomes are retained for 24 hours from completion without sliding on retries. A same-key retry sent after the key's own expiresAt has passed returns 400 instead of the replayed 201, because expiresAt is validated before execution. These credentials act as the account and must not be distributed as project-scoped keys."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_ACCOUNT_SERVICE_KEY, payload, options)
 
@@ -11345,16 +11999,21 @@ class AsyncRawAccountResource:
         return await self._transport.request(_OP_LIST_OAUTH_GRANTS, payload, options)
 
     async def reset_profile_picture(
-        self, input: ResetAccountProfilePictureInput, *, options: RequestOptions | None = None
+        self,
+        input: ResetAccountProfilePictureInput | None = None,
+        *,
+        options: RequestOptions | None = None,
     ) -> RawResponse[models.Account]:
-        "Remove profile picture\n\nRemoves the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture. Supply the required Idempotency-Key header."
-        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        "Remove profile picture\n\nRemoves the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture."
+        payload = (input or ResetAccountProfilePictureInput()).model_dump(
+            mode="json", by_alias=True, exclude_unset=True
+        )
         return await self._transport.request(_OP_RESET_ACCOUNT_PROFILE_PICTURE, payload, options)
 
     async def revoke_account_service_key(
         self, input: RevokeAccountServiceKeyInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.RevokeAccountServiceKeyResponse]:
-        "Revoke Account Service Key\n\nRevokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key. Supply the required Idempotency-Key header."
+        "Revoke Account Service Key\n\nRevokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_REVOKE_ACCOUNT_SERVICE_KEY, payload, options)
 
@@ -11368,7 +12027,7 @@ class AsyncRawAccountResource:
     async def update(
         self, input: UpdateAccountInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.Account]:
-        "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header."
+        "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_UPDATE_ACCOUNT, payload, options)
 
@@ -11418,7 +12077,7 @@ class AsyncRawAuthResource:
     async def disable_organization_sso(
         self, input: DisableOrganizationSsoInput, *, options: RequestOptions | None = None
     ) -> RawResponse[models.OrganizationSsoConfiguration]:
-        "Disable organization SSO\n\nDeletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run."
+        "Disable organization SSO\n\nDeletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run; completed outcomes are retained for a non-sliding 24-hour window."
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_DISABLE_ORGANIZATION_SSO, payload, options)
 
@@ -11475,86 +12134,25 @@ class AsyncRawAuthResource:
         return await self._transport.request(_OP_UPDATE_ORGANIZATION_SSO_POLICY, payload, options)
 
 
-class AsyncOrganizationsBillingResource:
+class AsyncRawSystemResource:
     def __init__(self, transport: AsyncTransport) -> None:
-        self._raw_resource = AsyncRawOrganizationsBillingResource(transport)
+        self._transport = transport
 
-    async def change_plan(
-        self, input: ChangePlanInput, *, options: RequestOptions | None = None
-    ) -> models.TerminalBillingOperation | models.PendingBillingOperation:
-        "Change plan\n\nPurchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization."
-        return (await self._raw_resource.change_plan(input, options=options)).data
+    async def get_event_type_schema(
+        self, input: GetEventTypeSchemaInput, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.WebhookEventSchema]:
+        "Get an event type's reader schema\n\nReturns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body."
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_EVENT_TYPE_SCHEMA, payload, options)
 
-    async def create_organization_payment_method_checkout(
-        self,
-        input: CreateOrganizationPaymentMethodCheckoutInput,
-        *,
-        options: RequestOptions | None = None,
-    ) -> models.CreateOrganizationPaymentMethodCheckoutResponse:
-        "Create payment method checkout\n\nReturns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward."
-        return (
-            await self._raw_resource.create_organization_payment_method_checkout(
-                input, options=options
-            )
-        ).data
-
-    async def get_effective_terms(
-        self, input: GetEffectiveTermsInput, *, options: RequestOptions | None = None
-    ) -> models.GetEffectiveTermsResponse:
-        "Get the project's effective billing terms\n\nReturns what the selected project is billed on now, per category it holds: the plan as its subscription has it, with any override applied, each fixed charge at the subscription's price and quantity, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. Supply both organizationId and projectId; the organization must pay for the project. This operation does not change billing."
-        return (await self._raw_resource.get_effective_terms(input, options=options)).data
-
-    async def get_organization_billing_overview(
-        self, input: GetOrganizationBillingOverviewInput, *, options: RequestOptions | None = None
-    ) -> models.GetOrganizationBillingOverviewResponse:
-        "Get organization billing overview\n\nReturns the selected organization’s billing subscription and entitlementsVersion. The subscription can be null. Read the returned plan, charges and entitlements to inspect organization billing; this operation does not purchase or change a plan."
-        return (
-            await self._raw_resource.get_organization_billing_overview(input, options=options)
-        ).data
-
-    async def get_organization_credit(
-        self, input: GetOrganizationCreditInput, *, options: RequestOptions | None = None
-    ) -> models.GetOrganizationCreditResponse:
-        "Get organization credit\n\nReturns the credit the selected organization holds: on credit notes, such as the unused time of a plan an upgrade replaced or the unused days of a prorated fixed charge it released, and in its wallet: the credit Photon granted it, such as a new account's first organization's welcome credit, and any prepaid credit it bought. It offsets that organization's invoices of any kind except one-off invoices, credit notes first. Reading it does not apply or change credit."
-        return (await self._raw_resource.get_organization_credit(input, options=options)).data
-
-    async def get_organization_payment_method(
-        self, input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None
-    ) -> models.GetOrganizationPaymentMethodResponse:
-        "Get organization payment method\n\nReports whether the selected organization has a card on file, its documented payment-method metadata, whether a purchase needs a card first (purchaseRefusal), and how it pays: by card, or by invoice on its contract's terms (agreement). Reading this endpoint does not collect a new card or create a checkout session."
-        return (
-            await self._raw_resource.get_organization_payment_method(input, options=options)
-        ).data
-
-    async def get_organization_terms(
-        self, input: GetOrganizationTermsInput, *, options: RequestOptions | None = None
-    ) -> models.GetOrganizationTermsResponse:
-        "Get the organization's effective billing terms\n\nReturns what the selected organization is billed on now on its own subscription, such as SSO and 10DLC campaigns: the plan as the subscription has it, with any override applied, each fixed charge at the subscription's price and the quantity the organization holds, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. subscription has a project subscription's terms without its category, and is null when the organization holds none. Project subscriptions are read per project. This operation does not change billing."
-        return (await self._raw_resource.get_organization_terms(input, options=options)).data
-
-    async def list_credit_activity(
-        self, input: ListCreditActivityInput, *, options: RequestOptions | None = None
-    ) -> models.ListCreditActivityResponse:
-        "List credit activity\n\nReturns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing."
-        return (await self._raw_resource.list_credit_activity(input, options=options)).data
-
-    async def list_invoices(
-        self, input: ListInvoicesInput, *, options: RequestOptions | None = None
-    ) -> models.ListInvoicesResponse:
-        "List invoices\n\nReturns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription."
-        return (await self._raw_resource.list_invoices(input, options=options)).data
-
-    async def preview_organization_change(
-        self, input: PreviewOrganizationChangeInput, *, options: RequestOptions | None = None
-    ) -> models.PreviewOrganizationChangeResponse:
-        "Preview an organization billing change\n\nPreviews a fixed-charge quantity change on the selected organization's own subscription, such as SSO. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives."
-        return (await self._raw_resource.preview_organization_change(input, options=options)).data
-
-    async def preview_project_change(
-        self, input: PreviewProjectChangeInput, *, options: RequestOptions | None = None
-    ) -> models.PreviewProjectChangeResponse:
-        "Preview a project billing change\n\nPreviews a change on the selected project's subscription in the supplied category: a fixed-charge quantity change, or a plan change with the held fixed charges it carries over. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. An upgrade bills the replaced plan's usage to date and the new plan from now, less the replaced plan's unused time; a downgrade, or choosing the held plan again, bills nothing now; change says when it applies and which held fixed charges the target does not sell: released first for a change that applies now, released with a downgrade when it applies. additions quotes what is added once an upgrade applies, each billed when it is added, in dueLater and outside dueNow. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives. Supply both organizationId and projectId; the organization must pay for the project."
-        return (await self._raw_resource.preview_project_change(input, options=options)).data
+    async def list_event_types(
+        self, input: ListEventTypesInput | None = None, *, options: RequestOptions | None = None
+    ) -> RawResponse[models.ListEventTypesResponse]:
+        "List event types\n\nLists the events for the selected payload date; GET /v1/event-types/{eventType}/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body."
+        payload = (input or ListEventTypesInput()).model_dump(
+            mode="json", by_alias=True, exclude_unset=True
+        )
+        return await self._transport.request(_OP_LIST_EVENT_TYPES, payload, options)
 
 
 class AsyncOrganizationsProjectsResource:
@@ -11564,7 +12162,7 @@ class AsyncOrganizationsProjectsResource:
     async def check_project_slug_availability(
         self, input: CheckProjectSlugAvailabilityInput, *, options: RequestOptions | None = None
     ) -> models.CheckProjectSlugAvailabilityResponse:
-        "Check project slug availability\n\nReports whether createProject would accept `slug` right now. Advisory: only the create itself allocates, so a caller must still handle SLUG_TAKEN. A malformed slug is rejected on shape; a reserved slug, a slug held by an active project, and a slug retired with a deleted project each answer `available: false` with a reason."
+        "Check project slug availability\n\nReports whether createProject or updateProject would accept `slug` right now. Advisory: only the write itself takes the slug, so a caller must still handle SLUG_TAKEN. A slug they would refuse on shape, including one under 3 characters, is rejected with 422; a reserved slug and one a live project holds answer `available: false` with a reason. A deleted project's slug is available. A caller without a slug of its own omits it from createProject instead."
         return (
             await self._raw_resource.check_project_slug_availability(input, options=options)
         ).data
@@ -11578,7 +12176,7 @@ class AsyncOrganizationsProjectsResource:
     async def create(
         self, input: CreateProjectInput, *, options: RequestOptions | None = None
     ) -> models.Project:
-        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
+        "Create project\n\nCreates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The slug is optional: without one, it is derived from name, with a short suffix when that is taken. A sent slug is stored exactly as sent, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by another live project. Either way it is globally unique among live projects, and updateProject can change it later. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window."
         return (await self._raw_resource.create(input, options=options)).data
 
     async def get_project_closure_status(
@@ -11594,6 +12192,155 @@ class AsyncOrganizationsProjectsResource:
         return (await self._raw_resource.list(input, options=options)).data
 
 
+class AsyncOrganizationsBillingResource:
+    def __init__(self, transport: AsyncTransport) -> None:
+        self._raw_resource = AsyncRawOrganizationsBillingResource(transport)
+
+    async def create_organization_invoice_payment_session(
+        self,
+        input: CreateOrganizationInvoicePaymentSessionInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.BillingHostedSession:
+        "Create an invoice payment session\n\nCreates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). Pass {} to use the default return URL, or { returnUrl } to override it. Direct the customer to the returned url to complete payment."
+        return (
+            await self._raw_resource.create_organization_invoice_payment_session(
+                input, options=options
+            )
+        ).data
+
+    async def create_organization_payment_method_session(
+        self,
+        input: CreateOrganizationPaymentMethodSessionInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.BillingHostedSession:
+        "Create payment method setup session\n\nCreates a hosted payment-method setup session URL for adding or replacing the organization's card (no request body; redirect target is configured on the payment connection). Direct the customer to url, then check getOrganizationPaymentMethod to verify capture. Supply an optional Idempotency-Key header for safe retries."
+        return (
+            await self._raw_resource.create_organization_payment_method_session(
+                input, options=options
+            )
+        ).data
+
+    async def get_organization_billing_account(
+        self, input: GetOrganizationBillingAccountInput, *, options: RequestOptions | None = None
+    ) -> models.OrganizationBillingAccount:
+        "Get organization billing account\n\nReturns the organization's commercial billing account status: collectionMethod (charge_automatically or send_invoice), enterprise invoice agreement terms when applicable, dunning standing, purchaseEligibility, and billing timeZone. Does not modify billing."
+        return (
+            await self._raw_resource.get_organization_billing_account(input, options=options)
+        ).data
+
+    async def get_organization_billing_contact(
+        self, input: GetOrganizationBillingContactInput, *, options: RequestOptions | None = None
+    ) -> models.BillingContact:
+        "Get organization billing email recipients\n\nReturns the organization's configured billing email recipients and currently resolved email addresses. Defaults to the organization Owner when unset."
+        return (
+            await self._raw_resource.get_organization_billing_contact(input, options=options)
+        ).data
+
+    async def get_organization_billing_current_period(
+        self,
+        input: GetOrganizationBillingCurrentPeriodInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.OrganizationBillingPeriod:
+        "Get organization current billing period\n\nReturns current open billing-period charges for send_invoice organizations. Returns 404 BILLING_PERIOD_NOT_FOUND when the organization uses charge_automatically or its subscriptions do not yet share a consolidated billing period. Check getOrganizationBillingAccount for collectionMethod. Does not change billing."
+        return (
+            await self._raw_resource.get_organization_billing_current_period(input, options=options)
+        ).data
+
+    async def get_organization_billing_details(
+        self, input: GetOrganizationBillingDetailsInput, *, options: RequestOptions | None = None
+    ) -> models.BillingDetails:
+        "Get organization billing details\n\nReturns the organization's invoice billing details (legal name, registration number, tax ID, address, and contact) printed under Bill to on future invoices. Unset fields are null."
+        return (
+            await self._raw_resource.get_organization_billing_details(input, options=options)
+        ).data
+
+    async def get_organization_billing_operation(
+        self, input: GetOrganizationBillingOperationInput, *, options: RequestOptions | None = None
+    ) -> models.BillingOperation:
+        "Get organization billing operation\n\nReturns the authoritative ADS-0004 state of an asynchronous organization billing operation (such as a one-off invoice or organization fixed-charge change). Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed."
+        return (
+            await self._raw_resource.get_organization_billing_operation(input, options=options)
+        ).data
+
+    async def get_organization_credit(
+        self, input: GetOrganizationCreditInput, *, options: RequestOptions | None = None
+    ) -> models.OrganizationBillingCredit:
+        "Get organization credit\n\nReturns the organization's available credit balance across credit notes, credit grants, and prepayments. Automatically offsets future subscription invoices. Does not change credit."
+        return (await self._raw_resource.get_organization_credit(input, options=options)).data
+
+    async def get_organization_invoice(
+        self, input: GetOrganizationInvoiceInput, *, options: RequestOptions | None = None
+    ) -> models.BillingInvoice:
+        "Get an organization invoice\n\nReturns a single invoice belonging to the selected organization. Does not make a payment."
+        return (await self._raw_resource.get_organization_invoice(input, options=options)).data
+
+    async def get_organization_payment_method(
+        self, input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None
+    ) -> models.OrganizationBillingPaymentMethod:
+        "Get organization payment method\n\nReturns whether the selected organization has a default card on file and its non-sensitive card metadata. For collectionMethod, enterprise contract terms, standing, and purchase eligibility, call getOrganizationBillingAccount."
+        return (
+            await self._raw_resource.get_organization_payment_method(input, options=options)
+        ).data
+
+    async def get_organization_subscription(
+        self, input: GetOrganizationSubscriptionInput, *, options: RequestOptions | None = None
+    ) -> models.BillingSubscription:
+        "Get organization subscription\n\nReturns authoritative live state for the organization's own subscription, including plan details, overrides, held fixed charges, coupons, billing period, scheduled plan changes, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the organization holds no subscription. Does not change plans."
+        return (await self._raw_resource.get_organization_subscription(input, options=options)).data
+
+    async def list_organization_credit_transactions(
+        self,
+        input: ListOrganizationCreditTransactionsInput,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.ListOrganizationCreditTransactionsResponse:
+        "List organization credit transactions\n\nLists the organization's credit balance transactions, newest first, including credit notes issued, credit grants, invoice applications, restorations, and voids. Pass nextPageToken as pageToken to paginate. The ledger is append-only and read as a list: a transaction has no id and no route of its own, and a transaction recorded between two page reads can repeat the last row of the earlier page."
+        return (
+            await self._raw_resource.list_organization_credit_transactions(input, options=options)
+        ).data
+
+    async def list_organization_invoices(
+        self, input: ListOrganizationInvoicesInput, *, options: RequestOptions | None = None
+    ) -> models.ListOrganizationInvoicesResponse:
+        "List organization invoices\n\nLists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, and nextPageToken as pageToken to paginate. Does not make a payment."
+        return (await self._raw_resource.list_organization_invoices(input, options=options)).data
+
+    async def list_organization_payment_actions(
+        self, input: ListOrganizationPaymentActionsInput, *, options: RequestOptions | None = None
+    ) -> models.ListOrganizationPaymentActionsResponse:
+        "List organization payment actions\n\nReturns the selected organization's payments waiting on the customer's authentication (3DS), newest first, with what each pays for: a pending plan change, fixed-charge increase or one-off invoice, or an invoice such as a renewal. A plan change is not invoiced until it is paid, so its payment has no invoice number yet. Pass subject to list only the payments for the organization itself or one of its projects, and nextPageToken as pageToken to paginate. Pay an invoice to complete its payment; listing makes no payment."
+        return (
+            await self._raw_resource.list_organization_payment_actions(input, options=options)
+        ).data
+
+    async def preview_organization_billing_change(
+        self, input: PreviewOrganizationBillingChangeInput, *, options: RequestOptions | None = None
+    ) -> models.BillingChangePreview:
+        "Preview an organization billing change\n\nPreviews a fixed-charge quantity change on the organization's own subscription (such as SSO or 10DLC), returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Actual fixed-charge units are purchased or released via their owning product APIs. Including promotionCode requires billing:manage. Does not change billing."
+        return (
+            await self._raw_resource.preview_organization_billing_change(input, options=options)
+        ).data
+
+    async def set_organization_billing_contact(
+        self, input: SetOrganizationBillingContactInput, *, options: RequestOptions | None = None
+    ) -> models.BillingContact:
+        "Set organization billing email recipients\n\nReplaces the organization's billing email recipients. Each item is discriminated by type (account or email). Pass an empty list to restore the default (the Owner)."
+        return (
+            await self._raw_resource.set_organization_billing_contact(input, options=options)
+        ).data
+
+    async def update_organization_billing_details(
+        self, input: UpdateOrganizationBillingDetailsInput, *, options: RequestOptions | None = None
+    ) -> models.BillingDetails:
+        "Update organization billing details\n\nPartially updates the organization's billing details printed on future invoices. Omitted fields remain unchanged; null or empty string clears a field. Previously issued invoice PDFs are unchanged."
+        return (
+            await self._raw_resource.update_organization_billing_details(input, options=options)
+        ).data
+
+
 class AsyncOrganizationsResource:
     def __init__(self, transport: AsyncTransport) -> None:
         self._raw_resource = AsyncRawOrganizationsResource(transport)
@@ -11603,7 +12350,7 @@ class AsyncOrganizationsResource:
     async def accept_organization_invitation(
         self, input: AcceptOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.AcceptOrganizationInvitationResponse:
-        "Accept an invitation to all organization projects\n\nAccepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header."
+        "Accept an invitation to all organization projects\n\nAccepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             await self._raw_resource.accept_organization_invitation(input, options=options)
         ).data
@@ -11611,7 +12358,7 @@ class AsyncOrganizationsResource:
     async def cancel_sso_subscription(
         self, input: CancelSsoSubscriptionInput, *, options: RequestOptions | None = None
     ) -> models.CancelSsoSubscriptionResponse:
-        "Cancel the SSO subscription\n\nCancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header."
+        "Cancel the SSO subscription\n\nCancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (await self._raw_resource.cancel_sso_subscription(input, options=options)).data
 
     async def check_organization_deletion(
@@ -11623,19 +12370,19 @@ class AsyncOrganizationsResource:
     async def close_organization(
         self, input: CloseOrganizationInput, *, options: RequestOptions | None = None
     ) -> None:
-        "Delete organization\n\nDeletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO) and the required Idempotency-Key header."
+        "Delete organization\n\nDeletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO)."
         return (await self._raw_resource.close_organization(input, options=options)).data
 
     async def commit_organization_avatar(
         self, input: CommitOrganizationAvatarInput, *, options: RequestOptions | None = None
     ) -> models.CommitOrganizationAvatarResponse:
-        "Commit an organization avatar\n\nSets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Commit an organization avatar\n\nSets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (await self._raw_resource.commit_organization_avatar(input, options=options)).data
 
     async def create_organization(
         self, input: CreateOrganizationInput, *, options: RequestOptions | None = None
     ) -> models.CreateOrganizationResponse:
-        "Create an organization\n\nCreates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header; an account that is closing gets 409."
+        "Create an organization\n\nCreates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and an optional Idempotency-Key header; an account that is closing gets 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (await self._raw_resource.create_organization(input, options=options)).data
 
     async def create_organization_avatar_upload(
@@ -11649,7 +12396,7 @@ class AsyncOrganizationsResource:
     async def create_organization_invitation(
         self, input: CreateOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.CreateOrganizationInvitationResponse:
-        "Invite a Member or Viewer to all organization projects\n\nInvites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and the required Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429."
+        "Invite a Member or Viewer to all organization projects\n\nInvites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             await self._raw_resource.create_organization_invitation(input, options=options)
         ).data
@@ -11660,7 +12407,7 @@ class AsyncOrganizationsResource:
         models.CreateOrganizationOauthClientResponse
         | models.CreateOrganizationOauthClientCreatedResponse
     ):
-        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application."
+        "Create an organization OAuth client\n\nCreates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or create a new application. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             await self._raw_resource.create_organization_oauth_client(input, options=options)
         ).data
@@ -11668,7 +12415,7 @@ class AsyncOrganizationsResource:
     async def create_service_identity(
         self, input: CreateServiceIdentityInput, *, options: RequestOptions | None = None
     ) -> models.CreateServiceIdentityResponse:
-        "Create an organization Service Identity\n\nCreates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and the required Idempotency-Key header."
+        "Create an organization Service Identity\n\nCreates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (await self._raw_resource.create_service_identity(input, options=options)).data
 
     async def create_service_identity_api_key(
@@ -11677,7 +12424,7 @@ class AsyncOrganizationsResource:
         models.CreateServiceIdentityApiKeyResponse
         | models.CreateServiceIdentityApiKeyCreatedResponse
     ):
-        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        "Create a Service Identity API key\n\nCreates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the key again, so a client that lost the 201 answer must delete it and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             await self._raw_resource.create_service_identity_api_key(input, options=options)
         ).data
@@ -11688,14 +12435,14 @@ class AsyncOrganizationsResource:
         models.CreateServiceIdentityM2MClientResponse
         | models.CreateServiceIdentityM2MClientCreatedResponse
     ):
-        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials."
+        "Create a Service Identity M2M client\n\nCreates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or delete the client and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             await self._raw_resource.create_service_identity_m2m_client(input, options=options)
         ).data
 
     async def create_ten_dlc_brand(
         self, input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> models.CreateTenDlcBrandResponse:
+    ) -> models.TenDlcBrand:
         "Register a brand\n\nRegisters an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted."
         return (await self._raw_resource.create_ten_dlc_brand(input, options=options)).data
 
@@ -11764,38 +12511,38 @@ class AsyncOrganizationsResource:
 
     async def get_ten_dlc_brand(
         self, input: GetTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> models.GetTenDlcBrandResponse:
+    ) -> models.TenDlcBrand:
         "Get a redacted brand\n\nReturns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration."
         return (await self._raw_resource.get_ten_dlc_brand(input, options=options)).data
 
     async def get_ten_dlc_brand_otp(
         self, input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> models.GetTenDlcBrandOtpResponse:
+    ) -> models.TenDlcBrandOtp:
         "Get sole-proprietor OTP status\n\nReturns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration."
         return (await self._raw_resource.get_ten_dlc_brand_otp(input, options=options)).data
 
     async def get_ten_dlc_campaign(
         self, input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None
-    ) -> models.GetTenDlcCampaignResponse:
+    ) -> models.TenDlcCampaign:
         "Get a campaign\n\nReturns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration."
         return (await self._raw_resource.get_ten_dlc_campaign(input, options=options)).data
 
     async def leave_organization(
         self, input: LeaveOrganizationInput, *, options: RequestOptions | None = None
     ) -> models.LeaveOrganizationResponse:
-        "Leave an organization; Owners must transfer or close first\n\nRemoves the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Leave an organization; Owners must transfer or close first\n\nRemoves the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (await self._raw_resource.leave_organization(input, options=options)).data
 
     async def list_organization_invitations(
         self, input: ListOrganizationInvitationsInput, *, options: RequestOptions | None = None
     ) -> models.ListOrganizationInvitationsResponse:
-        "List pending organization invitations\n\nLists the organization's pending, unexpired invitations, newest first, in one unpaginated response; accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials."
+        "List pending organization invitations\n\nLists the organization's pending, unexpired invitations, newest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials."
         return (await self._raw_resource.list_organization_invitations(input, options=options)).data
 
     async def list_organization_members(
         self, input: ListOrganizationMembersInput, *, options: RequestOptions | None = None
     ) -> models.ListOrganizationMembersResponse:
-        "List current organization members\n\nLists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. The list is not paginated."
+        "List current organization members\n\nLists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. It returns one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page."
         return (await self._raw_resource.list_organization_members(input, options=options)).data
 
     async def list_organization_oauth_clients(
@@ -11809,13 +12556,13 @@ class AsyncOrganizationsResource:
     async def list_organizations(
         self, input: ListOrganizationsInput | None = None, *, options: RequestOptions | None = None
     ) -> models.ListOrganizationsResponse:
-        "List organizations\n\nLists the active organizations the authenticated account belongs to, oldest first, in one unpaginated response; ownedOrganizationIds marks the ones it owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused."
+        "List organizations\n\nLists the active organizations the authenticated account belongs to, oldest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. ownedOrganizationIds marks the organizations on the page that the account owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused."
         return (await self._raw_resource.list_organizations(input, options=options)).data
 
     async def list_service_identities(
         self, input: ListServiceIdentitiesInput, *, options: RequestOptions | None = None
     ) -> models.ListServiceIdentitiesResponse:
-        "List organization Service Identities\n\nLists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, in one unpaginated response. Any member can call it with account credentials. It returns identity metadata only, never credentials."
+        "List organization Service Identities\n\nLists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Any member can call it with account credentials. It returns identity metadata only, never credentials."
         return (await self._raw_resource.list_service_identities(input, options=options)).data
 
     async def list_service_identity_credentials(
@@ -11837,7 +12584,7 @@ class AsyncOrganizationsResource:
     async def list_ten_dlc_brands(
         self, input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None
     ) -> models.ListTenDlcBrandsResponse:
-        "List brands\n\nLists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
+        "List brands\n\nLists the selected organization's 10DLC brands, a page at a time. Use status to filter the result, and pageSize and pageToken to page through it: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
         return (await self._raw_resource.list_ten_dlc_brands(input, options=options)).data
 
     async def list_ten_dlc_campaign_review_history(
@@ -11851,7 +12598,7 @@ class AsyncOrganizationsResource:
     async def list_ten_dlc_campaigns(
         self, input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None
     ) -> models.ListTenDlcCampaignsResponse:
-        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
+        "List campaigns\n\nLists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases, and use pageSize and pageToken to page through the result: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
         return (await self._raw_resource.list_ten_dlc_campaigns(input, options=options)).data
 
     async def list_ten_dlc_campaign_use_cases(
@@ -11873,19 +12620,19 @@ class AsyncOrganizationsResource:
     async def remove_organization_avatar(
         self, input: RemoveOrganizationAvatarInput, *, options: RequestOptions | None = None
     ) -> models.RemoveOrganizationAvatarResponse:
-        "Remove an organization avatar\n\nRemoves the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Remove an organization avatar\n\nRemoves the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409."
         return (await self._raw_resource.remove_organization_avatar(input, options=options)).data
 
     async def remove_organization_member(
         self, input: RemoveOrganizationMemberInput, *, options: RequestOptions | None = None
     ) -> models.RemoveOrganizationMemberResponse:
-        "Remove a member from the organization\n\nRemoves an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Remove a member from the organization\n\nRemoves an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409."
         return (await self._raw_resource.remove_organization_member(input, options=options)).data
 
     async def resend_organization_invitation(
         self, input: ResendOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.ResendOrganizationInvitationResponse:
-        "Resend an organization invitation\n\nEmails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and the required Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429."
+        "Resend an organization invitation\n\nEmails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             await self._raw_resource.resend_organization_invitation(input, options=options)
         ).data
@@ -11893,13 +12640,13 @@ class AsyncOrganizationsResource:
     async def resubmit_ten_dlc_campaign(
         self, input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None
     ) -> models.ResubmitTenDlcCampaignResponse:
-        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key."
+        "Resubmit a rejected campaign\n\nResubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key."
         return (await self._raw_resource.resubmit_ten_dlc_campaign(input, options=options)).data
 
     async def revoke_organization_invitation(
         self, input: RevokeOrganizationInvitationInput, *, options: RequestOptions | None = None
     ) -> models.RevokeOrganizationInvitationResponse:
-        "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds."
+        "Revoke an organization invitation\n\nRevokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             await self._raw_resource.revoke_organization_invitation(input, options=options)
         ).data
@@ -11936,7 +12683,7 @@ class AsyncOrganizationsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.RotateOrganizationOauthClientSecretResponse:
-        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced."
+        "Rotate an organization OAuth client's secret\n\nGives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             await self._raw_resource.rotate_organization_oauth_client_secret(input, options=options)
         ).data
@@ -11947,7 +12694,7 @@ class AsyncOrganizationsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.RotateServiceIdentityCredentialSecretResponse:
-        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409."
+        "Rotate a Service Identity M2M client's secret\n\nGives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. An API key answers 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             await self._raw_resource.rotate_service_identity_credential_secret(
                 input, options=options
@@ -11957,33 +12704,33 @@ class AsyncOrganizationsResource:
     async def subscribe_sso(
         self, input: SubscribeSsoInput, *, options: RequestOptions | None = None
     ) -> models.SubscribeSsoResponse:
-        "Subscribe to organization SSO\n\nStarts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header."
+        "Subscribe to organization SSO\n\nStarts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (await self._raw_resource.subscribe_sso(input, options=options)).data
 
     async def transfer_organization_ownership(
         self, input: TransferOrganizationOwnershipInput, *, options: RequestOptions | None = None
     ) -> models.TransferOrganizationOwnershipResponse:
-        "Transfer organization ownership to an existing member\n\nMakes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and the required Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409."
+        "Transfer organization ownership to an existing member\n\nMakes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and an optional Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries."
         return (
             await self._raw_resource.transfer_organization_ownership(input, options=options)
         ).data
 
     async def trigger_ten_dlc_brand_otp(
         self, input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> models.TriggerTenDlcBrandOtpResponse:
+    ) -> models.TenDlcBrandOtp:
         "Trigger sole-proprietor OTP\n\nRequests delivery of a verification code for an organization-owned sole-proprietor brand. A 202 response acknowledges the delivery request and does not mean the brand has been verified. Inspect the OTP status and submit the received code through verifyTenDlcBrandOtp. Requests may be rate limited. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration."
         return (await self._raw_resource.trigger_ten_dlc_brand_otp(input, options=options)).data
 
     async def update_organization(
         self, input: UpdateOrganizationInput, *, options: RequestOptions | None = None
     ) -> models.UpdateOrganizationResponse:
-        "Change organization name\n\nRenames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Change organization name\n\nRenames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409."
         return (await self._raw_resource.update_organization(input, options=options)).data
 
     async def update_organization_member_role(
         self, input: UpdateOrganizationMemberRoleInput, *, options: RequestOptions | None = None
     ) -> models.UpdateOrganizationMemberRoleResponse:
-        "Change an organization member's role across all projects\n\nChanges an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Change an organization member's role across all projects\n\nChanges an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409."
         return (
             await self._raw_resource.update_organization_member_role(input, options=options)
         ).data
@@ -11999,24 +12746,24 @@ class AsyncOrganizationsResource:
     async def update_service_identity(
         self, input: UpdateServiceIdentityInput, *, options: RequestOptions | None = None
     ) -> models.UpdateServiceIdentityResponse:
-        "Update a Service Identity\n\nChanges a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header."
+        "Update a Service Identity\n\nChanges a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409."
         return (await self._raw_resource.update_service_identity(input, options=options)).data
 
     async def update_ten_dlc_brand(
         self, input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None
-    ) -> models.UpdateTenDlcBrandResponse:
-        "Correct a brand\n\nUpdates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
+    ) -> models.TenDlcBrand:
+        "Correct a brand\n\nUpdates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable."
         return (await self._raw_resource.update_ten_dlc_brand(input, options=options)).data
 
     async def update_ten_dlc_campaign(
         self, input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None
-    ) -> models.UpdateTenDlcCampaignResponse:
-        "Update a campaign\n\nUpdates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
+    ) -> models.TenDlcCampaign:
+        "Update a campaign\n\nUpdates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content."
         return (await self._raw_resource.update_ten_dlc_campaign(input, options=options)).data
 
     async def verify_ten_dlc_brand_otp(
         self, input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None
-    ) -> models.VerifyTenDlcBrandOtpResponse:
+    ) -> models.TenDlcBrandOtp:
         "Verify sole-proprietor OTP\n\nSubmits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration."
         return (await self._raw_resource.verify_ten_dlc_brand_otp(input, options=options)).data
 
@@ -12171,7 +12918,7 @@ class AsyncProjectsPlatformsResource:
     async def delete_voice_profile_inbound(
         self, input: DeleteVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> models.VoiceProfileInboundConfiguration:
-        "Delete Voice inbound configuration\n\nRemoves a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Requires platforms:write bound to the path project."
+        "Delete Voice inbound configuration\n\nRemoves a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Removing a destination that is already absent changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         return (await self._raw_resource.delete_voice_profile_inbound(input, options=options)).data
 
     async def delete_voice_profile_outbound(
@@ -12420,7 +13167,7 @@ class AsyncProjectsPlatformsResource:
     async def replace_voice_profile_inbound(
         self, input: ReplaceVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> models.VoiceProfileInboundConfiguration:
-        "Replace Voice inbound configuration\n\nCreates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. Requires platforms:write bound to the path project."
+        "Replace Voice inbound configuration\n\nCreates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         return (await self._raw_resource.replace_voice_profile_inbound(input, options=options)).data
 
     async def rotate_voice_profile_outbound_credential(
@@ -12463,7 +13210,7 @@ class AsyncProjectsPlatformsResource:
     async def update_voice_profile_inbound(
         self, input: UpdateVoiceProfileInboundInput, *, options: RequestOptions | None = None
     ) -> models.VoiceProfileInboundConfiguration:
-        "Update Voice inbound configuration\n\nUpdates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. Requires platforms:write bound to the path project."
+        "Update Voice inbound configuration\n\nUpdates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. A request whose fields all match what is stored changes nothing and keeps the profile version. Requires platforms:write bound to the path project."
         return (await self._raw_resource.update_voice_profile_inbound(input, options=options)).data
 
     async def update_voice_profile_outbound_authentication(
@@ -12477,6 +13224,63 @@ class AsyncProjectsPlatformsResource:
             await self._raw_resource.update_voice_profile_outbound_authentication(
                 input, options=options
             )
+        ).data
+
+
+class AsyncProjectsBillingResource:
+    def __init__(self, transport: AsyncTransport) -> None:
+        self._raw_resource = AsyncRawProjectsBillingResource(transport)
+
+    async def change_project_subscription_plan(
+        self, input: ChangeProjectSubscriptionPlanInput, *, options: RequestOptions | None = None
+    ) -> models.BillingOperation:
+        "Change a project subscription's plan\n\nChanges the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry."
+        return (
+            await self._raw_resource.change_project_subscription_plan(input, options=options)
+        ).data
+
+    async def get_billing_plan(
+        self, input: GetBillingPlanInput, *, options: RequestOptions | None = None
+    ) -> models.BillingPlan:
+        "Get a billing plan\n\nReturns a single published billing plan by its id. No authentication is required. Reading the catalog does not change billing."
+        return (await self._raw_resource.get_billing_plan(input, options=options)).data
+
+    async def get_project_billing_operation(
+        self, input: GetProjectBillingOperationInput, *, options: RequestOptions | None = None
+    ) -> models.BillingOperation:
+        "Get project billing operation\n\nReturns the authoritative ADS-0004 state of an asynchronous project billing operation. Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed."
+        return (await self._raw_resource.get_project_billing_operation(input, options=options)).data
+
+    async def get_project_billing_usage(
+        self, input: GetProjectBillingUsageInput, *, options: RequestOptions | None = None
+    ) -> models.GetProjectBillingUsageResponse:
+        "Get project billing usage\n\nReturns the current billing-period metered usage of each subscription the project holds: its period, accrued cost, and usage per metric. Optionally filter by category. Requires project:read_usage. Does not modify billing."
+        return (await self._raw_resource.get_project_billing_usage(input, options=options)).data
+
+    async def get_project_subscription(
+        self, input: GetProjectSubscriptionInput, *, options: RequestOptions | None = None
+    ) -> models.BillingSubscription:
+        "Get a project subscription\n\nReturns the authoritative live state of one of the project's subscriptions: the summary fields plus active plan terms, overrides, held fixed charges, coupons, billing period, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the project holds no such subscription. Requires project:read_billing."
+        return (await self._raw_resource.get_project_subscription(input, options=options)).data
+
+    async def list_billing_plans(
+        self, input: ListBillingPlansInput | None = None, *, options: RequestOptions | None = None
+    ) -> models.ListBillingPlansResponse:
+        "List billing plans\n\nLists published public billing plans. Optionally filter by category. No authentication is required. Reading the catalog does not change billing."
+        return (await self._raw_resource.list_billing_plans(input, options=options)).data
+
+    async def list_project_subscriptions(
+        self, input: ListProjectSubscriptionsInput, *, options: RequestOptions | None = None
+    ) -> models.ListProjectSubscriptionsResponse:
+        "List project subscriptions\n\nLists a summary of each subscription the project holds, from low-latency snapshots: the plan held, the feature entitlements in effect, the payer's standing, and a scheduled plan change. For pricing, held fixed charges, coupons, and the billing period, read the subscription by id with getProjectSubscription. Requires project:read_usage."
+        return (await self._raw_resource.list_project_subscriptions(input, options=options)).data
+
+    async def preview_project_billing_change(
+        self, input: PreviewProjectBillingChangeInput, *, options: RequestOptions | None = None
+    ) -> models.BillingChangePreview:
+        "Preview a project billing change\n\nPreviews a plan change (type: plan_change) or fixed-charge quantity change (type: fixed_charge) on one of the project's subscriptions, named by subscriptionId, returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Execute plan changes with changeProjectSubscriptionPlan; fixed-charge units (such as dedicated lines and phone numbers) are purchased or released via their owning product APIs. Including promotionCode requires project:manage_billing. Does not modify billing."
+        return (
+            await self._raw_resource.preview_project_billing_change(input, options=options)
         ).data
 
 
@@ -12513,35 +13317,6 @@ class AsyncProjectsAgentProfileResource:
     ) -> models.AgentProfile:
         "Update agent profile\n\nUpdates the supplied firstName and lastName fields in the project's agent profile and returns the updated profile. Avatar upload, commit and reset are separate operations. The caller must be authorized to change configuration for the selected project."
         return (await self._raw_resource.update(input, options=options)).data
-
-
-class AsyncProjectsBillingResource:
-    def __init__(self, transport: AsyncTransport) -> None:
-        self._raw_resource = AsyncRawProjectsBillingResource(transport)
-
-    async def get_operation(
-        self, input: GetBillingOperationInput, *, options: RequestOptions | None = None
-    ) -> models.BillingOperation:
-        "Get billing operation\n\nReturns the authoritative state of a billing operation belonging to the selected project. Use it to recover or poll a plan-change request until the operation reaches success or failure. An accepted request is not evidence that the plan change has completed."
-        return (await self._raw_resource.get_operation(input, options=options)).data
-
-    async def get_overview(
-        self, input: GetBillingOverviewInput, *, options: RequestOptions | None = None
-    ) -> models.GetBillingOverviewResponse:
-        "Get project billing overview\n\nReturns the selected project's plan information, entitlements and current billing-period usage. This operation reads project billing state; it does not change plans or the payer's payment method. Organization-level plans are available through the organization billing overview."
-        return (await self._raw_resource.get_overview(input, options=options)).data
-
-    async def list_billing_plans(
-        self, input: ListBillingPlansInput, *, options: RequestOptions | None = None
-    ) -> models.ListBillingPlansResponse:
-        "List billing plans\n\nLists the billing plan catalog, grouped by their public plan-metadata type. Use the returned plan information when choosing the category and planCode for a plan change. The catalog is the same for every project, and reading it does not purchase a plan."
-        return (await self._raw_resource.list_billing_plans(input, options=options)).data
-
-    async def list_project_subscriptions(
-        self, input: ListProjectSubscriptionsInput, *, options: RequestOptions | None = None
-    ) -> models.ListProjectSubscriptionsResponse:
-        "List project subscriptions\n\nLists the plan each of the selected project's categories holds, with its price and the payer's standing. It suits showing a project's plan wherever projects are listed; the billing overview adds billing periods, fixed charges, entitlements and usage."
-        return (await self._raw_resource.list_project_subscriptions(input, options=options)).data
 
 
 class AsyncProjectsResource:
@@ -12637,25 +13412,23 @@ class AsyncProjectsResource:
         "Get a Developer trace\n\nReturns the complete Project-visible stored OTLP trace without rewriting Span fields or attributes."
         return (await self._raw_resource.get_developer_trace(input, options=options)).data
 
+    async def get_event_query_schema(
+        self, input: GetEventQuerySchemaInput, *, options: RequestOptions | None = None
+    ) -> models.GetEventQuerySchemaResponse:
+        "Get the Events SQL schema\n\nReturns the SQL schema of the change history tables (message_events, space_events, user_events, call_events), supported queries, and limits for the selected API version."
+        return (await self._raw_resource.get_event_query_schema(input, options=options)).data
+
     async def get_message(
         self, input: GetMessageInput, *, options: RequestOptions | None = None
     ) -> models.PlatformMessage | None:
         "Get a Message\n\nReturns one stored Message by canonical Photon Message ID on any supported contract platform. The globally unique Message ID is resolved within the authorized Project. Unsupported platform Messages are outside this collection and return MESSAGE_NOT_FOUND."
         return (await self._raw_resource.get_message(input, options=options)).data
 
-    async def get_message_metrics_backfill(
-        self, input: GetMessageMetricsBackfillInput, *, options: RequestOptions | None = None
-    ) -> models.GetMessageMetricsBackfillResponse:
-        "Get metrics backfill status\n\nReturns historical metrics update progress. Completion reflects lastVerifiedAt; queries remain available during updates."
-        return (await self._raw_resource.get_message_metrics_backfill(input, options=options)).data
-
-    async def get_message_metrics_sql_schema(
-        self, input: GetMessageMetricsSqlSchemaInput, *, options: RequestOptions | None = None
-    ) -> models.GetMessageMetricsSqlSchemaResponse:
-        "Get metrics SQL schema\n\nReturns the message_events and call_events SQL schema, supported queries, and limits for the selected API version."
-        return (
-            await self._raw_resource.get_message_metrics_sql_schema(input, options=options)
-        ).data
+    async def get_project_api_key(
+        self, input: GetProjectApiKeyInput, *, options: RequestOptions | None = None
+    ) -> models.ApiKey:
+        "Get project API key\n\nReturns the identified key on the selected project. Revoked and expired keys are returned too: revokedAt and expiresAt tell them apart from a live key. The response contains key metadata and permissions, never the secret value."
+        return (await self._raw_resource.get_project_api_key(input, options=options)).data
 
     async def get_space(
         self, input: GetSpaceInput, *, options: RequestOptions | None = None
@@ -12690,13 +13463,13 @@ class AsyncProjectsResource:
     async def list_developer_otel_logs(
         self, input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None
     ) -> models.ListDeveloperOtelLogsResponse:
-        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        "List Developer OTel log records\n\nReturns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order; records that tie on all three keep the same order on every call. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken."
         return (await self._raw_resource.list_developer_otel_logs(input, options=options)).data
 
     async def list_developer_traces(
         self, input: ListDeveloperTracesInput, *, options: RequestOptions | None = None
     ) -> models.ListDeveloperTracesResponse:
-        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated."
+        "List Developer traces\n\nReturns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken."
         return (await self._raw_resource.list_developer_traces(input, options=options)).data
 
     async def list_messages(
@@ -12753,11 +13526,17 @@ class AsyncProjectsResource:
         "Mark a Message as read\n\nPersists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility."
         return (await self._raw_resource.mark_message_read(input, options=options)).data
 
-    async def query_message_metrics(
-        self, input: QueryMessageMetricsInput, *, options: RequestOptions | None = None
-    ) -> models.QueryMessageMetricsResponse:
-        "Query metrics\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
-        return (await self._raw_resource.query_message_metrics(input, options=options)).data
+    async def query_developer_otel(
+        self, input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None
+    ) -> models.QueryDeveloperOtelResponse:
+        "Query Developer OTel data\n\nExecutes one parameterized, read-only ClickHouse SELECT statement against the current Project's telemetry tables (otel_logs, otel_traces) and hourly rollup views (otel_request_hours, otel_delivery_duration_hours, otel_delivery_count_hours), plus the cluster-wide otel_rollup_hours completion watermark view. Supports non-recursive CTEs, subqueries, JOINs, and UNION; SELECT without FROM remains disabled, as do GLOBAL, ASOF, and PASTE JOIN. Every tenant source is subject to the authorized Project's Row Policies; otel_rollup_hours carries no tenant data. This advanced endpoint supplements the basic resource endpoints."
+        return (await self._raw_resource.query_developer_otel(input, options=options)).data
+
+    async def query_events(
+        self, input: QueryEventsInput, *, options: RequestOptions | None = None
+    ) -> models.QueryEventsResponse:
+        "Query events\n\nRuns one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.\n\nparameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total."
+        return (await self._raw_resource.query_events(input, options=options)).data
 
     async def retry_webhook_delivery(
         self, input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None
@@ -12767,8 +13546,8 @@ class AsyncProjectsResource:
 
     async def revoke_project_api_key(
         self, input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None
-    ) -> models.ProjectApiKeyResponse:
-        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret."
+    ) -> models.ApiKey:
+        "Revoke project API key\n\nRevokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. A key whose managedBy is set is revoked only by that service and returns 409 API_KEY_MANAGED."
         return (await self._raw_resource.revoke_project_api_key(input, options=options)).data
 
     async def rotate_webhook_signing_secret(
@@ -12798,13 +13577,13 @@ class AsyncProjectsResource:
     async def update(
         self, input: UpdateProjectInput, *, options: RequestOptions | None = None
     ) -> models.Project:
-        "Update project\n\nUpdates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted."
+        "Update project\n\nUpdates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted."
         return (await self._raw_resource.update(input, options=options)).data
 
     async def update_project_api_key(
         self, input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None
-    ) -> models.ProjectApiKeyResponse:
-        "Update project API key permissions\n\nReplaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding."
+    ) -> models.ApiKey:
+        "Update project API key\n\nRenames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED."
         return (await self._raw_resource.update_project_api_key(input, options=options)).data
 
     async def update_webhook_destination(
@@ -12827,13 +13606,13 @@ class AsyncAccountResource:
     async def commit_profile_picture(
         self, input: CommitAccountProfilePictureInput, *, options: RequestOptions | None = None
     ) -> models.Account:
-        "Commit profile picture\n\nCommits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account."
+        "Commit profile picture\n\nCommits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account."
         return (await self._raw_resource.commit_profile_picture(input, options=options)).data
 
     async def create_account_service_key(
         self, input: CreateAccountServiceKeyInput, *, options: RequestOptions | None = None
     ) -> models.CreateAccountServiceKeyResponse:
-        "Create Account Service Key\n\nCreates a service key for the authenticated account with the supplied name and optional expiresAt. Returns key metadata and a one-time credential; store the credential securely because it cannot be retrieved through the listing endpoint. These credentials act as the account and must not be distributed as project-scoped keys. Supply the required Idempotency-Key header."
+        "Create Account Service Key\n\nCreates a service key for the authenticated account with the supplied name and optional expiresAt. Returns 201 with key metadata and a one-time credential on creation; store the credential securely because a replay with the same Idempotency-Key returns secret set to null, the listing endpoint never returns credentials, and a client that lost the first response—including when the initial request times out on the server after the key commits—must revoke or recreate the credential. Completed Idempotency-Key outcomes are retained for 24 hours from completion without sliding on retries. A same-key retry sent after the key's own expiresAt has passed returns 400 instead of the replayed 201, because expiresAt is validated before execution. These credentials act as the account and must not be distributed as project-scoped keys."
         return (await self._raw_resource.create_account_service_key(input, options=options)).data
 
     async def create_profile_picture_upload(
@@ -12879,15 +13658,18 @@ class AsyncAccountResource:
         return (await self._raw_resource.list_oauth_grants(input, options=options)).data
 
     async def reset_profile_picture(
-        self, input: ResetAccountProfilePictureInput, *, options: RequestOptions | None = None
+        self,
+        input: ResetAccountProfilePictureInput | None = None,
+        *,
+        options: RequestOptions | None = None,
     ) -> models.Account:
-        "Remove profile picture\n\nRemoves the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture. Supply the required Idempotency-Key header."
+        "Remove profile picture\n\nRemoves the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture."
         return (await self._raw_resource.reset_profile_picture(input, options=options)).data
 
     async def revoke_account_service_key(
         self, input: RevokeAccountServiceKeyInput, *, options: RequestOptions | None = None
     ) -> models.RevokeAccountServiceKeyResponse:
-        "Revoke Account Service Key\n\nRevokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key. Supply the required Idempotency-Key header."
+        "Revoke Account Service Key\n\nRevokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key."
         return (await self._raw_resource.revoke_account_service_key(input, options=options)).data
 
     async def revoke_oauth_grant(
@@ -12899,7 +13681,7 @@ class AsyncAccountResource:
     async def update(
         self, input: UpdateAccountInput, *, options: RequestOptions | None = None
     ) -> models.Account:
-        "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header."
+        "Update account\n\nUpdates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations."
         return (await self._raw_resource.update(input, options=options)).data
 
     async def update_oauth_grant(
@@ -12942,7 +13724,7 @@ class AsyncAuthResource:
     async def disable_organization_sso(
         self, input: DisableOrganizationSsoInput, *, options: RequestOptions | None = None
     ) -> models.OrganizationSsoConfiguration:
-        "Disable organization SSO\n\nDeletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run."
+        "Disable organization SSO\n\nDeletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run; completed outcomes are retained for a non-sliding 24-hour window."
         return (await self._raw_resource.disable_organization_sso(input, options=options)).data
 
     async def get_organization_connection_status(
@@ -12992,12 +13774,30 @@ class AsyncAuthResource:
         ).data
 
 
+class AsyncSystemResource:
+    def __init__(self, transport: AsyncTransport) -> None:
+        self._raw_resource = AsyncRawSystemResource(transport)
+
+    async def get_event_type_schema(
+        self, input: GetEventTypeSchemaInput, *, options: RequestOptions | None = None
+    ) -> models.WebhookEventSchema:
+        "Get an event type's reader schema\n\nReturns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body."
+        return (await self._raw_resource.get_event_type_schema(input, options=options)).data
+
+    async def list_event_types(
+        self, input: ListEventTypesInput | None = None, *, options: RequestOptions | None = None
+    ) -> models.ListEventTypesResponse:
+        "List event types\n\nLists the events for the selected payload date; GET /v1/event-types/{eventType}/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body."
+        return (await self._raw_resource.list_event_types(input, options=options)).data
+
+
 class SyncRawRoot:
     def __init__(self, transport: SyncTransport) -> None:
         self.account = SyncRawAccountResource(transport)
         self.auth = SyncRawAuthResource(transport)
         self.organizations = SyncRawOrganizationsResource(transport)
         self.projects = SyncRawProjectsResource(transport)
+        self.system = SyncRawSystemResource(transport)
 
 
 class SyncRoot:
@@ -13006,6 +13806,7 @@ class SyncRoot:
         self.auth = SyncAuthResource(transport)
         self.organizations = SyncOrganizationsResource(transport)
         self.projects = SyncProjectsResource(transport)
+        self.system = SyncSystemResource(transport)
 
 
 class AsyncRawRoot:
@@ -13014,6 +13815,7 @@ class AsyncRawRoot:
         self.auth = AsyncRawAuthResource(transport)
         self.organizations = AsyncRawOrganizationsResource(transport)
         self.projects = AsyncRawProjectsResource(transport)
+        self.system = AsyncRawSystemResource(transport)
 
 
 class AsyncRoot:
@@ -13022,3 +13824,4 @@ class AsyncRoot:
         self.auth = AsyncAuthResource(transport)
         self.organizations = AsyncOrganizationsResource(transport)
         self.projects = AsyncProjectsResource(transport)
+        self.system = AsyncSystemResource(transport)

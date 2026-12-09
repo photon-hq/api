@@ -6,7 +6,7 @@ description: "List current organization members: listOrganizationMembers in the 
 
 `GET /v1/organizations/{organizationId}/members`
 
-Lists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. The list is not paginated.
+Lists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. It returns one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.list_organization_members(input: ListOrganizationMembersInp
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_organization_members(organization_id: String).await -> Result<ResponseValue<types::ListOrganizationMembersResponse>, Error<ListOrganizationMembersError>>
+client.list_organization_members(organization_id: String, params: Option<ListOrganizationMembersParams>).await -> Result<ResponseValue<types::ListOrganizationMembersResponse>, Error<ListOrganizationMembersError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_organization_members("organizationId".to_owned())
+    .list_organization_members("organizationId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -113,7 +113,8 @@ _ = result
       "updatedAt": "2026-01-01T00:00:00Z",
       "version": "string"
     }
-  ]
+  ],
+  "nextPageToken": "string"
 }
 ```
 
@@ -129,18 +130,30 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 The organization's ID (pho_org_...).
 </ParamField>
 
+<ParamField query="pageSize" type={"integer"}>
+The most items to return on this page, 1 to 100. Defaults to 50. A page can hold fewer, even when more follow.
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+nextPageToken from the previous page of this list, with the same path. Omit it for the first page.
+</ParamField>
+
 
 ## Returns
 
-**`200`** Current active organization memberships. ListOrganizationMembersResponse
+**`200`** A page of current active organization memberships. ListOrganizationMembersResponse
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="members" type={"array of ListOrganizationMembersResponseMembersItem"} required>
 
 </ResponseField>
 
+<ResponseField name="nextPageToken" type={"string"}>
+Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+</ResponseField>
+
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

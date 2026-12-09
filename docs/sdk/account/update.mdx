@@ -6,7 +6,7 @@ description: "Update account: updateAccount in the TypeScript, Python, Rust and 
 
 `PATCH /v1/account`
 
-Updates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header.
+Updates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.account.update(input: UpdateAccountInput, *, options: RequestOptions | No
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_account(idempotency_key: String, body: &types::UpdateAccountRequest).await -> Result<ResponseValue<types::Account>, Error<UpdateAccountError>>
+client.update_account(body: &types::UpdateAccountRequest).await -> Result<ResponseValue<types::Account>, Error<UpdateAccountError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -39,9 +39,6 @@ const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
 });
 const result = await photon.account.update({
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {},
 });
 ```
@@ -55,9 +52,6 @@ from photon_api.rpc_generated import UpdateAccountInput
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.account.update(
     UpdateAccountInput.model_validate({
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {},
     })
 )
@@ -71,10 +65,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .update_account(
-        "idempotencyKey".to_owned(),
-        &serde_json::from_value(serde_json::json!({}))?,
-    )
+    .update_account(&serde_json::from_value(serde_json::json!({}))?)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -96,7 +87,6 @@ if err := json.Unmarshal([]byte(`{}`), &body); err != nil {
 	return err
 }
 result, err := client.Account.Update(ctx, &photonapi.UpdateAccountParams{
-	IdempotencyKey: "idempotencyKey",
 	Body: body,
 })
 if err != nil {
@@ -134,10 +124,6 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
-</ParamField>
-
 
 ## Body
 
@@ -154,7 +140,7 @@ Last name to set, from 1 to 256 characters after surrounding whitespace is trimm
 
 **`200`** The updated account. Account
 
-Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="accountId" type={"string"} required>
 

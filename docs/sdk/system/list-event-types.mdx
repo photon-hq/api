@@ -1,0 +1,122 @@
+---
+title: "List event types"
+icon: arrow-down-left
+description: "List event types: listEventTypes in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/event-types`
+
+Lists the events for the selected payload date; GET /v1/event-types/&#123;eventType&#125;/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.system.listEventTypes(input?: ListEventTypesInput, options?: RequestOptions): Promise<ListEventTypesOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.system.list_event_types(input: ListEventTypesInput | None = None, *, options: RequestOptions | None = None) -> models.ListEventTypesResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.list_event_types(params: Option<ListEventTypesParams>).await -> Result<ResponseValue<types::ListEventTypesResponse>, Error<ListEventTypesError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.System.ListEventTypes(ctx context.Context, params *ListEventTypesParams, opts ...RequestOption) (*ListEventTypesResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon();
+const result = await photon.system.listEventTypes();
+```
+
+```python Python
+from photon_api import Photon
+
+photon = Photon()
+result = photon.system.list_event_types()
+```
+
+```rust Rust
+use photon_ai_api::PhotonClientBuilder;
+
+let client = PhotonClientBuilder::new().build()?;
+let result = client
+    .list_event_types(None)
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient()
+result, err := client.System.ListEventTypes(ctx, nil)
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "apiVersion": "2026-07-01",
+  "eventTypes": [
+    {
+      "audience": "agent",
+      "description": "string",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField query="apiVersion" type={"string (date)"}>
+Webhook payload API version to read, as a date such as `2026-07-01`. When omitted, the catalog's default date is used.
+</ParamField>
+
+
+## Returns
+
+**`200`** The event types for the selected payload date. ListEventTypesResponse
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="apiVersion" type={"string (date)"} required>
+
+</ResponseField>
+
+<ResponseField name="eventTypes" type={"array of EventTypeSummary"} required>
+
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

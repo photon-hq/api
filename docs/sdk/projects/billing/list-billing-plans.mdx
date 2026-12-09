@@ -4,24 +4,24 @@ icon: arrow-down-left
 description: "List billing plans: listBillingPlans in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{projectId}/billing/plans`
+`GET /v1/billing/plans`
 
-Lists the billing plan catalog, grouped by their public plan-metadata type. Use the returned plan information when choosing the category and planCode for a plan change. The catalog is the same for every project, and reading it does not purchase a plan.
+Lists published public billing plans. Optionally filter by category. No authentication is required. Reading the catalog does not change billing.
 
 <Tabs>
 <Tab title="TypeScript">
 ```typescript TypeScript
-photon.projects.billing.listBillingPlans(input: ListBillingPlansInput, options?: RequestOptions): Promise<ListBillingPlansOutput>
+photon.projects.billing.listBillingPlans(input?: ListBillingPlansInput, options?: RequestOptions): Promise<ListBillingPlansOutput>
 ```
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.billing.list_billing_plans(input: ListBillingPlansInput, *, options: RequestOptions | None = None) -> models.ListBillingPlansResponse
+photon.projects.billing.list_billing_plans(input: ListBillingPlansInput | None = None, *, options: RequestOptions | None = None) -> models.ListBillingPlansResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_billing_plans(project_id: String).await -> Result<ResponseValue<types::ListBillingPlansResponse>, Error<ListBillingPlansError>>
+client.list_billing_plans(params: Option<ListBillingPlansParams>).await -> Result<ResponseValue<types::ListBillingPlansResponse>, Error<ListBillingPlansError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -35,41 +35,23 @@ client.Projects.Billing.ListBillingPlans(ctx context.Context, params *ListBillin
 ```typescript TypeScript
 import { Photon } from "@photon-ai/api";
 
-const photon = new Photon({
-  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
-});
-const result = await photon.projects.billing.listBillingPlans({
-  path: {
-    projectId: "projectId",
-  },
-});
+const photon = new Photon();
+const result = await photon.projects.billing.listBillingPlans();
 ```
 
 ```python Python
-import os
-
 from photon_api import Photon
-from photon_api.rpc_generated import ListBillingPlansInput
 
-photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
-result = photon.projects.billing.list_billing_plans(
-    ListBillingPlansInput.model_validate({
-        "path": {
-            "projectId": "projectId",
-        },
-    })
-)
+photon = Photon()
+result = photon.projects.billing.list_billing_plans()
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::PhotonClientBuilder;
 
-let token = std::env::var("PHOTON_API_TOKEN")?;
-let client = PhotonClientBuilder::new()
-    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
-    .build()?;
+let client = PhotonClientBuilder::new().build()?;
 let result = client
-    .list_billing_plans("projectId".to_owned())
+    .list_billing_plans(None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -78,16 +60,13 @@ let result = client
 ```go Go
 import (
 	"context"
-	"os"
 
 	photonapi "github.com/photon-hq/api/packages/go"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
-result, err := client.Projects.Billing.ListBillingPlans(ctx, &photonapi.ListBillingPlansParams{
-	ProjectID: "projectId",
-})
+client := photonapi.NewClient()
+result, err := client.Projects.Billing.ListBillingPlans(ctx, nil)
 if err != nil {
 	return err
 }
@@ -99,7 +78,58 @@ _ = result
 <ResponseExample>
 ```json 200
 {
-  "plans": {}
+  "plans": [
+    {
+      "baseAmountCents": 0,
+      "category": "string",
+      "categoryDisplayName": null,
+      "currency": "string",
+      "description": null,
+      "entitlements": [
+        {
+          "featureKey": "string",
+          "value": "string"
+        }
+      ],
+      "fixedCharges": [
+        {
+          "displayName": "string",
+          "fixedChargeCode": "string",
+          "payInAdvance": true,
+          "pricing": {},
+          "prorated": true,
+          "quantity": 0
+        }
+      ],
+      "id": "string",
+      "interval": "weekly",
+      "isDefault": true,
+      "minimumCommitment": null,
+      "name": "string",
+      "payInAdvance": true,
+      "scope": "project",
+      "tier": null,
+      "tierDisplayName": null,
+      "usageCharges": [
+        {
+          "displayName": null,
+          "filters": [],
+          "metricCode": "string",
+          "minimumAmountCents": 0,
+          "payInAdvance": true,
+          "pricing": {},
+          "prorated": true
+        }
+      ],
+      "usageThresholds": [
+        {
+          "amountCents": 0,
+          "displayName": null,
+          "recurring": true
+        }
+      ]
+    }
+  ]
 }
 ```
 
@@ -111,19 +141,19 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="projectId" type={"string"} required>
-The project being billed.
+<ParamField query="category" type={"string"}>
+Filter results to a single subscription category.
 </ParamField>
 
 
 ## Returns
 
-**`200`** Billing plans grouped by their public plan-metadata type. ListBillingPlansResponse
+**`200`** Published billing plans. ListBillingPlansResponse
 
 Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="plans" type={"object"} required>
-Plans grouped by valid metadata type and explicitly published with visible="true". Each group is in display order: by tier, plans without one last, then by planCode.
+<ResponseField name="plans" type={"array of BillingPlan"} required>
+Published billing plans ordered by category, then tier, then id.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.

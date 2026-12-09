@@ -1,0 +1,89 @@
+---
+title: "System"
+description: "The System resource in the TypeScript, Python, Rust and Go clients."
+---
+
+## Methods
+
+<Tabs>
+<Tab title="TypeScript">
+**[List event types](/api-client/sdk/system/list-event-types)**
+
+```typescript TypeScript
+photon.system.listEventTypes(input?: ListEventTypesInput, options?: RequestOptions): Promise<ListEventTypesOutput>
+```
+`GET /v1/event-types`
+
+**[Get an event type's reader schema](/api-client/sdk/system/get-event-type-schema)**
+
+```typescript TypeScript
+photon.system.getEventTypeSchema(input: GetEventTypeSchemaInput, options?: RequestOptions): Promise<GetEventTypeSchemaOutput>
+```
+`GET /v1/event-types/{eventType}/schema`
+
+</Tab>
+<Tab title="Python">
+**[List event types](/api-client/sdk/system/list-event-types)**
+
+```python Python
+photon.system.list_event_types(input: ListEventTypesInput | None = None, *, options: RequestOptions | None = None) -> models.ListEventTypesResponse
+```
+`GET /v1/event-types`
+
+**[Get an event type's reader schema](/api-client/sdk/system/get-event-type-schema)**
+
+```python Python
+photon.system.get_event_type_schema(input: GetEventTypeSchemaInput, *, options: RequestOptions | None = None) -> models.WebhookEventSchema
+```
+`GET /v1/event-types/{eventType}/schema`
+
+</Tab>
+<Tab title="Rust">
+**[List event types](/api-client/sdk/system/list-event-types)**
+
+```rust Rust
+client.list_event_types(params: Option<ListEventTypesParams>).await -> Result<ResponseValue<types::ListEventTypesResponse>, Error<ListEventTypesError>>
+```
+`GET /v1/event-types`
+
+**[Get an event type's reader schema](/api-client/sdk/system/get-event-type-schema)**
+
+```rust Rust
+client.get_event_type_schema(event_type: String, params: Option<GetEventTypeSchemaParams>).await -> Result<ResponseValue<types::WebhookEventSchema>, Error<GetEventTypeSchemaError>>
+```
+`GET /v1/event-types/{eventType}/schema`
+
+</Tab>
+<Tab title="Go">
+**[List event types](/api-client/sdk/system/list-event-types)**
+
+```go Go
+client.System.ListEventTypes(ctx context.Context, params *ListEventTypesParams, opts ...RequestOption) (*ListEventTypesResponse, error)
+```
+`GET /v1/event-types`
+
+**[Get an event type's reader schema](/api-client/sdk/system/get-event-type-schema)**
+
+```go Go
+client.System.GetEventTypeSchema(ctx context.Context, params *GetEventTypeSchemaParams, opts ...RequestOption) (*WebhookEventSchema, error)
+```
+`GET /v1/event-types/{eventType}/schema`
+
+</Tab>
+</Tabs>
+
+## Models
+
+### ListEventTypesResponse
+
+
+
+<ResponseField name="apiVersion" type={"string (date)"} required>
+
+</ResponseField>
+
+<ResponseField name="eventTypes" type={"array of EventTypeSummary"} required>
+
+</ResponseField>
+
+

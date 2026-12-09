@@ -295,41 +295,7 @@ async fn a_keyed_in_progress_409_is_retried_with_the_same_key_and_errors_carry_i
     }
     drop(requests);
 
-    // An absent or empty Idempotency-Key generates a UUIDv4 exposed on exhausted 409 IN_PROGRESS and transport errors.
-    let in_progress = r#"{"code":"IDEMPOTENCY_REQUEST_IN_PROGRESS","status":409,"title":"Idempotency Request In Progress","type":"https://photon.codes/docs/problems/idempotency-request-in-progress"}"#;
-    let (exhausted_base, exhausted_requests) = server(vec![
-        (409, in_progress),
-        (409, in_progress),
-        (409, in_progress),
-    ])
-    .await;
-    let exhausted_client = self::client(&exhausted_base);
-    let exhausted = exhausted_client
-        .create_organization_payment_method_checkout(
-            "pho_org_00000000000000000000000000".to_owned(),
-            None,
-        )
-        .await
-        .unwrap_err();
-    // Typed only once the operation's contract lists IDEMPOTENCY_REQUEST_IN_PROGRESS among its 409 codes.
-    let exhausted_status = match &exhausted {
-        Error::Api(response) => response.status(),
-        Error::Decode { status, .. } => *status,
-        other => panic!("expected the third 409, got {other:?}"),
-    };
-    assert_eq!(exhausted_status.as_u16(), 409);
-    let generated_key = exhausted.idempotency_key().unwrap().to_owned();
-    assert_eq!(generated_key.len(), 36);
-    let seen = exhausted_requests.lock().await;
-    assert_eq!(seen.len(), 3);
-    for (head, _) in seen.iter() {
-        assert!(
-            head.contains(&format!("\r\nidempotency-key: {generated_key}\r\n")),
-            "{head}"
-        );
-    }
-    drop(seen);
-
+    // An empty Idempotency-Key generates a UUIDv4, exposed on a transport error.
     let failed = client
         .upload_attachment(PROJECT_ID.to_owned(), key(""), &hello())
         .await

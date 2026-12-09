@@ -134,17 +134,23 @@
               "group": "Billing",
               "root": "api-client/sdk/organizations/billing/index",
               "pages": [
-                "api-client/sdk/organizations/billing/list-credit-activity",
-                "api-client/sdk/organizations/billing/list-invoices",
-                "api-client/sdk/organizations/billing/get-effective-terms",
-                "api-client/sdk/organizations/billing/get-organization-billing-overview",
+                "api-client/sdk/organizations/billing/list-organization-credit-transactions",
+                "api-client/sdk/organizations/billing/list-organization-invoices",
+                "api-client/sdk/organizations/billing/list-organization-payment-actions",
+                "api-client/sdk/organizations/billing/get-organization-billing-account",
+                "api-client/sdk/organizations/billing/get-organization-billing-contact",
+                "api-client/sdk/organizations/billing/get-organization-billing-current-period",
+                "api-client/sdk/organizations/billing/get-organization-billing-details",
+                "api-client/sdk/organizations/billing/get-organization-billing-operation",
                 "api-client/sdk/organizations/billing/get-organization-credit",
+                "api-client/sdk/organizations/billing/get-organization-invoice",
                 "api-client/sdk/organizations/billing/get-organization-payment-method",
-                "api-client/sdk/organizations/billing/get-organization-terms",
-                "api-client/sdk/organizations/billing/change-plan",
-                "api-client/sdk/organizations/billing/create-organization-payment-method-checkout",
-                "api-client/sdk/organizations/billing/preview-organization-change",
-                "api-client/sdk/organizations/billing/preview-project-change"
+                "api-client/sdk/organizations/billing/get-organization-subscription",
+                "api-client/sdk/organizations/billing/create-organization-invoice-payment-session",
+                "api-client/sdk/organizations/billing/create-organization-payment-method-session",
+                "api-client/sdk/organizations/billing/preview-organization-billing-change",
+                "api-client/sdk/organizations/billing/set-organization-billing-contact",
+                "api-client/sdk/organizations/billing/update-organization-billing-details"
               ]
             },
             {
@@ -183,9 +189,9 @@
             "api-client/sdk/projects/get-attachment",
             "api-client/sdk/projects/get-developer-otel-query-schema",
             "api-client/sdk/projects/get-developer-trace",
+            "api-client/sdk/projects/get-event-query-schema",
             "api-client/sdk/projects/get-message",
-            "api-client/sdk/projects/get-message-metrics-backfill",
-            "api-client/sdk/projects/get-message-metrics-sql-schema",
+            "api-client/sdk/projects/get-project-api-key",
             "api-client/sdk/projects/get-space",
             "api-client/sdk/projects/get-user",
             "api-client/sdk/projects/get-webhook-destination",
@@ -195,7 +201,8 @@
             "api-client/sdk/projects/create-project-api-key",
             "api-client/sdk/projects/create-webhook-destination",
             "api-client/sdk/projects/mark-message-read",
-            "api-client/sdk/projects/query-message-metrics",
+            "api-client/sdk/projects/query-developer-otel",
+            "api-client/sdk/projects/query-events",
             "api-client/sdk/projects/retry-webhook-delivery",
             "api-client/sdk/projects/rotate-webhook-signing-secret",
             "api-client/sdk/projects/send-message",
@@ -225,8 +232,12 @@
               "pages": [
                 "api-client/sdk/projects/billing/list-billing-plans",
                 "api-client/sdk/projects/billing/list-project-subscriptions",
-                "api-client/sdk/projects/billing/get-operation",
-                "api-client/sdk/projects/billing/get-overview"
+                "api-client/sdk/projects/billing/get-billing-plan",
+                "api-client/sdk/projects/billing/get-project-billing-operation",
+                "api-client/sdk/projects/billing/get-project-billing-usage",
+                "api-client/sdk/projects/billing/get-project-subscription",
+                "api-client/sdk/projects/billing/change-project-subscription-plan",
+                "api-client/sdk/projects/billing/preview-project-billing-change"
               ]
             },
             {
@@ -307,6 +318,14 @@
                 }
               ]
             }
+          ]
+        },
+        {
+          "group": "System",
+          "root": "api-client/sdk/system/index",
+          "pages": [
+            "api-client/sdk/system/list-event-types",
+            "api-client/sdk/system/get-event-type-schema"
           ]
         }
       ]

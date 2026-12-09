@@ -6,7 +6,7 @@ description: "Invite a Member or Viewer to all organization projects: createOrga
 
 `POST /v1/organizations/{organizationId}/invitations`
 
-Invites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and the required Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429.
+Invites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.create_organization_invitation(input: CreateOrganizationInv
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_organization_invitation(idempotency_key: String, organization_id: String, body: &types::CreateOrganizationInvitationRequest).await -> Result<ResponseValue<types::CreateOrganizationInvitationResponse>, Error<CreateOrganizationInvitationError>>
+client.create_organization_invitation(organization_id: String, params: Option<CreateOrganizationInvitationParams>, body: &types::CreateOrganizationInvitationRequest).await -> Result<ResponseValue<types::CreateOrganizationInvitationResponse>, Error<CreateOrganizationInvitationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -42,9 +42,6 @@ const result = await photon.organizations.createOrganizationInvitation({
   path: {
     organizationId: "organizationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     email: "user@example.com",
     role: "member",
@@ -64,9 +61,6 @@ result = photon.organizations.create_organization_invitation(
         "path": {
             "organizationId": "organizationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "email": "user@example.com",
             "role": "member",
@@ -84,8 +78,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_organization_invitation(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "email": "user@example.com",
             "role": "member",
@@ -115,7 +109,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.CreateOrganizationInvitation(ctx, &photonapi.CreateOrganizationInvitationParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	Body: body,
 })
@@ -153,7 +146,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 

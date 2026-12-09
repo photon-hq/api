@@ -135,19 +135,19 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="campaignId" type={"string"} required>
-
+The campaign the request applies to.
 </ParamField>
 
 <ParamField path="organization_id" type={"string"} required>
-
+The organization that owns the campaign.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>
-
+The most entries to return on this page. Defaults to 50, or with a pageToken to the size of the page that returned it.
 </ParamField>
 
 <ParamField query="pageToken" type={"string"}>
-
+The nextPageToken of the previous page. Omit it to get the first page.
 </ParamField>
 
 
@@ -162,7 +162,7 @@ Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carri
 </ResponseField>
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+The pageToken that gets the next page. Omitted on the final page.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.

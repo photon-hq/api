@@ -6,7 +6,7 @@ description: "Revoke an organization invitation: revokeOrganizationInvitation in
 
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
-Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds.
+Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.revoke_organization_invitation(input: RevokeOrganizationInv
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.revoke_organization_invitation(idempotency_key: String, organization_id: String, invitation_id: String).await -> Result<ResponseValue<types::RevokeOrganizationInvitationResponse>, Error<RevokeOrganizationInvitationError>>
+client.revoke_organization_invitation(organization_id: String, invitation_id: String, params: Option<RevokeOrganizationInvitationParams>).await -> Result<ResponseValue<types::RevokeOrganizationInvitationResponse>, Error<RevokeOrganizationInvitationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -43,9 +43,6 @@ const result = await photon.organizations.revokeOrganizationInvitation({
     organizationId: "organizationId",
     invitationId: "invitationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
 });
 ```
 
@@ -62,9 +59,6 @@ result = photon.organizations.revoke_organization_invitation(
             "organizationId": "organizationId",
             "invitationId": "invitationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
     })
 )
 ```
@@ -77,11 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .revoke_organization_invitation(
-        "idempotencyKey".to_owned(),
-        "organizationId".to_owned(),
-        "invitationId".to_owned(),
-    )
+    .revoke_organization_invitation("organizationId".to_owned(), "invitationId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -98,7 +88,6 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.RevokeOrganizationInvitation(ctx, &photonapi.RevokeOrganizationInvitationParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	InvitationID: "invitationId",
 })
@@ -136,7 +125,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 

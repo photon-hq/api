@@ -1,0 +1,164 @@
+---
+title: "List organization payment actions"
+icon: arrow-down-left
+description: "List organization payment actions: listOrganizationPaymentActions in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organizationId}/billing/payment-actions`
+
+Returns the selected organization's payments waiting on the customer's authentication (3DS), newest first, with what each pays for: a pending plan change, fixed-charge increase or one-off invoice, or an invoice such as a renewal. A plan change is not invoiced until it is paid, so its payment has no invoice number yet. Pass subject to list only the payments for the organization itself or one of its projects, and nextPageToken as pageToken to paginate. Pay an invoice to complete its payment; listing makes no payment.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.listOrganizationPaymentActions(input: ListOrganizationPaymentActionsInput, options?: RequestOptions): Promise<ListOrganizationPaymentActionsOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.list_organization_payment_actions(input: ListOrganizationPaymentActionsInput, *, options: RequestOptions | None = None) -> models.ListOrganizationPaymentActionsResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.list_organization_payment_actions(organization_id: String, params: Option<ListOrganizationPaymentActionsParams>).await -> Result<ResponseValue<types::ListOrganizationPaymentActionsResponse>, Error<ListOrganizationPaymentActionsError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.ListOrganizationPaymentActions(ctx context.Context, params *ListOrganizationPaymentActionsParams, opts ...RequestOption) (*ListOrganizationPaymentActionsResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.listOrganizationPaymentActions({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import ListOrganizationPaymentActionsInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.list_organization_payment_actions(
+    ListOrganizationPaymentActionsInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .list_organization_payment_actions("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(), None)
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.ListOrganizationPaymentActions(ctx, &photonapi.ListOrganizationPaymentActionsParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "nextPageToken": "string",
+  "paymentActions": [
+    {
+      "amountCents": 0,
+      "currency": "string",
+      "expiresAt": null,
+      "invoiceId": "string",
+      "invoiceNumber": null,
+      "operation": null,
+      "subjects": [
+        {
+          "projectId": "string",
+          "type": "project"
+        }
+      ]
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+<ParamField query="pageSize" type={"integer"}>
+Maximum payment actions to return (1 to 100). Defaults to 20.
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+nextPageToken from the previous page; omitted for the first page.
+</ParamField>
+
+<ParamField query="subject" type={"string"}>
+Filter by billing subject: "organization" for the organization's own subscription (such as SSO and 10DLC), or one of its projects by pho_prj_ id.
+</ParamField>
+
+
+## Returns
+
+**`200`** The organization's payments waiting on the customer, newest first. ListOrganizationPaymentActionsResponse
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass as pageToken to read the next page. Absent on the last page.
+</ResponseField>
+
+<ResponseField name="paymentActions" type={"array of BillingPaymentAction"} required>
+Newest first. Empty when no payment awaits authentication.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

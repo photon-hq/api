@@ -6,7 +6,7 @@ description: "Resubmit a rejected campaign: resubmitTenDlcCampaign in the TypeSc
 
 `POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
 
-Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key.
+Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.resubmit_ten_dlc_campaign(input: ResubmitTenDlcCampaignInpu
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
+client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, if_match: String, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -45,10 +45,9 @@ const result = await photon.organizations.resubmitTenDlcCampaign({
   },
   headers: {
     idempotencyKey: "idempotencyKey",
+    "If-Match": "\"!\"",
   },
-  body: {
-    etag: "etag",
-  },
+  body: {},
 });
 ```
 
@@ -67,10 +66,9 @@ result = photon.organizations.resubmit_ten_dlc_campaign(
         },
         "headers": {
             "Idempotency-Key": "idempotencyKey",
+            "If-Match": "\"!\"",
         },
-        "body": {
-            "etag": "etag",
-        },
+        "body": {},
     })
 )
 ```
@@ -87,9 +85,8 @@ let result = client
         "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
         "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
         "idempotencyKey".to_owned(),
-        &serde_json::from_value(serde_json::json!({
-            "etag": "etag",
-        }))?,
+        "\"!\"".to_owned(),
+        &serde_json::from_value(serde_json::json!({}))?,
     )
     .await
     .map_err(|error| format!("{error:?}"))?
@@ -108,15 +105,14 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.ResubmitTenDlcCampaignRequest
-if err := json.Unmarshal([]byte(`{
-	"etag": "etag"
-}`), &body); err != nil {
+if err := json.Unmarshal([]byte(`{}`), &body); err != nil {
 	return err
 }
 result, err := client.Organizations.ResubmitTenDlcCampaign(ctx, &photonapi.ResubmitTenDlcCampaignParams{
 	CampaignID: "pho_cmp_e500008ao9za0300zzeatz7qaz",
 	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
 	IdempotencyKey: "idempotencyKey",
+	IfMatch: "\"!\"",
 	Body: body,
 })
 if err != nil {
@@ -144,26 +140,26 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="campaignId" type={"string"} required>
-
+The campaign the request applies to.
 </ParamField>
 
 <ParamField path="organization_id" type={"string"} required>
-
+The organization that owns the campaign.
 </ParamField>
 
 <ParamField header="Idempotency-Key" type={"string"} required>
 Identifies one campaign mutation across retries. UUIDs are recommended.
 </ParamField>
 
+<ParamField header="If-Match" type={"string"} required>
+The ETag from your latest read of the campaign, such as "cmp:…". The request is refused with CAMPAIGN_PRECONDITION_FAILED when the campaign has changed since.
+</ParamField>
+
 
 ## Body
 
 <ParamField body="appealReason" type={"string"}>
-
-</ParamField>
-
-<ParamField body="etag" type={"string"} required>
-
+Why the campaign should be reviewed again, sent to the registry with the resubmission. Required when the content hasn't changed since the rejected submission. Otherwise it defaults to a note that lists the changed fields.
 </ParamField>
 
 
@@ -171,7 +167,7 @@ Identifies one campaign mutation across retries. UUIDs are recommended.
 
 **`202`** The resubmission is awaiting registration settlement, or a campaign snapshot is available. ResubmitTenDlcCampaignResponse
 
-Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 **One of: TenDlcCampaignPending**
 
@@ -183,9 +179,153 @@ Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response c
 
 </ResponseField>
 
-**One of: TenDlcCampaignStarted**
+**One of: TenDlcCampaign**
 
-<ResponseField name="campaign" type={"TenDlcCampaign"} required>
+<ResponseField name="brandId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="capabilities" type={"TenDlcCampaignCapabilities"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="currentStep" type={"TenDlcCampaignCurrentStep | null"} required>
+The current or blocked step; null when no active step is known.
+</ResponseField>
+
+<ResponseField name="description" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="embeddedLinkSample" type={"string (uri) | null"} required>
+An example of a link the campaign's messages contain; null when the campaign has none.
+</ResponseField>
+
+<ResponseField name="embeddedLinks" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="embeddedPhoneNumbers" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="etag" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="failureReasons" type={"array of TenDlcCampaignFailureReason"} required>
+Photon review failure explanations. Empty when none are available for the current attempt.
+</ResponseField>
+
+<ResponseField name="hasUnsubmittedChanges" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="helpKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="helpMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="messageFlow" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="optInKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="optInMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="optOutKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="optOutMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="privacyPolicyUrl" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="readyAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="reviewRevision" type={"integer | null"} required>
+
+</ResponseField>
+
+<ResponseField name="revision" type={"integer"} required>
+
+</ResponseField>
+
+<ResponseField name="sampleMessages" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"TenDlcCampaignStatus"} required>
+Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
+</ResponseField>
+
+<ResponseField name="statusMessage" type={"string"} required>
+A plain-language explanation of the current campaign state.
+</ResponseField>
+
+<ResponseField name="statusReason" type={"TenDlcCampaignStatusReason"}>
+
+</ResponseField>
+
+<ResponseField name="submittedAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="submittedRevision" type={"integer | null"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberHelp" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberOptIn" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberOptOut" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="termsAndConditionsAccepted" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="termsAndConditionsUrl" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="useCases" type={"array of TenDlcCampaignUseCase"} required>
 
 </ResponseField>
 

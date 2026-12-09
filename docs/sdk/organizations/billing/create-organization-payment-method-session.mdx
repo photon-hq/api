@@ -1,0 +1,132 @@
+---
+title: "Create payment method setup session"
+icon: arrow-up-right
+description: "Create payment method setup session: createOrganizationPaymentMethodSession in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/organizations/{organizationId}/billing/payment-method/sessions`
+
+Creates a hosted payment-method setup session URL for adding or replacing the organization's card (no request body; redirect target is configured on the payment connection). Direct the customer to url, then check getOrganizationPaymentMethod to verify capture. Supply an optional Idempotency-Key header for safe retries.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.createOrganizationPaymentMethodSession(input: CreateOrganizationPaymentMethodSessionInput, options?: RequestOptions): Promise<CreateOrganizationPaymentMethodSessionOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.create_organization_payment_method_session(input: CreateOrganizationPaymentMethodSessionInput, *, options: RequestOptions | None = None,) -> models.BillingHostedSession
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.create_organization_payment_method_session(organization_id: String, params: Option<CreateOrganizationPaymentMethodSessionParams>).await -> Result<ResponseValue<types::BillingHostedSession>, Error<CreateOrganizationPaymentMethodSessionError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.CreateOrganizationPaymentMethodSession(ctx context.Context, params *CreateOrganizationPaymentMethodSessionParams, opts ...RequestOption) (*BillingHostedSession, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.createOrganizationPaymentMethodSession({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import CreateOrganizationPaymentMethodSessionInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.create_organization_payment_method_session(
+    CreateOrganizationPaymentMethodSessionInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .create_organization_payment_method_session("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(), None)
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.CreateOrganizationPaymentMethodSession(ctx, &photonapi.CreateOrganizationPaymentMethodSessionParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 201
+{
+  "url": "https://example.com"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+
+## Returns
+
+**`201`** Hosted card-setup session URL. BillingHostedSession
+
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="url" type={"string (uri)"} required>
+Hosted session URL. Direct the customer to this URL to complete the flow.
+</ResponseField>
+

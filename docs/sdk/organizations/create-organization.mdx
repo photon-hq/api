@@ -6,7 +6,7 @@ description: "Create an organization: createOrganization in the TypeScript, Pyth
 
 `POST /v1/organizations`
 
-Creates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header; an account that is closing gets 409.
+Creates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and an optional Idempotency-Key header; an account that is closing gets 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.create_organization(input: CreateOrganizationInput, *, opti
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_organization(idempotency_key: String, body: &types::CreateOrganizationRequest).await -> Result<ResponseValue<types::CreateOrganizationResponse>, Error<CreateOrganizationError>>
+client.create_organization(params: Option<CreateOrganizationParams>, body: &types::CreateOrganizationRequest).await -> Result<ResponseValue<types::CreateOrganizationResponse>, Error<CreateOrganizationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -39,9 +39,6 @@ const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
 });
 const result = await photon.organizations.createOrganization({
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     name: "name",
   },
@@ -57,9 +54,6 @@ from photon_api.rpc_generated import CreateOrganizationInput
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.create_organization(
     CreateOrganizationInput.model_validate({
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "name": "name",
         },
@@ -76,7 +70,7 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_organization(
-        "idempotencyKey".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "name": "name",
         }))?,
@@ -104,7 +98,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.CreateOrganization(ctx, &photonapi.CreateOrganizationParams{
-	IdempotencyKey: "idempotencyKey",
 	Body: body,
 })
 if err != nil {
@@ -136,7 +129,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 

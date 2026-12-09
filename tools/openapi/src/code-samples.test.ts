@@ -377,6 +377,27 @@ test("every operation gets TypeScript, Python, Rust and Go samples", () => {
   );
 });
 
+test("samples leave out an optional request body", () => {
+  const optionalContract = structuredClone(document);
+  const post = ((optionalContract.paths as JsonObject)["/v1/projects"] as JsonObject).post as JsonObject;
+  (post.requestBody as JsonObject).required = false;
+  const optionalCreate: ManifestOperation = { ...createProject, requestBody: { ...createProject.requestBody!, required: false } };
+  const optionalClient = rustClient.replace("body: &types::CreateProjectRequest", "body: Option<&types::CreateProjectRequest>");
+
+  assert.equal(rustSignatures(optionalClient).get("create_project")![1]!.type, "Option<&types::CreateProjectRequest>");
+  const rust = rustSample(optionalContract, optionalCreate, rustSignatures(optionalClient).get("create_project")!);
+  assert.match(rust, /\.create_project\("idempotencyKey"\.to_owned\(\), None\)/);
+  assert.doesNotMatch(typescriptSample(optionalContract, optionalCreate), /body:/);
+  assert.doesNotMatch(pythonSample(optionalContract, optionalCreate, "photon.projects.create"), /"body"/);
+  const optionalGo = goClient.replace("Body CreateProjectRequest", "Body *CreateProjectRequest");
+  assert.doesNotMatch(goSample(optionalContract, optionalCreate, goMethods(optionalGo).get("projects.Create")!), /Body:/);
+  // A client whose body argument is not optional still disagrees with this contract.
+  assert.throws(
+    () => rustSample(optionalContract, optionalCreate, rustSignatures(rustClient).get("create_project")!),
+    /createProject: Rust takes a body the contract does not require/,
+  );
+});
+
 test("Go samples omit optional Idempotency-Key even though the struct field is a non-pointer string", () => {
   const optionalContract = structuredClone(document);
   const parameters = (optionalContract.components as JsonObject).parameters as JsonObject;

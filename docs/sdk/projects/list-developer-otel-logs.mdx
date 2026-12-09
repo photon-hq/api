@@ -6,7 +6,7 @@ description: "List Developer OTel log records: listDeveloperOtelLogs in the Type
 
 `GET /v1/projects/{projectId}/developer/otel/logs`
 
-Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order; records that tie on all three keep the same order on every call. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -144,7 +144,8 @@ _ = result
       "traceFlags": 0,
       "traceId": "string"
     }
-  ]
+  ],
+  "nextPageToken": "string"
 }
 ```
 
@@ -157,43 +158,43 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>
-
+The project whose telemetry to read.
 </ParamField>
 
 <ParamField query="from" type={"string (date-time)"} required>
-RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+Start of the time range, inclusive: an RFC 3339 timestamp with at most three fractional digits (millisecond precision).
 </ParamField>
 
 <ParamField query="to" type={"string (date-time)"} required>
-RFC 3339 timestamp with at most three fractional digits (millisecond precision).
+End of the time range, exclusive, and later than from: an RFC 3339 timestamp with at most three fractional digits (millisecond precision).
 </ParamField>
 
 <ParamField query="severityText" type={"string"}>
-
+Only log records with exactly this severity text, such as ERROR. The match is case-sensitive.
 </ParamField>
 
 <ParamField query="minimumSeverityNumber" type={"integer"}>
-
+Only log records at or above this OpenTelemetry severity number, from 1 (TRACE) to 24 (FATAL4). For example, 17 keeps ERROR and FATAL.
 </ParamField>
 
 <ParamField query="bodyContains" type={"string"}>
-
+Only log records whose body contains this text, ignoring case.
 </ParamField>
 
 <ParamField query="traceId" type={"string"}>
-
+Only log records from this trace, by its OpenTelemetry trace ID: 32 lowercase hexadecimal characters.
 </ParamField>
 
 <ParamField query="spanId" type={"string"}>
-
+Only log records from this span, by its OpenTelemetry span ID: 16 lowercase hexadecimal characters.
 </ParamField>
 
-<ParamField query="limit" type={"integer"}>
-
+<ParamField query="pageSize" type={"integer"}>
+Maximum number of log records to return, from 1 to 100. Defaults to 50.
 </ParamField>
 
-<ParamField query="offset" type={"integer"}>
-
+<ParamField query="pageToken" type={"string"}>
+The nextPageToken of the previous page, to read the page after it. Leave it out for the first page. Send the same from, to and filters as the first request; pageSize may change.
 </ParamField>
 
 
@@ -205,6 +206,10 @@ Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carri
 
 <ResponseField name="logs" type={"array of ListDeveloperOtelLogsResponseLogsItem"} required>
 
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Opaque token for the next page: send it as pageToken. Left out on the last page.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.

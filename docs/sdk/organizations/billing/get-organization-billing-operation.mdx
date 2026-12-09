@@ -1,0 +1,320 @@
+---
+title: "Get organization billing operation"
+icon: arrow-down-left
+description: "Get organization billing operation: getOrganizationBillingOperation in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organizationId}/billing/operations/{operationId}`
+
+Returns the authoritative ADS-0004 state of an asynchronous organization billing operation (such as a one-off invoice or organization fixed-charge change). Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.getOrganizationBillingOperation(input: GetOrganizationBillingOperationInput, options?: RequestOptions): Promise<GetOrganizationBillingOperationOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.get_organization_billing_operation(input: GetOrganizationBillingOperationInput, *, options: RequestOptions | None = None) -> models.BillingOperation
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_organization_billing_operation(organization_id: String, operation_id: String).await -> Result<ResponseValue<types::BillingOperation>, Error<GetOrganizationBillingOperationError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.GetOrganizationBillingOperation(ctx context.Context, params *GetOrganizationBillingOperationParams, opts ...RequestOption) (*BillingOperation, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.getOrganizationBillingOperation({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+    operationId: "pho_bop_9aa09daeb020a0a0f9bf0df98a9af4ea0afa5dcff6aa20d9da200a2af0eba98c",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import GetOrganizationBillingOperationInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.get_organization_billing_operation(
+    GetOrganizationBillingOperationInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+            "operationId": "pho_bop_9aa09daeb020a0a0f9bf0df98a9af4ea0afa5dcff6aa20d9da200a2af0eba98c",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_organization_billing_operation(
+        "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(),
+        "pho_bop_9aa09daeb020a0a0f9bf0df98a9af4ea0afa5dcff6aa20d9da200a2af0eba98c".to_owned(),
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.GetOrganizationBillingOperation(ctx, &photonapi.GetOrganizationBillingOperationParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+	OperationID: "pho_bop_9aa09daeb020a0a0f9bf0df98a9af4ea0afa5dcff6aa20d9da200a2af0eba98c",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "completedAt": null,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "error": null,
+  "id": "string",
+  "metadata": {
+    "subject": {
+      "projectId": "string",
+      "type": "project"
+    }
+  },
+  "nextAction": null,
+  "response": null,
+  "status": "pending",
+  "type": "subscription.change_plan",
+  "updatedAt": "2026-01-01T00:00:00Z"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+<ParamField path="operationId" type={"string"} required>
+Operation id returned by an asynchronous billing change.
+</ParamField>
+
+
+## Returns
+
+**`200`** Authoritative state of the organization billing operation. BillingOperation
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**One of: PendingBillingOperation**
+
+<ResponseField name="completedAt" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"pending\""} required>
+Accepted and still executing. Poll the operation route.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+**One of: RequiresActionBillingOperation**
+
+<ResponseField name="completedAt" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"BillingOperationNextAction"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"requires_action\""} required>
+Waiting for customer payment authentication (e.g. 3DS). Follow nextAction before expiresAt, then continue polling.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+**One of: SucceededBillingOperation**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"BillingOperationResult"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"succeeded\""} required>
+Terminal. The change has applied or been scheduled.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+**One of: FailedBillingOperation**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"BillingOperationError"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+Terminal. Inspect error for code, reason, and retryability.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

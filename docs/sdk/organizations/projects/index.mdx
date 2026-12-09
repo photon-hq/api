@@ -199,10 +199,6 @@ Pass as pageToken to read the next page. Omitted on the last page.
 
 </ResponseField>
 
-<ResponseField name="suggestion" type={"string"}>
-
-</ResponseField>
-
 
 ### ProjectCount
 
@@ -256,6 +252,10 @@ Project ID, prefixed with pho_prj_.
 
 <ResponseField name="deletedAt" type={"string (date-time) | null"} required>
 
+</ResponseField>
+
+<ResponseField name="managedBy" type={"string | null"} required>
+Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
 </ResponseField>
 
 <ResponseField name="name" type={"string"} required>

@@ -6,7 +6,7 @@ description: "Get organization credit: getOrganizationCredit in the TypeScript, 
 
 `GET /v1/organizations/{organizationId}/billing/credit`
 
-Returns the credit the selected organization holds: on credit notes, such as the unused time of a plan an upgrade replaced or the unused days of a prorated fixed charge it released, and in its wallet: the credit Photon granted it, such as a new account's first organization's welcome credit, and any prepaid credit it bought. It offsets that organization's invoices of any kind except one-off invoices, credit notes first. Reading it does not apply or change credit.
+Returns the organization's available credit balance across credit notes, credit grants, and prepayments. Automatically offsets future subscription invoices. Does not change credit.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,17 +16,17 @@ photon.organizations.billing.getOrganizationCredit(input: GetOrganizationCreditI
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.billing.get_organization_credit(input: GetOrganizationCreditInput, *, options: RequestOptions | None = None) -> models.GetOrganizationCreditResponse
+photon.organizations.billing.get_organization_credit(input: GetOrganizationCreditInput, *, options: RequestOptions | None = None) -> models.OrganizationBillingCredit
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_organization_credit(organization_id: String).await -> Result<ResponseValue<types::GetOrganizationCreditResponse>, Error<GetOrganizationCreditError>>
+client.get_organization_credit(organization_id: String).await -> Result<ResponseValue<types::OrganizationBillingCredit>, Error<GetOrganizationCreditError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Organizations.Billing.GetOrganizationCredit(ctx context.Context, params *GetOrganizationCreditParams, opts ...RequestOption) (*GetOrganizationCreditResponse, error)
+client.Organizations.Billing.GetOrganizationCredit(ctx context.Context, params *GetOrganizationCreditParams, opts ...RequestOption) (*OrganizationBillingCredit, error)
 ```
 </Tab>
 </Tabs>
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.organizations.billing.getOrganizationCredit({
   path: {
-    organizationId: "organizationId",
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.organizations.billing.get_organization_credit(
     GetOrganizationCreditInput.model_validate({
         "path": {
-            "organizationId": "organizationId",
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
         },
     })
 )
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_organization_credit("organizationId".to_owned())
+    .get_organization_credit("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned())
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -86,7 +86,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.Billing.GetOrganizationCredit(ctx, &photonapi.GetOrganizationCreditParams{
-	OrganizationID: "organizationId",
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
 })
 if err != nil {
 	return err
@@ -119,16 +119,16 @@ The organization being billed.
 
 ## Returns
 
-**`200`** The organization's credit balance. GetOrganizationCreditResponse
+**`200`** The organization's credit balance. OrganizationBillingCredit
 
 Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="balanceCents" type={"integer"} required>
-Credit left to offset the organization's next invoices, in cents: on credit notes, and in its wallet, granted to it or purchased. Zero when none is left. An overdrawn wallet can make the balance negative.
+Available credit balance in cents across credit notes, credit grants, and prepayments.
 </ResponseField>
 
 <ResponseField name="currency" type={"string"} required>
-ISO currency code.
+ISO 4217 uppercase currency code, e.g. USD.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.

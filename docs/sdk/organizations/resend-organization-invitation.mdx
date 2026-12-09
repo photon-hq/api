@@ -6,7 +6,7 @@ description: "Resend an organization invitation: resendOrganizationInvitation in
 
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/resend`
 
-Emails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and the required Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429.
+Emails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.resend_organization_invitation(input: ResendOrganizationInv
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.resend_organization_invitation(idempotency_key: String, organization_id: String, invitation_id: String).await -> Result<ResponseValue<types::ResendOrganizationInvitationResponse>, Error<ResendOrganizationInvitationError>>
+client.resend_organization_invitation(organization_id: String, invitation_id: String, params: Option<ResendOrganizationInvitationParams>).await -> Result<ResponseValue<types::ResendOrganizationInvitationResponse>, Error<ResendOrganizationInvitationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -43,9 +43,6 @@ const result = await photon.organizations.resendOrganizationInvitation({
     organizationId: "organizationId",
     invitationId: "invitationId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
 });
 ```
 
@@ -62,9 +59,6 @@ result = photon.organizations.resend_organization_invitation(
             "organizationId": "organizationId",
             "invitationId": "invitationId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
     })
 )
 ```
@@ -77,11 +71,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .resend_organization_invitation(
-        "idempotencyKey".to_owned(),
-        "organizationId".to_owned(),
-        "invitationId".to_owned(),
-    )
+    .resend_organization_invitation("organizationId".to_owned(), "invitationId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -98,7 +88,6 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.ResendOrganizationInvitation(ctx, &photonapi.ResendOrganizationInvitationParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	InvitationID: "invitationId",
 })
@@ -136,7 +125,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 

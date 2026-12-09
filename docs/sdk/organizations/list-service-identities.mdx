@@ -6,7 +6,7 @@ description: "List organization Service Identities: listServiceIdentities in the
 
 `GET /v1/organizations/{organizationId}/service-identities`
 
-Lists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, in one unpaginated response. Any member can call it with account credentials. It returns identity metadata only, never credentials.
+Lists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Any member can call it with account credentials. It returns identity metadata only, never credentials.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.list_service_identities(input: ListServiceIdentitiesInput, 
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_service_identities(organization_id: String).await -> Result<ResponseValue<types::ListServiceIdentitiesResponse>, Error<ListServiceIdentitiesError>>
+client.list_service_identities(organization_id: String, params: Option<ListServiceIdentitiesParams>).await -> Result<ResponseValue<types::ListServiceIdentitiesResponse>, Error<ListServiceIdentitiesError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -69,7 +69,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_service_identities("organizationId".to_owned())
+    .list_service_identities("organizationId".to_owned(), None)
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();
@@ -99,6 +99,7 @@ _ = result
 <ResponseExample>
 ```json 200
 {
+  "nextPageToken": "string",
   "serviceIdentities": [
     {
       "appInstallationManaged": true,
@@ -131,12 +132,24 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 The organization's ID (pho_org_...).
 </ParamField>
 
+<ParamField query="pageSize" type={"integer"}>
+The most items to return on this page, 1 to 100. Defaults to 50. A page can hold fewer, even when more follow.
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+nextPageToken from the previous page of this list, with the same path. Omit it for the first page.
+</ParamField>
+
 
 ## Returns
 
-**`200`** Current organization identity metadata. ListServiceIdentitiesResponse
+**`200`** A page of organization identity metadata. ListServiceIdentitiesResponse
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="nextPageToken" type={"string"}>
+Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+</ResponseField>
 
 <ResponseField name="serviceIdentities" type={"array of ListServiceIdentitiesResponseServiceIdentitiesItem"} required>
 
@@ -144,5 +157,5 @@ Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carri
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

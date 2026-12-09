@@ -1,0 +1,349 @@
+---
+title: "Change a project subscription's plan"
+icon: arrow-up-right
+description: "Change a project subscription's plan: changeProjectSubscriptionPlan in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan`
+
+Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.billing.changeProjectSubscriptionPlan(input: ChangeProjectSubscriptionPlanInput, options?: RequestOptions): Promise<ChangeProjectSubscriptionPlanOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.billing.change_project_subscription_plan(input: ChangeProjectSubscriptionPlanInput, *, options: RequestOptions | None = None) -> models.BillingOperation
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.change_project_subscription_plan(project_id: String, subscription_id: String, params: Option<ChangeProjectSubscriptionPlanParams>, body: &types::ChangeProjectSubscriptionPlanRequest).await -> Result<ResponseValue<types::BillingOperation>, Error<ChangeProjectSubscriptionPlanError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Billing.ChangeProjectSubscriptionPlan(ctx context.Context, params *ChangeProjectSubscriptionPlanParams, opts ...RequestOption) (*BillingOperation, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.billing.changeProjectSubscriptionPlan({
+  path: {
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    subscriptionId: "subscriptionId",
+  },
+  body: {
+    planId: "planId",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import ChangeProjectSubscriptionPlanInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.billing.change_project_subscription_plan(
+    ChangeProjectSubscriptionPlanInput.model_validate({
+        "path": {
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "subscriptionId": "subscriptionId",
+        },
+        "body": {
+            "planId": "planId",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .change_project_subscription_plan(
+        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+        "subscriptionId".to_owned(),
+        None,
+        &serde_json::from_value(serde_json::json!({
+            "planId": "planId",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.ChangeProjectSubscriptionPlanRequest
+if err := json.Unmarshal([]byte(`{
+	"planId": "planId"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Projects.Billing.ChangeProjectSubscriptionPlan(ctx, &photonapi.ChangeProjectSubscriptionPlanParams{
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	SubscriptionID: "subscriptionId",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 202
+{
+  "completedAt": null,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "error": null,
+  "id": "string",
+  "metadata": {
+    "subject": {
+      "projectId": "string",
+      "type": "project"
+    }
+  },
+  "nextAction": null,
+  "response": null,
+  "status": "pending",
+  "type": "subscription.change_plan",
+  "updatedAt": "2026-01-01T00:00:00Z"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project being billed.
+</ParamField>
+
+<ParamField path="subscriptionId" type={"string"} required>
+Subscription id, as listProjectSubscriptions returns it.
+</ParamField>
+
+
+## Body
+
+<ParamField body="planId" type={"string"} required>
+The plan to change to, in the subscription's category (e.g. messaging_pro_monthly). Select the category's default plan (isDefault: true) to leave a paid plan, or the plan currently held to cancel a scheduledPlanChange.
+</ParamField>
+
+<ParamField body="promotionCode" type={"string"}>
+Optional promotion code to redeem with an upgrade.
+</ParamField>
+
+
+## Returns
+
+**`202`** Plan change accepted. Poll the Location operation URL until succeeded or failed. BillingOperation
+
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**One of: PendingBillingOperation**
+
+<ResponseField name="completedAt" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"pending\""} required>
+Accepted and still executing. Poll the operation route.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+**One of: RequiresActionBillingOperation**
+
+<ResponseField name="completedAt" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"BillingOperationNextAction"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"requires_action\""} required>
+Waiting for customer payment authentication (e.g. 3DS). Follow nextAction before expiresAt, then continue polling.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+**One of: SucceededBillingOperation**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"BillingOperationResult"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"succeeded\""} required>
+Terminal. The change has applied or been scheduled.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+**One of: FailedBillingOperation**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+
+<ResponseField name="error" type={"BillingOperationError"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Stable identifier for this billing operation (pho_bop_...).
+</ResponseField>
+
+<ResponseField name="metadata" type={"BillingOperationMetadata"} required>
+What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+</ResponseField>
+
+<ResponseField name="nextAction" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+Terminal. Inspect error for code, reason, and retryability.
+</ResponseField>
+
+<ResponseField name="type" type={"BillingOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+RFC 3339 date-time timestamp.
+</ResponseField>
+

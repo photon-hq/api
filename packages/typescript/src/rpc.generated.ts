@@ -83,7 +83,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "202": "json"
     }
   },
-  "changePlan": {
+  "changeProjectSubscriptionPlan": {
     "request": "application/json",
     "idempotent": true,
     "responses": [
@@ -94,7 +94,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "application/problem+json"
     ],
     "responseKinds": {
-      "200": "json",
       "202": "json"
     }
   },
@@ -124,7 +123,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "closeOrganization": {
     "request": "application/json",
-    "idempotent": true,
     "responses": [],
     "accept": [
       "application/problem+json"
@@ -135,7 +133,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "commitAccountProfilePicture": {
     "request": "application/json",
-    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -384,6 +381,19 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "201": "json"
     }
   },
+  "createOrganizationInvoicePaymentSession": {
+    "request": "application/json",
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "201": "json"
+    }
+  },
   "createOrganizationOauthClient": {
     "request": "application/json",
     "idempotent": true,
@@ -399,7 +409,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "201": "json"
     }
   },
-  "createOrganizationPaymentMethodCheckout": {
+  "createOrganizationPaymentMethodSession": {
     "idempotent": true,
     "responses": [
       "application/json"
@@ -409,7 +419,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "application/problem+json"
     ],
     "responseKinds": {
-      "200": "json"
+      "201": "json"
     }
   },
   "createOrganizationSsoPortalLink": {
@@ -811,19 +821,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "getBillingOperation": {
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json"
-    }
-  },
-  "getBillingOverview": {
+  "getBillingPlan": {
     "responses": [
       "application/json"
     ],
@@ -883,18 +881,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "getEffectiveTerms": {
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json"
-    }
-  },
   "getEmailDeliveryMetrics": {
     "responses": [
       "application/json"
@@ -919,6 +905,30 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
+  "getEventQuerySchema": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getEventTypeSchema": {
+    "responses": [
+      "application/schema+json"
+    ],
+    "accept": [
+      "application/schema+json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "getMessage": {
     "responses": [
       "application/json"
@@ -930,30 +940,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     "responseKinds": {
       "200": "json",
       "304": "empty"
-    }
-  },
-  "getMessageMetricsBackfill": {
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json"
-    }
-  },
-  "getMessageMetricsSqlSchema": {
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json"
     }
   },
   "getOAuthGrant": {
@@ -992,7 +978,55 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "getOrganizationBillingOverview": {
+  "getOrganizationBillingAccount": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getOrganizationBillingContact": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getOrganizationBillingCurrentPeriod": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getOrganizationBillingDetails": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getOrganizationBillingOperation": {
     "responses": [
       "application/json"
     ],
@@ -1017,6 +1051,18 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "getOrganizationCredit": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getOrganizationInvoice": {
     "responses": [
       "application/json"
     ],
@@ -1064,7 +1110,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "getOrganizationTerms": {
+  "getOrganizationSubscription": {
     "responses": [
       "application/json"
     ],
@@ -1077,6 +1123,42 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "getProject": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getProjectApiKey": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getProjectBillingOperation": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getProjectBillingUsage": {
     "responses": [
       "application/json"
     ],
@@ -1101,6 +1183,18 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "getProjectImessagePlatform": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getProjectSubscription": {
     "responses": [
       "application/json"
     ],
@@ -1392,18 +1486,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "listCreditActivity": {
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json"
-    }
-  },
   "listDeveloperOtelLogs": {
     "responses": [
       "application/json"
@@ -1440,7 +1522,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "listFilteredVerificationCodes": {
+  "listEventTypes": {
     "responses": [
       "application/json"
     ],
@@ -1452,7 +1534,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "listInvoices": {
+  "listFilteredVerificationCodes": {
     "responses": [
       "application/json"
     ],
@@ -1536,7 +1618,31 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
+  "listOrganizationCreditTransactions": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "listOrganizationInvitations": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "listOrganizationInvoices": {
     "responses": [
       "application/json"
     ],
@@ -1561,6 +1667,18 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "listOrganizationOauthClients": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "listOrganizationPaymentActions": {
     "responses": [
       "application/json"
     ],
@@ -1873,7 +1991,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "202": "json"
     }
   },
-  "previewOrganizationChange": {
+  "previewOrganizationBillingChange": {
     "request": "application/json",
     "responses": [
       "application/json"
@@ -1899,7 +2017,7 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "previewProjectChange": {
+  "previewProjectBillingChange": {
     "request": "application/json",
     "responses": [
       "application/json"
@@ -1954,7 +2072,20 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "202": "json"
     }
   },
-  "queryMessageMetrics": {
+  "queryDeveloperOtel": {
+    "request": "application/json",
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "queryEvents": {
     "request": "application/json",
     "responses": [
       "application/json"
@@ -2044,7 +2175,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "removeOrganizationAvatar": {
     "request": "application/json",
-    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2058,7 +2188,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "removeOrganizationMember": {
     "request": "application/json",
-    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2098,7 +2227,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "resetAccountProfilePicture": {
-    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2162,7 +2290,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "revokeAccountServiceKey": {
-    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2302,6 +2429,19 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "202": "json"
     }
   },
+  "setOrganizationBillingContact": {
+    "request": "application/json",
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "setSpaceTyping": {
     "request": "application/json",
     "responses": [
@@ -2393,7 +2533,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "updateAccount": {
     "request": "application/json",
-    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2446,7 +2585,19 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "updateOrganization": {
     "request": "application/json",
-    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "updateOrganizationBillingDetails": {
+    "request": "application/json",
     "responses": [
       "application/json"
     ],
@@ -2460,7 +2611,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "updateOrganizationMemberRole": {
     "request": "application/json",
-    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2526,7 +2676,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
   },
   "updateServiceIdentity": {
     "request": "application/json",
-    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -2691,7 +2840,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Commit profile picture
          *
-         * Commits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account.
+         * Commits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account.
          */
         commitProfilePicture: (input: Schemas.CommitAccountProfilePictureInput, options?: RequestOptions) => invokers.data<Schemas.CommitAccountProfilePictureInput, Schemas.CommitAccountProfilePictureOutput>(
             "commitAccountProfilePicture",
@@ -2703,7 +2852,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create Account Service Key
          *
-         * Creates a service key for the authenticated account with the supplied name and optional expiresAt. Returns key metadata and a one-time credential; store the credential securely because it cannot be retrieved through the listing endpoint. These credentials act as the account and must not be distributed as project-scoped keys. Supply the required Idempotency-Key header.
+         * Creates a service key for the authenticated account with the supplied name and optional expiresAt. Returns 201 with key metadata and a one-time credential on creation; store the credential securely because a replay with the same Idempotency-Key returns secret set to null, the listing endpoint never returns credentials, and a client that lost the first response—including when the initial request times out on the server after the key commits—must revoke or recreate the credential. Completed Idempotency-Key outcomes are retained for 24 hours from completion without sliding on retries. A same-key retry sent after the key's own expiresAt has passed returns 400 instead of the replayed 201, because expiresAt is validated before execution. These credentials act as the account and must not be distributed as project-scoped keys.
          */
         createAccountServiceKey: (input: Schemas.CreateAccountServiceKeyInput, options?: RequestOptions) => invokers.data<Schemas.CreateAccountServiceKeyInput, Schemas.CreateAccountServiceKeyOutput>(
             "createAccountServiceKey",
@@ -2787,9 +2936,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Remove profile picture
          *
-         * Removes the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture. Supply the required Idempotency-Key header.
+         * Removes the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture.
          */
-        resetProfilePicture: (input: Schemas.ResetAccountProfilePictureInput, options?: RequestOptions) => invokers.data<Schemas.ResetAccountProfilePictureInput, Schemas.ResetAccountProfilePictureOutput>(
+        resetProfilePicture: (input: Schemas.ResetAccountProfilePictureInput = {}, options?: RequestOptions) => invokers.data<Schemas.ResetAccountProfilePictureInput, Schemas.ResetAccountProfilePictureOutput>(
             "resetAccountProfilePicture",
             Sdk.resetAccountProfilePicture,
             Schemas.ResetAccountProfilePictureOutputSchemas,
@@ -2799,7 +2948,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Revoke Account Service Key
          *
-         * Revokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key. Supply the required Idempotency-Key header.
+         * Revokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key.
          */
         revokeAccountServiceKey: (input: Schemas.RevokeAccountServiceKeyInput, options?: RequestOptions) => invokers.data<Schemas.RevokeAccountServiceKeyInput, Schemas.RevokeAccountServiceKeyOutput>(
             "revokeAccountServiceKey",
@@ -2823,7 +2972,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update account
          *
-         * Updates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header.
+         * Updates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations.
          */
         update: (input: Schemas.UpdateAccountInput, options?: RequestOptions) => invokers.data<Schemas.UpdateAccountInput, Schemas.UpdateAccountOutput>(
             "updateAccount",
@@ -2889,7 +3038,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Disable organization SSO
          *
-         * Deletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run.
+         * Deletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run; completed outcomes are retained for a non-sliding 24-hour window.
          */
         disableOrganizationSso: (input: Schemas.DisableOrganizationSsoInput, options?: RequestOptions) => invokers.data<Schemas.DisableOrganizationSsoInput, Schemas.DisableOrganizationSsoOutput>(
             "disableOrganizationSso",
@@ -2974,57 +3123,93 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
     organizations: {
         billing: {
             /**
-             * Change plan
+             * Create an invoice payment session
              *
-             * Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization.
+             * Creates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). Pass {} to use the default return URL, or { returnUrl } to override it. Direct the customer to the returned url to complete payment.
              */
-            changePlan: (input: Schemas.ChangePlanInput, options?: RequestOptions) => invokers.data<Schemas.ChangePlanInput, Schemas.ChangePlanOutput>(
-                "changePlan",
-                Sdk.changePlan,
-                Schemas.ChangePlanOutputSchemas,
+            createOrganizationInvoicePaymentSession: (input: Schemas.CreateOrganizationInvoicePaymentSessionInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrganizationInvoicePaymentSessionInput, Schemas.CreateOrganizationInvoicePaymentSessionOutput>(
+                "createOrganizationInvoicePaymentSession",
+                Sdk.createOrganizationInvoicePaymentSession,
+                Schemas.CreateOrganizationInvoicePaymentSessionOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * Create payment method checkout
+             * Create payment method setup session
              *
-             * Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
+             * Creates a hosted payment-method setup session URL for adding or replacing the organization's card (no request body; redirect target is configured on the payment connection). Direct the customer to url, then check getOrganizationPaymentMethod to verify capture. Supply an optional Idempotency-Key header for safe retries.
              */
-            createOrganizationPaymentMethodCheckout: (input: Schemas.CreateOrganizationPaymentMethodCheckoutInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrganizationPaymentMethodCheckoutInput, Schemas.CreateOrganizationPaymentMethodCheckoutOutput>(
-                "createOrganizationPaymentMethodCheckout",
-                Sdk.createOrganizationPaymentMethodCheckout,
-                Schemas.CreateOrganizationPaymentMethodCheckoutOutputSchemas,
+            createOrganizationPaymentMethodSession: (input: Schemas.CreateOrganizationPaymentMethodSessionInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrganizationPaymentMethodSessionInput, Schemas.CreateOrganizationPaymentMethodSessionOutput>(
+                "createOrganizationPaymentMethodSession",
+                Sdk.createOrganizationPaymentMethodSession,
+                Schemas.CreateOrganizationPaymentMethodSessionOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * Get the project's effective billing terms
+             * Get organization billing account
              *
-             * Returns what the selected project is billed on now, per category it holds: the plan as its subscription has it, with any override applied, each fixed charge at the subscription's price and quantity, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. Supply both organizationId and projectId; the organization must pay for the project. This operation does not change billing.
+             * Returns the organization's commercial billing account status: collectionMethod (charge_automatically or send_invoice), enterprise invoice agreement terms when applicable, dunning standing, purchaseEligibility, and billing timeZone. Does not modify billing.
              */
-            getEffectiveTerms: (input: Schemas.GetEffectiveTermsInput, options?: RequestOptions) => invokers.data<Schemas.GetEffectiveTermsInput, Schemas.GetEffectiveTermsOutput>(
-                "getEffectiveTerms",
-                Sdk.getEffectiveTerms,
-                Schemas.GetEffectiveTermsOutputSchemas,
+            getOrganizationBillingAccount: (input: Schemas.GetOrganizationBillingAccountInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationBillingAccountInput, Schemas.GetOrganizationBillingAccountOutput>(
+                "getOrganizationBillingAccount",
+                Sdk.getOrganizationBillingAccount,
+                Schemas.GetOrganizationBillingAccountOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * Get organization billing overview
+             * Get organization billing email recipients
              *
-             * Returns the selected organization’s billing subscription and entitlementsVersion. The subscription can be null. Read the returned plan, charges and entitlements to inspect organization billing; this operation does not purchase or change a plan.
+             * Returns the organization's configured billing email recipients and currently resolved email addresses. Defaults to the organization Owner when unset.
              */
-            getOrganizationBillingOverview: (input: Schemas.GetOrganizationBillingOverviewInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationBillingOverviewInput, Schemas.GetOrganizationBillingOverviewOutput>(
-                "getOrganizationBillingOverview",
-                Sdk.getOrganizationBillingOverview,
-                Schemas.GetOrganizationBillingOverviewOutputSchemas,
+            getOrganizationBillingContact: (input: Schemas.GetOrganizationBillingContactInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationBillingContactInput, Schemas.GetOrganizationBillingContactOutput>(
+                "getOrganizationBillingContact",
+                Sdk.getOrganizationBillingContact,
+                Schemas.GetOrganizationBillingContactOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get organization current billing period
+             *
+             * Returns current open billing-period charges for send_invoice organizations. Returns 404 BILLING_PERIOD_NOT_FOUND when the organization uses charge_automatically or its subscriptions do not yet share a consolidated billing period. Check getOrganizationBillingAccount for collectionMethod. Does not change billing.
+             */
+            getOrganizationBillingCurrentPeriod: (input: Schemas.GetOrganizationBillingCurrentPeriodInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationBillingCurrentPeriodInput, Schemas.GetOrganizationBillingCurrentPeriodOutput>(
+                "getOrganizationBillingCurrentPeriod",
+                Sdk.getOrganizationBillingCurrentPeriod,
+                Schemas.GetOrganizationBillingCurrentPeriodOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get organization billing details
+             *
+             * Returns the organization's invoice billing details (legal name, registration number, tax ID, address, and contact) printed under Bill to on future invoices. Unset fields are null.
+             */
+            getOrganizationBillingDetails: (input: Schemas.GetOrganizationBillingDetailsInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationBillingDetailsInput, Schemas.GetOrganizationBillingDetailsOutput>(
+                "getOrganizationBillingDetails",
+                Sdk.getOrganizationBillingDetails,
+                Schemas.GetOrganizationBillingDetailsOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get organization billing operation
+             *
+             * Returns the authoritative ADS-0004 state of an asynchronous organization billing operation (such as a one-off invoice or organization fixed-charge change). Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed.
+             */
+            getOrganizationBillingOperation: (input: Schemas.GetOrganizationBillingOperationInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationBillingOperationInput, Schemas.GetOrganizationBillingOperationOutput>(
+                "getOrganizationBillingOperation",
+                Sdk.getOrganizationBillingOperation,
+                Schemas.GetOrganizationBillingOperationOutputSchemas,
                 input,
                 options,
             ),
             /**
              * Get organization credit
              *
-             * Returns the credit the selected organization holds: on credit notes, such as the unused time of a plan an upgrade replaced or the unused days of a prorated fixed charge it released, and in its wallet: the credit Photon granted it, such as a new account's first organization's welcome credit, and any prepaid credit it bought. It offsets that organization's invoices of any kind except one-off invoices, credit notes first. Reading it does not apply or change credit.
+             * Returns the organization's available credit balance across credit notes, credit grants, and prepayments. Automatically offsets future subscription invoices. Does not change credit.
              */
             getOrganizationCredit: (input: Schemas.GetOrganizationCreditInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationCreditInput, Schemas.GetOrganizationCreditOutput>(
                 "getOrganizationCredit",
@@ -3034,9 +3219,21 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
                 options,
             ),
             /**
+             * Get an organization invoice
+             *
+             * Returns a single invoice belonging to the selected organization. Does not make a payment.
+             */
+            getOrganizationInvoice: (input: Schemas.GetOrganizationInvoiceInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationInvoiceInput, Schemas.GetOrganizationInvoiceOutput>(
+                "getOrganizationInvoice",
+                Sdk.getOrganizationInvoice,
+                Schemas.GetOrganizationInvoiceOutputSchemas,
+                input,
+                options,
+            ),
+            /**
              * Get organization payment method
              *
-             * Reports whether the selected organization has a card on file, its documented payment-method metadata, whether a purchase needs a card first (purchaseRefusal), and how it pays: by card, or by invoice on its contract's terms (agreement). Reading this endpoint does not collect a new card or create a checkout session.
+             * Returns whether the selected organization has a default card on file and its non-sensitive card metadata. For collectionMethod, enterprise contract terms, standing, and purchase eligibility, call getOrganizationBillingAccount.
              */
             getOrganizationPaymentMethod: (input: Schemas.GetOrganizationPaymentMethodInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationPaymentMethodInput, Schemas.GetOrganizationPaymentMethodOutput>(
                 "getOrganizationPaymentMethod",
@@ -3046,62 +3243,86 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
                 options,
             ),
             /**
-             * Get the organization's effective billing terms
+             * Get organization subscription
              *
-             * Returns what the selected organization is billed on now on its own subscription, such as SSO and 10DLC campaigns: the plan as the subscription has it, with any override applied, each fixed charge at the subscription's price and the quantity the organization holds, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. subscription has a project subscription's terms without its category, and is null when the organization holds none. Project subscriptions are read per project. This operation does not change billing.
+             * Returns authoritative live state for the organization's own subscription, including plan details, overrides, held fixed charges, coupons, billing period, scheduled plan changes, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the organization holds no subscription. Does not change plans.
              */
-            getOrganizationTerms: (input: Schemas.GetOrganizationTermsInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationTermsInput, Schemas.GetOrganizationTermsOutput>(
-                "getOrganizationTerms",
-                Sdk.getOrganizationTerms,
-                Schemas.GetOrganizationTermsOutputSchemas,
+            getOrganizationSubscription: (input: Schemas.GetOrganizationSubscriptionInput, options?: RequestOptions) => invokers.data<Schemas.GetOrganizationSubscriptionInput, Schemas.GetOrganizationSubscriptionOutput>(
+                "getOrganizationSubscription",
+                Sdk.getOrganizationSubscription,
+                Schemas.GetOrganizationSubscriptionOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * List credit activity
+             * List organization credit transactions
              *
-             * Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing.
+             * Lists the organization's credit balance transactions, newest first, including credit notes issued, credit grants, invoice applications, restorations, and voids. Pass nextPageToken as pageToken to paginate. The ledger is append-only and read as a list: a transaction has no id and no route of its own, and a transaction recorded between two page reads can repeat the last row of the earlier page.
              */
-            listCreditActivity: (input: Schemas.ListCreditActivityInput, options?: RequestOptions) => invokers.data<Schemas.ListCreditActivityInput, Schemas.ListCreditActivityOutput>(
-                "listCreditActivity",
-                Sdk.listCreditActivity,
-                Schemas.ListCreditActivityOutputSchemas,
+            listOrganizationCreditTransactions: (input: Schemas.ListOrganizationCreditTransactionsInput, options?: RequestOptions) => invokers.data<Schemas.ListOrganizationCreditTransactionsInput, Schemas.ListOrganizationCreditTransactionsOutput>(
+                "listOrganizationCreditTransactions",
+                Sdk.listOrganizationCreditTransactions,
+                Schemas.ListOrganizationCreditTransactionsOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * List invoices
+             * List organization invoices
              *
-             * Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription.
+             * Lists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, and nextPageToken as pageToken to paginate. Does not make a payment.
              */
-            listInvoices: (input: Schemas.ListInvoicesInput, options?: RequestOptions) => invokers.data<Schemas.ListInvoicesInput, Schemas.ListInvoicesOutput>(
-                "listInvoices",
-                Sdk.listInvoices,
-                Schemas.ListInvoicesOutputSchemas,
+            listOrganizationInvoices: (input: Schemas.ListOrganizationInvoicesInput, options?: RequestOptions) => invokers.data<Schemas.ListOrganizationInvoicesInput, Schemas.ListOrganizationInvoicesOutput>(
+                "listOrganizationInvoices",
+                Sdk.listOrganizationInvoices,
+                Schemas.ListOrganizationInvoicesOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * List organization payment actions
+             *
+             * Returns the selected organization's payments waiting on the customer's authentication (3DS), newest first, with what each pays for: a pending plan change, fixed-charge increase or one-off invoice, or an invoice such as a renewal. A plan change is not invoiced until it is paid, so its payment has no invoice number yet. Pass subject to list only the payments for the organization itself or one of its projects, and nextPageToken as pageToken to paginate. Pay an invoice to complete its payment; listing makes no payment.
+             */
+            listOrganizationPaymentActions: (input: Schemas.ListOrganizationPaymentActionsInput, options?: RequestOptions) => invokers.data<Schemas.ListOrganizationPaymentActionsInput, Schemas.ListOrganizationPaymentActionsOutput>(
+                "listOrganizationPaymentActions",
+                Sdk.listOrganizationPaymentActions,
+                Schemas.ListOrganizationPaymentActionsOutputSchemas,
                 input,
                 options,
             ),
             /**
              * Preview an organization billing change
              *
-             * Previews a fixed-charge quantity change on the selected organization's own subscription, such as SSO. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives.
+             * Previews a fixed-charge quantity change on the organization's own subscription (such as SSO or 10DLC), returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Actual fixed-charge units are purchased or released via their owning product APIs. Including promotionCode requires billing:manage. Does not change billing.
              */
-            previewOrganizationChange: (input: Schemas.PreviewOrganizationChangeInput, options?: RequestOptions) => invokers.data<Schemas.PreviewOrganizationChangeInput, Schemas.PreviewOrganizationChangeOutput>(
-                "previewOrganizationChange",
-                Sdk.previewOrganizationChange,
-                Schemas.PreviewOrganizationChangeOutputSchemas,
+            previewOrganizationBillingChange: (input: Schemas.PreviewOrganizationBillingChangeInput, options?: RequestOptions) => invokers.data<Schemas.PreviewOrganizationBillingChangeInput, Schemas.PreviewOrganizationBillingChangeOutput>(
+                "previewOrganizationBillingChange",
+                Sdk.previewOrganizationBillingChange,
+                Schemas.PreviewOrganizationBillingChangeOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * Preview a project billing change
+             * Set organization billing email recipients
              *
-             * Previews a change on the selected project's subscription in the supplied category: a fixed-charge quantity change, or a plan change with the held fixed charges it carries over. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. An upgrade bills the replaced plan's usage to date and the new plan from now, less the replaced plan's unused time; a downgrade, or choosing the held plan again, bills nothing now; change says when it applies and which held fixed charges the target does not sell: released first for a change that applies now, released with a downgrade when it applies. additions quotes what is added once an upgrade applies, each billed when it is added, in dueLater and outside dueNow. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives. Supply both organizationId and projectId; the organization must pay for the project.
+             * Replaces the organization's billing email recipients. Each item is discriminated by type (account or email). Pass an empty list to restore the default (the Owner).
              */
-            previewProjectChange: (input: Schemas.PreviewProjectChangeInput, options?: RequestOptions) => invokers.data<Schemas.PreviewProjectChangeInput, Schemas.PreviewProjectChangeOutput>(
-                "previewProjectChange",
-                Sdk.previewProjectChange,
-                Schemas.PreviewProjectChangeOutputSchemas,
+            setOrganizationBillingContact: (input: Schemas.SetOrganizationBillingContactInput, options?: RequestOptions) => invokers.data<Schemas.SetOrganizationBillingContactInput, Schemas.SetOrganizationBillingContactOutput>(
+                "setOrganizationBillingContact",
+                Sdk.setOrganizationBillingContact,
+                Schemas.SetOrganizationBillingContactOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Update organization billing details
+             *
+             * Partially updates the organization's billing details printed on future invoices. Omitted fields remain unchanged; null or empty string clears a field. Previously issued invoice PDFs are unchanged.
+             */
+            updateOrganizationBillingDetails: (input: Schemas.UpdateOrganizationBillingDetailsInput, options?: RequestOptions) => invokers.data<Schemas.UpdateOrganizationBillingDetailsInput, Schemas.UpdateOrganizationBillingDetailsOutput>(
+                "updateOrganizationBillingDetails",
+                Sdk.updateOrganizationBillingDetails,
+                Schemas.UpdateOrganizationBillingDetailsOutputSchemas,
                 input,
                 options,
             ),
@@ -3110,7 +3331,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Check project slug availability
              *
-             * Reports whether createProject would accept `slug` right now. Advisory: only the create itself allocates, so a caller must still handle SLUG_TAKEN. A malformed slug is rejected on shape; a reserved slug, a slug held by an active project, and a slug retired with a deleted project each answer `available: false` with a reason.
+             * Reports whether createProject or updateProject would accept `slug` right now. Advisory: only the write itself takes the slug, so a caller must still handle SLUG_TAKEN. A slug they would refuse on shape, including one under 3 characters, is rejected with 422; a reserved slug and one a live project holds answer `available: false` with a reason. A deleted project's slug is available. A caller without a slug of its own omits it from createProject instead.
              */
             checkProjectSlugAvailability: (input: Schemas.CheckProjectSlugAvailabilityInput, options?: RequestOptions) => invokers.data<Schemas.CheckProjectSlugAvailabilityInput, Schemas.CheckProjectSlugAvailabilityOutput>(
                 "checkProjectSlugAvailability",
@@ -3134,7 +3355,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Create project
              *
-             * Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
+             * Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The slug is optional: without one, it is derived from name, with a short suffix when that is taken. A sent slug is stored exactly as sent, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by another live project. Either way it is globally unique among live projects, and updateProject can change it later. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
              */
             create: (input: Schemas.CreateProjectInput, options?: RequestOptions) => invokers.data<Schemas.CreateProjectInput, Schemas.CreateProjectOutput>(
                 "createProject",
@@ -3171,7 +3392,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Accept an invitation to all organization projects
          *
-         * Accepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header.
+         * Accepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         acceptOrganizationInvitation: (input: Schemas.AcceptOrganizationInvitationInput, options?: RequestOptions) => invokers.data<Schemas.AcceptOrganizationInvitationInput, Schemas.AcceptOrganizationInvitationOutput>(
             "acceptOrganizationInvitation",
@@ -3183,7 +3404,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Cancel the SSO subscription
          *
-         * Cancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header.
+         * Cancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         cancelSsoSubscription: (input: Schemas.CancelSsoSubscriptionInput, options?: RequestOptions) => invokers.data<Schemas.CancelSsoSubscriptionInput, Schemas.CancelSsoSubscriptionOutput>(
             "cancelSsoSubscription",
@@ -3207,7 +3428,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Delete organization
          *
-         * Deletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO) and the required Idempotency-Key header.
+         * Deletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO).
          */
         closeOrganization: (input: Schemas.CloseOrganizationInput, options?: RequestOptions) => invokers.data<Schemas.CloseOrganizationInput, Schemas.CloseOrganizationOutput>(
             "closeOrganization",
@@ -3219,7 +3440,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Commit an organization avatar
          *
-         * Sets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Sets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         commitOrganizationAvatar: (input: Schemas.CommitOrganizationAvatarInput, options?: RequestOptions) => invokers.data<Schemas.CommitOrganizationAvatarInput, Schemas.CommitOrganizationAvatarOutput>(
             "commitOrganizationAvatar",
@@ -3231,7 +3452,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create an organization
          *
-         * Creates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header; an account that is closing gets 409.
+         * Creates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and an optional Idempotency-Key header; an account that is closing gets 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createOrganization: (input: Schemas.CreateOrganizationInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrganizationInput, Schemas.CreateOrganizationOutput>(
             "createOrganization",
@@ -3255,7 +3476,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Invite a Member or Viewer to all organization projects
          *
-         * Invites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and the required Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429.
+         * Invites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createOrganizationInvitation: (input: Schemas.CreateOrganizationInvitationInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrganizationInvitationInput, Schemas.CreateOrganizationInvitationOutput>(
             "createOrganizationInvitation",
@@ -3267,7 +3488,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create an organization OAuth client
          *
-         * Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application.
+         * Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or create a new application. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createOrganizationOauthClient: (input: Schemas.CreateOrganizationOauthClientInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrganizationOauthClientInput, Schemas.CreateOrganizationOauthClientOutput>(
             "createOrganizationOauthClient",
@@ -3279,7 +3500,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create an organization Service Identity
          *
-         * Creates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and the required Idempotency-Key header.
+         * Creates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createServiceIdentity: (input: Schemas.CreateServiceIdentityInput, options?: RequestOptions) => invokers.data<Schemas.CreateServiceIdentityInput, Schemas.CreateServiceIdentityOutput>(
             "createServiceIdentity",
@@ -3291,7 +3512,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create a Service Identity API key
          *
-         * Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+         * Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the key again, so a client that lost the 201 answer must delete it and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createServiceIdentityApiKey: (input: Schemas.CreateServiceIdentityApiKeyInput, options?: RequestOptions) => invokers.data<Schemas.CreateServiceIdentityApiKeyInput, Schemas.CreateServiceIdentityApiKeyOutput>(
             "createServiceIdentityApiKey",
@@ -3303,7 +3524,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create a Service Identity M2M client
          *
-         * Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+         * Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or delete the client and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createServiceIdentityM2MClient: (input: Schemas.CreateServiceIdentityM2MClientInput, options?: RequestOptions) => invokers.data<Schemas.CreateServiceIdentityM2MClientInput, Schemas.CreateServiceIdentityM2MClientOutput>(
             "createServiceIdentityM2MClient",
@@ -3471,7 +3692,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Leave an organization; Owners must transfer or close first
          *
-         * Removes the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Removes the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         leaveOrganization: (input: Schemas.LeaveOrganizationInput, options?: RequestOptions) => invokers.data<Schemas.LeaveOrganizationInput, Schemas.LeaveOrganizationOutput>(
             "leaveOrganization",
@@ -3483,7 +3704,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List pending organization invitations
          *
-         * Lists the organization's pending, unexpired invitations, newest first, in one unpaginated response; accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials.
+         * Lists the organization's pending, unexpired invitations, newest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials.
          */
         listOrganizationInvitations: (input: Schemas.ListOrganizationInvitationsInput, options?: RequestOptions) => invokers.data<Schemas.ListOrganizationInvitationsInput, Schemas.ListOrganizationInvitationsOutput>(
             "listOrganizationInvitations",
@@ -3495,7 +3716,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List current organization members
          *
-         * Lists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. The list is not paginated.
+         * Lists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. It returns one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page.
          */
         listOrganizationMembers: (input: Schemas.ListOrganizationMembersInput, options?: RequestOptions) => invokers.data<Schemas.ListOrganizationMembersInput, Schemas.ListOrganizationMembersOutput>(
             "listOrganizationMembers",
@@ -3519,7 +3740,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List organizations
          *
-         * Lists the active organizations the authenticated account belongs to, oldest first, in one unpaginated response; ownedOrganizationIds marks the ones it owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused.
+         * Lists the active organizations the authenticated account belongs to, oldest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. ownedOrganizationIds marks the organizations on the page that the account owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused.
          */
         listOrganizations: (input: Schemas.ListOrganizationsInput = {}, options?: RequestOptions) => invokers.data<Schemas.ListOrganizationsInput, Schemas.ListOrganizationsOutput>(
             "listOrganizations",
@@ -3531,7 +3752,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List organization Service Identities
          *
-         * Lists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, in one unpaginated response. Any member can call it with account credentials. It returns identity metadata only, never credentials.
+         * Lists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Any member can call it with account credentials. It returns identity metadata only, never credentials.
          */
         listServiceIdentities: (input: Schemas.ListServiceIdentitiesInput, options?: RequestOptions) => invokers.data<Schemas.ListServiceIdentitiesInput, Schemas.ListServiceIdentitiesOutput>(
             "listServiceIdentities",
@@ -3567,7 +3788,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List brands
          *
-         * Lists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration.
+         * Lists the selected organization's 10DLC brands, a page at a time. Use status to filter the result, and pageSize and pageToken to page through it: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration.
          */
         listTenDlcBrands: (input: Schemas.ListTenDlcBrandsInput, options?: RequestOptions) => invokers.data<Schemas.ListTenDlcBrandsInput, Schemas.ListTenDlcBrandsOutput>(
             "listTenDlcBrands",
@@ -3591,7 +3812,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List campaigns
          *
-         * Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
+         * Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases, and use pageSize and pageToken to page through the result: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
          */
         listTenDlcCampaigns: (input: Schemas.ListTenDlcCampaignsInput, options?: RequestOptions) => invokers.data<Schemas.ListTenDlcCampaignsInput, Schemas.ListTenDlcCampaignsOutput>(
             "listTenDlcCampaigns",
@@ -3627,7 +3848,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Remove an organization avatar
          *
-         * Removes the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Removes the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409.
          */
         removeOrganizationAvatar: (input: Schemas.RemoveOrganizationAvatarInput, options?: RequestOptions) => invokers.data<Schemas.RemoveOrganizationAvatarInput, Schemas.RemoveOrganizationAvatarOutput>(
             "removeOrganizationAvatar",
@@ -3639,7 +3860,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Remove a member from the organization
          *
-         * Removes an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Removes an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409.
          */
         removeOrganizationMember: (input: Schemas.RemoveOrganizationMemberInput, options?: RequestOptions) => invokers.data<Schemas.RemoveOrganizationMemberInput, Schemas.RemoveOrganizationMemberOutput>(
             "removeOrganizationMember",
@@ -3651,7 +3872,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Resend an organization invitation
          *
-         * Emails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and the required Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429.
+         * Emails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         resendOrganizationInvitation: (input: Schemas.ResendOrganizationInvitationInput, options?: RequestOptions) => invokers.data<Schemas.ResendOrganizationInvitationInput, Schemas.ResendOrganizationInvitationOutput>(
             "resendOrganizationInvitation",
@@ -3663,7 +3884,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Resubmit a rejected campaign
          *
-         * Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key.
+         * Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key.
          */
         resubmitTenDlcCampaign: (input: Schemas.ResubmitTenDlcCampaignInput, options?: RequestOptions) => invokers.data<Schemas.ResubmitTenDlcCampaignInput, Schemas.ResubmitTenDlcCampaignOutput>(
             "resubmitTenDlcCampaign",
@@ -3675,7 +3896,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Revoke an organization invitation
          *
-         * Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds.
+         * Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         revokeOrganizationInvitation: (input: Schemas.RevokeOrganizationInvitationInput, options?: RequestOptions) => invokers.data<Schemas.RevokeOrganizationInvitationInput, Schemas.RevokeOrganizationInvitationOutput>(
             "revokeOrganizationInvitation",
@@ -3711,7 +3932,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Rotate an organization OAuth client's secret
          *
-         * Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced.
+         * Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         rotateOrganizationOauthClientSecret: (input: Schemas.RotateOrganizationOauthClientSecretInput, options?: RequestOptions) => invokers.data<Schemas.RotateOrganizationOauthClientSecretInput, Schemas.RotateOrganizationOauthClientSecretOutput>(
             "rotateOrganizationOauthClientSecret",
@@ -3723,7 +3944,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Rotate a Service Identity M2M client's secret
          *
-         * Gives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409.
+         * Gives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. An API key answers 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         rotateServiceIdentityCredentialSecret: (input: Schemas.RotateServiceIdentityCredentialSecretInput, options?: RequestOptions) => invokers.data<Schemas.RotateServiceIdentityCredentialSecretInput, Schemas.RotateServiceIdentityCredentialSecretOutput>(
             "rotateServiceIdentityCredentialSecret",
@@ -3735,7 +3956,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Subscribe to organization SSO
          *
-         * Starts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header.
+         * Starts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         subscribeSso: (input: Schemas.SubscribeSsoInput, options?: RequestOptions) => invokers.data<Schemas.SubscribeSsoInput, Schemas.SubscribeSsoOutput>(
             "subscribeSso",
@@ -3747,7 +3968,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Transfer organization ownership to an existing member
          *
-         * Makes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and the required Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409.
+         * Makes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and an optional Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         transferOrganizationOwnership: (input: Schemas.TransferOrganizationOwnershipInput, options?: RequestOptions) => invokers.data<Schemas.TransferOrganizationOwnershipInput, Schemas.TransferOrganizationOwnershipOutput>(
             "transferOrganizationOwnership",
@@ -3771,7 +3992,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Change organization name
          *
-         * Renames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Renames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409.
          */
         updateOrganization: (input: Schemas.UpdateOrganizationInput, options?: RequestOptions) => invokers.data<Schemas.UpdateOrganizationInput, Schemas.UpdateOrganizationOutput>(
             "updateOrganization",
@@ -3783,7 +4004,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Change an organization member's role across all projects
          *
-         * Changes an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Changes an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409.
          */
         updateOrganizationMemberRole: (input: Schemas.UpdateOrganizationMemberRoleInput, options?: RequestOptions) => invokers.data<Schemas.UpdateOrganizationMemberRoleInput, Schemas.UpdateOrganizationMemberRoleOutput>(
             "updateOrganizationMemberRole",
@@ -3807,7 +4028,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update a Service Identity
          *
-         * Changes a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Changes a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409.
          */
         updateServiceIdentity: (input: Schemas.UpdateServiceIdentityInput, options?: RequestOptions) => invokers.data<Schemas.UpdateServiceIdentityInput, Schemas.UpdateServiceIdentityOutput>(
             "updateServiceIdentity",
@@ -3819,7 +4040,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Correct a brand
          *
-         * Updates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
+         * Updates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
          */
         updateTenDlcBrand: (input: Schemas.UpdateTenDlcBrandInput, options?: RequestOptions) => invokers.data<Schemas.UpdateTenDlcBrandInput, Schemas.UpdateTenDlcBrandOutput>(
             "updateTenDlcBrand",
@@ -3831,7 +4052,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update a campaign
          *
-         * Updates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.
+         * Updates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.
          */
         updateTenDlcCampaign: (input: Schemas.UpdateTenDlcCampaignInput, options?: RequestOptions) => invokers.data<Schemas.UpdateTenDlcCampaignInput, Schemas.UpdateTenDlcCampaignOutput>(
             "updateTenDlcCampaign",
@@ -3918,35 +4139,71 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         },
         billing: {
             /**
-             * Get billing operation
+             * Change a project subscription's plan
              *
-             * Returns the authoritative state of a billing operation belonging to the selected project. Use it to recover or poll a plan-change request until the operation reaches success or failure. An accepted request is not evidence that the plan change has completed.
+             * Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry.
              */
-            getOperation: (input: Schemas.GetBillingOperationInput, options?: RequestOptions) => invokers.data<Schemas.GetBillingOperationInput, Schemas.GetBillingOperationOutput>(
-                "getBillingOperation",
-                Sdk.getBillingOperation,
-                Schemas.GetBillingOperationOutputSchemas,
+            changeProjectSubscriptionPlan: (input: Schemas.ChangeProjectSubscriptionPlanInput, options?: RequestOptions) => invokers.data<Schemas.ChangeProjectSubscriptionPlanInput, Schemas.ChangeProjectSubscriptionPlanOutput>(
+                "changeProjectSubscriptionPlan",
+                Sdk.changeProjectSubscriptionPlan,
+                Schemas.ChangeProjectSubscriptionPlanOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * Get project billing overview
+             * Get a billing plan
              *
-             * Returns the selected project's plan information, entitlements and current billing-period usage. This operation reads project billing state; it does not change plans or the payer's payment method. Organization-level plans are available through the organization billing overview.
+             * Returns a single published billing plan by its id. No authentication is required. Reading the catalog does not change billing.
              */
-            getOverview: (input: Schemas.GetBillingOverviewInput, options?: RequestOptions) => invokers.data<Schemas.GetBillingOverviewInput, Schemas.GetBillingOverviewOutput>(
-                "getBillingOverview",
-                Sdk.getBillingOverview,
-                Schemas.GetBillingOverviewOutputSchemas,
+            getBillingPlan: (input: Schemas.GetBillingPlanInput, options?: RequestOptions) => invokers.data<Schemas.GetBillingPlanInput, Schemas.GetBillingPlanOutput>(
+                "getBillingPlan",
+                Sdk.getBillingPlan,
+                Schemas.GetBillingPlanOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get project billing operation
+             *
+             * Returns the authoritative ADS-0004 state of an asynchronous project billing operation. Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed.
+             */
+            getProjectBillingOperation: (input: Schemas.GetProjectBillingOperationInput, options?: RequestOptions) => invokers.data<Schemas.GetProjectBillingOperationInput, Schemas.GetProjectBillingOperationOutput>(
+                "getProjectBillingOperation",
+                Sdk.getProjectBillingOperation,
+                Schemas.GetProjectBillingOperationOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get project billing usage
+             *
+             * Returns the current billing-period metered usage of each subscription the project holds: its period, accrued cost, and usage per metric. Optionally filter by category. Requires project:read_usage. Does not modify billing.
+             */
+            getProjectBillingUsage: (input: Schemas.GetProjectBillingUsageInput, options?: RequestOptions) => invokers.data<Schemas.GetProjectBillingUsageInput, Schemas.GetProjectBillingUsageOutput>(
+                "getProjectBillingUsage",
+                Sdk.getProjectBillingUsage,
+                Schemas.GetProjectBillingUsageOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get a project subscription
+             *
+             * Returns the authoritative live state of one of the project's subscriptions: the summary fields plus active plan terms, overrides, held fixed charges, coupons, billing period, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the project holds no such subscription. Requires project:read_billing.
+             */
+            getProjectSubscription: (input: Schemas.GetProjectSubscriptionInput, options?: RequestOptions) => invokers.data<Schemas.GetProjectSubscriptionInput, Schemas.GetProjectSubscriptionOutput>(
+                "getProjectSubscription",
+                Sdk.getProjectSubscription,
+                Schemas.GetProjectSubscriptionOutputSchemas,
                 input,
                 options,
             ),
             /**
              * List billing plans
              *
-             * Lists the billing plan catalog, grouped by their public plan-metadata type. Use the returned plan information when choosing the category and planCode for a plan change. The catalog is the same for every project, and reading it does not purchase a plan.
+             * Lists published public billing plans. Optionally filter by category. No authentication is required. Reading the catalog does not change billing.
              */
-            listBillingPlans: (input: Schemas.ListBillingPlansInput, options?: RequestOptions) => invokers.data<Schemas.ListBillingPlansInput, Schemas.ListBillingPlansOutput>(
+            listBillingPlans: (input: Schemas.ListBillingPlansInput = {}, options?: RequestOptions) => invokers.data<Schemas.ListBillingPlansInput, Schemas.ListBillingPlansOutput>(
                 "listBillingPlans",
                 Sdk.listBillingPlans,
                 Schemas.ListBillingPlansOutputSchemas,
@@ -3956,12 +4213,24 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * List project subscriptions
              *
-             * Lists the plan each of the selected project's categories holds, with its price and the payer's standing. It suits showing a project's plan wherever projects are listed; the billing overview adds billing periods, fixed charges, entitlements and usage.
+             * Lists a summary of each subscription the project holds, from low-latency snapshots: the plan held, the feature entitlements in effect, the payer's standing, and a scheduled plan change. For pricing, held fixed charges, coupons, and the billing period, read the subscription by id with getProjectSubscription. Requires project:read_usage.
              */
             listProjectSubscriptions: (input: Schemas.ListProjectSubscriptionsInput, options?: RequestOptions) => invokers.data<Schemas.ListProjectSubscriptionsInput, Schemas.ListProjectSubscriptionsOutput>(
                 "listProjectSubscriptions",
                 Sdk.listProjectSubscriptions,
                 Schemas.ListProjectSubscriptionsOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Preview a project billing change
+             *
+             * Previews a plan change (type: plan_change) or fixed-charge quantity change (type: fixed_charge) on one of the project's subscriptions, named by subscriptionId, returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Execute plan changes with changeProjectSubscriptionPlan; fixed-charge units (such as dedicated lines and phone numbers) are purchased or released via their owning product APIs. Including promotionCode requires project:manage_billing. Does not modify billing.
+             */
+            previewProjectBillingChange: (input: Schemas.PreviewProjectBillingChangeInput, options?: RequestOptions) => invokers.data<Schemas.PreviewProjectBillingChangeInput, Schemas.PreviewProjectBillingChangeOutput>(
+                "previewProjectBillingChange",
+                Sdk.previewProjectBillingChange,
+                Schemas.PreviewProjectBillingChangeOutputSchemas,
                 input,
                 options,
             ),
@@ -4190,7 +4459,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Delete Voice inbound configuration
              *
-             * Removes a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Requires platforms:write bound to the path project.
+             * Removes a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Removing a destination that is already absent changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
              */
             deleteVoiceProfileInbound: (input: Schemas.DeleteVoiceProfileInboundInput, options?: RequestOptions) => invokers.data<Schemas.DeleteVoiceProfileInboundInput, Schemas.DeleteVoiceProfileInboundOutput>(
                 "deleteVoiceProfileInbound",
@@ -4598,7 +4867,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Replace Voice inbound configuration
              *
-             * Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. Requires platforms:write bound to the path project.
+             * Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
              */
             replaceVoiceProfileInbound: (input: Schemas.ReplaceVoiceProfileInboundInput, options?: RequestOptions) => invokers.data<Schemas.ReplaceVoiceProfileInboundInput, Schemas.ReplaceVoiceProfileInboundOutput>(
                 "replaceVoiceProfileInbound",
@@ -4670,7 +4939,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Update Voice inbound configuration
              *
-             * Updates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. Requires platforms:write bound to the path project.
+             * Updates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. A request whose fields all match what is stored changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
              */
             updateVoiceProfileInbound: (input: Schemas.UpdateVoiceProfileInboundInput, options?: RequestOptions) => invokers.data<Schemas.UpdateVoiceProfileInboundInput, Schemas.UpdateVoiceProfileInboundOutput>(
                 "updateVoiceProfileInbound",
@@ -4861,6 +5130,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Get the Events SQL schema
+         *
+         * Returns the SQL schema of the change history tables (message_events, space_events, user_events, call_events), supported queries, and limits for the selected API version.
+         */
+        getEventQuerySchema: (input: Schemas.GetEventQuerySchemaInput, options?: RequestOptions) => invokers.data<Schemas.GetEventQuerySchemaInput, Schemas.GetEventQuerySchemaOutput>(
+            "getEventQuerySchema",
+            Sdk.getEventQuerySchema,
+            Schemas.GetEventQuerySchemaOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Get a Message
          *
          * Returns one stored Message by canonical Photon Message ID on any supported contract platform. The globally unique Message ID is resolved within the authorized Project. Unsupported platform Messages are outside this collection and return MESSAGE_NOT_FOUND.
@@ -4873,26 +5154,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Get metrics backfill status
+         * Get project API key
          *
-         * Returns historical metrics update progress. Completion reflects lastVerifiedAt; queries remain available during updates.
+         * Returns the identified key on the selected project. Revoked and expired keys are returned too: revokedAt and expiresAt tell them apart from a live key. The response contains key metadata and permissions, never the secret value.
          */
-        getMessageMetricsBackfill: (input: Schemas.GetMessageMetricsBackfillInput, options?: RequestOptions) => invokers.data<Schemas.GetMessageMetricsBackfillInput, Schemas.GetMessageMetricsBackfillOutput>(
-            "getMessageMetricsBackfill",
-            Sdk.getMessageMetricsBackfill,
-            Schemas.GetMessageMetricsBackfillOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Get metrics SQL schema
-         *
-         * Returns the message_events and call_events SQL schema, supported queries, and limits for the selected API version.
-         */
-        getMessageMetricsSqlSchema: (input: Schemas.GetMessageMetricsSqlSchemaInput, options?: RequestOptions) => invokers.data<Schemas.GetMessageMetricsSqlSchemaInput, Schemas.GetMessageMetricsSqlSchemaOutput>(
-            "getMessageMetricsSqlSchema",
-            Sdk.getMessageMetricsSqlSchema,
-            Schemas.GetMessageMetricsSqlSchemaOutputSchemas,
+        getProjectApiKey: (input: Schemas.GetProjectApiKeyInput, options?: RequestOptions) => invokers.data<Schemas.GetProjectApiKeyInput, Schemas.GetProjectApiKeyOutput>(
+            "getProjectApiKey",
+            Sdk.getProjectApiKey,
+            Schemas.GetProjectApiKeyOutputSchemas,
             input,
             options,
         ),
@@ -4959,7 +5228,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List Developer OTel log records
          *
-         * Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+         * Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order; records that tie on all three keep the same order on every call. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken.
          */
         listDeveloperOtelLogs: (input: Schemas.ListDeveloperOtelLogsInput, options?: RequestOptions) => invokers.data<Schemas.ListDeveloperOtelLogsInput, Schemas.ListDeveloperOtelLogsOutput>(
             "listDeveloperOtelLogs",
@@ -4971,7 +5240,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List Developer traces
          *
-         * Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+         * Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken.
          */
         listDeveloperTraces: (input: Schemas.ListDeveloperTracesInput, options?: RequestOptions) => invokers.data<Schemas.ListDeveloperTracesInput, Schemas.ListDeveloperTracesOutput>(
             "listDeveloperTraces",
@@ -5089,16 +5358,28 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Query metrics
+         * Query Developer OTel data
          *
-         * Runs one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.
+         * Executes one parameterized, read-only ClickHouse SELECT statement against the current Project's telemetry tables (otel_logs, otel_traces) and hourly rollup views (otel_request_hours, otel_delivery_duration_hours, otel_delivery_count_hours), plus the cluster-wide otel_rollup_hours completion watermark view. Supports non-recursive CTEs, subqueries, JOINs, and UNION; SELECT without FROM remains disabled, as do GLOBAL, ASOF, and PASTE JOIN. Every tenant source is subject to the authorized Project's Row Policies; otel_rollup_hours carries no tenant data. This advanced endpoint supplements the basic resource endpoints.
+         */
+        queryDeveloperOtel: (input: Schemas.QueryDeveloperOtelInput, options?: RequestOptions) => invokers.data<Schemas.QueryDeveloperOtelInput, Schemas.QueryDeveloperOtelOutput>(
+            "queryDeveloperOtel",
+            Sdk.queryDeveloperOtel,
+            Schemas.QueryDeveloperOtelOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Query events
+         *
+         * Runs one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.
          *
          * parameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total.
          */
-        queryMessageMetrics: (input: Schemas.QueryMessageMetricsInput, options?: RequestOptions) => invokers.data<Schemas.QueryMessageMetricsInput, Schemas.QueryMessageMetricsOutput>(
-            "queryMessageMetrics",
-            Sdk.queryMessageMetrics,
-            Schemas.QueryMessageMetricsOutputSchemas,
+        queryEvents: (input: Schemas.QueryEventsInput, options?: RequestOptions) => invokers.data<Schemas.QueryEventsInput, Schemas.QueryEventsOutput>(
+            "queryEvents",
+            Sdk.queryEvents,
+            Schemas.QueryEventsOutputSchemas,
             input,
             options,
         ),
@@ -5117,7 +5398,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Revoke project API key
          *
-         * Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret.
+         * Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. A key whose managedBy is set is revoked only by that service and returns 409 API_KEY_MANAGED.
          */
         revokeProjectApiKey: (input: Schemas.RevokeProjectApiKeyInput, options?: RequestOptions) => invokers.data<Schemas.RevokeProjectApiKeyInput, Schemas.RevokeProjectApiKeyOutput>(
             "revokeProjectApiKey",
@@ -5177,7 +5458,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update project
          *
-         * Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted.
+         * Updates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted.
          */
         update: (input: Schemas.UpdateProjectInput, options?: RequestOptions) => invokers.data<Schemas.UpdateProjectInput, Schemas.UpdateProjectOutput>(
             "updateProject",
@@ -5187,9 +5468,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Update project API key permissions
+         * Update project API key
          *
-         * Replaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding.
+         * Renames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED.
          */
         updateProjectApiKey: (input: Schemas.UpdateProjectApiKeyInput, options?: RequestOptions) => invokers.data<Schemas.UpdateProjectApiKeyInput, Schemas.UpdateProjectApiKeyOutput>(
             "updateProjectApiKey",
@@ -5223,13 +5504,39 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
     },
+    system: {
+        /**
+         * Get an event type's reader schema
+         *
+         * Returns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body.
+         */
+        getEventTypeSchema: (input: Schemas.GetEventTypeSchemaInput, options?: RequestOptions) => invokers.data<Schemas.GetEventTypeSchemaInput, Schemas.GetEventTypeSchemaOutput>(
+            "getEventTypeSchema",
+            Sdk.getEventTypeSchema,
+            Schemas.GetEventTypeSchemaOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List event types
+         *
+         * Lists the events for the selected payload date; GET /v1/event-types/{eventType}/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body.
+         */
+        listEventTypes: (input: Schemas.ListEventTypesInput = {}, options?: RequestOptions) => invokers.data<Schemas.ListEventTypesInput, Schemas.ListEventTypesOutput>(
+            "listEventTypes",
+            Sdk.listEventTypes,
+            Schemas.ListEventTypesOutputSchemas,
+            input,
+            options,
+        ),
+    },
   };
   const raw = {
     account: {
         /**
          * Commit profile picture
          *
-         * Commits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session and a stable Idempotency-Key. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account.
+         * Commits a profile picture previously uploaded through createAccountProfilePictureUpload. Call this only after the direct multipart upload succeeds, using the uploadId from the same upload session. The service validates the temporary object's ownership, size, content type, image bytes, dimensions, encryption, and age before changing the Account.
          */
         commitProfilePicture: (input: Schemas.CommitAccountProfilePictureInput, options?: RequestOptions) => invokers.raw<Schemas.CommitAccountProfilePictureInput, Schemas.CommitAccountProfilePictureOutput>(
             "commitAccountProfilePicture",
@@ -5241,7 +5548,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create Account Service Key
          *
-         * Creates a service key for the authenticated account with the supplied name and optional expiresAt. Returns key metadata and a one-time credential; store the credential securely because it cannot be retrieved through the listing endpoint. These credentials act as the account and must not be distributed as project-scoped keys. Supply the required Idempotency-Key header.
+         * Creates a service key for the authenticated account with the supplied name and optional expiresAt. Returns 201 with key metadata and a one-time credential on creation; store the credential securely because a replay with the same Idempotency-Key returns secret set to null, the listing endpoint never returns credentials, and a client that lost the first response—including when the initial request times out on the server after the key commits—must revoke or recreate the credential. Completed Idempotency-Key outcomes are retained for 24 hours from completion without sliding on retries. A same-key retry sent after the key's own expiresAt has passed returns 400 instead of the replayed 201, because expiresAt is validated before execution. These credentials act as the account and must not be distributed as project-scoped keys.
          */
         createAccountServiceKey: (input: Schemas.CreateAccountServiceKeyInput, options?: RequestOptions) => invokers.raw<Schemas.CreateAccountServiceKeyInput, Schemas.CreateAccountServiceKeyOutput>(
             "createAccountServiceKey",
@@ -5325,9 +5632,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Remove profile picture
          *
-         * Removes the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture. Supply the required Idempotency-Key header.
+         * Removes the authenticated account's custom profile picture and returns the account using its default picture. This operation does not upload a replacement; use the upload-and-commit operations when setting a new custom picture.
          */
-        resetProfilePicture: (input: Schemas.ResetAccountProfilePictureInput, options?: RequestOptions) => invokers.raw<Schemas.ResetAccountProfilePictureInput, Schemas.ResetAccountProfilePictureOutput>(
+        resetProfilePicture: (input: Schemas.ResetAccountProfilePictureInput = {}, options?: RequestOptions) => invokers.raw<Schemas.ResetAccountProfilePictureInput, Schemas.ResetAccountProfilePictureOutput>(
             "resetAccountProfilePicture",
             Sdk.resetAccountProfilePicture,
             Schemas.ResetAccountProfilePictureOutputSchemas,
@@ -5337,7 +5644,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Revoke Account Service Key
          *
-         * Revokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key. Supply the required Idempotency-Key header.
+         * Revokes the account-owned service key identified by serviceKeyId and returns its revoked metadata. Repeating the revocation is stable. Revocation changes the credential's validity; it does not create a replacement key.
          */
         revokeAccountServiceKey: (input: Schemas.RevokeAccountServiceKeyInput, options?: RequestOptions) => invokers.raw<Schemas.RevokeAccountServiceKeyInput, Schemas.RevokeAccountServiceKeyOutput>(
             "revokeAccountServiceKey",
@@ -5361,7 +5668,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update account
          *
-         * Updates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations. Supply the required Idempotency-Key header.
+         * Updates the supplied firstName and lastName fields on the authenticated account and returns the updated profile. Only the documented profile fields can be changed through this endpoint; profile-picture uploads and phone-number verification use their dedicated operations.
          */
         update: (input: Schemas.UpdateAccountInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateAccountInput, Schemas.UpdateAccountOutput>(
             "updateAccount",
@@ -5427,7 +5734,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Disable organization SSO
          *
-         * Deletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run.
+         * Deletes the provider connection, releases the SSO requirement once the connection is gone, then unbinds the chosen domains. Retry with the same Idempotency-Key to resume or await the same run; completed outcomes are retained for a non-sliding 24-hour window.
          */
         disableOrganizationSso: (input: Schemas.DisableOrganizationSsoInput, options?: RequestOptions) => invokers.raw<Schemas.DisableOrganizationSsoInput, Schemas.DisableOrganizationSsoOutput>(
             "disableOrganizationSso",
@@ -5512,57 +5819,93 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
     organizations: {
         billing: {
             /**
-             * Change plan
+             * Create an invoice payment session
              *
-             * Purchases or changes the selected project's plan for the supplied category and planCode, redeeming promotionCode when given. A 202 response means the change is pending: poll the returned operation URL and honor Retry-After until it succeeds or fails. A 200 response means the idempotency key resolved to an operation that is already terminal; inspect that result rather than assuming success from the status code alone. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. Supply both organizationId and projectId to select the project within its organization.
+             * Creates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). Pass {} to use the default return URL, or { returnUrl } to override it. Direct the customer to the returned url to complete payment.
              */
-            changePlan: (input: Schemas.ChangePlanInput, options?: RequestOptions) => invokers.raw<Schemas.ChangePlanInput, Schemas.ChangePlanOutput>(
-                "changePlan",
-                Sdk.changePlan,
-                Schemas.ChangePlanOutputSchemas,
+            createOrganizationInvoicePaymentSession: (input: Schemas.CreateOrganizationInvoicePaymentSessionInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrganizationInvoicePaymentSessionInput, Schemas.CreateOrganizationInvoicePaymentSessionOutput>(
+                "createOrganizationInvoicePaymentSession",
+                Sdk.createOrganizationInvoicePaymentSession,
+                Schemas.CreateOrganizationInvoicePaymentSessionOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * Create payment method checkout
+             * Create payment method setup session
              *
-             * Returns a hosted payment-method collection URL for the selected organization. An Idempotency-Key header is optional; completed idempotency records are retained for 24 hours from completion without sliding on retry, matching the hosted checkout session's lifetime, and later requests with the same key start a new checkout session. Complete the returned checkout flow. Receiving the URL does not mean a card has been saved; check payment-method status afterward.
+             * Creates a hosted payment-method setup session URL for adding or replacing the organization's card (no request body; redirect target is configured on the payment connection). Direct the customer to url, then check getOrganizationPaymentMethod to verify capture. Supply an optional Idempotency-Key header for safe retries.
              */
-            createOrganizationPaymentMethodCheckout: (input: Schemas.CreateOrganizationPaymentMethodCheckoutInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrganizationPaymentMethodCheckoutInput, Schemas.CreateOrganizationPaymentMethodCheckoutOutput>(
-                "createOrganizationPaymentMethodCheckout",
-                Sdk.createOrganizationPaymentMethodCheckout,
-                Schemas.CreateOrganizationPaymentMethodCheckoutOutputSchemas,
+            createOrganizationPaymentMethodSession: (input: Schemas.CreateOrganizationPaymentMethodSessionInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrganizationPaymentMethodSessionInput, Schemas.CreateOrganizationPaymentMethodSessionOutput>(
+                "createOrganizationPaymentMethodSession",
+                Sdk.createOrganizationPaymentMethodSession,
+                Schemas.CreateOrganizationPaymentMethodSessionOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * Get the project's effective billing terms
+             * Get organization billing account
              *
-             * Returns what the selected project is billed on now, per category it holds: the plan as its subscription has it, with any override applied, each fixed charge at the subscription's price and quantity, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. Supply both organizationId and projectId; the organization must pay for the project. This operation does not change billing.
+             * Returns the organization's commercial billing account status: collectionMethod (charge_automatically or send_invoice), enterprise invoice agreement terms when applicable, dunning standing, purchaseEligibility, and billing timeZone. Does not modify billing.
              */
-            getEffectiveTerms: (input: Schemas.GetEffectiveTermsInput, options?: RequestOptions) => invokers.raw<Schemas.GetEffectiveTermsInput, Schemas.GetEffectiveTermsOutput>(
-                "getEffectiveTerms",
-                Sdk.getEffectiveTerms,
-                Schemas.GetEffectiveTermsOutputSchemas,
+            getOrganizationBillingAccount: (input: Schemas.GetOrganizationBillingAccountInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationBillingAccountInput, Schemas.GetOrganizationBillingAccountOutput>(
+                "getOrganizationBillingAccount",
+                Sdk.getOrganizationBillingAccount,
+                Schemas.GetOrganizationBillingAccountOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * Get organization billing overview
+             * Get organization billing email recipients
              *
-             * Returns the selected organization’s billing subscription and entitlementsVersion. The subscription can be null. Read the returned plan, charges and entitlements to inspect organization billing; this operation does not purchase or change a plan.
+             * Returns the organization's configured billing email recipients and currently resolved email addresses. Defaults to the organization Owner when unset.
              */
-            getOrganizationBillingOverview: (input: Schemas.GetOrganizationBillingOverviewInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationBillingOverviewInput, Schemas.GetOrganizationBillingOverviewOutput>(
-                "getOrganizationBillingOverview",
-                Sdk.getOrganizationBillingOverview,
-                Schemas.GetOrganizationBillingOverviewOutputSchemas,
+            getOrganizationBillingContact: (input: Schemas.GetOrganizationBillingContactInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationBillingContactInput, Schemas.GetOrganizationBillingContactOutput>(
+                "getOrganizationBillingContact",
+                Sdk.getOrganizationBillingContact,
+                Schemas.GetOrganizationBillingContactOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get organization current billing period
+             *
+             * Returns current open billing-period charges for send_invoice organizations. Returns 404 BILLING_PERIOD_NOT_FOUND when the organization uses charge_automatically or its subscriptions do not yet share a consolidated billing period. Check getOrganizationBillingAccount for collectionMethod. Does not change billing.
+             */
+            getOrganizationBillingCurrentPeriod: (input: Schemas.GetOrganizationBillingCurrentPeriodInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationBillingCurrentPeriodInput, Schemas.GetOrganizationBillingCurrentPeriodOutput>(
+                "getOrganizationBillingCurrentPeriod",
+                Sdk.getOrganizationBillingCurrentPeriod,
+                Schemas.GetOrganizationBillingCurrentPeriodOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get organization billing details
+             *
+             * Returns the organization's invoice billing details (legal name, registration number, tax ID, address, and contact) printed under Bill to on future invoices. Unset fields are null.
+             */
+            getOrganizationBillingDetails: (input: Schemas.GetOrganizationBillingDetailsInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationBillingDetailsInput, Schemas.GetOrganizationBillingDetailsOutput>(
+                "getOrganizationBillingDetails",
+                Sdk.getOrganizationBillingDetails,
+                Schemas.GetOrganizationBillingDetailsOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get organization billing operation
+             *
+             * Returns the authoritative ADS-0004 state of an asynchronous organization billing operation (such as a one-off invoice or organization fixed-charge change). Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed.
+             */
+            getOrganizationBillingOperation: (input: Schemas.GetOrganizationBillingOperationInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationBillingOperationInput, Schemas.GetOrganizationBillingOperationOutput>(
+                "getOrganizationBillingOperation",
+                Sdk.getOrganizationBillingOperation,
+                Schemas.GetOrganizationBillingOperationOutputSchemas,
                 input,
                 options,
             ),
             /**
              * Get organization credit
              *
-             * Returns the credit the selected organization holds: on credit notes, such as the unused time of a plan an upgrade replaced or the unused days of a prorated fixed charge it released, and in its wallet: the credit Photon granted it, such as a new account's first organization's welcome credit, and any prepaid credit it bought. It offsets that organization's invoices of any kind except one-off invoices, credit notes first. Reading it does not apply or change credit.
+             * Returns the organization's available credit balance across credit notes, credit grants, and prepayments. Automatically offsets future subscription invoices. Does not change credit.
              */
             getOrganizationCredit: (input: Schemas.GetOrganizationCreditInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationCreditInput, Schemas.GetOrganizationCreditOutput>(
                 "getOrganizationCredit",
@@ -5572,9 +5915,21 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
                 options,
             ),
             /**
+             * Get an organization invoice
+             *
+             * Returns a single invoice belonging to the selected organization. Does not make a payment.
+             */
+            getOrganizationInvoice: (input: Schemas.GetOrganizationInvoiceInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationInvoiceInput, Schemas.GetOrganizationInvoiceOutput>(
+                "getOrganizationInvoice",
+                Sdk.getOrganizationInvoice,
+                Schemas.GetOrganizationInvoiceOutputSchemas,
+                input,
+                options,
+            ),
+            /**
              * Get organization payment method
              *
-             * Reports whether the selected organization has a card on file, its documented payment-method metadata, whether a purchase needs a card first (purchaseRefusal), and how it pays: by card, or by invoice on its contract's terms (agreement). Reading this endpoint does not collect a new card or create a checkout session.
+             * Returns whether the selected organization has a default card on file and its non-sensitive card metadata. For collectionMethod, enterprise contract terms, standing, and purchase eligibility, call getOrganizationBillingAccount.
              */
             getOrganizationPaymentMethod: (input: Schemas.GetOrganizationPaymentMethodInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationPaymentMethodInput, Schemas.GetOrganizationPaymentMethodOutput>(
                 "getOrganizationPaymentMethod",
@@ -5584,62 +5939,86 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
                 options,
             ),
             /**
-             * Get the organization's effective billing terms
+             * Get organization subscription
              *
-             * Returns what the selected organization is billed on now on its own subscription, such as SSO and 10DLC campaigns: the plan as the subscription has it, with any override applied, each fixed charge at the subscription's price and the quantity the organization holds, and resolved entitlements; where the plan comes from; how invoices are paid; the current period and next billing date; and any downgrade or cancellation waiting for the period end. subscription has a project subscription's terms without its category, and is null when the organization holds none. Project subscriptions are read per project. This operation does not change billing.
+             * Returns authoritative live state for the organization's own subscription, including plan details, overrides, held fixed charges, coupons, billing period, scheduled plan changes, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the organization holds no subscription. Does not change plans.
              */
-            getOrganizationTerms: (input: Schemas.GetOrganizationTermsInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationTermsInput, Schemas.GetOrganizationTermsOutput>(
-                "getOrganizationTerms",
-                Sdk.getOrganizationTerms,
-                Schemas.GetOrganizationTermsOutputSchemas,
+            getOrganizationSubscription: (input: Schemas.GetOrganizationSubscriptionInput, options?: RequestOptions) => invokers.raw<Schemas.GetOrganizationSubscriptionInput, Schemas.GetOrganizationSubscriptionOutput>(
+                "getOrganizationSubscription",
+                Sdk.getOrganizationSubscription,
+                Schemas.GetOrganizationSubscriptionOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * List credit activity
+             * List organization credit transactions
              *
-             * Returns one page of how the selected organization's credit balance changed, newest first: credit notes issued and credit granted, credit applied to invoices, credit restored when the change an invoice paid for never applied, and credit voided. Each entry names the credit note (none for granted credit), the invoice when there is one, and the charge and subscription the credit note credits, or that the credit was a grant. Pass nextPageToken as pageToken to read further. This operation does not change billing.
+             * Lists the organization's credit balance transactions, newest first, including credit notes issued, credit grants, invoice applications, restorations, and voids. Pass nextPageToken as pageToken to paginate. The ledger is append-only and read as a list: a transaction has no id and no route of its own, and a transaction recorded between two page reads can repeat the last row of the earlier page.
              */
-            listCreditActivity: (input: Schemas.ListCreditActivityInput, options?: RequestOptions) => invokers.raw<Schemas.ListCreditActivityInput, Schemas.ListCreditActivityOutput>(
-                "listCreditActivity",
-                Sdk.listCreditActivity,
-                Schemas.ListCreditActivityOutputSchemas,
+            listOrganizationCreditTransactions: (input: Schemas.ListOrganizationCreditTransactionsInput, options?: RequestOptions) => invokers.raw<Schemas.ListOrganizationCreditTransactionsInput, Schemas.ListOrganizationCreditTransactionsOutput>(
+                "listOrganizationCreditTransactions",
+                Sdk.listOrganizationCreditTransactions,
+                Schemas.ListOrganizationCreditTransactionsOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * List invoices
+             * List organization invoices
              *
-             * Returns one page of the selected organization's invoices, newest first: every invoice issued to it with a nonzero total or actual charges, including charges fully paid by credit; drafts and empty invoices are excluded. Each names what it charged the organization's own subscription and each project. Pass subject to list only the invoices that charge the organization itself or one of its projects, and nextPageToken as pageToken to read further. Listing invoices does not make a payment or modify a subscription.
+             * Lists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, and nextPageToken as pageToken to paginate. Does not make a payment.
              */
-            listInvoices: (input: Schemas.ListInvoicesInput, options?: RequestOptions) => invokers.raw<Schemas.ListInvoicesInput, Schemas.ListInvoicesOutput>(
-                "listInvoices",
-                Sdk.listInvoices,
-                Schemas.ListInvoicesOutputSchemas,
+            listOrganizationInvoices: (input: Schemas.ListOrganizationInvoicesInput, options?: RequestOptions) => invokers.raw<Schemas.ListOrganizationInvoicesInput, Schemas.ListOrganizationInvoicesOutput>(
+                "listOrganizationInvoices",
+                Sdk.listOrganizationInvoices,
+                Schemas.ListOrganizationInvoicesOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * List organization payment actions
+             *
+             * Returns the selected organization's payments waiting on the customer's authentication (3DS), newest first, with what each pays for: a pending plan change, fixed-charge increase or one-off invoice, or an invoice such as a renewal. A plan change is not invoiced until it is paid, so its payment has no invoice number yet. Pass subject to list only the payments for the organization itself or one of its projects, and nextPageToken as pageToken to paginate. Pay an invoice to complete its payment; listing makes no payment.
+             */
+            listOrganizationPaymentActions: (input: Schemas.ListOrganizationPaymentActionsInput, options?: RequestOptions) => invokers.raw<Schemas.ListOrganizationPaymentActionsInput, Schemas.ListOrganizationPaymentActionsOutput>(
+                "listOrganizationPaymentActions",
+                Sdk.listOrganizationPaymentActions,
+                Schemas.ListOrganizationPaymentActionsOutputSchemas,
                 input,
                 options,
             ),
             /**
              * Preview an organization billing change
              *
-             * Previews a fixed-charge quantity change on the selected organization's own subscription, such as SSO. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives.
+             * Previews a fixed-charge quantity change on the organization's own subscription (such as SSO or 10DLC), returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Actual fixed-charge units are purchased or released via their owning product APIs. Including promotionCode requires billing:manage. Does not change billing.
              */
-            previewOrganizationChange: (input: Schemas.PreviewOrganizationChangeInput, options?: RequestOptions) => invokers.raw<Schemas.PreviewOrganizationChangeInput, Schemas.PreviewOrganizationChangeOutput>(
-                "previewOrganizationChange",
-                Sdk.previewOrganizationChange,
-                Schemas.PreviewOrganizationChangeOutputSchemas,
+            previewOrganizationBillingChange: (input: Schemas.PreviewOrganizationBillingChangeInput, options?: RequestOptions) => invokers.raw<Schemas.PreviewOrganizationBillingChangeInput, Schemas.PreviewOrganizationBillingChangeOutput>(
+                "previewOrganizationBillingChange",
+                Sdk.previewOrganizationBillingChange,
+                Schemas.PreviewOrganizationBillingChangeOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * Preview a project billing change
+             * Set organization billing email recipients
              *
-             * Previews a change on the selected project's subscription in the supplied category: a fixed-charge quantity change, or a plan change with the held fixed charges it carries over. Prices the change by the billing engine exactly as making it would bill it now: dueNow is that invoice, with taxes and the payer's credits applied. A purchase bills each unit it adds, even after a release this period. A release bills nothing; releasing a prorated charge credits its unused days to the organization's credit. dueLater is what the change leads to that is billed later instead, upcomingInvoices what the subscription it leaves bills in the following periods, and nextCharge the first of them. This operation does not change billing. An upgrade bills the replaced plan's usage to date and the new plan from now, less the replaced plan's unused time; a downgrade, or choosing the held plan again, bills nothing now; change says when it applies and which held fixed charges the target does not sell: released first for a change that applies now, released with a downgrade when it applies. additions quotes what is added once an upgrade applies, each billed when it is added, in dueLater and outside dueNow. promotionCode previews a code as the purchase redeems it, and needs billing:manage; a refused code answers PROMOTION_CODE_REJECTED with the reason a refused purchase gives. Supply both organizationId and projectId; the organization must pay for the project.
+             * Replaces the organization's billing email recipients. Each item is discriminated by type (account or email). Pass an empty list to restore the default (the Owner).
              */
-            previewProjectChange: (input: Schemas.PreviewProjectChangeInput, options?: RequestOptions) => invokers.raw<Schemas.PreviewProjectChangeInput, Schemas.PreviewProjectChangeOutput>(
-                "previewProjectChange",
-                Sdk.previewProjectChange,
-                Schemas.PreviewProjectChangeOutputSchemas,
+            setOrganizationBillingContact: (input: Schemas.SetOrganizationBillingContactInput, options?: RequestOptions) => invokers.raw<Schemas.SetOrganizationBillingContactInput, Schemas.SetOrganizationBillingContactOutput>(
+                "setOrganizationBillingContact",
+                Sdk.setOrganizationBillingContact,
+                Schemas.SetOrganizationBillingContactOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Update organization billing details
+             *
+             * Partially updates the organization's billing details printed on future invoices. Omitted fields remain unchanged; null or empty string clears a field. Previously issued invoice PDFs are unchanged.
+             */
+            updateOrganizationBillingDetails: (input: Schemas.UpdateOrganizationBillingDetailsInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateOrganizationBillingDetailsInput, Schemas.UpdateOrganizationBillingDetailsOutput>(
+                "updateOrganizationBillingDetails",
+                Sdk.updateOrganizationBillingDetails,
+                Schemas.UpdateOrganizationBillingDetailsOutputSchemas,
                 input,
                 options,
             ),
@@ -5648,7 +6027,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Check project slug availability
              *
-             * Reports whether createProject would accept `slug` right now. Advisory: only the create itself allocates, so a caller must still handle SLUG_TAKEN. A malformed slug is rejected on shape; a reserved slug, a slug held by an active project, and a slug retired with a deleted project each answer `available: false` with a reason.
+             * Reports whether createProject or updateProject would accept `slug` right now. Advisory: only the write itself takes the slug, so a caller must still handle SLUG_TAKEN. A slug they would refuse on shape, including one under 3 characters, is rejected with 422; a reserved slug and one a live project holds answer `available: false` with a reason. A deleted project's slug is available. A caller without a slug of its own omits it from createProject instead.
              */
             checkProjectSlugAvailability: (input: Schemas.CheckProjectSlugAvailabilityInput, options?: RequestOptions) => invokers.raw<Schemas.CheckProjectSlugAvailabilityInput, Schemas.CheckProjectSlugAvailabilityOutput>(
                 "checkProjectSlugAvailability",
@@ -5672,7 +6051,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Create project
              *
-             * Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The caller-selected slug is immutable, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by any active or deleted project. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
+             * Creates in the authorized organization. In addition to account credentials, explicitly granted Service Identity API keys and M2M tokens may create projects. Project API keys cannot create projects. Caller identity and credential evidence come only from the trusted authorization context. The slug is optional: without one, it is derived from name, with a short suffix when that is taken. A sent slug is stored exactly as sent, must be 3 to 63 lowercase ASCII alphanumerics separated by single hyphens, and cannot be reserved or held by another live project. Either way it is globally unique among live projects, and updateProject can change it later. Completed Idempotency-Key outcomes are retained for a non-sliding 24-hour window.
              */
             create: (input: Schemas.CreateProjectInput, options?: RequestOptions) => invokers.raw<Schemas.CreateProjectInput, Schemas.CreateProjectOutput>(
                 "createProject",
@@ -5709,7 +6088,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Accept an invitation to all organization projects
          *
-         * Accepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header.
+         * Accepts an invitation by its token and adds the signed-in account to the organization with the invited role. An existing member keeps their role, except a Viewer who joined through SSO just-in-time provisioning and whose role has never been changed, who takes the invited role; a removed member can rejoin only with an invitation created after the removal, else 409. The account's verified email must match the invited address, the invitation must be pending and unexpired, and its inviter must still be an Owner or Admin; in an organization that requires SSO it returns 403, because the invitee joins by signing in through that SSO instead. Call it with account credentials acting as the account itself and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         acceptOrganizationInvitation: (input: Schemas.AcceptOrganizationInvitationInput, options?: RequestOptions) => invokers.raw<Schemas.AcceptOrganizationInvitationInput, Schemas.AcceptOrganizationInvitationOutput>(
             "acceptOrganizationInvitation",
@@ -5721,7 +6100,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Cancel the SSO subscription
          *
-         * Cancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header.
+         * Cancels the organization's SSO subscription at once, but only after SSO has been turned off: while SSO is still required it returns 409. The unused days become organization credit, and SSO setup closes. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         cancelSsoSubscription: (input: Schemas.CancelSsoSubscriptionInput, options?: RequestOptions) => invokers.raw<Schemas.CancelSsoSubscriptionInput, Schemas.CancelSsoSubscriptionOutput>(
             "cancelSsoSubscription",
@@ -5745,7 +6124,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Delete organization
          *
-         * Deletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO) and the required Idempotency-Key header.
+         * Deletes the organization: it leaves normal access when the call returns 204, and Photon then releases its app installations, registrations and billing subscriptions in the background. It cannot be undone and needs no active projects, nothing owed, and the expectedVersion from checkOrganizationDeletion; a blocked or stale request returns 409. Only the Owner can call it, with account credentials (in an organization that requires SSO, a session signed in through SSO).
          */
         closeOrganization: (input: Schemas.CloseOrganizationInput, options?: RequestOptions) => invokers.raw<Schemas.CloseOrganizationInput, Schemas.CloseOrganizationOutput>(
             "closeOrganization",
@@ -5757,7 +6136,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Commit an organization avatar
          *
-         * Sets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Sets the organization's avatar to an image uploaded with createOrganizationAvatarUpload, after checking its size, type and contents, and discards the previous avatar; an invalid or expired upload is rejected. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         commitOrganizationAvatar: (input: Schemas.CommitOrganizationAvatarInput, options?: RequestOptions) => invokers.raw<Schemas.CommitOrganizationAvatarInput, Schemas.CommitOrganizationAvatarOutput>(
             "commitOrganizationAvatar",
@@ -5769,7 +6148,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create an organization
          *
-         * Creates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and supply the required Idempotency-Key header; an account that is closing gets 409.
+         * Creates an organization with the supplied name and makes the calling account its Owner; SSO and just-in-time provisioning start disabled. Billing is set up after the response, so the 201 body has no billingInitialization; read it from getOrganization or listOrganizations to follow the setup. Call it with account credentials acting as the account itself and an optional Idempotency-Key header; an account that is closing gets 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createOrganization: (input: Schemas.CreateOrganizationInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrganizationInput, Schemas.CreateOrganizationOutput>(
             "createOrganization",
@@ -5793,7 +6172,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Invite a Member or Viewer to all organization projects
          *
-         * Invites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and the required Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429.
+         * Invites an email address to the organization as a Member or Viewer and emails it a link that stays valid for 7 days; the Admin and Owner roles can't be invited. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Inviting an address that has a pending invitation for the same role resends it and a different role returns 409, while sending too often (twice within a minute, more than 30 an hour or 100 pending per organization) returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createOrganizationInvitation: (input: Schemas.CreateOrganizationInvitationInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrganizationInvitationInput, Schemas.CreateOrganizationInvitationOutput>(
             "createOrganizationInvitation",
@@ -5805,7 +6184,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create an organization OAuth client
          *
-         * Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same UUID Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application.
+         * Creates a third-party OAuth application with its first secret, which the 201 answer returns once as `secret`. Store it securely: it cannot be read again. Retrying with the same Idempotency-Key answers 200 with the same application and `secret: null`; without a key, a retry creates another application. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or create a new application. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createOrganizationOauthClient: (input: Schemas.CreateOrganizationOauthClientInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrganizationOauthClientInput, Schemas.CreateOrganizationOauthClientOutput>(
             "createOrganizationOauthClient",
@@ -5817,7 +6196,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create an organization Service Identity
          *
-         * Creates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and the required Idempotency-Key header.
+         * Creates an active Service Identity, a machine identity owned by the organization, with a name and a non-empty set of permissions from listServiceIdentityPermissions; it starts with no credentials. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createServiceIdentity: (input: Schemas.CreateServiceIdentityInput, options?: RequestOptions) => invokers.raw<Schemas.CreateServiceIdentityInput, Schemas.CreateServiceIdentityOutput>(
             "createServiceIdentity",
@@ -5829,7 +6208,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create a Service Identity API key
          *
-         * Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+         * Creates an API key for an active Service Identity that no app installation manages; the key acts with the identity's current permissions. The 201 answer returns the key once as `secret`. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the key again, so a client that lost the 201 answer must delete it and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createServiceIdentityApiKey: (input: Schemas.CreateServiceIdentityApiKeyInput, options?: RequestOptions) => invokers.raw<Schemas.CreateServiceIdentityApiKeyInput, Schemas.CreateServiceIdentityApiKeyOutput>(
             "createServiceIdentityApiKey",
@@ -5841,7 +6220,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create a Service Identity M2M client
          *
-         * Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same UUID Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials.
+         * Creates an M2M client for an active Service Identity that no app installation manages: its own `clientId` and a secret, returned once as `secret`, to exchange for access tokens by client credentials. Retrying with the same Idempotency-Key answers 200 with `secret: null`; without a key, a retry creates another. A replay never returns the secret again, so a client that lost the 201 answer must rotate the secret or delete the client and create a new one. expectedIdentityVersion must match the identity's current version, else 409. Owners and Admins can call it with account credentials. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         createServiceIdentityM2MClient: (input: Schemas.CreateServiceIdentityM2MClientInput, options?: RequestOptions) => invokers.raw<Schemas.CreateServiceIdentityM2MClientInput, Schemas.CreateServiceIdentityM2MClientOutput>(
             "createServiceIdentityM2MClient",
@@ -6009,7 +6388,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Leave an organization; Owners must transfer or close first
          *
-         * Removes the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Removes the authenticated account's own membership. Nothing is revoked: the account's sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials it created keep working until they are revoked. Any member except the Owner can call it, with account credentials or an OAuth grant for this organization with the organization:read scope; the Owner gets 409 and must transfer ownership or delete the organization first. Send the caller's own membership version as expectedVersion, because a stale version returns 409, and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         leaveOrganization: (input: Schemas.LeaveOrganizationInput, options?: RequestOptions) => invokers.raw<Schemas.LeaveOrganizationInput, Schemas.LeaveOrganizationOutput>(
             "leaveOrganization",
@@ -6021,7 +6400,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List pending organization invitations
          *
-         * Lists the organization's pending, unexpired invitations, newest first, in one unpaginated response; accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials.
+         * Lists the organization's pending, unexpired invitations, newest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Accepted, revoked and expired invitations are left out, and invitation links are never returned. Owners and Admins can call it with account credentials.
          */
         listOrganizationInvitations: (input: Schemas.ListOrganizationInvitationsInput, options?: RequestOptions) => invokers.raw<Schemas.ListOrganizationInvitationsInput, Schemas.ListOrganizationInvitationsOutput>(
             "listOrganizationInvitations",
@@ -6033,7 +6412,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List current organization members
          *
-         * Lists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. The list is not paginated.
+         * Lists the organization's active members, ordered by account ID, with each member's role, membership version and account profile (name, email and picture); a member whose account is missing or deleted has a null profile. Any member can call it with account credentials, or with an OAuth grant for this organization that has the organization:read scope. It returns one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page.
          */
         listOrganizationMembers: (input: Schemas.ListOrganizationMembersInput, options?: RequestOptions) => invokers.raw<Schemas.ListOrganizationMembersInput, Schemas.ListOrganizationMembersOutput>(
             "listOrganizationMembers",
@@ -6057,7 +6436,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List organizations
          *
-         * Lists the active organizations the authenticated account belongs to, oldest first, in one unpaginated response; ownedOrganizationIds marks the ones it owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused.
+         * Lists the active organizations the authenticated account belongs to, oldest first, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. ownedOrganizationIds marks the organizations on the page that the account owns. Call it with account credentials acting as the account itself; OAuth grants and Service Identities are refused.
          */
         listOrganizations: (input: Schemas.ListOrganizationsInput = {}, options?: RequestOptions) => invokers.raw<Schemas.ListOrganizationsInput, Schemas.ListOrganizationsOutput>(
             "listOrganizations",
@@ -6069,7 +6448,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List organization Service Identities
          *
-         * Lists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, in one unpaginated response. Any member can call it with account credentials. It returns identity metadata only, never credentials.
+         * Lists every Service Identity in the organization, oldest first, including disabled ones and those managed by app installations, one page at a time: pageSize sets the page size, and nextPageToken, sent back as pageToken, reads the next page. Any member can call it with account credentials. It returns identity metadata only, never credentials.
          */
         listServiceIdentities: (input: Schemas.ListServiceIdentitiesInput, options?: RequestOptions) => invokers.raw<Schemas.ListServiceIdentitiesInput, Schemas.ListServiceIdentitiesOutput>(
             "listServiceIdentities",
@@ -6105,7 +6484,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List brands
          *
-         * Lists the selected organization's 10DLC brands as a cursor-paginated page. Use status to filter the result and pageSize and pageToken to navigate it. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration.
+         * Lists the selected organization's 10DLC brands, a page at a time. Use status to filter the result, and pageSize and pageToken to page through it: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration.
          */
         listTenDlcBrands: (input: Schemas.ListTenDlcBrandsInput, options?: RequestOptions) => invokers.raw<Schemas.ListTenDlcBrandsInput, Schemas.ListTenDlcBrandsOutput>(
             "listTenDlcBrands",
@@ -6129,7 +6508,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List campaigns
          *
-         * Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases and navigate the cursor-paginated result using cursor and limit. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
+         * Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases, and use pageSize and pageToken to page through the result: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration.
          */
         listTenDlcCampaigns: (input: Schemas.ListTenDlcCampaignsInput, options?: RequestOptions) => invokers.raw<Schemas.ListTenDlcCampaignsInput, Schemas.ListTenDlcCampaignsOutput>(
             "listTenDlcCampaigns",
@@ -6165,7 +6544,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Remove an organization avatar
          *
-         * Removes the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Removes the organization's custom avatar, so avatarUrl becomes null, and returns the organization with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409.
          */
         removeOrganizationAvatar: (input: Schemas.RemoveOrganizationAvatarInput, options?: RequestOptions) => invokers.raw<Schemas.RemoveOrganizationAvatarInput, Schemas.RemoveOrganizationAvatarOutput>(
             "removeOrganizationAvatar",
@@ -6177,7 +6556,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Remove a member from the organization
          *
-         * Removes an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Removes an active member from the organization. Nothing is revoked: their sessions, OAuth grants and Account Service Keys stop being accepted for the organization and its projects shortly after the call, and project API keys and Service Identity credentials they created or hold keep working until an Owner or Admin revokes them. Owners and Admins can call it with account credentials, but only the Owner can remove an Admin, and neither the Owner nor the caller can be removed here (409; leave with leaveOrganization). Send the member's current membership version as expectedVersion, because a stale version returns 409.
          */
         removeOrganizationMember: (input: Schemas.RemoveOrganizationMemberInput, options?: RequestOptions) => invokers.raw<Schemas.RemoveOrganizationMemberInput, Schemas.RemoveOrganizationMemberOutput>(
             "removeOrganizationMember",
@@ -6189,7 +6568,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Resend an organization invitation
          *
-         * Emails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and the required Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429.
+         * Emails a pending invitation again with the same link and restarts its 7-day expiry. Owners and Admins can call it with account credentials and an optional Idempotency-Key header. An expired, revoked or accepted invitation returns 409, and a resend within 60 seconds of the last send, or past the organization's 30 sends an hour, returns 429. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         resendOrganizationInvitation: (input: Schemas.ResendOrganizationInvitationInput, options?: RequestOptions) => invokers.raw<Schemas.ResendOrganizationInvitationInput, Schemas.ResendOrganizationInvitationOutput>(
             "resendOrganizationInvitation",
@@ -6201,7 +6580,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Resubmit a rejected campaign
          *
-         * Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body and Idempotency-Key.
+         * Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key.
          */
         resubmitTenDlcCampaign: (input: Schemas.ResubmitTenDlcCampaignInput, options?: RequestOptions) => invokers.raw<Schemas.ResubmitTenDlcCampaignInput, Schemas.ResubmitTenDlcCampaignOutput>(
             "resubmitTenDlcCampaign",
@@ -6213,7 +6592,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Revoke an organization invitation
          *
-         * Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and the required Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds.
+         * Revokes an invitation so its link can no longer be previewed or accepted; no email is sent, and an accepted invitation can't be revoked (409). Owners and Admins can call it with account credentials and an optional Idempotency-Key header. Revoking an invitation that is already revoked or expired succeeds. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         revokeOrganizationInvitation: (input: Schemas.RevokeOrganizationInvitationInput, options?: RequestOptions) => invokers.raw<Schemas.RevokeOrganizationInvitationInput, Schemas.RevokeOrganizationInvitationOutput>(
             "revokeOrganizationInvitation",
@@ -6249,7 +6628,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Rotate an organization OAuth client's secret
          *
-         * Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced.
+         * Gives the application a new secret, returned once as `secret`. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         rotateOrganizationOauthClientSecret: (input: Schemas.RotateOrganizationOauthClientSecretInput, options?: RequestOptions) => invokers.raw<Schemas.RotateOrganizationOauthClientSecretInput, Schemas.RotateOrganizationOauthClientSecretOutput>(
             "rotateOrganizationOauthClientSecret",
@@ -6261,7 +6640,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Rotate a Service Identity M2M client's secret
          *
-         * Gives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send a UUID Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key rotates again and ends the secret it replaced. An API key answers 409.
+         * Gives an M2M client a new secret, returned once as `secret`, and keeps its client ID. The current one becomes the previous secret and keeps working for `expirePreviousSecretIn` seconds; a previous secret that still works ends at once. Send an Idempotency-Key and keep it across retries: a retry answers `secret: null`, while a new key or unkeyed retry rotates again and ends the secret it replaced. An API key answers 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         rotateServiceIdentityCredentialSecret: (input: Schemas.RotateServiceIdentityCredentialSecretInput, options?: RequestOptions) => invokers.raw<Schemas.RotateServiceIdentityCredentialSecretInput, Schemas.RotateServiceIdentityCredentialSecretOutput>(
             "rotateServiceIdentityCredentialSecret",
@@ -6273,7 +6652,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Subscribe to organization SSO
          *
-         * Starts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and the required Idempotency-Key header.
+         * Starts the organization's SSO subscription, billed monthly in advance and prorated. Send the current quote from getSsoSubscription as expectedAmount, expectedCurrency and expectedCurrentPeriodEnd, because a changed price returns 409; the 202 means the request was accepted, and the charge and its outcome then show in the subscription's state. Only Owners and Admins can call it, with account credentials and an optional Idempotency-Key header. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         subscribeSso: (input: Schemas.SubscribeSsoInput, options?: RequestOptions) => invokers.raw<Schemas.SubscribeSsoInput, Schemas.SubscribeSsoOutput>(
             "subscribeSso",
@@ -6285,7 +6664,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Transfer organization ownership to an existing member
          *
-         * Makes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and the required Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409.
+         * Makes another active member the Owner and turns the current Owner into a Member. Only the Owner can call it, with account credentials and an optional Idempotency-Key header. Send the organization's current version, not a membership version, as expectedVersion; a stale version or naming yourself returns 409. Completed outcomes are kept for each Idempotency-Key for at least 24 hours from completion and not extended by retries.
          */
         transferOrganizationOwnership: (input: Schemas.TransferOrganizationOwnershipInput, options?: RequestOptions) => invokers.raw<Schemas.TransferOrganizationOwnershipInput, Schemas.TransferOrganizationOwnershipOutput>(
             "transferOrganizationOwnership",
@@ -6309,7 +6688,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Change organization name
          *
-         * Renames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Renames the organization and returns it with its new version. Owners and Admins can call it with account credentials. Send the current version as expectedVersion, because a stale version returns 409.
          */
         updateOrganization: (input: Schemas.UpdateOrganizationInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateOrganizationInput, Schemas.UpdateOrganizationOutput>(
             "updateOrganization",
@@ -6321,7 +6700,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Change an organization member's role across all projects
          *
-         * Changes an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Changes an active member's role to admin, member or viewer. Owners and Admins can call it with account credentials, but only the Owner can make someone an Admin or change an Admin's role, and nobody can change the Owner's role or their own here (409). Send the member's current membership version as expectedVersion, because a stale version returns 409.
          */
         updateOrganizationMemberRole: (input: Schemas.UpdateOrganizationMemberRoleInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateOrganizationMemberRoleInput, Schemas.UpdateOrganizationMemberRoleOutput>(
             "updateOrganizationMemberRole",
@@ -6345,7 +6724,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update a Service Identity
          *
-         * Changes a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+         * Changes a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409.
          */
         updateServiceIdentity: (input: Schemas.UpdateServiceIdentityInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateServiceIdentityInput, Schemas.UpdateServiceIdentityOutput>(
             "updateServiceIdentity",
@@ -6357,7 +6736,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Correct a brand
          *
-         * Updates a brand. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
+         * Updates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
          */
         updateTenDlcBrand: (input: Schemas.UpdateTenDlcBrandInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateTenDlcBrandInput, Schemas.UpdateTenDlcBrandOutput>(
             "updateTenDlcBrand",
@@ -6369,7 +6748,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update a campaign
          *
-         * Updates campaign fields selected by updateMask, guarded by etag. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.
+         * Updates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.
          */
         updateTenDlcCampaign: (input: Schemas.UpdateTenDlcCampaignInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateTenDlcCampaignInput, Schemas.UpdateTenDlcCampaignOutput>(
             "updateTenDlcCampaign",
@@ -6456,35 +6835,71 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         },
         billing: {
             /**
-             * Get billing operation
+             * Change a project subscription's plan
              *
-             * Returns the authoritative state of a billing operation belonging to the selected project. Use it to recover or poll a plan-change request until the operation reaches success or failure. An accepted request is not evidence that the plan change has completed.
+             * Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry.
              */
-            getOperation: (input: Schemas.GetBillingOperationInput, options?: RequestOptions) => invokers.raw<Schemas.GetBillingOperationInput, Schemas.GetBillingOperationOutput>(
-                "getBillingOperation",
-                Sdk.getBillingOperation,
-                Schemas.GetBillingOperationOutputSchemas,
+            changeProjectSubscriptionPlan: (input: Schemas.ChangeProjectSubscriptionPlanInput, options?: RequestOptions) => invokers.raw<Schemas.ChangeProjectSubscriptionPlanInput, Schemas.ChangeProjectSubscriptionPlanOutput>(
+                "changeProjectSubscriptionPlan",
+                Sdk.changeProjectSubscriptionPlan,
+                Schemas.ChangeProjectSubscriptionPlanOutputSchemas,
                 input,
                 options,
             ),
             /**
-             * Get project billing overview
+             * Get a billing plan
              *
-             * Returns the selected project's plan information, entitlements and current billing-period usage. This operation reads project billing state; it does not change plans or the payer's payment method. Organization-level plans are available through the organization billing overview.
+             * Returns a single published billing plan by its id. No authentication is required. Reading the catalog does not change billing.
              */
-            getOverview: (input: Schemas.GetBillingOverviewInput, options?: RequestOptions) => invokers.raw<Schemas.GetBillingOverviewInput, Schemas.GetBillingOverviewOutput>(
-                "getBillingOverview",
-                Sdk.getBillingOverview,
-                Schemas.GetBillingOverviewOutputSchemas,
+            getBillingPlan: (input: Schemas.GetBillingPlanInput, options?: RequestOptions) => invokers.raw<Schemas.GetBillingPlanInput, Schemas.GetBillingPlanOutput>(
+                "getBillingPlan",
+                Sdk.getBillingPlan,
+                Schemas.GetBillingPlanOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get project billing operation
+             *
+             * Returns the authoritative ADS-0004 state of an asynchronous project billing operation. Poll while status is pending or requires_action (honoring Retry-After) until succeeded or failed.
+             */
+            getProjectBillingOperation: (input: Schemas.GetProjectBillingOperationInput, options?: RequestOptions) => invokers.raw<Schemas.GetProjectBillingOperationInput, Schemas.GetProjectBillingOperationOutput>(
+                "getProjectBillingOperation",
+                Sdk.getProjectBillingOperation,
+                Schemas.GetProjectBillingOperationOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get project billing usage
+             *
+             * Returns the current billing-period metered usage of each subscription the project holds: its period, accrued cost, and usage per metric. Optionally filter by category. Requires project:read_usage. Does not modify billing.
+             */
+            getProjectBillingUsage: (input: Schemas.GetProjectBillingUsageInput, options?: RequestOptions) => invokers.raw<Schemas.GetProjectBillingUsageInput, Schemas.GetProjectBillingUsageOutput>(
+                "getProjectBillingUsage",
+                Sdk.getProjectBillingUsage,
+                Schemas.GetProjectBillingUsageOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get a project subscription
+             *
+             * Returns the authoritative live state of one of the project's subscriptions: the summary fields plus active plan terms, overrides, held fixed charges, coupons, billing period, and timeZone. Returns 404 SUBSCRIPTION_NOT_FOUND when the project holds no such subscription. Requires project:read_billing.
+             */
+            getProjectSubscription: (input: Schemas.GetProjectSubscriptionInput, options?: RequestOptions) => invokers.raw<Schemas.GetProjectSubscriptionInput, Schemas.GetProjectSubscriptionOutput>(
+                "getProjectSubscription",
+                Sdk.getProjectSubscription,
+                Schemas.GetProjectSubscriptionOutputSchemas,
                 input,
                 options,
             ),
             /**
              * List billing plans
              *
-             * Lists the billing plan catalog, grouped by their public plan-metadata type. Use the returned plan information when choosing the category and planCode for a plan change. The catalog is the same for every project, and reading it does not purchase a plan.
+             * Lists published public billing plans. Optionally filter by category. No authentication is required. Reading the catalog does not change billing.
              */
-            listBillingPlans: (input: Schemas.ListBillingPlansInput, options?: RequestOptions) => invokers.raw<Schemas.ListBillingPlansInput, Schemas.ListBillingPlansOutput>(
+            listBillingPlans: (input: Schemas.ListBillingPlansInput = {}, options?: RequestOptions) => invokers.raw<Schemas.ListBillingPlansInput, Schemas.ListBillingPlansOutput>(
                 "listBillingPlans",
                 Sdk.listBillingPlans,
                 Schemas.ListBillingPlansOutputSchemas,
@@ -6494,12 +6909,24 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * List project subscriptions
              *
-             * Lists the plan each of the selected project's categories holds, with its price and the payer's standing. It suits showing a project's plan wherever projects are listed; the billing overview adds billing periods, fixed charges, entitlements and usage.
+             * Lists a summary of each subscription the project holds, from low-latency snapshots: the plan held, the feature entitlements in effect, the payer's standing, and a scheduled plan change. For pricing, held fixed charges, coupons, and the billing period, read the subscription by id with getProjectSubscription. Requires project:read_usage.
              */
             listProjectSubscriptions: (input: Schemas.ListProjectSubscriptionsInput, options?: RequestOptions) => invokers.raw<Schemas.ListProjectSubscriptionsInput, Schemas.ListProjectSubscriptionsOutput>(
                 "listProjectSubscriptions",
                 Sdk.listProjectSubscriptions,
                 Schemas.ListProjectSubscriptionsOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Preview a project billing change
+             *
+             * Previews a plan change (type: plan_change) or fixed-charge quantity change (type: fixed_charge) on one of the project's subscriptions, named by subscriptionId, returning simulated dueNow, dueLater, upcomingInvoices, and nextCharge. Execute plan changes with changeProjectSubscriptionPlan; fixed-charge units (such as dedicated lines and phone numbers) are purchased or released via their owning product APIs. Including promotionCode requires project:manage_billing. Does not modify billing.
+             */
+            previewProjectBillingChange: (input: Schemas.PreviewProjectBillingChangeInput, options?: RequestOptions) => invokers.raw<Schemas.PreviewProjectBillingChangeInput, Schemas.PreviewProjectBillingChangeOutput>(
+                "previewProjectBillingChange",
+                Sdk.previewProjectBillingChange,
+                Schemas.PreviewProjectBillingChangeOutputSchemas,
                 input,
                 options,
             ),
@@ -6728,7 +7155,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Delete Voice inbound configuration
              *
-             * Removes a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Requires platforms:write bound to the path project.
+             * Removes a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Removing a destination that is already absent changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
              */
             deleteVoiceProfileInbound: (input: Schemas.DeleteVoiceProfileInboundInput, options?: RequestOptions) => invokers.raw<Schemas.DeleteVoiceProfileInboundInput, Schemas.DeleteVoiceProfileInboundOutput>(
                 "deleteVoiceProfileInbound",
@@ -7136,7 +7563,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Replace Voice inbound configuration
              *
-             * Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. Requires platforms:write bound to the path project.
+             * Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
              */
             replaceVoiceProfileInbound: (input: Schemas.ReplaceVoiceProfileInboundInput, options?: RequestOptions) => invokers.raw<Schemas.ReplaceVoiceProfileInboundInput, Schemas.ReplaceVoiceProfileInboundOutput>(
                 "replaceVoiceProfileInbound",
@@ -7208,7 +7635,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             /**
              * Update Voice inbound configuration
              *
-             * Updates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. Requires platforms:write bound to the path project.
+             * Updates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. A request whose fields all match what is stored changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
              */
             updateVoiceProfileInbound: (input: Schemas.UpdateVoiceProfileInboundInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateVoiceProfileInboundInput, Schemas.UpdateVoiceProfileInboundOutput>(
                 "updateVoiceProfileInbound",
@@ -7399,6 +7826,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Get the Events SQL schema
+         *
+         * Returns the SQL schema of the change history tables (message_events, space_events, user_events, call_events), supported queries, and limits for the selected API version.
+         */
+        getEventQuerySchema: (input: Schemas.GetEventQuerySchemaInput, options?: RequestOptions) => invokers.raw<Schemas.GetEventQuerySchemaInput, Schemas.GetEventQuerySchemaOutput>(
+            "getEventQuerySchema",
+            Sdk.getEventQuerySchema,
+            Schemas.GetEventQuerySchemaOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Get a Message
          *
          * Returns one stored Message by canonical Photon Message ID on any supported contract platform. The globally unique Message ID is resolved within the authorized Project. Unsupported platform Messages are outside this collection and return MESSAGE_NOT_FOUND.
@@ -7411,26 +7850,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Get metrics backfill status
+         * Get project API key
          *
-         * Returns historical metrics update progress. Completion reflects lastVerifiedAt; queries remain available during updates.
+         * Returns the identified key on the selected project. Revoked and expired keys are returned too: revokedAt and expiresAt tell them apart from a live key. The response contains key metadata and permissions, never the secret value.
          */
-        getMessageMetricsBackfill: (input: Schemas.GetMessageMetricsBackfillInput, options?: RequestOptions) => invokers.raw<Schemas.GetMessageMetricsBackfillInput, Schemas.GetMessageMetricsBackfillOutput>(
-            "getMessageMetricsBackfill",
-            Sdk.getMessageMetricsBackfill,
-            Schemas.GetMessageMetricsBackfillOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Get metrics SQL schema
-         *
-         * Returns the message_events and call_events SQL schema, supported queries, and limits for the selected API version.
-         */
-        getMessageMetricsSqlSchema: (input: Schemas.GetMessageMetricsSqlSchemaInput, options?: RequestOptions) => invokers.raw<Schemas.GetMessageMetricsSqlSchemaInput, Schemas.GetMessageMetricsSqlSchemaOutput>(
-            "getMessageMetricsSqlSchema",
-            Sdk.getMessageMetricsSqlSchema,
-            Schemas.GetMessageMetricsSqlSchemaOutputSchemas,
+        getProjectApiKey: (input: Schemas.GetProjectApiKeyInput, options?: RequestOptions) => invokers.raw<Schemas.GetProjectApiKeyInput, Schemas.GetProjectApiKeyOutput>(
+            "getProjectApiKey",
+            Sdk.getProjectApiKey,
+            Schemas.GetProjectApiKeyOutputSchemas,
             input,
             options,
         ),
@@ -7497,7 +7924,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List Developer OTel log records
          *
-         * Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+         * Returns Project-visible Developer LogRecords in Timestamp, TraceId, SpanId descending order; records that tie on all three keep the same order on every call. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken.
          */
         listDeveloperOtelLogs: (input: Schemas.ListDeveloperOtelLogsInput, options?: RequestOptions) => invokers.raw<Schemas.ListDeveloperOtelLogsInput, Schemas.ListDeveloperOtelLogsOutput>(
             "listDeveloperOtelLogs",
@@ -7509,7 +7936,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List Developer traces
          *
-         * Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. Keep the range and filters fixed while incrementing offset; no total or page token is calculated.
+         * Returns root Span summaries in Timestamp and TraceId descending order. The from/to range uses RFC 3339 timestamps at millisecond precision. To read the next page, send nextPageToken as pageToken with the same range and filters, until a response has no nextPageToken.
          */
         listDeveloperTraces: (input: Schemas.ListDeveloperTracesInput, options?: RequestOptions) => invokers.raw<Schemas.ListDeveloperTracesInput, Schemas.ListDeveloperTracesOutput>(
             "listDeveloperTraces",
@@ -7627,16 +8054,28 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Query metrics
+         * Query Developer OTel data
          *
-         * Runs one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.
+         * Executes one parameterized, read-only ClickHouse SELECT statement against the current Project's telemetry tables (otel_logs, otel_traces) and hourly rollup views (otel_request_hours, otel_delivery_duration_hours, otel_delivery_count_hours), plus the cluster-wide otel_rollup_hours completion watermark view. Supports non-recursive CTEs, subqueries, JOINs, and UNION; SELECT without FROM remains disabled, as do GLOBAL, ASOF, and PASTE JOIN. Every tenant source is subject to the authorized Project's Row Policies; otel_rollup_hours carries no tenant data. This advanced endpoint supplements the basic resource endpoints.
+         */
+        queryDeveloperOtel: (input: Schemas.QueryDeveloperOtelInput, options?: RequestOptions) => invokers.raw<Schemas.QueryDeveloperOtelInput, Schemas.QueryDeveloperOtelOutput>(
+            "queryDeveloperOtel",
+            Sdk.queryDeveloperOtel,
+            Schemas.QueryDeveloperOtelOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Query events
+         *
+         * Runs one read-only ClickHouse SQL SELECT statement over the Project's message_events, space_events, user_events, call_events tables, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.
          *
          * parameters holds the values for the {name:Type} placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total.
          */
-        queryMessageMetrics: (input: Schemas.QueryMessageMetricsInput, options?: RequestOptions) => invokers.raw<Schemas.QueryMessageMetricsInput, Schemas.QueryMessageMetricsOutput>(
-            "queryMessageMetrics",
-            Sdk.queryMessageMetrics,
-            Schemas.QueryMessageMetricsOutputSchemas,
+        queryEvents: (input: Schemas.QueryEventsInput, options?: RequestOptions) => invokers.raw<Schemas.QueryEventsInput, Schemas.QueryEventsOutput>(
+            "queryEvents",
+            Sdk.queryEvents,
+            Schemas.QueryEventsOutputSchemas,
             input,
             options,
         ),
@@ -7655,7 +8094,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Revoke project API key
          *
-         * Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret.
+         * Revokes the identified key on the selected project and returns its revoked metadata. Repeating the deletion returns the same revokedAt value. This operation does not rotate the key or return a replacement secret. A key whose managedBy is set is revoked only by that service and returns 409 API_KEY_MANAGED.
          */
         revokeProjectApiKey: (input: Schemas.RevokeProjectApiKeyInput, options?: RequestOptions) => invokers.raw<Schemas.RevokeProjectApiKeyInput, Schemas.RevokeProjectApiKeyOutput>(
             "revokeProjectApiKey",
@@ -7715,7 +8154,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Update project
          *
-         * Updates the identified project's name and returns the updated project. The project slug is not a mutable field in this request. Use an authorized account or organization service-identity credential; a project API key is not accepted.
+         * Updates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted.
          */
         update: (input: Schemas.UpdateProjectInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateProjectInput, Schemas.UpdateProjectOutput>(
             "updateProject",
@@ -7725,9 +8164,9 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Update project API key permissions
+         * Update project API key
          *
-         * Replaces the identified project key's permission list with the supplied permissions and returns the updated metadata. Sending the permission list the key already has leaves it unchanged. This request does not create a new secret or change the key's project binding.
+         * Renames the identified project key, replaces its permission list, or both, and returns the updated metadata. A supplied permission list replaces the whole list. Sending the name and permissions the key already has leaves it unchanged. This request does not create a new secret or change the key's expiry or project binding. A key whose managedBy is set is changed only by that service and returns 409 API_KEY_MANAGED.
          */
         updateProjectApiKey: (input: Schemas.UpdateProjectApiKeyInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateProjectApiKeyInput, Schemas.UpdateProjectApiKeyOutput>(
             "updateProjectApiKey",
@@ -7757,6 +8196,32 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "uploadAttachment",
             Sdk.uploadAttachment,
             Schemas.UploadAttachmentOutputSchemas,
+            input,
+            options,
+        ),
+    },
+    system: {
+        /**
+         * Get an event type's reader schema
+         *
+         * Returns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body.
+         */
+        getEventTypeSchema: (input: Schemas.GetEventTypeSchemaInput, options?: RequestOptions) => invokers.raw<Schemas.GetEventTypeSchemaInput, Schemas.GetEventTypeSchemaOutput>(
+            "getEventTypeSchema",
+            Sdk.getEventTypeSchema,
+            Schemas.GetEventTypeSchemaOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List event types
+         *
+         * Lists the events for the selected payload date; GET /v1/event-types/{eventType}/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body.
+         */
+        listEventTypes: (input: Schemas.ListEventTypesInput = {}, options?: RequestOptions) => invokers.raw<Schemas.ListEventTypesInput, Schemas.ListEventTypesOutput>(
+            "listEventTypes",
+            Sdk.listEventTypes,
+            Schemas.ListEventTypesOutputSchemas,
             input,
             options,
         ),

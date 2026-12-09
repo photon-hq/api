@@ -6,7 +6,7 @@ description: "Update a Service Identity: updateServiceIdentity in the TypeScript
 
 `PATCH /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
-Changes a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409, and supply the required Idempotency-Key header.
+Changes a Service Identity's name, its permissions (the list replaces the current one) or its status. Disabling an identity stops its API keys and M2M tokens from authorizing requests without revoking them, and an identity managed by an app installation can't be changed (409). Owners and Admins can call it with account credentials; send the current version as expectedVersion, because a stale version returns 409.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.update_service_identity(input: UpdateServiceIdentityInput, 
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_service_identity(idempotency_key: String, organization_id: String, service_identity_id: String, body: &types::UpdateServiceIdentityRequest).await -> Result<ResponseValue<types::UpdateServiceIdentityResponse>, Error<UpdateServiceIdentityError>>
+client.update_service_identity(organization_id: String, service_identity_id: String, body: &types::UpdateServiceIdentityRequest).await -> Result<ResponseValue<types::UpdateServiceIdentityResponse>, Error<UpdateServiceIdentityError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -43,9 +43,6 @@ const result = await photon.organizations.updateServiceIdentity({
     organizationId: "organizationId",
     serviceIdentityId: "serviceIdentityId",
   },
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     expectedVersion: "1499",
   },
@@ -65,9 +62,6 @@ result = photon.organizations.update_service_identity(
             "organizationId": "organizationId",
             "serviceIdentityId": "serviceIdentityId",
         },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "expectedVersion": "1499",
         },
@@ -84,7 +78,6 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_service_identity(
-        "idempotencyKey".to_owned(),
         "organizationId".to_owned(),
         "serviceIdentityId".to_owned(),
         &serde_json::from_value(serde_json::json!({
@@ -114,7 +107,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.UpdateServiceIdentity(ctx, &photonapi.UpdateServiceIdentityParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "organizationId",
 	ServiceIdentityID: "serviceIdentityId",
 	Body: body,
@@ -154,10 +146,6 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one logical mutation across retries.
-</ParamField>
-
 <ParamField path="organizationId" type={"string"} required>
 The organization's ID (pho_org_...).
 </ParamField>
@@ -188,9 +176,9 @@ disabled stops the identity's API keys and M2M tokens from authorizing requests 
 
 ## Returns
 
-**`200`** Committed identity metadata; replay returns the original result. UpdateServiceIdentityResponse
+**`200`** Committed identity metadata. UpdateServiceIdentityResponse
 
-Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="appInstallationManaged" type={"boolean"} required>
 

@@ -6,7 +6,7 @@ description: "Delete Voice inbound configuration: deleteVoiceProfileInbound in t
 
 `DELETE /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
 
-Removes a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Requires platforms:write bound to the path project.
+Removes a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. The profile and its line assignments remain. Removing a destination that is already absent changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -137,7 +137,7 @@ The profile's current `version`. Refused if the profile has changed since.
 
 ## Returns
 
-**`200`** The removed inbound configuration and next profile version. VoiceProfileInboundConfiguration
+**`200`** The removed inbound configuration and the profile version, unchanged when no destination was configured. VoiceProfileInboundConfiguration
 
 Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

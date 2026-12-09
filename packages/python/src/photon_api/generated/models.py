@@ -108,6 +108,10 @@ class ApiKey(BaseModel):
     createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
     createdByAccountId: str
     expiresAt: str | None
+    managedBy: str | None
+    """
+    Label of the trusted service that manages this key, or null. A managed key can't be renamed, have its permissions updated or be revoked here; those requests return 409 API_KEY_MANAGED. It is always null on the key a create returns.
+    """
     name: str
     permissions: list[str]
     permissionsUpdatedAt: str | None
@@ -218,12 +222,367 @@ class AvailableProjectSlug(BaseModel):
     slug: str
 
 
+class BillingChargeOneOffFeesOperationResult(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    invoiceId: str | None
+    """
+    Issued one-off invoice identifier when billed immediately, or null when queued for the next monthly invoice.
+    """
+    nextInvoiceAt: str | None
+    """
+    When the next monthly invoice will bill these fees for send_invoice organizations, or null.
+    """
+    type: Literal["invoice.charge_one_off_fees"]
+
+
+class BillingChargeTier(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    flatAmountCentsDecimal: str | None
+    """
+    Flat fee for this tier in cents, or null.
+    """
+    fromUnit: int
+    perUnitAmountCentsDecimal: str | None
+    """
+    Per-unit price in cents, or null.
+    """
+    toUnit: int | None
+
+
+class BillingCollectionMethod(RootModel[Literal["charge_automatically", "send_invoice"] | str]):
+    root: Literal["charge_automatically", "send_invoice"] | str
+    """
+    How invoices are collected: charge_automatically or send_invoice.
+    """
+
+
+class BillingContactAccountRecipient(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    accountId: str
+    """
+    An active Owner or Admin of the organization.
+    """
+    type: Literal["account"]
+
+
+class BillingContactAccountRecipientInput(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    accountId: str
+    """
+    An active Owner or Admin of the organization.
+    """
+    type: Literal["account"]
+
+
+class BillingContactEmailRecipient(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    email: str
+    """
+    An address outside the organization, such as an accounts-payable inbox.
+    """
+    type: Literal["email"]
+
+
+class BillingContactEmailRecipientInput(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    email: str
+    """
+    An address outside the organization, such as an accounts-payable inbox.
+    """
+    type: Literal["email"]
+
+
+class BillingContactRecipient(
+    RootModel[BillingContactAccountRecipient | BillingContactEmailRecipient]
+):
+    root: BillingContactAccountRecipient | BillingContactEmailRecipient = Field(
+        ..., discriminator="type"
+    )
+
+
+class BillingContactRecipientInput(
+    RootModel[BillingContactAccountRecipientInput | BillingContactEmailRecipientInput]
+):
+    root: BillingContactAccountRecipientInput | BillingContactEmailRecipientInput = Field(
+        ..., discriminator="type"
+    )
+
+
+class BillingCouponDuration(RootModel[Literal["once", "repeating", "forever"] | str]):
+    root: Literal["once", "repeating", "forever"] | str
+
+
+class BillingCreateOneOffInvoiceOperationResult(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    currency: str
+    """
+    ISO 4217 uppercase currency code, e.g. USD.
+    """
+    invoiceId: str
+    """
+    Settled Photon invoice identifier (pho_inv_...).
+    """
+    invoiceNumber: str
+    """
+    Human-readable invoice number.
+    """
+    totalCents: int
+    """
+    Invoice total in cents.
+    """
+    type: Literal["invoice.create_one_off"]
+
+
+class BillingCreditSourceKind(RootModel[Literal["release", "unused_time", "other", "grant"] | str]):
+    root: Literal["release", "unused_time", "other", "grant"] | str
+
+
+class BillingCreditTransactionKind(
+    RootModel[Literal["issued", "applied", "restored", "voided"] | str]
+):
+    root: Literal["issued", "applied", "restored", "voided"] | str
+
+
+class BillingDetails(BaseModel):
+    """
+    The organization's billing details, printed under Bill to on future invoices. Unset fields are null.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    addressLine1: str | None
+    """
+    First line of the street address, or null when unset.
+    """
+    addressLine2: str | None
+    """
+    Second line of the street address, or null when unset.
+    """
+    city: str | None
+    """
+    City or locality, or null.
+    """
+    contactName: str | None
+    """
+    Whom invoices are addressed to at the company, or null.
+    """
+    country: str | None
+    """
+    ISO 3166-1 alpha-2 uppercase country code, or null.
+    """
+    legalName: str | None
+    """
+    The company's legal name; invoices show the organization's name when null.
+    """
+    legalNumber: str | None
+    """
+    The company's registration number, or null.
+    """
+    state: str | None
+    """
+    State, province, or region, or null.
+    """
+    taxIdentificationNumber: str | None
+    """
+    The company's tax ID, such as a VAT number, or null.
+    """
+    zipcode: str | None
+    """
+    Postal code, or null.
+    """
+
+
+class BillingDynamicUsageChargePricing(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    model: Literal["dynamic"]
+
+
+class BillingEnterpriseAgreementTerms(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    paymentTermDays: int
+    """
+    Days from invoice issue to due date (e.g. 30 for Net 30, 0 for due on receipt).
+    """
+    purchaseOrderNumber: str | None
+    """
+    Printed on every invoice when configured, or null.
+    """
+
+
+class BillingEntitlement(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    featureKey: str
+    """
+    Feature gate key, e.g. imessage_shared_lines.max_user_assignments.
+    """
+    value: str
+    """
+    Resolved feature gate value serialized as a string (for example "true" or "false" for boolean gates, "50" for integer limits, or a string value).
+    """
+
+
+class BillingFeeKind(
+    RootModel[Literal["base_fee", "fixed_charge", "minimum_commitment", "usage"] | str]
+):
+    root: Literal["base_fee", "fixed_charge", "minimum_commitment", "usage"] | str
+
+
+class BillingFixedChargeAddition(BaseModel):
+    """
+    Units of a fixed charge to quote alongside a plan upgrade (purchased separately through the owning product API after the upgrade applies).
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    fixedChargeCode: str
+    """
+    Fixed charge to preview, e.g. sms_local_us_number.
+    """
+    increment: int
+    """
+    Units added.
+    """
+
+
+class BillingFixedChargeChange(BaseModel):
+    """
+    Simulated immediate quantity change on a fixed charge. Actual fixed-charge units are purchased or released through their owning product APIs.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    fixedChargeCode: str
+    """
+    Fixed charge to preview, e.g. sms_local_us_number.
+    """
+    increment: int
+    """
+    Signed change to the current quantity. Resulting quantity must stay between 0 and 10,000.
+    """
+
+
+class BillingFixedChargeQuantityOperationResult(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    category: str | None
+    """
+    The subscription's category: organization for the organization's own. Null for a project operation whose request is no longer kept.
+    """
+    effectiveAt: str | None
+    """
+    When a next-period quantity schedule starts; null when applied immediately.
+    """
+    fixedChargeCode: str | None
+    """
+    Fixed charge code updated, when available.
+    """
+    increment: int | None
+    """
+    Signed unit delta requested, when available.
+    """
+    scheduledUnits: int | None
+    """
+    Total units scheduled for the next period when timing is next_period; null when applied immediately.
+    """
+    type: Literal["fixed_charge.adjust_quantity"]
+
+
+class BillingFixedChargeQuote(BaseModel):
+    """
+    Unit price, currency, and period end this preview was priced on.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    currency: str
+    """
+    ISO 4217 uppercase currency code, e.g. USD.
+    """
+    currentPeriodEnd: str
+    """
+    RFC 3339 date-time timestamp.
+    """
+    unitAmountCentsDecimal: str
+    """
+    Exact decimal unit price in cents (no exponent notation).
+    """
+
+
+class BillingGraduatedChargePricing(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    model: Literal["graduated"]
+    tiers: list[BillingChargeTier]
+
+
 class BillingHeldFixedCharge(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     fixedChargeCode: str
     quantity: int
+
+
+class BillingHostedSession(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    url: str
+    """
+    Hosted session URL. Direct the customer to this URL to complete the flow.
+    """
+
+
+class BillingInvoiceKind(RootModel[Literal["subscription", "one_off", "credit"] | str]):
+    root: Literal["subscription", "one_off", "credit"] | str
+    """
+    What produced the invoice.
+    """
+
+
+class BillingInvoicePaymentSessionRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    returnUrl: str | MISSING = MISSING
+    """
+    URL to return the customer to after hosted payment completion when its origin is allowed.
+    """
+
+
+class BillingInvoiceStatus(
+    RootModel[Literal["draft", "not_due", "overdue", "processing", "paid", "voided"] | str]
+):
+    root: Literal["draft", "not_due", "overdue", "processing", "paid", "voided"] | str
+    """
+    Where the invoice stands for the customer. An invoice page is never a draft's.
+    """
 
 
 class BillingNextCharge(BaseModel):
@@ -233,43 +592,46 @@ class BillingNextCharge(BaseModel):
     amountCents: int
     at: str
     """
-    ISO 8601.
+    RFC 3339 date-time timestamp.
     """
     currency: str
+    """
+    ISO 4217 uppercase currency code, e.g. USD.
+    """
 
 
 class BillingOperationFailureCode(
     RootModel[
         Literal[
-            "payment_method_required",
-            "payment_failed",
-            "not_provisioned",
-            "invalid_target",
-            "promotion_code_rejected",
-            "billing_restricted",
-            "internal",
+            "PAYMENT_METHOD_REQUIRED",
+            "PAYMENT_FAILED",
+            "NOT_PROVISIONED",
+            "INVALID_TARGET",
+            "PROMOTION_CODE_REJECTED",
+            "BILLING_RESTRICTED",
+            "INTERNAL_ERROR",
         ]
         | str
     ]
 ):
     root: (
         Literal[
-            "payment_method_required",
-            "payment_failed",
-            "not_provisioned",
-            "invalid_target",
-            "promotion_code_rejected",
-            "billing_restricted",
-            "internal",
+            "PAYMENT_METHOD_REQUIRED",
+            "PAYMENT_FAILED",
+            "NOT_PROVISIONED",
+            "INVALID_TARGET",
+            "PROMOTION_CODE_REJECTED",
+            "BILLING_RESTRICTED",
+            "INTERNAL_ERROR",
         ]
         | str
     )
     """
-    Stable provider-neutral failure category. billing_restricted: the payer is behind on payment and the change would gain or keep a paid plan; retry once the payer is back in good standing.
+    Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying.
     """
 
 
-class BillingOperationFailureDetail(
+class BillingOperationFailureReason(
     RootModel[
         Literal[
             "cancellation_scheduled",
@@ -290,7 +652,6 @@ class BillingOperationFailureDetail(
             "promotion_code_inactive",
             "promotion_code_limit_reached",
             "promotion_code_new_customer_only",
-            "promotion_code_not_for_organization",
             "promotion_code_not_found",
             "promotion_code_plan_not_eligible",
             "promotion_code_purchase_not_eligible",
@@ -322,7 +683,6 @@ class BillingOperationFailureDetail(
             "promotion_code_inactive",
             "promotion_code_limit_reached",
             "promotion_code_new_customer_only",
-            "promotion_code_not_for_organization",
             "promotion_code_not_found",
             "promotion_code_plan_not_eligible",
             "promotion_code_purchase_not_eligible",
@@ -335,40 +695,165 @@ class BillingOperationFailureDetail(
     )
 
 
-class BillingOperationKind(RootModel[Literal["change_plan", "adjust_fixed_charge_quantity"] | str]):
-    root: Literal["change_plan", "adjust_fixed_charge_quantity"] | str
-
-
-class BillingOperationResult(BaseModel):
+class BillingOperationNextAction(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    effectiveAt: str | None
-    type: Literal["version"]
-    version: str
+    amountCents: int
+    """
+    Amount awaiting authentication, in cents.
+    """
+    currency: str
+    """
+    ISO 4217 uppercase currency code, e.g. USD.
+    """
+    expiresAt: str | None
+    """
+    When the operation stops waiting; past this time the payment is cancelled and the operation fails.
+    """
+    invoiceId: str
+    """
+    Invoice whose payment requires customer authentication. Call createOrganizationInvoicePaymentSession with organizationId and invoiceId to obtain a hosted URL.
+    """
+    invoiceNumber: str | None
+    """
+    Invoice number once issued; null when the invoice is issued only after payment completes.
+    """
+    organizationId: str
+    """
+    Paying organization id that owns invoiceId. Pass to createOrganizationInvoicePaymentSession.
+    """
+    type: Literal["confirm_payment"]
 
 
-class BillingPaymentActionOperationKind(
+class BillingOperationType(
     RootModel[
-        Literal["change_plan", "adjust_fixed_charge_quantity", "create_one_off_invoice"] | str
+        Literal[
+            "subscription.change_plan",
+            "fixed_charge.adjust_quantity",
+            "fixed_charge.reverse_purchase",
+            "invoice.create_one_off",
+            "invoice.charge_one_off_fees",
+        ]
+        | str
     ]
 ):
-    root: Literal["change_plan", "adjust_fixed_charge_quantity", "create_one_off_invoice"] | str
+    root: (
+        Literal[
+            "subscription.change_plan",
+            "fixed_charge.adjust_quantity",
+            "fixed_charge.reverse_purchase",
+            "invoice.create_one_off",
+            "invoice.charge_one_off_fees",
+        ]
+        | str
+    )
+
+
+class BillingOrganizationPreviewFixedChargeChange(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    fixedCharge: BillingFixedChargeChange
+    promotionCode: str | MISSING = MISSING
+    """
+    Optional promotion code to preview on a quantity increase. Requires billing:manage.
+    """
+    type: Literal["fixed_charge"]
+    """
+    The change to preview: a fixed charge quantity.
+    """
+
+
+class BillingOrganizationSubject(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    organizationId: str
+    type: Literal["organization"]
+
+
+class BillingPackageUsageChargePricing(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    freeUnits: int | None
+    model: Literal["package"]
+    packageSize: int
+    unitAmountCentsDecimal: str
+    """
+    Price per package in cents.
+    """
+
+
+class BillingPaymentMethod(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    brand: str | None
+    """
+    Card network brand, e.g. visa.
+    """
+    expiresMonth: int | None
+    """
+    Card expiration month (1-12).
+    """
+    expiresYear: int | None
+    """
+    Four-digit card expiration year.
+    """
+    last4: str | None
+    """
+    Last four card digits.
+    """
+
+
+class BillingPercentageUsageChargePricing(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    fixedAmountCentsDecimal: str | None
+    freeEventUnits: int | None
+    """
+    Free event count included per period, or null.
+    """
+    freeTotalAmountCentsDecimal: str | None
+    """
+    Free aggregated transaction volume per period in cents, or null.
+    """
+    model: Literal["percentage"]
+    perTransactionMaxAmountCentsDecimal: str | None
+    perTransactionMinAmountCentsDecimal: str | None
+    rateDecimal: str
+    """
+    Percentage rate as a decimal string.
+    """
+
+
+class BillingPlanChangeOperationResult(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    category: str | None
+    """
+    The subscription's category: organization for the organization's own. Null for a project operation whose request is no longer kept.
+    """
+    effectiveAt: str | None
+    """
+    When a scheduled downgrade takes effect; null when applied immediately.
+    """
+    planId: str | None
+    """
+    Target plan applied or scheduled. Null for an operation whose request is no longer kept.
+    """
+    type: Literal["subscription.change_plan"]
 
 
 class BillingPlanChangeTiming(RootModel[Literal["immediate", "on_payment", "period_end"] | str]):
     root: Literal["immediate", "on_payment", "period_end"] | str
     """
-    immediate applies now and charges dueNow with it. on_payment applies once dueNow is paid; the current plan stays until then. period_end is a downgrade: it applies at the period end and charges nothing now.
+    immediate: applies now; on_payment: applies once dueNow is paid; period_end: downgrade scheduled for period end.
     """
-
-
-class BillingPlanEntitlement(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    featureKey: str
-    value: str
 
 
 class BillingPlanInterval(
@@ -379,7 +864,7 @@ class BillingPlanInterval(
 
 class BillingPlanMinimumCommitment(BaseModel):
     """
-    When the plan's fees for an interval come to less than amountCents, the difference is invoiced at the end of the period.
+    When a billing interval's fees total less than amountCents, the difference is invoiced at the end of the period.
     """
 
     model_config = ConfigDict(
@@ -387,9 +872,20 @@ class BillingPlanMinimumCommitment(BaseModel):
     )
     amountCents: int
     """
-    Least the plan bills each interval, in whole cents.
+    Minimum amount billed each interval, in whole cents.
     """
     displayName: str | None
+
+
+class BillingPlanScope(RootModel[Literal["project", "organization"] | str]):
+    root: Literal["project", "organization"] | str
+    """
+    Who subscribes to the plan: a project, in the plan's category, or the organization itself.
+    """
+
+
+class BillingPlanSource(RootModel[Literal["catalog", "override"] | str]):
+    root: Literal["catalog", "override"] | str
 
 
 class BillingPlanUsageThreshold(BaseModel):
@@ -414,32 +910,40 @@ class BillingPreviewCredit(BaseModel):
     amountCents: int
     appliedCents: int
     """
-    What dueNow uses of amountCents, within its creditsCents. The credit the payer already holds applies first; what dueNow leaves of this joins the balance.
+    Portion of amountCents consumed by dueNow.
     """
     code: str
     """
-    The replaced plan's code.
+    Replaced plan code.
     """
     name: str
     """
-    The replaced plan's name.
+    Replaced plan name.
     """
     periodEnd: str | None
-    """
-    The end of the period the plan was paid for.
-    """
     periodStart: str | None
-    """
-    When the change is made.
-    """
 
 
-class BillingPreviewLineKind(
-    RootModel[Literal["fixed_charge", "subscription", "usage", "commitment"] | str]
-):
-    root: Literal["fixed_charge", "subscription", "usage", "commitment"] | str
+class BillingPreviewLine(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    amountCents: int
+    code: str
     """
-    subscription is a plan's base fee. usage is the replaced plan's usage to date, billed as it stands when the change is made, so it is an estimate. commitment is the replaced plan's minimum commitment less what its fees cover.
+    The fixed-charge code for a fixed charge, metric code for usage, or plan code otherwise.
+    """
+    discountCents: int
+    """
+    Discount applied to this line by coupons, in cents.
+    """
+    kind: Literal["base_fee", "fixed_charge", "minimum_commitment", "usage"] | str
+    name: str
+    periodEnd: str | None
+    periodStart: str | None
+    unitsDecimal: str
+    """
+    Units billed as a decimal string (e.g. "1" or "1.5"), reflecting prorated or added quantities.
     """
 
 
@@ -453,16 +957,225 @@ class BillingPreviewMinimumCommitment(BaseModel):
     """
     currentPeriodAmountCents: int
     """
-    For the rest of the current period, prorated as its true-up bills it.
+    Prorated commitment for the remainder of the current period.
     """
     currentPeriodEnd: str
     """
-    ISO 8601.
+    RFC 3339 date-time timestamp.
     """
     currentPeriodStart: str
     """
-    ISO 8601.
+    RFC 3339 date-time timestamp.
     """
+
+
+class BillingProjectPreviewFixedChargeChange(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    fixedCharge: BillingFixedChargeChange
+    promotionCode: str | MISSING = MISSING
+    """
+    Optional promotion code to preview on a quantity increase. Requires project:manage_billing.
+    """
+    subscriptionId: str
+    """
+    Subscription id, as listProjectSubscriptions returns it.
+    """
+    type: Literal["fixed_charge"]
+    """
+    The change to preview: a fixed charge quantity.
+    """
+
+
+class BillingProjectPreviewPlanChange(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    additions: list[BillingFixedChargeAddition] | MISSING = MISSING
+    """
+    Fixed charges to quote in dueLater as if added after the upgrade applies. changeProjectSubscriptionPlan changes only the plan; acquire fixed charges via their owning product APIs.
+    """
+    planId: str
+    """
+    Target plan to preview.
+    """
+    promotionCode: str | MISSING = MISSING
+    """
+    Optional promotion code to preview. Requires project:manage_billing.
+    """
+    subscriptionId: str
+    """
+    Subscription id, as listProjectSubscriptions returns it.
+    """
+    type: Literal["plan_change"]
+    """
+    The change to preview: a plan change.
+    """
+
+
+class BillingProjectSubject(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    projectId: str
+    type: Literal["project"]
+
+
+class BillingPurchaseIneligibilityReason(
+    RootModel[Literal["payment_method_required", "billing_not_ready", "billing_restricted"] | str]
+):
+    root: Literal["payment_method_required", "billing_not_ready", "billing_restricted"] | str
+
+
+class BillingRecipientSource(
+    RootModel[Literal["billing_contact", "organization_owner", "organization_admins"] | str]
+):
+    root: Literal["billing_contact", "organization_owner", "organization_admins"] | str
+
+
+class BillingReversePurchaseOperationResult(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    creditedAmountCents: int
+    """
+    Amount returned to the organization's credit balance, in cents.
+    """
+    currency: str | None
+    """
+    Currency of refunded/credited amounts, or null when unbilled.
+    """
+    refundedAmountCents: int
+    """
+    Amount refunded to the payment method, in cents.
+    """
+    type: Literal["fixed_charge.reverse_purchase"]
+
+
+class BillingScheduledPlanChange(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    effectiveAt: str
+    """
+    RFC 3339 date-time timestamp.
+    """
+    planId: str
+
+
+class BillingStandardChargePricing(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    model: Literal["standard"]
+    unitAmountCentsDecimal: str
+    """
+    Per-unit price in cents.
+    """
+
+
+class BillingStanding(RootModel[Literal["active", "past_due", "restricted", "suspended"] | str]):
+    root: Literal["active", "past_due", "restricted", "suspended"] | str
+    """
+    Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+    """
+
+
+class BillingSubject(RootModel[BillingProjectSubject | BillingOrganizationSubject]):
+    root: BillingProjectSubject | BillingOrganizationSubject = Field(..., discriminator="type")
+    """
+    Billing subject (project or organization) that owns subscriptions, charges, or operations.
+    """
+
+
+class BillingSubscriptionSummary(BaseModel):
+    """
+    Summary of a subscription from low-latency snapshots: the plan it holds, the entitlements in effect, and the payer's standing. A strict projection of the full subscription; read the subscription by id for pricing, held fixed charges, coupons, and the billing period.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    category: str
+    """
+    The category the subscription covers, the same as its plan's: a product category for a project's subscription, organization for the organization's own.
+    """
+    entitlements: list[BillingEntitlement]
+    """
+    Feature entitlements in effect, ordered by featureKey.
+    """
+    id: str
+    """
+    Subscription identifier, stable across plan changes. Treat it as an opaque string.
+    """
+    planId: str
+    """
+    The plan held. Look it up in the plan catalog for its name and published pricing.
+    """
+    scheduledPlanChange: BillingScheduledPlanChange | None
+    """
+    A downgrade scheduled for the period end, or null. Changing back to the held plan cancels it.
+    """
+    standing: Literal["active", "past_due", "restricted", "suspended"] | str
+    """
+    Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+    """
+    subject: BillingProjectSubject | BillingOrganizationSubject = Field(..., discriminator="type")
+    """
+    Billing subject (project or organization) that owns subscriptions, charges, or operations.
+    """
+
+
+class BillingUsageChargeFilterValue(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    key: str
+    values: list[str]
+
+
+class BillingUsageChargePercentageTier(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    flatAmountCentsDecimal: str | None
+    fromUnit: int
+    rateDecimal: str
+    """
+    Percentage rate as a decimal string, e.g. "2.5" for 2.5%.
+    """
+    toUnit: int | None
+
+
+class BillingUsageItem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    amountCents: int
+    """
+    Cost accrued so far in the current billing period, in cents.
+    """
+    displayName: str
+    """
+    Customer-facing metric name.
+    """
+    metricCode: str
+    """
+    Metered metric code, e.g. imessage_message.
+    """
+    units: int
+    """
+    Units metered so far in the current billing period.
+    """
+
+
+class BillingVolumeChargePricing(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    model: Literal["volume"]
+    tiers: list[BillingChargeTier]
 
 
 class CancelSsoSubscriptionResponse(BaseModel):
@@ -472,21 +1185,17 @@ class CancelSsoSubscriptionResponse(BaseModel):
     accepted: bool
 
 
-class ChangePlanRequest(BaseModel):
+class ChangeProjectSubscriptionPlanRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    category: str
+    planId: str
     """
-    Category slug, e.g. analytics or messaging.
-    """
-    planCode: str
-    """
-    Plan to subscribe to, e.g. analytics_pro.
+    The plan to change to, in the subscription's category (e.g. messaging_pro_monthly). Select the category's default plan (isDefault: true) to leave a paid plan, or the plan currently held to cancel a scheduledPlanChange.
     """
     promotionCode: str | MISSING = MISSING
     """
-    A promotion code the customer entered, matched ignoring case. It is redeemed with the change, which only an upgrade or a first plan can carry; a refused code fails the operation with code promotion_code_rejected and changes nothing. Coupons the project already has stay and stack.
+    Optional promotion code to redeem with an upgrade.
     """
 
 
@@ -500,12 +1209,35 @@ class CheckOrganizationDeletionResponse(BaseModel):
     version: str
 
 
+class ClickHouseSqlQueryColumn(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    name: str
+    type: str
+
+
 class ClickHouseSqlQueryRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     parameters: dict[str, str] | MISSING = MISSING
+    """
+    Values for the {name:Type} placeholders in sql, keyed by placeholder name. Each value is a string that ClickHouse parses as its placeholder's type. Every placeholder needs a value, and every value needs a placeholder. At most 64 parameters, each value at most 16384 UTF-8 bytes, and at most 32768 UTF-8 bytes for all names and values together.
+    """
     sql: str
+    """
+    One read-only ClickHouse SQL SELECT statement, at most 65536 UTF-8 bytes. Write values as {name:Type} placeholders and pass them in parameters.
+    """
+
+
+class ClickHouseSqlQueryStatistics(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    bytesRead: int
+    elapsedSeconds: float
+    rowsRead: int
 
 
 class CloseOrganizationRequest(BaseModel):
@@ -594,16 +1326,6 @@ class ContentIssueCode(
     )
 
 
-class CouponDuration(RootModel[Literal["once", "repeating", "forever"] | str]):
-    root: Literal["once", "repeating", "forever"] | str
-
-
-class CouponFeeKind(
-    RootModel[Literal["base_fee", "fixed_charges", "minimum_commitment", "usage"] | str]
-):
-    root: Literal["base_fee", "fixed_charges", "minimum_commitment", "usage"] | str
-
-
 class CreateAccountServiceKeyRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -622,7 +1344,7 @@ class CreateAccountServiceKeyResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    secret: str
+    secret: str | None
     serviceKey: AccountServiceKey
 
 
@@ -653,16 +1375,6 @@ class CreateOrganizationAvatarUploadResponse(BaseModel):
     formFields: dict[str, str]
     uploadId: str
     uploadUrl: str
-
-
-class CreateOrganizationPaymentMethodCheckoutResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    checkoutUrl: str
-    """
-    Hosted Stripe page; send the user here.
-    """
 
 
 class CreateOrganizationRequest(BaseModel):
@@ -727,7 +1439,19 @@ class CreateProjectApiKeyResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    apiKey: ApiKey
+    apiKeyId: str
+    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    createdByAccountId: str
+    expiresAt: str | None
+    managedBy: str | None
+    """
+    Label of the trusted service that manages this key, or null. A managed key can't be renamed, have its permissions updated or be revoked here; those requests return 409 API_KEY_MANAGED. It is always null on the key a create returns.
+    """
+    name: str
+    permissions: list[str]
+    permissionsUpdatedAt: str | None
+    projectId: str
+    revokedAt: str | None
     secret: str | None
 
 
@@ -739,9 +1463,9 @@ class CreateProjectRequest(BaseModel):
     """
     Display name, 1 to 256 characters after trimming.
     """
-    slug: str
+    slug: str | MISSING = MISSING
     """
-    Project's hostname label: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Stored exactly as sent and can't be changed later. A reserved slug returns 400 INVALID_ARGUMENT, and one held by any project, deleted ones included, returns 409 SLUG_TAKEN.
+    Project's globally unique handle: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Optional on create: when omitted, it is derived from name, with a short suffix when that is taken. When sent, it is stored exactly as sent, never rewritten; a reserved slug returns 400 INVALID_ARGUMENT, and one another live project holds returns 409 SLUG_TAKEN. It can be changed later; the old slug is freed at once and does not redirect, and a deleted project's slug is freed too.
     """
 
 
@@ -821,38 +1545,6 @@ class CreateWhatsappVoipSenderRequest(BaseModel):
     """
     The Photon VoIP line to register as a sender, `pho_res_…`. It must be active and able to receive SMS.
     """
-
-
-class CreditActivityKind(RootModel[Literal["issued", "applied", "restored", "voided"] | str]):
-    root: Literal["issued", "applied", "restored", "voided"] | str
-
-
-class CreditActivityWalletTransaction(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Stable Photon identifier.
-    """
-
-
-class CreditDocument(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: str
-    """
-    Stable Photon identifier.
-    """
-    number: str
-    """
-    Human document number.
-    """
-
-
-class CreditSourceKind(RootModel[Literal["release", "unused_time", "other", "grant"] | str]):
-    root: Literal["release", "unused_time", "other", "grant"] | str
 
 
 class DedicatedProjectPlatformSettings(BaseModel):
@@ -1240,21 +1932,6 @@ class EmailSendingSetupCoverage(BaseModel):
     observedAt: str | MISSING = MISSING
 
 
-class EnterpriseBillingAgreement(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    kind: Literal["enterprise"]
-    paymentTermDays: int
-    """
-    Days from an invoice's issue to its due date: Net 30 is 30, and 0 is due on receipt.
-    """
-    purchaseOrderNumber: str | None
-    """
-    Printed on every invoice; null when the contract sets none.
-    """
-
-
 class EntitlementRejectionReason(
     RootModel[
         Literal[
@@ -1279,6 +1956,91 @@ class EntitlementRejectionReason(
         ]
         | str
     )
+
+
+class EventDirection(RootModel[Literal["addressed", "received"] | str]):
+    root: Literal["addressed", "received"] | str
+
+
+class EventJsonOneOfPathsDiscriminator(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    oneOfPaths: list[str]
+
+
+class EventJsonPathDiscriminator(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    path: str
+    values: list[str]
+
+
+class EventJsonPathValue(RootModel[bool | int | float | str]):
+    root: bool | int | float | str
+
+
+class EventJsonResourceType(RootModel[Literal["call", "message", "space", "user"] | str]):
+    root: Literal["call", "message", "space", "user"] | str
+
+
+class EventPlatform(
+    RootModel[
+        Literal["email", "imessage", "sms", "telegram", "voice", "whatsapp", "whatsapp_business"]
+        | str
+    ]
+):
+    root: (
+        Literal["email", "imessage", "sms", "telegram", "voice", "whatsapp", "whatsapp_business"]
+        | str
+    )
+
+
+class EventQueryColumn(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    name: str
+    type: str
+
+
+class EventQueryStatistics(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    bytesRead: float
+    elapsedSeconds: float
+    rowsRead: float
+
+
+class EventSqlCapabilities(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    arrayJoin: bool
+    ctes: bool
+    joins: bool
+    parameters: bool
+    selectWithoutFrom: bool
+    subqueries: bool
+    unions: bool
+
+
+class EventSqlLimits(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    maximumParameterValueBytes: int
+    maximumParameters: int
+    maximumSqlBytes: int
+    maximumTotalParameterBytes: int
+
+
+class EventSqlTableName(
+    RootModel[Literal["message_events", "space_events", "user_events", "call_events"] | str]
+):
+    root: Literal["message_events", "space_events", "user_events", "call_events"] | str
 
 
 class FailedMessageTimestamps(BaseModel):
@@ -1329,75 +2091,6 @@ class FilteredVerificationCodePlatform(RootModel[Literal["imessage", "whatsapp"]
     root: Literal["imessage", "whatsapp"] | str
 
 
-class FixedChargeAddition(BaseModel):
-    """
-    Units of a fixed charge added once a plan change applies.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    fixedChargeCode: str
-    """
-    Fixed charge to change, e.g. sms_local_us_number.
-    """
-    increment: int
-    """
-    Units added.
-    """
-
-
-class FixedChargeChange(BaseModel):
-    """
-    A quantity change made now, as a purchase or release makes it.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    fixedChargeCode: str
-    """
-    Fixed charge to change, e.g. sms_local_us_number.
-    """
-    increment: int
-    """
-    Signed change to the current quantity. The resulting quantity must stay between 0 and 10,000.
-    """
-
-
-class FixedChargeModel(RootModel[Literal["graduated", "standard", "volume"] | str]):
-    root: Literal["graduated", "standard", "volume"] | str
-
-
-class FixedChargeQuote(BaseModel):
-    """
-    The unit price, currency and period the preview was priced on. Pass them on with the purchase so it is refused if they no longer hold.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    amount: str
-    """
-    Decimal unit price in the charge currency. The billing engine can use exponent notation. Kept as text so the price stays exact.
-    """
-    currency: str
-    currentPeriodEnd: str
-    """
-    ISO 8601.
-    """
-
-
-class FixedChargeTier(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    flatAmount: str | None
-    fromUnit: int
-    perUnitAmount: str | None
-    toUnit: int | None
-
-
 class GetDeveloperOtelQuerySchemaResponseCapabilities(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -1427,20 +2120,6 @@ class GetDeveloperOtelQuerySchemaResponseTablesItemColumnsItem(BaseModel):
     description: str
     name: str
     type: str
-
-
-class GetOrganizationCreditResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    balanceCents: int
-    """
-    Credit left to offset the organization's next invoices, in cents: on credit notes, and in its wallet, granted to it or purchased. Zero when none is left. An overdrawn wallet can make the balance negative.
-    """
-    currency: str
-    """
-    ISO currency code.
-    """
 
 
 class GetSsoSubscriptionResponseState(
@@ -1489,27 +2168,6 @@ class ImessageSpaceDetails(BaseModel):
     )
 
 
-class InvoiceKind(RootModel[Literal["subscription", "one_off", "credit"] | str]):
-    root: Literal["subscription", "one_off", "credit"] | str
-    """
-    What produced the invoice.
-    """
-
-
-class InvoicePaymentStatus(RootModel[Literal["pending", "succeeded", "failed"] | str]):
-    root: Literal["pending", "succeeded", "failed"] | str
-    """
-    Provider-neutral payment status.
-    """
-
-
-class InvoiceStatus(RootModel[Literal["draft", "finalized", "voided", "pending", "failed"] | str]):
-    root: Literal["draft", "finalized", "voided", "pending", "failed"] | str
-    """
-    Where the invoice is in its lifecycle, apart from its payment: draft while it can still change, finalized once issued, voided when cancelled after, and pending or failed while its taxes are still being computed.
-    """
-
-
 class JsonValue(
     RootModel[
         Optional[
@@ -1555,8 +2213,8 @@ class ListDeveloperTracesTypeParam(RootModel[Literal["request", "delivery"] | st
     root: Literal["request", "delivery"] | str
 
 
-class ListInvoicesSubjectParamOrganization(RootModel[Literal["organization"]]):
-    root: Literal["organization"]
+class ListInvoicesSubjectParam(RootModel[str]):
+    root: str
 
 
 class ListNumberAreaCodesResponse(BaseModel):
@@ -1583,6 +2241,16 @@ class ListProjectApiKeysResponse(BaseModel):
         extra="allow",
     )
     apiKeys: list[ApiKey]
+
+
+class ListProjectSubscriptionsResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    subscriptions: list[BillingSubscriptionSummary]
+    """
+    Summaries of the subscriptions the project holds, one per category, ordered by category. Empty when none are held.
+    """
 
 
 class ListResourcesAbility(
@@ -1628,19 +2296,6 @@ class ListServiceIdentityPermissionsResponse(BaseModel):
         extra="allow",
     )
     permissions: list[str]
-
-
-class ListTenDlcBrandsResponseDataItemType(
-    RootModel[Literal["organization", "sole_proprietor"] | str]
-):
-    root: Literal["organization", "sole_proprietor"] | str
-
-
-class ListTenDlcBrandsResponsePage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    nextCursor: str | MISSING = MISSING
 
 
 class ListTenDlcCampaignReviewHistoryResponseItemsItemResult(
@@ -1769,101 +2424,6 @@ class MessageId(RootModel[str]):
     root: str
 
 
-class MessageMetricsBackfillState(
-    RootModel[
-        Literal["disabled", "pending", "running", "verifying", "completed", "paused", "failed"]
-        | str
-    ]
-):
-    root: (
-        Literal["disabled", "pending", "running", "verifying", "completed", "paused", "failed"]
-        | str
-    )
-
-
-class MessageMetricsDirection(RootModel[Literal["addressed", "received"] | str]):
-    root: Literal["addressed", "received"] | str
-
-
-class MessageMetricsJsonOneOfPathsDiscriminator(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    oneOfPaths: list[str]
-
-
-class MessageMetricsJsonPathDiscriminator(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    path: str
-    values: list[str]
-
-
-class MessageMetricsJsonPathValue(RootModel[bool | int | float | str]):
-    root: bool | int | float | str
-
-
-class MessageMetricsJsonResourceType(RootModel[Literal["call", "message"] | str]):
-    root: Literal["call", "message"] | str
-
-
-class MessageMetricsPlatform(
-    RootModel[
-        Literal["email", "imessage", "sms", "telegram", "voice", "whatsapp", "whatsapp_business"]
-        | str
-    ]
-):
-    root: (
-        Literal["email", "imessage", "sms", "telegram", "voice", "whatsapp", "whatsapp_business"]
-        | str
-    )
-
-
-class MessageMetricsQueryColumn(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    name: str
-    type: str
-
-
-class MessageMetricsQueryStatistics(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    bytesRead: float
-    elapsedSeconds: float
-    rowsRead: float
-
-
-class MessageMetricsSqlCapabilities(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    arrayJoin: bool
-    ctes: bool
-    joins: bool
-    parameters: bool
-    selectWithoutFrom: bool
-    subqueries: bool
-    unions: bool
-
-
-class MessageMetricsSqlLimits(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    maximumParameterValueBytes: int
-    maximumParameters: int
-    maximumSqlBytes: int
-    maximumTotalParameterBytes: int
-
-
-class MessageMetricsSqlTableName(RootModel[Literal["message_events", "call_events"] | str]):
-    root: Literal["message_events", "call_events"] | str
-
-
 class MessageNotFoundProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -1972,40 +2532,6 @@ class MessagingUnavailableFailure(BaseModel):
     )
     code: Literal["messaging_unavailable"]
     message: str
-
-
-class MeteredUsage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    amountCents: int
-    """
-    Cost accrued so far.
-    """
-    category: str
-    """
-    Category slug, e.g. analytics or messaging.
-    """
-    categoryDisplayName: str | None | MISSING = MISSING
-    """
-    Display name for the subscription category; absent or null when unconfigured.
-    """
-    currency: str
-    """
-    ISO currency code.
-    """
-    displayName: str
-    """
-    Display name for this usage item.
-    """
-    metricCode: str
-    """
-    Metered thing, e.g. imessage_message.
-    """
-    units: int
-    """
-    Units consumed this period.
-    """
 
 
 class NotAuthenticatedProblem(BaseModel):
@@ -2297,10 +2823,38 @@ class OrganizationAuthPolicyChangedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/organization-auth-policy-changed"]
 
 
+class OrganizationBillingCredit(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    balanceCents: int
+    """
+    Available credit balance in cents across credit notes, credit grants, and prepayments.
+    """
+    currency: str
+    """
+    ISO 4217 uppercase currency code, e.g. USD.
+    """
+
+
 class OrganizationBillingInitialization(
     RootModel[Literal["pending", "retry_required", "completed", "unknown"] | str]
 ):
     root: Literal["pending", "retry_required", "completed", "unknown"] | str
+
+
+class OrganizationBillingPaymentMethod(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    cardOnFile: bool
+    """
+    True when a card is saved for the organization: its default payment method, or else the first one attached to it.
+    """
+    paymentMethod: BillingPaymentMethod | None
+    """
+    Metadata for that card, or null.
+    """
 
 
 class OrganizationBillingPeriod(BaseModel):
@@ -2309,32 +2863,40 @@ class OrganizationBillingPeriod(BaseModel):
     )
     currency: str
     """
-    ISO 4217 currency code.
+    ISO 4217 uppercase currency code, e.g. USD.
     """
     estimatedTotalCents: int
     """
-    What the period's invoice comes to if usage stops now and the units held are kept to the period's end: with tax, after discounts and credit.
+    Projected period invoice total if usage stops now, including tax, discounts, and credit.
     """
-    periodEnd: str = Field(..., examples=["2026-11-09T23:59:59.000Z"])
+    organizationId: str
     """
-    Last moment of the billing period, ISO 8601. Its invoice is drafted on the billing day after.
+    Organization this open billing period belongs to.
     """
-    periodStart: str = Field(..., examples=["2026-10-10T00:00:00.000Z"])
+    periodEnd: str
     """
-    Start of the billing period, ISO 8601.
+    End of the current billing period.
+    """
+    periodStart: str
+    """
+    Start of the current billing period.
     """
     transferBalanceCents: int
     """
-    Bank transfers received beyond every open invoice. They pay the next invoice once it is issued.
+    Unallocated bank-transfer funds that will apply to the next issued invoice.
     """
     usageCents: int
     """
-    Metered usage so far this period, across the organization and every project, before tax.
+    Metered usage accrued so far this period across the organization and all projects, before tax.
     """
     usageLimitCents: int | None
     """
-    The contract's soft usage limit, compared with usageCents. Nothing is blocked at it; null when the contract sets none.
+    Soft usage threshold for the contract, or null when unset.
     """
+
+
+class OrganizationBillingPreviewRequest(RootModel[BillingOrganizationPreviewFixedChargeChange]):
+    root: BillingOrganizationPreviewFixedChargeChange = Field(..., discriminator="type")
 
 
 class OrganizationClosingProblem(BaseModel):
@@ -2375,27 +2937,12 @@ class OrganizationConnectionSyncStatus(
     root: Literal["pending", "syncing", "ready", "error", "blocked"] | str
 
 
-class OrganizationCreditSubject(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: Literal["organization"]
-
-
 class OrganizationInvitationRole(RootModel[Literal["member", "viewer"] | str]):
     root: Literal["member", "viewer"] | str
 
 
 class OrganizationInvitationStatus(RootModel[Literal["pending", "accepted", "revoked"] | str]):
     root: Literal["pending", "accepted", "revoked"] | str
-
-
-class OrganizationInvoiceSubject(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    organizationId: str
-    type: Literal["organization"]
 
 
 class OrganizationMemberJoinedVia(
@@ -2644,20 +3191,6 @@ class OrganizationSsoRequiredProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/organization-sso-required"]
 
 
-class OrganizationSubscriptionEntitlement(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    featureKey: str
-    """
-    Feature gate key.
-    """
-    value: str
-    """
-    Gate value as a string.
-    """
-
-
 class OrganizationSyncUnavailableProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -2842,30 +3375,20 @@ class PayloadTooLargeProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/payload-too-large"]
 
 
-class PaymentMethod(BaseModel):
+class PaymentInProgressProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    brand: str | None
-    """
-    Card network brand, e.g. visa.
-    """
-    expiresMonth: int | None
-    """
-    Card expiration month.
-    """
-    expiresYear: int | None
-    """
-    Four-digit card expiration year.
-    """
-    last4: str | None
-    """
-    Last four card digits.
-    """
-
-
-class PaymentMode(RootModel[Literal["automatic", "manual"] | str]):
-    root: Literal["automatic", "manual"] | str
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["PAYMENT_IN_PROGRESS"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Payment In Progress"]
+    type: Literal["https://photon.codes/docs/problems/payment-in-progress"]
 
 
 class PaymentProviderNotReadyProblem(BaseModel):
@@ -2915,8 +3438,20 @@ class PhotonVersion(RootModel[Literal["2026-07-01"]]):
     root: Literal["2026-07-01"]
 
 
-class PlanSource(RootModel[Literal["catalog", "override"] | str]):
-    root: Literal["catalog", "override"] | str
+class PlanNotFoundProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["PLAN_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["Plan Not Found"]
+    type: Literal["https://photon.codes/docs/problems/plan-not-found"]
 
 
 class Platform(
@@ -2941,17 +3476,6 @@ class PollOption(BaseModel):
 
 class PollSelectionMode(RootModel[Literal["single", "multiple"] | str]):
     root: Literal["single", "multiple"] | str
-
-
-class PreviewOrganizationChangeRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    fixedCharge: FixedChargeChange
-    promotionCode: str | MISSING = MISSING
-    """
-    A promotion code the customer entered, previewed as the purchase redeems it, on an increase only: dueNow and upcomingInvoices are discounted by it. Needs billing:manage. A refused code fails the preview with PROMOTION_CODE_REJECTED, its reason as a refused purchase's failure detail.
-    """
 
 
 class PreviewOrganizationInvitationRequest(BaseModel):
@@ -3050,17 +3574,18 @@ class ProfileUnavailableProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/profile-unavailable"]
 
 
-class ProjectApiKeyResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    apiKey: ApiKey
-
-
 class ProjectBillingInitialization(
     RootModel[Literal["pending", "retry_required", "completed", "unknown"] | str]
 ):
     root: Literal["pending", "retry_required", "completed", "unknown"] | str
+
+
+class ProjectBillingPreviewRequest(
+    RootModel[BillingProjectPreviewFixedChargeChange | BillingProjectPreviewPlanChange]
+):
+    root: BillingProjectPreviewFixedChargeChange | BillingProjectPreviewPlanChange = Field(
+        ..., discriminator="type"
+    )
 
 
 class ProjectClosingProblem(BaseModel):
@@ -3101,14 +3626,6 @@ class ProjectCount(BaseModel):
     count: int
 
 
-class ProjectCreditSubject(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    projectId: str
-    type: Literal["project"]
-
-
 class ProjectDeletedProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3146,14 +3663,6 @@ class ProjectInitializingProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/project-initializing"]
 
 
-class ProjectInvoiceSubject(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    projectId: str
-    type: Literal["project"]
-
-
 class ProjectNotFoundProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3168,20 +3677,6 @@ class ProjectNotFoundProblem(BaseModel):
     status: Literal[404]
     title: Literal["Project Not Found"]
     type: Literal["https://photon.codes/docs/problems/project-not-found"]
-
-
-class ProjectSubscriptionEntitlement(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    featureKey: str
-    """
-    Feature gate key, e.g. imessage_shared_lines.max_user_assignments.
-    """
-    value: str
-    """
-    Gate value as a string.
-    """
 
 
 class PromotionCodeRejectedProblem(BaseModel):
@@ -3222,10 +3717,6 @@ class ProvisionWhatsappDedicatedLineRequest(BaseModel):
     """
 
 
-class PurchaseRefusal(RootModel[Literal["payment_method_required", "billing_not_ready"] | str]):
-    root: Literal["payment_method_required", "billing_not_ready"] | str
-
-
 class PurchaseSmsNumberRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3260,13 +3751,22 @@ class QueryConcurrencyLimitProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/query-concurrency-limit"]
 
 
-class QueryMessageMetricsResponse(BaseModel):
+class QueryDeveloperOtelResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    columns: list[MessageMetricsQueryColumn]
+    columns: list[ClickHouseSqlQueryColumn]
     rows: list[list[Any]]
-    statistics: MessageMetricsQueryStatistics
+    statistics: ClickHouseSqlQueryStatistics
+
+
+class QueryEventsResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    columns: list[EventQueryColumn]
+    rows: list[list[Any]]
+    statistics: EventQueryStatistics
 
 
 class QueryResourceLimitProblem(BaseModel):
@@ -3525,7 +4025,9 @@ class ResubmitTenDlcCampaignRequest(BaseModel):
         extra="allow",
     )
     appealReason: str | MISSING = MISSING
-    etag: str
+    """
+    Why the campaign should be reviewed again, sent to the registry with the resubmission. Required when the content hasn't changed since the rejected submission. Otherwise it defaults to a note that lists the changed fields.
+    """
 
 
 class RetiredApiVersionProblem(BaseModel):
@@ -3622,12 +4124,6 @@ class RevokeProjectApiKeyGoneProblem(RootModel[ProjectDeletedProblem | RetiredAp
     root: ProjectDeletedProblem | RetiredApiVersionProblem
 
 
-class RotateOrganizationOauthClientSecretConflictProblem(
-    RootModel[OrganizationUnavailableProblem | OauthSecretCreationConflictProblem]
-):
-    root: OrganizationUnavailableProblem | OauthSecretCreationConflictProblem
-
-
 class RotateOrganizationOauthClientSecretRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3695,17 +4191,6 @@ class RotateWebhookSigningSecretResponse(BaseModel):
     signingSecret: str | None
 
 
-class ScheduledPlanChange(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    effectiveAt: str
-    """
-    ISO 8601.
-    """
-    planCode: str
-
-
 class SelectableWebhookApiVersionStatus(RootModel[Literal["preview", "latest", "maintain"] | str]):
     root: Literal["preview", "latest", "maintain"] | str
     """
@@ -3725,13 +4210,6 @@ class SelectedOAuthGrantProjectScope(BaseModel):
     """
     Projects of the organization the application may reach.
     """
-
-
-class SelfServeBillingAgreement(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    kind: Literal["self_serve"]
 
 
 class SendAttachmentCaption(BaseModel):
@@ -4071,6 +4549,21 @@ class ServiceUnavailableProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/service-unavailable"]
 
 
+class SetOrganizationBillingContactRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    recipients: list[
+        Annotated[
+            BillingContactAccountRecipientInput | BillingContactEmailRecipientInput,
+            Field(discriminator="type"),
+        ]
+    ]
+    """
+    Ordered list of billing email recipients (up to 3). An empty list restores the default, the organization's Owner.
+    """
+
+
 class SetSpaceTypingRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -4262,7 +4755,6 @@ class SlugTakenProblem(BaseModel):
     instance: str | MISSING = MISSING
     requestId: str | MISSING = MISSING
     status: Literal[409]
-    suggestion: str | MISSING = MISSING
     title: Literal["Slug Already Taken"]
     type: Literal["https://photon.codes/docs/problems/slug-taken"]
 
@@ -4723,20 +5215,6 @@ class SsoSubscriptionRequiredProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/sso-subscription-required"]
 
 
-class SubscribeSsoConflictProblem(
-    RootModel[
-        OrganizationAuthPolicyChangedProblem
-        | OrganizationUnavailableProblem
-        | OrganizationVersionConflictProblem
-    ]
-):
-    root: (
-        OrganizationAuthPolicyChangedProblem
-        | OrganizationUnavailableProblem
-        | OrganizationVersionConflictProblem
-    )
-
-
 class SubscribeSsoRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -4762,33 +5240,20 @@ class SubscribeSsoResponse(BaseModel):
     accepted: bool
 
 
-class SubscriptionStatus(
-    RootModel[Literal["active", "past_due", "restricted", "suspended", "terminated"] | str]
-):
-    root: Literal["active", "past_due", "restricted", "suspended", "terminated"] | str
-    """
-    State of one category's subscription: the payer's dunning stage while it holds one. Dunning is organization-level, so the stage applies to every category at once, and paying clears it. Entitlements are unaffected at every stage; viewing, paying and releasing resources stay available. Only categories that hold a subscription appear at all; a cancelled category is absent rather than listed as terminated.
-    """
-
-
-class SucceededBillingOperation(BaseModel):
+class SubscriptionNotFoundProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    failure: None
-    kind: Literal["change_plan", "adjust_fixed_charge_quantity"] | str
-    operationId: str
-    """
-    Stable handle for this provisioning action.
-    """
-    paymentAction: None
-    resolvedAt: str | None
-    result: BillingOperationResult
-    status: Literal["succeeded"]
-    """
-    Terminal. The result is authoritative.
-    """
-    submittedAt: str | None
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["SUBSCRIPTION_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["Subscription Not Found"]
+    type: Literal["https://photon.codes/docs/problems/subscription-not-found"]
 
 
 class SupportedPlatform(BaseModel):
@@ -4923,13 +5388,29 @@ class TelegramUserDetails(BaseModel):
 
 
 class TenDlcBrandAddress(BaseModel):
+    """
+    A US physical address. Registration takes the one official records show for the company, or for the individual for a sole proprietor. A PO box may fail identity verification.
+    """
+
     model_config = ConfigDict(
         extra="allow",
     )
     city: str
+    """
+    City of the address.
+    """
     postalCode: str
+    """
+    Five-digit US ZIP code of the address.
+    """
     state: str
+    """
+    Two-letter US postal code of the state, such as CA or DC.
+    """
     street: str
+    """
+    Street number and street name of the address.
+    """
 
 
 class TenDlcBrandCapabilities(BaseModel):
@@ -4942,12 +5423,15 @@ class TenDlcBrandCapabilities(BaseModel):
     """
     editableFields: list[str]
     """
-    The updateMask paths such a PATCH accepts for this profile type. Empty unless canResubmit.
+    The brand fields a PATCH may change for this profile type, as paths such as profile.address. Empty unless canResubmit.
     """
 
 
 class TenDlcBrandEntityType(RootModel[Literal["private_profit", "non_profit"] | str]):
     root: Literal["private_profit", "non_profit"] | str
+    """
+    The company's legal form: private_profit for a privately held for-profit company, non_profit for a registered nonprofit.
+    """
 
 
 class TenDlcBrandFailureReason(BaseModel):
@@ -4956,7 +5440,7 @@ class TenDlcBrandFailureReason(BaseModel):
     )
     fields: list[str]
     """
-    The updateMask paths this reason points at. Empty when it names no single field.
+    The brand fields this reason points at, as paths such as profile.address. Empty when it names no single field.
     """
     message: str
     """
@@ -5010,6 +5494,26 @@ class TenDlcBrandStatus(
         ]
         | str
     )
+
+
+class TenDlcBrandSummaryProfileOrganization(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    displayName: str
+    entityType: Literal["private_profit", "non_profit"] | str
+    """
+    The company's legal form: private_profit for a privately held for-profit company, non_profit for a registered nonprofit.
+    """
+    type: Literal["organization"]
+
+
+class TenDlcBrandSummaryProfileSoleProprietor(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    displayName: str
+    type: Literal["sole_proprietor"]
 
 
 class TenDlcBrandVertical(
@@ -5070,6 +5574,9 @@ class TenDlcBrandVertical(
         ]
         | str
     )
+    """
+    The industry that best describes the brand's business.
+    """
 
 
 class TenDlcCampaignCapabilities(BaseModel):
@@ -5290,10 +5797,8 @@ class UnassignSmsLineCampaignNotFoundProblem(
     root: SmsCampaignNotFoundProblem | SmsLineNotFoundProblem
 
 
-class UnavailableProjectSlugReason(
-    RootModel[Literal["reserved", "retired", "taken", "too_short"] | str]
-):
-    root: Literal["reserved", "retired", "taken", "too_short"] | str
+class UnavailableProjectSlugReason(RootModel[Literal["reserved", "taken"] | str]):
+    root: Literal["reserved", "taken"] | str
 
 
 class UnsupportedContentProblem(BaseModel):
@@ -5326,6 +5831,22 @@ class UnsupportedEntityTypeProblem(BaseModel):
     status: Literal[422]
     title: Literal["Unsupported Entity Type"]
     type: Literal["https://photon.codes/docs/problems/unsupported-entity-type"]
+
+
+class UnsupportedTypeProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["UNSUPPORTED_TYPE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Unsupported Developer OTel Query Type"]
+    type: Literal["https://photon.codes/docs/problems/developer-otel-unsupported-type"]
 
 
 class UpdateAccountRequest(BaseModel):
@@ -5364,6 +5885,56 @@ class UpdateOAuthGrantNotFoundProblem(
     RootModel[OauthConsentNotFoundProblem | OauthGrantNotFoundProblem]
 ):
     root: OauthConsentNotFoundProblem | OauthGrantNotFoundProblem
+
+
+class UpdateOrganizationBillingDetailsRequest(BaseModel):
+    """
+    Partial update for organization billing details: at least one field. Omitted fields remain unchanged; null or empty string clears a field.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    addressLine1: str | None | MISSING = MISSING
+    """
+    First line of the street address. Null or an empty string clears it.
+    """
+    addressLine2: str | None | MISSING = MISSING
+    """
+    Second line of the street address. Null or an empty string clears it.
+    """
+    city: str | None | MISSING = MISSING
+    """
+    City or locality. Null or an empty string clears it.
+    """
+    contactName: str | None | MISSING = MISSING
+    """
+    Whom invoices are addressed to at the company. Null or an empty string clears it.
+    """
+    country: str | None | MISSING = MISSING
+    """
+    ISO 3166-1 alpha-2 country code (case-insensitive on input; null or empty string clears).
+    """
+    legalName: str | None | MISSING = MISSING
+    """
+    The company's legal name. Null or an empty string clears it.
+    """
+    legalNumber: str | None | MISSING = MISSING
+    """
+    The company's registration number. Null or an empty string clears it.
+    """
+    state: str | None | MISSING = MISSING
+    """
+    State, province, or region. Null or an empty string clears it.
+    """
+    taxIdentificationNumber: str | None | MISSING = MISSING
+    """
+    The company's tax ID, such as a VAT number. Null or an empty string clears it.
+    """
+    zipcode: str | None | MISSING = MISSING
+    """
+    Postal code. Null or an empty string clears it.
+    """
 
 
 class UpdateOrganizationConflictProblem(
@@ -5508,6 +6079,10 @@ class UpdateProjectApiKeyRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    name: str | MISSING = MISSING
+    """
+    Label for the key, 1 to 128 characters after trimming. It doesn't have to be unique.
+    """
     permissions: (
         list[
             Literal[
@@ -5542,6 +6117,10 @@ class UpdateProjectRequest(BaseModel):
     name: str | MISSING = MISSING
     """
     Display name, 1 to 256 characters after trimming.
+    """
+    slug: str | MISSING = MISSING
+    """
+    Project's globally unique handle: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Optional on create: when omitted, it is derived from name, with a short suffix when that is taken. When sent, it is stored exactly as sent, never rewritten; a reserved slug returns 400 INVALID_ARGUMENT, and one another live project holds returns 409 SLUG_TAKEN. It can be changed later; the old slug is freed at once and does not redirect, and a deleted project's slug is freed too.
     """
 
 
@@ -5590,21 +6169,77 @@ class UpdateTenDlcBrandGatewayTimeoutProblem(
     root: RequestTimeoutProblem | ServiceTimeoutProblem
 
 
-class UpdateTenDlcBrandRequestPartialProfileOrganizationInput(BaseModel):
+class UpdateTenDlcBrandRequestAddress(BaseModel):
+    """
+    The address fields to change. Fields it omits keep their current values.
+    """
+
     model_config = ConfigDict(
         extra="allow",
     )
-    address: TenDlcBrandAddress | MISSING = MISSING
+    city: str | MISSING = MISSING
+    """
+    City of the address.
+    """
+    postalCode: str | MISSING = MISSING
+    """
+    Five-digit US ZIP code of the address.
+    """
+    state: str | MISSING = MISSING
+    """
+    Two-letter US postal code of the state, such as CA or DC.
+    """
+    street: str | MISSING = MISSING
+    """
+    Street number and street name of the address.
+    """
+
+
+class UpdateTenDlcBrandRequestProfileOrganizationInput(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    address: UpdateTenDlcBrandRequestAddress | MISSING = MISSING
     companyName: str | MISSING = MISSING
+    """
+    The company's legal name exactly as its IRS records for the EIN show it, including a suffix such as LLC or Inc.
+    """
     displayName: str | MISSING = MISSING
+    """
+    The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+    """
     ein: str | MISSING = MISSING
+    """
+    The company's nine-digit US Employer Identification Number, with or without the hyphen, such as 12-3456789.
+    """
     email: str | MISSING = MISSING
+    """
+    Contact email address for the brand, sent to the registry.
+    """
     entityType: Literal["private_profit", "non_profit"] | str | MISSING = MISSING
+    """
+    The company's legal form: private_profit for a privately held for-profit company, non_profit for a registered nonprofit.
+    """
     firstName: str | MISSING = MISSING
+    """
+    First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+    """
     lastName: str | MISSING = MISSING
+    """
+    Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+    """
     phone: str | MISSING = MISSING
+    """
+    The company's contact phone number in E.164 format, such as +14155550100. It doesn't have to be a number that sends the campaign's messages.
+    """
     supportEmail: str | MISSING = MISSING
+    """
+    Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+    """
     type: Literal["organization"]
+    """
+    organization. It must match the brand's profile type, which can't change.
+    """
     vertical: (
         Literal[
             "agriculture",
@@ -5634,21 +6269,48 @@ class UpdateTenDlcBrandRequestPartialProfileOrganizationInput(BaseModel):
         | str
         | MISSING
     ) = MISSING
+    """
+    The industry that best describes the brand's business.
+    """
     website: str | MISSING = MISSING
+    """
+    The company's public website, as an absolute http or https URL.
+    """
 
 
-class UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput(BaseModel):
+class UpdateTenDlcBrandRequestProfileSoleProprietorInput(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    address: TenDlcBrandAddress | MISSING = MISSING
+    address: UpdateTenDlcBrandRequestAddress | MISSING = MISSING
     displayName: str | MISSING = MISSING
+    """
+    The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+    """
     email: str | MISSING = MISSING
+    """
+    Contact email address for the brand, sent to the registry.
+    """
     firstName: str | MISSING = MISSING
+    """
+    First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+    """
     lastName: str | MISSING = MISSING
+    """
+    Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+    """
     phone: str | MISSING = MISSING
+    """
+    The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+    """
     supportEmail: str | MISSING = MISSING
+    """
+    Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+    """
     type: Literal["sole_proprietor"]
+    """
+    sole_proprietor. It must match the brand's profile type, which can't change.
+    """
     vertical: (
         Literal[
             "agriculture",
@@ -5678,44 +6340,9 @@ class UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput(BaseModel):
         | str
         | MISSING
     ) = MISSING
-
-
-class UpdateTenDlcBrandRequestPartialUpdateMaskItem(
-    RootModel[
-        Literal[
-            "profile.address",
-            "profile.companyName",
-            "profile.displayName",
-            "profile.ein",
-            "profile.email",
-            "profile.entityType",
-            "profile.firstName",
-            "profile.lastName",
-            "profile.phone",
-            "profile.supportEmail",
-            "profile.vertical",
-            "profile.website",
-        ]
-        | str
-    ]
-):
-    root: (
-        Literal[
-            "profile.address",
-            "profile.companyName",
-            "profile.displayName",
-            "profile.ein",
-            "profile.email",
-            "profile.entityType",
-            "profile.firstName",
-            "profile.lastName",
-            "profile.phone",
-            "profile.supportEmail",
-            "profile.vertical",
-            "profile.website",
-        ]
-        | str
-    )
+    """
+    The industry that best describes the brand's business.
+    """
 
 
 class UpdateTenDlcCampaignGatewayTimeoutProblem(
@@ -5724,48 +6351,70 @@ class UpdateTenDlcCampaignGatewayTimeoutProblem(
     root: RequestTimeoutProblem | ServiceTimeoutProblem
 
 
-class UpdateTenDlcCampaignRequestUpdateMaskItemInput(
-    RootModel[
-        Literal[
-            "name",
-            "description",
-            "messageFlow",
-            "sampleMessages",
-            "optInMessage",
-            "optOutMessage",
-            "helpMessage",
-            "optInKeywords",
-            "optOutKeywords",
-            "helpKeywords",
-            "privacyPolicyUrl",
-            "termsAndConditionsUrl",
-            "embeddedLinks",
-            "embeddedPhoneNumbers",
-            "embeddedLinkSample",
-        ]
-        | str
-    ]
-):
-    root: (
-        Literal[
-            "name",
-            "description",
-            "messageFlow",
-            "sampleMessages",
-            "optInMessage",
-            "optOutMessage",
-            "helpMessage",
-            "optInKeywords",
-            "optOutKeywords",
-            "helpKeywords",
-            "privacyPolicyUrl",
-            "termsAndConditionsUrl",
-            "embeddedLinks",
-            "embeddedPhoneNumbers",
-            "embeddedLinkSample",
-        ]
-        | str
+class UpdateTenDlcCampaignRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
     )
+    description: str | MISSING = MISSING
+    """
+    What the campaign is for and what it sends, for the registry's reviewers. Age-restricted, direct-lending and other unsupported programs are refused.
+    """
+    embeddedLinkSample: str | None | MISSING = MISSING
+    """
+    An example of a link the campaign's messages contain, as a public HTTPS URL. Omit it to keep the current sample, or send null to remove it. The campaign must end up with a sample when embeddedLinks is true and none when it is false, so turning embeddedLinks off also needs null here.
+    """
+    embeddedLinks: bool | MISSING = MISSING
+    """
+    Whether the campaign's messages contain links. It must be true when a sample message contains a URL.
+    """
+    embeddedPhoneNumbers: bool | MISSING = MISSING
+    """
+    Whether the campaign's messages contain phone numbers. It must be true when a sample message contains one.
+    """
+    helpKeywords: list[str] | MISSING = MISSING
+    """
+    Keywords a recipient texts to get helpMessage. They must include HELP, and default to HELP when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+    """
+    helpMessage: str | MISSING = MISSING
+    """
+    The reply to a help keyword. When the campaign is created without it, it defaults to "<displayName>: For help, email <supportEmail>. Reply STOP to opt out.", with the brand's displayName and supportEmail.
+    """
+    messageFlow: str | MISSING = MISSING
+    """
+    How recipients opt in to the campaign's messages: where they sign up, what they do, and the consent text they see. A reviewer must be able to follow it.
+    """
+    name: str | MISSING = MISSING
+    """
+    Your label for the campaign, on one line. It is never sent to the registry, and it can be changed in any campaign status.
+    """
+    optInKeywords: list[str] | MISSING = MISSING
+    """
+    Keywords a recipient texts to subscribe. They must include START, and default to START, YES and SUBSCRIBE when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+    """
+    optInMessage: str | MISSING = MISSING
+    """
+    The reply to an opt-in keyword. When the campaign is created without it, it defaults to "<displayName>: You are subscribed. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out.", with the brand's displayName.
+    """
+    optOutKeywords: list[str] | MISSING = MISSING
+    """
+    Keywords a recipient texts to unsubscribe. They must include STOP, UNSUBSCRIBE, CANCEL, END and QUIT, which are also the default when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+    """
+    optOutMessage: str | MISSING = MISSING
+    """
+    The reply to an opt-out keyword. When the campaign is created without it, it defaults to "You are unsubscribed and will receive no further messages."
+    """
+    privacyPolicyUrl: str | MISSING = MISSING
+    """
+    Public HTTPS URL of the privacy policy that covers the campaign's messages.
+    """
+    sampleMessages: list[str] | MISSING = MISSING
+    """
+    Examples of messages the campaign will send, each different and none of them placeholder text. Send at least as many as useCases has, and at least two.
+    """
+    termsAndConditionsUrl: str | MISSING = MISSING
+    """
+    Public HTTPS URL of the terms and conditions for the campaign's messages.
+    """
 
 
 class UpdateVoiceProfileInboundRequest(BaseModel):
@@ -5846,53 +6495,6 @@ class UpstreamUnavailableProblem(BaseModel):
     status: Literal[503]
     title: Literal["Upstream Service Unavailable"]
     type: Literal["https://photon.codes/docs/problems/upstream-unavailable"]
-
-
-class UsageChargeFilterValue(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    key: str
-    values: list[str]
-
-
-class UsageChargeModel(
-    RootModel[
-        Literal[
-            "dynamic",
-            "graduated",
-            "graduated_percentage",
-            "package",
-            "percentage",
-            "standard",
-            "volume",
-        ]
-        | str
-    ]
-):
-    root: (
-        Literal[
-            "dynamic",
-            "graduated",
-            "graduated_percentage",
-            "package",
-            "percentage",
-            "standard",
-            "volume",
-        ]
-        | str
-    )
-
-
-class UsageChargeTier(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    flatAmount: str | None
-    fromUnit: int
-    perUnitAmount: str | None
-    rate: str | None
-    toUnit: int | None
 
 
 class UserCount(BaseModel):
@@ -7082,6 +7684,22 @@ class ApiKeyLimitReachedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/api-key-limit-reached"]
 
 
+class ApiKeyManagedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["API_KEY_MANAGED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["API Key Managed"]
+    type: Literal["https://photon.codes/docs/problems/api-key-managed"]
+
+
 class ApiKeyNotFoundProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -7335,10 +7953,104 @@ class BatchUpdateVoiceLineProfileAssignmentsResponse(BaseModel):
     assignments: list[VoiceLineProfileAssignment]
 
 
-class BillingAgreement(RootModel[SelfServeBillingAgreement | EnterpriseBillingAgreement]):
-    root: SelfServeBillingAgreement | EnterpriseBillingAgreement
+class BillingContact(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    effectiveEmails: list[str]
     """
-    How the organization pays: self_serve by card, each purchase paid when made; enterprise by invoice on its contract's terms, its purchases added to its next monthly invoice.
+    Resolved email addresses receiving billing notifications. Empty when none resolves.
+    """
+    recipients: list[
+        Annotated[
+            BillingContactAccountRecipient | BillingContactEmailRecipient,
+            Field(discriminator="type"),
+        ]
+    ]
+    """
+    Configured recipients. Empty means the default (the Owner).
+    """
+    source: Literal["billing_contact", "organization_owner", "organization_admins"] | str
+    updatedAt: str | None
+    """
+    When recipients were last updated, or null if never configured.
+    """
+
+
+class BillingCouponAppliesTo(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    feeKinds: list[Literal["base_fee", "fixed_charge", "minimum_commitment", "usage"] | str]
+    fixedChargeCodes: list[str]
+    """
+    This plan's fixed charges it targets, by fixedChargeCode.
+    """
+
+
+class BillingCreditSource(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    chargeCode: str | None
+    """
+    Fixed-charge or plan code credited; null for grants.
+    """
+    chargeName: str | None
+    """
+    Null for grants.
+    """
+    description: str | None
+    """
+    Grant label such as "Welcome credit"; null for credit notes.
+    """
+    kind: Literal["release", "unused_time", "other", "grant"] | str
+    subject: BillingProjectSubject | BillingOrganizationSubject | None
+    """
+    Organization or project subscription credited, or null.
+    """
+
+
+class BillingCreditTransaction(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    amountCents: int
+    """
+    Absolute amount moved in cents; kind indicates direction.
+    """
+    balanceAfterCents: int
+    """
+    Organization credit balance immediately after this transaction, in cents.
+    """
+    creditNoteId: str | None
+    """
+    The credit note this transaction is on, or null for a grant.
+    """
+    creditNoteNumber: str | None
+    """
+    That credit note's human-readable number, or null.
+    """
+    currency: str
+    """
+    ISO 4217 uppercase currency code, e.g. USD.
+    """
+    invoiceId: str | None
+    """
+    The invoice credit was applied to or restored from, or null.
+    """
+    invoiceNumber: str | None
+    """
+    That invoice's human-readable number, or null.
+    """
+    kind: Literal["issued", "applied", "restored", "voided"] | str
+    occurredAt: str
+    """
+    RFC 3339 date-time timestamp.
+    """
+    source: BillingCreditSource | None
+    """
+    Origin of the credit, or null when not tied to a specific charge or grant.
     """
 
 
@@ -7362,8 +8074,90 @@ class BillingFixedChargeEffect(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    quote: FixedChargeQuote
+    quote: BillingFixedChargeQuote
     type: Literal["fixed_charge"]
+
+
+class BillingFixedChargePricing(
+    RootModel[
+        BillingStandardChargePricing | BillingGraduatedChargePricing | BillingVolumeChargePricing
+    ]
+):
+    root: (
+        BillingStandardChargePricing | BillingGraduatedChargePricing | BillingVolumeChargePricing
+    ) = Field(..., discriminator="model")
+
+
+class BillingGraduatedPercentageUsageChargePricing(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    model: Literal["graduated_percentage"]
+    tiers: list[BillingUsageChargePercentageTier]
+
+
+class BillingInvoice(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    amountDueCents: int
+    """
+    Amount remaining to pay in cents after partial payments and credit.
+    """
+    currency: str
+    """
+    ISO 4217 uppercase currency code, e.g. USD.
+    """
+    dueAt: str | None
+    """
+    When payment is due, or null.
+    """
+    id: str
+    """
+    Stable Photon invoice identifier.
+    """
+    issuedAt: str | None
+    """
+    When the invoice was issued, or null for drafts.
+    """
+    kind: Literal["subscription", "one_off", "credit"] | str
+    """
+    What produced the invoice.
+    """
+    number: str
+    """
+    Human-readable invoice number.
+    """
+    pageUrl: str | None
+    """
+    Public invoice page URL for send_invoice organizations once finalized, or null.
+    """
+    paymentActionRequired: bool
+    """
+    Whether payment awaits customer authentication (3DS). Create a payment session to complete it.
+    """
+    paymentFailed: bool
+    """
+    Whether the latest attempt to collect payment failed. Independent of status: a failed invoice is not_due until its due date passes, then overdue.
+    """
+    pdfUrl: str | None
+    """
+    Authenticated URL to download the invoice PDF once generated, or null.
+    """
+    status: Literal["draft", "not_due", "overdue", "processing", "paid", "voided"] | str
+    """
+    Where the invoice stands for the customer. An invoice page is never a draft's.
+    """
+    subjects: list[
+        Annotated[BillingProjectSubject | BillingOrganizationSubject, Field(discriminator="type")]
+    ]
+    """
+    Deduplicated billing subjects (organization and/or projects) appearing on this invoice.
+    """
+    totalCents: int
+    """
+    Invoice total in cents.
+    """
 
 
 class BillingNotProvisionedProblem(BaseModel):
@@ -7382,26 +8176,30 @@ class BillingNotProvisionedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/billing-not-provisioned"]
 
 
-class BillingOperationFailure(BaseModel):
+class BillingOperationError(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     code: (
         Literal[
-            "payment_method_required",
-            "payment_failed",
-            "not_provisioned",
-            "invalid_target",
-            "promotion_code_rejected",
-            "billing_restricted",
-            "internal",
+            "PAYMENT_METHOD_REQUIRED",
+            "PAYMENT_FAILED",
+            "NOT_PROVISIONED",
+            "INVALID_TARGET",
+            "PROMOTION_CODE_REJECTED",
+            "BILLING_RESTRICTED",
+            "INTERNAL_ERROR",
         ]
         | str
     )
     """
-    Stable provider-neutral failure category. billing_restricted: the payer is behind on payment and the change would gain or keep a paid plan; retry once the payer is back in good standing.
+    Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying.
     """
-    detail: (
+    detail: str
+    """
+    Human-readable explanation of the failure.
+    """
+    reason: (
         Literal[
             "cancellation_scheduled",
             "feature_not_found",
@@ -7421,7 +8219,6 @@ class BillingOperationFailure(BaseModel):
             "promotion_code_inactive",
             "promotion_code_limit_reached",
             "promotion_code_new_customer_only",
-            "promotion_code_not_for_organization",
             "promotion_code_not_found",
             "promotion_code_plan_not_eligible",
             "promotion_code_purchase_not_eligible",
@@ -7433,16 +8230,98 @@ class BillingOperationFailure(BaseModel):
         | str
         | None
     )
+    """
+    Fine-grained machine-readable failure reason.
+    """
     retryable: bool
+    """
+    Whether retrying this operation may succeed.
+    """
+    status: int
+    """
+    HTTP-equivalent status code for this failure.
+    """
+    title: str
+    """
+    Short summary of the failure category.
+    """
+    type: str
+    """
+    RFC 9457 problem type URI.
+    """
     unsoldFixedCharges: list[BillingHeldFixedCharge]
+    """
+    Held fixed charges the target plan does not sell when reason is release_required. Release them via their owning product APIs before retrying. Empty otherwise.
+    """
+
+
+class BillingOperationMetadata(BaseModel):
+    """
+    What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    subject: BillingProjectSubject | BillingOrganizationSubject = Field(..., discriminator="type")
+    """
+    Billing subject (project or organization) that owns subscriptions, charges, or operations.
+    """
+
+
+class BillingOperationResult(
+    RootModel[
+        BillingPlanChangeOperationResult
+        | BillingFixedChargeQuantityOperationResult
+        | BillingReversePurchaseOperationResult
+        | BillingCreateOneOffInvoiceOperationResult
+        | BillingChargeOneOffFeesOperationResult
+    ]
+):
+    root: (
+        BillingPlanChangeOperationResult
+        | BillingFixedChargeQuantityOperationResult
+        | BillingReversePurchaseOperationResult
+        | BillingCreateOneOffInvoiceOperationResult
+        | BillingChargeOneOffFeesOperationResult
+    ) = Field(..., discriminator="type")
 
 
 class BillingPaymentActionOperation(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    kind: Literal["change_plan", "adjust_fixed_charge_quantity", "create_one_off_invoice"] | str
-    operationId: str
+    id: str
+    """
+    Stable identifier for the pending operation (pho_bop_...).
+    """
+    metadata: BillingOperationMetadata
+    type: (
+        Literal[
+            "subscription.change_plan",
+            "fixed_charge.adjust_quantity",
+            "fixed_charge.reverse_purchase",
+            "invoice.create_one_off",
+            "invoice.charge_one_off_fees",
+        ]
+        | str
+    )
+
+
+class BillingPeriodNotFoundProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["BILLING_PERIOD_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["Billing Period Not Found"]
+    type: Literal["https://photon.codes/docs/problems/billing-period-not-found"]
 
 
 class BillingPlanChangeEffect(BaseModel):
@@ -7451,87 +8330,129 @@ class BillingPlanChangeEffect(BaseModel):
     )
     effectiveAt: str | None
     """
-    When a period_end change applies. Null otherwise.
+    When a period_end change takes effect. Null otherwise.
     """
     minimumCommitment: BillingPreviewMinimumCommitment | None
     """
-    The target plan's minimum commitment: when a period's charges fall short of it, the difference is billed at the period end. Set for an upgrade to a plan with one, null otherwise.
+    Target plan minimum commitment when upgrading to a plan with one; null otherwise.
     """
     timing: Literal["immediate", "on_payment", "period_end"] | str
     """
-    immediate applies now and charges dueNow with it. on_payment applies once dueNow is paid; the current plan stays until then. period_end is a downgrade: it applies at the period end and charges nothing now.
+    immediate: applies now; on_payment: applies once dueNow is paid; period_end: downgrade scheduled for period end.
     """
     type: Literal["plan_change"]
     unsoldFixedCharges: list[BillingHeldFixedCharge]
     """
-    Held fixed charges the target plan does not sell; the preview prices the change without them. With period_end they stay until it applies and are released with it. Otherwise the change is refused (release_required) until they are released.
+    Held fixed charges the target plan does not sell. Release them via their owning product APIs before submitting an immediate or on_payment plan change.
     """
     unusedTimeCredit: BillingPreviewCredit | None
     """
-    The replaced plan's unused time, which an upgrade credits to the payer. Set for an upgrade from a plan paid in advance, null otherwise.
+    Unused-time credit from a replaced pay-in-advance plan, or null.
     """
 
 
-class BillingPreviewFixedChargeChange(BaseModel):
+class BillingPreviewDeferred(BaseModel):
+    """
+    Charges deferred to a later invoice rather than dueNow.
+    """
+
     model_config = ConfigDict(
         extra="allow",
     )
-    category: str
+    currency: str
     """
-    Category slug, e.g. analytics or messaging.
+    ISO 4217 uppercase currency code, e.g. USD.
     """
-    fixedCharge: FixedChargeChange
-    promotionCode: str | MISSING = MISSING
-    """
-    A promotion code the customer entered, previewed as the purchase redeems it, on an increase only: dueNow and upcomingInvoices are discounted by it. Needs billing:manage. A refused code fails the preview with PROMOTION_CODE_REJECTED, its reason as a refused purchase's failure detail.
-    """
+    lines: list[BillingPreviewLine]
+    totalCents: int
 
 
-class BillingPreviewLine(BaseModel):
+class BillingPreviewInvoice(BaseModel):
+    """
+    A simulated invoice showing line items, discounts, taxes, credits, and total due.
+    """
+
     model_config = ConfigDict(
         extra="allow",
     )
-    amountCents: int
-    code: str
+    creditsCents: int
     """
-    The fixed-charge code for a fixed charge, the metric code for usage, and the plan code otherwise.
+    Credit notes and prepaid credit applied, in cents.
+    """
+    currency: str
+    """
+    ISO 4217 uppercase currency code, e.g. USD.
     """
     discountCents: int
     """
-    What coupons take off amountCents, in cents.
+    Coupons applied, in cents.
     """
-    kind: Literal["fixed_charge", "subscription", "usage", "commitment"] | str
+    feesCents: int
     """
-    subscription is a plan's base fee. usage is the replaced plan's usage to date, billed as it stands when the change is made, so it is an estimate. commitment is the replaced plan's minimum commitment less what its fees cover.
+    Sum of lines before discounts, in cents.
     """
-    name: str
-    periodEnd: str | None
-    periodStart: str | None
-    units: str
+    lines: list[BillingPreviewLine]
+    taxesCents: int
+    totalCents: int
     """
-    Units billed, as a decimal. A purchase bills the units it adds; a plan change, the units it carries over, less what the replaced plan paid for them.
+    Net amount charged to the payer, in cents.
     """
 
 
-class BillingPreviewPlanChange(BaseModel):
+class BillingPurchaseEligibility(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    additions: list[FixedChargeAddition] | MISSING = MISSING
+    eligible: bool
     """
-    Fixed charges added once an upgrade applies, each billed when it is added rather than with the upgrade. Priced as if added now on the target plan and returned in dueLater, outside dueNow. Each must be sold by the target plan and named once.
+    Whether the organization can currently submit paid purchases.
     """
-    category: str
+    reason: (
+        Literal["payment_method_required", "billing_not_ready", "billing_restricted"] | str | None
+    )
     """
-    Category slug, e.g. analytics or messaging.
+    Why paid purchases are currently refused, or null when eligible.
     """
-    planCode: str
+
+
+class BillingSubscriptionCoupon(BaseModel):
     """
-    Plan to change to, as a purchase of it changes it.
+    An active discount coupon applied to the subscription.
     """
-    promotionCode: str | MISSING = MISSING
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    amountCents: int | None
     """
-    A promotion code the customer entered, previewed as the purchase redeems it: dueNow and upcomingInvoices are discounted by it. Needs billing:manage. A refused code fails the preview with PROMOTION_CODE_REJECTED, its reason as a refused purchase's failure detail.
+    Amount off in cents of currency: each period when repeating or forever, once when once. Null for a percentage discount.
+    """
+    appliesTo: BillingCouponAppliesTo | None
+    """
+    The fees discounted by this coupon. Null when it discounts every fee in its scope.
+    """
+    couponCode: str
+    currency: str | None
+    """
+    Set with amountCents.
+    """
+    duration: Literal["once", "repeating", "forever"] | str
+    endsAt: str | None
+    """
+    Exclusive end timestamp for repeating discounts. Null for once and forever.
+    """
+    name: str
+    organizationWide: bool
+    """
+    Applied to the paying organization rather than one project: discounts every subscription the organization pays for.
+    """
+    promotionCode: str | None
+    """
+    The promotion code redeemed to apply this coupon, or null when applied directly.
+    """
+    rateDecimal: str | None
+    """
+    Percentage off as a decimal string, e.g. "50" for 50% off. Null for a fixed-amount discount.
     """
 
 
@@ -7549,6 +8470,81 @@ class BillingSuspendedProblem(BaseModel):
     status: Literal[402]
     title: Literal["Billing Suspended"]
     type: Literal["https://photon.codes/docs/problems/billing-suspended"]
+
+
+class BillingUpcomingInvoice(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    at: str
+    """
+    When this invoice will be issued.
+    """
+    invoice: BillingPreviewInvoice
+
+
+class BillingUsage(BaseModel):
+    """
+    A subscription's metered usage in its current billing period.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    category: str
+    """
+    Subscription category slug, e.g. analytics or messaging.
+    """
+    categoryDisplayName: str | None
+    """
+    Display name for the subscription category, or null when unconfigured.
+    """
+    currency: str
+    """
+    ISO 4217 uppercase currency code, e.g. USD.
+    """
+    currentPeriodEnd: str
+    """
+    End of the subscription's current billing period.
+    """
+    currentPeriodStart: str
+    """
+    Start of the subscription's current billing period.
+    """
+    items: list[BillingUsageItem]
+    """
+    Usage per metered metric, ordered by metricCode.
+    """
+    subscriptionId: str
+    """
+    The subscription this usage is metered on.
+    """
+    usageCents: int
+    """
+    Total usage cost accrued so far in the current billing period, in cents.
+    """
+
+
+class BillingUsageChargePricing(
+    RootModel[
+        BillingStandardChargePricing
+        | BillingGraduatedChargePricing
+        | BillingVolumeChargePricing
+        | BillingPackageUsageChargePricing
+        | BillingPercentageUsageChargePricing
+        | BillingGraduatedPercentageUsageChargePricing
+        | BillingDynamicUsageChargePricing
+    ]
+):
+    root: (
+        BillingStandardChargePricing
+        | BillingGraduatedChargePricing
+        | BillingVolumeChargePricing
+        | BillingPackageUsageChargePricing
+        | BillingPercentageUsageChargePricing
+        | BillingGraduatedPercentageUsageChargePricing
+        | BillingDynamicUsageChargePricing
+    ) = Field(..., discriminator="model")
 
 
 class BrandNotFoundProblem(BaseModel):
@@ -7615,6 +8611,38 @@ class CampaignNotFoundProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/campaign-not-found"]
 
 
+class CampaignPreconditionFailedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["CAMPAIGN_PRECONDITION_FAILED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[412]
+    title: Literal["Campaign Precondition Failed"]
+    type: Literal["https://photon.codes/docs/problems/campaign-precondition-failed"]
+
+
+class CampaignPreconditionRequiredProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["CAMPAIGN_PRECONDITION_REQUIRED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[428]
+    title: Literal["Campaign Precondition Required"]
+    type: Literal["https://photon.codes/docs/problems/campaign-precondition-required"]
+
+
 class CampaignRegistrationPaymentFailedProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -7673,29 +8701,15 @@ class CancelOperationGatewayTimeoutProblem(
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
-class CancelSsoSubscriptionConflictProblem(
-    RootModel[
-        OrganizationAuthPolicyChangedProblem
-        | OrganizationUnavailableProblem
-        | OrganizationVersionConflictProblem
-        | OrganizationSsoEnabledProblem
-    ]
-):
-    root: (
-        OrganizationAuthPolicyChangedProblem
-        | OrganizationUnavailableProblem
-        | OrganizationVersionConflictProblem
-        | OrganizationSsoEnabledProblem
-    )
-
-
 class CancelSsoSubscriptionGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class ChangePlanGatewayTimeoutProblem(RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]):
+class ChangeProjectSubscriptionPlanGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
@@ -7778,20 +8792,6 @@ class CommitAgentProfileAvatarGoneProblem(
     RootModel[ProjectDeletedProblem | RetiredApiVersionProblem]
 ):
     root: ProjectDeletedProblem | RetiredApiVersionProblem
-
-
-class CommitOrganizationAvatarConflictProblem(
-    RootModel[
-        OrganizationAuthPolicyChangedProblem
-        | OrganizationUnavailableProblem
-        | OrganizationVersionConflictProblem
-    ]
-):
-    root: (
-        OrganizationAuthPolicyChangedProblem
-        | OrganizationUnavailableProblem
-        | OrganizationVersionConflictProblem
-    )
 
 
 class CommitOrganizationAvatarGatewayTimeoutProblem(
@@ -7920,17 +8920,6 @@ class CountUsersGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | Request
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class CouponAppliesTo(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    feeKinds: list[Literal["base_fee", "fixed_charges", "minimum_commitment", "usage"] | str]
-    fixedChargeCodes: list[str]
-    """
-    This plan's fixed charges it targets, by fixedChargeCode.
-    """
-
-
 class CreateAccountProfilePictureUploadGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
@@ -8005,7 +8994,7 @@ class CreateOrGetSpaceRequest(BaseModel):
     )
     participantIds: list[str]
     """
-    Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
+    Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
     """
     platform: Platform
     """
@@ -8107,18 +9096,10 @@ class CreateOrganizationInvitationResponse(BaseModel):
     updatedAt: str
 
 
-class CreateOrganizationOauthClientConflictProblem(
-    RootModel[
-        OrganizationUnavailableProblem
-        | OauthClientCreationConflictProblem
-        | OauthSecretCreationConflictProblem
-    ]
+class CreateOrganizationInvoicePaymentSessionGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
-    root: (
-        OrganizationUnavailableProblem
-        | OauthClientCreationConflictProblem
-        | OauthSecretCreationConflictProblem
-    )
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
 class CreateOrganizationOauthClientCreatedResponse(BaseModel):
@@ -8199,7 +9180,7 @@ class CreateOrganizationOauthClientResponse(BaseModel):
     updatedAt: str
 
 
-class CreateOrganizationPaymentMethodCheckoutGatewayTimeoutProblem(
+class CreateOrganizationPaymentMethodSessionGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
@@ -8252,20 +9233,6 @@ class CreateProjectApiKeyGoneProblem(RootModel[ProjectDeletedProblem | RetiredAp
 
 class CreateProjectGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
-
-
-class CreateServiceIdentityApiKeyConflictProblem(
-    RootModel[
-        AppInstallationManagedProblem
-        | ServiceCredentialConflictProblem
-        | ServiceCredentialLimitReachedProblem
-    ]
-):
-    root: (
-        AppInstallationManagedProblem
-        | ServiceCredentialConflictProblem
-        | ServiceCredentialLimitReachedProblem
-    )
 
 
 class CreateServiceIdentityApiKeyCreatedResponse(BaseModel):
@@ -8332,42 +9299,10 @@ class CreateServiceIdentityApiKeyResponse(BaseModel):
     updatedAt: str
 
 
-class CreateServiceIdentityConflictProblem(
-    RootModel[
-        AccountClosingProblem
-        | OrganizationAuthPolicyChangedProblem
-        | OrganizationUnavailableProblem
-        | AppInstallationManagedProblem
-        | ServiceIdentityVersionConflictProblem
-    ]
-):
-    root: (
-        AccountClosingProblem
-        | OrganizationAuthPolicyChangedProblem
-        | OrganizationUnavailableProblem
-        | AppInstallationManagedProblem
-        | ServiceIdentityVersionConflictProblem
-    )
-
-
 class CreateServiceIdentityGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
-
-
-class CreateServiceIdentityM2MClientConflictProblem(
-    RootModel[
-        AppInstallationManagedProblem
-        | ServiceCredentialConflictProblem
-        | ServiceCredentialLimitReachedProblem
-    ]
-):
-    root: (
-        AppInstallationManagedProblem
-        | ServiceCredentialConflictProblem
-        | ServiceCredentialLimitReachedProblem
-    )
 
 
 class CreateServiceIdentityM2MClientCreatedResponse(BaseModel):
@@ -8524,28 +9459,85 @@ class CreateTenDlcCampaignRequest(BaseModel):
         extra="allow",
     )
     description: str
+    """
+    What the campaign is for and what it sends, for the registry's reviewers. Age-restricted, direct-lending and other unsupported programs are refused.
+    """
     embeddedLinkSample: str | MISSING = MISSING
+    """
+    An example of a link the campaign's messages contain, as a public HTTPS URL. Required when embeddedLinks is true, and must be omitted when it is false.
+    """
     embeddedLinks: bool
+    """
+    Whether the campaign's messages contain links. It must be true when a sample message contains a URL.
+    """
     embeddedPhoneNumbers: bool
+    """
+    Whether the campaign's messages contain phone numbers. It must be true when a sample message contains one.
+    """
     helpKeywords: list[str] | MISSING = MISSING
+    """
+    Keywords a recipient texts to get helpMessage. They must include HELP, and default to HELP when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+    """
     helpMessage: str | MISSING = MISSING
+    """
+    The reply to a help keyword. When the campaign is created without it, it defaults to "<displayName>: For help, email <supportEmail>. Reply STOP to opt out.", with the brand's displayName and supportEmail.
+    """
     messageFlow: str
+    """
+    How recipients opt in to the campaign's messages: where they sign up, what they do, and the consent text they see. A reviewer must be able to follow it.
+    """
     name: str
+    """
+    Your label for the campaign, on one line. It is never sent to the registry, and it can be changed in any campaign status.
+    """
     optInKeywords: list[str] | MISSING = MISSING
+    """
+    Keywords a recipient texts to subscribe. They must include START, and default to START, YES and SUBSCRIBE when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+    """
     optInMessage: str | MISSING = MISSING
+    """
+    The reply to an opt-in keyword. When the campaign is created without it, it defaults to "<displayName>: You are subscribed. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out.", with the brand's displayName.
+    """
     optOutKeywords: list[str] | MISSING = MISSING
+    """
+    Keywords a recipient texts to unsubscribe. They must include STOP, UNSUBSCRIBE, CANCEL, END and QUIT, which are also the default when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+    """
     optOutMessage: str | MISSING = MISSING
+    """
+    The reply to an opt-out keyword. When the campaign is created without it, it defaults to "You are unsubscribed and will receive no further messages."
+    """
     privacyPolicyUrl: str
+    """
+    Public HTTPS URL of the privacy policy that covers the campaign's messages.
+    """
     promotionCode: str | MISSING = MISSING
     """
     A promotion code for the monthly campaign fee. It is checked now, and one billing refuses answers PROMOTION_CODE_REJECTED with nothing created. An accepted code applies from carrier approval, even if it expires meanwhile. The registration fee takes no code, and a resubmission keeps this one.
     """
     sampleMessages: list[str]
+    """
+    Examples of messages the campaign will send, each different and none of them placeholder text. Send at least as many as useCases has, and at least two.
+    """
     subscriberHelp: Literal[True]
+    """
+    Confirms that recipients who text a help keyword get help. Must be true.
+    """
     subscriberOptIn: Literal[True]
+    """
+    Confirms that recipients opt in before the campaign messages them. Must be true.
+    """
     subscriberOptOut: Literal[True]
+    """
+    Confirms that recipients can text an opt-out keyword to stop the messages. Must be true.
+    """
     termsAndConditionsAccepted: Literal[True]
+    """
+    Confirms that you accept the terms of 10DLC campaign registration. Must be true.
+    """
     termsAndConditionsUrl: str
+    """
+    Public HTTPS URL of the terms and conditions for the campaign's messages.
+    """
     useCases: list[
         Literal[
             "2FA",
@@ -8561,6 +9553,9 @@ class CreateTenDlcCampaignRequest(BaseModel):
         ]
         | str
     ]
+    """
+    What the campaign's messages are for, each named once, from listTenDlcCampaignUseCases.
+    """
 
 
 class CreateTenDlcCampaignServiceUnavailableProblem(
@@ -8621,10 +9616,6 @@ class CreateWhatsappVoipSenderNotFoundProblem(
     RootModel[WhatsappWabaNotConnectedProblem | WhatsappVoipSourceNotEligibleProblem]
 ):
     root: WhatsappWabaNotConnectedProblem | WhatsappVoipSourceNotEligibleProblem
-
-
-class CreditSubject(RootModel[OrganizationCreditSubject | ProjectCreditSubject]):
-    root: OrganizationCreditSubject | ProjectCreditSubject
 
 
 class DeleteAccountGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
@@ -9126,6 +10117,71 @@ class EntitlementRequiredProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/entitlement-required"]
 
 
+class EventJsonDiscriminator(
+    RootModel[EventJsonPathDiscriminator | EventJsonOneOfPathsDiscriminator]
+):
+    root: EventJsonPathDiscriminator | EventJsonOneOfPathsDiscriminator
+
+
+class EventJsonPath(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    additionalProperties: Literal[True] | MISSING = MISSING
+    contentTypes: list[str] | MISSING = MISSING
+    directions: list[Literal["addressed", "received"] | str] | MISSING = MISSING
+    expression: str
+    itemTypes: list[str] | MISSING = MISSING
+    path: str
+    required: bool
+    type: str
+    values: list[bool | int | float | str] | MISSING = MISSING
+
+
+class EventJsonResource(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    contractsVersion: str
+    type: Literal["call", "message", "space", "user"] | str
+
+
+class EventPlatformJsonPaths(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    name: (
+        Literal["email", "imessage", "sms", "telegram", "voice", "whatsapp", "whatsapp_business"]
+        | str
+    )
+    paths: list[EventJsonPath]
+
+
+class EventTypeNotFoundProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EVENT_TYPE_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["Event Type Not Found"]
+    type: Literal["https://photon.codes/docs/problems/event-type-not-found"]
+
+
+class EventTypeSummary(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    audience: Literal["agent", "infrastructure"] | str
+    description: str
+    type: str
+
+
 class ExecutionFailedProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -9146,20 +10202,40 @@ class FailedBillingOperation(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    failure: BillingOperationFailure
-    kind: Literal["change_plan", "adjust_fixed_charge_quantity"] | str
-    operationId: str
+    completedAt: str
     """
-    Stable handle for this provisioning action.
+    RFC 3339 date-time timestamp.
     """
-    paymentAction: None
-    resolvedAt: str | None
-    result: None
+    createdAt: str
+    """
+    RFC 3339 date-time timestamp.
+    """
+    error: BillingOperationError
+    id: str
+    """
+    Stable identifier for this billing operation (pho_bop_...).
+    """
+    metadata: BillingOperationMetadata
+    nextAction: None
+    response: None
     status: Literal["failed"]
     """
-    Terminal. Failure contains a stable code and retryability.
+    Terminal. Inspect error for code, reason, and retryability.
     """
-    submittedAt: str | None
+    type: (
+        Literal[
+            "subscription.change_plan",
+            "fixed_charge.adjust_quantity",
+            "fixed_charge.reverse_purchase",
+            "invoice.create_one_off",
+            "invoice.charge_one_off_fees",
+        ]
+        | str
+    )
+    updatedAt: str
+    """
+    RFC 3339 date-time timestamp.
+    """
 
 
 class FailedPreconditionProblem(BaseModel):
@@ -9176,14 +10252,6 @@ class FailedPreconditionProblem(BaseModel):
     status: Literal[409]
     title: Literal["Failed Precondition"]
     type: Literal["https://photon.codes/docs/problems/failed-precondition"]
-
-
-class FixedChargePricing(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    amount: str | None
-    tiers: list[FixedChargeTier]
 
 
 class ForbiddenProblem(BaseModel):
@@ -9240,28 +10308,10 @@ class GetAttachmentGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | Requ
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class GetBillingOperationGatewayTimeoutProblem(
+class GetBillingPlanGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class GetBillingOverviewConflictProblem(
-    RootModel[FailedPreconditionProblem | ProjectInitializingProblem]
-):
-    root: FailedPreconditionProblem | ProjectInitializingProblem
-
-
-class GetBillingOverviewGatewayTimeoutProblem(
-    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
-):
-    root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class GetBillingOverviewServiceUnavailableProblem(
-    RootModel[BillingEntitlementsPendingProblem | UpstreamUnavailableProblem]
-):
-    root: BillingEntitlementsPendingProblem | UpstreamUnavailableProblem
 
 
 class GetCurrentOrganizationConflictProblem(
@@ -9337,18 +10387,6 @@ class GetDeveloperTraceGatewayTimeoutProblem(
     root: UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem
 
 
-class GetEffectiveTermsGatewayTimeoutProblem(
-    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
-):
-    root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class GetEffectiveTermsServiceUnavailableProblem(
-    RootModel[BillingEntitlementsPendingProblem | UpstreamUnavailableProblem]
-):
-    root: BillingEntitlementsPendingProblem | UpstreamUnavailableProblem
-
-
 class GetEmailDeliveryMetricsGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
@@ -9363,20 +10401,6 @@ class GetEmailSendingPoliciesGatewayTimeoutProblem(
 
 class GetMessageGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
-
-
-class GetMessageMetricsBackfillResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    failedWrites: int
-    lastVerifiedAt: str | None
-    processedWrites: int
-    state: (
-        Literal["disabled", "pending", "running", "verifying", "completed", "paused", "failed"]
-        | str
-    )
-    version: str
 
 
 class GetOAuthGrantConflictProblem(
@@ -9399,16 +10423,60 @@ class GetOperationGatewayTimeoutProblem(RootModel[RequestTimeoutProblem | Upstre
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
-class GetOrganizationBillingOverviewGatewayTimeoutProblem(
+class GetOrganizationBillingAccountGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
-class GetOrganizationBillingOverviewServiceUnavailableProblem(
-    RootModel[BillingEntitlementsPendingProblem | UpstreamUnavailableProblem]
+class GetOrganizationBillingAccountServiceUnavailableProblem(
+    RootModel[
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | UpstreamUnavailableProblem
+    ]
 ):
-    root: BillingEntitlementsPendingProblem | UpstreamUnavailableProblem
+    root: (
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | UpstreamUnavailableProblem
+    )
+
+
+class GetOrganizationBillingContactGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class GetOrganizationBillingCurrentPeriodGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class GetOrganizationBillingCurrentPeriodServiceUnavailableProblem(
+    RootModel[BillingNotProvisionedProblem | UpstreamUnavailableProblem]
+):
+    root: BillingNotProvisionedProblem | UpstreamUnavailableProblem
+
+
+class GetOrganizationBillingDetailsGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class GetOrganizationBillingDetailsServiceUnavailableProblem(
+    RootModel[BillingNotProvisionedProblem | UpstreamUnavailableProblem]
+):
+    root: BillingNotProvisionedProblem | UpstreamUnavailableProblem
+
+
+class GetOrganizationBillingOperationGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
 class GetOrganizationConflictProblem(
@@ -9437,10 +10505,22 @@ class GetOrganizationCreditGatewayTimeoutProblem(
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
+class GetOrganizationCreditServiceUnavailableProblem(
+    RootModel[BillingNotProvisionedProblem | UpstreamUnavailableProblem]
+):
+    root: BillingNotProvisionedProblem | UpstreamUnavailableProblem
+
+
 class GetOrganizationGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class GetOrganizationInvoiceGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
 class GetOrganizationOauthClientGatewayTimeoutProblem(
@@ -9479,28 +10559,6 @@ class GetOrganizationPaymentMethodGatewayTimeoutProblem(
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
-class GetOrganizationPaymentMethodResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    agreement: SelfServeBillingAgreement | EnterpriseBillingAgreement
-    """
-    How the organization pays: self_serve by card, each purchase paid when made; enterprise by invoice on its contract's terms, its purchases added to its next monthly invoice.
-    """
-    cardOnFile: bool
-    """
-    True once a card is captured for the payer.
-    """
-    paymentMethod: PaymentMethod | None
-    """
-    Metadata for the default card, or null.
-    """
-    purchaseRefusal: Literal["payment_method_required", "billing_not_ready"] | str | None
-    """
-    Why the organization can't pay for a purchase now, or null when it can. payment_method_required: add a card first; an organization that pays by invoice never needs one. billing_not_ready: its billing is still being set up; try again shortly. Decide purchases on this, not on cardOnFile.
-    """
-
-
 class GetOrganizationResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -9528,16 +10586,54 @@ class GetOrganizationSsoConfigurationPreconditionFailedProblem(
     root: OrganizationSsoPreconditionFailedProblem | SsoSubscriptionRequiredProblem
 
 
-class GetOrganizationTermsGatewayTimeoutProblem(
+class GetOrganizationSubscriptionGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
-class GetOrganizationTermsServiceUnavailableProblem(
-    RootModel[BillingEntitlementsPendingProblem | UpstreamUnavailableProblem]
+class GetOrganizationSubscriptionServiceUnavailableProblem(
+    RootModel[
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | UpstreamUnavailableProblem
+    ]
 ):
-    root: BillingEntitlementsPendingProblem | UpstreamUnavailableProblem
+    root: (
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | UpstreamUnavailableProblem
+    )
+
+
+class GetProjectApiKeyGoneProblem(RootModel[ProjectDeletedProblem | RetiredApiVersionProblem]):
+    root: ProjectDeletedProblem | RetiredApiVersionProblem
+
+
+class GetProjectApiKeyNotFoundProblem(RootModel[ProjectNotFoundProblem | ApiKeyNotFoundProblem]):
+    root: ProjectNotFoundProblem | ApiKeyNotFoundProblem
+
+
+class GetProjectBillingOperationGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class GetProjectBillingUsageGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class GetProjectBillingUsageResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    usage: list[BillingUsage]
+    """
+    Current-period usage of each subscription the project holds, ordered by category. A subscription with no metered usage is left out.
+    """
 
 
 class GetProjectClosureStatusGatewayTimeoutProblem(
@@ -9578,6 +10674,26 @@ class GetProjectImessagePlatformGatewayTimeoutProblem(
 
 
 class GetProjectImessagePlatformServiceUnavailableProblem(
+    RootModel[
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | UpstreamUnavailableProblem
+    ]
+):
+    root: (
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | UpstreamUnavailableProblem
+    )
+
+
+class GetProjectSubscriptionGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class GetProjectSubscriptionServiceUnavailableProblem(
     RootModel[
         BillingEntitlementsPendingProblem
         | BillingNotProvisionedProblem
@@ -10401,24 +11517,42 @@ class InvitationTerminalProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/invitation-terminal"]
 
 
-class InvoiceSubject(RootModel[ProjectInvoiceSubject | OrganizationInvoiceSubject]):
-    root: ProjectInvoiceSubject | OrganizationInvoiceSubject
+class InvoiceNotFoundProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["INVOICE_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["Invoice Not Found"]
+    type: Literal["https://photon.codes/docs/problems/invoice-not-found"]
+
+
+class InvoiceNotPayableProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["INVOICE_NOT_PAYABLE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Invoice Not Payable"]
+    type: Literal["https://photon.codes/docs/problems/invoice-not-payable"]
 
 
 class LeaveOrganizationBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class LeaveOrganizationConflictProblem(
@@ -10434,6 +11568,7 @@ class LeaveOrganizationConflictProblem(
         | OrganizationRecoveryRequiredProblem
         | OrganizationAuthPolicyChangedProblem
         | OrganizationUnavailableProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
@@ -10448,6 +11583,7 @@ class LeaveOrganizationConflictProblem(
         | OrganizationRecoveryRequiredProblem
         | OrganizationAuthPolicyChangedProblem
         | OrganizationUnavailableProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -10489,6 +11625,12 @@ class LeaveOrganizationResponse(BaseModel):
     version: str
 
 
+class LeaveOrganizationServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
 class ListAccountServiceKeysForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -10523,6 +11665,12 @@ class ListAccountServiceKeysInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class ListAttachmentsBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
 class ListAttachmentsForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -10551,72 +11699,10 @@ class ListAttachmentsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class ListBillingPlansBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
-):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
-
-
-class ListBillingPlansForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
 class ListBillingPlansGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class ListBillingPlansInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class ListCreditActivityBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
-):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
-
-
-class ListCreditActivityForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class ListCreditActivityGatewayTimeoutProblem(
-    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
-):
-    root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class ListCreditActivityInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
 
 
 class ListDeveloperOtelLogsBadGatewayProblem(
@@ -10631,6 +11717,7 @@ class ListDeveloperOtelLogsBadRequestProblem(
         | InvalidQueryProblem
         | ForbiddenSqlProblem
         | InvalidParameterProblem
+        | InvalidPageTokenProblem
         | InvalidApiVersionProblem
     ]
 ):
@@ -10639,6 +11726,7 @@ class ListDeveloperOtelLogsBadRequestProblem(
         | InvalidQueryProblem
         | ForbiddenSqlProblem
         | InvalidParameterProblem
+        | InvalidPageTokenProblem
         | InvalidApiVersionProblem
     )
 
@@ -10683,6 +11771,7 @@ class ListDeveloperTracesBadRequestProblem(
         | InvalidQueryProblem
         | ForbiddenSqlProblem
         | InvalidParameterProblem
+        | InvalidPageTokenProblem
         | InvalidApiVersionProblem
     ]
 ):
@@ -10691,6 +11780,7 @@ class ListDeveloperTracesBadRequestProblem(
         | InvalidQueryProblem
         | ForbiddenSqlProblem
         | InvalidParameterProblem
+        | InvalidPageTokenProblem
         | InvalidApiVersionProblem
     )
 
@@ -10757,6 +11847,18 @@ class ListEmailRecommendationsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class ListEventTypesBadRequestProblem(RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class ListEventTypesResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    apiVersion: str = Field(..., examples=["2026-07-01"])
+    eventTypes: list[EventTypeSummary]
+
+
 class ListFilteredVerificationCodesBadRequestProblem(
     RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
 ):
@@ -10789,40 +11891,6 @@ class ListFilteredVerificationCodesInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class ListInvoicesBadRequestProblem(RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
-
-
-class ListInvoicesForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class ListInvoicesGatewayTimeoutProblem(RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]):
-    root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class ListInvoicesInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class ListInvoicesSubjectParam(RootModel[str | Literal["organization"]]):
-    root: str | Literal["organization"]
 
 
 class ListMessagesBadRequestProblem(RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]):
@@ -11004,10 +12072,64 @@ class ListOperationsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class ListOrganizationInvitationsBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+class ListOrganizationCreditTransactionsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem]
 ):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+    root: InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
+class ListOrganizationCreditTransactionsForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListOrganizationCreditTransactionsGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class ListOrganizationCreditTransactionsInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListOrganizationCreditTransactionsResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    nextPageToken: str | MISSING = MISSING
+    """
+    Pass as pageToken to read the next page. Absent on the last page.
+    """
+    transactions: list[BillingCreditTransaction]
+    """
+    Credit ledger transactions, newest first.
+    """
+
+
+class ListOrganizationCreditTransactionsServiceUnavailableProblem(
+    RootModel[BillingNotProvisionedProblem | UpstreamUnavailableProblem]
+):
+    root: BillingNotProvisionedProblem | UpstreamUnavailableProblem
+
+
+class ListOrganizationInvitationsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListOrganizationInvitationsConflictProblem(
@@ -11078,10 +12200,55 @@ class ListOrganizationInvitationsResponseInvitationsItem(BaseModel):
     updatedAt: str
 
 
-class ListOrganizationMembersBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+class ListOrganizationInvoicesBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem]
 ):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+    root: InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
+class ListOrganizationInvoicesForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListOrganizationInvoicesGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class ListOrganizationInvoicesInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListOrganizationInvoicesResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    invoices: list[BillingInvoice]
+    nextPageToken: str | MISSING = MISSING
+    """
+    Pass as pageToken to read the next page. Absent on the last page.
+    """
+
+
+class ListOrganizationMembersBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListOrganizationMembersConflictProblem(
@@ -11211,6 +12378,46 @@ class ListOrganizationOauthClientsResponseOauthClientsItem(BaseModel):
     updatedAt: str
 
 
+class ListOrganizationPaymentActionsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
+class ListOrganizationPaymentActionsForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListOrganizationPaymentActionsGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class ListOrganizationPaymentActionsInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListOrganizationsBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
 class ListOrganizationsForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -11322,6 +12529,12 @@ class ListProjectSubscriptionsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class ListProjectSubscriptionsServiceUnavailableProblem(
+    RootModel[BillingEntitlementsPendingProblem | UpstreamUnavailableProblem]
+):
+    root: BillingEntitlementsPendingProblem | UpstreamUnavailableProblem
+
+
 class ListProjectsBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem]
 ):
@@ -11413,9 +12626,9 @@ class ListResourcesInternalServerErrorProblem(
 
 
 class ListServiceIdentitiesBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+    RootModel[InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem]
 ):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+    root: InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListServiceIdentitiesConflictProblem(
@@ -11651,6 +12864,12 @@ class ListTenDlcBrandsBadGatewayProblem(RootModel[ServiceFailureProblem | Upstre
     root: ServiceFailureProblem | UpstreamFailureProblem
 
 
+class ListTenDlcBrandsBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
+
+
 class ListTenDlcBrandsForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -11679,30 +12898,6 @@ class ListTenDlcBrandsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class ListTenDlcBrandsResponseDataItem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
-    displayName: str
-    entityType: Literal["private_profit", "non_profit"] | str | MISSING = MISSING
-    id: str
-    status: (
-        Literal[
-            "submitting",
-            "submitted",
-            "action_required",
-            "otp_required",
-            "verified",
-            "vetted_verified",
-            "manual_review",
-        ]
-        | str
-    )
-    type: Literal["organization", "sole_proprietor"] | str
-    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
-
-
 class ListTenDlcBrandsServiceUnavailableProblem(
     RootModel[ServiceUnavailableProblem | UpstreamUnavailableProblem]
 ):
@@ -11716,9 +12911,9 @@ class ListTenDlcCampaignReviewHistoryBadGatewayProblem(
 
 
 class ListTenDlcCampaignReviewHistoryBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
 ):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListTenDlcCampaignReviewHistoryForbiddenProblem(
@@ -11857,6 +13052,12 @@ class ListTenDlcCampaignsBadGatewayProblem(
     RootModel[ServiceFailureProblem | UpstreamFailureProblem]
 ):
     root: ServiceFailureProblem | UpstreamFailureProblem
+
+
+class ListTenDlcCampaignsBadRequestProblem(
+    RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]
+):
+    root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
 
 class ListTenDlcCampaignsForbiddenProblem(
@@ -12279,46 +13480,6 @@ class MessageFailure(
     )
 
 
-class MessageMetricsJsonDiscriminator(
-    RootModel[MessageMetricsJsonPathDiscriminator | MessageMetricsJsonOneOfPathsDiscriminator]
-):
-    root: MessageMetricsJsonPathDiscriminator | MessageMetricsJsonOneOfPathsDiscriminator
-
-
-class MessageMetricsJsonPath(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    additionalProperties: Literal[True] | MISSING = MISSING
-    contentTypes: list[str] | MISSING = MISSING
-    directions: list[Literal["addressed", "received"] | str] | MISSING = MISSING
-    expression: str
-    itemTypes: list[str] | MISSING = MISSING
-    path: str
-    required: bool
-    type: str
-    values: list[bool | int | float | str] | MISSING = MISSING
-
-
-class MessageMetricsJsonResource(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    contractsVersion: str
-    type: Literal["call", "message"] | str
-
-
-class MessageMetricsPlatformJsonPaths(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    name: (
-        Literal["email", "imessage", "sms", "telegram", "voice", "whatsapp", "whatsapp_business"]
-        | str
-    )
-    paths: list[MessageMetricsJsonPath]
-
-
 class MessageReadContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -12419,6 +13580,10 @@ class OAuthGrantClient(BaseModel):
     """
     Host the user is sent back to after authorizing.
     """
+    registeredAt: str | None
+    """
+    When the client was registered, or null when unknown. For an agent (source agent), when it asked to connect.
+    """
     source: Literal["first_party", "developer_app", "dcr", "cimd", "agent", "app"] | str | None
     """
     How the client was registered. Null when unknown.
@@ -12457,6 +13622,33 @@ class Organization(BaseModel):
     organizationId: str
     updatedAt: str
     version: str
+
+
+class OrganizationBillingAccount(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    agreement: BillingEnterpriseAgreementTerms | None
+    """
+    Enterprise invoice contract terms when collectionMethod is send_invoice; null when charge_automatically.
+    """
+    collectionMethod: Literal["charge_automatically", "send_invoice"] | str
+    """
+    How invoices are collected: charge_automatically or send_invoice.
+    """
+    organizationId: str
+    """
+    Organization this billing account belongs to.
+    """
+    purchaseEligibility: BillingPurchaseEligibility
+    standing: Literal["active", "past_due", "restricted", "suspended"] | str
+    """
+    Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+    """
+    timeZone: str | None
+    """
+    Billing IANA time zone when available, or null before billing terms exist.
+    """
 
 
 class OrganizationConnectionStatusMembership(BaseModel):
@@ -12499,15 +13691,45 @@ class OrganizationProfileInput(BaseModel):
     )
     address: TenDlcBrandAddress
     companyName: str
+    """
+    The company's legal name exactly as its IRS records for the EIN show it, including a suffix such as LLC or Inc.
+    """
     displayName: str
+    """
+    The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+    """
     ein: str
+    """
+    The company's nine-digit US Employer Identification Number, with or without the hyphen, such as 12-3456789.
+    """
     email: str
+    """
+    Contact email address for the brand, sent to the registry.
+    """
     entityType: Literal["private_profit", "non_profit"] | str
+    """
+    The company's legal form: private_profit for a privately held for-profit company, non_profit for a registered nonprofit.
+    """
     firstName: str
+    """
+    First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+    """
     lastName: str
+    """
+    Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+    """
     phone: str
+    """
+    The company's contact phone number in E.164 format, such as +14155550100. It doesn't have to be a number that sends the campaign's messages.
+    """
     supportEmail: str
+    """
+    Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+    """
     type: Literal["organization"]
+    """
+    organization: a company with a US EIN.
+    """
     vertical: (
         Literal[
             "agriculture",
@@ -12536,7 +13758,13 @@ class OrganizationProfileInput(BaseModel):
         ]
         | str
     )
+    """
+    The industry that best describes the brand's business.
+    """
     website: str
+    """
+    The company's public website, as an absolute http or https URL.
+    """
 
 
 class OrganizationSsoDomain(BaseModel):
@@ -12549,6 +13777,43 @@ class OrganizationSsoDomain(BaseModel):
 
 class OtlpDouble(RootModel[int | float | Literal["NaN", "Infinity", "-Infinity"] | str]):
     root: int | float | Literal["NaN", "Infinity", "-Infinity"] | str
+
+
+class PendingBillingOperation(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    completedAt: None
+    createdAt: str
+    """
+    RFC 3339 date-time timestamp.
+    """
+    error: None
+    id: str
+    """
+    Stable identifier for this billing operation (pho_bop_...).
+    """
+    metadata: BillingOperationMetadata
+    nextAction: None
+    response: None
+    status: Literal["pending"]
+    """
+    Accepted and still executing. Poll the operation route.
+    """
+    type: (
+        Literal[
+            "subscription.change_plan",
+            "fixed_charge.adjust_quantity",
+            "fixed_charge.reverse_purchase",
+            "invoice.create_one_off",
+            "invoice.charge_one_off_fees",
+        ]
+        | str
+    )
+    updatedAt: str
+    """
+    RFC 3339 date-time timestamp.
+    """
 
 
 class PollContent(BaseModel):
@@ -12582,19 +13847,21 @@ class PollVoteContent(BaseModel):
     type: Literal["poll.vote"]
 
 
-class PreviewOrganizationChangeBadRequestProblem(
+class PreviewOrganizationBillingChangeBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
     root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
-class PreviewOrganizationChangeConflictProblem(
-    RootModel[FailedPreconditionProblem | PromotionCodeRejectedProblem]
+class PreviewOrganizationBillingChangeConflictProblem(
+    RootModel[
+        FailedPreconditionProblem | OrganizationInitializingProblem | PromotionCodeRejectedProblem
+    ]
 ):
-    root: FailedPreconditionProblem | PromotionCodeRejectedProblem
+    root: FailedPreconditionProblem | OrganizationInitializingProblem | PromotionCodeRejectedProblem
 
 
-class PreviewOrganizationChangeForbiddenProblem(
+class PreviewOrganizationBillingChangeForbiddenProblem(
     RootModel[
         ForbiddenProblem
         | InsufficientScopeProblem
@@ -12610,16 +13877,22 @@ class PreviewOrganizationChangeForbiddenProblem(
     )
 
 
-class PreviewOrganizationChangeGatewayTimeoutProblem(
+class PreviewOrganizationBillingChangeGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
-class PreviewOrganizationChangeInternalServerErrorProblem(
+class PreviewOrganizationBillingChangeInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class PreviewOrganizationBillingChangeServiceUnavailableProblem(
+    RootModel[BillingNotProvisionedProblem | UpstreamUnavailableProblem]
+):
+    root: BillingNotProvisionedProblem | UpstreamUnavailableProblem
 
 
 class PreviewOrganizationInvitationBadRequestProblem(
@@ -12696,19 +13969,29 @@ class PreviewOrganizationInvitationResponse(BaseModel):
     status: Literal["pending", "accepted"] | str
 
 
-class PreviewProjectChangeBadRequestProblem(
+class PreviewProjectBillingChangeBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
     root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
-class PreviewProjectChangeConflictProblem(
-    RootModel[FailedPreconditionProblem | PromotionCodeRejectedProblem]
+class PreviewProjectBillingChangeConflictProblem(
+    RootModel[
+        FailedPreconditionProblem
+        | OrganizationInitializingProblem
+        | ProjectInitializingProblem
+        | PromotionCodeRejectedProblem
+    ]
 ):
-    root: FailedPreconditionProblem | PromotionCodeRejectedProblem
+    root: (
+        FailedPreconditionProblem
+        | OrganizationInitializingProblem
+        | ProjectInitializingProblem
+        | PromotionCodeRejectedProblem
+    )
 
 
-class PreviewProjectChangeForbiddenProblem(
+class PreviewProjectBillingChangeForbiddenProblem(
     RootModel[
         ForbiddenProblem
         | InsufficientScopeProblem
@@ -12724,22 +14007,22 @@ class PreviewProjectChangeForbiddenProblem(
     )
 
 
-class PreviewProjectChangeGatewayTimeoutProblem(
+class PreviewProjectBillingChangeGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
-class PreviewProjectChangeInternalServerErrorProblem(
+class PreviewProjectBillingChangeInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class PreviewProjectChangeRequest(
-    RootModel[BillingPreviewFixedChargeChange | BillingPreviewPlanChange]
+class PreviewProjectBillingChangeServiceUnavailableProblem(
+    RootModel[BillingNotProvisionedProblem | UpstreamUnavailableProblem]
 ):
-    root: BillingPreviewFixedChargeChange | BillingPreviewPlanChange
+    root: BillingNotProvisionedProblem | UpstreamUnavailableProblem
 
 
 class ProblemDetails(BaseModel):
@@ -12779,50 +14062,15 @@ class Project(BaseModel):
     ) = MISSING
     createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
     deletedAt: str | None
+    managedBy: str | None
+    """
+    Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
+    """
     name: str
     organizationId: str
     projectId: str
     slug: str
     updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
-
-
-class ProjectHeldPlan(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    baseAmountCents: int
-    """
-    The plan's recurring base fee in whole cents.
-    """
-    category: str
-    """
-    Category slug, e.g. analytics or messaging.
-    """
-    categoryDisplayName: str | None | MISSING = MISSING
-    """
-    Display name for the subscription category; absent or null when unconfigured.
-    """
-    currency: str
-    """
-    ISO currency code.
-    """
-    minimumCommitment: BillingPlanMinimumCommitment | None
-    planCode: str
-    """
-    This category's plan.
-    """
-    planName: str
-    """
-    The plan's customer-facing name, e.g. Messaging Pro.
-    """
-    status: Literal["active", "past_due", "restricted", "suspended", "terminated"] | str
-    """
-    State of one category's subscription: the payer's dunning stage while it holds one. Dunning is organization-level, so the stage applies to every category at once, and paying clears it. Entitlements are unaffected at every stage; viewing, paying and releasing resources stay available. Only categories that hold a subscription appear at all; a cancelled category is absent rather than listed as terminated.
-    """
-    tierDisplayName: str | None
-    """
-    The plan's tier as customers see it, e.g. Pro for Messaging Pro, where the category is already clear. Null when unconfigured.
-    """
 
 
 class ProjectPage(BaseModel):
@@ -13044,13 +14292,31 @@ class PurchaseSmsNumberServiceUnavailableProblem(
     )
 
 
-class QueryMessageMetricsBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+class QueryDeveloperOtelBadGatewayProblem(
+    RootModel[UpstreamFailureProblem | ExecutionFailedProblem]
 ):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+    root: UpstreamFailureProblem | ExecutionFailedProblem
 
 
-class QueryMessageMetricsForbiddenProblem(
+class QueryDeveloperOtelBadRequestProblem(
+    RootModel[
+        InvalidArgumentProblem
+        | InvalidQueryProblem
+        | ForbiddenSqlProblem
+        | InvalidParameterProblem
+        | InvalidApiVersionProblem
+    ]
+):
+    root: (
+        InvalidArgumentProblem
+        | InvalidQueryProblem
+        | ForbiddenSqlProblem
+        | InvalidParameterProblem
+        | InvalidApiVersionProblem
+    )
+
+
+class QueryDeveloperOtelForbiddenProblem(
     RootModel[
         ForbiddenProblem
         | InsufficientScopeProblem
@@ -13066,9 +14332,39 @@ class QueryMessageMetricsForbiddenProblem(
     )
 
 
-class QueryMessageMetricsGatewayTimeoutProblem(
-    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+class QueryDeveloperOtelGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem]
 ):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem | TimeoutProblem
+
+
+class QueryDeveloperOtelInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class QueryEventsBadRequestProblem(RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class QueryEventsForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class QueryEventsGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
@@ -13258,19 +14554,9 @@ class ReleaseWhatsappSharedLineAssignmentInternalServerErrorProblem(
 
 
 class RemoveOrganizationAvatarBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class RemoveOrganizationAvatarForbiddenProblem(
@@ -13296,19 +14582,9 @@ class RemoveOrganizationAvatarGatewayTimeoutProblem(
 
 
 class RemoveOrganizationMemberBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class RemoveOrganizationMemberConflictProblem(
@@ -13423,20 +14699,47 @@ class ReplaceVoiceProfileInboundRequest(BaseModel):
     """
 
 
-class ResendOrganizationInvitationBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
-):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+class RequiresActionBillingOperation(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
     )
+    completedAt: None
+    createdAt: str
+    """
+    RFC 3339 date-time timestamp.
+    """
+    error: None
+    id: str
+    """
+    Stable identifier for this billing operation (pho_bop_...).
+    """
+    metadata: BillingOperationMetadata
+    nextAction: BillingOperationNextAction
+    response: None
+    status: Literal["requires_action"]
+    """
+    Waiting for customer payment authentication (e.g. 3DS). Follow nextAction before expiresAt, then continue polling.
+    """
+    type: (
+        Literal[
+            "subscription.change_plan",
+            "fixed_charge.adjust_quantity",
+            "fixed_charge.reverse_purchase",
+            "invoice.create_one_off",
+            "invoice.charge_one_off_fees",
+        ]
+        | str
+    )
+    updatedAt: str
+    """
+    RFC 3339 date-time timestamp.
+    """
+
+
+class ResendOrganizationInvitationBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class ResendOrganizationInvitationConflictProblem(
@@ -13449,6 +14752,7 @@ class ResendOrganizationInvitationConflictProblem(
         | InvitationPredatesRemovalProblem
         | OrganizationUnavailableProblem
         | OrganizationAuthPolicyChangedProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
@@ -13460,6 +14764,7 @@ class ResendOrganizationInvitationConflictProblem(
         | InvitationPredatesRemovalProblem
         | OrganizationUnavailableProblem
         | OrganizationAuthPolicyChangedProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -13489,20 +14794,16 @@ class ResendOrganizationInvitationGatewayTimeoutProblem(
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class ResetAccountProfilePictureBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyInvalidProblem
-        | IdempotencyKeyRequiredProblem
-        | InvalidApiVersionProblem
-    ]
+class ResendOrganizationInvitationServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyInvalidProblem
-        | IdempotencyKeyRequiredProblem
-        | InvalidApiVersionProblem
-    )
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class ResetAccountProfilePictureBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class ResetAccountProfilePictureForbiddenProblem(
@@ -13727,19 +15028,9 @@ class RetryWebhookDeliveryForbiddenProblem(
 
 
 class RevokeAccountServiceKeyBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyInvalidProblem
-        | IdempotencyKeyRequiredProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyInvalidProblem
-        | IdempotencyKeyRequiredProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class RevokeAccountServiceKeyForbiddenProblem(
@@ -13813,19 +15104,9 @@ class RevokeOAuthGrantInternalServerErrorProblem(
 
 
 class RevokeOrganizationInvitationBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class RevokeOrganizationInvitationConflictProblem(
@@ -13838,6 +15119,7 @@ class RevokeOrganizationInvitationConflictProblem(
         | InvitationPredatesRemovalProblem
         | OrganizationUnavailableProblem
         | OrganizationAuthPolicyChangedProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
@@ -13849,6 +15131,7 @@ class RevokeOrganizationInvitationConflictProblem(
         | InvitationPredatesRemovalProblem
         | OrganizationUnavailableProblem
         | OrganizationAuthPolicyChangedProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -13876,6 +15159,12 @@ class RevokeOrganizationInvitationGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class RevokeOrganizationInvitationServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class RevokeOrganizationOauthClientPreviousSecretBadRequestProblem(
@@ -14001,18 +15290,22 @@ class RevokeServiceIdentityCredentialPreviousSecretResponse(BaseModel):
 
 
 class RotateOrganizationOauthClientSecretBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class RotateOrganizationOauthClientSecretConflictProblem(
     RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        OrganizationUnavailableProblem
+        | OauthSecretCreationConflictProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        OrganizationUnavailableProblem
+        | OauthSecretCreationConflictProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -14044,26 +15337,30 @@ class RotateOrganizationOauthClientSecretInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class RotateServiceIdentityCredentialSecretBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+class RotateOrganizationOauthClientSecretServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class RotateServiceIdentityCredentialSecretBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class RotateServiceIdentityCredentialSecretConflictProblem(
-    RootModel[AppInstallationManagedProblem | ServiceCredentialConflictProblem]
+    RootModel[
+        AppInstallationManagedProblem
+        | ServiceCredentialConflictProblem
+        | IdempotencyRequestInProgressProblem
+    ]
 ):
-    root: AppInstallationManagedProblem | ServiceCredentialConflictProblem
+    root: (
+        AppInstallationManagedProblem
+        | ServiceCredentialConflictProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
 class RotateServiceIdentityCredentialSecretForbiddenProblem(
@@ -14086,6 +15383,12 @@ class RotateServiceIdentityCredentialSecretGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class RotateServiceIdentityCredentialSecretServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class RotateVoiceProfileOutboundCredentialBadRequestProblem(
@@ -14328,6 +15631,46 @@ class SentMessageConstraint(BaseModel):
     status: Literal["dispatched", "accepted", "delivered", "failed"] | str
 
 
+class SetOrganizationBillingContactBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class SetOrganizationBillingContactConflictProblem(
+    RootModel[FailedPreconditionProblem | OrganizationInitializingProblem]
+):
+    root: FailedPreconditionProblem | OrganizationInitializingProblem
+
+
+class SetOrganizationBillingContactForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class SetOrganizationBillingContactGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class SetOrganizationBillingContactInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class SetSpaceTypingBadRequestProblem(RootModel[HttpErrorProblem | InvalidApiVersionProblem]):
     root: HttpErrorProblem | InvalidApiVersionProblem
 
@@ -14517,12 +15860,33 @@ class SoleProprietorProfileInput(BaseModel):
     )
     address: TenDlcBrandAddress
     displayName: str
+    """
+    The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+    """
     email: str
+    """
+    Contact email address for the brand, sent to the registry.
+    """
     firstName: str
+    """
+    First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+    """
     lastName: str
+    """
+    Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+    """
     phone: str
+    """
+    The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+    """
     supportEmail: str
+    """
+    Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+    """
     type: Literal["sole_proprietor"]
+    """
+    sole_proprietor: an individual without an EIN, verified by a code texted to phone.
+    """
     vertical: (
         Literal[
             "agriculture",
@@ -14551,6 +15915,9 @@ class SoleProprietorProfileInput(BaseModel):
         ]
         | str
     )
+    """
+    The industry that best describes the brand's business.
+    """
 
 
 class SpaceBackgroundPreset(BaseModel):
@@ -14613,18 +15980,24 @@ class SpaceTypingUpdateContent(BaseModel):
 
 
 class SubscribeSsoBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class SubscribeSsoConflictProblem(
     RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        OrganizationAuthPolicyChangedProblem
+        | OrganizationUnavailableProblem
+        | OrganizationVersionConflictProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        OrganizationAuthPolicyChangedProblem
+        | OrganizationUnavailableProblem
+        | OrganizationVersionConflictProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -14638,44 +16011,55 @@ class SubscribeSsoGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | Reque
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class SubscriptionCoupon(BaseModel):
-    """
-    A coupon discounting the subscription now, as a Stripe Discount.
-    """
+class SubscribeSsoServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
+
+class SucceededBillingOperation(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    amountCents: int | None
+    completedAt: str
     """
-    Amount off in cents of currency: each period when repeating or forever, once when once. Null for a percentage.
+    RFC 3339 date-time timestamp.
     """
-    appliesTo: CouponAppliesTo | None
+    createdAt: str
     """
-    The fees it discounts: those of any listed kind or fixed charge. Null when it discounts every fee in its scope.
+    RFC 3339 date-time timestamp.
     """
-    couponCode: str
-    currency: str | None
+    error: None
+    id: str
     """
-    Set with amountCents.
+    Stable identifier for this billing operation (pho_bop_...).
     """
-    duration: Literal["once", "repeating", "forever"] | str
-    endsAt: str | None
+    metadata: BillingOperationMetadata
+    nextAction: None
+    response: (
+        BillingPlanChangeOperationResult
+        | BillingFixedChargeQuantityOperationResult
+        | BillingReversePurchaseOperationResult
+        | BillingCreateOneOffInvoiceOperationResult
+        | BillingChargeOneOffFeesOperationResult
+    ) = Field(..., discriminator="type")
+    status: Literal["succeeded"]
     """
-    When it stops discounting, exclusive, ISO 8601: the last discounted day is the day before, in timeZone. Null for once and forever.
+    Terminal. The change has applied or been scheduled.
     """
-    name: str
-    organizationWide: bool
+    type: (
+        Literal[
+            "subscription.change_plan",
+            "fixed_charge.adjust_quantity",
+            "fixed_charge.reverse_purchase",
+            "invoice.create_one_off",
+            "invoice.charge_one_off_fees",
+        ]
+        | str
+    )
+    updatedAt: str
     """
-    Applied to the paying organization rather than one project: it discounts every subscription the organization pays for, and a fixed amount is one allowance shared across them.
-    """
-    promotionCode: str | None
-    """
-    The promotion code it was redeemed with, or null when operations applied it.
-    """
-    rate: str | None
-    """
-    Percentage off as a decimal, e.g. "50" for half off. Null for an amount.
+    RFC 3339 date-time timestamp.
     """
 
 
@@ -14774,6 +16158,9 @@ class TenDlcBrandOtp(BaseModel):
 
 class TenDlcBrandProfileInput(RootModel[OrganizationProfileInput | SoleProprietorProfileInput]):
     root: OrganizationProfileInput | SoleProprietorProfileInput = Field(..., discriminator="type")
+    """
+    The brand's registration profile. type selects it: organization for a company with a US EIN, sole_proprietor for an individual without one.
+    """
 
 
 class TenDlcBrandProfileOrganization(BaseModel):
@@ -14783,12 +16170,29 @@ class TenDlcBrandProfileOrganization(BaseModel):
     address: TenDlcBrandAddress
     companyName: str
     displayName: str
+    ein: str | MISSING = MISSING
+    """
+    Write-only: the EIN sent when the brand is registered or corrected. Responses never include it; einLast4 shows its last four digits.
+    """
     einLast4: str
+    """
+    The last four digits of the company's EIN.
+    """
     email: str
     entityType: Literal["private_profit", "non_profit"] | str
+    """
+    The company's legal form: private_profit for a privately held for-profit company, non_profit for a registered nonprofit.
+    """
     firstName: str
     lastName: str
+    phone: str | MISSING = MISSING
+    """
+    Write-only: the phone number sent when the brand is registered or corrected. Responses never include it; phoneLast4 shows its last four digits.
+    """
     phoneLast4: str
+    """
+    The last four digits of the brand's phone number.
+    """
     supportEmail: str
     type: Literal["organization"]
     vertical: (
@@ -14819,6 +16223,9 @@ class TenDlcBrandProfileOrganization(BaseModel):
         ]
         | str
     )
+    """
+    The industry that best describes the brand's business.
+    """
     website: str
 
 
@@ -14831,7 +16238,14 @@ class TenDlcBrandProfileSoleProprietor(BaseModel):
     email: str
     firstName: str
     lastName: str
+    phone: str | MISSING = MISSING
+    """
+    Write-only: the phone number sent when the brand is registered or corrected. Responses never include it; phoneLast4 shows its last four digits.
+    """
     phoneLast4: str
+    """
+    The last four digits of the brand's phone number.
+    """
     supportEmail: str
     type: Literal["sole_proprietor"]
     vertical: (
@@ -14862,6 +16276,17 @@ class TenDlcBrandProfileSoleProprietor(BaseModel):
         ]
         | str
     )
+    """
+    The industry that best describes the brand's business.
+    """
+
+
+class TenDlcBrandSummaryProfile(
+    RootModel[TenDlcBrandSummaryProfileOrganization | TenDlcBrandSummaryProfileSoleProprietor]
+):
+    root: TenDlcBrandSummaryProfileOrganization | TenDlcBrandSummaryProfileSoleProprietor = Field(
+        ..., discriminator="type"
+    )
 
 
 class TenDlcCampaign(BaseModel):
@@ -14889,7 +16314,10 @@ class TenDlcCampaign(BaseModel):
     The current or blocked step; null when no active step is known.
     """
     description: str
-    embeddedLinkSample: str | MISSING = MISSING
+    embeddedLinkSample: str | None
+    """
+    An example of a link the campaign's messages contain; null when the campaign has none.
+    """
     embeddedLinks: bool
     embeddedPhoneNumbers: bool
     etag: str
@@ -14960,17 +16388,6 @@ class TenDlcCampaign(BaseModel):
     ]
 
 
-class TenDlcCampaignStarted(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    campaign: TenDlcCampaign
-
-
-class TerminalBillingOperation(RootModel[SucceededBillingOperation | FailedBillingOperation]):
-    root: SucceededBillingOperation | FailedBillingOperation
-
-
 class TextContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -14982,19 +16399,9 @@ class TextContent(BaseModel):
 
 
 class TransferOrganizationOwnershipBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class TransferOrganizationOwnershipConflictProblem(
@@ -15010,6 +16417,7 @@ class TransferOrganizationOwnershipConflictProblem(
         | OrganizationRecoveryRequiredProblem
         | OrganizationAuthPolicyChangedProblem
         | OrganizationUnavailableProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
@@ -15024,6 +16432,7 @@ class TransferOrganizationOwnershipConflictProblem(
         | OrganizationRecoveryRequiredProblem
         | OrganizationAuthPolicyChangedProblem
         | OrganizationUnavailableProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -15047,6 +16456,12 @@ class TransferOrganizationOwnershipGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class TransferOrganizationOwnershipServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class TriggerTenDlcBrandOtpBadGatewayProblem(
@@ -15091,13 +16506,6 @@ class TriggerTenDlcBrandOtpInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class TriggerTenDlcBrandOtpResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    data: TenDlcBrandOtp
 
 
 class TriggerTenDlcBrandOtpServiceUnavailableProblem(
@@ -15181,9 +16589,8 @@ class UnavailableProjectSlug(BaseModel):
         extra="allow",
     )
     available: Literal[False]
-    reason: Literal["reserved", "retired", "taken", "too_short"] | str
+    reason: Literal["reserved", "taken"] | str
     slug: str
-    suggestion: str | MISSING = MISSING
 
 
 class UnknownContent(BaseModel):
@@ -15261,21 +16668,9 @@ class UnknownUserSnapshot(BaseModel):
 
 
 class UpdateAccountBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyInvalidProblem
-        | IdempotencyKeyRequiredProblem
-        | HttpErrorProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | HttpErrorProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyInvalidProblem
-        | IdempotencyKeyRequiredProblem
-        | HttpErrorProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | HttpErrorProblem | InvalidApiVersionProblem
 
 
 class UpdateAccountForbiddenProblem(
@@ -15433,19 +16828,55 @@ class UpdateOAuthGrantRequest(BaseModel):
 
 
 class UpdateOrganizationBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class UpdateOrganizationBillingDetailsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class UpdateOrganizationBillingDetailsConflictProblem(
+    RootModel[FailedPreconditionProblem | OrganizationInitializingProblem]
+):
+    root: FailedPreconditionProblem | OrganizationInitializingProblem
+
+
+class UpdateOrganizationBillingDetailsForbiddenProblem(
     RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
     ]
 ):
     root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
     )
+
+
+class UpdateOrganizationBillingDetailsGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class UpdateOrganizationBillingDetailsInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class UpdateOrganizationBillingDetailsServiceUnavailableProblem(
+    RootModel[BillingNotProvisionedProblem | UpstreamUnavailableProblem]
+):
+    root: BillingNotProvisionedProblem | UpstreamUnavailableProblem
 
 
 class UpdateOrganizationForbiddenProblem(
@@ -15471,19 +16902,9 @@ class UpdateOrganizationGatewayTimeoutProblem(
 
 
 class UpdateOrganizationMemberRoleBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class UpdateOrganizationMemberRoleConflictProblem(
@@ -15616,6 +17037,10 @@ class UpdateProjectApiKeyBadRequestProblem(
     root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
+class UpdateProjectApiKeyConflictProblem(RootModel[ApiKeyRevokedProblem | ApiKeyManagedProblem]):
+    root: ApiKeyRevokedProblem | ApiKeyManagedProblem
+
+
 class UpdateProjectApiKeyForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -15634,6 +17059,10 @@ class UpdateProjectApiKeyForbiddenProblem(
 
 class UpdateProjectApiKeyNotFoundProblem(RootModel[ProjectNotFoundProblem | ApiKeyNotFoundProblem]):
     root: ProjectNotFoundProblem | ApiKeyNotFoundProblem
+
+
+class UpdateProjectBadRequestProblem(RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class UpdateProjectForbiddenProblem(
@@ -15657,19 +17086,9 @@ class UpdateProjectGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | Requ
 
 
 class UpdateServiceIdentityBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class UpdateServiceIdentityConflictProblem(
@@ -15762,26 +17181,19 @@ class UpdateTenDlcBrandInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class UpdateTenDlcBrandRequestPartialProfileInput(
+class UpdateTenDlcBrandRequestProfileInput(
     RootModel[
-        UpdateTenDlcBrandRequestPartialProfileOrganizationInput
-        | UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput
+        UpdateTenDlcBrandRequestProfileOrganizationInput
+        | UpdateTenDlcBrandRequestProfileSoleProprietorInput
     ]
 ):
     root: (
-        UpdateTenDlcBrandRequestPartialProfileOrganizationInput
-        | UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput
-    )
-
-
-class UpdateTenDlcBrandRequestReplaceInput(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    profile: OrganizationProfileInput | SoleProprietorProfileInput = Field(
-        ..., discriminator="type"
-    )
-    updateMask: PrefixItems[Literal["profile"]]
+        UpdateTenDlcBrandRequestProfileOrganizationInput
+        | UpdateTenDlcBrandRequestProfileSoleProprietorInput
+    ) = Field(..., discriminator="type")
+    """
+    The profile fields to change, with type set to the brand's profile type. Fields it omits keep their current values, and address merges field by field.
+    """
 
 
 class UpdateTenDlcBrandServiceUnavailableProblem(
@@ -15854,55 +17266,6 @@ class UpdateTenDlcCampaignNotFoundProblem(
     RootModel[BrandNotFoundProblem | CampaignNotFoundProblem]
 ):
     root: BrandNotFoundProblem | CampaignNotFoundProblem
-
-
-class UpdateTenDlcCampaignRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    description: str | MISSING = MISSING
-    embeddedLinkSample: str | None | MISSING = MISSING
-    embeddedLinks: bool | MISSING = MISSING
-    embeddedPhoneNumbers: bool | MISSING = MISSING
-    etag: str
-    helpKeywords: list[str] | MISSING = MISSING
-    helpMessage: str | MISSING = MISSING
-    messageFlow: str | MISSING = MISSING
-    name: str | MISSING = MISSING
-    optInKeywords: list[str] | MISSING = MISSING
-    optInMessage: str | MISSING = MISSING
-    optOutKeywords: list[str] | MISSING = MISSING
-    optOutMessage: str | MISSING = MISSING
-    privacyPolicyUrl: str | MISSING = MISSING
-    sampleMessages: list[str] | MISSING = MISSING
-    termsAndConditionsUrl: str | MISSING = MISSING
-    updateMask: list[
-        Literal[
-            "name",
-            "description",
-            "messageFlow",
-            "sampleMessages",
-            "optInMessage",
-            "optOutMessage",
-            "helpMessage",
-            "optInKeywords",
-            "optOutKeywords",
-            "helpKeywords",
-            "privacyPolicyUrl",
-            "termsAndConditionsUrl",
-            "embeddedLinks",
-            "embeddedPhoneNumbers",
-            "embeddedLinkSample",
-        ]
-        | str
-    ]
-
-
-class UpdateTenDlcCampaignResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    campaign: TenDlcCampaign
 
 
 class UpdateTenDlcCampaignServiceUnavailableProblem(
@@ -16145,23 +17508,6 @@ class UploadAttachmentServiceUnavailableProblem(
     root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
-class UsageChargePricing(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    amount: str | None
-    fixedAmount: str | None
-    freeUnits: int | None
-    freeUnitsPerEvents: int | None
-    freeUnitsPerTotalAggregation: str | None
-    packageSize: int | None
-    perTransactionMaxAmount: str | None
-    perTransactionMinAmount: str | None
-    pricingGroupKeys: list[str]
-    rate: str | None
-    tiers: list[UsageChargeTier]
-
-
 class ValidationIssue(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -16216,13 +17562,6 @@ class VerifyTenDlcBrandOtpInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class VerifyTenDlcBrandOtpResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    data: TenDlcBrandOtp
 
 
 class VoiceContent(BaseModel):
@@ -16489,19 +17828,9 @@ class WhatsappUserSnapshot(BaseModel):
 
 
 class AcceptOrganizationInvitationBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class AcceptOrganizationInvitationConflictProblem(
@@ -16514,6 +17843,7 @@ class AcceptOrganizationInvitationConflictProblem(
         | InvitationPredatesRemovalProblem
         | OrganizationUnavailableProblem
         | OrganizationAuthPolicyChangedProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
@@ -16525,6 +17855,7 @@ class AcceptOrganizationInvitationConflictProblem(
         | InvitationPredatesRemovalProblem
         | OrganizationUnavailableProblem
         | OrganizationAuthPolicyChangedProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -16546,6 +17877,12 @@ class AcceptOrganizationInvitationForbiddenProblem(
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
     )
+
+
+class AcceptOrganizationInvitationServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class AssignSmsLineCampaignBadRequestProblem(
@@ -16632,15 +17969,77 @@ class BatchUpdateVoiceLineProfileAssignmentsInternalServerErrorProblem(
 
 
 class BillingChangeEffect(RootModel[BillingFixedChargeEffect | BillingPlanChangeEffect]):
-    root: BillingFixedChargeEffect | BillingPlanChangeEffect
+    root: BillingFixedChargeEffect | BillingPlanChangeEffect = Field(..., discriminator="type")
+
+
+class BillingChangePreview(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    balanceAfterCents: int | None
     """
-    What the change does beside what it bills, by the kind of change requested: fixed_charge for a fixed-charge change, plan_change for a plan change.
+    Projected organization credit balance after dueNow settles, or null when nothing is charged now.
+    """
+    change: BillingFixedChargeEffect | BillingPlanChangeEffect = Field(..., discriminator="type")
+    dueLater: BillingPreviewDeferred
+    dueNow: BillingPreviewInvoice
+    nextCharge: BillingNextCharge | None
+    """
+    First upcoming recurring charge after the change, or null.
+    """
+    nextInvoiceAt: str | None
+    """
+    For send_invoice organizations: when the next consolidated invoice is drafted. Null when billed immediately.
+    """
+    timeZone: str
+    """
+    The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+    """
+    upcomingInvoices: list[BillingUpcomingInvoice]
+    """
+    Projected invoices for upcoming billing periods (up to 24).
+    """
+
+
+class BillingFixedCharge(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    displayName: str
+    fixedChargeCode: str
+    payInAdvance: bool
+    pricing: (
+        BillingStandardChargePricing | BillingGraduatedChargePricing | BillingVolumeChargePricing
+    ) = Field(..., discriminator="model")
+    prorated: bool
+    quantity: int
+    """
+    Units of the fixed charge the plan includes. The units a subscription holds are its heldFixedCharges.
+    """
+
+
+class BillingOperation(
+    RootModel[
+        PendingBillingOperation
+        | RequiresActionBillingOperation
+        | SucceededBillingOperation
+        | FailedBillingOperation
+    ]
+):
+    root: (
+        PendingBillingOperation
+        | RequiresActionBillingOperation
+        | SucceededBillingOperation
+        | FailedBillingOperation
+    ) = Field(..., discriminator="status")
+    """
+    Authoritative ADS-0004 operation state. Poll while pending or requires_action until succeeded or failed.
     """
 
 
 class BillingPaymentAction(BaseModel):
     """
-    A payment the customer's bank asked them to authenticate (3DS). The invoice's pay route completes it.
+    A payment waiting on customer bank authentication (3DS). Create a payment session for invoiceId to complete it.
     """
 
     model_config = ConfigDict(
@@ -16648,92 +18047,51 @@ class BillingPaymentAction(BaseModel):
     )
     amountCents: int
     """
-    Amount of the payment, in cents.
+    Amount awaiting authentication, in cents.
     """
     currency: str
     """
-    ISO currency code.
+    ISO 4217 uppercase currency code, e.g. USD.
     """
     expiresAt: str | None
     """
-    When the operation stops waiting: past it, the payment is cancelled and the operation fails. Null without an operation.
+    When the pending operation stops waiting; null when not tied to an operation.
     """
     invoiceId: str
     """
-    The invoice whose payment it is. Pay it to complete the payment.
+    Invoice whose payment requires authentication. Create a payment session on this invoice to complete it.
     """
     invoiceNumber: str | None
     """
-    The invoice's number. Null until the invoice is issued: a plan change is invoiced once it is paid.
+    Invoice number once issued; null when invoiced only after payment succeeds.
     """
     operation: BillingPaymentActionOperation | None
     """
-    The pending operation it completes. Null for an invoice no operation waits on, such as a renewal.
+    Pending operation waiting on this payment, or null for renewals and other invoices.
     """
-    subjects: list[ProjectInvoiceSubject | OrganizationInvoiceSubject]
+    subjects: list[
+        Annotated[BillingProjectSubject | BillingOrganizationSubject, Field(discriminator="type")]
+    ]
     """
-    What it pays for: the operation's project or organization, or those the invoice bills.
-    """
-
-
-class BillingPreviewDeferred(BaseModel):
-    """
-    Billed later rather than with dueNow: one line per plan change addition, billed when it is added and priced as if added now; or, for an organization that pays by invoice, what a fixed-charge change adds to its next invoice. After coupons, before taxes; the balance left after dueNow applies to it first. nextCharge already includes it. No lines when nothing is billed later.
+    Organization or projects billed by this payment.
     """
 
+
+class BillingUsageChargeFilter(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    currency: str
-    lines: list[BillingPreviewLine]
-    totalCents: int
-    """
-    Sum of the lines less their discounts, in cents.
-    """
-
-
-class BillingPreviewInvoice(BaseModel):
-    """
-    An invoice priced by the billing engine as it would bill it: its lines, then what coupons, taxes and credits change, and what the payer is charged. No lines when it bills nothing.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    creditsCents: int
-    """
-    Credit notes and prepaid credit applied, in cents.
-    """
-    currency: str
-    discountCents: int
-    """
-    Coupons applied, in cents.
-    """
-    feesCents: int
-    """
-    Sum of the lines, in cents.
-    """
-    lines: list[BillingPreviewLine]
-    taxesCents: int
-    totalCents: int
-    """
-    What the payer is charged, in cents.
-    """
-
-
-class BillingUpcomingInvoice(BaseModel):
-    """
-    An invoice a following period issues, priced as now: the plan's fee and its fixed charges at the units the change and any additions leave, after coupons, with taxes, before credits. Usage and a minimum commitment's true-up are left out.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    at: str
-    """
-    When the billing engine bills it: the start of that day in timeZone.
-    """
-    invoice: BillingPreviewInvoice
+    displayName: str | None
+    pricing: (
+        BillingStandardChargePricing
+        | BillingGraduatedChargePricing
+        | BillingVolumeChargePricing
+        | BillingPackageUsageChargePricing
+        | BillingPercentageUsageChargePricing
+        | BillingGraduatedPercentageUsageChargePricing
+        | BillingDynamicUsageChargePricing
+    ) = Field(..., discriminator="model")
+    values: list[BillingUsageChargeFilterValue]
 
 
 class CancelOperationForbiddenProblem(
@@ -16759,18 +18117,26 @@ class CancelOperationInternalServerErrorProblem(
 
 
 class CancelSsoSubscriptionBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CancelSsoSubscriptionConflictProblem(
     RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        OrganizationAuthPolicyChangedProblem
+        | OrganizationUnavailableProblem
+        | OrganizationVersionConflictProblem
+        | OrganizationSsoEnabledProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        OrganizationAuthPolicyChangedProblem
+        | OrganizationUnavailableProblem
+        | OrganizationVersionConflictProblem
+        | OrganizationSsoEnabledProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -16780,19 +18146,35 @@ class CancelSsoSubscriptionForbiddenProblem(
     root: ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem
 
 
-class ChangePlanBadRequestProblem(
+class CancelSsoSubscriptionServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class ChangeProjectSubscriptionPlanBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
     root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
-class ChangePlanConflictProblem(
-    RootModel[FailedPreconditionProblem | IdempotencyRequestInProgressProblem]
+class ChangeProjectSubscriptionPlanConflictProblem(
+    RootModel[
+        FailedPreconditionProblem
+        | OrganizationInitializingProblem
+        | ProjectInitializingProblem
+        | IdempotencyRequestInProgressProblem
+    ]
 ):
-    root: FailedPreconditionProblem | IdempotencyRequestInProgressProblem
+    root: (
+        FailedPreconditionProblem
+        | OrganizationInitializingProblem
+        | ProjectInitializingProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
-class ChangePlanForbiddenProblem(
+class ChangeProjectSubscriptionPlanForbiddenProblem(
     RootModel[
         ForbiddenProblem
         | InsufficientScopeProblem
@@ -16808,16 +18190,18 @@ class ChangePlanForbiddenProblem(
     )
 
 
-class ChangePlanInternalServerErrorProblem(
+class ChangeProjectSubscriptionPlanInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class ChangePlanServiceUnavailableProblem(
-    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+class ChangeProjectSubscriptionPlanServiceUnavailableProblem(
+    RootModel[
+        BillingNotProvisionedProblem | IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+    ]
 ):
-    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+    root: BillingNotProvisionedProblem | IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class CheckOrganizationDeletionBadRequestProblem(
@@ -16871,19 +18255,9 @@ class CheckProjectSlugAvailabilityResponse(
 
 
 class CloseOrganizationBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
 class CloseOrganizationConflictProblem(
@@ -16921,21 +18295,9 @@ class CloseOrganizationForbiddenProblem(
 
 
 class CommitAccountProfilePictureBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyInvalidProblem
-        | IdempotencyKeyRequiredProblem
-        | HttpErrorProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | HttpErrorProblem | InvalidApiVersionProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyInvalidProblem
-        | IdempotencyKeyRequiredProblem
-        | HttpErrorProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | HttpErrorProblem | InvalidApiVersionProblem
 
 
 class CommitAccountProfilePictureForbiddenProblem(
@@ -16983,18 +18345,24 @@ class CommitAgentProfileAvatarForbiddenProblem(
 
 
 class CommitOrganizationAvatarBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CommitOrganizationAvatarConflictProblem(
     RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        OrganizationAuthPolicyChangedProblem
+        | OrganizationUnavailableProblem
+        | OrganizationVersionConflictProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        OrganizationAuthPolicyChangedProblem
+        | OrganizationUnavailableProblem
+        | OrganizationVersionConflictProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -17012,6 +18380,12 @@ class CommitOrganizationAvatarForbiddenProblem(
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
     )
+
+
+class CommitOrganizationAvatarServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class ConfigureVoiceProfileOutboundBadRequestProblem(
@@ -17346,7 +18720,6 @@ class CreateAccountServiceKeyBadRequestProblem(
     RootModel[
         InvalidArgumentProblem
         | IdempotencyKeyInvalidProblem
-        | IdempotencyKeyRequiredProblem
         | HttpErrorProblem
         | InvalidApiVersionProblem
     ]
@@ -17354,10 +18727,15 @@ class CreateAccountServiceKeyBadRequestProblem(
     root: (
         InvalidArgumentProblem
         | IdempotencyKeyInvalidProblem
-        | IdempotencyKeyRequiredProblem
         | HttpErrorProblem
         | InvalidApiVersionProblem
     )
+
+
+class CreateAccountServiceKeyConflictProblem(
+    RootModel[IdempotencyRequestInProgressProblem | AccountServiceKeyLimitReachedProblem]
+):
+    root: IdempotencyRequestInProgressProblem | AccountServiceKeyLimitReachedProblem
 
 
 class CreateAccountServiceKeyForbiddenProblem(
@@ -17380,6 +18758,12 @@ class CreateAccountServiceKeyInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class CreateAccountServiceKeyServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class CreateAgentProfileAvatarUploadForbiddenProblem(
@@ -17519,19 +18903,15 @@ class CreateOrganizationAvatarUploadForbiddenProblem(
 
 
 class CreateOrganizationBadRequestProblem(
-    RootModel[
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: (
-        IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidArgumentProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateOrganizationConflictProblem(
+    RootModel[AccountClosingProblem | IdempotencyRequestInProgressProblem]
+):
+    root: AccountClosingProblem | IdempotencyRequestInProgressProblem
 
 
 class CreateOrganizationForbiddenProblem(
@@ -17551,19 +18931,9 @@ class CreateOrganizationForbiddenProblem(
 
 
 class CreateOrganizationInvitationBadRequestProblem(
-    RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    ]
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
-    root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
-    )
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
 class CreateOrganizationInvitationConflictProblem(
@@ -17576,6 +18946,7 @@ class CreateOrganizationInvitationConflictProblem(
         | InvitationPredatesRemovalProblem
         | OrganizationUnavailableProblem
         | OrganizationAuthPolicyChangedProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
@@ -17587,6 +18958,7 @@ class CreateOrganizationInvitationConflictProblem(
         | InvitationPredatesRemovalProblem
         | OrganizationUnavailableProblem
         | OrganizationAuthPolicyChangedProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -17610,19 +18982,75 @@ class CreateOrganizationInvitationForbiddenProblem(
     )
 
 
-class CreateOrganizationOauthClientBadRequestProblem(
+class CreateOrganizationInvitationServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class CreateOrganizationInvoicePaymentSessionBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class CreateOrganizationInvoicePaymentSessionConflictProblem(
     RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        FailedPreconditionProblem
+        | OrganizationInitializingProblem
+        | InvoiceNotPayableProblem
+        | PaymentInProgressProblem
     ]
 ):
     root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        FailedPreconditionProblem
+        | OrganizationInitializingProblem
+        | InvoiceNotPayableProblem
+        | PaymentInProgressProblem
+    )
+
+
+class CreateOrganizationInvoicePaymentSessionForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class CreateOrganizationInvoicePaymentSessionInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class CreateOrganizationOauthClientBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateOrganizationOauthClientConflictProblem(
+    RootModel[
+        OrganizationUnavailableProblem
+        | OauthClientCreationConflictProblem
+        | OauthSecretCreationConflictProblem
+        | IdempotencyRequestInProgressProblem
+    ]
+):
+    root: (
+        OrganizationUnavailableProblem
+        | OauthClientCreationConflictProblem
+        | OauthSecretCreationConflictProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -17648,19 +19076,33 @@ class CreateOrganizationOauthClientInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class CreateOrganizationPaymentMethodCheckoutBadRequestProblem(
+class CreateOrganizationOauthClientServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class CreateOrganizationPaymentMethodSessionBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
     root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
 
 
-class CreateOrganizationPaymentMethodCheckoutConflictProblem(
-    RootModel[FailedPreconditionProblem | IdempotencyRequestInProgressProblem]
+class CreateOrganizationPaymentMethodSessionConflictProblem(
+    RootModel[
+        FailedPreconditionProblem
+        | OrganizationInitializingProblem
+        | IdempotencyRequestInProgressProblem
+    ]
 ):
-    root: FailedPreconditionProblem | IdempotencyRequestInProgressProblem
+    root: (
+        FailedPreconditionProblem
+        | OrganizationInitializingProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
-class CreateOrganizationPaymentMethodCheckoutForbiddenProblem(
+class CreateOrganizationPaymentMethodSessionForbiddenProblem(
     RootModel[
         ForbiddenProblem
         | InsufficientScopeProblem
@@ -17676,13 +19118,13 @@ class CreateOrganizationPaymentMethodCheckoutForbiddenProblem(
     )
 
 
-class CreateOrganizationPaymentMethodCheckoutInternalServerErrorProblem(
+class CreateOrganizationPaymentMethodSessionInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem(
+class CreateOrganizationPaymentMethodSessionServiceUnavailableProblem(
     RootModel[
         IdempotencyUnavailableProblem | PaymentProviderNotReadyProblem | UpstreamUnavailableProblem
     ]
@@ -17690,6 +19132,12 @@ class CreateOrganizationPaymentMethodCheckoutServiceUnavailableProblem(
     root: (
         IdempotencyUnavailableProblem | PaymentProviderNotReadyProblem | UpstreamUnavailableProblem
     )
+
+
+class CreateOrganizationServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class CreateOrganizationSsoPortalLinkBadRequestProblem(
@@ -17779,18 +19227,24 @@ class CreateProjectServiceUnavailableProblem(
 
 
 class CreateServiceIdentityApiKeyBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateServiceIdentityApiKeyConflictProblem(
     RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        AppInstallationManagedProblem
+        | ServiceCredentialConflictProblem
+        | ServiceCredentialLimitReachedProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        AppInstallationManagedProblem
+        | ServiceCredentialConflictProblem
+        | ServiceCredentialLimitReachedProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -17810,19 +19264,35 @@ class CreateServiceIdentityApiKeyForbiddenProblem(
     )
 
 
+class CreateServiceIdentityApiKeyServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
 class CreateServiceIdentityBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateServiceIdentityConflictProblem(
     RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        AccountClosingProblem
+        | OrganizationAuthPolicyChangedProblem
+        | OrganizationUnavailableProblem
+        | AppInstallationManagedProblem
+        | ServiceIdentityVersionConflictProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        AccountClosingProblem
+        | OrganizationAuthPolicyChangedProblem
+        | OrganizationUnavailableProblem
+        | AppInstallationManagedProblem
+        | ServiceIdentityVersionConflictProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -17843,18 +19313,24 @@ class CreateServiceIdentityForbiddenProblem(
 
 
 class CreateServiceIdentityM2MClientBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateServiceIdentityM2MClientConflictProblem(
     RootModel[
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        AppInstallationManagedProblem
+        | ServiceCredentialConflictProblem
+        | ServiceCredentialLimitReachedProblem
+        | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
-        InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
-        | InvalidApiVersionProblem
+        AppInstallationManagedProblem
+        | ServiceCredentialConflictProblem
+        | ServiceCredentialLimitReachedProblem
+        | IdempotencyRequestInProgressProblem
     )
 
 
@@ -17872,6 +19348,18 @@ class CreateServiceIdentityM2MClientForbiddenProblem(
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
     )
+
+
+class CreateServiceIdentityM2MClientServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class CreateServiceIdentityServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class CreateSharedLineAssignmentBadRequestProblem(
@@ -17985,6 +19473,9 @@ class CreateTenDlcBrandRequest(BaseModel):
     profile: OrganizationProfileInput | SoleProprietorProfileInput = Field(
         ..., discriminator="type"
     )
+    """
+    The brand's registration profile. type selects it: organization for a company with a US EIN, sole_proprietor for an individual without one.
+    """
 
 
 class CreateTenDlcCampaignBadRequestProblem(
@@ -18043,8 +19534,8 @@ class CreateTenDlcCampaignPaymentRequiredProblem(
     root: CampaignRegistrationPaymentFailedProblem | EntitlementRequiredProblem
 
 
-class CreateTenDlcCampaignResponse(RootModel[TenDlcCampaignPending | TenDlcCampaignStarted]):
-    root: TenDlcCampaignPending | TenDlcCampaignStarted
+class CreateTenDlcCampaignResponse(RootModel[TenDlcCampaignPending | TenDlcCampaign]):
+    root: TenDlcCampaignPending | TenDlcCampaign
 
 
 class CreateVoiceProfileForbiddenProblem(
@@ -18239,29 +19730,6 @@ class CreateWhatsappVoipSenderServiceUnavailableProblem(
         | IdempotencyUnavailableProblem
         | UpstreamUnavailableProblem
     )
-
-
-class CreditSource(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    chargeCode: str | None
-    """
-    The fixed-charge code for a release, the plan code for a plan change. Null for a grant.
-    """
-    chargeName: str | None
-    """
-    Null for a grant.
-    """
-    description: str | None
-    """
-    What Photon called a grant when it granted it, such as "Welcome credit". Null for a credit note, and for a grant without one.
-    """
-    kind: Literal["release", "unused_time", "other", "grant"] | str
-    subject: OrganizationCreditSubject | ProjectCreditSubject | None
-    """
-    Whose subscription the charge was on: the organization's own, or a project's. Null when it is none Billing knows.
-    """
 
 
 class DailyMessageCount(BaseModel):
@@ -18463,18 +19931,22 @@ class DisableOrganizationSsoBadRequestProblem(
     RootModel[
         InvalidReturnToProblem
         | InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
         | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
     ]
 ):
     root: (
         InvalidReturnToProblem
         | InvalidArgumentProblem
-        | IdempotencyKeyRequiredProblem
-        | IdempotencyKeyInvalidProblem
         | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
     )
+
+
+class DisableOrganizationSsoConflictProblem(
+    RootModel[OrganizationSsoConflictProblem | IdempotencyRequestInProgressProblem]
+):
+    root: OrganizationSsoConflictProblem | IdempotencyRequestInProgressProblem
 
 
 class DisableOrganizationSsoForbiddenProblem(
@@ -18487,6 +19959,12 @@ class DisableOrganizationSsoInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class DisableOrganizationSsoServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class DisconnectWhatsappBusinessAccountForbiddenProblem(
@@ -18698,17 +20176,34 @@ class EmailUserSnapshot(BaseModel):
     projectId: str
 
 
-class FixedCharge(BaseModel):
+class EventJsonCatalog(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    chargeModel: Literal["graduated", "standard", "volume"] | str
-    displayName: str
-    fixedChargeCode: str
-    payInAdvance: bool
-    pricing: FixedChargePricing
-    prorated: bool
-    quantity: int
+    commonPaths: list[EventJsonPath]
+    discriminators: list[EventJsonPathDiscriminator | EventJsonOneOfPathsDiscriminator]
+    platforms: list[EventPlatformJsonPaths]
+    resource: EventJsonResource
+
+
+class EventSqlColumn(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    description: str
+    json_: EventJsonCatalog | MISSING = Field(MISSING, alias="json")
+    name: str
+    type: str
+
+
+class EventSqlTable(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    columns: list[EventSqlColumn]
+    currentState: str
+    description: str
+    name: Literal["message_events", "space_events", "user_events", "call_events"] | str
 
 
 class GetAccountForbiddenProblem(
@@ -18766,62 +20261,6 @@ class GetAttachmentForbiddenProblem(
 
 
 class GetAttachmentInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class GetBillingOperationBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
-):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
-
-
-class GetBillingOperationForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class GetBillingOperationInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class GetBillingOverviewBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
-):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
-
-
-class GetBillingOverviewForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class GetBillingOverviewInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
@@ -18961,42 +20400,6 @@ class GetDeveloperTraceInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class GetEffectiveTermsBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
-):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
-
-
-class GetEffectiveTermsConflictProblem(
-    RootModel[
-        FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem
-    ]
-):
-    root: FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem
-
-
-class GetEffectiveTermsForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class GetEffectiveTermsInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
 class GetEmailDeliveryMetricsForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -19041,6 +20444,45 @@ class GetEmailSendingPoliciesInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class GetEventQuerySchemaBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetEventQuerySchemaForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetEventQuerySchemaResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    capabilities: EventSqlCapabilities
+    dialect: str
+    limits: EventSqlLimits
+    projectScoped: Literal[True]
+    tables: list[EventSqlTable]
+
+
+class GetEventTypeSchemaBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
 class GetMessageForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -19061,50 +20503,6 @@ class GetMessageInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class GetMessageMetricsBackfillBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
-):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
-
-
-class GetMessageMetricsBackfillForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class GetMessageMetricsSqlSchemaBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
-):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
-
-
-class GetMessageMetricsSqlSchemaForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
 
 
 class GetOAuthGrantBadRequestProblem(RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]):
@@ -19151,19 +20549,19 @@ class GetOrganizationBadRequestProblem(
     root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
-class GetOrganizationBillingOverviewBadRequestProblem(
+class GetOrganizationBillingAccountBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
     root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
-class GetOrganizationBillingOverviewConflictProblem(
+class GetOrganizationBillingAccountConflictProblem(
     RootModel[FailedPreconditionProblem | OrganizationInitializingProblem]
 ):
     root: FailedPreconditionProblem | OrganizationInitializingProblem
 
 
-class GetOrganizationBillingOverviewForbiddenProblem(
+class GetOrganizationBillingAccountForbiddenProblem(
     RootModel[
         ForbiddenProblem
         | InsufficientScopeProblem
@@ -19179,7 +20577,137 @@ class GetOrganizationBillingOverviewForbiddenProblem(
     )
 
 
-class GetOrganizationBillingOverviewInternalServerErrorProblem(
+class GetOrganizationBillingAccountInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetOrganizationBillingContactBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetOrganizationBillingContactConflictProblem(
+    RootModel[FailedPreconditionProblem | OrganizationInitializingProblem]
+):
+    root: FailedPreconditionProblem | OrganizationInitializingProblem
+
+
+class GetOrganizationBillingContactForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetOrganizationBillingContactInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetOrganizationBillingCurrentPeriodBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetOrganizationBillingCurrentPeriodConflictProblem(
+    RootModel[FailedPreconditionProblem | OrganizationInitializingProblem]
+):
+    root: FailedPreconditionProblem | OrganizationInitializingProblem
+
+
+class GetOrganizationBillingCurrentPeriodForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetOrganizationBillingCurrentPeriodInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetOrganizationBillingDetailsBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetOrganizationBillingDetailsConflictProblem(
+    RootModel[FailedPreconditionProblem | OrganizationInitializingProblem]
+):
+    root: FailedPreconditionProblem | OrganizationInitializingProblem
+
+
+class GetOrganizationBillingDetailsForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetOrganizationBillingDetailsInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetOrganizationBillingOperationBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetOrganizationBillingOperationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetOrganizationBillingOperationInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
@@ -19251,6 +20779,34 @@ class GetOrganizationForbiddenProblem(
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
     )
+
+
+class GetOrganizationInvoiceBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetOrganizationInvoiceForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetOrganizationInvoiceInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
 
 
 class GetOrganizationOauthClientBadRequestProblem(
@@ -19327,19 +20883,19 @@ class GetOrganizationSsoConfigurationInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class GetOrganizationTermsBadRequestProblem(
+class GetOrganizationSubscriptionBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
     root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
-class GetOrganizationTermsConflictProblem(
+class GetOrganizationSubscriptionConflictProblem(
     RootModel[FailedPreconditionProblem | OrganizationInitializingProblem]
 ):
     root: FailedPreconditionProblem | OrganizationInitializingProblem
 
 
-class GetOrganizationTermsForbiddenProblem(
+class GetOrganizationSubscriptionForbiddenProblem(
     RootModel[
         ForbiddenProblem
         | InsufficientScopeProblem
@@ -19355,7 +20911,93 @@ class GetOrganizationTermsForbiddenProblem(
     )
 
 
-class GetOrganizationTermsInternalServerErrorProblem(
+class GetOrganizationSubscriptionInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetProjectApiKeyBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetProjectApiKeyForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetProjectBillingOperationBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetProjectBillingOperationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetProjectBillingOperationInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetProjectBillingUsageBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetProjectBillingUsageConflictProblem(
+    RootModel[
+        FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem
+    ]
+):
+    root: FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem
+
+
+class GetProjectBillingUsageForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetProjectBillingUsageInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
@@ -19416,6 +21058,42 @@ class GetProjectImessagePlatformForbiddenProblem(
 
 
 class GetProjectImessagePlatformInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetProjectSubscriptionBadRequestProblem(
+    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+):
+    root: InvalidArgumentProblem | InvalidApiVersionProblem
+
+
+class GetProjectSubscriptionConflictProblem(
+    RootModel[
+        FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem
+    ]
+):
+    root: FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem
+
+
+class GetProjectSubscriptionForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetProjectSubscriptionInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
@@ -19639,13 +21317,6 @@ class GetTenDlcBrandOtpInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class GetTenDlcBrandOtpResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    data: TenDlcBrandOtp
-
-
 class GetTenDlcCampaignForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -19666,13 +21337,6 @@ class GetTenDlcCampaignInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class GetTenDlcCampaignResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    campaign: TenDlcCampaign
 
 
 class GetUserForbiddenProblem(
@@ -19913,95 +21577,10 @@ class ImessageUserSnapshot(BaseModel):
     projectId: str
 
 
-class Invoice(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    amountDueCents: int
-    """
-    What is left to pay, in cents, after partial payments and credit.
-    """
-    currency: str
-    """
-    ISO currency code.
-    """
-    invoiceId: str
-    """
-    Invoice id.
-    """
-    issuedAt: str | None
-    """
-    Issue date, ISO 8601.
-    """
-    kind: Literal["subscription", "one_off", "credit"] | str
-    """
-    What produced the invoice.
-    """
-    number: str
-    """
-    Human invoice number.
-    """
-    pageUrl: str | None
-    """
-    The invoice's page, which opens without signing in, to view and pay it. Only for an organization paying by invoice, from when the invoice is finalized.
-    """
-    paymentActionRequired: bool
-    """
-    Its payment waits on the customer's authentication (3DS). Pay the invoice to complete it.
-    """
-    paymentDueAt: str | None
-    """
-    When payment is due, ISO 8601.
-    """
-    paymentOverdue: bool
-    """
-    Unpaid past its due date. Overdue invoices set the organization's dunning stage.
-    """
-    paymentProcessing: bool
-    """
-    An ACH debit is paying it and hasn't settled yet. It is not overdue meanwhile.
-    """
-    paymentStatus: Literal["pending", "succeeded", "failed"] | str
-    """
-    Provider-neutral payment status.
-    """
-    pdfUrl: str | None
-    """
-    The invoice's PDF, once generated. Download it with the credentials that listed it.
-    """
-    status: Literal["draft", "finalized", "voided", "pending", "failed"] | str
-    """
-    Where the invoice is in its lifecycle, apart from its payment: draft while it can still change, finalized once issued, voided when cancelled after, and pending or failed while its taxes are still being computed.
-    """
-    subjects: list[ProjectInvoiceSubject | OrganizationInvoiceSubject]
-    """
-    Every billing subject on the invoice, deduplicated, including one it charged nothing. Empty when none is known.
-    """
-    totalCents: int
-    """
-    Invoice total in cents.
-    """
-
-
-class ListCreditActivityConflictProblem(
+class ListOrganizationCreditTransactionsConflictProblem(
     RootModel[FailedPreconditionProblem | OrganizationInitializingProblem]
 ):
     root: FailedPreconditionProblem | OrganizationInitializingProblem
-
-
-class ListInvoicesResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    invoices: list[Invoice]
-    nextCursor: str | None = Field(..., deprecated=True)
-    """
-    Deprecated: read nextPageToken, which holds the same token. Pass as cursor to read the next page. Null on the last page.
-    """
-    nextPageToken: str | MISSING = MISSING
-    """
-    Pass as pageToken to read the next page. Omitted on the last page.
-    """
 
 
 class ListOrganizationInvitationsResponse(BaseModel):
@@ -20009,6 +21588,10 @@ class ListOrganizationInvitationsResponse(BaseModel):
         extra="allow",
     )
     invitations: list[ListOrganizationInvitationsResponseInvitationsItem]
+    nextPageToken: str | MISSING = MISSING
+    """
+    Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+    """
 
 
 class ListOrganizationMembersResponse(BaseModel):
@@ -20016,6 +21599,10 @@ class ListOrganizationMembersResponse(BaseModel):
         extra="allow",
     )
     members: list[ListOrganizationMembersResponseMembersItem]
+    nextPageToken: str | MISSING = MISSING
+    """
+    Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+    """
 
 
 class ListOrganizationOauthClientsResponse(BaseModel):
@@ -20023,6 +21610,20 @@ class ListOrganizationOauthClientsResponse(BaseModel):
         extra="allow",
     )
     oauthClients: list[ListOrganizationOauthClientsResponseOauthClientsItem]
+
+
+class ListOrganizationPaymentActionsResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    nextPageToken: str | MISSING = MISSING
+    """
+    Pass as pageToken to read the next page. Absent on the last page.
+    """
+    paymentActions: list[BillingPaymentAction]
+    """
+    Newest first. Empty when no payment awaits authentication.
+    """
 
 
 class ListOrganizationsResponse(BaseModel):
@@ -20033,27 +21634,33 @@ class ListOrganizationsResponse(BaseModel):
     """
     An active invitation membership exempts acquisition questions; not CRM completion or phone verification.
     """
+    nextPageToken: str | MISSING = MISSING
+    """
+    Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+    """
     organizations: list[Organization]
     ownedOrganizationIds: list[str]
     """
-    Listed organizations where the caller is the Owner.
+    Organizations on this page where the caller is the Owner.
     """
 
 
-class ListProjectSubscriptionsResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    subscriptions: list[ProjectHeldPlan]
-    """
-    One entry per category that currently holds a subscription. Empty means none do — cancelled, or never opened.
-    """
+class ListProjectSubscriptionsConflictProblem(
+    RootModel[
+        FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem
+    ]
+):
+    root: FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem
 
 
 class ListServiceIdentitiesResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    nextPageToken: str | MISSING = MISSING
+    """
+    Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+    """
     serviceIdentities: list[ListServiceIdentitiesResponseServiceIdentitiesItem]
 
 
@@ -20064,20 +21671,15 @@ class ListServiceIdentityCredentialsResponse(BaseModel):
     credentials: list[ListServiceIdentityCredentialsResponseCredentialsItem]
 
 
-class ListTenDlcBrandsResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    data: list[ListTenDlcBrandsResponseDataItem]
-    page: ListTenDlcBrandsResponsePage
-
-
 class ListTenDlcCampaignReviewHistoryResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     items: list[ListTenDlcCampaignReviewHistoryResponseItemsItem]
     nextPageToken: str | MISSING = MISSING
+    """
+    The pageToken that gets the next page. Omitted on the final page.
+    """
 
 
 class ListTenDlcCampaignUseCasesResponse(BaseModel):
@@ -20094,7 +21696,10 @@ class ListTenDlcCampaignsResponse(BaseModel):
         extra="allow",
     )
     items: list[TenDlcCampaign]
-    nextCursor: str | None
+    nextPageToken: str | MISSING = MISSING
+    """
+    The pageToken that gets the next page. Omitted on the final page.
+    """
 
 
 class ListWebhookApiVersionsResponse(BaseModel):
@@ -20116,38 +21721,6 @@ class ListWhatsappAccountPhoneNumbersResponse(BaseModel):
     """
     phoneNumbers: list[WhatsappAccountPhoneNumber]
     wabaId: str
-
-
-class MessageMetricsJsonCatalog(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    commonPaths: list[MessageMetricsJsonPath]
-    discriminators: list[
-        MessageMetricsJsonPathDiscriminator | MessageMetricsJsonOneOfPathsDiscriminator
-    ]
-    platforms: list[MessageMetricsPlatformJsonPaths]
-    resource: MessageMetricsJsonResource
-
-
-class MessageMetricsSqlColumn(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    description: str
-    json_: MessageMetricsJsonCatalog | MISSING = Field(MISSING, alias="json")
-    name: str
-    type: str
-
-
-class MessageMetricsSqlTable(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    columns: list[MessageMetricsSqlColumn]
-    currentState: str
-    description: str
-    name: Literal["message_events", "call_events"] | str
 
 
 class MessageUpdateGroupContentPart(RootModel[TextContent | AttachmentContent | VoiceContent]):
@@ -20304,46 +21877,6 @@ class OrganizationSsoConfiguration(BaseModel):
     version: str
 
 
-class OrganizationSubscription(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    baseAmountCents: int
-    """
-    The plan's recurring base fee in whole cents.
-    """
-    cancelsAt: str | None
-    """
-    When the subscription will end, ISO 8601.
-    """
-    currency: str
-    """
-    ISO currency code.
-    """
-    currentPeriodEnd: str | None
-    """
-    End of the current billing period, ISO 8601.
-    """
-    entitlements: list[OrganizationSubscriptionEntitlement]
-    fixedCharges: list[FixedCharge]
-    """
-    Fixed charges defined by the organization's current plan. Quantity is the plan default.
-    """
-    minimumCommitment: BillingPlanMinimumCommitment | None
-    planCode: str
-    """
-    The organization's plan.
-    """
-    planName: str
-    """
-    The plan's customer-facing name, e.g. Messaging Pro.
-    """
-    status: Literal["active", "past_due", "restricted", "suspended", "terminated"] | str
-    """
-    State of one category's subscription: the payer's dunning stage while it holds one. Dunning is organization-level, so the stage applies to every category at once, and paying clears it. Entitlements are unaffected at every stage; viewing, paying and releasing resources stay available. Only categories that hold a subscription appear at all; a cancelled category is absent rather than listed as terminated.
-    """
-
-
 class OtlpAnyValueDouble(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -20351,150 +21884,8 @@ class OtlpAnyValueDouble(BaseModel):
     doubleValue: int | float | Literal["NaN", "Infinity", "-Infinity"] | str
 
 
-class PendingBillingOperation(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    failure: None
-    kind: Literal["change_plan", "adjust_fixed_charge_quantity"] | str
-    operationId: str
-    """
-    Stable handle for this provisioning action.
-    """
-    paymentAction: BillingPaymentAction | None
-    """
-    Set while a payment the operation waits for needs the customer's authentication. Completing it within the payment window completes the operation.
-    """
-    resolvedAt: None
-    result: None
-    status: Literal["pending"]
-    """
-    Accepted and still executing. Poll the operation route.
-    """
-    submittedAt: str | None
-
-
-class PreviewOrganizationChangeResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    balanceAfterCents: int | None
-    """
-    The payer's credit balance once dueNow is charged: the credit the change issues included, less what dueNow uses. In dueNow's currency. Null when the change charges nothing now (a downgrade).
-    """
-    change: BillingFixedChargeEffect | BillingPlanChangeEffect
-    """
-    What the change does beside what it bills, by the kind of change requested: fixed_charge for a fixed-charge change, plan_change for a plan change.
-    """
-    dueLater: BillingPreviewDeferred
-    dueNow: BillingPreviewInvoice
-    nextCharge: BillingNextCharge | None
-    """
-    What is charged next for all that is held after the change: the first of upcomingInvoices, at its time and total, after coupons, with taxes, before credits. For a downgrade, the target plan's first charge at the period end. Usage and a minimum commitment are billed after the period. Null when nothing is charged, or the subscription ends first.
-    """
-    nextInvoiceAt: str | None
-    """
-    For an organization that pays by invoice: when its next monthly invoice is drafted, which bills the change instead of dueNow. A fixed-charge change's units go on it, in dueLater; an upgrade's new plan and dueLater too, while dueNow is the replaced plan's invoice, issued at once and due on the organization's terms. Null when dueNow is charged with the change.
-    """
-    timeZone: str
-    """
-    The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-    """
-    upcomingInvoices: list[BillingUpcomingInvoice]
-    """
-    The invoices the subscription the change leaves issues in the following periods, assuming no later change: one, and another while a coupon with an end discounted the last, so the last listed is the price from then on. At most 24. For a change at the period end (a downgrade, or the held plan kept), the first is what the invoice due then bills for it.
-    """
-
-
-class PreviewProjectChangeResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    balanceAfterCents: int | None
-    """
-    The payer's credit balance once dueNow is charged: the credit the change issues included, less what dueNow uses. In dueNow's currency. Null when the change charges nothing now (a downgrade).
-    """
-    change: BillingFixedChargeEffect | BillingPlanChangeEffect
-    """
-    What the change does beside what it bills, by the kind of change requested: fixed_charge for a fixed-charge change, plan_change for a plan change.
-    """
-    dueLater: BillingPreviewDeferred
-    dueNow: BillingPreviewInvoice
-    nextCharge: BillingNextCharge | None
-    """
-    What is charged next for all that is held after the change: the first of upcomingInvoices, at its time and total, after coupons, with taxes, before credits. For a downgrade, the target plan's first charge at the period end. Usage and a minimum commitment are billed after the period. Null when nothing is charged, or the subscription ends first.
-    """
-    nextInvoiceAt: str | None
-    """
-    For an organization that pays by invoice: when its next monthly invoice is drafted, which bills the change instead of dueNow. A fixed-charge change's units go on it, in dueLater; an upgrade's new plan and dueLater too, while dueNow is the replaced plan's invoice, issued at once and due on the organization's terms. Null when dueNow is charged with the change.
-    """
-    timeZone: str
-    """
-    The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-    """
-    upcomingInvoices: list[BillingUpcomingInvoice]
-    """
-    The invoices the subscription the change leaves issues in the following periods, assuming no later change: one, and another while a coupon with an end discounted the last, so the last listed is the price from then on. At most 24. For a change at the period end (a downgrade, or the held plan kept), the first is what the invoice due then bills for it.
-    """
-
-
-class ProjectSubscription(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    baseAmountCents: int
-    """
-    The plan's recurring base fee in whole cents.
-    """
-    cancelsAt: str | None
-    """
-    When the subscription will end instead of renewing, ISO 8601.
-    """
-    category: str
-    """
-    Category slug, e.g. analytics or messaging.
-    """
-    categoryDisplayName: str | None | MISSING = MISSING
-    """
-    Display name for the subscription category; absent or null when unconfigured.
-    """
-    currency: str
-    """
-    ISO currency code.
-    """
-    currentPeriodEnd: str | None
-    """
-    End of the current billing period, ISO 8601.
-    """
-    entitlements: list[ProjectSubscriptionEntitlement]
-    """
-    Feature gates granted by this category's plan.
-    """
-    fixedCharges: list[FixedCharge]
-    """
-    Fixed charges defined by this category's current plan. Quantity is the plan default.
-    """
-    minimumCommitment: BillingPlanMinimumCommitment | None
-    planCode: str
-    """
-    This category's plan.
-    """
-    planName: str
-    """
-    The plan's customer-facing name, e.g. Messaging Pro.
-    """
-    status: Literal["active", "past_due", "restricted", "suspended", "terminated"] | str
-    """
-    State of one category's subscription: the payer's dunning stage while it holds one. Dunning is organization-level, so the stage applies to every category at once, and paying clears it. Entitlements are unaffected at every stage; viewing, paying and releasing resources stay available. Only categories that hold a subscription appear at all; a cancelled category is absent rather than listed as terminated.
-    """
-    tierDisplayName: str | None
-    """
-    The plan's tier as customers see it, e.g. Pro for Messaging Pro, where the category is already clear. Null when unconfigured.
-    """
-
-
-class ResubmitTenDlcCampaignResponse(RootModel[TenDlcCampaignPending | TenDlcCampaignStarted]):
-    root: TenDlcCampaignPending | TenDlcCampaignStarted
+class ResubmitTenDlcCampaignResponse(RootModel[TenDlcCampaignPending | TenDlcCampaign]):
+    root: TenDlcCampaignPending | TenDlcCampaign
 
 
 class SelectableWebhookEventCatalog(BaseModel):
@@ -20653,31 +22044,42 @@ class TenDlcBrandProfile(
     root: TenDlcBrandProfileOrganization | TenDlcBrandProfileSoleProprietor
 
 
-class UpdateTenDlcBrandRequestPartialInput(BaseModel):
+class TenDlcBrandSummary(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    id: str
+    profile: TenDlcBrandSummaryProfileOrganization | TenDlcBrandSummaryProfileSoleProprietor = (
+        Field(..., discriminator="type")
+    )
+    status: (
+        Literal[
+            "submitting",
+            "submitted",
+            "action_required",
+            "otp_required",
+            "verified",
+            "vetted_verified",
+            "manual_review",
+        ]
+        | str
+    )
+    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+
+
+class UpdateTenDlcBrandRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     profile: (
-        UpdateTenDlcBrandRequestPartialProfileOrganizationInput
-        | UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput
-    )
-    updateMask: list[
-        Literal[
-            "profile.address",
-            "profile.companyName",
-            "profile.displayName",
-            "profile.ein",
-            "profile.email",
-            "profile.entityType",
-            "profile.firstName",
-            "profile.lastName",
-            "profile.phone",
-            "profile.supportEmail",
-            "profile.vertical",
-            "profile.website",
-        ]
-        | str
-    ]
+        UpdateTenDlcBrandRequestProfileOrganizationInput
+        | UpdateTenDlcBrandRequestProfileSoleProprietorInput
+        | MISSING
+    ) = Field(MISSING, discriminator="type")
+    """
+    The profile fields to change, with type set to the brand's profile type. Fields it omits keep their current values, and address merges field by field.
+    """
 
 
 class UpdateVoiceProfileOutboundAuthenticationResponse(BaseModel):
@@ -20686,15 +22088,6 @@ class UpdateVoiceProfileOutboundAuthenticationResponse(BaseModel):
     )
     outbound: SipOutboundConfiguration
     profileVersion: int
-
-
-class UsageChargeFilter(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    displayName: str | None
-    pricing: UsageChargePricing
-    values: list[UsageChargeFilterValue]
 
 
 class User(
@@ -20843,13 +22236,25 @@ class AcceptOrganizationInvitationUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
-class BillingOperation(
-    RootModel[PendingBillingOperation | SucceededBillingOperation | FailedBillingOperation]
-):
-    root: PendingBillingOperation | SucceededBillingOperation | FailedBillingOperation
-    """
-    Authoritative provisioning state. Poll the operation route while pending.
-    """
+class BillingUsageCharge(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    displayName: str | None
+    filters: list[BillingUsageChargeFilter]
+    metricCode: str
+    minimumAmountCents: int
+    payInAdvance: bool
+    pricing: (
+        BillingStandardChargePricing
+        | BillingGraduatedChargePricing
+        | BillingVolumeChargePricing
+        | BillingPackageUsageChargePricing
+        | BillingPercentageUsageChargePricing
+        | BillingGraduatedPercentageUsageChargePricing
+        | BillingDynamicUsageChargePricing
+    ) = Field(..., discriminator="model")
+    prorated: bool
 
 
 class CancelSsoSubscriptionUnprocessableEntityProblem(
@@ -20858,22 +22263,10 @@ class CancelSsoSubscriptionUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
-class ChangePlanUnprocessableEntityProblem(
+class ChangeProjectSubscriptionPlanUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class CloseOrganizationUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class CommitAccountProfilePictureUnprocessableEntityProblem(
-    RootModel[IdempotencyKeyReusedProblem | ValidationFailedProblem]
-):
-    root: IdempotencyKeyReusedProblem | ValidationFailedProblem
 
 
 class CommitOrganizationAvatarUnprocessableEntityProblem(
@@ -20914,9 +22307,9 @@ class CountMessagesResponse(RootModel[MessageCount | DailyMessageCount]):
 
 
 class CreateAccountServiceKeyUnprocessableEntityProblem(
-    RootModel[IdempotencyKeyReusedProblem | ValidationFailedProblem]
+    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
-    root: IdempotencyKeyReusedProblem | ValidationFailedProblem
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
 class CreateOrGetSpaceUnprocessableEntityProblem(
@@ -20947,7 +22340,13 @@ class CreateOrganizationInvitationUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
-class CreateOrganizationPaymentMethodCheckoutUnprocessableEntityProblem(
+class CreateOrganizationOauthClientUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
+):
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
+class CreateOrganizationPaymentMethodSessionUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
@@ -20966,6 +22365,18 @@ class CreateProjectApiKeyUnprocessableEntityProblem(
 
 
 class CreateProjectUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
+):
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
+class CreateServiceIdentityApiKeyUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
+):
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
+class CreateServiceIdentityM2MClientUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
@@ -21063,49 +22474,6 @@ class CreateWhatsappVoipSenderUnprocessableEntityProblem(
     )
 
 
-class CreditActivity(BaseModel):
-    """
-    One change to the organization's credit balance, on a credit note or granted.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    amountCents: int
-    """
-    How much the balance moved, in cents; kind says which way.
-    """
-    balanceAfterCents: int
-    """
-    The organization's credit balance once this entry applied, in cents.
-    """
-    creditNote: CreditDocument | None
-    """
-    The credit note whose credit moved. Null for granted credit.
-    """
-    currency: str
-    """
-    ISO currency code.
-    """
-    invoice: CreditDocument | None
-    """
-    The invoice credit was applied to or restored from. Null otherwise.
-    """
-    kind: Literal["issued", "applied", "restored", "voided"] | str
-    occurredAt: str
-    """
-    ISO 8601.
-    """
-    source: CreditSource | None
-    """
-    Why the credit was issued: from the charge a credit note credits, or a grant. Null when it is neither: a credit note that credits no charge, or wallet credit an invoice used or that was voided.
-    """
-    walletTransaction: CreditActivityWalletTransaction | None
-    """
-    The wallet transaction that moved granted credit. Null for a credit note, and when ending the wallet voided what it had left.
-    """
-
-
 class DisableOrganizationSsoUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
@@ -21133,24 +22501,6 @@ class EmailSpace(BaseModel):
     """
 
 
-class GetBillingOverviewResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    entitlementsVersion: int
-    """
-    Bumps on every entitlement change in any category.
-    """
-    subscriptions: list[ProjectSubscription]
-    """
-    One entry per category that currently holds a subscription. Empty means none do — cancelled, or never opened.
-    """
-    usage: list[MeteredUsage]
-    """
-    Current-period metered usage, priced.
-    """
-
-
 class GetDeveloperOtelQuerySchemaUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | ResourceLimitProblem]
 ):
@@ -21161,36 +22511,6 @@ class GetDeveloperTraceUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | ResourceLimitProblem]
 ):
     root: ValidationFailedProblem | ResourceLimitProblem
-
-
-class GetMessageMetricsSqlSchemaResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    capabilities: MessageMetricsSqlCapabilities
-    dialect: str
-    limits: MessageMetricsSqlLimits
-    projectScoped: Literal[True]
-    tables: list[MessageMetricsSqlTable]
-    version: str
-
-
-class GetOrganizationBillingOverviewResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    currentPeriod: OrganizationBillingPeriod | None
-    """
-    Charges so far this billing period, for an organization that pays by invoice; null for one that pays by card, or while its projects are still being moved to its billing day.
-    """
-    entitlementsVersion: int
-    """
-    Bumps on every entitlement change for the organization.
-    """
-    subscription: OrganizationSubscription | None
-    """
-    The organization-owned subscription, or null when billing was never opened or has ended.
-    """
 
 
 class GetSpaceUnprocessableEntityProblem(
@@ -21239,24 +22559,6 @@ class LeaveOrganizationUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
-class ListCreditActivityResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    entries: list[CreditActivity]
-    """
-    Newest first.
-    """
-    nextPage: int | None = Field(..., deprecated=True)
-    """
-    Deprecated: read nextPageToken. Pass as page to read the next page. Null on the last page, and when the request passed pageToken or pageSize.
-    """
-    nextPageToken: str | MISSING = MISSING
-    """
-    Pass as pageToken to read the next page. Omitted on the last page.
-    """
-
-
 class ListDeveloperOtelLogsUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | ResourceLimitProblem]
 ):
@@ -21280,6 +22582,17 @@ class ListOAuthGrantsResponse(BaseModel):
     nextPageToken: str | MISSING = MISSING
     """
     Pass as pageToken to read the next page. Omitted on the last page.
+    """
+
+
+class ListTenDlcBrandsResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    items: list[TenDlcBrandSummary]
+    nextPageToken: str | MISSING = MISSING
+    """
+    The pageToken that gets the next page. Omitted on the final page.
     """
 
 
@@ -21438,34 +22751,22 @@ class PurchaseSmsNumberUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
-class QueryMessageMetricsUnprocessableEntityProblem(
+class QueryDeveloperOtelUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | ResourceLimitProblem | UnsupportedTypeProblem]
+):
+    root: ValidationFailedProblem | ResourceLimitProblem | UnsupportedTypeProblem
+
+
+class QueryEventsUnprocessableEntityProblem(
     RootModel[QueryResourceLimitProblem | ValidationFailedProblem]
 ):
     root: QueryResourceLimitProblem | ValidationFailedProblem
-
-
-class RemoveOrganizationAvatarUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class RemoveOrganizationMemberUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
 class ResendOrganizationInvitationUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class ResetAccountProfilePictureUnprocessableEntityProblem(
-    RootModel[IdempotencyKeyReusedProblem | ValidationFailedProblem]
-):
-    root: IdempotencyKeyReusedProblem | ValidationFailedProblem
 
 
 class ResubmitTenDlcCampaignUnprocessableEntityProblem(
@@ -21476,13 +22777,19 @@ class ResubmitTenDlcCampaignUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem | CampaignValidationFailedProblem
 
 
-class RevokeAccountServiceKeyUnprocessableEntityProblem(
-    RootModel[IdempotencyKeyReusedProblem | ValidationFailedProblem]
-):
-    root: IdempotencyKeyReusedProblem | ValidationFailedProblem
-
-
 class RevokeOrganizationInvitationUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
+):
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
+class RotateOrganizationOauthClientSecretUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
+):
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
+class RotateServiceIdentityCredentialSecretUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
@@ -21701,43 +23008,6 @@ class TriggerTenDlcBrandOtpUnprocessableEntityProblem(
     )
 
 
-class UpdateAccountUnprocessableEntityProblem(
-    RootModel[IdempotencyKeyReusedProblem | ValidationFailedProblem]
-):
-    root: IdempotencyKeyReusedProblem | ValidationFailedProblem
-
-
-class UpdateOrganizationMemberRoleUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class UpdateOrganizationUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class UpdateServiceIdentityUnprocessableEntityProblem(
-    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
-):
-    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class UpdateTenDlcBrandRequest(
-    RootModel[UpdateTenDlcBrandRequestReplaceInput | UpdateTenDlcBrandRequestPartialInput]
-):
-    root: UpdateTenDlcBrandRequestReplaceInput | UpdateTenDlcBrandRequestPartialInput
-
-
-class UpdateTenDlcBrandResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    data: TenDlcBrand
-
-
 class UpdateTenDlcBrandUnprocessableEntityProblem(
     RootModel[
         ValidationFailedProblem
@@ -21792,33 +23062,6 @@ class UploadAttachmentUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
-
-
-class UsageCharge(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    chargeCode: str | None
-    chargeModel: (
-        Literal[
-            "dynamic",
-            "graduated",
-            "graduated_percentage",
-            "package",
-            "percentage",
-            "standard",
-            "volume",
-        ]
-        | str
-    )
-    displayName: str | None
-    filters: list[UsageChargeFilter]
-    invoiceable: bool
-    metricCode: str
-    minimumAmountCents: int
-    payInAdvance: bool
-    pricing: UsageChargePricing
-    prorated: bool
 
 
 class UserPage(BaseModel):
@@ -21957,6 +23200,10 @@ class WhatsappGroupContentPart(
 
 
 class BillingPlan(BaseModel):
+    """
+    Billing plan definition and pricing terms. On a subscription, plan carries the prices in effect for it, overrides included; when planSource is override, its id may be a private plan outside the public catalog.
+    """
+
     model_config = ConfigDict(
         extra="allow",
     )
@@ -21964,46 +23211,122 @@ class BillingPlan(BaseModel):
     """
     Recurring base price in whole cents.
     """
-    categoryDisplayName: str | None | MISSING = MISSING
+    category: str
     """
-    Display name for the subscription category; absent or null when unconfigured.
+    Catalog category slug: a project category (such as "messaging" or "analytics"), or "organization" for organization-level plans.
+    """
+    categoryDisplayName: str | None
+    """
+    Display name for the subscription category, or null when unconfigured.
     """
     currency: str
     """
-    ISO currency code.
+    ISO 4217 uppercase currency code, e.g. USD.
     """
     description: str | None
-    entitlements: list[BillingPlanEntitlement]
-    fixedCharges: list[FixedCharge]
+    entitlements: list[BillingEntitlement]
+    fixedCharges: list[BillingFixedCharge]
+    id: str
+    """
+    Plan identifier, e.g. messaging_pro_monthly. Other resources reference it as planId.
+    """
     interval: Literal["weekly", "monthly", "quarterly", "semiannual", "yearly"] | str
     isDefault: bool
     """
-    The category's default plan: the one a project holds when it pays for none, and moves to at the period end when it leaves a paid plan. At most one per category.
+    Whether this is the category's default plan when no paid plan is held.
     """
     minimumCommitment: BillingPlanMinimumCommitment | None
     name: str
     payInAdvance: bool
-    planCode: str
+    scope: Literal["project", "organization"] | str
+    """
+    Who subscribes to the plan: a project, in the plan's category, or the organization itself.
+    """
     tier: int | None
     """
-    Rank within the category: moving to a higher tier is an upgrade and applies now, to a lower one a downgrade scheduled for the period end. Null when the plan has none.
+    Rank within the category: moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end.
     """
     tierDisplayName: str | None
     """
     The plan's tier as customers see it, e.g. Pro for Messaging Pro, where the category is already clear. Null when unconfigured.
     """
-    usageCharges: list[UsageCharge]
+    usageCharges: list[BillingUsageCharge]
     usageThresholds: list[BillingPlanUsageThreshold]
     """
     Progressive-billing thresholds, ordered by amount.
     """
 
 
-class CreateTenDlcBrandResponse(BaseModel):
+class BillingSubscription(BaseModel):
+    """
+    Authoritative live state of a subscription from the billing engine: the summary fields plus active plan pricing, overrides, held fixed charges, coupons, billing period, and timeZone.
+    """
+
     model_config = ConfigDict(
         extra="allow",
     )
-    data: TenDlcBrand
+    cancelsAt: str | None
+    """
+    When this subscription stops renewing without a replacement plan (for example when an organization add-on is turned off at period end), or null. Project subscriptions switch to their category's default plan rather than setting cancelsAt.
+    """
+    category: str
+    """
+    The category the subscription covers, the same as its plan's: a product category for a project's subscription, organization for the organization's own.
+    """
+    collectionMethod: Literal["charge_automatically", "send_invoice"] | str
+    """
+    How invoices are collected: charge_automatically or send_invoice.
+    """
+    coupons: list[BillingSubscriptionCoupon]
+    """
+    Active coupons in redemption order.
+    """
+    currentPeriodEnd: str
+    """
+    RFC 3339 date-time timestamp.
+    """
+    currentPeriodStart: str
+    """
+    RFC 3339 date-time timestamp.
+    """
+    entitlements: list[BillingEntitlement]
+    """
+    Feature entitlements in effect, ordered by featureKey.
+    """
+    heldFixedCharges: list[BillingHeldFixedCharge]
+    """
+    Units held of each of the plan's fixed charges, ordered by fixedChargeCode.
+    """
+    id: str
+    """
+    Subscription identifier, stable across plan changes. Treat it as an opaque string.
+    """
+    nextBillingAt: str
+    """
+    When the next invoice is issued.
+    """
+    plan: BillingPlan
+    planId: str
+    """
+    The plan held. Look it up in the plan catalog for its name and published pricing.
+    """
+    planSource: Literal["catalog", "override"] | str
+    scheduledPlanChange: BillingScheduledPlanChange | None
+    """
+    A downgrade scheduled for the period end, or null. Changing back to the held plan cancels it.
+    """
+    standing: Literal["active", "past_due", "restricted", "suspended"] | str
+    """
+    Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+    """
+    subject: BillingProjectSubject | BillingOrganizationSubject = Field(..., discriminator="type")
+    """
+    Billing subject (project or organization) that owns subscriptions, charges, or operations.
+    """
+    timeZone: str
+    """
+    The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+    """
 
 
 class CreateWebhookDestinationResponse(BaseModel):
@@ -22054,13 +23377,6 @@ class GetOperationResponse(BaseModel):
     )
     operation: Operation
     resource: Resource | MISSING = MISSING
-
-
-class GetTenDlcBrandResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    data: TenDlcBrand
 
 
 class GroupContentPart(
@@ -22142,9 +23458,9 @@ class ListBillingPlansResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    plans: dict[str, list[BillingPlan]]
+    plans: list[BillingPlan]
     """
-    Plans grouped by valid metadata type and explicitly published with visible="true". Each group is in display order: by tier, plans without one last, then by planCode.
+    Published billing plans ordered by category, then tier, then id.
     """
 
 
@@ -22155,39 +23471,6 @@ class MessageUpdateContent(BaseModel):
     content: MessageUpdateGroupContent | TextContent | AttachmentContent | VoiceContent
     metadata: ContentMetadata | MISSING = MISSING
     type: Literal["message.update"]
-
-
-class OrganizationSubscriptionTerms(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    cancelsAt: str | None
-    """
-    When the subscription ends instead of renewing, ISO 8601.
-    """
-    coupons: list[SubscriptionCoupon]
-    """
-    The coupons in effect, oldest redemption first. A project's are its own; the organization's also carry those applied to the organization.
-    """
-    currentPeriodEnd: str
-    """
-    ISO 8601.
-    """
-    currentPeriodStart: str
-    """
-    ISO 8601.
-    """
-    nextBillingAt: str
-    """
-    When the next invoice is issued: the second after the period ends, ISO 8601.
-    """
-    paymentMode: Literal["automatic", "manual"] | str
-    plan: BillingPlan
-    planSource: Literal["catalog", "override"] | str
-    scheduledPlanChange: ScheduledPlanChange | None
-    """
-    A downgrade waiting for the period end, or null.
-    """
 
 
 class PlatformSpace(RootModel[Space]):
@@ -22353,47 +23636,6 @@ class SpacePage(BaseModel):
     nextPageToken: str | MISSING = MISSING
     """
     Continue with this token, even if items is empty. Omitted when no more pages remain.
-    """
-
-
-class SubscriptionTerms(BaseModel):
-    """
-    What one subscription is billed on now. plan is the plan as this subscription has it: its own prices when overridden, each fixed charge at the subscription's price and quantity, and entitlements resolved with overrides.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    cancelsAt: str | None
-    """
-    When the subscription ends instead of renewing, ISO 8601.
-    """
-    category: str
-    """
-    Category slug, e.g. analytics or messaging.
-    """
-    coupons: list[SubscriptionCoupon]
-    """
-    The coupons in effect, oldest redemption first. A project's are its own; the organization's also carry those applied to the organization.
-    """
-    currentPeriodEnd: str
-    """
-    ISO 8601.
-    """
-    currentPeriodStart: str
-    """
-    ISO 8601.
-    """
-    nextBillingAt: str
-    """
-    When the next invoice is issued: the second after the period ends, ISO 8601.
-    """
-    paymentMode: Literal["automatic", "manual"] | str
-    plan: BillingPlan
-    planSource: Literal["catalog", "override"] | str
-    scheduledPlanChange: ScheduledPlanChange | None
-    """
-    A downgrade waiting for the period end, or null.
     """
 
 
@@ -23377,34 +24619,6 @@ class FailedWhatsappMessage(BaseModel):
     updatedAt: str
     """
     When Photon last persisted a change to this resource's public state.
-    """
-
-
-class GetEffectiveTermsResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    subscriptions: list[SubscriptionTerms]
-    """
-    One entry per category the project holds, by category. Empty means it holds none.
-    """
-    timeZone: str
-    """
-    The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-    """
-
-
-class GetOrganizationTermsResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    subscription: OrganizationSubscriptionTerms | None
-    """
-    What one subscription is billed on now. plan is the plan as this subscription has it: its own prices when overridden, each fixed charge at the subscription's price and quantity, and entitlements resolved with overrides. The organization's own subscription, or null when it holds none.
-    """
-    timeZone: str
-    """
-    The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
     """
 
 
@@ -24850,6 +26064,10 @@ class ListDeveloperOtelLogsResponse(BaseModel):
         extra="allow",
     )
     logs: list[ListDeveloperOtelLogsResponseLogsItem]
+    nextPageToken: str | MISSING = MISSING
+    """
+    Opaque token for the next page: send it as pageToken. Left out on the last page.
+    """
 
 
 class ListDeveloperOtelLogsResponseLogsItem(BaseModel):
@@ -24890,6 +26108,10 @@ class ListDeveloperTracesResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    nextPageToken: str | MISSING = MISSING
+    """
+    Opaque token for the next page: send it as pageToken. Left out on the last page.
+    """
     traces: list[ListDeveloperTracesResponseTracesItem]
 
 

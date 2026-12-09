@@ -235,6 +235,7 @@ type ApiKey struct {
 	CreatedAt            Timestamp  `json:"createdAt"`
 	CreatedByAccountID   string     `json:"createdByAccountId"`
 	ExpiresAt            *Timestamp `json:"expiresAt"`
+	ManagedBy            *string    `json:"managedBy"`
 	Name                 string     `json:"name"`
 	Permissions          []string   `json:"permissions"`
 	PermissionsUpdatedAt *Timestamp `json:"permissionsUpdatedAt"`
@@ -310,20 +311,6 @@ type BatchUpdateVoiceLineProfileAssignmentsResponse struct {
 	Assignments []VoiceLineProfileAssignment `json:"assignments"`
 }
 
-// How the organization pays: self_serve by card, each purchase paid when made; enterprise by invoice on its contract's terms, its purchases added to its next monthly invoice.
-type BillingAgreement struct{ Union }
-
-// AsSelfServeBillingAgreement decodes the value as SelfServeBillingAgreement.
-func (u BillingAgreement) AsSelfServeBillingAgreement() (SelfServeBillingAgreement, error) {
-	return UnionAs[SelfServeBillingAgreement](u.Union)
-}
-
-// AsEnterpriseBillingAgreement decodes the value as EnterpriseBillingAgreement.
-func (u BillingAgreement) AsEnterpriseBillingAgreement() (EnterpriseBillingAgreement, error) {
-	return UnionAs[EnterpriseBillingAgreement](u.Union)
-}
-
-// What the change does beside what it bills, by the kind of change requested: fixed_charge for a fixed-charge change, plan_change for a plan change.
 type BillingChangeEffect struct{ Union }
 
 // AsBillingFixedChargeEffect decodes the value as BillingFixedChargeEffect.
@@ -336,9 +323,287 @@ func (u BillingChangeEffect) AsBillingPlanChangeEffect() (BillingPlanChangeEffec
 	return UnionAs[BillingPlanChangeEffect](u.Union)
 }
 
+type BillingChangePreview struct {
+	BalanceAfterCents *int64                 `json:"balanceAfterCents"`
+	Change            BillingChangeEffect    `json:"change"`
+	DueLater          BillingPreviewDeferred `json:"dueLater"`
+	DueNow            BillingPreviewInvoice  `json:"dueNow"`
+	NextCharge        *BillingNextCharge     `json:"nextCharge"`
+	// RFC 3339 date-time timestamp.
+	NextInvoiceAt *Timestamp `json:"nextInvoiceAt"`
+	// The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+	TimeZone string `json:"timeZone"`
+	// Projected invoices for upcoming billing periods (up to 24).
+	UpcomingInvoices []BillingUpcomingInvoice `json:"upcomingInvoices"`
+}
+
+type BillingChargeOneOffFeesOperationResult struct {
+	InvoiceID *string `json:"invoiceId"`
+	// RFC 3339 date-time timestamp.
+	NextInvoiceAt *Timestamp `json:"nextInvoiceAt"`
+	Type          string     `json:"type"`
+}
+
+type BillingChargeTier struct {
+	// Exact decimal amount in cents (no exponent notation), e.g. "0.75" for $0.0075. Prices below one cent keep their fraction.
+	FlatAmountCentsDecimal *string `json:"flatAmountCentsDecimal"`
+	FromUnit               int64   `json:"fromUnit"`
+	// Exact decimal amount in cents (no exponent notation), e.g. "0.75" for $0.0075. Prices below one cent keep their fraction.
+	PerUnitAmountCentsDecimal *string `json:"perUnitAmountCentsDecimal"`
+	ToUnit                    *int64  `json:"toUnit"`
+}
+
+// How invoices are collected: charge_automatically or send_invoice.
+type BillingCollectionMethod string
+
+const (
+	BillingCollectionMethodChargeAutomatically BillingCollectionMethod = "charge_automatically"
+	BillingCollectionMethodSendInvoice         BillingCollectionMethod = "send_invoice"
+)
+
+type BillingContact struct {
+	// Resolved email addresses receiving billing notifications. Empty when none resolves.
+	EffectiveEmails []string `json:"effectiveEmails"`
+	// Configured recipients. Empty means the default (the Owner).
+	Recipients []BillingContactRecipient `json:"recipients"`
+	Source     BillingRecipientSource    `json:"source"`
+	UpdatedAt  *Timestamp                `json:"updatedAt"`
+}
+
+type BillingContactAccountRecipient struct {
+	// An active Owner or Admin of the organization.
+	AccountID string `json:"accountId"`
+	Type      string `json:"type"`
+}
+
+type BillingContactAccountRecipientInput struct {
+	// An active Owner or Admin of the organization.
+	AccountID string `json:"accountId"`
+	Type      string `json:"type"`
+}
+
+type BillingContactEmailRecipient struct {
+	// An address outside the organization, such as an accounts-payable inbox.
+	Email string `json:"email"`
+	Type  string `json:"type"`
+}
+
+type BillingContactEmailRecipientInput struct {
+	// An address outside the organization, such as an accounts-payable inbox.
+	Email string `json:"email"`
+	Type  string `json:"type"`
+}
+
+type BillingContactRecipient struct{ Union }
+
+// AsBillingContactAccountRecipient decodes the value as BillingContactAccountRecipient.
+func (u BillingContactRecipient) AsBillingContactAccountRecipient() (BillingContactAccountRecipient, error) {
+	return UnionAs[BillingContactAccountRecipient](u.Union)
+}
+
+// AsBillingContactEmailRecipient decodes the value as BillingContactEmailRecipient.
+func (u BillingContactRecipient) AsBillingContactEmailRecipient() (BillingContactEmailRecipient, error) {
+	return UnionAs[BillingContactEmailRecipient](u.Union)
+}
+
+type BillingContactRecipientInput struct{ Union }
+
+// AsBillingContactAccountRecipientInput decodes the value as BillingContactAccountRecipientInput.
+func (u BillingContactRecipientInput) AsBillingContactAccountRecipientInput() (BillingContactAccountRecipientInput, error) {
+	return UnionAs[BillingContactAccountRecipientInput](u.Union)
+}
+
+// AsBillingContactEmailRecipientInput decodes the value as BillingContactEmailRecipientInput.
+func (u BillingContactRecipientInput) AsBillingContactEmailRecipientInput() (BillingContactEmailRecipientInput, error) {
+	return UnionAs[BillingContactEmailRecipientInput](u.Union)
+}
+
+type BillingCouponAppliesTo struct {
+	FeeKinds []BillingFeeKind `json:"feeKinds"`
+	// This plan's fixed charges it targets, by fixedChargeCode.
+	FixedChargeCodes []string `json:"fixedChargeCodes"`
+}
+
+type BillingCouponDuration string
+
+const (
+	BillingCouponDurationOnce      BillingCouponDuration = "once"
+	BillingCouponDurationRepeating BillingCouponDuration = "repeating"
+	BillingCouponDurationForever   BillingCouponDuration = "forever"
+)
+
+type BillingCreateOneOffInvoiceOperationResult struct {
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency string `json:"currency"`
+	// Settled Photon invoice identifier (pho_inv_...).
+	InvoiceID string `json:"invoiceId"`
+	// Human-readable invoice number.
+	InvoiceNumber string `json:"invoiceNumber"`
+	// Invoice total in cents.
+	TotalCents int64  `json:"totalCents"`
+	Type       string `json:"type"`
+}
+
+type BillingCreditSource struct {
+	ChargeCode  *string                 `json:"chargeCode"`
+	ChargeName  *string                 `json:"chargeName"`
+	Description *string                 `json:"description"`
+	Kind        BillingCreditSourceKind `json:"kind"`
+	Subject     *BillingSubject         `json:"subject"`
+}
+
+type BillingCreditSourceKind string
+
+const (
+	BillingCreditSourceKindRelease    BillingCreditSourceKind = "release"
+	BillingCreditSourceKindUnusedTime BillingCreditSourceKind = "unused_time"
+	BillingCreditSourceKindOther      BillingCreditSourceKind = "other"
+	BillingCreditSourceKindGrant      BillingCreditSourceKind = "grant"
+)
+
+type BillingCreditTransaction struct {
+	// Absolute amount moved in cents; kind indicates direction.
+	AmountCents int64 `json:"amountCents"`
+	// Organization credit balance immediately after this transaction, in cents.
+	BalanceAfterCents int64   `json:"balanceAfterCents"`
+	CreditNoteID      *string `json:"creditNoteId"`
+	CreditNoteNumber  *string `json:"creditNoteNumber"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency      string                       `json:"currency"`
+	InvoiceID     *string                      `json:"invoiceId"`
+	InvoiceNumber *string                      `json:"invoiceNumber"`
+	Kind          BillingCreditTransactionKind `json:"kind"`
+	// RFC 3339 date-time timestamp.
+	OccurredAt Timestamp            `json:"occurredAt"`
+	Source     *BillingCreditSource `json:"source"`
+}
+
+type BillingCreditTransactionKind string
+
+const (
+	BillingCreditTransactionKindIssued   BillingCreditTransactionKind = "issued"
+	BillingCreditTransactionKindApplied  BillingCreditTransactionKind = "applied"
+	BillingCreditTransactionKindRestored BillingCreditTransactionKind = "restored"
+	BillingCreditTransactionKindVoided   BillingCreditTransactionKind = "voided"
+)
+
+// The organization's billing details, printed under Bill to on future invoices. Unset fields are null.
+type BillingDetails struct {
+	AddressLine1            *string `json:"addressLine1"`
+	AddressLine2            *string `json:"addressLine2"`
+	City                    *string `json:"city"`
+	ContactName             *string `json:"contactName"`
+	Country                 *string `json:"country"`
+	LegalName               *string `json:"legalName"`
+	LegalNumber             *string `json:"legalNumber"`
+	State                   *string `json:"state"`
+	TaxIdentificationNumber *string `json:"taxIdentificationNumber"`
+	Zipcode                 *string `json:"zipcode"`
+}
+
+type BillingDynamicUsageChargePricing struct {
+	Model string `json:"model"`
+}
+
+type BillingEnterpriseAgreementTerms struct {
+	// Days from invoice issue to due date (e.g. 30 for Net 30, 0 for due on receipt).
+	PaymentTermDays     int64   `json:"paymentTermDays"`
+	PurchaseOrderNumber *string `json:"purchaseOrderNumber"`
+}
+
+type BillingEntitlement struct {
+	// Feature gate key, e.g. imessage_shared_lines.max_user_assignments.
+	FeatureKey string `json:"featureKey"`
+	// Resolved feature gate value serialized as a string (for example "true" or "false" for boolean gates, "50" for integer limits, or a string value).
+	Value string `json:"value"`
+}
+
+type BillingFeeKind string
+
+const (
+	BillingFeeKindBaseFee           BillingFeeKind = "base_fee"
+	BillingFeeKindFixedCharge       BillingFeeKind = "fixed_charge"
+	BillingFeeKindMinimumCommitment BillingFeeKind = "minimum_commitment"
+	BillingFeeKindUsage             BillingFeeKind = "usage"
+)
+
+type BillingFixedCharge struct {
+	DisplayName     string                    `json:"displayName"`
+	FixedChargeCode string                    `json:"fixedChargeCode"`
+	PayInAdvance    bool                      `json:"payInAdvance"`
+	Pricing         BillingFixedChargePricing `json:"pricing"`
+	Prorated        bool                      `json:"prorated"`
+	// Units of the fixed charge the plan includes. The units a subscription holds are its heldFixedCharges.
+	Quantity int64 `json:"quantity"`
+}
+
+// Units of a fixed charge to quote alongside a plan upgrade (purchased separately through the owning product API after the upgrade applies).
+type BillingFixedChargeAddition struct {
+	// Fixed charge to preview, e.g. sms_local_us_number.
+	FixedChargeCode string `json:"fixedChargeCode"`
+	// Units added.
+	Increment int64 `json:"increment"`
+}
+
+// Simulated immediate quantity change on a fixed charge. Actual fixed-charge units are purchased or released through their owning product APIs.
+type BillingFixedChargeChange struct {
+	// Fixed charge to preview, e.g. sms_local_us_number.
+	FixedChargeCode string `json:"fixedChargeCode"`
+	// Signed change to the current quantity. Resulting quantity must stay between 0 and 10,000.
+	Increment int64 `json:"increment"`
+}
+
 type BillingFixedChargeEffect struct {
-	Quote FixedChargeQuote `json:"quote"`
-	Type  string           `json:"type"`
+	Quote BillingFixedChargeQuote `json:"quote"`
+	Type  string                  `json:"type"`
+}
+
+type BillingFixedChargePricing struct{ Union }
+
+// AsBillingStandardChargePricing decodes the value as BillingStandardChargePricing.
+func (u BillingFixedChargePricing) AsBillingStandardChargePricing() (BillingStandardChargePricing, error) {
+	return UnionAs[BillingStandardChargePricing](u.Union)
+}
+
+// AsBillingGraduatedChargePricing decodes the value as BillingGraduatedChargePricing.
+func (u BillingFixedChargePricing) AsBillingGraduatedChargePricing() (BillingGraduatedChargePricing, error) {
+	return UnionAs[BillingGraduatedChargePricing](u.Union)
+}
+
+// AsBillingVolumeChargePricing decodes the value as BillingVolumeChargePricing.
+func (u BillingFixedChargePricing) AsBillingVolumeChargePricing() (BillingVolumeChargePricing, error) {
+	return UnionAs[BillingVolumeChargePricing](u.Union)
+}
+
+type BillingFixedChargeQuantityOperationResult struct {
+	// Subscription category slug, e.g. analytics or messaging.
+	Category *string `json:"category"`
+	// RFC 3339 date-time timestamp.
+	EffectiveAt     *Timestamp `json:"effectiveAt"`
+	FixedChargeCode *string    `json:"fixedChargeCode"`
+	Increment       *int64     `json:"increment"`
+	ScheduledUnits  *int64     `json:"scheduledUnits"`
+	Type            string     `json:"type"`
+}
+
+// Unit price, currency, and period end this preview was priced on.
+type BillingFixedChargeQuote struct {
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency string `json:"currency"`
+	// RFC 3339 date-time timestamp.
+	CurrentPeriodEnd Timestamp `json:"currentPeriodEnd"`
+	// Exact decimal unit price in cents (no exponent notation).
+	UnitAmountCentsDecimal string `json:"unitAmountCentsDecimal"`
+}
+
+type BillingGraduatedChargePricing struct {
+	Model string              `json:"model"`
+	Tiers []BillingChargeTier `json:"tiers"`
+}
+
+type BillingGraduatedPercentageUsageChargePricing struct {
+	Model string                             `json:"model"`
+	Tiers []BillingUsageChargePercentageTier `json:"tiers"`
 }
 
 type BillingHeldFixedCharge struct {
@@ -346,19 +611,83 @@ type BillingHeldFixedCharge struct {
 	Quantity        int64  `json:"quantity"`
 }
 
+type BillingHostedSession struct {
+	// Hosted session URL. Direct the customer to this URL to complete the flow.
+	URL string `json:"url"`
+}
+
+type BillingInvoice struct {
+	// Amount remaining to pay in cents after partial payments and credit.
+	AmountDueCents int64 `json:"amountDueCents"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency string `json:"currency"`
+	// RFC 3339 date-time timestamp.
+	DueAt *Timestamp `json:"dueAt"`
+	// Stable Photon invoice identifier.
+	ID string `json:"id"`
+	// RFC 3339 date-time timestamp.
+	IssuedAt *Timestamp         `json:"issuedAt"`
+	Kind     BillingInvoiceKind `json:"kind"`
+	// Human-readable invoice number.
+	Number  string  `json:"number"`
+	PageURL *string `json:"pageUrl"`
+	// Whether payment awaits customer authentication (3DS). Create a payment session to complete it.
+	PaymentActionRequired bool `json:"paymentActionRequired"`
+	// Whether the latest attempt to collect payment failed. Independent of status: a failed invoice is not_due until its due date passes, then overdue.
+	PaymentFailed bool                 `json:"paymentFailed"`
+	PdfURL        *string              `json:"pdfUrl"`
+	Status        BillingInvoiceStatus `json:"status"`
+	// Deduplicated billing subjects (organization and/or projects) appearing on this invoice.
+	Subjects []BillingSubject `json:"subjects"`
+	// Invoice total in cents.
+	TotalCents int64 `json:"totalCents"`
+}
+
+// What produced the invoice.
+type BillingInvoiceKind string
+
+const (
+	BillingInvoiceKindSubscription BillingInvoiceKind = "subscription"
+	BillingInvoiceKindOneOff       BillingInvoiceKind = "one_off"
+	BillingInvoiceKindCredit       BillingInvoiceKind = "credit"
+)
+
+type BillingInvoicePaymentSessionRequest struct {
+	// URL to return the customer to after hosted payment completion when its origin is allowed.
+	ReturnURL *string `json:"returnUrl,omitempty"`
+}
+
+// Where the invoice stands for the customer. An invoice page is never a draft's.
+type BillingInvoiceStatus string
+
+const (
+	BillingInvoiceStatusDraft      BillingInvoiceStatus = "draft"
+	BillingInvoiceStatusNotDue     BillingInvoiceStatus = "not_due"
+	BillingInvoiceStatusOverdue    BillingInvoiceStatus = "overdue"
+	BillingInvoiceStatusProcessing BillingInvoiceStatus = "processing"
+	BillingInvoiceStatusPaid       BillingInvoiceStatus = "paid"
+	BillingInvoiceStatusVoided     BillingInvoiceStatus = "voided"
+)
+
 type BillingNextCharge struct {
 	AmountCents int64 `json:"amountCents"`
-	// ISO 8601.
-	At       string `json:"at"`
+	// RFC 3339 date-time timestamp.
+	At Timestamp `json:"at"`
+	// ISO 4217 uppercase currency code, e.g. USD.
 	Currency string `json:"currency"`
 }
 
-// Authoritative provisioning state. Poll the operation route while pending.
+// Authoritative ADS-0004 operation state. Poll while pending or requires_action until succeeded or failed.
 type BillingOperation struct{ Union }
 
 // AsPendingBillingOperation decodes the value as PendingBillingOperation.
 func (u BillingOperation) AsPendingBillingOperation() (PendingBillingOperation, error) {
 	return UnionAs[PendingBillingOperation](u.Union)
+}
+
+// AsRequiresActionBillingOperation decodes the value as RequiresActionBillingOperation.
+func (u BillingOperation) AsRequiresActionBillingOperation() (RequiresActionBillingOperation, error) {
+	return UnionAs[RequiresActionBillingOperation](u.Union)
 }
 
 // AsSucceededBillingOperation decodes the value as SucceededBillingOperation.
@@ -371,133 +700,238 @@ func (u BillingOperation) AsFailedBillingOperation() (FailedBillingOperation, er
 	return UnionAs[FailedBillingOperation](u.Union)
 }
 
-type BillingOperationFailure struct {
-	Code               BillingOperationFailureCode    `json:"code"`
-	Detail             *BillingOperationFailureDetail `json:"detail"`
-	Retryable          bool                           `json:"retryable"`
-	UnsoldFixedCharges []BillingHeldFixedCharge       `json:"unsoldFixedCharges"`
+type BillingOperationError struct {
+	Code BillingOperationFailureCode `json:"code"`
+	// Human-readable explanation of the failure.
+	Detail string                         `json:"detail"`
+	Reason *BillingOperationFailureReason `json:"reason"`
+	// Whether retrying this operation may succeed.
+	Retryable bool `json:"retryable"`
+	// HTTP-equivalent status code for this failure.
+	Status int64 `json:"status"`
+	// Short summary of the failure category.
+	Title string `json:"title"`
+	// RFC 9457 problem type URI.
+	Type string `json:"type"`
+	// Held fixed charges the target plan does not sell when reason is release_required. Release them via their owning product APIs before retrying. Empty otherwise.
+	UnsoldFixedCharges []BillingHeldFixedCharge `json:"unsoldFixedCharges"`
 }
 
-// Stable provider-neutral failure category. billing_restricted: the payer is behind on payment and the change would gain or keep a paid plan; retry once the payer is back in good standing.
+// Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying.
 type BillingOperationFailureCode string
 
 const (
-	BillingOperationFailureCodePaymentMethodRequired BillingOperationFailureCode = "payment_method_required"
-	BillingOperationFailureCodePaymentFailed         BillingOperationFailureCode = "payment_failed"
-	BillingOperationFailureCodeNotProvisioned        BillingOperationFailureCode = "not_provisioned"
-	BillingOperationFailureCodeInvalidTarget         BillingOperationFailureCode = "invalid_target"
-	BillingOperationFailureCodePromotionCodeRejected BillingOperationFailureCode = "promotion_code_rejected"
-	BillingOperationFailureCodeBillingRestricted     BillingOperationFailureCode = "billing_restricted"
-	BillingOperationFailureCodeInternal              BillingOperationFailureCode = "internal"
+	BillingOperationFailureCodePAYMENTMETHODREQUIRED BillingOperationFailureCode = "PAYMENT_METHOD_REQUIRED"
+	BillingOperationFailureCodePAYMENTFAILED         BillingOperationFailureCode = "PAYMENT_FAILED"
+	BillingOperationFailureCodeNOTPROVISIONED        BillingOperationFailureCode = "NOT_PROVISIONED"
+	BillingOperationFailureCodeINVALIDTARGET         BillingOperationFailureCode = "INVALID_TARGET"
+	BillingOperationFailureCodePROMOTIONCODEREJECTED BillingOperationFailureCode = "PROMOTION_CODE_REJECTED"
+	BillingOperationFailureCodeBILLINGRESTRICTED     BillingOperationFailureCode = "BILLING_RESTRICTED"
+	BillingOperationFailureCodeINTERNALERROR         BillingOperationFailureCode = "INTERNAL_ERROR"
 )
 
-type BillingOperationFailureDetail string
+type BillingOperationFailureReason string
 
 const (
-	BillingOperationFailureDetailCancellationScheduled            BillingOperationFailureDetail = "cancellation_scheduled"
-	BillingOperationFailureDetailFeatureNotFound                  BillingOperationFailureDetail = "feature_not_found"
-	BillingOperationFailureDetailFeatureNotSoldByPlan             BillingOperationFailureDetail = "feature_not_sold_by_plan"
-	BillingOperationFailureDetailInsufficientFunds                BillingOperationFailureDetail = "insufficient_funds"
-	BillingOperationFailureDetailPaymentDeclined                  BillingOperationFailureDetail = "payment_declined"
-	BillingOperationFailureDetailPaymentMethodExpired             BillingOperationFailureDetail = "payment_method_expired"
-	BillingOperationFailureDetailPaymentMethodInvalid             BillingOperationFailureDetail = "payment_method_invalid"
-	BillingOperationFailureDetailPaymentTimeout                   BillingOperationFailureDetail = "payment_timeout"
-	BillingOperationFailureDetailPlanActivationTimeout            BillingOperationFailureDetail = "plan_activation_timeout"
-	BillingOperationFailureDetailPlanNotFound                     BillingOperationFailureDetail = "plan_not_found"
-	BillingOperationFailureDetailPromotionCodeAlreadyApplied      BillingOperationFailureDetail = "promotion_code_already_applied"
-	BillingOperationFailureDetailPromotionCodeAlreadyRedeemed     BillingOperationFailureDetail = "promotion_code_already_redeemed"
-	BillingOperationFailureDetailPromotionCodeChangeNotEligible   BillingOperationFailureDetail = "promotion_code_change_not_eligible"
-	BillingOperationFailureDetailPromotionCodeExhausted           BillingOperationFailureDetail = "promotion_code_exhausted"
-	BillingOperationFailureDetailPromotionCodeExpired             BillingOperationFailureDetail = "promotion_code_expired"
-	BillingOperationFailureDetailPromotionCodeInactive            BillingOperationFailureDetail = "promotion_code_inactive"
-	BillingOperationFailureDetailPromotionCodeLimitReached        BillingOperationFailureDetail = "promotion_code_limit_reached"
-	BillingOperationFailureDetailPromotionCodeNewCustomerOnly     BillingOperationFailureDetail = "promotion_code_new_customer_only"
-	BillingOperationFailureDetailPromotionCodeNotForOrganization  BillingOperationFailureDetail = "promotion_code_not_for_organization"
-	BillingOperationFailureDetailPromotionCodeNotFound            BillingOperationFailureDetail = "promotion_code_not_found"
-	BillingOperationFailureDetailPromotionCodePlanNotEligible     BillingOperationFailureDetail = "promotion_code_plan_not_eligible"
-	BillingOperationFailureDetailPromotionCodePurchaseNotEligible BillingOperationFailureDetail = "promotion_code_purchase_not_eligible"
-	BillingOperationFailureDetailQuantityOutOfRange               BillingOperationFailureDetail = "quantity_out_of_range"
-	BillingOperationFailureDetailReconciliationRequired           BillingOperationFailureDetail = "reconciliation_required"
-	BillingOperationFailureDetailReleaseRequired                  BillingOperationFailureDetail = "release_required"
-	BillingOperationFailureDetailTargetRejected                   BillingOperationFailureDetail = "target_rejected"
+	BillingOperationFailureReasonCancellationScheduled            BillingOperationFailureReason = "cancellation_scheduled"
+	BillingOperationFailureReasonFeatureNotFound                  BillingOperationFailureReason = "feature_not_found"
+	BillingOperationFailureReasonFeatureNotSoldByPlan             BillingOperationFailureReason = "feature_not_sold_by_plan"
+	BillingOperationFailureReasonInsufficientFunds                BillingOperationFailureReason = "insufficient_funds"
+	BillingOperationFailureReasonPaymentDeclined                  BillingOperationFailureReason = "payment_declined"
+	BillingOperationFailureReasonPaymentMethodExpired             BillingOperationFailureReason = "payment_method_expired"
+	BillingOperationFailureReasonPaymentMethodInvalid             BillingOperationFailureReason = "payment_method_invalid"
+	BillingOperationFailureReasonPaymentTimeout                   BillingOperationFailureReason = "payment_timeout"
+	BillingOperationFailureReasonPlanActivationTimeout            BillingOperationFailureReason = "plan_activation_timeout"
+	BillingOperationFailureReasonPlanNotFound                     BillingOperationFailureReason = "plan_not_found"
+	BillingOperationFailureReasonPromotionCodeAlreadyApplied      BillingOperationFailureReason = "promotion_code_already_applied"
+	BillingOperationFailureReasonPromotionCodeAlreadyRedeemed     BillingOperationFailureReason = "promotion_code_already_redeemed"
+	BillingOperationFailureReasonPromotionCodeChangeNotEligible   BillingOperationFailureReason = "promotion_code_change_not_eligible"
+	BillingOperationFailureReasonPromotionCodeExhausted           BillingOperationFailureReason = "promotion_code_exhausted"
+	BillingOperationFailureReasonPromotionCodeExpired             BillingOperationFailureReason = "promotion_code_expired"
+	BillingOperationFailureReasonPromotionCodeInactive            BillingOperationFailureReason = "promotion_code_inactive"
+	BillingOperationFailureReasonPromotionCodeLimitReached        BillingOperationFailureReason = "promotion_code_limit_reached"
+	BillingOperationFailureReasonPromotionCodeNewCustomerOnly     BillingOperationFailureReason = "promotion_code_new_customer_only"
+	BillingOperationFailureReasonPromotionCodeNotFound            BillingOperationFailureReason = "promotion_code_not_found"
+	BillingOperationFailureReasonPromotionCodePlanNotEligible     BillingOperationFailureReason = "promotion_code_plan_not_eligible"
+	BillingOperationFailureReasonPromotionCodePurchaseNotEligible BillingOperationFailureReason = "promotion_code_purchase_not_eligible"
+	BillingOperationFailureReasonQuantityOutOfRange               BillingOperationFailureReason = "quantity_out_of_range"
+	BillingOperationFailureReasonReconciliationRequired           BillingOperationFailureReason = "reconciliation_required"
+	BillingOperationFailureReasonReleaseRequired                  BillingOperationFailureReason = "release_required"
+	BillingOperationFailureReasonTargetRejected                   BillingOperationFailureReason = "target_rejected"
 )
 
-type BillingOperationKind string
-
-const (
-	BillingOperationKindChangePlan                BillingOperationKind = "change_plan"
-	BillingOperationKindAdjustFixedChargeQuantity BillingOperationKind = "adjust_fixed_charge_quantity"
-)
-
-type BillingOperationResult struct {
-	EffectiveAt *string `json:"effectiveAt"`
-	Type        string  `json:"type"`
-	Version     string  `json:"version"`
+// What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
+type BillingOperationMetadata struct {
+	Subject BillingSubject `json:"subject"`
 }
 
-// A payment the customer's bank asked them to authenticate (3DS). The invoice's pay route completes it.
-type BillingPaymentAction struct {
-	// Amount of the payment, in cents.
+type BillingOperationNextAction struct {
+	// Amount awaiting authentication, in cents.
 	AmountCents int64 `json:"amountCents"`
-	// ISO currency code.
-	Currency  string     `json:"currency"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency string `json:"currency"`
+	// RFC 3339 date-time timestamp.
 	ExpiresAt *Timestamp `json:"expiresAt"`
-	// The invoice whose payment it is. Pay it to complete the payment.
+	// Invoice whose payment requires customer authentication. Call createOrganizationInvoicePaymentSession with organizationId and invoiceId to obtain a hosted URL.
+	InvoiceID     string  `json:"invoiceId"`
+	InvoiceNumber *string `json:"invoiceNumber"`
+	// Paying organization id that owns invoiceId. Pass to createOrganizationInvoicePaymentSession.
+	OrganizationID string `json:"organizationId"`
+	Type           string `json:"type"`
+}
+
+type BillingOperationResult struct{ Union }
+
+// AsBillingPlanChangeOperationResult decodes the value as BillingPlanChangeOperationResult.
+func (u BillingOperationResult) AsBillingPlanChangeOperationResult() (BillingPlanChangeOperationResult, error) {
+	return UnionAs[BillingPlanChangeOperationResult](u.Union)
+}
+
+// AsBillingFixedChargeQuantityOperationResult decodes the value as BillingFixedChargeQuantityOperationResult.
+func (u BillingOperationResult) AsBillingFixedChargeQuantityOperationResult() (BillingFixedChargeQuantityOperationResult, error) {
+	return UnionAs[BillingFixedChargeQuantityOperationResult](u.Union)
+}
+
+// AsBillingReversePurchaseOperationResult decodes the value as BillingReversePurchaseOperationResult.
+func (u BillingOperationResult) AsBillingReversePurchaseOperationResult() (BillingReversePurchaseOperationResult, error) {
+	return UnionAs[BillingReversePurchaseOperationResult](u.Union)
+}
+
+// AsBillingCreateOneOffInvoiceOperationResult decodes the value as BillingCreateOneOffInvoiceOperationResult.
+func (u BillingOperationResult) AsBillingCreateOneOffInvoiceOperationResult() (BillingCreateOneOffInvoiceOperationResult, error) {
+	return UnionAs[BillingCreateOneOffInvoiceOperationResult](u.Union)
+}
+
+// AsBillingChargeOneOffFeesOperationResult decodes the value as BillingChargeOneOffFeesOperationResult.
+func (u BillingOperationResult) AsBillingChargeOneOffFeesOperationResult() (BillingChargeOneOffFeesOperationResult, error) {
+	return UnionAs[BillingChargeOneOffFeesOperationResult](u.Union)
+}
+
+type BillingOperationType string
+
+const (
+	BillingOperationTypeSubscriptionChangePlan     BillingOperationType = "subscription.change_plan"
+	BillingOperationTypeFixedChargeAdjustQuantity  BillingOperationType = "fixed_charge.adjust_quantity"
+	BillingOperationTypeFixedChargeReversePurchase BillingOperationType = "fixed_charge.reverse_purchase"
+	BillingOperationTypeInvoiceCreateOneOff        BillingOperationType = "invoice.create_one_off"
+	BillingOperationTypeInvoiceChargeOneOffFees    BillingOperationType = "invoice.charge_one_off_fees"
+)
+
+type BillingOrganizationPreviewFixedChargeChange struct {
+	FixedCharge BillingFixedChargeChange `json:"fixedCharge"`
+	// Optional promotion code to preview on a quantity increase. Requires billing:manage.
+	PromotionCode *string `json:"promotionCode,omitempty"`
+	// The change to preview: a fixed charge quantity.
+	Type string `json:"type"`
+}
+
+type BillingOrganizationSubject struct {
+	OrganizationID string `json:"organizationId"`
+	Type           string `json:"type"`
+}
+
+type BillingPackageUsageChargePricing struct {
+	FreeUnits   *int64 `json:"freeUnits"`
+	Model       string `json:"model"`
+	PackageSize int64  `json:"packageSize"`
+	// Price per package in cents.
+	UnitAmountCentsDecimal string `json:"unitAmountCentsDecimal"`
+}
+
+// A payment waiting on customer bank authentication (3DS). Create a payment session for invoiceId to complete it.
+type BillingPaymentAction struct {
+	// Amount awaiting authentication, in cents.
+	AmountCents int64 `json:"amountCents"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency string `json:"currency"`
+	// RFC 3339 date-time timestamp.
+	ExpiresAt *Timestamp `json:"expiresAt"`
+	// Invoice whose payment requires authentication. Create a payment session on this invoice to complete it.
 	InvoiceID     string                         `json:"invoiceId"`
 	InvoiceNumber *string                        `json:"invoiceNumber"`
 	Operation     *BillingPaymentActionOperation `json:"operation"`
-	// What it pays for: the operation's project or organization, or those the invoice bills.
-	Subjects []InvoiceSubject `json:"subjects"`
+	// Organization or projects billed by this payment.
+	Subjects []BillingSubject `json:"subjects"`
 }
 
 type BillingPaymentActionOperation struct {
-	Kind        BillingPaymentActionOperationKind `json:"kind"`
-	OperationID string                            `json:"operationId"`
+	// Stable identifier for the pending operation (pho_bop_...).
+	ID       string                   `json:"id"`
+	Metadata BillingOperationMetadata `json:"metadata"`
+	Type     BillingOperationType     `json:"type"`
 }
 
-type BillingPaymentActionOperationKind string
+type BillingPaymentMethod struct {
+	Brand        *string `json:"brand"`
+	ExpiresMonth *int64  `json:"expiresMonth"`
+	ExpiresYear  *int64  `json:"expiresYear"`
+	Last4        *string `json:"last4"`
+}
 
-const (
-	BillingPaymentActionOperationKindChangePlan                BillingPaymentActionOperationKind = "change_plan"
-	BillingPaymentActionOperationKindAdjustFixedChargeQuantity BillingPaymentActionOperationKind = "adjust_fixed_charge_quantity"
-	BillingPaymentActionOperationKindCreateOneOffInvoice       BillingPaymentActionOperationKind = "create_one_off_invoice"
-)
+type BillingPercentageUsageChargePricing struct {
+	// Exact decimal amount in cents (no exponent notation), e.g. "0.75" for $0.0075. Prices below one cent keep their fraction.
+	FixedAmountCentsDecimal *string `json:"fixedAmountCentsDecimal"`
+	FreeEventUnits          *int64  `json:"freeEventUnits"`
+	// Exact decimal amount in cents (no exponent notation), e.g. "0.75" for $0.0075. Prices below one cent keep their fraction.
+	FreeTotalAmountCentsDecimal *string `json:"freeTotalAmountCentsDecimal"`
+	Model                       string  `json:"model"`
+	// Exact decimal amount in cents (no exponent notation), e.g. "0.75" for $0.0075. Prices below one cent keep their fraction.
+	PerTransactionMaxAmountCentsDecimal *string `json:"perTransactionMaxAmountCentsDecimal"`
+	// Exact decimal amount in cents (no exponent notation), e.g. "0.75" for $0.0075. Prices below one cent keep their fraction.
+	PerTransactionMinAmountCentsDecimal *string `json:"perTransactionMinAmountCentsDecimal"`
+	// Percentage rate as a decimal string.
+	RateDecimal string `json:"rateDecimal"`
+}
 
+// Billing plan definition and pricing terms. On a subscription, plan carries the prices in effect for it, overrides included; when planSource is override, its id may be a private plan outside the public catalog.
 type BillingPlan struct {
 	// Recurring base price in whole cents.
-	BaseAmountCents     int64            `json:"baseAmountCents"`
-	CategoryDisplayName Nullable[string] `json:"categoryDisplayName,omitzero"`
-	// ISO currency code.
-	Currency     string                   `json:"currency"`
-	Description  *string                  `json:"description"`
-	Entitlements []BillingPlanEntitlement `json:"entitlements"`
-	FixedCharges []FixedCharge            `json:"fixedCharges"`
-	Interval     BillingPlanInterval      `json:"interval"`
-	// The category's default plan: the one a project holds when it pays for none, and moves to at the period end when it leaves a paid plan. At most one per category.
+	BaseAmountCents int64 `json:"baseAmountCents"`
+	// Catalog category slug: a project category (such as "messaging" or "analytics"), or "organization" for organization-level plans.
+	Category            string  `json:"category"`
+	CategoryDisplayName *string `json:"categoryDisplayName"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency     string               `json:"currency"`
+	Description  *string              `json:"description"`
+	Entitlements []BillingEntitlement `json:"entitlements"`
+	FixedCharges []BillingFixedCharge `json:"fixedCharges"`
+	// Plan identifier, e.g. messaging_pro_monthly. Other resources reference it as planId.
+	ID       string              `json:"id"`
+	Interval BillingPlanInterval `json:"interval"`
+	// Whether this is the category's default plan when no paid plan is held.
 	IsDefault         bool                          `json:"isDefault"`
 	MinimumCommitment *BillingPlanMinimumCommitment `json:"minimumCommitment"`
 	Name              string                        `json:"name"`
 	PayInAdvance      bool                          `json:"payInAdvance"`
-	PlanCode          string                        `json:"planCode"`
+	Scope             BillingPlanScope              `json:"scope"`
 	Tier              *int64                        `json:"tier"`
 	TierDisplayName   *string                       `json:"tierDisplayName"`
-	UsageCharges      []UsageCharge                 `json:"usageCharges"`
+	UsageCharges      []BillingUsageCharge          `json:"usageCharges"`
 	// Progressive-billing thresholds, ordered by amount.
 	UsageThresholds []BillingPlanUsageThreshold `json:"usageThresholds"`
 }
 
 type BillingPlanChangeEffect struct {
-	// ISO 8601.
-	EffectiveAt       *string                          `json:"effectiveAt"`
+	// RFC 3339 date-time timestamp.
+	EffectiveAt       *Timestamp                       `json:"effectiveAt"`
 	MinimumCommitment *BillingPreviewMinimumCommitment `json:"minimumCommitment"`
 	Timing            BillingPlanChangeTiming          `json:"timing"`
 	Type              string                           `json:"type"`
-	// Held fixed charges the target plan does not sell; the preview prices the change without them. With period_end they stay until it applies and are released with it. Otherwise the change is refused (release_required) until they are released.
+	// Held fixed charges the target plan does not sell. Release them via their owning product APIs before submitting an immediate or on_payment plan change.
 	UnsoldFixedCharges []BillingHeldFixedCharge `json:"unsoldFixedCharges"`
 	UnusedTimeCredit   *BillingPreviewCredit    `json:"unusedTimeCredit"`
 }
 
-// immediate applies now and charges dueNow with it. on_payment applies once dueNow is paid; the current plan stays until then. period_end is a downgrade: it applies at the period end and charges nothing now.
+type BillingPlanChangeOperationResult struct {
+	// Subscription category slug, e.g. analytics or messaging.
+	Category *string `json:"category"`
+	// RFC 3339 date-time timestamp.
+	EffectiveAt *Timestamp `json:"effectiveAt"`
+	PlanID      *string    `json:"planId"`
+	Type        string     `json:"type"`
+}
+
+// immediate: applies now; on_payment: applies once dueNow is paid; period_end: downgrade scheduled for period end.
 type BillingPlanChangeTiming string
 
 const (
@@ -505,11 +939,6 @@ const (
 	BillingPlanChangeTimingOnPayment BillingPlanChangeTiming = "on_payment"
 	BillingPlanChangeTimingPeriodEnd BillingPlanChangeTiming = "period_end"
 )
-
-type BillingPlanEntitlement struct {
-	FeatureKey string `json:"featureKey"`
-	Value      string `json:"value"`
-}
 
 type BillingPlanInterval string
 
@@ -521,12 +950,27 @@ const (
 	BillingPlanIntervalYearly     BillingPlanInterval = "yearly"
 )
 
-// When the plan's fees for an interval come to less than amountCents, the difference is invoiced at the end of the period.
+// When a billing interval's fees total less than amountCents, the difference is invoiced at the end of the period.
 type BillingPlanMinimumCommitment struct {
-	// Least the plan bills each interval, in whole cents.
+	// Minimum amount billed each interval, in whole cents.
 	AmountCents int64   `json:"amountCents"`
 	DisplayName *string `json:"displayName"`
 }
+
+// Who subscribes to the plan: a project, in the plan's category, or the organization itself.
+type BillingPlanScope string
+
+const (
+	BillingPlanScopeProject      BillingPlanScope = "project"
+	BillingPlanScopeOrganization BillingPlanScope = "organization"
+)
+
+type BillingPlanSource string
+
+const (
+	BillingPlanSourceCatalog  BillingPlanSource = "catalog"
+	BillingPlanSourceOverride BillingPlanSource = "override"
+)
 
 type BillingPlanUsageThreshold struct {
 	// Usage amount, in whole cents, at which usage is invoiced before the period ends.
@@ -538,114 +982,344 @@ type BillingPlanUsageThreshold struct {
 
 type BillingPreviewCredit struct {
 	AmountCents int64 `json:"amountCents"`
-	// What dueNow uses of amountCents, within its creditsCents. The credit the payer already holds applies first; what dueNow leaves of this joins the balance.
+	// Portion of amountCents consumed by dueNow.
 	AppliedCents int64 `json:"appliedCents"`
-	// The replaced plan's code.
+	// Replaced plan code.
 	Code string `json:"code"`
-	// The replaced plan's name.
+	// Replaced plan name.
 	Name string `json:"name"`
-	// ISO 8601.
-	PeriodEnd *string `json:"periodEnd"`
-	// ISO 8601.
-	PeriodStart *string `json:"periodStart"`
+	// RFC 3339 date-time timestamp.
+	PeriodEnd *Timestamp `json:"periodEnd"`
+	// RFC 3339 date-time timestamp.
+	PeriodStart *Timestamp `json:"periodStart"`
 }
 
-// Billed later rather than with dueNow: one line per plan change addition, billed when it is added and priced as if added now; or, for an organization that pays by invoice, what a fixed-charge change adds to its next invoice. After coupons, before taxes; the balance left after dueNow applies to it first. nextCharge already includes it. No lines when nothing is billed later.
+// Charges deferred to a later invoice rather than dueNow.
 type BillingPreviewDeferred struct {
-	Currency string               `json:"currency"`
-	Lines    []BillingPreviewLine `json:"lines"`
-	// Sum of the lines less their discounts, in cents.
-	TotalCents int64 `json:"totalCents"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency   string               `json:"currency"`
+	Lines      []BillingPreviewLine `json:"lines"`
+	TotalCents int64                `json:"totalCents"`
 }
 
-type BillingPreviewFixedChargeChange struct {
-	// Category slug, e.g. analytics or messaging.
-	Category    string            `json:"category"`
-	FixedCharge FixedChargeChange `json:"fixedCharge"`
-	// A promotion code the customer entered, previewed as the purchase redeems it, on an increase only: dueNow and upcomingInvoices are discounted by it. Needs billing:manage. A refused code fails the preview with PROMOTION_CODE_REJECTED, its reason as a refused purchase's failure detail.
-	PromotionCode *string `json:"promotionCode,omitempty"`
-}
-
-// An invoice priced by the billing engine as it would bill it: its lines, then what coupons, taxes and credits change, and what the payer is charged. No lines when it bills nothing.
+// A simulated invoice showing line items, discounts, taxes, credits, and total due.
 type BillingPreviewInvoice struct {
 	// Credit notes and prepaid credit applied, in cents.
-	CreditsCents int64  `json:"creditsCents"`
-	Currency     string `json:"currency"`
+	CreditsCents int64 `json:"creditsCents"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency string `json:"currency"`
 	// Coupons applied, in cents.
 	DiscountCents int64 `json:"discountCents"`
-	// Sum of the lines, in cents.
+	// Sum of lines before discounts, in cents.
 	FeesCents  int64                `json:"feesCents"`
 	Lines      []BillingPreviewLine `json:"lines"`
 	TaxesCents int64                `json:"taxesCents"`
-	// What the payer is charged, in cents.
+	// Net amount charged to the payer, in cents.
 	TotalCents int64 `json:"totalCents"`
 }
 
 type BillingPreviewLine struct {
 	AmountCents int64 `json:"amountCents"`
-	// The fixed-charge code for a fixed charge, the metric code for usage, and the plan code otherwise.
+	// The fixed-charge code for a fixed charge, metric code for usage, or plan code otherwise.
 	Code string `json:"code"`
-	// What coupons take off amountCents, in cents.
-	DiscountCents int64                  `json:"discountCents"`
-	Kind          BillingPreviewLineKind `json:"kind"`
-	Name          string                 `json:"name"`
-	// ISO 8601.
-	PeriodEnd *string `json:"periodEnd"`
-	// ISO 8601.
-	PeriodStart *string `json:"periodStart"`
-	// Units billed, as a decimal. A purchase bills the units it adds; a plan change, the units it carries over, less what the replaced plan paid for them.
-	Units string `json:"units"`
+	// Discount applied to this line by coupons, in cents.
+	DiscountCents int64          `json:"discountCents"`
+	Kind          BillingFeeKind `json:"kind"`
+	Name          string         `json:"name"`
+	// RFC 3339 date-time timestamp.
+	PeriodEnd *Timestamp `json:"periodEnd"`
+	// RFC 3339 date-time timestamp.
+	PeriodStart *Timestamp `json:"periodStart"`
+	// Units billed as a decimal string (e.g. "1" or "1.5"), reflecting prorated or added quantities.
+	UnitsDecimal string `json:"unitsDecimal"`
 }
-
-// subscription is a plan's base fee. usage is the replaced plan's usage to date, billed as it stands when the change is made, so it is an estimate. commitment is the replaced plan's minimum commitment less what its fees cover.
-type BillingPreviewLineKind string
-
-const (
-	BillingPreviewLineKindFixedCharge  BillingPreviewLineKind = "fixed_charge"
-	BillingPreviewLineKindSubscription BillingPreviewLineKind = "subscription"
-	BillingPreviewLineKindUsage        BillingPreviewLineKind = "usage"
-	BillingPreviewLineKindCommitment   BillingPreviewLineKind = "commitment"
-)
 
 type BillingPreviewMinimumCommitment struct {
 	// For each full period.
 	AmountCents int64 `json:"amountCents"`
-	// For the rest of the current period, prorated as its true-up bills it.
+	// Prorated commitment for the remainder of the current period.
 	CurrentPeriodAmountCents int64 `json:"currentPeriodAmountCents"`
-	// ISO 8601.
-	CurrentPeriodEnd string `json:"currentPeriodEnd"`
-	// ISO 8601.
-	CurrentPeriodStart string `json:"currentPeriodStart"`
+	// RFC 3339 date-time timestamp.
+	CurrentPeriodEnd Timestamp `json:"currentPeriodEnd"`
+	// RFC 3339 date-time timestamp.
+	CurrentPeriodStart Timestamp `json:"currentPeriodStart"`
 }
 
-type BillingPreviewPlanChange struct {
-	// Fixed charges added once an upgrade applies, each billed when it is added rather than with the upgrade. Priced as if added now on the target plan and returned in dueLater, outside dueNow. Each must be sold by the target plan and named once.
-	Additions []FixedChargeAddition `json:"additions,omitempty"`
-	// Category slug, e.g. analytics or messaging.
-	Category string `json:"category"`
-	// Plan to change to, as a purchase of it changes it.
-	PlanCode string `json:"planCode"`
-	// A promotion code the customer entered, previewed as the purchase redeems it: dueNow and upcomingInvoices are discounted by it. Needs billing:manage. A refused code fails the preview with PROMOTION_CODE_REJECTED, its reason as a refused purchase's failure detail.
+type BillingProjectPreviewFixedChargeChange struct {
+	FixedCharge BillingFixedChargeChange `json:"fixedCharge"`
+	// Optional promotion code to preview on a quantity increase. Requires project:manage_billing.
 	PromotionCode *string `json:"promotionCode,omitempty"`
+	// Subscription id, as listProjectSubscriptions returns it.
+	SubscriptionID string `json:"subscriptionId"`
+	// The change to preview: a fixed charge quantity.
+	Type string `json:"type"`
 }
 
-// An invoice a following period issues, priced as now: the plan's fee and its fixed charges at the units the change and any additions leave, after coupons, with taxes, before credits. Usage and a minimum commitment's true-up are left out.
+type BillingProjectPreviewPlanChange struct {
+	// Fixed charges to quote in dueLater as if added after the upgrade applies. changeProjectSubscriptionPlan changes only the plan; acquire fixed charges via their owning product APIs.
+	Additions []BillingFixedChargeAddition `json:"additions,omitempty"`
+	// Target plan to preview.
+	PlanID string `json:"planId"`
+	// Optional promotion code to preview. Requires project:manage_billing.
+	PromotionCode *string `json:"promotionCode,omitempty"`
+	// Subscription id, as listProjectSubscriptions returns it.
+	SubscriptionID string `json:"subscriptionId"`
+	// The change to preview: a plan change.
+	Type string `json:"type"`
+}
+
+type BillingProjectSubject struct {
+	ProjectID string `json:"projectId"`
+	Type      string `json:"type"`
+}
+
+type BillingPurchaseEligibility struct {
+	// Whether the organization can currently submit paid purchases.
+	Eligible bool                                `json:"eligible"`
+	Reason   *BillingPurchaseIneligibilityReason `json:"reason"`
+}
+
+type BillingPurchaseIneligibilityReason string
+
+const (
+	BillingPurchaseIneligibilityReasonPaymentMethodRequired BillingPurchaseIneligibilityReason = "payment_method_required"
+	BillingPurchaseIneligibilityReasonBillingNotReady       BillingPurchaseIneligibilityReason = "billing_not_ready"
+	BillingPurchaseIneligibilityReasonBillingRestricted     BillingPurchaseIneligibilityReason = "billing_restricted"
+)
+
+type BillingRecipientSource string
+
+const (
+	BillingRecipientSourceBillingContact     BillingRecipientSource = "billing_contact"
+	BillingRecipientSourceOrganizationOwner  BillingRecipientSource = "organization_owner"
+	BillingRecipientSourceOrganizationAdmins BillingRecipientSource = "organization_admins"
+)
+
+type BillingReversePurchaseOperationResult struct {
+	// Amount returned to the organization's credit balance, in cents.
+	CreditedAmountCents int64 `json:"creditedAmountCents"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency *string `json:"currency"`
+	// Amount refunded to the payment method, in cents.
+	RefundedAmountCents int64  `json:"refundedAmountCents"`
+	Type                string `json:"type"`
+}
+
+type BillingScheduledPlanChange struct {
+	// RFC 3339 date-time timestamp.
+	EffectiveAt Timestamp `json:"effectiveAt"`
+	PlanID      string    `json:"planId"`
+}
+
+type BillingStandardChargePricing struct {
+	Model string `json:"model"`
+	// Per-unit price in cents.
+	UnitAmountCentsDecimal string `json:"unitAmountCentsDecimal"`
+}
+
+// Organization-level payment standing (dunning stage). Paying overdue invoices restores active standing.
+type BillingStanding string
+
+const (
+	BillingStandingActive     BillingStanding = "active"
+	BillingStandingPastDue    BillingStanding = "past_due"
+	BillingStandingRestricted BillingStanding = "restricted"
+	BillingStandingSuspended  BillingStanding = "suspended"
+)
+
+// Billing subject (project or organization) that owns subscriptions, charges, or operations.
+type BillingSubject struct{ Union }
+
+// AsBillingProjectSubject decodes the value as BillingProjectSubject.
+func (u BillingSubject) AsBillingProjectSubject() (BillingProjectSubject, error) {
+	return UnionAs[BillingProjectSubject](u.Union)
+}
+
+// AsBillingOrganizationSubject decodes the value as BillingOrganizationSubject.
+func (u BillingSubject) AsBillingOrganizationSubject() (BillingOrganizationSubject, error) {
+	return UnionAs[BillingOrganizationSubject](u.Union)
+}
+
+// Authoritative live state of a subscription from the billing engine: the summary fields plus active plan pricing, overrides, held fixed charges, coupons, billing period, and timeZone.
+type BillingSubscription struct {
+	// RFC 3339 date-time timestamp.
+	CancelsAt *Timestamp `json:"cancelsAt"`
+	// The category the subscription covers, the same as its plan's: a product category for a project's subscription, organization for the organization's own.
+	Category         string                  `json:"category"`
+	CollectionMethod BillingCollectionMethod `json:"collectionMethod"`
+	// Active coupons in redemption order.
+	Coupons []BillingSubscriptionCoupon `json:"coupons"`
+	// RFC 3339 date-time timestamp.
+	CurrentPeriodEnd Timestamp `json:"currentPeriodEnd"`
+	// RFC 3339 date-time timestamp.
+	CurrentPeriodStart Timestamp `json:"currentPeriodStart"`
+	// Feature entitlements in effect, ordered by featureKey.
+	Entitlements []BillingEntitlement `json:"entitlements"`
+	// Units held of each of the plan's fixed charges, ordered by fixedChargeCode.
+	HeldFixedCharges []BillingHeldFixedCharge `json:"heldFixedCharges"`
+	// Subscription identifier, stable across plan changes. Treat it as an opaque string.
+	ID string `json:"id"`
+	// When the next invoice is issued.
+	NextBillingAt Timestamp   `json:"nextBillingAt"`
+	Plan          BillingPlan `json:"plan"`
+	// The plan held. Look it up in the plan catalog for its name and published pricing.
+	PlanID              string                      `json:"planId"`
+	PlanSource          BillingPlanSource           `json:"planSource"`
+	ScheduledPlanChange *BillingScheduledPlanChange `json:"scheduledPlanChange"`
+	Standing            BillingStanding             `json:"standing"`
+	Subject             BillingSubject              `json:"subject"`
+	// The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+	TimeZone string `json:"timeZone"`
+}
+
+// An active discount coupon applied to the subscription.
+type BillingSubscriptionCoupon struct {
+	AmountCents *int64                  `json:"amountCents"`
+	AppliesTo   *BillingCouponAppliesTo `json:"appliesTo"`
+	CouponCode  string                  `json:"couponCode"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency *string               `json:"currency"`
+	Duration BillingCouponDuration `json:"duration"`
+	// RFC 3339 date-time timestamp.
+	EndsAt *Timestamp `json:"endsAt"`
+	Name   string     `json:"name"`
+	// Applied to the paying organization rather than one project: discounts every subscription the organization pays for.
+	OrganizationWide bool    `json:"organizationWide"`
+	PromotionCode    *string `json:"promotionCode"`
+	RateDecimal      *string `json:"rateDecimal"`
+}
+
+// Summary of a subscription from low-latency snapshots: the plan it holds, the entitlements in effect, and the payer's standing. A strict projection of the full subscription; read the subscription by id for pricing, held fixed charges, coupons, and the billing period.
+type BillingSubscriptionSummary struct {
+	// The category the subscription covers, the same as its plan's: a product category for a project's subscription, organization for the organization's own.
+	Category string `json:"category"`
+	// Feature entitlements in effect, ordered by featureKey.
+	Entitlements []BillingEntitlement `json:"entitlements"`
+	// Subscription identifier, stable across plan changes. Treat it as an opaque string.
+	ID string `json:"id"`
+	// The plan held. Look it up in the plan catalog for its name and published pricing.
+	PlanID              string                      `json:"planId"`
+	ScheduledPlanChange *BillingScheduledPlanChange `json:"scheduledPlanChange"`
+	Standing            BillingStanding             `json:"standing"`
+	Subject             BillingSubject              `json:"subject"`
+}
+
 type BillingUpcomingInvoice struct {
-	// When the billing engine bills it: the start of that day in timeZone.
-	At      string                `json:"at"`
+	// When this invoice will be issued.
+	At      Timestamp             `json:"at"`
 	Invoice BillingPreviewInvoice `json:"invoice"`
+}
+
+// A subscription's metered usage in its current billing period.
+type BillingUsage struct {
+	// Subscription category slug, e.g. analytics or messaging.
+	Category            string  `json:"category"`
+	CategoryDisplayName *string `json:"categoryDisplayName"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency string `json:"currency"`
+	// End of the subscription's current billing period.
+	CurrentPeriodEnd Timestamp `json:"currentPeriodEnd"`
+	// Start of the subscription's current billing period.
+	CurrentPeriodStart Timestamp `json:"currentPeriodStart"`
+	// Usage per metered metric, ordered by metricCode.
+	Items []BillingUsageItem `json:"items"`
+	// The subscription this usage is metered on.
+	SubscriptionID string `json:"subscriptionId"`
+	// Total usage cost accrued so far in the current billing period, in cents.
+	UsageCents int64 `json:"usageCents"`
+}
+
+type BillingUsageCharge struct {
+	DisplayName        *string                    `json:"displayName"`
+	Filters            []BillingUsageChargeFilter `json:"filters"`
+	MetricCode         string                     `json:"metricCode"`
+	MinimumAmountCents int64                      `json:"minimumAmountCents"`
+	PayInAdvance       bool                       `json:"payInAdvance"`
+	Pricing            BillingUsageChargePricing  `json:"pricing"`
+	Prorated           bool                       `json:"prorated"`
+}
+
+type BillingUsageChargeFilter struct {
+	DisplayName *string                         `json:"displayName"`
+	Pricing     BillingUsageChargePricing       `json:"pricing"`
+	Values      []BillingUsageChargeFilterValue `json:"values"`
+}
+
+type BillingUsageChargeFilterValue struct {
+	Key    string   `json:"key"`
+	Values []string `json:"values"`
+}
+
+type BillingUsageChargePercentageTier struct {
+	// Exact decimal amount in cents (no exponent notation), e.g. "0.75" for $0.0075. Prices below one cent keep their fraction.
+	FlatAmountCentsDecimal *string `json:"flatAmountCentsDecimal"`
+	FromUnit               int64   `json:"fromUnit"`
+	// Percentage rate as a decimal string, e.g. "2.5" for 2.5%.
+	RateDecimal string `json:"rateDecimal"`
+	ToUnit      *int64 `json:"toUnit"`
+}
+
+type BillingUsageChargePricing struct{ Union }
+
+// AsBillingStandardChargePricing decodes the value as BillingStandardChargePricing.
+func (u BillingUsageChargePricing) AsBillingStandardChargePricing() (BillingStandardChargePricing, error) {
+	return UnionAs[BillingStandardChargePricing](u.Union)
+}
+
+// AsBillingGraduatedChargePricing decodes the value as BillingGraduatedChargePricing.
+func (u BillingUsageChargePricing) AsBillingGraduatedChargePricing() (BillingGraduatedChargePricing, error) {
+	return UnionAs[BillingGraduatedChargePricing](u.Union)
+}
+
+// AsBillingVolumeChargePricing decodes the value as BillingVolumeChargePricing.
+func (u BillingUsageChargePricing) AsBillingVolumeChargePricing() (BillingVolumeChargePricing, error) {
+	return UnionAs[BillingVolumeChargePricing](u.Union)
+}
+
+// AsBillingPackageUsageChargePricing decodes the value as BillingPackageUsageChargePricing.
+func (u BillingUsageChargePricing) AsBillingPackageUsageChargePricing() (BillingPackageUsageChargePricing, error) {
+	return UnionAs[BillingPackageUsageChargePricing](u.Union)
+}
+
+// AsBillingPercentageUsageChargePricing decodes the value as BillingPercentageUsageChargePricing.
+func (u BillingUsageChargePricing) AsBillingPercentageUsageChargePricing() (BillingPercentageUsageChargePricing, error) {
+	return UnionAs[BillingPercentageUsageChargePricing](u.Union)
+}
+
+// AsBillingGraduatedPercentageUsageChargePricing decodes the value as BillingGraduatedPercentageUsageChargePricing.
+func (u BillingUsageChargePricing) AsBillingGraduatedPercentageUsageChargePricing() (BillingGraduatedPercentageUsageChargePricing, error) {
+	return UnionAs[BillingGraduatedPercentageUsageChargePricing](u.Union)
+}
+
+// AsBillingDynamicUsageChargePricing decodes the value as BillingDynamicUsageChargePricing.
+func (u BillingUsageChargePricing) AsBillingDynamicUsageChargePricing() (BillingDynamicUsageChargePricing, error) {
+	return UnionAs[BillingDynamicUsageChargePricing](u.Union)
+}
+
+type BillingUsageItem struct {
+	// Cost accrued so far in the current billing period, in cents.
+	AmountCents int64 `json:"amountCents"`
+	// Customer-facing metric name.
+	DisplayName string `json:"displayName"`
+	// Metered metric code, e.g. imessage_message.
+	MetricCode string `json:"metricCode"`
+	// Units metered so far in the current billing period.
+	Units int64 `json:"units"`
+}
+
+type BillingVolumeChargePricing struct {
+	Model string              `json:"model"`
+	Tiers []BillingChargeTier `json:"tiers"`
 }
 
 type CancelSsoSubscriptionResponse struct {
 	Accepted bool `json:"accepted"`
 }
 
-type ChangePlanRequest struct {
-	// Category slug, e.g. analytics or messaging.
-	Category string `json:"category"`
-	// Plan to subscribe to, e.g. analytics_pro.
-	PlanCode string `json:"planCode"`
-	// A promotion code the customer entered, matched ignoring case. It is redeemed with the change, which only an upgrade or a first plan can carry; a refused code fails the operation with code promotion_code_rejected and changes nothing. Coupons the project already has stay and stack.
+type ChangeProjectSubscriptionPlanRequest struct {
+	// The plan to change to, in the subscription's category (e.g. messaging_pro_monthly). Select the category's default plan (isDefault: true) to leave a paid plan, or the plan currently held to cancel a scheduledPlanChange.
+	PlanID string `json:"planId"`
+	// Optional promotion code to redeem with an upgrade.
 	PromotionCode *string `json:"promotionCode,omitempty"`
 }
 
@@ -679,9 +1353,22 @@ func (u CheckProjectSlugAvailabilityResponse) AsUnavailableProjectSlug() (Unavai
 	return UnionAs[UnavailableProjectSlug](u.Union)
 }
 
+type ClickHouseSqlQueryColumn struct {
+	Name string `json:"name"`
+	Type string `json:"type"`
+}
+
 type ClickHouseSqlQueryRequest struct {
+	// Values for the {name:Type} placeholders in sql, keyed by placeholder name. Each value is a string that ClickHouse parses as its placeholder's type. Every placeholder needs a value, and every value needs a placeholder. At most 64 parameters, each value at most 16384 UTF-8 bytes, and at most 32768 UTF-8 bytes for all names and values together.
 	Parameters map[string]string `json:"parameters,omitempty"`
-	Sql        string            `json:"sql"`
+	// One read-only ClickHouse SQL SELECT statement, at most 65536 UTF-8 bytes. Write values as {name:Type} placeholders and pass them in parameters.
+	Sql string `json:"sql"`
+}
+
+type ClickHouseSqlQueryStatistics struct {
+	BytesRead      int64   `json:"bytesRead"`
+	ElapsedSeconds float64 `json:"elapsedSeconds"`
+	RowsRead       int64   `json:"rowsRead"`
 }
 
 type CloseOrganizationRequest struct {
@@ -832,29 +1519,6 @@ func (u CountMessagesResponse) AsDailyMessageCount() (DailyMessageCount, error) 
 	return UnionAs[DailyMessageCount](u.Union)
 }
 
-type CouponAppliesTo struct {
-	FeeKinds []CouponFeeKind `json:"feeKinds"`
-	// This plan's fixed charges it targets, by fixedChargeCode.
-	FixedChargeCodes []string `json:"fixedChargeCodes"`
-}
-
-type CouponDuration string
-
-const (
-	CouponDurationOnce      CouponDuration = "once"
-	CouponDurationRepeating CouponDuration = "repeating"
-	CouponDurationForever   CouponDuration = "forever"
-)
-
-type CouponFeeKind string
-
-const (
-	CouponFeeKindBaseFee           CouponFeeKind = "base_fee"
-	CouponFeeKindFixedCharges      CouponFeeKind = "fixed_charges"
-	CouponFeeKindMinimumCommitment CouponFeeKind = "minimum_commitment"
-	CouponFeeKindUsage             CouponFeeKind = "usage"
-)
-
 type CreateAccountServiceKeyRequest struct {
 	// When the key stops working, as a UTC timestamp ending in Z, such as 2030-01-01T00:00:00Z. It must be in the future and at most 3,650 days away. Omit it for a key that never expires.
 	ExpiresAt *Timestamp `json:"expiresAt,omitempty"`
@@ -863,7 +1527,7 @@ type CreateAccountServiceKeyRequest struct {
 }
 
 type CreateAccountServiceKeyResponse struct {
-	Secret     string            `json:"secret"`
+	Secret     *string           `json:"secret"`
 	ServiceKey AccountServiceKey `json:"serviceKey"`
 }
 
@@ -879,7 +1543,7 @@ type CreateDefaultVoiceProfileRequest struct {
 }
 
 type CreateOrGetSpaceRequest struct {
-	// Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
+	// Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
 	ParticipantIds []UserId `json:"participantIds"`
 	// Platform of the Space. Every participant must be a User on this platform.
 	Platform Platform `json:"platform"`
@@ -974,11 +1638,6 @@ type CreateOrganizationOauthClientResponse struct {
 	UpdatedAt  Timestamp `json:"updatedAt"`
 }
 
-type CreateOrganizationPaymentMethodCheckoutResponse struct {
-	// Hosted Stripe page; send the user here.
-	CheckoutURL string `json:"checkoutUrl"`
-}
-
 type CreateOrganizationRequest struct {
 	// The organization's display name, 1 to 256 characters. Surrounding whitespace is trimmed.
 	Name string `json:"name"`
@@ -1022,15 +1681,24 @@ type CreateProjectApiKeyRequest struct {
 }
 
 type CreateProjectApiKeyResponse struct {
-	APIKey ApiKey  `json:"apiKey"`
-	Secret *string `json:"secret"`
+	APIKeyID             string     `json:"apiKeyId"`
+	CreatedAt            Timestamp  `json:"createdAt"`
+	CreatedByAccountID   string     `json:"createdByAccountId"`
+	ExpiresAt            *Timestamp `json:"expiresAt"`
+	ManagedBy            *string    `json:"managedBy"`
+	Name                 string     `json:"name"`
+	Permissions          []string   `json:"permissions"`
+	PermissionsUpdatedAt *Timestamp `json:"permissionsUpdatedAt"`
+	ProjectID            string     `json:"projectId"`
+	RevokedAt            *Timestamp `json:"revokedAt"`
+	Secret               *string    `json:"secret"`
 }
 
 type CreateProjectRequest struct {
 	// Display name, 1 to 256 characters after trimming.
 	Name string `json:"name"`
-	// Project's hostname label: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Stored exactly as sent and can't be changed later. A reserved slug returns 400 INVALID_ARGUMENT, and one held by any project, deleted ones included, returns 409 SLUG_TAKEN.
-	Slug string `json:"slug"`
+	// Project's globally unique handle: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Optional on create: when omitted, it is derived from name, with a short suffix when that is taken. When sent, it is stored exactly as sent, never rewritten; a reserved slug returns 400 INVALID_ARGUMENT, and one another live project holds returns 409 SLUG_TAKEN. It can be changed later; the old slug is freed at once and does not redirect, and a deleted project's slug is freed too.
+	Slug *string `json:"slug,omitempty"`
 }
 
 type CreateServiceIdentityApiKeyCreatedResponse struct {
@@ -1143,33 +1811,49 @@ type CreateTenDlcBrandRequest struct {
 	Profile TenDlcBrandProfileInput `json:"profile"`
 }
 
-type CreateTenDlcBrandResponse struct {
-	Data TenDlcBrand `json:"data"`
-}
-
 type CreateTenDlcCampaignRequest struct {
-	Description          string   `json:"description"`
-	EmbeddedLinkSample   *string  `json:"embeddedLinkSample,omitempty"`
-	EmbeddedLinks        bool     `json:"embeddedLinks"`
-	EmbeddedPhoneNumbers bool     `json:"embeddedPhoneNumbers"`
-	HelpKeywords         []string `json:"helpKeywords,omitempty"`
-	HelpMessage          *string  `json:"helpMessage,omitempty"`
-	MessageFlow          string   `json:"messageFlow"`
-	Name                 string   `json:"name"`
-	OptInKeywords        []string `json:"optInKeywords,omitempty"`
-	OptInMessage         *string  `json:"optInMessage,omitempty"`
-	OptOutKeywords       []string `json:"optOutKeywords,omitempty"`
-	OptOutMessage        *string  `json:"optOutMessage,omitempty"`
-	PrivacyPolicyURL     string   `json:"privacyPolicyUrl"`
+	// What the campaign is for and what it sends, for the registry's reviewers. Age-restricted, direct-lending and other unsupported programs are refused.
+	Description string `json:"description"`
+	// An example of a link the campaign's messages contain, as a public HTTPS URL. Required when embeddedLinks is true, and must be omitted when it is false.
+	EmbeddedLinkSample *string `json:"embeddedLinkSample,omitempty"`
+	// Whether the campaign's messages contain links. It must be true when a sample message contains a URL.
+	EmbeddedLinks bool `json:"embeddedLinks"`
+	// Whether the campaign's messages contain phone numbers. It must be true when a sample message contains one.
+	EmbeddedPhoneNumbers bool `json:"embeddedPhoneNumbers"`
+	// Keywords a recipient texts to get helpMessage. They must include HELP, and default to HELP when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+	HelpKeywords []string `json:"helpKeywords,omitempty"`
+	// The reply to a help keyword. When the campaign is created without it, it defaults to "<displayName>: For help, email <supportEmail>. Reply STOP to opt out.", with the brand's displayName and supportEmail.
+	HelpMessage *string `json:"helpMessage,omitempty"`
+	// How recipients opt in to the campaign's messages: where they sign up, what they do, and the consent text they see. A reviewer must be able to follow it.
+	MessageFlow string `json:"messageFlow"`
+	// Your label for the campaign, on one line. It is never sent to the registry, and it can be changed in any campaign status.
+	Name string `json:"name"`
+	// Keywords a recipient texts to subscribe. They must include START, and default to START, YES and SUBSCRIBE when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+	OptInKeywords []string `json:"optInKeywords,omitempty"`
+	// The reply to an opt-in keyword. When the campaign is created without it, it defaults to "<displayName>: You are subscribed. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out.", with the brand's displayName.
+	OptInMessage *string `json:"optInMessage,omitempty"`
+	// Keywords a recipient texts to unsubscribe. They must include STOP, UNSUBSCRIBE, CANCEL, END and QUIT, which are also the default when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+	OptOutKeywords []string `json:"optOutKeywords,omitempty"`
+	// The reply to an opt-out keyword. When the campaign is created without it, it defaults to "You are unsubscribed and will receive no further messages."
+	OptOutMessage *string `json:"optOutMessage,omitempty"`
+	// Public HTTPS URL of the privacy policy that covers the campaign's messages.
+	PrivacyPolicyURL string `json:"privacyPolicyUrl"`
 	// A promotion code for the monthly campaign fee. It is checked now, and one billing refuses answers PROMOTION_CODE_REJECTED with nothing created. An accepted code applies from carrier approval, even if it expires meanwhile. The registration fee takes no code, and a resubmission keeps this one.
-	PromotionCode              *string                 `json:"promotionCode,omitempty"`
-	SampleMessages             []string                `json:"sampleMessages"`
-	SubscriberHelp             bool                    `json:"subscriberHelp"`
-	SubscriberOptIn            bool                    `json:"subscriberOptIn"`
-	SubscriberOptOut           bool                    `json:"subscriberOptOut"`
-	TermsAndConditionsAccepted bool                    `json:"termsAndConditionsAccepted"`
-	TermsAndConditionsURL      string                  `json:"termsAndConditionsUrl"`
-	UseCases                   []TenDlcCampaignUseCase `json:"useCases"`
+	PromotionCode *string `json:"promotionCode,omitempty"`
+	// Examples of messages the campaign will send, each different and none of them placeholder text. Send at least as many as useCases has, and at least two.
+	SampleMessages []string `json:"sampleMessages"`
+	// Confirms that recipients who text a help keyword get help. Must be true.
+	SubscriberHelp bool `json:"subscriberHelp"`
+	// Confirms that recipients opt in before the campaign messages them. Must be true.
+	SubscriberOptIn bool `json:"subscriberOptIn"`
+	// Confirms that recipients can text an opt-out keyword to stop the messages. Must be true.
+	SubscriberOptOut bool `json:"subscriberOptOut"`
+	// Confirms that you accept the terms of 10DLC campaign registration. Must be true.
+	TermsAndConditionsAccepted bool `json:"termsAndConditionsAccepted"`
+	// Public HTTPS URL of the terms and conditions for the campaign's messages.
+	TermsAndConditionsURL string `json:"termsAndConditionsUrl"`
+	// What the campaign's messages are for, each named once, from listTenDlcCampaignUseCases.
+	UseCases []TenDlcCampaignUseCase `json:"useCases"`
 }
 
 type CreateTenDlcCampaignResponse struct{ Union }
@@ -1179,9 +1863,9 @@ func (u CreateTenDlcCampaignResponse) AsTenDlcCampaignPending() (TenDlcCampaignP
 	return UnionAs[TenDlcCampaignPending](u.Union)
 }
 
-// AsTenDlcCampaignStarted decodes the value as TenDlcCampaignStarted.
-func (u CreateTenDlcCampaignResponse) AsTenDlcCampaignStarted() (TenDlcCampaignStarted, error) {
-	return UnionAs[TenDlcCampaignStarted](u.Union)
+// AsTenDlcCampaign decodes the value as TenDlcCampaign.
+func (u CreateTenDlcCampaignResponse) AsTenDlcCampaign() (TenDlcCampaign, error) {
+	return UnionAs[TenDlcCampaign](u.Union)
 }
 
 type CreateVoiceProfileRequest struct {
@@ -1229,73 +1913,6 @@ type CreateWhatsappVoipSenderRequest struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	// The Photon VoIP line to register as a sender, `pho_res_…`. It must be active and able to receive SMS.
 	VoipResourceID string `json:"voipResourceId"`
-}
-
-// One change to the organization's credit balance, on a credit note or granted.
-type CreditActivity struct {
-	// How much the balance moved, in cents; kind says which way.
-	AmountCents int64 `json:"amountCents"`
-	// The organization's credit balance once this entry applied, in cents.
-	BalanceAfterCents int64           `json:"balanceAfterCents"`
-	CreditNote        *CreditDocument `json:"creditNote"`
-	// ISO currency code.
-	Currency string             `json:"currency"`
-	Invoice  *CreditDocument    `json:"invoice"`
-	Kind     CreditActivityKind `json:"kind"`
-	// ISO 8601.
-	OccurredAt        string                           `json:"occurredAt"`
-	Source            *CreditSource                    `json:"source"`
-	WalletTransaction *CreditActivityWalletTransaction `json:"walletTransaction"`
-}
-
-type CreditActivityKind string
-
-const (
-	CreditActivityKindIssued   CreditActivityKind = "issued"
-	CreditActivityKindApplied  CreditActivityKind = "applied"
-	CreditActivityKindRestored CreditActivityKind = "restored"
-	CreditActivityKindVoided   CreditActivityKind = "voided"
-)
-
-type CreditActivityWalletTransaction struct {
-	// Stable Photon identifier.
-	ID string `json:"id"`
-}
-
-type CreditDocument struct {
-	// Stable Photon identifier.
-	ID string `json:"id"`
-	// Human document number.
-	Number string `json:"number"`
-}
-
-type CreditSource struct {
-	ChargeCode  *string          `json:"chargeCode"`
-	ChargeName  *string          `json:"chargeName"`
-	Description *string          `json:"description"`
-	Kind        CreditSourceKind `json:"kind"`
-	Subject     *CreditSubject   `json:"subject"`
-}
-
-type CreditSourceKind string
-
-const (
-	CreditSourceKindRelease    CreditSourceKind = "release"
-	CreditSourceKindUnusedTime CreditSourceKind = "unused_time"
-	CreditSourceKindOther      CreditSourceKind = "other"
-	CreditSourceKindGrant      CreditSourceKind = "grant"
-)
-
-type CreditSubject struct{ Union }
-
-// AsOrganizationCreditSubject decodes the value as OrganizationCreditSubject.
-func (u CreditSubject) AsOrganizationCreditSubject() (OrganizationCreditSubject, error) {
-	return UnionAs[OrganizationCreditSubject](u.Union)
-}
-
-// AsProjectCreditSubject decodes the value as ProjectCreditSubject.
-func (u CreditSubject) AsProjectCreditSubject() (ProjectCreditSubject, error) {
-	return UnionAs[ProjectCreditSubject](u.Union)
 }
 
 type DailyMessageCount struct {
@@ -2303,13 +2920,6 @@ type EmailUserSnapshot struct {
 	ProjectID ProjectId        `json:"projectId"`
 }
 
-type EnterpriseBillingAgreement struct {
-	Kind string `json:"kind"`
-	// Days from an invoice's issue to its due date: Net 30 is 30, and 0 is due on receipt.
-	PaymentTermDays     int64   `json:"paymentTermDays"`
-	PurchaseOrderNumber *string `json:"purchaseOrderNumber"`
-}
-
 type EnterprisePlanRequiredProblem struct {
 	Code        string             `json:"code"`
 	Detail      *string            `json:"detail,omitempty"`
@@ -2344,17 +2954,159 @@ type EntitlementRequiredProblem struct {
 	Type        string                     `json:"type"`
 }
 
+type EventDirection string
+
+const (
+	EventDirectionAddressed EventDirection = "addressed"
+	EventDirectionReceived  EventDirection = "received"
+)
+
+type EventJsonCatalog struct {
+	CommonPaths    []EventJsonPath          `json:"commonPaths"`
+	Discriminators []EventJsonDiscriminator `json:"discriminators"`
+	Platforms      []EventPlatformJsonPaths `json:"platforms"`
+	Resource       EventJsonResource        `json:"resource"`
+}
+
+type EventJsonDiscriminator struct{ Union }
+
+// AsEventJsonPathDiscriminator decodes the value as EventJsonPathDiscriminator.
+func (u EventJsonDiscriminator) AsEventJsonPathDiscriminator() (EventJsonPathDiscriminator, error) {
+	return UnionAs[EventJsonPathDiscriminator](u.Union)
+}
+
+// AsEventJsonOneOfPathsDiscriminator decodes the value as EventJsonOneOfPathsDiscriminator.
+func (u EventJsonDiscriminator) AsEventJsonOneOfPathsDiscriminator() (EventJsonOneOfPathsDiscriminator, error) {
+	return UnionAs[EventJsonOneOfPathsDiscriminator](u.Union)
+}
+
+type EventJsonOneOfPathsDiscriminator struct {
+	OneOfPaths []string `json:"oneOfPaths"`
+}
+
+type EventJsonPath struct {
+	AdditionalProperties *bool                `json:"additionalProperties,omitempty"`
+	ContentTypes         []string             `json:"contentTypes,omitempty"`
+	Directions           []EventDirection     `json:"directions,omitempty"`
+	Expression           string               `json:"expression"`
+	ItemTypes            []string             `json:"itemTypes,omitempty"`
+	Path                 string               `json:"path"`
+	Required             bool                 `json:"required"`
+	Type                 string               `json:"type"`
+	Values               []EventJsonPathValue `json:"values,omitempty"`
+}
+
+type EventJsonPathDiscriminator struct {
+	Path   string   `json:"path"`
+	Values []string `json:"values"`
+}
+
+type EventJsonPathValue = any
+
+type EventJsonResource struct {
+	ContractsVersion string                `json:"contractsVersion"`
+	Type             EventJsonResourceType `json:"type"`
+}
+
+type EventJsonResourceType string
+
+const (
+	EventJsonResourceTypeCall    EventJsonResourceType = "call"
+	EventJsonResourceTypeMessage EventJsonResourceType = "message"
+	EventJsonResourceTypeSpace   EventJsonResourceType = "space"
+	EventJsonResourceTypeUser    EventJsonResourceType = "user"
+)
+
+type EventPlatform string
+
+const (
+	EventPlatformEmail            EventPlatform = "email"
+	EventPlatformImessage         EventPlatform = "imessage"
+	EventPlatformSms              EventPlatform = "sms"
+	EventPlatformTelegram         EventPlatform = "telegram"
+	EventPlatformVoice            EventPlatform = "voice"
+	EventPlatformWhatsapp         EventPlatform = "whatsapp"
+	EventPlatformWhatsappBusiness EventPlatform = "whatsapp_business"
+)
+
+type EventPlatformJsonPaths struct {
+	Name  EventPlatform   `json:"name"`
+	Paths []EventJsonPath `json:"paths"`
+}
+
+type EventQueryColumn struct {
+	Name string `json:"name"`
+	Type string `json:"type"`
+}
+
+type EventQueryStatistics struct {
+	BytesRead      float64 `json:"bytesRead"`
+	ElapsedSeconds float64 `json:"elapsedSeconds"`
+	RowsRead       float64 `json:"rowsRead"`
+}
+
+type EventSqlCapabilities struct {
+	ArrayJoin         bool `json:"arrayJoin"`
+	Ctes              bool `json:"ctes"`
+	Joins             bool `json:"joins"`
+	Parameters        bool `json:"parameters"`
+	SelectWithoutFrom bool `json:"selectWithoutFrom"`
+	Subqueries        bool `json:"subqueries"`
+	Unions            bool `json:"unions"`
+}
+
+type EventSqlColumn struct {
+	Description string            `json:"description"`
+	Json        *EventJsonCatalog `json:"json,omitempty"`
+	Name        string            `json:"name"`
+	Type        string            `json:"type"`
+}
+
+type EventSqlLimits struct {
+	MaximumParameterValueBytes int64 `json:"maximumParameterValueBytes"`
+	MaximumParameters          int64 `json:"maximumParameters"`
+	MaximumSqlBytes            int64 `json:"maximumSqlBytes"`
+	MaximumTotalParameterBytes int64 `json:"maximumTotalParameterBytes"`
+}
+
+type EventSqlTable struct {
+	Columns      []EventSqlColumn  `json:"columns"`
+	CurrentState string            `json:"currentState"`
+	Description  string            `json:"description"`
+	Name         EventSqlTableName `json:"name"`
+}
+
+type EventSqlTableName string
+
+const (
+	EventSqlTableNameMessageEvents EventSqlTableName = "message_events"
+	EventSqlTableNameSpaceEvents   EventSqlTableName = "space_events"
+	EventSqlTableNameUserEvents    EventSqlTableName = "user_events"
+	EventSqlTableNameCallEvents    EventSqlTableName = "call_events"
+)
+
+type EventTypeSummary struct {
+	Audience    WebhookEventTypeAudience `json:"audience"`
+	Description string                   `json:"description"`
+	Type        string                   `json:"type"`
+}
+
 type FailedBillingOperation struct {
-	Failure BillingOperationFailure `json:"failure"`
-	Kind    BillingOperationKind    `json:"kind"`
-	// Stable handle for this provisioning action.
-	OperationID   string  `json:"operationId"`
-	PaymentAction any     `json:"paymentAction"`
-	ResolvedAt    *string `json:"resolvedAt"`
-	Result        any     `json:"result"`
-	// Terminal. Failure contains a stable code and retryability.
-	Status      string  `json:"status"`
-	SubmittedAt *string `json:"submittedAt"`
+	// RFC 3339 date-time timestamp.
+	CompletedAt Timestamp `json:"completedAt"`
+	// RFC 3339 date-time timestamp.
+	CreatedAt Timestamp             `json:"createdAt"`
+	Error     BillingOperationError `json:"error"`
+	// Stable identifier for this billing operation (pho_bop_...).
+	ID         string                   `json:"id"`
+	Metadata   BillingOperationMetadata `json:"metadata"`
+	NextAction any                      `json:"nextAction"`
+	Response   any                      `json:"response"`
+	// Terminal. Inspect error for code, reason, and retryability.
+	Status string               `json:"status"`
+	Type   BillingOperationType `json:"type"`
+	// RFC 3339 date-time timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
 }
 
 type FailedEmailMessage struct {
@@ -2530,73 +3282,6 @@ const (
 	FilteredVerificationCodePlatformWhatsapp FilteredVerificationCodePlatform = "whatsapp"
 )
 
-type FixedCharge struct {
-	ChargeModel     FixedChargeModel   `json:"chargeModel"`
-	DisplayName     string             `json:"displayName"`
-	FixedChargeCode string             `json:"fixedChargeCode"`
-	PayInAdvance    bool               `json:"payInAdvance"`
-	Pricing         FixedChargePricing `json:"pricing"`
-	Prorated        bool               `json:"prorated"`
-	Quantity        int64              `json:"quantity"`
-}
-
-// Units of a fixed charge added once a plan change applies.
-type FixedChargeAddition struct {
-	// Fixed charge to change, e.g. sms_local_us_number.
-	FixedChargeCode string `json:"fixedChargeCode"`
-	// Units added.
-	Increment int64 `json:"increment"`
-}
-
-// A quantity change made now, as a purchase or release makes it.
-type FixedChargeChange struct {
-	// Fixed charge to change, e.g. sms_local_us_number.
-	FixedChargeCode string `json:"fixedChargeCode"`
-	// Signed change to the current quantity. The resulting quantity must stay between 0 and 10,000.
-	Increment int64 `json:"increment"`
-}
-
-type FixedChargeModel string
-
-const (
-	FixedChargeModelGraduated FixedChargeModel = "graduated"
-	FixedChargeModelStandard  FixedChargeModel = "standard"
-	FixedChargeModelVolume    FixedChargeModel = "volume"
-)
-
-type FixedChargePricing struct {
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	Amount *string           `json:"amount"`
-	Tiers  []FixedChargeTier `json:"tiers"`
-}
-
-// The unit price, currency and period the preview was priced on. Pass them on with the purchase so it is refused if they no longer hold.
-type FixedChargeQuote struct {
-	// Decimal unit price in the charge currency. The billing engine can use exponent notation. Kept as text so the price stays exact.
-	Amount   string `json:"amount"`
-	Currency string `json:"currency"`
-	// ISO 8601.
-	CurrentPeriodEnd string `json:"currentPeriodEnd"`
-}
-
-type FixedChargeTier struct {
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	FlatAmount *string `json:"flatAmount"`
-	FromUnit   int64   `json:"fromUnit"`
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	PerUnitAmount *string `json:"perUnitAmount"`
-	ToUnit        *int64  `json:"toUnit"`
-}
-
-type GetBillingOverviewResponse struct {
-	// Bumps on every entitlement change in any category.
-	EntitlementsVersion int64 `json:"entitlementsVersion"`
-	// One entry per category that currently holds a subscription. Empty means none do — cancelled, or never opened.
-	Subscriptions []ProjectSubscription `json:"subscriptions"`
-	// Current-period metered usage, priced.
-	Usage []MeteredUsage `json:"usage"`
-}
-
 type GetCurrentOrganizationResponse struct {
 	AvatarURL             *string                            `json:"avatarUrl"`
 	BillingInitialization *OrganizationBillingInitialization `json:"billingInitialization,omitempty"`
@@ -2645,47 +3330,17 @@ type GetDeveloperTraceResponse struct {
 	ResourceSpans []OtlpResourceSpans `json:"resourceSpans"`
 }
 
-type GetEffectiveTermsResponse struct {
-	// One entry per category the project holds, by category. Empty means it holds none.
-	Subscriptions []SubscriptionTerms `json:"subscriptions"`
-	// The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-	TimeZone string `json:"timeZone"`
-}
-
-type GetMessageMetricsBackfillResponse struct {
-	FailedWrites    int64                       `json:"failedWrites"`
-	LastVerifiedAt  *Timestamp                  `json:"lastVerifiedAt"`
-	ProcessedWrites int64                       `json:"processedWrites"`
-	State           MessageMetricsBackfillState `json:"state"`
-	Version         string                      `json:"version"`
-}
-
-type GetMessageMetricsSqlSchemaResponse struct {
-	Capabilities  MessageMetricsSqlCapabilities `json:"capabilities"`
-	Dialect       string                        `json:"dialect"`
-	Limits        MessageMetricsSqlLimits       `json:"limits"`
-	ProjectScoped bool                          `json:"projectScoped"`
-	Tables        []MessageMetricsSqlTable      `json:"tables"`
-	Version       string                        `json:"version"`
+type GetEventQuerySchemaResponse struct {
+	Capabilities  EventSqlCapabilities `json:"capabilities"`
+	Dialect       string               `json:"dialect"`
+	Limits        EventSqlLimits       `json:"limits"`
+	ProjectScoped bool                 `json:"projectScoped"`
+	Tables        []EventSqlTable      `json:"tables"`
 }
 
 type GetOperationResponse struct {
 	Operation Operation `json:"operation"`
 	Resource  *Resource `json:"resource,omitempty"`
-}
-
-type GetOrganizationBillingOverviewResponse struct {
-	CurrentPeriod *OrganizationBillingPeriod `json:"currentPeriod"`
-	// Bumps on every entitlement change for the organization.
-	EntitlementsVersion int64                     `json:"entitlementsVersion"`
-	Subscription        *OrganizationSubscription `json:"subscription"`
-}
-
-type GetOrganizationCreditResponse struct {
-	// Credit left to offset the organization's next invoices, in cents: on credit notes, and in its wallet, granted to it or purchased. Zero when none is left. An overdrawn wallet can make the balance negative.
-	BalanceCents int64 `json:"balanceCents"`
-	// ISO currency code.
-	Currency string `json:"currency"`
 }
 
 type GetOrganizationOauthClientResponse struct {
@@ -2702,14 +3357,6 @@ type GetOrganizationOauthClientResponse struct {
 	UpdatedAt  Timestamp `json:"updatedAt"`
 }
 
-type GetOrganizationPaymentMethodResponse struct {
-	Agreement BillingAgreement `json:"agreement"`
-	// True once a card is captured for the payer.
-	CardOnFile      bool             `json:"cardOnFile"`
-	PaymentMethod   *PaymentMethod   `json:"paymentMethod"`
-	PurchaseRefusal *PurchaseRefusal `json:"purchaseRefusal"`
-}
-
 type GetOrganizationResponse struct {
 	AvatarURL             *string                            `json:"avatarUrl"`
 	BillingInitialization *OrganizationBillingInitialization `json:"billingInitialization,omitempty"`
@@ -2720,10 +3367,9 @@ type GetOrganizationResponse struct {
 	Version               string                             `json:"version"`
 }
 
-type GetOrganizationTermsResponse struct {
-	Subscription *OrganizationSubscriptionTerms `json:"subscription"`
-	// The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-	TimeZone string `json:"timeZone"`
+type GetProjectBillingUsageResponse struct {
+	// Current-period usage of each subscription the project holds, ordered by category. A subscription with no metered usage is left out.
+	Usage []BillingUsage `json:"usage"`
 }
 
 type GetProjectClosureStatusResponse struct {
@@ -2798,18 +3444,6 @@ const (
 	GetSsoSubscriptionResponseStateCancelled           GetSsoSubscriptionResponseState = "cancelled"
 	GetSsoSubscriptionResponseStateNeedsAttention      GetSsoSubscriptionResponseState = "needs_attention"
 )
-
-type GetTenDlcBrandOtpResponse struct {
-	Data TenDlcBrandOtp `json:"data"`
-}
-
-type GetTenDlcBrandResponse struct {
-	Data TenDlcBrand `json:"data"`
-}
-
-type GetTenDlcCampaignResponse struct {
-	Campaign TenDlcCampaign `json:"campaign"`
-}
 
 type GetWhatsappBusinessVerificationCodeResponse struct {
 	Code       string    `json:"code"`
@@ -3064,75 +3698,6 @@ type ImessageUserSnapshot struct {
 	ProjectID ProjectId           `json:"projectId"`
 }
 
-type Invoice struct {
-	// What is left to pay, in cents, after partial payments and credit.
-	AmountDueCents int64 `json:"amountDueCents"`
-	// ISO currency code.
-	Currency string `json:"currency"`
-	// Invoice id.
-	InvoiceID string      `json:"invoiceId"`
-	IssuedAt  *string     `json:"issuedAt"`
-	Kind      InvoiceKind `json:"kind"`
-	// Human invoice number.
-	Number  string  `json:"number"`
-	PageURL *string `json:"pageUrl"`
-	// Its payment waits on the customer's authentication (3DS). Pay the invoice to complete it.
-	PaymentActionRequired bool    `json:"paymentActionRequired"`
-	PaymentDueAt          *string `json:"paymentDueAt"`
-	// Unpaid past its due date. Overdue invoices set the organization's dunning stage.
-	PaymentOverdue bool `json:"paymentOverdue"`
-	// An ACH debit is paying it and hasn't settled yet. It is not overdue meanwhile.
-	PaymentProcessing bool                 `json:"paymentProcessing"`
-	PaymentStatus     InvoicePaymentStatus `json:"paymentStatus"`
-	PdfURL            *string              `json:"pdfUrl"`
-	Status            InvoiceStatus        `json:"status"`
-	// Every billing subject on the invoice, deduplicated, including one it charged nothing. Empty when none is known.
-	Subjects []InvoiceSubject `json:"subjects"`
-	// Invoice total in cents.
-	TotalCents int64 `json:"totalCents"`
-}
-
-// What produced the invoice.
-type InvoiceKind string
-
-const (
-	InvoiceKindSubscription InvoiceKind = "subscription"
-	InvoiceKindOneOff       InvoiceKind = "one_off"
-	InvoiceKindCredit       InvoiceKind = "credit"
-)
-
-// Provider-neutral payment status.
-type InvoicePaymentStatus string
-
-const (
-	InvoicePaymentStatusPending   InvoicePaymentStatus = "pending"
-	InvoicePaymentStatusSucceeded InvoicePaymentStatus = "succeeded"
-	InvoicePaymentStatusFailed    InvoicePaymentStatus = "failed"
-)
-
-// Where the invoice is in its lifecycle, apart from its payment: draft while it can still change, finalized once issued, voided when cancelled after, and pending or failed while its taxes are still being computed.
-type InvoiceStatus string
-
-const (
-	InvoiceStatusDraft     InvoiceStatus = "draft"
-	InvoiceStatusFinalized InvoiceStatus = "finalized"
-	InvoiceStatusVoided    InvoiceStatus = "voided"
-	InvoiceStatusPending   InvoiceStatus = "pending"
-	InvoiceStatusFailed    InvoiceStatus = "failed"
-)
-
-type InvoiceSubject struct{ Union }
-
-// AsProjectInvoiceSubject decodes the value as ProjectInvoiceSubject.
-func (u InvoiceSubject) AsProjectInvoiceSubject() (ProjectInvoiceSubject, error) {
-	return UnionAs[ProjectInvoiceSubject](u.Union)
-}
-
-// AsOrganizationInvoiceSubject decodes the value as OrganizationInvoiceSubject.
-func (u InvoiceSubject) AsOrganizationInvoiceSubject() (OrganizationInvoiceSubject, error) {
-	return UnionAs[OrganizationInvoiceSubject](u.Union)
-}
-
 type JsonValue = any
 
 type LeaveOrganizationRequest struct {
@@ -3158,20 +3723,14 @@ type ListAccountServiceKeysResponse struct {
 }
 
 type ListBillingPlansResponse struct {
-	// Plans grouped by valid metadata type and explicitly published with visible="true". Each group is in display order: by tier, plans without one last, then by planCode.
-	Plans map[string][]BillingPlan `json:"plans"`
-}
-
-type ListCreditActivityResponse struct {
-	// Newest first.
-	Entries  []CreditActivity `json:"entries"`
-	NextPage *int64           `json:"nextPage"`
-	// Pass as pageToken to read the next page. Omitted on the last page.
-	NextPageToken *string `json:"nextPageToken,omitempty"`
+	// Published billing plans ordered by category, then tier, then id.
+	Plans []BillingPlan `json:"plans"`
 }
 
 type ListDeveloperOtelLogsResponse struct {
 	Logs []ListDeveloperOtelLogsResponseLogsItem `json:"logs"`
+	// Opaque token for the next page: send it as pageToken. Left out on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 type ListDeveloperOtelLogsResponseLogsItem struct {
@@ -3210,7 +3769,9 @@ const (
 )
 
 type ListDeveloperTracesResponse struct {
-	Traces []ListDeveloperTracesResponseTracesItem `json:"traces"`
+	// Opaque token for the next page: send it as pageToken. Left out on the last page.
+	NextPageToken *string                                 `json:"nextPageToken,omitempty"`
+	Traces        []ListDeveloperTracesResponseTracesItem `json:"traces"`
 }
 
 type ListDeveloperTracesResponseTracesItem struct {
@@ -3233,16 +3794,12 @@ const (
 	ListDeveloperTracesTypeParamDelivery ListDeveloperTracesTypeParam = "delivery"
 )
 
-type ListInvoicesResponse struct {
-	Invoices   []Invoice `json:"invoices"`
-	NextCursor *string   `json:"nextCursor"`
-	// Pass as pageToken to read the next page. Omitted on the last page.
-	NextPageToken *string `json:"nextPageToken,omitempty"`
+type ListEventTypesResponse struct {
+	APIVersion string             `json:"apiVersion"`
+	EventTypes []EventTypeSummary `json:"eventTypes"`
 }
 
 type ListInvoicesSubjectParam string
-
-type ListInvoicesSubjectParamOrganization string
 
 type ListNumberAreaCodesResponse struct {
 	AreaCodes   []string `json:"areaCodes"`
@@ -3265,8 +3822,17 @@ type ListOAuthScopesResponse struct {
 	Scopes []OAuthScope `json:"scopes"`
 }
 
+type ListOrganizationCreditTransactionsResponse struct {
+	// Pass as pageToken to read the next page. Absent on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+	// Credit ledger transactions, newest first.
+	Transactions []BillingCreditTransaction `json:"transactions"`
+}
+
 type ListOrganizationInvitationsResponse struct {
 	Invitations []ListOrganizationInvitationsResponseInvitationsItem `json:"invitations"`
+	// Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 type ListOrganizationInvitationsResponseInvitationsItem struct {
@@ -3284,8 +3850,16 @@ type ListOrganizationInvitationsResponseInvitationsItem struct {
 	UpdatedAt           Timestamp                    `json:"updatedAt"`
 }
 
+type ListOrganizationInvoicesResponse struct {
+	Invoices []BillingInvoice `json:"invoices"`
+	// Pass as pageToken to read the next page. Absent on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+}
+
 type ListOrganizationMembersResponse struct {
 	Members []ListOrganizationMembersResponseMembersItem `json:"members"`
+	// Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 type ListOrganizationMembersResponseMembersItem struct {
@@ -3328,11 +3902,20 @@ type ListOrganizationOauthClientsResponseOauthClientsItem struct {
 	UpdatedAt  Timestamp `json:"updatedAt"`
 }
 
+type ListOrganizationPaymentActionsResponse struct {
+	// Pass as pageToken to read the next page. Absent on the last page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+	// Newest first. Empty when no payment awaits authentication.
+	PaymentActions []BillingPaymentAction `json:"paymentActions"`
+}
+
 type ListOrganizationsResponse struct {
 	// An active invitation membership exempts acquisition questions; not CRM completion or phone verification.
-	AcquisitionQuestionnaireExempt bool           `json:"acquisitionQuestionnaireExempt"`
-	Organizations                  []Organization `json:"organizations"`
-	// Listed organizations where the caller is the Owner.
+	AcquisitionQuestionnaireExempt bool `json:"acquisitionQuestionnaireExempt"`
+	// Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+	NextPageToken *string        `json:"nextPageToken,omitempty"`
+	Organizations []Organization `json:"organizations"`
+	// Organizations on this page where the caller is the Owner.
 	OwnedOrganizationIds []string `json:"ownedOrganizationIds"`
 }
 
@@ -3345,8 +3928,8 @@ type ListProjectPlatformsResponse struct {
 }
 
 type ListProjectSubscriptionsResponse struct {
-	// One entry per category that currently holds a subscription. Empty means none do — cancelled, or never opened.
-	Subscriptions []ProjectHeldPlan `json:"subscriptions"`
+	// Summaries of the subscriptions the project holds, one per category, ordered by category. Empty when none are held.
+	Subscriptions []BillingSubscriptionSummary `json:"subscriptions"`
 }
 
 type ListResourcesAbility string
@@ -3372,6 +3955,8 @@ const (
 )
 
 type ListServiceIdentitiesResponse struct {
+	// Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+	NextPageToken     *string                                              `json:"nextPageToken,omitempty"`
 	ServiceIdentities []ListServiceIdentitiesResponseServiceIdentitiesItem `json:"serviceIdentities"`
 }
 
@@ -3412,34 +3997,15 @@ type ListServiceIdentityPermissionsResponse struct {
 }
 
 type ListTenDlcBrandsResponse struct {
-	Data []ListTenDlcBrandsResponseDataItem `json:"data"`
-	Page ListTenDlcBrandsResponsePage       `json:"page"`
-}
-
-type ListTenDlcBrandsResponseDataItem struct {
-	CreatedAt   Timestamp                            `json:"createdAt"`
-	DisplayName string                               `json:"displayName"`
-	EntityType  *TenDlcBrandEntityType               `json:"entityType,omitempty"`
-	ID          string                               `json:"id"`
-	Status      TenDlcBrandStatus                    `json:"status"`
-	Type        ListTenDlcBrandsResponseDataItemType `json:"type"`
-	UpdatedAt   Timestamp                            `json:"updatedAt"`
-}
-
-type ListTenDlcBrandsResponseDataItemType string
-
-const (
-	ListTenDlcBrandsResponseDataItemTypeOrganization   ListTenDlcBrandsResponseDataItemType = "organization"
-	ListTenDlcBrandsResponseDataItemTypeSoleProprietor ListTenDlcBrandsResponseDataItemType = "sole_proprietor"
-)
-
-type ListTenDlcBrandsResponsePage struct {
-	NextCursor *string `json:"nextCursor,omitempty"`
+	Items []TenDlcBrandSummary `json:"items"`
+	// The pageToken that gets the next page. Omitted on the final page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 type ListTenDlcCampaignReviewHistoryResponse struct {
-	Items         []ListTenDlcCampaignReviewHistoryResponseItemsItem `json:"items"`
-	NextPageToken *string                                            `json:"nextPageToken,omitempty"`
+	Items []ListTenDlcCampaignReviewHistoryResponseItemsItem `json:"items"`
+	// The pageToken that gets the next page. Omitted on the final page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 type ListTenDlcCampaignReviewHistoryResponseItemsItem struct {
@@ -3487,8 +4053,9 @@ type ListTenDlcCampaignUseCasesResponseItemsItem struct {
 }
 
 type ListTenDlcCampaignsResponse struct {
-	Items      []TenDlcCampaign `json:"items"`
-	NextCursor *string          `json:"nextCursor"`
+	Items []TenDlcCampaign `json:"items"`
+	// The pageToken that gets the next page. Omitted on the final page.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
 type ListTenDlcCampaignsStatusParam string
@@ -3799,145 +4366,6 @@ func (u MessageFailure) AsMessageFailedFailure() (MessageFailedFailure, error) {
 
 type MessageId string
 
-type MessageMetricsBackfillState string
-
-const (
-	MessageMetricsBackfillStateDisabled  MessageMetricsBackfillState = "disabled"
-	MessageMetricsBackfillStatePending   MessageMetricsBackfillState = "pending"
-	MessageMetricsBackfillStateRunning   MessageMetricsBackfillState = "running"
-	MessageMetricsBackfillStateVerifying MessageMetricsBackfillState = "verifying"
-	MessageMetricsBackfillStateCompleted MessageMetricsBackfillState = "completed"
-	MessageMetricsBackfillStatePaused    MessageMetricsBackfillState = "paused"
-	MessageMetricsBackfillStateFailed    MessageMetricsBackfillState = "failed"
-)
-
-type MessageMetricsDirection string
-
-const (
-	MessageMetricsDirectionAddressed MessageMetricsDirection = "addressed"
-	MessageMetricsDirectionReceived  MessageMetricsDirection = "received"
-)
-
-type MessageMetricsJsonCatalog struct {
-	CommonPaths    []MessageMetricsJsonPath          `json:"commonPaths"`
-	Discriminators []MessageMetricsJsonDiscriminator `json:"discriminators"`
-	Platforms      []MessageMetricsPlatformJsonPaths `json:"platforms"`
-	Resource       MessageMetricsJsonResource        `json:"resource"`
-}
-
-type MessageMetricsJsonDiscriminator struct{ Union }
-
-// AsMessageMetricsJsonPathDiscriminator decodes the value as MessageMetricsJsonPathDiscriminator.
-func (u MessageMetricsJsonDiscriminator) AsMessageMetricsJsonPathDiscriminator() (MessageMetricsJsonPathDiscriminator, error) {
-	return UnionAs[MessageMetricsJsonPathDiscriminator](u.Union)
-}
-
-// AsMessageMetricsJsonOneOfPathsDiscriminator decodes the value as MessageMetricsJsonOneOfPathsDiscriminator.
-func (u MessageMetricsJsonDiscriminator) AsMessageMetricsJsonOneOfPathsDiscriminator() (MessageMetricsJsonOneOfPathsDiscriminator, error) {
-	return UnionAs[MessageMetricsJsonOneOfPathsDiscriminator](u.Union)
-}
-
-type MessageMetricsJsonOneOfPathsDiscriminator struct {
-	OneOfPaths []string `json:"oneOfPaths"`
-}
-
-type MessageMetricsJsonPath struct {
-	AdditionalProperties *bool                         `json:"additionalProperties,omitempty"`
-	ContentTypes         []string                      `json:"contentTypes,omitempty"`
-	Directions           []MessageMetricsDirection     `json:"directions,omitempty"`
-	Expression           string                        `json:"expression"`
-	ItemTypes            []string                      `json:"itemTypes,omitempty"`
-	Path                 string                        `json:"path"`
-	Required             bool                          `json:"required"`
-	Type                 string                        `json:"type"`
-	Values               []MessageMetricsJsonPathValue `json:"values,omitempty"`
-}
-
-type MessageMetricsJsonPathDiscriminator struct {
-	Path   string   `json:"path"`
-	Values []string `json:"values"`
-}
-
-type MessageMetricsJsonPathValue = any
-
-type MessageMetricsJsonResource struct {
-	ContractsVersion string                         `json:"contractsVersion"`
-	Type             MessageMetricsJsonResourceType `json:"type"`
-}
-
-type MessageMetricsJsonResourceType string
-
-const (
-	MessageMetricsJsonResourceTypeCall    MessageMetricsJsonResourceType = "call"
-	MessageMetricsJsonResourceTypeMessage MessageMetricsJsonResourceType = "message"
-)
-
-type MessageMetricsPlatform string
-
-const (
-	MessageMetricsPlatformEmail            MessageMetricsPlatform = "email"
-	MessageMetricsPlatformImessage         MessageMetricsPlatform = "imessage"
-	MessageMetricsPlatformSms              MessageMetricsPlatform = "sms"
-	MessageMetricsPlatformTelegram         MessageMetricsPlatform = "telegram"
-	MessageMetricsPlatformVoice            MessageMetricsPlatform = "voice"
-	MessageMetricsPlatformWhatsapp         MessageMetricsPlatform = "whatsapp"
-	MessageMetricsPlatformWhatsappBusiness MessageMetricsPlatform = "whatsapp_business"
-)
-
-type MessageMetricsPlatformJsonPaths struct {
-	Name  MessageMetricsPlatform   `json:"name"`
-	Paths []MessageMetricsJsonPath `json:"paths"`
-}
-
-type MessageMetricsQueryColumn struct {
-	Name string `json:"name"`
-	Type string `json:"type"`
-}
-
-type MessageMetricsQueryStatistics struct {
-	BytesRead      float64 `json:"bytesRead"`
-	ElapsedSeconds float64 `json:"elapsedSeconds"`
-	RowsRead       float64 `json:"rowsRead"`
-}
-
-type MessageMetricsSqlCapabilities struct {
-	ArrayJoin         bool `json:"arrayJoin"`
-	Ctes              bool `json:"ctes"`
-	Joins             bool `json:"joins"`
-	Parameters        bool `json:"parameters"`
-	SelectWithoutFrom bool `json:"selectWithoutFrom"`
-	Subqueries        bool `json:"subqueries"`
-	Unions            bool `json:"unions"`
-}
-
-type MessageMetricsSqlColumn struct {
-	Description string                     `json:"description"`
-	Json        *MessageMetricsJsonCatalog `json:"json,omitempty"`
-	Name        string                     `json:"name"`
-	Type        string                     `json:"type"`
-}
-
-type MessageMetricsSqlLimits struct {
-	MaximumParameterValueBytes int64 `json:"maximumParameterValueBytes"`
-	MaximumParameters          int64 `json:"maximumParameters"`
-	MaximumSqlBytes            int64 `json:"maximumSqlBytes"`
-	MaximumTotalParameterBytes int64 `json:"maximumTotalParameterBytes"`
-}
-
-type MessageMetricsSqlTable struct {
-	Columns      []MessageMetricsSqlColumn  `json:"columns"`
-	CurrentState string                     `json:"currentState"`
-	Description  string                     `json:"description"`
-	Name         MessageMetricsSqlTableName `json:"name"`
-}
-
-type MessageMetricsSqlTableName string
-
-const (
-	MessageMetricsSqlTableNameMessageEvents MessageMetricsSqlTableName = "message_events"
-	MessageMetricsSqlTableNameCallEvents    MessageMetricsSqlTableName = "call_events"
-)
-
 type MessagePage struct {
 	// Unsupported platforms and records with unsupported data are omitted.
 	Items []PlatformMessage `json:"items"`
@@ -4036,22 +4464,6 @@ type MessagingUnavailableFailure struct {
 	Message string `json:"message"`
 }
 
-type MeteredUsage struct {
-	// Cost accrued so far.
-	AmountCents int64 `json:"amountCents"`
-	// Category slug, e.g. analytics or messaging.
-	Category            string           `json:"category"`
-	CategoryDisplayName Nullable[string] `json:"categoryDisplayName,omitzero"`
-	// ISO currency code.
-	Currency string `json:"currency"`
-	// Display name for this usage item.
-	DisplayName string `json:"displayName"`
-	// Metered thing, e.g. imessage_message.
-	MetricCode string `json:"metricCode"`
-	// Units consumed this period.
-	Units int64 `json:"units"`
-}
-
 type NumberCountry struct {
 	CallingCode string `json:"callingCode"`
 	CountryCode string `json:"countryCode"`
@@ -4130,6 +4542,7 @@ type OAuthGrantClient struct {
 	Name              *string                 `json:"name"`
 	PrivacyPolicyURL  *string                 `json:"privacyPolicyUrl"`
 	RedirectHost      *string                 `json:"redirectHost"`
+	RegisteredAt      *Timestamp              `json:"registeredAt"`
 	Source            *OAuthGrantClientSource `json:"source"`
 	TermsOfServiceURL *string                 `json:"termsOfServiceUrl"`
 	// True for Photon's own clients only. Any other name is the client's own claim: identify it by idHost, then redirectHost.
@@ -4456,6 +4869,24 @@ type Organization struct {
 	Version               string                             `json:"version"`
 }
 
+type OrganizationBillingAccount struct {
+	Agreement        *BillingEnterpriseAgreementTerms `json:"agreement"`
+	CollectionMethod BillingCollectionMethod          `json:"collectionMethod"`
+	// Organization this billing account belongs to.
+	OrganizationID      string                     `json:"organizationId"`
+	PurchaseEligibility BillingPurchaseEligibility `json:"purchaseEligibility"`
+	Standing            BillingStanding            `json:"standing"`
+	// The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights.
+	TimeZone *string `json:"timeZone"`
+}
+
+type OrganizationBillingCredit struct {
+	// Available credit balance in cents across credit notes, credit grants, and prepayments.
+	BalanceCents int64 `json:"balanceCents"`
+	// ISO 4217 uppercase currency code, e.g. USD.
+	Currency string `json:"currency"`
+}
+
 type OrganizationBillingInitialization string
 
 const (
@@ -4465,21 +4896,31 @@ const (
 	OrganizationBillingInitializationUnknown       OrganizationBillingInitialization = "unknown"
 )
 
+type OrganizationBillingPaymentMethod struct {
+	// True when a card is saved for the organization: its default payment method, or else the first one attached to it.
+	CardOnFile    bool                  `json:"cardOnFile"`
+	PaymentMethod *BillingPaymentMethod `json:"paymentMethod"`
+}
+
 type OrganizationBillingPeriod struct {
-	// ISO 4217 currency code.
+	// ISO 4217 uppercase currency code, e.g. USD.
 	Currency string `json:"currency"`
-	// What the period's invoice comes to if usage stops now and the units held are kept to the period's end: with tax, after discounts and credit.
+	// Projected period invoice total if usage stops now, including tax, discounts, and credit.
 	EstimatedTotalCents int64 `json:"estimatedTotalCents"`
-	// Last moment of the billing period, ISO 8601. Its invoice is drafted on the billing day after.
+	// Organization this open billing period belongs to.
+	OrganizationID string `json:"organizationId"`
+	// End of the current billing period.
 	PeriodEnd Timestamp `json:"periodEnd"`
-	// Start of the billing period, ISO 8601.
+	// Start of the current billing period.
 	PeriodStart Timestamp `json:"periodStart"`
-	// Bank transfers received beyond every open invoice. They pay the next invoice once it is issued.
+	// Unallocated bank-transfer funds that will apply to the next issued invoice.
 	TransferBalanceCents int64 `json:"transferBalanceCents"`
-	// Metered usage so far this period, across the organization and every project, before tax.
+	// Metered usage accrued so far this period across the organization and all projects, before tax.
 	UsageCents      int64  `json:"usageCents"`
 	UsageLimitCents *int64 `json:"usageLimitCents"`
 }
+
+type OrganizationBillingPreviewRequest = BillingOrganizationPreviewFixedChargeChange
 
 type OrganizationConnectionStatus struct {
 	Membership     OrganizationConnectionStatusMembership   `json:"membership"`
@@ -4509,10 +4950,6 @@ const (
 	OrganizationConnectionSyncStatusBlocked OrganizationConnectionSyncStatus = "blocked"
 )
 
-type OrganizationCreditSubject struct {
-	Type string `json:"type"`
-}
-
 type OrganizationInvitationRole string
 
 const (
@@ -4527,11 +4964,6 @@ const (
 	OrganizationInvitationStatusAccepted OrganizationInvitationStatus = "accepted"
 	OrganizationInvitationStatusRevoked  OrganizationInvitationStatus = "revoked"
 )
-
-type OrganizationInvoiceSubject struct {
-	OrganizationID string `json:"organizationId"`
-	Type           string `json:"type"`
-}
 
 type OrganizationMemberJoinedVia string
 
@@ -4577,19 +5009,29 @@ type OrganizationOauthClientRedirectUri string
 type OrganizationOauthClientRedirectUriInput string
 
 type OrganizationProfileInput struct {
-	Address      TenDlcBrandAddress    `json:"address"`
-	CompanyName  string                `json:"companyName"`
-	DisplayName  string                `json:"displayName"`
-	Ein          string                `json:"ein"`
-	Email        string                `json:"email"`
-	EntityType   TenDlcBrandEntityType `json:"entityType"`
-	FirstName    string                `json:"firstName"`
-	LastName     string                `json:"lastName"`
-	Phone        string                `json:"phone"`
-	SupportEmail string                `json:"supportEmail"`
-	Type         string                `json:"type"`
-	Vertical     TenDlcBrandVertical   `json:"vertical"`
-	Website      string                `json:"website"`
+	Address TenDlcBrandAddress `json:"address"`
+	// The company's legal name exactly as its IRS records for the EIN show it, including a suffix such as LLC or Inc.
+	CompanyName string `json:"companyName"`
+	// The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+	DisplayName string `json:"displayName"`
+	// The company's nine-digit US Employer Identification Number, with or without the hyphen, such as 12-3456789.
+	Ein string `json:"ein"`
+	// Contact email address for the brand, sent to the registry.
+	Email      string                `json:"email"`
+	EntityType TenDlcBrandEntityType `json:"entityType"`
+	// First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+	FirstName string `json:"firstName"`
+	// Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+	LastName string `json:"lastName"`
+	// The company's contact phone number in E.164 format, such as +14155550100. It doesn't have to be a number that sends the campaign's messages.
+	Phone string `json:"phone"`
+	// Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+	SupportEmail string `json:"supportEmail"`
+	// organization: a company with a US EIN.
+	Type     string              `json:"type"`
+	Vertical TenDlcBrandVertical `json:"vertical"`
+	// The company's public website, as an absolute http or https URL.
+	Website string `json:"website"`
 }
 
 type OrganizationSsoConfiguration struct {
@@ -4635,48 +5077,6 @@ const (
 	OrganizationSsoDomainStatePending  OrganizationSsoDomainState = "pending"
 	OrganizationSsoDomainStateFailed   OrganizationSsoDomainState = "failed"
 )
-
-type OrganizationSubscription struct {
-	// The plan's recurring base fee in whole cents.
-	BaseAmountCents int64      `json:"baseAmountCents"`
-	CancelsAt       *Timestamp `json:"cancelsAt"`
-	// ISO currency code.
-	Currency         string                                `json:"currency"`
-	CurrentPeriodEnd *Timestamp                            `json:"currentPeriodEnd"`
-	Entitlements     []OrganizationSubscriptionEntitlement `json:"entitlements"`
-	// Fixed charges defined by the organization's current plan. Quantity is the plan default.
-	FixedCharges      []FixedCharge                 `json:"fixedCharges"`
-	MinimumCommitment *BillingPlanMinimumCommitment `json:"minimumCommitment"`
-	// The organization's plan.
-	PlanCode string `json:"planCode"`
-	// The plan's customer-facing name, e.g. Messaging Pro.
-	PlanName string             `json:"planName"`
-	Status   SubscriptionStatus `json:"status"`
-}
-
-type OrganizationSubscriptionEntitlement struct {
-	// Feature gate key.
-	FeatureKey string `json:"featureKey"`
-	// Gate value as a string.
-	Value string `json:"value"`
-}
-
-type OrganizationSubscriptionTerms struct {
-	// ISO 8601.
-	CancelsAt *string `json:"cancelsAt"`
-	// The coupons in effect, oldest redemption first. A project's are its own; the organization's also carry those applied to the organization.
-	Coupons []SubscriptionCoupon `json:"coupons"`
-	// ISO 8601.
-	CurrentPeriodEnd string `json:"currentPeriodEnd"`
-	// ISO 8601.
-	CurrentPeriodStart string `json:"currentPeriodStart"`
-	// When the next invoice is issued: the second after the period ends, ISO 8601.
-	NextBillingAt       string               `json:"nextBillingAt"`
-	PaymentMode         PaymentMode          `json:"paymentMode"`
-	Plan                BillingPlan          `json:"plan"`
-	PlanSource          PlanSource           `json:"planSource"`
-	ScheduledPlanChange *ScheduledPlanChange `json:"scheduledPlanChange"`
-}
 
 type OtlpAnyValue struct{ Union }
 
@@ -4845,31 +5245,21 @@ type OtlpStatus struct {
 	Message *string `json:"message,omitempty"`
 }
 
-type PaymentMethod struct {
-	Brand        *string `json:"brand"`
-	ExpiresMonth *int64  `json:"expiresMonth"`
-	ExpiresYear  *int64  `json:"expiresYear"`
-	Last4        *string `json:"last4"`
-}
-
-type PaymentMode string
-
-const (
-	PaymentModeAutomatic PaymentMode = "automatic"
-	PaymentModeManual    PaymentMode = "manual"
-)
-
 type PendingBillingOperation struct {
-	Failure any                  `json:"failure"`
-	Kind    BillingOperationKind `json:"kind"`
-	// Stable handle for this provisioning action.
-	OperationID   string                `json:"operationId"`
-	PaymentAction *BillingPaymentAction `json:"paymentAction"`
-	ResolvedAt    any                   `json:"resolvedAt"`
-	Result        any                   `json:"result"`
+	CompletedAt any `json:"completedAt"`
+	// RFC 3339 date-time timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	Error     any       `json:"error"`
+	// Stable identifier for this billing operation (pho_bop_...).
+	ID         string                   `json:"id"`
+	Metadata   BillingOperationMetadata `json:"metadata"`
+	NextAction any                      `json:"nextAction"`
+	Response   any                      `json:"response"`
 	// Accepted and still executing. Poll the operation route.
-	Status      string  `json:"status"`
-	SubmittedAt *string `json:"submittedAt"`
+	Status string               `json:"status"`
+	Type   BillingOperationType `json:"type"`
+	// RFC 3339 date-time timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
 }
 
 type PhoneCarrier struct {
@@ -4879,13 +5269,6 @@ type PhoneCarrier struct {
 	Name              *string `json:"name,omitempty"`
 	NormalizedName    *string `json:"normalizedName,omitempty"`
 }
-
-type PlanSource string
-
-const (
-	PlanSourceCatalog  PlanSource = "catalog"
-	PlanSourceOverride PlanSource = "override"
-)
 
 type Platform string
 
@@ -5049,26 +5432,6 @@ type PollVoteContent struct {
 	Type            string           `json:"type"`
 }
 
-type PreviewOrganizationChangeRequest struct {
-	FixedCharge FixedChargeChange `json:"fixedCharge"`
-	// A promotion code the customer entered, previewed as the purchase redeems it, on an increase only: dueNow and upcomingInvoices are discounted by it. Needs billing:manage. A refused code fails the preview with PROMOTION_CODE_REJECTED, its reason as a refused purchase's failure detail.
-	PromotionCode *string `json:"promotionCode,omitempty"`
-}
-
-type PreviewOrganizationChangeResponse struct {
-	BalanceAfterCents *int64                 `json:"balanceAfterCents"`
-	Change            BillingChangeEffect    `json:"change"`
-	DueLater          BillingPreviewDeferred `json:"dueLater"`
-	DueNow            BillingPreviewInvoice  `json:"dueNow"`
-	NextCharge        *BillingNextCharge     `json:"nextCharge"`
-	// ISO 8601.
-	NextInvoiceAt *string `json:"nextInvoiceAt"`
-	// The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-	TimeZone string `json:"timeZone"`
-	// The invoices the subscription the change leaves issues in the following periods, assuming no later change: one, and another while a coupon with an end discounted the last, so the last listed is the price from then on. At most 24. For a change at the period end (a downgrade, or the held plan kept), the first is what the invoice due then bills for it.
-	UpcomingInvoices []BillingUpcomingInvoice `json:"upcomingInvoices"`
-}
-
 type PreviewOrganizationInvitationRequest struct {
 	// The invitation token from the link in the invitation email.
 	Token string `json:"token"`
@@ -5102,32 +5465,6 @@ const (
 	PreviewOrganizationInvitationResponseStatusPending  PreviewOrganizationInvitationResponseStatus = "pending"
 	PreviewOrganizationInvitationResponseStatusAccepted PreviewOrganizationInvitationResponseStatus = "accepted"
 )
-
-type PreviewProjectChangeRequest struct{ Union }
-
-// AsBillingPreviewFixedChargeChange decodes the value as BillingPreviewFixedChargeChange.
-func (u PreviewProjectChangeRequest) AsBillingPreviewFixedChargeChange() (BillingPreviewFixedChargeChange, error) {
-	return UnionAs[BillingPreviewFixedChargeChange](u.Union)
-}
-
-// AsBillingPreviewPlanChange decodes the value as BillingPreviewPlanChange.
-func (u PreviewProjectChangeRequest) AsBillingPreviewPlanChange() (BillingPreviewPlanChange, error) {
-	return UnionAs[BillingPreviewPlanChange](u.Union)
-}
-
-type PreviewProjectChangeResponse struct {
-	BalanceAfterCents *int64                 `json:"balanceAfterCents"`
-	Change            BillingChangeEffect    `json:"change"`
-	DueLater          BillingPreviewDeferred `json:"dueLater"`
-	DueNow            BillingPreviewInvoice  `json:"dueNow"`
-	NextCharge        *BillingNextCharge     `json:"nextCharge"`
-	// ISO 8601.
-	NextInvoiceAt *string `json:"nextInvoiceAt"`
-	// The IANA time zone the payer is billed in, e.g. America/Los_Angeles. Billing periods start and end at its midnights, so read their calendar dates in it.
-	TimeZone string `json:"timeZone"`
-	// The invoices the subscription the change leaves issues in the following periods, assuming no later change: one, and another while a coupon with an end discounted the last, so the last listed is the price from then on. At most 24. For a change at the period end (a downgrade, or the held plan kept), the first is what the invoice due then bills for it.
-	UpcomingInvoices []BillingUpcomingInvoice `json:"upcomingInvoices"`
-}
 
 type PreviousSecret struct {
 	// When the previous secret stops working.
@@ -5179,15 +5516,12 @@ type Project struct {
 	BillingInitialization *ProjectBillingInitialization `json:"billingInitialization,omitempty"`
 	CreatedAt             Timestamp                     `json:"createdAt"`
 	DeletedAt             *Timestamp                    `json:"deletedAt"`
+	ManagedBy             *string                       `json:"managedBy"`
 	Name                  string                        `json:"name"`
 	OrganizationID        string                        `json:"organizationId"`
 	ProjectID             string                        `json:"projectId"`
 	Slug                  string                        `json:"slug"`
 	UpdatedAt             Timestamp                     `json:"updatedAt"`
-}
-
-type ProjectApiKeyResponse struct {
-	APIKey ApiKey `json:"apiKey"`
 }
 
 type ProjectBillingInitialization string
@@ -5198,6 +5532,18 @@ const (
 	ProjectBillingInitializationCompleted     ProjectBillingInitialization = "completed"
 	ProjectBillingInitializationUnknown       ProjectBillingInitialization = "unknown"
 )
+
+type ProjectBillingPreviewRequest struct{ Union }
+
+// AsBillingProjectPreviewFixedChargeChange decodes the value as BillingProjectPreviewFixedChargeChange.
+func (u ProjectBillingPreviewRequest) AsBillingProjectPreviewFixedChargeChange() (BillingProjectPreviewFixedChargeChange, error) {
+	return UnionAs[BillingProjectPreviewFixedChargeChange](u.Union)
+}
+
+// AsBillingProjectPreviewPlanChange decodes the value as BillingProjectPreviewPlanChange.
+func (u ProjectBillingPreviewRequest) AsBillingProjectPreviewPlanChange() (BillingProjectPreviewPlanChange, error) {
+	return UnionAs[BillingProjectPreviewPlanChange](u.Union)
+}
 
 type ProjectClosureDomain string
 
@@ -5218,34 +5564,7 @@ type ProjectCount struct {
 	Count int64 `json:"count"`
 }
 
-type ProjectCreditSubject struct {
-	ProjectID string `json:"projectId"`
-	Type      string `json:"type"`
-}
-
-type ProjectHeldPlan struct {
-	// The plan's recurring base fee in whole cents.
-	BaseAmountCents int64 `json:"baseAmountCents"`
-	// Category slug, e.g. analytics or messaging.
-	Category            string           `json:"category"`
-	CategoryDisplayName Nullable[string] `json:"categoryDisplayName,omitzero"`
-	// ISO currency code.
-	Currency          string                        `json:"currency"`
-	MinimumCommitment *BillingPlanMinimumCommitment `json:"minimumCommitment"`
-	// This category's plan.
-	PlanCode string `json:"planCode"`
-	// The plan's customer-facing name, e.g. Messaging Pro.
-	PlanName        string             `json:"planName"`
-	Status          SubscriptionStatus `json:"status"`
-	TierDisplayName *string            `json:"tierDisplayName"`
-}
-
 type ProjectId string
-
-type ProjectInvoiceSubject struct {
-	ProjectID string `json:"projectId"`
-	Type      string `json:"type"`
-}
 
 type ProjectPage struct {
 	// Pass as pageToken to read the next page. Omitted on the last page.
@@ -5265,36 +5584,6 @@ func (u ProjectPlatformSettings) AsDedicatedProjectPlatformSettings() (Dedicated
 	return UnionAs[DedicatedProjectPlatformSettings](u.Union)
 }
 
-type ProjectSubscription struct {
-	// The plan's recurring base fee in whole cents.
-	BaseAmountCents int64   `json:"baseAmountCents"`
-	CancelsAt       *string `json:"cancelsAt"`
-	// Category slug, e.g. analytics or messaging.
-	Category            string           `json:"category"`
-	CategoryDisplayName Nullable[string] `json:"categoryDisplayName,omitzero"`
-	// ISO currency code.
-	Currency         string  `json:"currency"`
-	CurrentPeriodEnd *string `json:"currentPeriodEnd"`
-	// Feature gates granted by this category's plan.
-	Entitlements []ProjectSubscriptionEntitlement `json:"entitlements"`
-	// Fixed charges defined by this category's current plan. Quantity is the plan default.
-	FixedCharges      []FixedCharge                 `json:"fixedCharges"`
-	MinimumCommitment *BillingPlanMinimumCommitment `json:"minimumCommitment"`
-	// This category's plan.
-	PlanCode string `json:"planCode"`
-	// The plan's customer-facing name, e.g. Messaging Pro.
-	PlanName        string             `json:"planName"`
-	Status          SubscriptionStatus `json:"status"`
-	TierDisplayName *string            `json:"tierDisplayName"`
-}
-
-type ProjectSubscriptionEntitlement struct {
-	// Feature gate key, e.g. imessage_shared_lines.max_user_assignments.
-	FeatureKey string `json:"featureKey"`
-	// Gate value as a string.
-	Value string `json:"value"`
-}
-
 type ProvisionImessageDedicatedLineRequest struct {
 	// A promotion code to apply to this line's charge. Billing takes a fixed amount off the charge. The code is checked and claimed when the request is accepted, even if the line has to wait for inventory: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing, and one accepted still applies if it later expires. A purchase that ends without a line gives the code back. Part of the request's identity: repeating the Idempotency-Key with a different code, or none, is refused.
 	PromotionCode *string `json:"promotionCode,omitempty"`
@@ -5305,13 +5594,6 @@ type ProvisionWhatsappDedicatedLineRequest struct {
 	PromotionCode *string `json:"promotionCode,omitempty"`
 }
 
-type PurchaseRefusal string
-
-const (
-	PurchaseRefusalPaymentMethodRequired PurchaseRefusal = "payment_method_required"
-	PurchaseRefusalBillingNotReady       PurchaseRefusal = "billing_not_ready"
-)
-
 type PurchaseSmsNumberRequest struct {
 	// The three-digit area code to buy the number in, such as `415`. It must be one `GET /v1/projects/{projectId}/platforms/sms/numbers/area-codes` lists. Omit it to take a number in any area code.
 	AreaCode *string `json:"areaCode,omitempty"`
@@ -5321,10 +5603,16 @@ type PurchaseSmsNumberRequest struct {
 	PromotionCode *string `json:"promotionCode,omitempty"`
 }
 
-type QueryMessageMetricsResponse struct {
-	Columns    []MessageMetricsQueryColumn   `json:"columns"`
-	Rows       [][]any                       `json:"rows"`
-	Statistics MessageMetricsQueryStatistics `json:"statistics"`
+type QueryDeveloperOtelResponse struct {
+	Columns    []ClickHouseSqlQueryColumn   `json:"columns"`
+	Rows       [][]any                      `json:"rows"`
+	Statistics ClickHouseSqlQueryStatistics `json:"statistics"`
+}
+
+type QueryEventsResponse struct {
+	Columns    []EventQueryColumn   `json:"columns"`
+	Rows       [][]any              `json:"rows"`
+	Statistics EventQueryStatistics `json:"statistics"`
 }
 
 type ReactionContent struct {
@@ -5534,6 +5822,23 @@ type ReplaceVoiceProfileInboundRequest struct {
 	ExpectedVersion int64 `json:"expectedVersion"`
 }
 
+type RequiresActionBillingOperation struct {
+	CompletedAt any `json:"completedAt"`
+	// RFC 3339 date-time timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	Error     any       `json:"error"`
+	// Stable identifier for this billing operation (pho_bop_...).
+	ID         string                     `json:"id"`
+	Metadata   BillingOperationMetadata   `json:"metadata"`
+	NextAction BillingOperationNextAction `json:"nextAction"`
+	Response   any                        `json:"response"`
+	// Waiting for customer payment authentication (e.g. 3DS). Follow nextAction before expiresAt, then continue polling.
+	Status string               `json:"status"`
+	Type   BillingOperationType `json:"type"`
+	// RFC 3339 date-time timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
 type ResendOrganizationInvitationResponse struct {
 	AcceptedAt          *Timestamp                   `json:"acceptedAt"`
 	AcceptedByAccountID *string                      `json:"acceptedByAccountId"`
@@ -5595,8 +5900,8 @@ const (
 )
 
 type ResubmitTenDlcCampaignRequest struct {
+	// Why the campaign should be reviewed again, sent to the registry with the resubmission. Required when the content hasn't changed since the rejected submission. Otherwise it defaults to a note that lists the changed fields.
 	AppealReason *string `json:"appealReason,omitempty"`
-	Etag         string  `json:"etag"`
 }
 
 type ResubmitTenDlcCampaignResponse struct{ Union }
@@ -5606,9 +5911,9 @@ func (u ResubmitTenDlcCampaignResponse) AsTenDlcCampaignPending() (TenDlcCampaig
 	return UnionAs[TenDlcCampaignPending](u.Union)
 }
 
-// AsTenDlcCampaignStarted decodes the value as TenDlcCampaignStarted.
-func (u ResubmitTenDlcCampaignResponse) AsTenDlcCampaignStarted() (TenDlcCampaignStarted, error) {
-	return UnionAs[TenDlcCampaignStarted](u.Union)
+// AsTenDlcCampaign decodes the value as TenDlcCampaign.
+func (u ResubmitTenDlcCampaignResponse) AsTenDlcCampaign() (TenDlcCampaign, error) {
+	return UnionAs[TenDlcCampaign](u.Union)
 }
 
 type RetryWebhookDeliveryRequest struct {
@@ -5709,12 +6014,6 @@ type RotateWebhookSigningSecretResponse struct {
 	SigningSecret           *string    `json:"signingSecret"`
 }
 
-type ScheduledPlanChange struct {
-	// ISO 8601.
-	EffectiveAt string `json:"effectiveAt"`
-	PlanCode    string `json:"planCode"`
-}
-
 type SelectableWebhookApiVersion struct {
 	Retirement *WebhookApiVersionRetirement      `json:"retirement"`
 	Selectable bool                              `json:"selectable"`
@@ -5748,10 +6047,6 @@ type SelectedOAuthGrantProjectScope struct {
 	Mode string `json:"mode"`
 	// Projects of the organization the application may reach.
 	ProjectIds []string `json:"projectIds"`
-}
-
-type SelfServeBillingAgreement struct {
-	Kind string `json:"kind"`
 }
 
 // Text shown with the attachment. Accepted on: telegram.
@@ -6147,6 +6442,11 @@ const (
 	ServiceIdentityStatusActive   ServiceIdentityStatus = "active"
 	ServiceIdentityStatusDisabled ServiceIdentityStatus = "disabled"
 )
+
+type SetOrganizationBillingContactRequest struct {
+	// Ordered list of billing email recipients (up to 3). An empty list restores the default, the organization's Owner.
+	Recipients []BillingContactRecipientInput `json:"recipients"`
+}
 
 type SetSpaceTypingConstraint struct {
 	Content SpaceTypingUpdateContent `json:"content"`
@@ -6646,15 +6946,22 @@ type SmsUserSnapshot struct {
 }
 
 type SoleProprietorProfileInput struct {
-	Address      TenDlcBrandAddress  `json:"address"`
-	DisplayName  string              `json:"displayName"`
-	Email        string              `json:"email"`
-	FirstName    string              `json:"firstName"`
-	LastName     string              `json:"lastName"`
-	Phone        string              `json:"phone"`
-	SupportEmail string              `json:"supportEmail"`
-	Type         string              `json:"type"`
-	Vertical     TenDlcBrandVertical `json:"vertical"`
+	Address TenDlcBrandAddress `json:"address"`
+	// The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+	DisplayName string `json:"displayName"`
+	// Contact email address for the brand, sent to the registry.
+	Email string `json:"email"`
+	// First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+	FirstName string `json:"firstName"`
+	// Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+	LastName string `json:"lastName"`
+	// The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+	Phone string `json:"phone"`
+	// Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+	SupportEmail string `json:"supportEmail"`
+	// sole_proprietor: an individual without an EIN, verified by a code texted to phone.
+	Type     string              `json:"type"`
+	Vertical TenDlcBrandVertical `json:"vertical"`
 }
 
 type SortOrder string
@@ -6869,64 +7176,22 @@ type SubscribeSsoResponse struct {
 	Accepted bool `json:"accepted"`
 }
 
-// A coupon discounting the subscription now, as a Stripe Discount.
-type SubscriptionCoupon struct {
-	AmountCents *int64           `json:"amountCents"`
-	AppliesTo   *CouponAppliesTo `json:"appliesTo"`
-	CouponCode  string           `json:"couponCode"`
-	Currency    *string          `json:"currency"`
-	Duration    CouponDuration   `json:"duration"`
-	// ISO 8601.
-	EndsAt *string `json:"endsAt"`
-	Name   string  `json:"name"`
-	// Applied to the paying organization rather than one project: it discounts every subscription the organization pays for, and a fixed amount is one allowance shared across them.
-	OrganizationWide bool    `json:"organizationWide"`
-	PromotionCode    *string `json:"promotionCode"`
-	Rate             *string `json:"rate"`
-}
-
-// State of one category's subscription: the payer's dunning stage while it holds one. Dunning is organization-level, so the stage applies to every category at once, and paying clears it. Entitlements are unaffected at every stage; viewing, paying and releasing resources stay available. Only categories that hold a subscription appear at all; a cancelled category is absent rather than listed as terminated.
-type SubscriptionStatus string
-
-const (
-	SubscriptionStatusActive     SubscriptionStatus = "active"
-	SubscriptionStatusPastDue    SubscriptionStatus = "past_due"
-	SubscriptionStatusRestricted SubscriptionStatus = "restricted"
-	SubscriptionStatusSuspended  SubscriptionStatus = "suspended"
-	SubscriptionStatusTerminated SubscriptionStatus = "terminated"
-)
-
-// What one subscription is billed on now. plan is the plan as this subscription has it: its own prices when overridden, each fixed charge at the subscription's price and quantity, and entitlements resolved with overrides.
-type SubscriptionTerms struct {
-	// ISO 8601.
-	CancelsAt *string `json:"cancelsAt"`
-	// Category slug, e.g. analytics or messaging.
-	Category string `json:"category"`
-	// The coupons in effect, oldest redemption first. A project's are its own; the organization's also carry those applied to the organization.
-	Coupons []SubscriptionCoupon `json:"coupons"`
-	// ISO 8601.
-	CurrentPeriodEnd string `json:"currentPeriodEnd"`
-	// ISO 8601.
-	CurrentPeriodStart string `json:"currentPeriodStart"`
-	// When the next invoice is issued: the second after the period ends, ISO 8601.
-	NextBillingAt       string               `json:"nextBillingAt"`
-	PaymentMode         PaymentMode          `json:"paymentMode"`
-	Plan                BillingPlan          `json:"plan"`
-	PlanSource          PlanSource           `json:"planSource"`
-	ScheduledPlanChange *ScheduledPlanChange `json:"scheduledPlanChange"`
-}
-
 type SucceededBillingOperation struct {
-	Failure any                  `json:"failure"`
-	Kind    BillingOperationKind `json:"kind"`
-	// Stable handle for this provisioning action.
-	OperationID   string                 `json:"operationId"`
-	PaymentAction any                    `json:"paymentAction"`
-	ResolvedAt    *string                `json:"resolvedAt"`
-	Result        BillingOperationResult `json:"result"`
-	// Terminal. The result is authoritative.
-	Status      string  `json:"status"`
-	SubmittedAt *string `json:"submittedAt"`
+	// RFC 3339 date-time timestamp.
+	CompletedAt Timestamp `json:"completedAt"`
+	// RFC 3339 date-time timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	Error     any       `json:"error"`
+	// Stable identifier for this billing operation (pho_bop_...).
+	ID         string                   `json:"id"`
+	Metadata   BillingOperationMetadata `json:"metadata"`
+	NextAction any                      `json:"nextAction"`
+	Response   BillingOperationResult   `json:"response"`
+	// Terminal. The change has applied or been scheduled.
+	Status string               `json:"status"`
+	Type   BillingOperationType `json:"type"`
+	// RFC 3339 date-time timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
 }
 
 type SupportedPlatform struct {
@@ -7151,20 +7416,26 @@ type TenDlcBrand struct {
 	UpdatedAt      Timestamp                  `json:"updatedAt"`
 }
 
+// A US physical address. Registration takes the one official records show for the company, or for the individual for a sole proprietor. A PO box may fail identity verification.
 type TenDlcBrandAddress struct {
-	City       string `json:"city"`
+	// City of the address.
+	City string `json:"city"`
+	// Five-digit US ZIP code of the address.
 	PostalCode string `json:"postalCode"`
-	State      string `json:"state"`
-	Street     string `json:"street"`
+	// Two-letter US postal code of the state, such as CA or DC.
+	State string `json:"state"`
+	// Street number and street name of the address.
+	Street string `json:"street"`
 }
 
 type TenDlcBrandCapabilities struct {
 	// Whether a PATCH would now be accepted to fix and resubmit a registration that was not accepted.
 	CanResubmit bool `json:"canResubmit"`
-	// The updateMask paths such a PATCH accepts for this profile type. Empty unless canResubmit.
+	// The brand fields a PATCH may change for this profile type, as paths such as profile.address. Empty unless canResubmit.
 	EditableFields []string `json:"editableFields"`
 }
 
+// The company's legal form: private_profit for a privately held for-profit company, non_profit for a registered nonprofit.
 type TenDlcBrandEntityType string
 
 const (
@@ -7173,7 +7444,7 @@ const (
 )
 
 type TenDlcBrandFailureReason struct {
-	// The updateMask paths this reason points at. Empty when it names no single field.
+	// The brand fields this reason points at, as paths such as profile.address. Empty when it names no single field.
 	Fields []string `json:"fields"`
 	// Why the registration was not accepted.
 	Message string `json:"message"`
@@ -7225,6 +7496,7 @@ func (u TenDlcBrandProfile) AsTenDlcBrandProfileSoleProprietor() (TenDlcBrandPro
 	return UnionAs[TenDlcBrandProfileSoleProprietor](u.Union)
 }
 
+// The brand's registration profile. type selects it: organization for a company with a US EIN, sole_proprietor for an individual without one.
 type TenDlcBrandProfileInput struct{ Union }
 
 // AsOrganizationProfileInput decodes the value as OrganizationProfileInput.
@@ -7238,27 +7510,36 @@ func (u TenDlcBrandProfileInput) AsSoleProprietorProfileInput() (SoleProprietorP
 }
 
 type TenDlcBrandProfileOrganization struct {
-	Address      TenDlcBrandAddress    `json:"address"`
-	CompanyName  string                `json:"companyName"`
-	DisplayName  string                `json:"displayName"`
-	EinLast4     string                `json:"einLast4"`
-	Email        string                `json:"email"`
-	EntityType   TenDlcBrandEntityType `json:"entityType"`
-	FirstName    string                `json:"firstName"`
-	LastName     string                `json:"lastName"`
-	PhoneLast4   string                `json:"phoneLast4"`
-	SupportEmail string                `json:"supportEmail"`
-	Type         string                `json:"type"`
-	Vertical     TenDlcBrandVertical   `json:"vertical"`
-	Website      string                `json:"website"`
+	Address     TenDlcBrandAddress `json:"address"`
+	CompanyName string             `json:"companyName"`
+	DisplayName string             `json:"displayName"`
+	// Write-only: the EIN sent when the brand is registered or corrected. Responses never include it; einLast4 shows its last four digits.
+	Ein *string `json:"ein,omitempty"`
+	// The last four digits of the company's EIN.
+	EinLast4   string                `json:"einLast4"`
+	Email      string                `json:"email"`
+	EntityType TenDlcBrandEntityType `json:"entityType"`
+	FirstName  string                `json:"firstName"`
+	LastName   string                `json:"lastName"`
+	// Write-only: the phone number sent when the brand is registered or corrected. Responses never include it; phoneLast4 shows its last four digits.
+	Phone *string `json:"phone,omitempty"`
+	// The last four digits of the brand's phone number.
+	PhoneLast4   string              `json:"phoneLast4"`
+	SupportEmail string              `json:"supportEmail"`
+	Type         string              `json:"type"`
+	Vertical     TenDlcBrandVertical `json:"vertical"`
+	Website      string              `json:"website"`
 }
 
 type TenDlcBrandProfileSoleProprietor struct {
-	Address      TenDlcBrandAddress  `json:"address"`
-	DisplayName  string              `json:"displayName"`
-	Email        string              `json:"email"`
-	FirstName    string              `json:"firstName"`
-	LastName     string              `json:"lastName"`
+	Address     TenDlcBrandAddress `json:"address"`
+	DisplayName string             `json:"displayName"`
+	Email       string             `json:"email"`
+	FirstName   string             `json:"firstName"`
+	LastName    string             `json:"lastName"`
+	// Write-only: the phone number sent when the brand is registered or corrected. Responses never include it; phoneLast4 shows its last four digits.
+	Phone *string `json:"phone,omitempty"`
+	// The last four digits of the brand's phone number.
 	PhoneLast4   string              `json:"phoneLast4"`
 	SupportEmail string              `json:"supportEmail"`
 	Type         string              `json:"type"`
@@ -7277,6 +7558,38 @@ const (
 	TenDlcBrandStatusManualReview   TenDlcBrandStatus = "manual_review"
 )
 
+type TenDlcBrandSummary struct {
+	CreatedAt Timestamp                 `json:"createdAt"`
+	ID        string                    `json:"id"`
+	Profile   TenDlcBrandSummaryProfile `json:"profile"`
+	Status    TenDlcBrandStatus         `json:"status"`
+	UpdatedAt Timestamp                 `json:"updatedAt"`
+}
+
+type TenDlcBrandSummaryProfile struct{ Union }
+
+// AsTenDlcBrandSummaryProfileOrganization decodes the value as TenDlcBrandSummaryProfileOrganization.
+func (u TenDlcBrandSummaryProfile) AsTenDlcBrandSummaryProfileOrganization() (TenDlcBrandSummaryProfileOrganization, error) {
+	return UnionAs[TenDlcBrandSummaryProfileOrganization](u.Union)
+}
+
+// AsTenDlcBrandSummaryProfileSoleProprietor decodes the value as TenDlcBrandSummaryProfileSoleProprietor.
+func (u TenDlcBrandSummaryProfile) AsTenDlcBrandSummaryProfileSoleProprietor() (TenDlcBrandSummaryProfileSoleProprietor, error) {
+	return UnionAs[TenDlcBrandSummaryProfileSoleProprietor](u.Union)
+}
+
+type TenDlcBrandSummaryProfileOrganization struct {
+	DisplayName string                `json:"displayName"`
+	EntityType  TenDlcBrandEntityType `json:"entityType"`
+	Type        string                `json:"type"`
+}
+
+type TenDlcBrandSummaryProfileSoleProprietor struct {
+	DisplayName string `json:"displayName"`
+	Type        string `json:"type"`
+}
+
+// The industry that best describes the brand's business.
 type TenDlcBrandVertical string
 
 const (
@@ -7311,7 +7624,7 @@ type TenDlcCampaign struct {
 	CreatedAt            Timestamp                  `json:"createdAt"`
 	CurrentStep          *TenDlcCampaignCurrentStep `json:"currentStep"`
 	Description          string                     `json:"description"`
-	EmbeddedLinkSample   *string                    `json:"embeddedLinkSample,omitempty"`
+	EmbeddedLinkSample   *string                    `json:"embeddedLinkSample"`
 	EmbeddedLinks        bool                       `json:"embeddedLinks"`
 	EmbeddedPhoneNumbers bool                       `json:"embeddedPhoneNumbers"`
 	Etag                 string                     `json:"etag"`
@@ -7375,10 +7688,6 @@ type TenDlcCampaignPending struct {
 	Status            string `json:"status"`
 }
 
-type TenDlcCampaignStarted struct {
-	Campaign TenDlcCampaign `json:"campaign"`
-}
-
 // Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
 type TenDlcCampaignStatus string
 
@@ -7415,18 +7724,6 @@ const (
 	TenDlcCampaignUseCaseSECURITYALERT             TenDlcCampaignUseCase = "SECURITY_ALERT"
 )
 
-type TerminalBillingOperation struct{ Union }
-
-// AsSucceededBillingOperation decodes the value as SucceededBillingOperation.
-func (u TerminalBillingOperation) AsSucceededBillingOperation() (SucceededBillingOperation, error) {
-	return UnionAs[SucceededBillingOperation](u.Union)
-}
-
-// AsFailedBillingOperation decodes the value as FailedBillingOperation.
-func (u TerminalBillingOperation) AsFailedBillingOperation() (FailedBillingOperation, error) {
-	return UnionAs[FailedBillingOperation](u.Union)
-}
-
 type TextContent struct {
 	Format   string           `json:"format"`
 	Metadata *ContentMetadata `json:"metadata,omitempty"`
@@ -7454,24 +7751,17 @@ type TransferOrganizationOwnershipResponse struct {
 	PreviousOwner       OrganizationMembership `json:"previousOwner"`
 }
 
-type TriggerTenDlcBrandOtpResponse struct {
-	Data TenDlcBrandOtp `json:"data"`
-}
-
 type UnavailableProjectSlug struct {
-	Available  bool                         `json:"available"`
-	Reason     UnavailableProjectSlugReason `json:"reason"`
-	Slug       string                       `json:"slug"`
-	Suggestion *string                      `json:"suggestion,omitempty"`
+	Available bool                         `json:"available"`
+	Reason    UnavailableProjectSlugReason `json:"reason"`
+	Slug      string                       `json:"slug"`
 }
 
 type UnavailableProjectSlugReason string
 
 const (
 	UnavailableProjectSlugReasonReserved UnavailableProjectSlugReason = "reserved"
-	UnavailableProjectSlugReasonRetired  UnavailableProjectSlugReason = "retired"
 	UnavailableProjectSlugReasonTaken    UnavailableProjectSlugReason = "taken"
-	UnavailableProjectSlugReasonTooShort UnavailableProjectSlugReason = "too_short"
 )
 
 type UnknownMessage struct{ Union }
@@ -7572,6 +7862,20 @@ type UpdateOAuthGrantRequest struct {
 	ProjectScope OAuthGrantProjectScope `json:"projectScope"`
 }
 
+// Partial update for organization billing details: at least one field. Omitted fields remain unchanged; null or empty string clears a field.
+type UpdateOrganizationBillingDetailsRequest struct {
+	AddressLine1            Nullable[string] `json:"addressLine1,omitzero"`
+	AddressLine2            Nullable[string] `json:"addressLine2,omitzero"`
+	City                    Nullable[string] `json:"city,omitzero"`
+	ContactName             Nullable[string] `json:"contactName,omitzero"`
+	Country                 Nullable[string] `json:"country,omitzero"`
+	LegalName               Nullable[string] `json:"legalName,omitzero"`
+	LegalNumber             Nullable[string] `json:"legalNumber,omitzero"`
+	State                   Nullable[string] `json:"state,omitzero"`
+	TaxIdentificationNumber Nullable[string] `json:"taxIdentificationNumber,omitzero"`
+	Zipcode                 Nullable[string] `json:"zipcode,omitzero"`
+}
+
 type UpdateOrganizationMemberRoleRequest struct {
 	// The current version of the membership this changes, from listOrganizationMembers: the member's, or your own when leaving. A stale version returns 409.
 	ExpectedVersion string                                  `json:"expectedVersion"`
@@ -7649,6 +7953,8 @@ type UpdateOrganizationSsoPolicyRequest struct {
 }
 
 type UpdateProjectApiKeyRequest struct {
+	// Label for the key, 1 to 128 characters after trimming. It doesn't have to be unique.
+	Name *string `json:"name,omitempty"`
 	// What the key may do: one or more permissions from the list, where order and repeats don't matter. An update sends the complete new list, never a change to apply to the old one.
 	Permissions []ApiKeyPermission `json:"permissions,omitempty"`
 }
@@ -7656,6 +7962,8 @@ type UpdateProjectApiKeyRequest struct {
 type UpdateProjectRequest struct {
 	// Display name, 1 to 256 characters after trimming.
 	Name *string `json:"name,omitempty"`
+	// Project's globally unique handle: 3 to 63 lowercase letters, digits and single hyphens, with no hyphen at either end. Optional on create: when omitted, it is derived from name, with a short suffix when that is taken. When sent, it is stored exactly as sent, never rewritten; a reserved slug returns 400 INVALID_ARGUMENT, and one another live project holds returns 409 SLUG_TAKEN. It can be changed later; the old slug is freed at once and does not redirect, and a deleted project's slug is freed too.
+	Slug *string `json:"slug,omitempty"`
 }
 
 type UpdateServiceIdentityRequest struct {
@@ -7683,131 +7991,110 @@ type UpdateServiceIdentityResponse struct {
 	Version                string                `json:"version"`
 }
 
-type UpdateTenDlcBrandRequest struct{ Union }
-
-// AsUpdateTenDlcBrandRequestReplaceInput decodes the value as UpdateTenDlcBrandRequestReplaceInput.
-func (u UpdateTenDlcBrandRequest) AsUpdateTenDlcBrandRequestReplaceInput() (UpdateTenDlcBrandRequestReplaceInput, error) {
-	return UnionAs[UpdateTenDlcBrandRequestReplaceInput](u.Union)
+type UpdateTenDlcBrandRequest struct {
+	Profile *UpdateTenDlcBrandRequestProfileInput `json:"profile,omitempty"`
 }
 
-// AsUpdateTenDlcBrandRequestPartialInput decodes the value as UpdateTenDlcBrandRequestPartialInput.
-func (u UpdateTenDlcBrandRequest) AsUpdateTenDlcBrandRequestPartialInput() (UpdateTenDlcBrandRequestPartialInput, error) {
-	return UnionAs[UpdateTenDlcBrandRequestPartialInput](u.Union)
+// The address fields to change. Fields it omits keep their current values.
+type UpdateTenDlcBrandRequestAddress struct {
+	// City of the address.
+	City *string `json:"city,omitempty"`
+	// Five-digit US ZIP code of the address.
+	PostalCode *string `json:"postalCode,omitempty"`
+	// Two-letter US postal code of the state, such as CA or DC.
+	State *string `json:"state,omitempty"`
+	// Street number and street name of the address.
+	Street *string `json:"street,omitempty"`
 }
 
-type UpdateTenDlcBrandRequestPartialInput struct {
-	Profile    UpdateTenDlcBrandRequestPartialProfileInput     `json:"profile"`
-	UpdateMask []UpdateTenDlcBrandRequestPartialUpdateMaskItem `json:"updateMask"`
+// The profile fields to change, with type set to the brand's profile type. Fields it omits keep their current values, and address merges field by field.
+type UpdateTenDlcBrandRequestProfileInput struct{ Union }
+
+// AsUpdateTenDlcBrandRequestProfileOrganizationInput decodes the value as UpdateTenDlcBrandRequestProfileOrganizationInput.
+func (u UpdateTenDlcBrandRequestProfileInput) AsUpdateTenDlcBrandRequestProfileOrganizationInput() (UpdateTenDlcBrandRequestProfileOrganizationInput, error) {
+	return UnionAs[UpdateTenDlcBrandRequestProfileOrganizationInput](u.Union)
 }
 
-type UpdateTenDlcBrandRequestPartialProfileInput struct{ Union }
-
-// AsUpdateTenDlcBrandRequestPartialProfileOrganizationInput decodes the value as UpdateTenDlcBrandRequestPartialProfileOrganizationInput.
-func (u UpdateTenDlcBrandRequestPartialProfileInput) AsUpdateTenDlcBrandRequestPartialProfileOrganizationInput() (UpdateTenDlcBrandRequestPartialProfileOrganizationInput, error) {
-	return UnionAs[UpdateTenDlcBrandRequestPartialProfileOrganizationInput](u.Union)
+// AsUpdateTenDlcBrandRequestProfileSoleProprietorInput decodes the value as UpdateTenDlcBrandRequestProfileSoleProprietorInput.
+func (u UpdateTenDlcBrandRequestProfileInput) AsUpdateTenDlcBrandRequestProfileSoleProprietorInput() (UpdateTenDlcBrandRequestProfileSoleProprietorInput, error) {
+	return UnionAs[UpdateTenDlcBrandRequestProfileSoleProprietorInput](u.Union)
 }
 
-// AsUpdateTenDlcBrandRequestPartialProfileSoleProprietorInput decodes the value as UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput.
-func (u UpdateTenDlcBrandRequestPartialProfileInput) AsUpdateTenDlcBrandRequestPartialProfileSoleProprietorInput() (UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput, error) {
-	return UnionAs[UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput](u.Union)
+type UpdateTenDlcBrandRequestProfileOrganizationInput struct {
+	Address *UpdateTenDlcBrandRequestAddress `json:"address,omitempty"`
+	// The company's legal name exactly as its IRS records for the EIN show it, including a suffix such as LLC or Inc.
+	CompanyName *string `json:"companyName,omitempty"`
+	// The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+	DisplayName *string `json:"displayName,omitempty"`
+	// The company's nine-digit US Employer Identification Number, with or without the hyphen, such as 12-3456789.
+	Ein *string `json:"ein,omitempty"`
+	// Contact email address for the brand, sent to the registry.
+	Email      *string                `json:"email,omitempty"`
+	EntityType *TenDlcBrandEntityType `json:"entityType,omitempty"`
+	// First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+	FirstName *string `json:"firstName,omitempty"`
+	// Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+	LastName *string `json:"lastName,omitempty"`
+	// The company's contact phone number in E.164 format, such as +14155550100. It doesn't have to be a number that sends the campaign's messages.
+	Phone *string `json:"phone,omitempty"`
+	// Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+	SupportEmail *string `json:"supportEmail,omitempty"`
+	// organization. It must match the brand's profile type, which can't change.
+	Type     string               `json:"type"`
+	Vertical *TenDlcBrandVertical `json:"vertical,omitempty"`
+	// The company's public website, as an absolute http or https URL.
+	Website *string `json:"website,omitempty"`
 }
 
-type UpdateTenDlcBrandRequestPartialProfileOrganizationInput struct {
-	Address      *TenDlcBrandAddress    `json:"address,omitempty"`
-	CompanyName  *string                `json:"companyName,omitempty"`
-	DisplayName  *string                `json:"displayName,omitempty"`
-	Ein          *string                `json:"ein,omitempty"`
-	Email        *string                `json:"email,omitempty"`
-	EntityType   *TenDlcBrandEntityType `json:"entityType,omitempty"`
-	FirstName    *string                `json:"firstName,omitempty"`
-	LastName     *string                `json:"lastName,omitempty"`
-	Phone        *string                `json:"phone,omitempty"`
-	SupportEmail *string                `json:"supportEmail,omitempty"`
-	Type         string                 `json:"type"`
-	Vertical     *TenDlcBrandVertical   `json:"vertical,omitempty"`
-	Website      *string                `json:"website,omitempty"`
-}
-
-type UpdateTenDlcBrandRequestPartialProfileSoleProprietorInput struct {
-	Address      *TenDlcBrandAddress  `json:"address,omitempty"`
-	DisplayName  *string              `json:"displayName,omitempty"`
-	Email        *string              `json:"email,omitempty"`
-	FirstName    *string              `json:"firstName,omitempty"`
-	LastName     *string              `json:"lastName,omitempty"`
-	Phone        *string              `json:"phone,omitempty"`
-	SupportEmail *string              `json:"supportEmail,omitempty"`
-	Type         string               `json:"type"`
-	Vertical     *TenDlcBrandVertical `json:"vertical,omitempty"`
-}
-
-type UpdateTenDlcBrandRequestPartialUpdateMaskItem string
-
-const (
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileAddress      UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.address"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileCompanyName  UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.companyName"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileDisplayName  UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.displayName"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileEin          UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.ein"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileEmail        UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.email"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileEntityType   UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.entityType"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileFirstName    UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.firstName"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileLastName     UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.lastName"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfilePhone        UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.phone"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileSupportEmail UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.supportEmail"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileVertical     UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.vertical"
-	UpdateTenDlcBrandRequestPartialUpdateMaskItemProfileWebsite      UpdateTenDlcBrandRequestPartialUpdateMaskItem = "profile.website"
-)
-
-type UpdateTenDlcBrandRequestReplaceInput struct {
-	Profile    TenDlcBrandProfileInput `json:"profile"`
-	UpdateMask []any                   `json:"updateMask"`
-}
-
-type UpdateTenDlcBrandResponse struct {
-	Data TenDlcBrand `json:"data"`
+type UpdateTenDlcBrandRequestProfileSoleProprietorInput struct {
+	Address *UpdateTenDlcBrandRequestAddress `json:"address,omitempty"`
+	// The name recipients know the brand by, such as a trade or DBA name. It can differ from the legal company name. Photon starts the default HELP and opt-in replies of the brand's campaigns with it.
+	DisplayName *string `json:"displayName,omitempty"`
+	// Contact email address for the brand, sent to the registry.
+	Email *string `json:"email,omitempty"`
+	// First name of the brand's contact person: for a sole proprietor, the individual's legal first name.
+	FirstName *string `json:"firstName,omitempty"`
+	// Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
+	LastName *string `json:"lastName,omitempty"`
+	// The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+	Phone *string `json:"phone,omitempty"`
+	// Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
+	SupportEmail *string `json:"supportEmail,omitempty"`
+	// sole_proprietor. It must match the brand's profile type, which can't change.
+	Type     string               `json:"type"`
+	Vertical *TenDlcBrandVertical `json:"vertical,omitempty"`
 }
 
 type UpdateTenDlcCampaignRequest struct {
-	Description           *string                                          `json:"description,omitempty"`
-	EmbeddedLinkSample    Nullable[string]                                 `json:"embeddedLinkSample,omitzero"`
-	EmbeddedLinks         *bool                                            `json:"embeddedLinks,omitempty"`
-	EmbeddedPhoneNumbers  *bool                                            `json:"embeddedPhoneNumbers,omitempty"`
-	Etag                  string                                           `json:"etag"`
-	HelpKeywords          []string                                         `json:"helpKeywords,omitempty"`
-	HelpMessage           *string                                          `json:"helpMessage,omitempty"`
-	MessageFlow           *string                                          `json:"messageFlow,omitempty"`
-	Name                  *string                                          `json:"name,omitempty"`
-	OptInKeywords         []string                                         `json:"optInKeywords,omitempty"`
-	OptInMessage          *string                                          `json:"optInMessage,omitempty"`
-	OptOutKeywords        []string                                         `json:"optOutKeywords,omitempty"`
-	OptOutMessage         *string                                          `json:"optOutMessage,omitempty"`
-	PrivacyPolicyURL      *string                                          `json:"privacyPolicyUrl,omitempty"`
-	SampleMessages        []string                                         `json:"sampleMessages,omitempty"`
-	TermsAndConditionsURL *string                                          `json:"termsAndConditionsUrl,omitempty"`
-	UpdateMask            []UpdateTenDlcCampaignRequestUpdateMaskItemInput `json:"updateMask"`
-}
-
-type UpdateTenDlcCampaignRequestUpdateMaskItemInput string
-
-const (
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputName                  UpdateTenDlcCampaignRequestUpdateMaskItemInput = "name"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputDescription           UpdateTenDlcCampaignRequestUpdateMaskItemInput = "description"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputMessageFlow           UpdateTenDlcCampaignRequestUpdateMaskItemInput = "messageFlow"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputSampleMessages        UpdateTenDlcCampaignRequestUpdateMaskItemInput = "sampleMessages"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputOptInMessage          UpdateTenDlcCampaignRequestUpdateMaskItemInput = "optInMessage"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputOptOutMessage         UpdateTenDlcCampaignRequestUpdateMaskItemInput = "optOutMessage"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputHelpMessage           UpdateTenDlcCampaignRequestUpdateMaskItemInput = "helpMessage"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputOptInKeywords         UpdateTenDlcCampaignRequestUpdateMaskItemInput = "optInKeywords"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputOptOutKeywords        UpdateTenDlcCampaignRequestUpdateMaskItemInput = "optOutKeywords"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputHelpKeywords          UpdateTenDlcCampaignRequestUpdateMaskItemInput = "helpKeywords"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputPrivacyPolicyUrl      UpdateTenDlcCampaignRequestUpdateMaskItemInput = "privacyPolicyUrl"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputTermsAndConditionsUrl UpdateTenDlcCampaignRequestUpdateMaskItemInput = "termsAndConditionsUrl"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputEmbeddedLinks         UpdateTenDlcCampaignRequestUpdateMaskItemInput = "embeddedLinks"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputEmbeddedPhoneNumbers  UpdateTenDlcCampaignRequestUpdateMaskItemInput = "embeddedPhoneNumbers"
-	UpdateTenDlcCampaignRequestUpdateMaskItemInputEmbeddedLinkSample    UpdateTenDlcCampaignRequestUpdateMaskItemInput = "embeddedLinkSample"
-)
-
-type UpdateTenDlcCampaignResponse struct {
-	Campaign TenDlcCampaign `json:"campaign"`
+	// What the campaign is for and what it sends, for the registry's reviewers. Age-restricted, direct-lending and other unsupported programs are refused.
+	Description        *string          `json:"description,omitempty"`
+	EmbeddedLinkSample Nullable[string] `json:"embeddedLinkSample,omitzero"`
+	// Whether the campaign's messages contain links. It must be true when a sample message contains a URL.
+	EmbeddedLinks *bool `json:"embeddedLinks,omitempty"`
+	// Whether the campaign's messages contain phone numbers. It must be true when a sample message contains one.
+	EmbeddedPhoneNumbers *bool `json:"embeddedPhoneNumbers,omitempty"`
+	// Keywords a recipient texts to get helpMessage. They must include HELP, and default to HELP when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+	HelpKeywords []string `json:"helpKeywords,omitempty"`
+	// The reply to a help keyword. When the campaign is created without it, it defaults to "<displayName>: For help, email <supportEmail>. Reply STOP to opt out.", with the brand's displayName and supportEmail.
+	HelpMessage *string `json:"helpMessage,omitempty"`
+	// How recipients opt in to the campaign's messages: where they sign up, what they do, and the consent text they see. A reviewer must be able to follow it.
+	MessageFlow *string `json:"messageFlow,omitempty"`
+	// Your label for the campaign, on one line. It is never sent to the registry, and it can be changed in any campaign status.
+	Name *string `json:"name,omitempty"`
+	// Keywords a recipient texts to subscribe. They must include START, and default to START, YES and SUBSCRIBE when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+	OptInKeywords []string `json:"optInKeywords,omitempty"`
+	// The reply to an opt-in keyword. When the campaign is created without it, it defaults to "<displayName>: You are subscribed. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out.", with the brand's displayName.
+	OptInMessage *string `json:"optInMessage,omitempty"`
+	// Keywords a recipient texts to unsubscribe. They must include STOP, UNSUBSCRIBE, CANCEL, END and QUIT, which are also the default when the campaign is created without them. Keywords are capital letters and digits, and a keyword can be in only one of helpKeywords, optInKeywords and optOutKeywords.
+	OptOutKeywords []string `json:"optOutKeywords,omitempty"`
+	// The reply to an opt-out keyword. When the campaign is created without it, it defaults to "You are unsubscribed and will receive no further messages."
+	OptOutMessage *string `json:"optOutMessage,omitempty"`
+	// Public HTTPS URL of the privacy policy that covers the campaign's messages.
+	PrivacyPolicyURL *string `json:"privacyPolicyUrl,omitempty"`
+	// Examples of messages the campaign will send, each different and none of them placeholder text. Send at least as many as useCases has, and at least two.
+	SampleMessages []string `json:"sampleMessages,omitempty"`
+	// Public HTTPS URL of the terms and conditions for the campaign's messages.
+	TermsAndConditionsURL *string `json:"termsAndConditionsUrl,omitempty"`
 }
 
 type UpdateVoiceProfileInboundRequest struct {
@@ -7851,73 +8138,6 @@ type UpdateWebhookDestinationRequest struct {
 	Status *WebhookDestinationStatus `json:"status,omitempty"`
 	// New HTTPS URL that receives the deliveries, without credentials or a fragment.
 	URL *string `json:"url,omitempty"`
-}
-
-type UsageCharge struct {
-	ChargeCode         *string             `json:"chargeCode"`
-	ChargeModel        UsageChargeModel    `json:"chargeModel"`
-	DisplayName        *string             `json:"displayName"`
-	Filters            []UsageChargeFilter `json:"filters"`
-	Invoiceable        bool                `json:"invoiceable"`
-	MetricCode         string              `json:"metricCode"`
-	MinimumAmountCents int64               `json:"minimumAmountCents"`
-	PayInAdvance       bool                `json:"payInAdvance"`
-	Pricing            UsageChargePricing  `json:"pricing"`
-	Prorated           bool                `json:"prorated"`
-}
-
-type UsageChargeFilter struct {
-	DisplayName *string                  `json:"displayName"`
-	Pricing     UsageChargePricing       `json:"pricing"`
-	Values      []UsageChargeFilterValue `json:"values"`
-}
-
-type UsageChargeFilterValue struct {
-	Key    string   `json:"key"`
-	Values []string `json:"values"`
-}
-
-type UsageChargeModel string
-
-const (
-	UsageChargeModelDynamic             UsageChargeModel = "dynamic"
-	UsageChargeModelGraduated           UsageChargeModel = "graduated"
-	UsageChargeModelGraduatedPercentage UsageChargeModel = "graduated_percentage"
-	UsageChargeModelPackage             UsageChargeModel = "package"
-	UsageChargeModelPercentage          UsageChargeModel = "percentage"
-	UsageChargeModelStandard            UsageChargeModel = "standard"
-	UsageChargeModelVolume              UsageChargeModel = "volume"
-)
-
-type UsageChargePricing struct {
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	Amount *string `json:"amount"`
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	FixedAmount        *string `json:"fixedAmount"`
-	FreeUnits          *int64  `json:"freeUnits"`
-	FreeUnitsPerEvents *int64  `json:"freeUnitsPerEvents"`
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	FreeUnitsPerTotalAggregation *string `json:"freeUnitsPerTotalAggregation"`
-	PackageSize                  *int64  `json:"packageSize"`
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	PerTransactionMaxAmount *string `json:"perTransactionMaxAmount"`
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	PerTransactionMinAmount *string  `json:"perTransactionMinAmount"`
-	PricingGroupKeys        []string `json:"pricingGroupKeys"`
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	Rate  *string           `json:"rate"`
-	Tiers []UsageChargeTier `json:"tiers"`
-}
-
-type UsageChargeTier struct {
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	FlatAmount *string `json:"flatAmount"`
-	FromUnit   int64   `json:"fromUnit"`
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	PerUnitAmount *string `json:"perUnitAmount"`
-	// Decimal amount in the plan currency. Kept as text so sub-cent unit prices remain exact.
-	Rate   *string `json:"rate"`
-	ToUnit *int64  `json:"toUnit"`
 }
 
 type User struct{ Union }
@@ -8059,10 +8279,6 @@ func (u UserSnapshotInput) AsTelegramUserSnapshot() (TelegramUserSnapshot, error
 type VerifyTenDlcBrandOtpRequest struct {
 	// The verification code sent by text message to the brand's phone.
 	OtpPin string `json:"otpPin"`
-}
-
-type VerifyTenDlcBrandOtpResponse struct {
-	Data TenDlcBrandOtp `json:"data"`
 }
 
 type VoiceContent struct {

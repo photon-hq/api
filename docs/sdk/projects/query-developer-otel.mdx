@@ -1,34 +1,32 @@
 ---
-title: "Query metrics"
+title: "Query Developer OTel data"
 icon: arrow-up-right
-description: "Query metrics: queryMessageMetrics in the TypeScript, Python, Rust and Go clients."
+description: "Query Developer OTel data: queryDeveloperOtel in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/projects/{projectId}/metrics/query`
+`POST /v1/projects/{projectId}/developer/otel/query`
 
-Runs one read-only ClickHouse SQL SELECT statement over the Project's message_events or call_events table, at most 65536 UTF-8 bytes. Get the SQL schema for supported columns, capabilities, and limits.
-
-parameters holds the values for the &#123;name:Type&#125; placeholders in sql, keyed by name and passed as strings. Placeholders take scalar types only, so pass a list as one delimited string. At most 64 parameters and 32768 UTF-8 bytes in total.
+Executes one parameterized, read-only ClickHouse SELECT statement against the current Project's telemetry tables (otel_logs, otel_traces) and hourly rollup views (otel_request_hours, otel_delivery_duration_hours, otel_delivery_count_hours), plus the cluster-wide otel_rollup_hours completion watermark view. Supports non-recursive CTEs, subqueries, JOINs, and UNION; SELECT without FROM remains disabled, as do GLOBAL, ASOF, and PASTE JOIN. Every tenant source is subject to the authorized Project's Row Policies; otel_rollup_hours carries no tenant data. This advanced endpoint supplements the basic resource endpoints.
 
 <Tabs>
 <Tab title="TypeScript">
 ```typescript TypeScript
-photon.projects.queryMessageMetrics(input: QueryMessageMetricsInput, options?: RequestOptions): Promise<QueryMessageMetricsOutput>
+photon.projects.queryDeveloperOtel(input: QueryDeveloperOtelInput, options?: RequestOptions): Promise<QueryDeveloperOtelOutput>
 ```
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.query_message_metrics(input: QueryMessageMetricsInput, *, options: RequestOptions | None = None) -> models.QueryMessageMetricsResponse
+photon.projects.query_developer_otel(input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None) -> models.QueryDeveloperOtelResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.query_message_metrics(project_id: String, body: &types::ClickHouseSqlQueryRequest).await -> Result<ResponseValue<types::QueryMessageMetricsResponse>, Error<QueryMessageMetricsError>>
+client.query_developer_otel(project_id: String, body: &types::ClickHouseSqlQueryRequest).await -> Result<ResponseValue<types::QueryDeveloperOtelResponse>, Error<QueryDeveloperOtelError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Projects.QueryMessageMetrics(ctx context.Context, params *QueryMessageMetricsParams, opts ...RequestOption) (*QueryMessageMetricsResponse, error)
+client.Projects.QueryDeveloperOtel(ctx context.Context, params *QueryDeveloperOtelParams, opts ...RequestOption) (*QueryDeveloperOtelResponse, error)
 ```
 </Tab>
 </Tabs>
@@ -40,7 +38,7 @@ import { Photon } from "@photon-ai/api";
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
 });
-const result = await photon.projects.queryMessageMetrics({
+const result = await photon.projects.queryDeveloperOtel({
   path: {
     projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
@@ -54,11 +52,11 @@ const result = await photon.projects.queryMessageMetrics({
 import os
 
 from photon_api import Photon
-from photon_api.rpc_generated import QueryMessageMetricsInput
+from photon_api.rpc_generated import QueryDeveloperOtelInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
-result = photon.projects.query_message_metrics(
-    QueryMessageMetricsInput.model_validate({
+result = photon.projects.query_developer_otel(
+    QueryDeveloperOtelInput.model_validate({
         "path": {
             "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
@@ -77,7 +75,7 @@ let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .query_message_metrics(
+    .query_developer_otel(
         "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
         &serde_json::from_value(serde_json::json!({
             "sql": "sql",
@@ -105,7 +103,7 @@ if err := json.Unmarshal([]byte(`{
 }`), &body); err != nil {
 	return err
 }
-result, err := client.Projects.QueryMessageMetrics(ctx, &photonapi.QueryMessageMetricsParams{
+result, err := client.Projects.QueryDeveloperOtel(ctx, &photonapi.QueryDeveloperOtelParams{
 	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 	Body: body,
 })
@@ -148,28 +146,28 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>
-The project whose metrics to read.
+The project whose telemetry to read.
 </ParamField>
 
 
 ## Body
 
 <ParamField body="parameters" type={"object"}>
-
+Values for the &#123;name:Type&#125; placeholders in sql, keyed by placeholder name. Each value is a string that ClickHouse parses as its placeholder's type. Every placeholder needs a value, and every value needs a placeholder. At most 64 parameters, each value at most 16384 UTF-8 bytes, and at most 32768 UTF-8 bytes for all names and values together.
 </ParamField>
 
 <ParamField body="sql" type={"string"} required>
-
+One read-only ClickHouse SQL SELECT statement, at most 65536 UTF-8 bytes. Write values as &#123;name:Type&#125; placeholders and pass them in parameters.
 </ParamField>
 
 
 ## Returns
 
-**`200`** Dynamic SQL columns and rows followed by bounded ClickHouse read statistics. QueryMessageMetricsResponse
+**`200`** Dynamic SQL columns and rows followed by bounded ClickHouse read statistics. QueryDeveloperOtelResponse
 
 Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="columns" type={"array of MessageMetricsQueryColumn"} required>
+<ResponseField name="columns" type={"array of ClickHouseSqlQueryColumn"} required>
 
 </ResponseField>
 
@@ -177,7 +175,7 @@ Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these
 
 </ResponseField>
 
-<ResponseField name="statistics" type={"MessageMetricsQueryStatistics"} required>
+<ResponseField name="statistics" type={"ClickHouseSqlQueryStatistics"} required>
 
 </ResponseField>
 

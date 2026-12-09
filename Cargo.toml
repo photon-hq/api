@@ -22,7 +22,7 @@ reqwest = { version = "0.13.4", default-features = false, features = ["json", "q
 secrecy = "0.10.3"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.151", features = ["float_roundtrip"] }
-spargen = { git = "https://github.com/photon-hq/spargen.git", rev = "6c47ee97693a475618a4e0f092977c662fe1e0c4", default-features = false }
+spargen = { git = "https://github.com/photon-hq/spargen.git", rev = "01bb8c5a5d773806929443b8a11269a5ba13975e", default-features = false }
 standardwebhooks = "1.0.1"
 syn = { version = "=3.0.10", features = ["full", "extra-traits", "visit-mut"] }
 proc-macro2 = { version = "=1.0.107", features = ["span-locations"] }

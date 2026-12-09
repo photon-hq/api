@@ -45,12 +45,11 @@ async fn count_projects() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-`countProjects` accepts an Account Service Key (scheme `accountServiceKey`) or an
-Organization Service Identity API key / M2M access token (scheme
-`serviceIdentityBearer`). Set `PHOTON_API_TOKEN` to one of those credentials and
-register it under the matching scheme name, and set `PHOTON_ORGANIZATION_ID` to
-the ID of an organization it can access. See the Photon dashboard and
-documentation to create credentials and find IDs.
+`countProjects` accepts an Account Service Key (scheme `accountServiceKey`) or an Organization Service Identity API key / M2M access token (scheme `serviceIdentityBearer`).
+Set `PHOTON_API_TOKEN` to one of those credentials and register it under the
+matching scheme name, and set `PHOTON_ORGANIZATION_ID` to the ID of an
+organization it can access. See the Photon dashboard and documentation to
+create credentials and find IDs.
 
 ## Authentication
 
@@ -61,14 +60,14 @@ credentials and returns `Error::RequestConstruction` without sending anything if
 none match. An `Authorization` header set through `static_headers` or `headers`
 does not satisfy this check.
 
-| Credential | Register under | Notes |
-| --- | --- | --- |
-| Account Service Key (`pho_ask_...`) | `"accountServiceKey"` | Acts as the account and reaches every route the account can. |
-| Project API key (`pho_sk_...`) | `"projectApiKey"` | Bound to one project. Accepted only under `/v1/projects/{projectId}`. |
-| Organization Service Identity API key or M2M access token | `"serviceIdentityBearer"` | Restricted to its organization and explicitly granted permissions. Never send an M2M client secret to an API endpoint. |
-| OAuth access token | `"oauth2"` | Scope is intersected with the permissions the route grants; an empty intersection returns `403 insufficient_scope`. |
+| Register under | Description |
+| --- | --- |
+| `"accountServiceKey"` | Account Service Key, prefixed with `pho_ask_`, sent as `Authorization: Bearer <key>`. Acts on behalf of its owning account, subject to the permissions and credential restrictions of each operation. Account access tokens and OAuth grants also use the Bearer header. In organizations that require SSO, Account Service Keys are not accepted for managing the organization's SSO settings, deleting the organization, or checking whether it can be deleted. |
+| `"projectApiKey"` | Project API key, `pho_sk_` prefixed, sent as `Authorization: Bearer <key>`. Bound to one project, so it is accepted only under `/v1/projects/{projectId}` and refused everywhere else. |
+| `"serviceIdentityBearer"` | Organization Service Identity API key or M2M access token, sent as `Authorization: Bearer <credential>`. Restricted to its organization and explicitly granted business permissions. It does not authorize human organization governance or Photon credential management. Never send an M2M client secret to a business endpoint. |
+| `"oauth2"` | OAuth grant issued by the Photon authorization server. The token is a bearer JWT whose consented scope is intersected with the permissions the route grants; an empty intersection is `403 insufficient_scope`. |
 
-All four are sent as `Authorization: Bearer <credential>`; use
+Every credential is sent as `Authorization: Bearer <credential>`; use
 `Credential::Bearer(SecretString)`, or `Credential::Provider` for a token that is
 fetched on demand. Each operation's `security` entry in the OpenAPI contract
 lists the schemes it accepts. A few operations accept requests without

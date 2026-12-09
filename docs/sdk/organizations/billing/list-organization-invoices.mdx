@@ -1,0 +1,171 @@
+---
+title: "List organization invoices"
+icon: arrow-down-left
+description: "List organization invoices: listOrganizationInvoices in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organizationId}/billing/invoices`
+
+Lists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, and nextPageToken as pageToken to paginate. Does not make a payment.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.listOrganizationInvoices(input: ListOrganizationInvoicesInput, options?: RequestOptions): Promise<ListOrganizationInvoicesOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.list_organization_invoices(input: ListOrganizationInvoicesInput, *, options: RequestOptions | None = None) -> models.ListOrganizationInvoicesResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.list_organization_invoices(organization_id: String, params: Option<ListOrganizationInvoicesParams>).await -> Result<ResponseValue<types::ListOrganizationInvoicesResponse>, Error<ListOrganizationInvoicesError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.ListOrganizationInvoices(ctx context.Context, params *ListOrganizationInvoicesParams, opts ...RequestOption) (*ListOrganizationInvoicesResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.listOrganizationInvoices({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import ListOrganizationInvoicesInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.list_organization_invoices(
+    ListOrganizationInvoicesInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .list_organization_invoices("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(), None)
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.ListOrganizationInvoices(ctx, &photonapi.ListOrganizationInvoicesParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "invoices": [
+    {
+      "amountDueCents": 0,
+      "currency": "string",
+      "dueAt": null,
+      "id": "string",
+      "issuedAt": null,
+      "kind": "subscription",
+      "number": "string",
+      "pageUrl": null,
+      "paymentActionRequired": true,
+      "paymentFailed": true,
+      "pdfUrl": null,
+      "status": "draft",
+      "subjects": [
+        {
+          "projectId": "string",
+          "type": "project"
+        }
+      ],
+      "totalCents": 0
+    }
+  ],
+  "nextPageToken": "string"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+<ParamField query="pageSize" type={"integer"}>
+Maximum invoices to return (1 to 100). Defaults to 20.
+</ParamField>
+
+<ParamField query="pageToken" type={"string"}>
+nextPageToken from the previous page; omitted for the first page.
+</ParamField>
+
+<ParamField query="subject" type={"string"}>
+Filter by billing subject: "organization" for the organization's own subscription (such as SSO and 10DLC), or one of its projects by pho_prj_ id.
+</ParamField>
+
+
+## Returns
+
+**`200`** One page of the organization's invoices, newest first. ListOrganizationInvoicesResponse
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="invoices" type={"array of BillingInvoice"} required>
+
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Pass as pageToken to read the next page. Absent on the last page.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

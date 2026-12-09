@@ -537,21 +537,21 @@ photon.organizations.get_sso_subscription(input: GetSsoSubscriptionInput, *, opt
 **[Get a redacted brand](/api-client/sdk/organizations/get-ten-dlc-brand)**
 
 ```python Python
-photon.organizations.get_ten_dlc_brand(input: GetTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.GetTenDlcBrandResponse
+photon.organizations.get_ten_dlc_brand(input: GetTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.TenDlcBrand
 ```
 `GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
 
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```python Python
-photon.organizations.get_ten_dlc_brand_otp(input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.GetTenDlcBrandOtpResponse
+photon.organizations.get_ten_dlc_brand_otp(input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 `GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
 
 **[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
 
 ```python Python
-photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.GetTenDlcCampaignResponse
+photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
 ```
 `GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
 
@@ -628,7 +628,7 @@ photon.organizations.create_service_identity_m2m_client(input: CreateServiceIden
 **[Register a brand](/api-client/sdk/organizations/create-ten-dlc-brand)**
 
 ```python Python
-photon.organizations.create_ten_dlc_brand(input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.CreateTenDlcBrandResponse
+photon.organizations.create_ten_dlc_brand(input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.TenDlcBrand
 ```
 `POST /v1/organizations/{organization_id}/10dlc/brands`
 
@@ -719,7 +719,7 @@ photon.organizations.transfer_organization_ownership(input: TransferOrganization
 **[Trigger sole-proprietor OTP](/api-client/sdk/organizations/trigger-ten-dlc-brand-otp)**
 
 ```python Python
-photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TriggerTenDlcBrandOtpResponse
+photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 `POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
 
@@ -754,21 +754,21 @@ photon.organizations.update_service_identity(input: UpdateServiceIdentityInput, 
 **[Correct a brand](/api-client/sdk/organizations/update-ten-dlc-brand)**
 
 ```python Python
-photon.organizations.update_ten_dlc_brand(input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.UpdateTenDlcBrandResponse
+photon.organizations.update_ten_dlc_brand(input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.TenDlcBrand
 ```
 `PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
 
 **[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
 
 ```python Python
-photon.organizations.update_ten_dlc_campaign(input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.UpdateTenDlcCampaignResponse
+photon.organizations.update_ten_dlc_campaign(input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
 ```
 `PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
 
 **[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
 
 ```python Python
-photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.VerifyTenDlcBrandOtpResponse
+photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 `PUT /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
 
@@ -812,14 +812,14 @@ photon.organizations.remove_organization_member(input: RemoveOrganizationMemberI
 **[List pending organization invitations](/api-client/sdk/organizations/list-organization-invitations)**
 
 ```rust Rust
-client.list_organization_invitations(organization_id: String).await -> Result<ResponseValue<types::ListOrganizationInvitationsResponse>, Error<ListOrganizationInvitationsError>>
+client.list_organization_invitations(organization_id: String, params: Option<ListOrganizationInvitationsParams>).await -> Result<ResponseValue<types::ListOrganizationInvitationsResponse>, Error<ListOrganizationInvitationsError>>
 ```
 `GET /v1/organizations/{organizationId}/invitations`
 
 **[List current organization members](/api-client/sdk/organizations/list-organization-members)**
 
 ```rust Rust
-client.list_organization_members(organization_id: String).await -> Result<ResponseValue<types::ListOrganizationMembersResponse>, Error<ListOrganizationMembersError>>
+client.list_organization_members(organization_id: String, params: Option<ListOrganizationMembersParams>).await -> Result<ResponseValue<types::ListOrganizationMembersResponse>, Error<ListOrganizationMembersError>>
 ```
 `GET /v1/organizations/{organizationId}/members`
 
@@ -833,14 +833,14 @@ client.list_organization_oauth_clients(organization_id: String).await -> Result<
 **[List organizations](/api-client/sdk/organizations/list-organizations)**
 
 ```rust Rust
-client.list_organizations().await -> Result<ResponseValue<types::ListOrganizationsResponse>, Error<ListOrganizationsError>>
+client.list_organizations(params: Option<ListOrganizationsParams>).await -> Result<ResponseValue<types::ListOrganizationsResponse>, Error<ListOrganizationsError>>
 ```
 `GET /v1/organizations`
 
 **[List organization Service Identities](/api-client/sdk/organizations/list-service-identities)**
 
 ```rust Rust
-client.list_service_identities(organization_id: String).await -> Result<ResponseValue<types::ListServiceIdentitiesResponse>, Error<ListServiceIdentitiesError>>
+client.list_service_identities(organization_id: String, params: Option<ListServiceIdentitiesParams>).await -> Result<ResponseValue<types::ListServiceIdentitiesResponse>, Error<ListServiceIdentitiesError>>
 ```
 `GET /v1/organizations/{organizationId}/service-identities`
 
@@ -938,49 +938,49 @@ client.get_sso_subscription(organization_id: String).await -> Result<ResponseVal
 **[Get a redacted brand](/api-client/sdk/organizations/get-ten-dlc-brand)**
 
 ```rust Rust
-client.get_ten_dlc_brand(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::GetTenDlcBrandResponse>, Error<GetTenDlcBrandError>>
+client.get_ten_dlc_brand(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrand>, Error<GetTenDlcBrandError>>
 ```
 `GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
 
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```rust Rust
-client.get_ten_dlc_brand_otp(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::GetTenDlcBrandOtpResponse>, Error<GetTenDlcBrandOtpError>>
+client.get_ten_dlc_brand_otp(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<GetTenDlcBrandOtpError>>
 ```
 `GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
 
 **[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
 
 ```rust Rust
-client.get_ten_dlc_campaign(campaign_id: String, organization_id: String).await -> Result<ResponseValue<types::GetTenDlcCampaignResponse>, Error<GetTenDlcCampaignError>>
+client.get_ten_dlc_campaign(campaign_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcCampaign>, Error<GetTenDlcCampaignError>>
 ```
 `GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
 
 **[Accept an invitation to all organization projects](/api-client/sdk/organizations/accept-organization-invitation)**
 
 ```rust Rust
-client.accept_organization_invitation(idempotency_key: String, body: &types::AcceptOrganizationInvitationRequest).await -> Result<ResponseValue<types::AcceptOrganizationInvitationResponse>, Error<AcceptOrganizationInvitationError>>
+client.accept_organization_invitation(params: Option<AcceptOrganizationInvitationParams>, body: &types::AcceptOrganizationInvitationRequest).await -> Result<ResponseValue<types::AcceptOrganizationInvitationResponse>, Error<AcceptOrganizationInvitationError>>
 ```
 `POST /v1/organizations/invitations/accept`
 
 **[Cancel the SSO subscription](/api-client/sdk/organizations/cancel-sso-subscription)**
 
 ```rust Rust
-client.cancel_sso_subscription(idempotency_key: String, organization_id: String).await -> Result<ResponseValue<types::CancelSsoSubscriptionResponse>, Error<CancelSsoSubscriptionError>>
+client.cancel_sso_subscription(organization_id: String, params: Option<CancelSsoSubscriptionParams>).await -> Result<ResponseValue<types::CancelSsoSubscriptionResponse>, Error<CancelSsoSubscriptionError>>
 ```
 `POST /v1/organizations/{organizationId}/sso/subscription/cancel`
 
 **[Commit an organization avatar](/api-client/sdk/organizations/commit-organization-avatar)**
 
 ```rust Rust
-client.commit_organization_avatar(idempotency_key: String, organization_id: String, body: &types::CommitOrganizationAvatarRequest).await -> Result<ResponseValue<types::CommitOrganizationAvatarResponse>, Error<CommitOrganizationAvatarError>>
+client.commit_organization_avatar(organization_id: String, params: Option<CommitOrganizationAvatarParams>, body: &types::CommitOrganizationAvatarRequest).await -> Result<ResponseValue<types::CommitOrganizationAvatarResponse>, Error<CommitOrganizationAvatarError>>
 ```
 `POST /v1/organizations/{organizationId}/avatar/commit`
 
 **[Create an organization](/api-client/sdk/organizations/create-organization)**
 
 ```rust Rust
-client.create_organization(idempotency_key: String, body: &types::CreateOrganizationRequest).await -> Result<ResponseValue<types::CreateOrganizationResponse>, Error<CreateOrganizationError>>
+client.create_organization(params: Option<CreateOrganizationParams>, body: &types::CreateOrganizationRequest).await -> Result<ResponseValue<types::CreateOrganizationResponse>, Error<CreateOrganizationError>>
 ```
 `POST /v1/organizations`
 
@@ -994,7 +994,7 @@ client.create_organization_avatar_upload(organization_id: String, body: &types::
 **[Invite a Member or Viewer to all organization projects](/api-client/sdk/organizations/create-organization-invitation)**
 
 ```rust Rust
-client.create_organization_invitation(idempotency_key: String, organization_id: String, body: &types::CreateOrganizationInvitationRequest).await -> Result<ResponseValue<types::CreateOrganizationInvitationResponse>, Error<CreateOrganizationInvitationError>>
+client.create_organization_invitation(organization_id: String, params: Option<CreateOrganizationInvitationParams>, body: &types::CreateOrganizationInvitationRequest).await -> Result<ResponseValue<types::CreateOrganizationInvitationResponse>, Error<CreateOrganizationInvitationError>>
 ```
 `POST /v1/organizations/{organizationId}/invitations`
 
@@ -1008,7 +1008,7 @@ client.create_organization_oauth_client(organization_id: String, params: Option<
 **[Create an organization Service Identity](/api-client/sdk/organizations/create-service-identity)**
 
 ```rust Rust
-client.create_service_identity(idempotency_key: String, organization_id: String, body: &types::CreateServiceIdentityRequest).await -> Result<ResponseValue<types::CreateServiceIdentityResponse>, Error<CreateServiceIdentityError>>
+client.create_service_identity(organization_id: String, params: Option<CreateServiceIdentityParams>, body: &types::CreateServiceIdentityRequest).await -> Result<ResponseValue<types::CreateServiceIdentityResponse>, Error<CreateServiceIdentityError>>
 ```
 `POST /v1/organizations/{organizationId}/service-identities`
 
@@ -1029,7 +1029,7 @@ client.create_service_identity_m2m_client(organization_id: String, service_ident
 **[Register a brand](/api-client/sdk/organizations/create-ten-dlc-brand)**
 
 ```rust Rust
-client.create_ten_dlc_brand(idempotency_key: String, organization_id: String, body: &types::CreateTenDlcBrandRequest).await -> Result<ResponseValue<types::CreateTenDlcBrandResponse>, Error<CreateTenDlcBrandError>>
+client.create_ten_dlc_brand(idempotency_key: String, organization_id: String, body: &types::CreateTenDlcBrandRequest).await -> Result<ResponseValue<types::TenDlcBrand>, Error<CreateTenDlcBrandError>>
 ```
 `POST /v1/organizations/{organization_id}/10dlc/brands`
 
@@ -1043,7 +1043,7 @@ client.create_ten_dlc_campaign(brand_id: String, organization_id: String, idempo
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
 ```rust Rust
-client.leave_organization(idempotency_key: String, organization_id: String, body: &types::LeaveOrganizationRequest).await -> Result<ResponseValue<types::LeaveOrganizationResponse>, Error<LeaveOrganizationError>>
+client.leave_organization(organization_id: String, params: Option<LeaveOrganizationParams>, body: &types::LeaveOrganizationRequest).await -> Result<ResponseValue<types::LeaveOrganizationResponse>, Error<LeaveOrganizationError>>
 ```
 `POST /v1/organizations/{organizationId}/leave`
 
@@ -1057,21 +1057,21 @@ client.preview_organization_invitation(body: &types::PreviewOrganizationInvitati
 **[Resend an organization invitation](/api-client/sdk/organizations/resend-organization-invitation)**
 
 ```rust Rust
-client.resend_organization_invitation(idempotency_key: String, organization_id: String, invitation_id: String).await -> Result<ResponseValue<types::ResendOrganizationInvitationResponse>, Error<ResendOrganizationInvitationError>>
+client.resend_organization_invitation(organization_id: String, invitation_id: String, params: Option<ResendOrganizationInvitationParams>).await -> Result<ResponseValue<types::ResendOrganizationInvitationResponse>, Error<ResendOrganizationInvitationError>>
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/resend`
 
 **[Resubmit a rejected campaign](/api-client/sdk/organizations/resubmit-ten-dlc-campaign)**
 
 ```rust Rust
-client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
+client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, if_match: String, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
 ```
 `POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
 
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
 ```rust Rust
-client.revoke_organization_invitation(idempotency_key: String, organization_id: String, invitation_id: String).await -> Result<ResponseValue<types::RevokeOrganizationInvitationResponse>, Error<RevokeOrganizationInvitationError>>
+client.revoke_organization_invitation(organization_id: String, invitation_id: String, params: Option<RevokeOrganizationInvitationParams>).await -> Result<ResponseValue<types::RevokeOrganizationInvitationResponse>, Error<RevokeOrganizationInvitationError>>
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
@@ -1092,49 +1092,49 @@ client.revoke_service_identity_credential_previous_secret(organization_id: Strin
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```rust Rust
-client.rotate_organization_oauth_client_secret(idempotency_key: String, organization_id: String, client_id: String, params: Option<RotateOrganizationOauthClientSecretParams>, body: &types::RotateOrganizationOauthClientSecretRequest).await -> Result<ResponseValue<types::RotateOrganizationOauthClientSecretResponse>, Error<RotateOrganizationOauthClientSecretError>>
+client.rotate_organization_oauth_client_secret(organization_id: String, client_id: String, params: Option<RotateOrganizationOauthClientSecretParams>, body: &types::RotateOrganizationOauthClientSecretRequest).await -> Result<ResponseValue<types::RotateOrganizationOauthClientSecretResponse>, Error<RotateOrganizationOauthClientSecretError>>
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
 
 **[Rotate a Service Identity M2M client's secret](/api-client/sdk/organizations/rotate-service-identity-credential-secret)**
 
 ```rust Rust
-client.rotate_service_identity_credential_secret(idempotency_key: String, organization_id: String, service_identity_id: String, credential_id: String, params: Option<RotateServiceIdentityCredentialSecretParams>, body: &types::RotateServiceIdentityCredentialSecretRequest).await -> Result<ResponseValue<types::RotateServiceIdentityCredentialSecretResponse>, Error<RotateServiceIdentityCredentialSecretError>>
+client.rotate_service_identity_credential_secret(organization_id: String, service_identity_id: String, credential_id: String, params: Option<RotateServiceIdentityCredentialSecretParams>, body: &types::RotateServiceIdentityCredentialSecretRequest).await -> Result<ResponseValue<types::RotateServiceIdentityCredentialSecretResponse>, Error<RotateServiceIdentityCredentialSecretError>>
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret`
 
 **[Subscribe to organization SSO](/api-client/sdk/organizations/subscribe-sso)**
 
 ```rust Rust
-client.subscribe_sso(idempotency_key: String, organization_id: String, body: &types::SubscribeSsoRequest).await -> Result<ResponseValue<types::SubscribeSsoResponse>, Error<SubscribeSsoError>>
+client.subscribe_sso(organization_id: String, params: Option<SubscribeSsoParams>, body: &types::SubscribeSsoRequest).await -> Result<ResponseValue<types::SubscribeSsoResponse>, Error<SubscribeSsoError>>
 ```
 `POST /v1/organizations/{organizationId}/sso/subscription`
 
 **[Transfer organization ownership to an existing member](/api-client/sdk/organizations/transfer-organization-ownership)**
 
 ```rust Rust
-client.transfer_organization_ownership(idempotency_key: String, organization_id: String, body: &types::TransferOrganizationOwnershipRequest).await -> Result<ResponseValue<types::TransferOrganizationOwnershipResponse>, Error<TransferOrganizationOwnershipError>>
+client.transfer_organization_ownership(organization_id: String, params: Option<TransferOrganizationOwnershipParams>, body: &types::TransferOrganizationOwnershipRequest).await -> Result<ResponseValue<types::TransferOrganizationOwnershipResponse>, Error<TransferOrganizationOwnershipError>>
 ```
 `POST /v1/organizations/{organizationId}/transfer-ownership`
 
 **[Trigger sole-proprietor OTP](/api-client/sdk/organizations/trigger-ten-dlc-brand-otp)**
 
 ```rust Rust
-client.trigger_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TriggerTenDlcBrandOtpResponse>, Error<TriggerTenDlcBrandOtpError>>
+client.trigger_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<TriggerTenDlcBrandOtpError>>
 ```
 `POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
 
 **[Change organization name](/api-client/sdk/organizations/update-organization)**
 
 ```rust Rust
-client.update_organization(idempotency_key: String, organization_id: String, body: &types::UpdateOrganizationRequest).await -> Result<ResponseValue<types::UpdateOrganizationResponse>, Error<UpdateOrganizationError>>
+client.update_organization(organization_id: String, body: &types::UpdateOrganizationRequest).await -> Result<ResponseValue<types::UpdateOrganizationResponse>, Error<UpdateOrganizationError>>
 ```
 `PATCH /v1/organizations/{organizationId}`
 
 **[Change an organization member's role across all projects](/api-client/sdk/organizations/update-organization-member-role)**
 
 ```rust Rust
-client.update_organization_member_role(idempotency_key: String, organization_id: String, member_account_id: String, body: &types::UpdateOrganizationMemberRoleRequest).await -> Result<ResponseValue<types::UpdateOrganizationMemberRoleResponse>, Error<UpdateOrganizationMemberRoleError>>
+client.update_organization_member_role(organization_id: String, member_account_id: String, body: &types::UpdateOrganizationMemberRoleRequest).await -> Result<ResponseValue<types::UpdateOrganizationMemberRoleResponse>, Error<UpdateOrganizationMemberRoleError>>
 ```
 `PATCH /v1/organizations/{organizationId}/members/{memberAccountId}`
 
@@ -1148,7 +1148,7 @@ client.update_organization_oauth_client(organization_id: String, client_id: Stri
 **[Update a Service Identity](/api-client/sdk/organizations/update-service-identity)**
 
 ```rust Rust
-client.update_service_identity(idempotency_key: String, organization_id: String, service_identity_id: String, body: &types::UpdateServiceIdentityRequest).await -> Result<ResponseValue<types::UpdateServiceIdentityResponse>, Error<UpdateServiceIdentityError>>
+client.update_service_identity(organization_id: String, service_identity_id: String, body: &types::UpdateServiceIdentityRequest).await -> Result<ResponseValue<types::UpdateServiceIdentityResponse>, Error<UpdateServiceIdentityError>>
 ```
 `PATCH /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
@@ -1162,21 +1162,21 @@ client.update_ten_dlc_brand(idempotency_key: String, brand_id: String, organizat
 **[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
 
 ```rust Rust
-client.update_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
+client.update_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, if_match: String, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
 ```
 `PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
 
 **[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
 
 ```rust Rust
-client.verify_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::VerifyTenDlcBrandOtpResponse>, Error<VerifyTenDlcBrandOtpError>>
+client.verify_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<VerifyTenDlcBrandOtpError>>
 ```
 `PUT /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
 
 **[Delete organization](/api-client/sdk/organizations/close-organization)**
 
 ```rust Rust
-client.close_organization(idempotency_key: String, organization_id: String, body: &types::CloseOrganizationRequest).await -> Result<ResponseValue<()>, Error<CloseOrganizationError>>
+client.close_organization(organization_id: String, body: &types::CloseOrganizationRequest).await -> Result<ResponseValue<()>, Error<CloseOrganizationError>>
 ```
 `DELETE /v1/organizations/{organizationId}`
 
@@ -1197,14 +1197,14 @@ client.delete_service_identity_credential(organization_id: String, service_ident
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
 ```rust Rust
-client.remove_organization_avatar(idempotency_key: String, organization_id: String, body: &types::RemoveOrganizationAvatarRequest).await -> Result<ResponseValue<types::RemoveOrganizationAvatarResponse>, Error<RemoveOrganizationAvatarError>>
+client.remove_organization_avatar(organization_id: String, body: &types::RemoveOrganizationAvatarRequest).await -> Result<ResponseValue<types::RemoveOrganizationAvatarResponse>, Error<RemoveOrganizationAvatarError>>
 ```
 `DELETE /v1/organizations/{organizationId}/avatar`
 
 **[Remove a member from the organization](/api-client/sdk/organizations/remove-organization-member)**
 
 ```rust Rust
-client.remove_organization_member(idempotency_key: String, organization_id: String, member_account_id: String, body: &types::RemoveOrganizationMemberRequest).await -> Result<ResponseValue<types::RemoveOrganizationMemberResponse>, Error<RemoveOrganizationMemberError>>
+client.remove_organization_member(organization_id: String, member_account_id: String, body: &types::RemoveOrganizationMemberRequest).await -> Result<ResponseValue<types::RemoveOrganizationMemberResponse>, Error<RemoveOrganizationMemberError>>
 ```
 `DELETE /v1/organizations/{organizationId}/members/{memberAccountId}`
 
@@ -1234,7 +1234,7 @@ client.Organizations.ListOrganizationOauthClients(ctx context.Context, params *L
 **[List organizations](/api-client/sdk/organizations/list-organizations)**
 
 ```go Go
-client.Organizations.ListOrganizations(ctx context.Context, opts ...RequestOption) (*ListOrganizationsResponse, error)
+client.Organizations.ListOrganizations(ctx context.Context, params *ListOrganizationsParams, opts ...RequestOption) (*ListOrganizationsResponse, error)
 ```
 `GET /v1/organizations`
 
@@ -1339,21 +1339,21 @@ client.Organizations.GetSsoSubscription(ctx context.Context, params *GetSsoSubsc
 **[Get a redacted brand](/api-client/sdk/organizations/get-ten-dlc-brand)**
 
 ```go Go
-client.Organizations.GetTenDlcBrand(ctx context.Context, params *GetTenDlcBrandParams, opts ...RequestOption) (*GetTenDlcBrandResponse, error)
+client.Organizations.GetTenDlcBrand(ctx context.Context, params *GetTenDlcBrandParams, opts ...RequestOption) (*TenDlcBrand, error)
 ```
 `GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
 
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```go Go
-client.Organizations.GetTenDlcBrandOtp(ctx context.Context, params *GetTenDlcBrandOtpParams, opts ...RequestOption) (*GetTenDlcBrandOtpResponse, error)
+client.Organizations.GetTenDlcBrandOtp(ctx context.Context, params *GetTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error)
 ```
 `GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
 
 **[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
 
 ```go Go
-client.Organizations.GetTenDlcCampaign(ctx context.Context, params *GetTenDlcCampaignParams, opts ...RequestOption) (*GetTenDlcCampaignResponse, error)
+client.Organizations.GetTenDlcCampaign(ctx context.Context, params *GetTenDlcCampaignParams, opts ...RequestOption) (*TenDlcCampaign, error)
 ```
 `GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
 
@@ -1430,7 +1430,7 @@ client.Organizations.CreateServiceIdentityM2MClient(ctx context.Context, params 
 **[Register a brand](/api-client/sdk/organizations/create-ten-dlc-brand)**
 
 ```go Go
-client.Organizations.CreateTenDlcBrand(ctx context.Context, params *CreateTenDlcBrandParams, opts ...RequestOption) (*CreateTenDlcBrandResponse, error)
+client.Organizations.CreateTenDlcBrand(ctx context.Context, params *CreateTenDlcBrandParams, opts ...RequestOption) (*TenDlcBrand, error)
 ```
 `POST /v1/organizations/{organization_id}/10dlc/brands`
 
@@ -1521,7 +1521,7 @@ client.Organizations.TransferOrganizationOwnership(ctx context.Context, params *
 **[Trigger sole-proprietor OTP](/api-client/sdk/organizations/trigger-ten-dlc-brand-otp)**
 
 ```go Go
-client.Organizations.TriggerTenDlcBrandOtp(ctx context.Context, params *TriggerTenDlcBrandOtpParams, opts ...RequestOption) (*TriggerTenDlcBrandOtpResponse, error)
+client.Organizations.TriggerTenDlcBrandOtp(ctx context.Context, params *TriggerTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error)
 ```
 `POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
 
@@ -1556,21 +1556,21 @@ client.Organizations.UpdateServiceIdentity(ctx context.Context, params *UpdateSe
 **[Correct a brand](/api-client/sdk/organizations/update-ten-dlc-brand)**
 
 ```go Go
-client.Organizations.UpdateTenDlcBrand(ctx context.Context, params *UpdateTenDlcBrandParams, opts ...RequestOption) (*UpdateTenDlcBrandResponse, error)
+client.Organizations.UpdateTenDlcBrand(ctx context.Context, params *UpdateTenDlcBrandParams, opts ...RequestOption) (*TenDlcBrand, error)
 ```
 `PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
 
 **[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
 
 ```go Go
-client.Organizations.UpdateTenDlcCampaign(ctx context.Context, params *UpdateTenDlcCampaignParams, opts ...RequestOption) (*UpdateTenDlcCampaignResponse, error)
+client.Organizations.UpdateTenDlcCampaign(ctx context.Context, params *UpdateTenDlcCampaignParams, opts ...RequestOption) (*TenDlcCampaign, error)
 ```
 `PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
 
 **[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
 
 ```go Go
-client.Organizations.VerifyTenDlcBrandOtp(ctx context.Context, params *VerifyTenDlcBrandOtpParams, opts ...RequestOption) (*VerifyTenDlcBrandOtpResponse, error)
+client.Organizations.VerifyTenDlcBrandOtp(ctx context.Context, params *VerifyTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error)
 ```
 `PUT /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
 
@@ -1627,6 +1627,10 @@ client.Organizations.RemoveOrganizationMember(ctx context.Context, params *Remov
 
 </ResponseField>
 
+<ResponseField name="nextPageToken" type={"string"}>
+Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+</ResponseField>
+
 
 ### ListOrganizationMembersResponse
 
@@ -1634,6 +1638,10 @@ client.Organizations.RemoveOrganizationMember(ctx context.Context, params *Remov
 
 <ResponseField name="members" type={"array of ListOrganizationMembersResponseMembersItem"} required>
 
+</ResponseField>
+
+<ResponseField name="nextPageToken" type={"string"}>
+Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
 </ResponseField>
 
 
@@ -1654,18 +1662,26 @@ client.Organizations.RemoveOrganizationMember(ctx context.Context, params *Remov
 An active invitation membership exempts acquisition questions; not CRM completion or phone verification.
 </ResponseField>
 
+<ResponseField name="nextPageToken" type={"string"}>
+Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+</ResponseField>
+
 <ResponseField name="organizations" type={"array of Organization"} required>
 
 </ResponseField>
 
 <ResponseField name="ownedOrganizationIds" type={"array of string"} required>
-Listed organizations where the caller is the Owner.
+Organizations on this page where the caller is the Owner.
 </ResponseField>
 
 
 ### ListServiceIdentitiesResponse
 
 
+
+<ResponseField name="nextPageToken" type={"string"}>
+Send as pageToken to read the next page. Absent on the last page: keep reading until it is absent.
+</ResponseField>
 
 <ResponseField name="serviceIdentities" type={"array of ListServiceIdentitiesResponseServiceIdentitiesItem"} required>
 
@@ -1694,12 +1710,12 @@ Listed organizations where the caller is the Owner.
 
 
 
-<ResponseField name="data" type={"array of ListTenDlcBrandsResponseDataItem"} required>
+<ResponseField name="items" type={"array of TenDlcBrandSummary"} required>
 
 </ResponseField>
 
-<ResponseField name="page" type={"ListTenDlcBrandsResponsePage"} required>
-
+<ResponseField name="nextPageToken" type={"string"}>
+The pageToken that gets the next page. Omitted on the final page.
 </ResponseField>
 
 
@@ -1712,7 +1728,7 @@ Listed organizations where the caller is the Owner.
 </ResponseField>
 
 <ResponseField name="nextPageToken" type={"string"}>
-
+The pageToken that gets the next page. Omitted on the final page.
 </ResponseField>
 
 
@@ -1724,8 +1740,8 @@ Listed organizations where the caller is the Owner.
 
 </ResponseField>
 
-<ResponseField name="nextCursor" type={"string | null"} required>
-
+<ResponseField name="nextPageToken" type={"string"}>
+The pageToken that gets the next page. Omitted on the final page.
 </ResponseField>
 
 
@@ -2021,29 +2037,229 @@ The current secret's last characters.
 </ResponseField>
 
 
-### GetTenDlcBrandResponse
+### TenDlcBrand
 
 
 
-<ResponseField name="data" type={"TenDlcBrand"} required>
+<ResponseField name="capabilities" type={"TenDlcBrandCapabilities"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="failureReasons" type={"array of TenDlcBrandFailureReason"} required>
+Why the registration was not accepted, while the brand is action_required because of it. PATCH the named fields to fix and resubmit in one request. Empty otherwise.
+</ResponseField>
+
+<ResponseField name="feedback" type={"array of TenDlcBrandFeedback"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="profile" type={"TenDlcBrandProfile"} required>
+
+</ResponseField>
+
+<ResponseField name="registeredAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="status" type={"TenDlcBrandStatus"} required>
+
+</ResponseField>
+
+<ResponseField name="submittedAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
 
 </ResponseField>
 
 
-### GetTenDlcBrandOtpResponse
+### TenDlcBrandOtp
 
 
 
-<ResponseField name="data" type={"TenDlcBrandOtp"} required>
+<ResponseField name="attemptsRemaining" type={"integer"}>
+
+</ResponseField>
+
+<ResponseField name="brandId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="expiresAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="phoneLast4" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="retryAfterSeconds" type={"integer"}>
+
+</ResponseField>
+
+<ResponseField name="status" type={"TenDlcBrandOtpStatus"} required>
 
 </ResponseField>
 
 
-### GetTenDlcCampaignResponse
+### TenDlcCampaign
 
 
 
-<ResponseField name="campaign" type={"TenDlcCampaign"} required>
+<ResponseField name="brandId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="capabilities" type={"TenDlcCampaignCapabilities"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="currentStep" type={"TenDlcCampaignCurrentStep | null"} required>
+The current or blocked step; null when no active step is known.
+</ResponseField>
+
+<ResponseField name="description" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="embeddedLinkSample" type={"string (uri) | null"} required>
+An example of a link the campaign's messages contain; null when the campaign has none.
+</ResponseField>
+
+<ResponseField name="embeddedLinks" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="embeddedPhoneNumbers" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="etag" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="failureReasons" type={"array of TenDlcCampaignFailureReason"} required>
+Photon review failure explanations. Empty when none are available for the current attempt.
+</ResponseField>
+
+<ResponseField name="hasUnsubmittedChanges" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="helpKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="helpMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="messageFlow" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="optInKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="optInMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="optOutKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="optOutMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="privacyPolicyUrl" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="readyAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="reviewRevision" type={"integer | null"} required>
+
+</ResponseField>
+
+<ResponseField name="revision" type={"integer"} required>
+
+</ResponseField>
+
+<ResponseField name="sampleMessages" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"TenDlcCampaignStatus"} required>
+Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
+</ResponseField>
+
+<ResponseField name="statusMessage" type={"string"} required>
+A plain-language explanation of the current campaign state.
+</ResponseField>
+
+<ResponseField name="statusReason" type={"TenDlcCampaignStatusReason"}>
+
+</ResponseField>
+
+<ResponseField name="submittedAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="submittedRevision" type={"integer | null"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberHelp" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberOptIn" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberOptOut" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="termsAndConditionsAccepted" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="termsAndConditionsUrl" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="useCases" type={"array of TenDlcCampaignUseCase"} required>
 
 </ResponseField>
 
@@ -2557,15 +2773,6 @@ The current secret's last characters.
 </ResponseField>
 
 
-### CreateTenDlcBrandResponse
-
-
-
-<ResponseField name="data" type={"TenDlcBrand"} required>
-
-</ResponseField>
-
-
 ### CreateTenDlcCampaignResponse
 
 
@@ -2580,9 +2787,153 @@ The current secret's last characters.
 
 </ResponseField>
 
-**One of: TenDlcCampaignStarted**
+**One of: TenDlcCampaign**
 
-<ResponseField name="campaign" type={"TenDlcCampaign"} required>
+<ResponseField name="brandId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="capabilities" type={"TenDlcCampaignCapabilities"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="currentStep" type={"TenDlcCampaignCurrentStep | null"} required>
+The current or blocked step; null when no active step is known.
+</ResponseField>
+
+<ResponseField name="description" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="embeddedLinkSample" type={"string (uri) | null"} required>
+An example of a link the campaign's messages contain; null when the campaign has none.
+</ResponseField>
+
+<ResponseField name="embeddedLinks" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="embeddedPhoneNumbers" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="etag" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="failureReasons" type={"array of TenDlcCampaignFailureReason"} required>
+Photon review failure explanations. Empty when none are available for the current attempt.
+</ResponseField>
+
+<ResponseField name="hasUnsubmittedChanges" type={"boolean"} required>
+
+</ResponseField>
+
+<ResponseField name="helpKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="helpMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="messageFlow" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="optInKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="optInMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="optOutKeywords" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="optOutMessage" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="privacyPolicyUrl" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="readyAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="reviewRevision" type={"integer | null"} required>
+
+</ResponseField>
+
+<ResponseField name="revision" type={"integer"} required>
+
+</ResponseField>
+
+<ResponseField name="sampleMessages" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"TenDlcCampaignStatus"} required>
+Overall campaign state. reviewing means checks are pending; activating means activation is in progress; ready means activation and billing are complete. action_required needs customer corrections; support_required needs support assistance.
+</ResponseField>
+
+<ResponseField name="statusMessage" type={"string"} required>
+A plain-language explanation of the current campaign state.
+</ResponseField>
+
+<ResponseField name="statusReason" type={"TenDlcCampaignStatusReason"}>
+
+</ResponseField>
+
+<ResponseField name="submittedAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="submittedRevision" type={"integer | null"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberHelp" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberOptIn" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="subscriberOptOut" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="termsAndConditionsAccepted" type={"true"} required>
+
+</ResponseField>
+
+<ResponseField name="termsAndConditionsUrl" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="useCases" type={"array of TenDlcCampaignUseCase"} required>
 
 </ResponseField>
 
@@ -2927,15 +3278,6 @@ The new secret, returned once; null on a retry under the same Idempotency-Key.
 </ResponseField>
 
 
-### TriggerTenDlcBrandOtpResponse
-
-
-
-<ResponseField name="data" type={"TenDlcBrandOtp"} required>
-
-</ResponseField>
-
-
 ### UpdateOrganizationResponse
 
 
@@ -3100,33 +3442,6 @@ The current secret's last characters.
 </ResponseField>
 
 <ResponseField name="version" type={"string"} required>
-
-</ResponseField>
-
-
-### UpdateTenDlcBrandResponse
-
-
-
-<ResponseField name="data" type={"TenDlcBrand"} required>
-
-</ResponseField>
-
-
-### UpdateTenDlcCampaignResponse
-
-
-
-<ResponseField name="campaign" type={"TenDlcCampaign"} required>
-
-</ResponseField>
-
-
-### VerifyTenDlcBrandOtpResponse
-
-
-
-<ResponseField name="data" type={"TenDlcBrandOtp"} required>
 
 </ResponseField>
 

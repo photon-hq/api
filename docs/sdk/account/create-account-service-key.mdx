@@ -6,7 +6,7 @@ description: "Create Account Service Key: createAccountServiceKey in the TypeScr
 
 `POST /v1/account/service-keys`
 
-Creates a service key for the authenticated account with the supplied name and optional expiresAt. Returns key metadata and a one-time credential; store the credential securely because it cannot be retrieved through the listing endpoint. These credentials act as the account and must not be distributed as project-scoped keys. Supply the required Idempotency-Key header.
+Creates a service key for the authenticated account with the supplied name and optional expiresAt. Returns 201 with key metadata and a one-time credential on creation; store the credential securely because a replay with the same Idempotency-Key returns secret set to null, the listing endpoint never returns credentials, and a client that lost the first response—including when the initial request times out on the server after the key commits—must revoke or recreate the credential. Completed Idempotency-Key outcomes are retained for 24 hours from completion without sliding on retries. A same-key retry sent after the key's own expiresAt has passed returns 400 instead of the replayed 201, because expiresAt is validated before execution. These credentials act as the account and must not be distributed as project-scoped keys.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.account.create_account_service_key(input: CreateAccountServiceKeyInput, *
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_account_service_key(idempotency_key: String, body: &types::CreateAccountServiceKeyRequest).await -> Result<ResponseValue<types::CreateAccountServiceKeyResponse>, Error<CreateAccountServiceKeyError>>
+client.create_account_service_key(params: Option<CreateAccountServiceKeyParams>, body: &types::CreateAccountServiceKeyRequest).await -> Result<ResponseValue<types::CreateAccountServiceKeyResponse>, Error<CreateAccountServiceKeyError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -39,9 +39,6 @@ const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
 });
 const result = await photon.account.createAccountServiceKey({
-  headers: {
-    idempotencyKey: "idempotencyKey",
-  },
   body: {
     name: "name",
   },
@@ -57,9 +54,6 @@ from photon_api.rpc_generated import CreateAccountServiceKeyInput
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.account.create_account_service_key(
     CreateAccountServiceKeyInput.model_validate({
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
-        },
         "body": {
             "name": "name",
         },
@@ -76,7 +70,7 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_account_service_key(
-        "idempotencyKey".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "name": "name",
         }))?,
@@ -104,7 +98,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Account.CreateAccountServiceKey(ctx, &photonapi.CreateAccountServiceKeyParams{
-	IdempotencyKey: "idempotencyKey",
 	Body: body,
 })
 if err != nil {
@@ -118,7 +111,7 @@ _ = result
 <ResponseExample>
 ```json 201
 {
-  "secret": "string",
+  "secret": null,
   "serviceKey": {
     "accountId": "string",
     "createdAt": "2026-01-01T00:00:00.000Z",
@@ -138,7 +131,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -156,11 +149,11 @@ Label shown when you list your keys, from 1 to 128 characters after surrounding 
 
 ## Returns
 
-**`201`** The created Account Service Key and its one-time credential. CreateAccountServiceKeyResponse
+**`201`** The created Account Service Key, with its one-time credential on initial creation or null on idempotent replay. CreateAccountServiceKeyResponse
 
 Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="secret" type={"string"} required>
+<ResponseField name="secret" type={"string | null"} required>
 
 </ResponseField>
 

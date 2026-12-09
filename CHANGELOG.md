@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.11.0 (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* update the public API from production and move its OAuth endpoints to oauth.photon.codes (ENG-7176)
+
+### Features
+
+* **typescript:** record OpenTelemetry producer spans for sendMessage (ENG-7052)
+* update the public API from production and move its OAuth endpoints to oauth.photon.codes (ENG-7176)
+
+
+### Bug Fixes
+
+* **deps:** update serde_json to 1.0.157 in Cargo.lock for RUSTSEC-2026-0649 and RUSTSEC-2026-0650
+* **rust:** serialize every union value the client can deserialize (ENG-7501)
+
+
+### Documentation
+
+* **release:** render README and guide credential text from the contract's security schemes (ENG-7394)
+
 ## 0.10.0 (2026-12-05)
 
 

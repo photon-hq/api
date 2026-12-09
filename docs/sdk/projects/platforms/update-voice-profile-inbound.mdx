@@ -6,7 +6,7 @@ description: "Update Voice inbound configuration: updateVoiceProfileInbound in t
 
 `PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
 
-Updates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. Requires platforms:write bound to the path project.
+Updates selected fields of a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. At least one of destinationUri or credentials is required. Credential omission preserves destination authentication, null removes it, and an object replaces it atomically. A request whose fields all match what is stored changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
 
 <Tabs>
 <Tab title="TypeScript">

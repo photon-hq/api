@@ -1,0 +1,167 @@
+---
+title: "Get organization current billing period"
+icon: arrow-down-left
+description: "Get organization current billing period: getOrganizationBillingCurrentPeriod in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organizationId}/billing/current-period`
+
+Returns current open billing-period charges for send_invoice organizations. Returns 404 BILLING_PERIOD_NOT_FOUND when the organization uses charge_automatically or its subscriptions do not yet share a consolidated billing period. Check getOrganizationBillingAccount for collectionMethod. Does not change billing.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.billing.getOrganizationBillingCurrentPeriod(input: GetOrganizationBillingCurrentPeriodInput, options?: RequestOptions): Promise<GetOrganizationBillingCurrentPeriodOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.billing.get_organization_billing_current_period(input: GetOrganizationBillingCurrentPeriodInput, *, options: RequestOptions | None = None,) -> models.OrganizationBillingPeriod
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_organization_billing_current_period(organization_id: String).await -> Result<ResponseValue<types::OrganizationBillingPeriod>, Error<GetOrganizationBillingCurrentPeriodError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.Billing.GetOrganizationBillingCurrentPeriod(ctx context.Context, params *GetOrganizationBillingCurrentPeriodParams, opts ...RequestOption) (*OrganizationBillingPeriod, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.billing.getOrganizationBillingCurrentPeriod({
+  path: {
+    organizationId: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import GetOrganizationBillingCurrentPeriodInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.billing.get_organization_billing_current_period(
+    GetOrganizationBillingCurrentPeriodInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_organization_billing_current_period("pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.Billing.GetOrganizationBillingCurrentPeriod(ctx, &photonapi.GetOrganizationBillingCurrentPeriodParams{
+	OrganizationID: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "currency": "string",
+  "estimatedTotalCents": 0,
+  "organizationId": "string",
+  "periodEnd": "2026-01-01T00:00:00Z",
+  "periodStart": "2026-01-01T00:00:00Z",
+  "transferBalanceCents": 0,
+  "usageCents": 0,
+  "usageLimitCents": null
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization being billed.
+</ParamField>
+
+
+## Returns
+
+**`200`** Current open billing-period charges for invoice-billed organizations. OrganizationBillingPeriod
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="currency" type={"string"} required>
+ISO 4217 uppercase currency code, e.g. USD.
+</ResponseField>
+
+<ResponseField name="estimatedTotalCents" type={"integer"} required>
+Projected period invoice total if usage stops now, including tax, discounts, and credit.
+</ResponseField>
+
+<ResponseField name="organizationId" type={"string"} required>
+Organization this open billing period belongs to.
+</ResponseField>
+
+<ResponseField name="periodEnd" type={"string (date-time)"} required>
+End of the current billing period.
+</ResponseField>
+
+<ResponseField name="periodStart" type={"string (date-time)"} required>
+Start of the current billing period.
+</ResponseField>
+
+<ResponseField name="transferBalanceCents" type={"integer"} required>
+Unallocated bank-transfer funds that will apply to the next issued invoice.
+</ResponseField>
+
+<ResponseField name="usageCents" type={"integer"} required>
+Metered usage accrued so far this period across the organization and all projects, before tax.
+</ResponseField>
+
+<ResponseField name="usageLimitCents" type={"integer | null"} required>
+Soft usage threshold for the contract, or null when unset.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
