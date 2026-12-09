@@ -108,7 +108,12 @@ export function collectExamples(docs, language) {
 }
 
 // The mock API: the operations the guide's examples call, answered from the
-// contract of the tree under test (config/sdk.json schemaPath). Every body is
+// public contract, which the guide documents. CI runs the examples in the
+// public tree, against its openapi/openapi.json. The internal repository's own
+// contract is staging's, which can stop serving an operation the guide calls
+// before production does, so there the mock reads the public tree's copy in
+// public/; the guide follows such a removal in the production sync that brings
+// it. Every body is
 // generated from the operation's response schema; the few values only the
 // guide knows (the page-2 token, the created project's name and slug, the
 // receiver's message) are applied on top, and the result is validated against
@@ -118,11 +123,12 @@ export function collectExamples(docs, language) {
 const tools = join(root, "tools/openapi/dist");
 assert.ok(existsSync(join(tools, "contract-values.js")), "run npm run build:tools first");
 const { childPointer, contractValues, describeIssues, refPointer } = await import(pathToFileURL(join(tools, "contract-values.js")).href);
-const { contractPath } = await import(pathToFileURL(join(tools, "shared.js")).href);
+const { contractPath, INTERNAL_CONTRACT_PATH, PUBLIC_CONTRACT_PATH } = await import(pathToFileURL(join(tools, "shared.js")).href);
 
-/** The contract of the tree under test. */
+/** The public contract: the tree's own in the public tree, public/'s in the internal one. */
 export function readContract() {
-  return JSON.parse(readFileSync(join(root, contractPath(root)), "utf8"));
+  const path = contractPath(root) === INTERNAL_CONTRACT_PATH ? join("public", PUBLIC_CONTRACT_PATH) : PUBLIC_CONTRACT_PATH;
+  return JSON.parse(readFileSync(join(root, path), "utf8"));
 }
 
 // A fresh synthetic signing secret per run, for the webhook receiver examples.
@@ -138,7 +144,7 @@ const PAGE_2 = "page_2";
 
 // The receiver examples' delivery: a message.received event, written by hand
 // until the tree carries the event schemas. CI validates it against
-// SmsMessageReceivedEvent (check-docs-examples.mjs delivery <contract>...).
+// production's SmsMessageReceivedEvent (check-docs-examples.mjs delivery <contract>...).
 const WEBHOOK_PROJECT_ID = "pho_prj_00000000000000000000000001";
 const RECEIVED_MESSAGE = {
   id: "pho_msg_00000000000000000000000001", projectId: WEBHOOK_PROJECT_ID, platform: "sms",
@@ -148,7 +154,7 @@ const RECEIVED_MESSAGE = {
   },
   sentBy: { details: {}, handle: "+14155550124", id: "pho_usr_00000000000000000000000002", kind: "user", metadata: {}, platform: "sms", projectId: WEBHOOK_PROJECT_ID },
   content: { format: "plain", text: "Is my order on its way?", type: "text" }, metadata: {},
-  createdAt: TIMESTAMP, updatedAt: TIMESTAMP, status: "received", timestamps: { receivedAt: TIMESTAMP },
+  createdAt: TIMESTAMP, updatedAt: TIMESTAMP, deletedAt: null, status: "received", timestamps: { receivedAt: TIMESTAMP },
 };
 const EVENT_ID = "pho_evt_00000000000000000000000001";
 const DELIVERY_SCHEMA = "#/components/schemas/SmsMessageReceivedEvent";
@@ -183,16 +189,21 @@ export function checkDelivery(document) {
 
 /** A receiver example, in any language: it defines a handler instead of sending requests itself. */
 const RECEIVER = /^(export const handleDelivery = |def handle_delivery\(|impl Receiver \{|func newReceiver\()/m;
-/** What a receiver sends for the two deliveries: the valid one's message read and marked read, once. */
+/**
+ * What a receiver sends for the two deliveries: the valid one's message read and its Space marked read, once.
+ * The mock answers the read as a platform without read receipts does, and the receiver still accepts the delivery.
+ */
 const RECEIVER_REQUESTS = [
   `GET /v1/projects/${WEBHOOK_PROJECT_ID}/messages/${RECEIVED_MESSAGE.id}`,
-  `POST /v1/projects/${WEBHOOK_PROJECT_ID}/messages/${RECEIVED_MESSAGE.id}/read read-${EVENT_ID}`,
+  `POST /v1/projects/${WEBHOOK_PROJECT_ID}/spaces/${RECEIVED_MESSAGE.space.id}/read read-${EVENT_ID}`,
 ];
 
 const otherOrganization = (params, environment) => params.organizationId !== environment.PHOTON_ORGANIZATION_ID
   && { unexpected: `organization ${params.organizationId}` };
 const otherMessage = (params) => (params.id !== WEBHOOK_PROJECT_ID || params.messageId !== RECEIVED_MESSAGE.id)
   && { unexpected: `message ${params.messageId} in project ${params.id}` };
+const otherSpace = (params) => (params.id !== WEBHOOK_PROJECT_ID || params.spaceId !== RECEIVED_MESSAGE.space.id)
+  && { unexpected: `space ${params.spaceId} in project ${params.id}` };
 
 /**
  * The operations the guide's examples call, and what only the guide knows
@@ -214,7 +225,7 @@ const GUIDE_OPERATIONS = {
     ? [200, { projectId: params.projectId }] : [404, {}, "PROJECT_NOT_FOUND"]),
   createWebhookDestination: () => [201],
   getMessage: ({ params }) => otherMessage(params) || [200, { id: params.messageId, projectId: params.id }],
-  markMessageRead: ({ params }) => otherMessage(params) || [202],
+  markSpaceRead: ({ params }) => otherSpace(params) || [422, {}, "OPERATION_UNAVAILABLE"],
 };
 
 /** A path, query or header value as the type its schema names. */

@@ -6,7 +6,7 @@ description: "Create or get a Space: createOrGetSpace in the TypeScript, Python,
 
 `POST /v1/projects/{id}/spaces`
 
-Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
+Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,7 +16,7 @@ photon.projects.createOrGetSpace(input: CreateOrGetSpaceInput, options?: Request
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.create_or_get_space(input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None) -> models.PlatformSpace
+photon.projects.create_or_get_space(input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None) -> models.PlatformSpace | None
 ```
 </Tab>
 <Tab title="Rust">
@@ -26,7 +26,7 @@ client.create_or_get_space(id: String, params: Option<CreateOrGetSpaceParams>, b
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Projects.CreateOrGetSpace(ctx context.Context, params *CreateOrGetSpaceParams, opts ...RequestOption) (*PlatformSpace, error)
+client.Projects.CreateOrGetSpace(ctx context.Context, params *CreateOrGetSpaceParams, opts ...RequestOption) (*Union, error)
 ```
 </Tab>
 </Tabs>
@@ -43,7 +43,9 @@ const result = await photon.projects.createOrGetSpace({
     id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
   body: {
-    participantIds: [],
+    participantIds: [
+      "pho_usr_0jvm1znnjmn9nt9vhztnm9nhs2",
+    ],
     platform: "sms",
   },
 });
@@ -62,7 +64,9 @@ result = photon.projects.create_or_get_space(
             "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
         "body": {
-            "participantIds": [],
+            "participantIds": [
+                "pho_usr_0jvm1znnjmn9nt9vhztnm9nhs2",
+            ],
             "platform": "sms",
         },
     })
@@ -81,7 +85,9 @@ let result = client
         "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
         None,
         &serde_json::from_value(serde_json::json!({
-            "participantIds": [],
+            "participantIds": [
+                "pho_usr_0jvm1znnjmn9nt9vhztnm9nhs2",
+            ],
             "platform": "sms",
         }))?,
     )
@@ -103,7 +109,9 @@ ctx := context.Background()
 client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.CreateOrGetSpaceRequest
 if err := json.Unmarshal([]byte(`{
-	"participantIds": [],
+	"participantIds": [
+		"pho_usr_0jvm1znnjmn9nt9vhztnm9nhs2"
+	],
 	"platform": "sms"
 }`), &body); err != nil {
 	return err
@@ -123,34 +131,42 @@ _ = result
 <ResponseExample>
 ```json 200
 {
+  "avatar": null,
+  "background": null,
   "createdAt": "2026-01-01T00:00:00.000Z",
   "details": {},
   "id": "pho_spc_00000000000000000000000001",
   "kind": "direct",
   "metadata": {},
+  "name": null,
   "participantIds": [
     "pho_usr_00000000000000000000000001",
     "pho_usr_00000000000000000000000002"
   ],
   "platform": "whatsapp",
   "projectId": "pho_prj_00000000000000000000000001",
+  "reads": [],
   "updatedAt": "2026-01-01T00:00:00.000Z"
 }
 ```
 
 ```json 201
 {
+  "avatar": null,
+  "background": null,
   "createdAt": "2026-01-01T00:00:00.000Z",
   "details": {},
   "id": "pho_spc_00000000000000000000000001",
   "kind": "direct",
   "metadata": {},
+  "name": null,
   "participantIds": [
     "pho_usr_00000000000000000000000001",
     "pho_usr_00000000000000000000000002"
   ],
   "platform": "whatsapp",
   "projectId": "pho_prj_00000000000000000000000001",
+  "reads": [],
   "updatedAt": "2026-01-01T00:00:00.000Z"
 }
 ```
@@ -171,11 +187,15 @@ Identifies one logical mutation across retries.
 ID of the Project that owns the Spaces.
 </ParamField>
 
+<ParamField query="actorId" type={"string"}>
+Project-owned Agent User ID that performs the operation. When omitted, Photon infers the executing line from the Space participants.
+</ParamField>
+
 
 ## Body
 
 <ParamField body="participantIds" type={"array of string"} required>
-Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
+Canonical Photon User IDs from this project and platform, in any order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent. Use the optional actorId query parameter to select which project-owned Agent creates the Space when multiple lines participate.
 </ParamField>
 
 <ParamField body="platform" type={"Platform"} required>
@@ -190,6 +210,14 @@ Platform of the Space. Every participant must be a User on this platform.
 Headers: `Cache-Control`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 **Fields shared by all variants**
+
+<ResponseField name="avatar" type={"SpaceAvatar | null"} required>
+
+</ResponseField>
+
+<ResponseField name="background" type={"SpaceBackground | null"} required>
+
+</ResponseField>
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 When Photon first persisted this resource.
@@ -207,11 +235,19 @@ When Photon first persisted this resource.
 
 </ResponseField>
 
+<ResponseField name="name" type={"string | null"} required>
+
+</ResponseField>
+
 <ResponseField name="participantIds" type={"array of string"} required>
 
 </ResponseField>
 
 <ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="reads" type={"array of SpaceRead"} required>
 
 </ResponseField>
 
@@ -301,6 +337,14 @@ Headers: `Cache-Control`, `Idempotent-Replayed`, `Location`, `Photon-Version`. T
 
 **Fields shared by all variants**
 
+<ResponseField name="avatar" type={"SpaceAvatar | null"} required>
+
+</ResponseField>
+
+<ResponseField name="background" type={"SpaceBackground | null"} required>
+
+</ResponseField>
+
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 When Photon first persisted this resource.
 </ResponseField>
@@ -317,11 +361,19 @@ When Photon first persisted this resource.
 
 </ResponseField>
 
+<ResponseField name="name" type={"string | null"} required>
+
+</ResponseField>
+
 <ResponseField name="participantIds" type={"array of string"} required>
 
 </ResponseField>
 
 <ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="reads" type={"array of SpaceRead"} required>
 
 </ResponseField>
 
@@ -404,4 +456,8 @@ When Photon last persisted a change to this resource's public state.
 </Accordion>
 
 </AccordionGroup>
+
+**`202`** Space creation was accepted for asynchronous execution; subscribe to space.created and space.create.failed for the outcome. No body.
+
+Headers: `Cache-Control`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

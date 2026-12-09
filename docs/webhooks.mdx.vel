@@ -171,8 +171,8 @@ func main() {
 A receiver verifies the request before it does anything else. When verification
 fails, it answers `400` and ignores the body. When it succeeds, the body is the
 event: here, a `message.received` event, whose `data` names the project and
-the message. The receiver reads the message with `getMessage`, marks it read
-with `markMessageRead`, and answers `204`.
+the message. The receiver reads the message with `getMessage`, marks the
+conversation it arrived in as read with `markSpaceRead`, and answers `204`.
 
 Each example is a handler you call from your web framework's route. The Go
 example is an `http.Handler`. The Rust example takes an `http::HeaderMap`, as
@@ -184,7 +184,7 @@ the others answer it with `500` rather than `400`.
 
 <CodeGroup>
 ```typescript TypeScript
-import { Photon, verifyWebhook, WebhookVerificationError } from "@photon-ai/api";
+import { ApiError, Photon, verifyWebhook, WebhookVerificationError } from "@photon-ai/api";
 
 const apiKey = process.env.PHOTON_PROJECT_API_KEY;
 const secret = process.env.PHOTON_WEBHOOK_SECRET;
@@ -195,6 +195,13 @@ if (!apiKey || !secret) {
 const photon = new Photon({
   headers: { Authorization: `Bearer ${apiKey}` },
 });
+
+function problemCode(body: unknown): string | undefined {
+  if (typeof body === "object" && body !== null && "code" in body) {
+    return typeof body.code === "string" ? body.code : undefined;
+  }
+  return undefined;
+}
 
 // Call this from your HTTP route with the incoming request, and send the
 // response it returns.
@@ -210,22 +217,29 @@ export const handleDelivery = async (request: Request): Promise<Response> => {
     throw error;
   }
 
-  // The fields this receiver reads: every event's id and type, and the message
-  // and project a message.received event names.
+  // The fields this receiver reads: every event's id and type, and the
+  // project, message and Space a message.received event names.
   const event = JSON.parse(body) as {
     id: string;
     type: string;
-    data: { projectId: string; object: { id: string } };
+    data: { projectId: string; object: { id: string; space: { id: string } } };
   };
   if (event.type === "message.received") {
-    const path = { id: event.data.projectId, messageId: event.data.object.id };
-    const message = await photon.projects.getMessage({ path });
+    const { projectId, object } = event.data;
+    const message = await photon.projects.getMessage({ path: { id: projectId, messageId: object.id } });
     console.log(`Received a message on ${message?.platform}`);
-    await photon.projects.markMessageRead({
-      path,
-      // One key per event, so a retried delivery repeats this request.
-      headers: { idempotencyKey: `read-${event.id}` },
-    });
+    try {
+      await photon.projects.markSpaceRead({
+        path: { id: projectId, spaceId: object.space.id },
+        // One key per event, so a retried delivery repeats this request.
+        headers: { idempotencyKey: `read-${event.id}` },
+      });
+    } catch (error) {
+      // A platform without read receipts: the delivery still succeeds.
+      if (!(error instanceof ApiError && problemCode(error.body) === "OPERATION_UNAVAILABLE")) {
+        throw error;
+      }
+    }
   }
   return new Response(null, { status: 204 });
 };
@@ -236,8 +250,8 @@ import json
 import os
 from collections.abc import Mapping
 
-from photon_api import Photon, WebhookVerificationError, verify_webhook
-from photon_api.rpc_generated import GetMessageInput, MarkMessageReadInput
+from photon_api import ApiError, Photon, WebhookVerificationError, verify_webhook
+from photon_api.rpc_generated import GetMessageInput, MarkSpaceReadInput
 
 api_key = os.environ["PHOTON_PROJECT_API_KEY"]
 secret = os.environ["PHOTON_WEBHOOK_SECRET"]
@@ -256,16 +270,30 @@ def handle_delivery(body: bytes, headers: Mapping[str, str]) -> int:
 
     event = json.loads(body)
     if event["type"] == "message.received":
-        path = {"id": event["data"]["projectId"], "messageId": event["data"]["object"]["id"]}
-        message = photon.projects.get_message(GetMessageInput.model_validate({"path": path}))
-        if message is not None:
-            print("Received a message on", message.model_dump(mode="json")["platform"])
-        photon.projects.mark_message_read(
-            MarkMessageReadInput.model_validate(
-                # One key per event, so a retried delivery repeats this request.
-                {"path": path, "headers": {"Idempotency-Key": f"read-{event['id']}"}}
+        project_id = event["data"]["projectId"]
+        received = event["data"]["object"]
+        message = photon.projects.get_message(
+            GetMessageInput.model_validate(
+                {"path": {"id": project_id, "messageId": received["id"]}}
             )
         )
+        if message is not None:
+            print("Received a message on", message.model_dump(mode="json")["platform"])
+        try:
+            photon.projects.mark_space_read(
+                MarkSpaceReadInput.model_validate(
+                    {
+                        "path": {"id": project_id, "spaceId": received["space"]["id"]},
+                        # One key per event, so a retried delivery repeats this request.
+                        "headers": {"Idempotency-Key": f"read-{event['id']}"},
+                    }
+                )
+            )
+        except ApiError as error:
+            # A platform without read receipts: the delivery still succeeds.
+            code = error.body.get("code") if isinstance(error.body, dict) else None
+            if code != "OPERATION_UNAVAILABLE":
+                raise
     return 204
 ```
 
@@ -273,9 +301,10 @@ def handle_delivery(body: bytes, headers: Mapping[str, str]) -> int:
 use std::error::Error;
 
 use http::HeaderMap;
+use photon_ai_api::types::MarkSpaceReadUnprocessableEntityProblem;
 use photon_ai_api::{
-    Client, Credential, GetMessageResponse, MarkMessageReadParams, PhotonClientBuilder,
-    SecretString, WebhookSecret, verify_webhook,
+    Client, Credential, Error as PhotonError, GetMessageResponse, MarkSpaceReadError,
+    MarkSpaceReadParams, PhotonClientBuilder, SecretString, WebhookSecret, verify_webhook,
 };
 
 struct Receiver {
@@ -322,6 +351,9 @@ impl Receiver {
         let message_id = event["data"]["object"]["id"]
             .as_str()
             .ok_or("no message id")?;
+        let space_id = event["data"]["object"]["space"]["id"]
+            .as_str()
+            .ok_or("no space id")?;
         let response = self
             .client
             .get_message(project_id.to_owned(), message_id.to_owned(), None)
@@ -333,15 +365,27 @@ impl Receiver {
             println!("Received a message on {}", message["platform"]);
         }
         // One key per event, so a retried delivery repeats this request.
-        self.client
-            .mark_message_read(
-                project_id.to_owned(),
-                message_id.to_owned(),
-                Some(MarkMessageReadParams::default().idempotency_key(format!("read-{event_id}"))),
-            )
-            .await
-            .map_err(|error| format!("{error:?}"))?;
-        Ok(())
+        let params = MarkSpaceReadParams::default().idempotency_key(format!("read-{event_id}"));
+        let read = self
+            .client
+            .mark_space_read(project_id.to_owned(), space_id.to_owned(), Some(params))
+            .await;
+        match read {
+            Ok(_) => Ok(()),
+            Err(PhotonError::Api(response)) => match response.into_inner() {
+                // A platform without read receipts: the delivery still succeeds.
+                MarkSpaceReadError::Status422(problem)
+                    if matches!(
+                        *problem,
+                        MarkSpaceReadUnprocessableEntityProblem::OperationUnavailableProblem(_)
+                    ) =>
+                {
+                    Ok(())
+                }
+                other => Err(format!("API error: {other:?}").into()),
+            },
+            Err(other) => Err(format!("{other:?}").into()),
+        }
     }
 }
 ```
@@ -398,14 +442,17 @@ func newReceiver() (http.Handler, error) {
 		}
 
 		// The fields this receiver reads: every event's id and type, and the
-		// message and project a message.received event names.
+		// project, message and Space a message.received event names.
 		var event struct {
 			ID   string `json:"id"`
 			Type string `json:"type"`
 			Data struct {
 				ProjectID string `json:"projectId"`
 				Object    struct {
-					ID string `json:"id"`
+					ID    string `json:"id"`
+					Space struct {
+						ID string `json:"id"`
+					} `json:"space"`
 				} `json:"object"`
 			} `json:"data"`
 		}
@@ -423,13 +470,15 @@ func newReceiver() (http.Handler, error) {
 				return
 			}
 			fmt.Println("Received a message on", message.Platform())
-			_, err = client.Projects.MarkMessageRead(r.Context(), &photonapi.MarkMessageReadParams{
-				ID:        event.Data.ProjectID,
-				MessageID: event.Data.Object.ID,
+			err = client.Projects.MarkSpaceRead(r.Context(), &photonapi.MarkSpaceReadParams{
+				ID:      event.Data.ProjectID,
+				SpaceID: event.Data.Object.Space.ID,
 				// One key per event, so a retried delivery repeats this request.
 				IdempotencyKey: "read-" + event.ID,
 			})
-			if err != nil {
+			// A platform without read receipts: the delivery still succeeds.
+			var apiErr *photonapi.APIError
+			if err != nil && !(errors.As(err, &apiErr) && apiErr.Code() == "OPERATION_UNAVAILABLE") {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
@@ -446,9 +495,18 @@ A few things the examples rely on:
   any JSON middleware parses it, and pass it unchanged. A body parsed and
   serialized again does not verify.
 - **The event ID.** The event's `id` is the same on every retry of the event.
-  The examples derive the `markMessageRead` idempotency key from it, so a
+  The examples derive the `markSpaceRead` idempotency key from it, so a
   retried delivery repeats the same request. Use it the same way to skip events
   you already handled.
+- **Read state is per conversation.** `markSpaceRead` marks the conversation
+  read, not one message: everything received in it so far counts as read, as
+  when someone opens the chat on their phone. When nothing in it is unread, it
+  answers `204`. A delivery that arrives late or is retried also covers the
+  messages received after it.
+- **Platforms without read receipts.** Where the conversation's platform has no
+  read receipts, `markSpaceRead` answers `422` with the code
+  `OPERATION_UNAVAILABLE`. The examples treat that as done and still answer
+  `204`: an error answer would only bring the same delivery back.
 - **The message's current state.** The event's `data.object` is the message as
   it was when Photon sent the event. `getMessage` reads it as it is now, as the
   client's typed `PlatformMessage`.

@@ -1,0 +1,127 @@
+---
+title: "Delete a Message"
+icon: x
+description: "Delete a Message: deleteMessage in the TypeScript, Python, Rust and Go clients."
+---
+
+`DELETE /v1/projects/{id}/messages/{messageId}`
+
+Deletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.deleteMessage(input: DeleteMessageInput, options?: RequestOptions): Promise<DeleteMessageOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.delete_message(input: DeleteMessageInput, *, options: RequestOptions | None = None) -> None
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.delete_message(id: String, message_id: String).await -> Result<ResponseValue<DeleteMessageResponse>, Error<DeleteMessageError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.DeleteMessage(ctx context.Context, params *DeleteMessageParams, opts ...RequestOption) error
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+await photon.projects.deleteMessage({
+  path: {
+    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    messageId: "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import DeleteMessageInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+photon.projects.delete_message(
+    DeleteMessageInput.model_validate({
+        "path": {
+            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "messageId": "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+client
+    .delete_message(
+        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+        "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn".to_owned(),
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?;
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+err := client.Projects.DeleteMessage(ctx, &photonapi.DeleteMessageParams{
+	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	MessageID: "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn",
+})
+if err != nil {
+	return err
+}
+```
+
+</RequestExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="id" type={"string"} required>
+ID of the Project that owns the Messages.
+</ParamField>
+
+<ParamField path="messageId" type={"string"} required>
+ID of a Message in this Project.
+</ParamField>
+
+
+## Returns
+
+**`202`** The deletion was accepted, or one is already in progress; subscribe to message.deleted and message.delete.failed for the outcome. No body.
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**`204`** The Message is already deleted. No body.
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

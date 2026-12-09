@@ -149,6 +149,7 @@ _ = result
     "type": "text"
   },
   "createdAt": "2026-01-01T00:00:00.000Z",
+  "deletedAt": null,
   "id": "pho_msg_00000000000000000000000001",
   "metadata": {},
   "platform": "whatsapp",
@@ -205,7 +206,7 @@ ID of the Project that owns the Messages.
 ## Body
 
 <ParamField body="content" type={"SendContent"} required>
-What to send, selected by type: text, an attachment, voice, a poll or a group of parts, or an action such as a reaction, an edit or a delete of the Message in parentMessageId. Each platform accepts a different set of types.
+What to send, selected by type: text, an attachment, voice, a poll, a reaction, typing, profile share, or a group of parts. Each platform accepts a different set of types.
 </ParamField>
 
 <ParamField body="email" type={"SendEmailOptions"}>
@@ -213,7 +214,7 @@ Options for Spaces whose platform is email. A send to any other Space with this 
 </ParamField>
 
 <ParamField body="parentMessageId" type={"string"}>
-An earlier Message in the same Space that this one replies to or acts on. For email, it selects the Message to reply to.
+An earlier Message in the same Space that this one replies to or reacts to. For email, it selects the Message to reply to.
 </ParamField>
 
 <ParamField body="senderId" type={"string"} required>
@@ -243,6 +244,10 @@ Headers: `Cache-Control`, `Idempotent-Replayed`, `Location`, `Photon-Version`. T
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 When Photon first persisted this resource.
+</ResponseField>
+
+<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
+
 </ResponseField>
 
 <ResponseField name="id" type={"string"} required>

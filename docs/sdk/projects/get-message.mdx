@@ -112,6 +112,7 @@ _ = result
     "type": "text"
   },
   "createdAt": "2026-01-01T00:00:00.000Z",
+  "deletedAt": null,
   "id": "pho_msg_00000000000000000000000001",
   "metadata": {},
   "platform": "whatsapp",
@@ -183,6 +184,10 @@ Headers: `Cache-Control`, `ETag`, `Photon-Version`. The raw response carries the
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
 When Photon first persisted this resource.
+</ResponseField>
+
+<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
+
 </ResponseField>
 
 <ResponseField name="id" type={"string"} required>

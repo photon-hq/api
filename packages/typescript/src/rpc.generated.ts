@@ -18,6 +18,18 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
+  "addSpaceParticipant": {
+    "request": "application/json",
+    "idempotent": true,
+    "responses": [],
+    "accept": [
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "202": "empty",
+      "204": "empty"
+    }
+  },
   "assignSmsLineCampaign": {
     "request": "application/json",
     "responses": [
@@ -447,7 +459,8 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     ],
     "responseKinds": {
       "200": "json",
-      "201": "json"
+      "201": "json",
+      "202": "empty"
     }
   },
   "createOrGetUser": {
@@ -644,6 +657,16 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     ],
     "responseKinds": {
       "200": "json"
+    }
+  },
+  "deleteMessage": {
+    "responses": [],
+    "accept": [
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "202": "empty",
+      "204": "empty"
     }
   },
   "deleteOrganizationOauthClient": {
@@ -1279,6 +1302,19 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     }
   },
   "getSpace": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json",
+      "304": "empty"
+    }
+  },
+  "getSpaceParticipant": {
     "responses": [
       "application/json"
     ],
@@ -1978,17 +2014,15 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "markMessageRead": {
+  "markSpaceRead": {
     "idempotent": true,
-    "responses": [
-      "application/json"
-    ],
+    "responses": [],
     "accept": [
-      "application/json",
       "application/problem+json"
     ],
     "responseKinds": {
-      "202": "json"
+      "202": "empty",
+      "204": "empty"
     }
   },
   "previewOrganizationBillingChange": {
@@ -2197,6 +2231,16 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     ],
     "responseKinds": {
       "200": "json"
+    }
+  },
+  "removeSpaceParticipant": {
+    "responses": [],
+    "accept": [
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "202": "empty",
+      "204": "empty"
     }
   },
   "replaceVoiceProfileInbound": {
@@ -2442,32 +2486,6 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
       "200": "json"
     }
   },
-  "setSpaceTyping": {
-    "request": "application/json",
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "202": "json"
-    }
-  },
-  "shareSpaceProfile": {
-    "request": "application/json",
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "202": "json"
-    }
-  },
   "subscribeSso": {
     "request": "application/json",
     "idempotent": true,
@@ -2685,6 +2703,17 @@ export const operationMediaTypes: Record<string, { request?: string; rawRequest?
     ],
     "responseKinds": {
       "200": "json"
+    }
+  },
+  "updateSpace": {
+    "request": "application/json",
+    "idempotent": true,
+    "responses": [],
+    "accept": [
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "202": "empty"
     }
   },
   "updateTenDlcBrand": {
@@ -4962,6 +4991,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             ),
         },
         /**
+         * Add a Space participant
+         *
+         * Adds a Project User to a Space that supports participant management. Returns 204 when the User already participates, or an empty 202 when accepted.
+         */
+        addSpaceParticipant: (input: Schemas.AddSpaceParticipantInput, options?: RequestOptions) => invokers.data<Schemas.AddSpaceParticipantInput, Schemas.AddSpaceParticipantOutput>(
+            "addSpaceParticipant",
+            Sdk.addSpaceParticipant,
+            Schemas.AddSpaceParticipantOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Count Messages
          *
          * Counts matching Messages before pagination. Delivery updates do not add Messages; results are eventually consistent.
@@ -5000,7 +5041,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create or get a Space
          *
-         * Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
+         * Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
          */
         createOrGetSpace: (input: Schemas.CreateOrGetSpaceInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrGetSpaceInput, Schemas.CreateOrGetSpaceOutput>(
             "createOrGetSpace",
@@ -5054,6 +5095,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "deleteProject",
             Sdk.deleteProject,
             Schemas.DeleteProjectOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Delete a Message
+         *
+         * Deletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
+         */
+        deleteMessage: (input: Schemas.DeleteMessageInput, options?: RequestOptions) => invokers.data<Schemas.DeleteMessageInput, Schemas.DeleteMessageOutput>(
+            "deleteMessage",
+            Sdk.deleteMessage,
+            Schemas.DeleteMessageOutputSchemas,
             input,
             options,
         ),
@@ -5178,6 +5231,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Get a Space participant
+         *
+         * Returns one User participating in the Space. Returns SPACE_NOT_FOUND when the Space does not exist, PARTICIPANT_NOT_FOUND when the User is not a participant in this Space, or USER_NOT_FOUND when the participant's User record cannot be read.
+         */
+        getSpaceParticipant: (input: Schemas.GetSpaceParticipantInput, options?: RequestOptions) => invokers.data<Schemas.GetSpaceParticipantInput, Schemas.GetSpaceParticipantOutput>(
+            "getSpaceParticipant",
+            Sdk.getSpaceParticipant,
+            Schemas.GetSpaceParticipantOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Get an User
          *
          * Returns one User after refreshing its Human or Agent classification and project ownership where supported. iMessage email identities retain their producer-observed classification and ownership because no current email ownership lookup is available. WhatsApp, WhatsApp Business and iMessage perform no provider fetch; only SMS Human classifications perform a phone number lookup. Current-project Agents expose resourceId; external-project Agents expose only pairwise managedBy. Conditional response evaluation uses the post-reconciliation representation. Stored reads use each platform definition; projection requires adapter support.
@@ -5252,7 +5317,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List Messages
          *
-         * Lists the Project's Messages, with optional resource, conversation, and time filters. Results are eventually consistent.
+         * Lists the Project's Messages, with optional resource, conversation, soft-delete, and time filters. Results are eventually consistent.
          */
         listMessages: (input: Schemas.ListMessagesInput, options?: RequestOptions) => invokers.data<Schemas.ListMessagesInput, Schemas.ListMessagesOutput>(
             "listMessages",
@@ -5346,14 +5411,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Mark a Message as read
+         * Mark a Space as read
          *
-         * Persists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility.
+         * Marks a Space as read on platforms that support conversation-level read receipts. Returns 204 when no unread change remains, or an empty 202 when accepted; success is reported as space.reads.updated, failure as space.read.failed.
          */
-        markMessageRead: (input: Schemas.MarkMessageReadInput, options?: RequestOptions) => invokers.data<Schemas.MarkMessageReadInput, Schemas.MarkMessageReadOutput>(
-            "markMessageRead",
-            Sdk.markMessageRead,
-            Schemas.MarkMessageReadOutputSchemas,
+        markSpaceRead: (input: Schemas.MarkSpaceReadInput, options?: RequestOptions) => invokers.data<Schemas.MarkSpaceReadInput, Schemas.MarkSpaceReadOutput>(
+            "markSpaceRead",
+            Sdk.markSpaceRead,
+            Schemas.MarkSpaceReadOutputSchemas,
             input,
             options,
         ),
@@ -5380,6 +5445,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "queryEvents",
             Sdk.queryEvents,
             Schemas.QueryEventsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Remove a Space participant
+         *
+         * Removes a participant User from a Space that supports participant management, or leaves the group when userId is the Agent line itself. Returns 204 when the User is already absent, or an empty 202 when accepted.
+         */
+        removeSpaceParticipant: (input: Schemas.RemoveSpaceParticipantInput, options?: RequestOptions) => invokers.data<Schemas.RemoveSpaceParticipantInput, Schemas.RemoveSpaceParticipantOutput>(
+            "removeSpaceParticipant",
+            Sdk.removeSpaceParticipant,
+            Schemas.RemoveSpaceParticipantOutputSchemas,
             input,
             options,
         ),
@@ -5432,30 +5509,6 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Set typing in a Space
-         *
-         * Saves one transient typing update as an authorized Agent in this Space. Returns the dispatched Message with HTTP 202. Successful provider handoff ends in accepted; rejection or expiry ends in failed. Repeat true to refresh; false stops where supported. Callers control refreshes. Unsupported platforms return OPERATION_UNAVAILABLE.
-         */
-        setSpaceTyping: (input: Schemas.SetSpaceTypingInput, options?: RequestOptions) => invokers.data<Schemas.SetSpaceTypingInput, Schemas.SetSpaceTypingOutput>(
-            "setSpaceTyping",
-            Sdk.setSpaceTyping,
-            Schemas.SetSpaceTypingOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Share a profile in a Space
-         *
-         * Saves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE.
-         */
-        shareSpaceProfile: (input: Schemas.ShareSpaceProfileInput, options?: RequestOptions) => invokers.data<Schemas.ShareSpaceProfileInput, Schemas.ShareSpaceProfileOutput>(
-            "shareSpaceProfile",
-            Sdk.shareSpaceProfile,
-            Schemas.ShareSpaceProfileOutputSchemas,
-            input,
-            options,
-        ),
-        /**
          * Update project
          *
          * Updates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted.
@@ -5476,6 +5529,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "updateProjectApiKey",
             Sdk.updateProjectApiKey,
             Schemas.UpdateProjectApiKeyOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Update a Space
+         *
+         * Updates Space metadata (name, avatar, or background) on a supported Space kind. Returns an empty 202 when accepted; subscribe to space.updated and space.update.failed for the outcome.
+         */
+        updateSpace: (input: Schemas.UpdateSpaceInput, options?: RequestOptions) => invokers.data<Schemas.UpdateSpaceInput, Schemas.UpdateSpaceOutput>(
+            "updateSpace",
+            Sdk.updateSpace,
+            Schemas.UpdateSpaceOutputSchemas,
             input,
             options,
         ),
@@ -7658,6 +7723,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             ),
         },
         /**
+         * Add a Space participant
+         *
+         * Adds a Project User to a Space that supports participant management. Returns 204 when the User already participates, or an empty 202 when accepted.
+         */
+        addSpaceParticipant: (input: Schemas.AddSpaceParticipantInput, options?: RequestOptions) => invokers.raw<Schemas.AddSpaceParticipantInput, Schemas.AddSpaceParticipantOutput>(
+            "addSpaceParticipant",
+            Sdk.addSpaceParticipant,
+            Schemas.AddSpaceParticipantOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Count Messages
          *
          * Counts matching Messages before pagination. Delivery updates do not add Messages; results are eventually consistent.
@@ -7696,7 +7773,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * Create or get a Space
          *
-         * Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform and initial User IDs (unordered except the iMessage creator in first position) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. For iMessage, an existing exact match is reused; otherwise the first participant must be a project-owned dedicated phone Agent and creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
+         * Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
          */
         createOrGetSpace: (input: Schemas.CreateOrGetSpaceInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrGetSpaceInput, Schemas.CreateOrGetSpaceOutput>(
             "createOrGetSpace",
@@ -7750,6 +7827,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "deleteProject",
             Sdk.deleteProject,
             Schemas.DeleteProjectOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Delete a Message
+         *
+         * Deletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
+         */
+        deleteMessage: (input: Schemas.DeleteMessageInput, options?: RequestOptions) => invokers.raw<Schemas.DeleteMessageInput, Schemas.DeleteMessageOutput>(
+            "deleteMessage",
+            Sdk.deleteMessage,
+            Schemas.DeleteMessageOutputSchemas,
             input,
             options,
         ),
@@ -7874,6 +7963,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
+         * Get a Space participant
+         *
+         * Returns one User participating in the Space. Returns SPACE_NOT_FOUND when the Space does not exist, PARTICIPANT_NOT_FOUND when the User is not a participant in this Space, or USER_NOT_FOUND when the participant's User record cannot be read.
+         */
+        getSpaceParticipant: (input: Schemas.GetSpaceParticipantInput, options?: RequestOptions) => invokers.raw<Schemas.GetSpaceParticipantInput, Schemas.GetSpaceParticipantOutput>(
+            "getSpaceParticipant",
+            Sdk.getSpaceParticipant,
+            Schemas.GetSpaceParticipantOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Get an User
          *
          * Returns one User after refreshing its Human or Agent classification and project ownership where supported. iMessage email identities retain their producer-observed classification and ownership because no current email ownership lookup is available. WhatsApp, WhatsApp Business and iMessage perform no provider fetch; only SMS Human classifications perform a phone number lookup. Current-project Agents expose resourceId; external-project Agents expose only pairwise managedBy. Conditional response evaluation uses the post-reconciliation representation. Stored reads use each platform definition; projection requires adapter support.
@@ -7948,7 +8049,7 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
         /**
          * List Messages
          *
-         * Lists the Project's Messages, with optional resource, conversation, and time filters. Results are eventually consistent.
+         * Lists the Project's Messages, with optional resource, conversation, soft-delete, and time filters. Results are eventually consistent.
          */
         listMessages: (input: Schemas.ListMessagesInput, options?: RequestOptions) => invokers.raw<Schemas.ListMessagesInput, Schemas.ListMessagesOutput>(
             "listMessages",
@@ -8042,14 +8143,14 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Mark a Message as read
+         * Mark a Space as read
          *
-         * Persists a request to mark one incoming Message as read using its receiving account. A 202 means accepted for asynchronous execution, not handled by the provider. Accepts an optional Idempotency-Key scoped to the Project and markMessageRead operation to replay the same read request across retries, retaining deduplication records for at least 24 hours; omitting it starts a new read request. The returned action Message tracks its outcome; privacy settings may suppress remote visibility.
+         * Marks a Space as read on platforms that support conversation-level read receipts. Returns 204 when no unread change remains, or an empty 202 when accepted; success is reported as space.reads.updated, failure as space.read.failed.
          */
-        markMessageRead: (input: Schemas.MarkMessageReadInput, options?: RequestOptions) => invokers.raw<Schemas.MarkMessageReadInput, Schemas.MarkMessageReadOutput>(
-            "markMessageRead",
-            Sdk.markMessageRead,
-            Schemas.MarkMessageReadOutputSchemas,
+        markSpaceRead: (input: Schemas.MarkSpaceReadInput, options?: RequestOptions) => invokers.raw<Schemas.MarkSpaceReadInput, Schemas.MarkSpaceReadOutput>(
+            "markSpaceRead",
+            Sdk.markSpaceRead,
+            Schemas.MarkSpaceReadOutputSchemas,
             input,
             options,
         ),
@@ -8076,6 +8177,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "queryEvents",
             Sdk.queryEvents,
             Schemas.QueryEventsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Remove a Space participant
+         *
+         * Removes a participant User from a Space that supports participant management, or leaves the group when userId is the Agent line itself. Returns 204 when the User is already absent, or an empty 202 when accepted.
+         */
+        removeSpaceParticipant: (input: Schemas.RemoveSpaceParticipantInput, options?: RequestOptions) => invokers.raw<Schemas.RemoveSpaceParticipantInput, Schemas.RemoveSpaceParticipantOutput>(
+            "removeSpaceParticipant",
+            Sdk.removeSpaceParticipant,
+            Schemas.RemoveSpaceParticipantOutputSchemas,
             input,
             options,
         ),
@@ -8128,30 +8241,6 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             options,
         ),
         /**
-         * Set typing in a Space
-         *
-         * Saves one transient typing update as an authorized Agent in this Space. Returns the dispatched Message with HTTP 202. Successful provider handoff ends in accepted; rejection or expiry ends in failed. Repeat true to refresh; false stops where supported. Callers control refreshes. Unsupported platforms return OPERATION_UNAVAILABLE.
-         */
-        setSpaceTyping: (input: Schemas.SetSpaceTypingInput, options?: RequestOptions) => invokers.raw<Schemas.SetSpaceTypingInput, Schemas.SetSpaceTypingOutput>(
-            "setSpaceTyping",
-            Sdk.setSpaceTyping,
-            Schemas.SetSpaceTypingOutputSchemas,
-            input,
-            options,
-        ),
-        /**
-         * Share a profile in a Space
-         *
-         * Saves one share of the sender line's selected contact profile (name and photo) with everyone in this Space, as an authorized Agent. Returns the dispatched Message with HTTP 202. Successful handoff to the platform ends in accepted; recipients confirm nothing, so a share never becomes delivered. A share refused at execution, or not started within two minutes, ends in failed. A line whose profile mode is none shares nothing, and the Message is accepted. A shared line returns PROFILE_UNAVAILABLE; a profile change still in progress returns PROFILE_NOT_READY. Unsupported platforms return OPERATION_UNAVAILABLE.
-         */
-        shareSpaceProfile: (input: Schemas.ShareSpaceProfileInput, options?: RequestOptions) => invokers.raw<Schemas.ShareSpaceProfileInput, Schemas.ShareSpaceProfileOutput>(
-            "shareSpaceProfile",
-            Sdk.shareSpaceProfile,
-            Schemas.ShareSpaceProfileOutputSchemas,
-            input,
-            options,
-        ),
-        /**
          * Update project
          *
          * Updates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted.
@@ -8172,6 +8261,18 @@ export function createRpcNamespaces(invokers: RpcInvokers) {
             "updateProjectApiKey",
             Sdk.updateProjectApiKey,
             Schemas.UpdateProjectApiKeyOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Update a Space
+         *
+         * Updates Space metadata (name, avatar, or background) on a supported Space kind. Returns an empty 202 when accepted; subscribe to space.updated and space.update.failed for the outcome.
+         */
+        updateSpace: (input: Schemas.UpdateSpaceInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateSpaceInput, Schemas.UpdateSpaceOutput>(
+            "updateSpace",
+            Sdk.updateSpace,
+            Schemas.UpdateSpaceOutputSchemas,
             input,
             options,
         ),

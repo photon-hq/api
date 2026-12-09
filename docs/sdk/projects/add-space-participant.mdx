@@ -1,0 +1,160 @@
+---
+title: "Add a Space participant"
+icon: arrow-up-right
+description: "Add a Space participant: addSpaceParticipant in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/projects/{id}/spaces/{spaceId}/participants`
+
+Adds a Project User to a Space that supports participant management. Returns 204 when the User already participates, or an empty 202 when accepted.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.addSpaceParticipant(input: AddSpaceParticipantInput, options?: RequestOptions): Promise<AddSpaceParticipantOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.add_space_participant(input: AddSpaceParticipantInput, *, options: RequestOptions | None = None) -> None
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.add_space_participant(id: String, space_id: String, params: Option<AddSpaceParticipantParams>, body: &types::AddSpaceParticipantRequest).await -> Result<ResponseValue<AddSpaceParticipantResponse>, Error<AddSpaceParticipantError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.AddSpaceParticipant(ctx context.Context, params *AddSpaceParticipantParams, opts ...RequestOption) error
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+await photon.projects.addSpaceParticipant({
+  path: {
+    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    spaceId: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+  },
+  body: {
+    userId: "pho_usr_10tanajmn3mkpmvjwhczj0j0km",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import AddSpaceParticipantInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+photon.projects.add_space_participant(
+    AddSpaceParticipantInput.model_validate({
+        "path": {
+            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "spaceId": "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+        },
+        "body": {
+            "userId": "pho_usr_10tanajmn3mkpmvjwhczj0j0km",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+client
+    .add_space_participant(
+        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+        "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m".to_owned(),
+        None,
+        &serde_json::from_value(serde_json::json!({
+            "userId": "pho_usr_10tanajmn3mkpmvjwhczj0j0km",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?;
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.AddSpaceParticipantRequest
+if err := json.Unmarshal([]byte(`{
+	"userId": "pho_usr_10tanajmn3mkpmvjwhczj0j0km"
+}`), &body); err != nil {
+	return err
+}
+err := client.Projects.AddSpaceParticipant(ctx, &photonapi.AddSpaceParticipantParams{
+	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	SpaceID: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+```
+
+</RequestExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
+<ParamField path="id" type={"string"} required>
+ID of the Project that owns the Spaces.
+</ParamField>
+
+<ParamField path="spaceId" type={"string"} required>
+ID of a Space in this Project.
+</ParamField>
+
+<ParamField query="actorId" type={"string"}>
+Project-owned Agent User ID that performs the operation. When omitted, Photon infers the executing line from the Space participants.
+</ParamField>
+
+
+## Body
+
+<ParamField body="userId" type={"string"} required>
+ID of the User in this Project to add to the Space.
+</ParamField>
+
+
+## Returns
+
+**`202`** Adding the participant was accepted; subscribe to space.updated and space.participants.add.failed for the outcome. No body.
+
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**`204`** The User already participates in this Space. No body.
+
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

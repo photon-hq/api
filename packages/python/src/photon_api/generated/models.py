@@ -64,6 +64,16 @@ class AccountServiceKey(BaseModel):
     serviceKeyId: str
 
 
+class AddSpaceParticipantRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    userId: str
+    """
+    ID of the User in this Project to add to the Space.
+    """
+
+
 class AgentProfile(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -1309,6 +1319,33 @@ class ContentIssueCode(
             "space_background_requires_image",
             "attachment_mime_type_mismatch",
             "attachment_size_mismatch",
+            "platform_options_mismatch",
+            "option_content_mismatch",
+            "server_only_field",
+            "field_not_allowed",
+            "field_required",
+            "too_few_participants",
+            "too_many_participants",
+            "unsupported_content_type",
+            "unsupported_text_format",
+            "unsupported_part_type",
+            "unsupported_poll_question",
+            "unsupported_selection_mode",
+            "unsupported_xml_tag",
+            "unsupported_xml_effect",
+            "too_few_parts",
+            "too_many_parts",
+            "too_few_options",
+            "empty_option_ids",
+            "unsupported_reaction",
+            "reaction_conflict",
+            "reaction_missing",
+            "parent_message_forbidden",
+            "parent_message_required",
+            "parent_message_not_targetable",
+            "invalid_caption",
+            "invalid_xml",
+            "invalid_mention",
         ]
         | str
     ]
@@ -1321,9 +1358,44 @@ class ContentIssueCode(
             "space_background_requires_image",
             "attachment_mime_type_mismatch",
             "attachment_size_mismatch",
+            "platform_options_mismatch",
+            "option_content_mismatch",
+            "server_only_field",
+            "field_not_allowed",
+            "field_required",
+            "too_few_participants",
+            "too_many_participants",
+            "unsupported_content_type",
+            "unsupported_text_format",
+            "unsupported_part_type",
+            "unsupported_poll_question",
+            "unsupported_selection_mode",
+            "unsupported_xml_tag",
+            "unsupported_xml_effect",
+            "too_few_parts",
+            "too_many_parts",
+            "too_few_options",
+            "empty_option_ids",
+            "unsupported_reaction",
+            "reaction_conflict",
+            "reaction_missing",
+            "parent_message_forbidden",
+            "parent_message_required",
+            "parent_message_not_targetable",
+            "invalid_caption",
+            "invalid_xml",
+            "invalid_mention",
         ]
         | str
     )
+
+
+class ContractProblemRemediation(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    action: str
+    documentation: str | MISSING = MISSING
 
 
 class CreateAccountServiceKeyRequest(BaseModel):
@@ -2158,14 +2230,50 @@ class GetWhatsappBusinessVerificationCodeResponse(BaseModel):
     receivedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
 
 
+class ImessageAppOptions(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    appStoreId: int | MISSING = MISSING
+    bundleId: str
+    name: str | MISSING = MISSING
+    teamId: str | MISSING = MISSING
+
+
 class ImessageHandle(RootModel[str]):
     root: str
+
+
+class ImessageSendEffectMetadata(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    sendEffect: str | MISSING = MISSING
 
 
 class ImessageSpaceDetails(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+
+
+class ImessageStickerPlacement(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    rotation: float | MISSING = MISSING
+    """
+    Clockwise rotation in degrees.
+    """
+    scale: float | MISSING = MISSING
+    x: float | MISSING = MISSING
+    """
+    Horizontal position relative to the target bubble: 0 is its left edge and 1 its right edge; values outside 0..1 place the sticker beyond the bubble.
+    """
+    y: float | MISSING = MISSING
+    """
+    Vertical position relative to the target bubble: 0 is its top edge and 1 its bottom edge; values outside 0..1 place the sticker beyond the bubble.
+    """
 
 
 class JsonValue(
@@ -2368,36 +2476,52 @@ class MessageBlockedByCarrierFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_blocked_by_carrier"]
-    message: str
+    code: Literal["MESSAGE_BLOCKED_BY_CARRIER"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Message Blocked By Carrier"]
+    type: Literal["https://photon.codes/docs/problems/message-blocked-by-carrier"]
 
 
 class MessageBlockedFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_blocked"]
-    message: str
+    code: Literal["MESSAGE_BLOCKED"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Message Blocked"]
+    type: Literal["https://photon.codes/docs/problems/message-blocked"]
 
 
 class MessageContentInvalidFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_content_invalid"]
-    message: str
+    code: Literal["MESSAGE_CONTENT_INVALID"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Message Content Invalid"]
+    type: Literal["https://photon.codes/docs/problems/message-content-invalid"]
 
 
 class MessageDeliveryFailedFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_delivery_failed"]
+    code: Literal["MESSAGE_DELIVERY_FAILED"]
     confirmedRecipientCount: int | MISSING = MISSING
     """
     Unique recipients with authoritative delivery confirmation for the original send; omission means evidence is not supplied.
     """
-    message: str
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[502]
+    title: Literal["Message Delivery Failed"]
+    type: Literal["https://photon.codes/docs/problems/message-delivery-failed"]
 
 
 class MessageDirection(RootModel[Literal["received", "sent"] | str]):
@@ -2408,20 +2532,44 @@ class MessageExpiredFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_expired"]
-    message: str
+    code: Literal["MESSAGE_EXPIRED"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[503]
+    title: Literal["Message Expired"]
+    type: Literal["https://photon.codes/docs/problems/message-expired"]
 
 
 class MessageFailedFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_failed"]
-    message: str
+    code: Literal["MESSAGE_FAILED"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[502]
+    title: Literal["Message Failed"]
+    type: Literal["https://photon.codes/docs/problems/message-failed"]
 
 
 class MessageId(RootModel[str]):
     root: str
+
+
+class MessageNotDeletableProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["MESSAGE_NOT_DELETABLE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Message Not Deletable"]
+    type: Literal["https://photon.codes/docs/problems/message-not-deletable"]
 
 
 class MessageNotFoundProblem(BaseModel):
@@ -2440,36 +2588,28 @@ class MessageNotFoundProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/message-not-found"]
 
 
-class MessageNotReadableProblem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, JsonValue | None],
-    }
-    code: Literal["MESSAGE_NOT_READABLE"]
-    detail: str | MISSING = MISSING
-    instance: str | MISSING = MISSING
-    requestId: str | MISSING = MISSING
-    status: Literal[409]
-    title: Literal["Message Not Readable"]
-    type: Literal["https://photon.codes/docs/problems/message-not-readable"]
-
-
 class MessageRateLimitedFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_rate_limited"]
-    message: str
+    code: Literal["MESSAGE_RATE_LIMITED"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[429]
+    title: Literal["Message Rate Limited"]
+    type: Literal["https://photon.codes/docs/problems/message-rate-limited"]
 
 
 class MessageRejectedFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_rejected"]
-    message: str
+    code: Literal["MESSAGE_REJECTED"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Message Rejected"]
+    type: Literal["https://photon.codes/docs/problems/message-rejected"]
 
 
 class MessageStatus(
@@ -2490,16 +2630,24 @@ class MessageSubmissionUnknownFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_submission_unknown"]
-    message: str
+    code: Literal["MESSAGE_SUBMISSION_UNKNOWN"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[504]
+    title: Literal["Message Submission Unknown"]
+    type: Literal["https://photon.codes/docs/problems/message-submission-unknown"]
 
 
 class MessageTooLargeFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_too_large"]
-    message: str
+    code: Literal["MESSAGE_TOO_LARGE"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[413]
+    title: Literal["Message Too Large"]
+    type: Literal["https://photon.codes/docs/problems/message-too-large"]
 
 
 class MessageTooLongProblem(BaseModel):
@@ -2522,16 +2670,24 @@ class MessageTypeUnsupportedFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["message_type_unsupported"]
-    message: str
+    code: Literal["MESSAGE_TYPE_UNSUPPORTED"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Message Type Unsupported"]
+    type: Literal["https://photon.codes/docs/problems/message-type-unsupported"]
 
 
 class MessagingUnavailableFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["messaging_unavailable"]
-    message: str
+    code: Literal["MESSAGING_UNAVAILABLE"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[503]
+    title: Literal["Messaging Unavailable"]
+    type: Literal["https://photon.codes/docs/problems/messaging-unavailable"]
 
 
 class NotAuthenticatedProblem(BaseModel):
@@ -3359,6 +3515,22 @@ class OtpVerificationRejectedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/otp-verification-rejected"]
 
 
+class ParticipantNotFoundProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["PARTICIPANT_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["Participant Not Found"]
+    type: Literal["https://photon.codes/docs/problems/participant-not-found"]
+
+
 class PayloadTooLargeProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3470,7 +3642,7 @@ class PollOption(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    id: str
+    id: str | MISSING = MISSING
     text: str
 
 
@@ -3524,22 +3696,6 @@ class ProblemRemediation(BaseModel):
     documentation: str | MISSING = MISSING
 
 
-class ProfileNotReadyProblem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, JsonValue | None],
-    }
-    code: Literal["PROFILE_NOT_READY"]
-    detail: str | MISSING = MISSING
-    instance: str | MISSING = MISSING
-    requestId: str | MISSING = MISSING
-    status: Literal[409]
-    title: Literal["Profile Not Ready"]
-    type: Literal["https://photon.codes/docs/problems/profile-not-ready"]
-
-
 class ProfilePictureContentType(RootModel[Literal["image/jpeg", "image/png", "image/webp"] | str]):
     root: Literal["image/jpeg", "image/png", "image/webp"] | str
 
@@ -3556,22 +3712,6 @@ class ProfilePictureUploadRequest(BaseModel):
     """
     Media type of the image you will upload: image/jpeg, image/png or image/webp. The returned form fields fix this type for the upload, and the commit rejects a file whose bytes are another type.
     """
-
-
-class ProfileUnavailableProblem(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    __annotations__ = {
-        "__pydantic_extra__": dict[str, JsonValue | None],
-    }
-    code: Literal["PROFILE_UNAVAILABLE"]
-    detail: str | MISSING = MISSING
-    instance: str | MISSING = MISSING
-    requestId: str | MISSING = MISSING
-    status: Literal[409]
-    title: Literal["Profile Unavailable"]
-    type: Literal["https://photon.codes/docs/problems/profile-unavailable"]
 
 
 class ProjectBillingInitialization(
@@ -3801,6 +3941,13 @@ class RateLimitedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/rate-limited"]
 
 
+class ReactionKind(RootModel[Literal["emoji", "native"] | str]):
+    root: Literal["emoji", "native"] | str
+    """
+    emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
+    """
+
+
 class ReceivedMessageTimestamps(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3815,24 +3962,36 @@ class RecipientInvalidFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["recipient_invalid"]
-    message: str
+    code: Literal["RECIPIENT_INVALID"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Recipient Invalid"]
+    type: Literal["https://photon.codes/docs/problems/recipient-invalid"]
 
 
 class RecipientOptedOutFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["recipient_opted_out"]
-    message: str
+    code: Literal["RECIPIENT_OPTED_OUT"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Recipient Opted Out"]
+    type: Literal["https://photon.codes/docs/problems/recipient-opted-out"]
 
 
 class RecipientUnreachableFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["recipient_unreachable"]
-    message: str
+    code: Literal["RECIPIENT_UNREACHABLE"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Recipient Unreachable"]
+    type: Literal["https://photon.codes/docs/problems/recipient-unreachable"]
 
 
 class RefreshTokenGrantRequest(BaseModel):
@@ -4250,6 +4409,14 @@ class SendEmailOptions(BaseModel):
     to: list[SendEmailMailbox] | MISSING = MISSING
 
 
+class SendLocationRequestContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    text: str | MISSING = MISSING
+    type: Literal["location.request"]
+
+
 class SendMessageDeleteContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -4266,58 +4433,42 @@ class SendMessageReadContent(BaseModel):
     type: Literal["message.read"]
 
 
-class SendPollContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    options: list[PollOption]
-    question: str
-    selectionMode: Literal["single", "multiple"] | str
-    type: Literal["poll"]
-
-
-class SendPollUpdateContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    options: list[PollOption]
-    question: str
-    selectionMode: Literal["single", "multiple"] | str
-    type: Literal["poll.update"]
-
-
 class SendPollVoteContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    selectedOptions: list[PollOption]
+    optionIds: list[str]
     type: Literal["poll.vote"]
+
+
+class SendProfileContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    type: Literal["profile"]
 
 
 class SendReactionContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    kind: Literal["emoji", "native"] | str | MISSING = MISSING
+    """
+    emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
+    """
     reaction: str
+    """
+    The emoji, or the platform's name for a native reaction.
+    """
     type: Literal["reaction"]
 
 
-class SendSpaceProfileShareContent(BaseModel):
+class SendStickerContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    type: Literal["space.profile.share"]
-
-
-class SendSpaceTypingUpdateContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: Literal["space.typing.update"]
-    typing: bool
-    """
-    True starts or refreshes typing; false stops it or reports a stop.
-    """
+    attachmentId: str
+    type: Literal["sticker"]
 
 
 class SendTextContent(BaseModel):
@@ -4327,6 +4478,17 @@ class SendTextContent(BaseModel):
     format: str
     text: str
     type: Literal["text"]
+
+
+class SendTypingContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    active: bool
+    """
+    True starts or refreshes typing; false stops it or reports a stop.
+    """
+    type: Literal["typing"]
 
 
 class SendVoiceContent(BaseModel):
@@ -4341,8 +4503,12 @@ class SenderNotAuthorizedFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["sender_not_authorized"]
-    message: str
+    code: Literal["SENDER_NOT_AUTHORIZED"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[403]
+    title: Literal["Sender Not Authorized"]
+    type: Literal["https://photon.codes/docs/problems/sender-not-authorized"]
 
 
 class SenderNotFoundProblem(BaseModel):
@@ -4381,16 +4547,24 @@ class SenderRegistrationRequiredFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["sender_registration_required"]
-    message: str
+    code: Literal["SENDER_REGISTRATION_REQUIRED"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Sender Registration Required"]
+    type: Literal["https://photon.codes/docs/problems/sender-registration-required"]
 
 
 class SenderUnavailableFailure(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    code: Literal["sender_unavailable"]
-    message: str
+    code: Literal["SENDER_UNAVAILABLE"]
+    detail: str | MISSING = MISSING
+    remediation: ContractProblemRemediation | MISSING = MISSING
+    status: Literal[503]
+    title: Literal["Sender Unavailable"]
+    type: Literal["https://photon.codes/docs/problems/sender-unavailable"]
 
 
 class SentMessageStatus(RootModel[Literal["dispatched", "accepted", "delivered", "failed"] | str]):
@@ -4561,36 +4735,6 @@ class SetOrganizationBillingContactRequest(BaseModel):
     ]
     """
     Ordered list of billing email recipients (up to 3). An empty list restores the default, the organization's Owner.
-    """
-
-
-class SetSpaceTypingRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    senderId: str
-    """
-    Agent shown as typing. It must be a participant in the Space.
-    """
-    typing: bool
-    """
-    True starts or refreshes typing; false stops it.
-    """
-
-
-class ShareSpaceProfileConflictProblem(
-    RootModel[ProfileNotReadyProblem | ProfileUnavailableProblem]
-):
-    root: ProfileNotReadyProblem | ProfileUnavailableProblem
-
-
-class ShareSpaceProfileRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    senderId: str
-    """
-    Agent whose line's contact profile (name and photo) is shared. It must be a participant in the Space.
     """
 
 
@@ -5035,22 +5179,50 @@ class SpaceAmbiguousProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/space-ambiguous"]
 
 
+class SpaceAvatar(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attachmentId: str
+    url: str | MISSING = MISSING
+    """
+    Read-only download address.
+    """
+
+
+class SpaceAvatarInput(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attachmentId: str
+
+
 class SpaceBackgroundImage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     attachmentId: str
-    """
-    The uploaded image to use.
-    """
     type: Literal["image"]
+    url: str | MISSING = MISSING
+    """
+    Read-only download address.
+    """
 
 
-class SpaceBackgroundNone(BaseModel):
+class SpaceBackgroundImageInput(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    type: Literal["none"]
+    attachmentId: str
+    type: Literal["image"]
+
+
+class SpaceBackgroundPreset(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    preset: str
+    type: Literal["preset"]
 
 
 class SpaceBackgroundPresetName(
@@ -5118,6 +5290,72 @@ class SpaceBackgroundPresetName(
     """
 
 
+class SpaceBackgroundUpdateImage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attachmentId: str
+    """
+    The uploaded image to use.
+    """
+    type: Literal["image"]
+
+
+class SpaceBackgroundUpdateNone(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    type: Literal["none"]
+
+
+class SpaceBackgroundUpdatePreset(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    preset: (
+        Literal[
+            "skyDusk",
+            "skyHaze",
+            "skySunset",
+            "skyClear",
+            "skySunrise",
+            "skyDawn",
+            "waterLight",
+            "waterDark",
+            "auroraGreen",
+            "auroraPurple",
+            "auroraPink",
+            "colorMango",
+            "colorIce",
+            "colorPlum",
+            "colorDeepSea",
+            "colorGreenApple",
+            "colorCherry",
+            "colorBubblegum",
+            "colorTangerine",
+            "colorMagenta",
+            "colorLime",
+            "colorSilver",
+            "colorCarbon",
+            "colorStone",
+        ]
+        | str
+    )
+    """
+    A built-in chat background.
+    """
+    type: Literal["preset"]
+
+
+class SpaceBackgroundUpdateValue(
+    RootModel[SpaceBackgroundUpdateImage | SpaceBackgroundUpdatePreset | SpaceBackgroundUpdateNone]
+):
+    root: SpaceBackgroundUpdateImage | SpaceBackgroundUpdatePreset | SpaceBackgroundUpdateNone
+    """
+    The Space's background after the change.
+    """
+
+
 class SpaceCount(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -5165,8 +5403,20 @@ class SpaceOrderBy(RootModel[Literal["created_at", "updated_at", "last_message_c
     root: Literal["created_at", "updated_at", "last_message_created_at"] | str
 
 
-class SpaceProfileShareCacheControl(RootModel[Literal["no-store"]]):
-    root: Literal["no-store"]
+class SpaceParticipantLimitProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["SPACE_PARTICIPANT_LIMIT"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Space Participant Limit"]
+    type: Literal["https://photon.codes/docs/problems/space-participant-limit"]
 
 
 class SpaceRequiresOwnedAgentProblem(BaseModel):
@@ -5183,10 +5433,6 @@ class SpaceRequiresOwnedAgentProblem(BaseModel):
     status: Literal[422]
     title: Literal["Space Requires Owned Agent"]
     type: Literal["https://photon.codes/docs/problems/space-requires-owned-agent"]
-
-
-class SpaceTypingCacheControl(RootModel[Literal["no-store"]]):
-    root: Literal["no-store"]
 
 
 class SpamClassification(BaseModel):
@@ -7658,6 +7904,18 @@ class AccountServiceKeyNotFoundProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/account-service-key-not-found"]
 
 
+class AddSpaceParticipantGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class AddSpaceParticipantNotFoundProblem(
+    RootModel[SpaceNotFoundProblem | UserNotFoundProblem | SenderNotFoundProblem]
+):
+    root: SpaceNotFoundProblem | UserNotFoundProblem | SenderNotFoundProblem
+
+
 class AgentProfileAvatarUpload(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -7730,6 +7988,19 @@ class ApiKeyRevokedProblem(BaseModel):
     status: Literal[409]
     title: Literal["API Key Revoked"]
     type: Literal["https://photon.codes/docs/problems/api-key-revoked"]
+
+
+class AppContentLayout(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    imageAttachmentId: str | MISSING = MISSING
+    imageSubtitle: str | MISSING = MISSING
+    imageTitle: str | MISSING = MISSING
+    subtitle: str | MISSING = MISSING
+    title: str | MISSING = MISSING
+    trailingSubtitle: str | MISSING = MISSING
+    trailingTitle: str | MISSING = MISSING
 
 
 class AppInstallationConflictProblem(BaseModel):
@@ -8873,6 +9144,33 @@ class ContentIssue(BaseModel):
             "space_background_requires_image",
             "attachment_mime_type_mismatch",
             "attachment_size_mismatch",
+            "platform_options_mismatch",
+            "option_content_mismatch",
+            "server_only_field",
+            "field_not_allowed",
+            "field_required",
+            "too_few_participants",
+            "too_many_participants",
+            "unsupported_content_type",
+            "unsupported_text_format",
+            "unsupported_part_type",
+            "unsupported_poll_question",
+            "unsupported_selection_mode",
+            "unsupported_xml_tag",
+            "unsupported_xml_effect",
+            "too_few_parts",
+            "too_many_parts",
+            "too_few_options",
+            "empty_option_ids",
+            "unsupported_reaction",
+            "reaction_conflict",
+            "reaction_missing",
+            "parent_message_forbidden",
+            "parent_message_required",
+            "parent_message_not_targetable",
+            "invalid_caption",
+            "invalid_xml",
+            "invalid_mention",
         ]
         | str
     )
@@ -8988,13 +9286,19 @@ class CreateOrGetSpaceGatewayTimeoutProblem(
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
+class CreateOrGetSpaceNotFoundProblem(
+    RootModel[SenderNotFoundProblem | AttachmentNotFoundProblem | UserNotFoundProblem]
+):
+    root: SenderNotFoundProblem | AttachmentNotFoundProblem | UserNotFoundProblem
+
+
 class CreateOrGetSpaceRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     participantIds: list[str]
     """
-    Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
+    Canonical Photon User IDs from this project and platform, in any order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent. Use the optional actorId query parameter to select which project-owned Agent creates the Space when multiple lines participate.
     """
     platform: Platform
     """
@@ -9619,6 +9923,16 @@ class CreateWhatsappVoipSenderNotFoundProblem(
 
 
 class DeleteAccountGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class DeleteMessageConflictProblem(
+    RootModel[SenderNotSendableProblem | MessageNotDeletableProblem]
+):
+    root: SenderNotSendableProblem | MessageNotDeletableProblem
+
+
+class DeleteMessageGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
@@ -10873,6 +11187,18 @@ class GetSpaceGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTi
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
+class GetSpaceParticipantGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class GetSpaceParticipantNotFoundProblem(
+    RootModel[SpaceNotFoundProblem | UserNotFoundProblem | ParticipantNotFoundProblem]
+):
+    root: SpaceNotFoundProblem | UserNotFoundProblem | ParticipantNotFoundProblem
+
+
 class GetSsoSubscriptionConflictProblem(
     RootModel[
         OrganizationAuthPolicyChangedProblem
@@ -11138,6 +11464,37 @@ class IdempotencyUnavailableProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/idempotency-unavailable"]
 
 
+class ImessageAppMetadata(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    app: ImessageAppOptions | MISSING = MISSING
+
+
+class ImessageAttachmentContentMetadata(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, dict[str, JsonValue | None]],
+    }
+    email: EmailMetadata | MISSING = MISSING
+    imessage: ImessageSendEffectMetadata | MISSING = MISSING
+    voice: VoiceMetadata | MISSING = MISSING
+
+
+class ImessageGroupContentMetadata(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, dict[str, JsonValue | None]],
+    }
+    email: EmailMetadata | MISSING = MISSING
+    imessage: ImessageSendEffectMetadata | MISSING = MISSING
+    voice: VoiceMetadata | MISSING = MISSING
+
+
 class ImessageModeDedicatedProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -11152,6 +11509,25 @@ class ImessageModeDedicatedProblem(BaseModel):
     status: Literal[409]
     title: Literal["iMessage Mode Is Dedicated"]
     type: Literal["https://photon.codes/docs/problems/imessage-mode-dedicated"]
+
+
+class ImessageStickerOptions(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    placement: ImessageStickerPlacement | MISSING = MISSING
+
+
+class ImessageTextContentMetadata(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, dict[str, JsonValue | None]],
+    }
+    email: EmailMetadata | MISSING = MISSING
+    imessage: ImessageSendEffectMetadata | MISSING = MISSING
+    voice: VoiceMetadata | MISSING = MISSING
 
 
 class ImessageUserDetails(BaseModel):
@@ -13330,29 +13706,38 @@ class ListWhatsappSharedLineAssignmentsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class MarkMessageReadBadRequestProblem(
-    RootModel[InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
-):
-    root: InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+class LocationRequestContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    metadata: ContentMetadata | MISSING = MISSING
+    text: str | MISSING = MISSING
+    type: Literal["location.request"]
 
 
-class MarkMessageReadConflictProblem(
+class MarkSpaceReadBadRequestProblem(
     RootModel[
-        SenderNotSendableProblem
-        | SpaceNotSendableProblem
-        | MessageNotReadableProblem
-        | IdempotencyRequestInProgressProblem
+        HttpErrorProblem
+        | InvalidRequestProblem
+        | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
     ]
 ):
     root: (
-        SenderNotSendableProblem
-        | SpaceNotSendableProblem
-        | MessageNotReadableProblem
-        | IdempotencyRequestInProgressProblem
+        HttpErrorProblem
+        | InvalidRequestProblem
+        | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
     )
 
 
-class MarkMessageReadForbiddenProblem(
+class MarkSpaceReadConflictProblem(
+    RootModel[SenderNotSendableProblem | IdempotencyRequestInProgressProblem]
+):
+    root: SenderNotSendableProblem | IdempotencyRequestInProgressProblem
+
+
+class MarkSpaceReadForbiddenProblem(
     RootModel[
         ForbiddenProblem
         | InsufficientScopeProblem
@@ -13368,25 +13753,21 @@ class MarkMessageReadForbiddenProblem(
     )
 
 
-class MarkMessageReadGatewayTimeoutProblem(
-    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
-):
-    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+class MarkSpaceReadGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class MarkMessageReadInternalServerErrorProblem(
+class MarkSpaceReadInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class MarkMessageReadNotFoundProblem(
-    RootModel[SenderNotFoundProblem | SpaceNotFoundProblem | MessageNotFoundProblem]
-):
-    root: SenderNotFoundProblem | SpaceNotFoundProblem | MessageNotFoundProblem
+class MarkSpaceReadNotFoundProblem(RootModel[SpaceNotFoundProblem | SenderNotFoundProblem]):
+    root: SpaceNotFoundProblem | SenderNotFoundProblem
 
 
-class MarkMessageReadServiceUnavailableProblem(
+class MarkSpaceReadServiceUnavailableProblem(
     RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
 ):
     root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
@@ -13816,35 +14197,21 @@ class PendingBillingOperation(BaseModel):
     """
 
 
-class PollContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    metadata: ContentMetadata | MISSING = MISSING
-    options: list[PollOption]
-    question: str
-    selectionMode: Literal["single", "multiple"] | str
-    type: Literal["poll"]
-
-
-class PollUpdateContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    metadata: ContentMetadata | MISSING = MISSING
-    options: list[PollOption]
-    question: str
-    selectionMode: Literal["single", "multiple"] | str
-    type: Literal["poll.update"]
-
-
 class PollVoteContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     metadata: ContentMetadata | MISSING = MISSING
-    selectedOptions: list[PollOption]
+    optionIds: list[str]
     type: Literal["poll.vote"]
+
+
+class PollVotes(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    optionIds: list[str]
+    userId: str
 
 
 class PreviewOrganizationBillingChangeBadRequestProblem(
@@ -14040,6 +14407,14 @@ class ProblemDetails(BaseModel):
     status: int
     title: str
     type: str
+
+
+class ProfileContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    metadata: ContentMetadata | MISSING = MISSING
+    type: Literal["profile"]
 
 
 class ProfilePictureUpload(BaseModel):
@@ -14372,8 +14747,15 @@ class ReactionContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    kind: Literal["emoji", "native"] | str | MISSING = MISSING
+    """
+    emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
+    """
     metadata: ContentMetadata | MISSING = MISSING
     reaction: str
+    """
+    The emoji, or the platform's name for a native reaction.
+    """
     type: Literal["reaction"]
 
 
@@ -14637,6 +15019,46 @@ class RemoveOrganizationMemberGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class RemoveSpaceParticipantBadRequestProblem(
+    RootModel[InvalidRequestProblem | InvalidApiVersionProblem]
+):
+    root: InvalidRequestProblem | InvalidApiVersionProblem
+
+
+class RemoveSpaceParticipantForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class RemoveSpaceParticipantGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class RemoveSpaceParticipantInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class RemoveSpaceParticipantNotFoundProblem(
+    RootModel[SpaceNotFoundProblem | UserNotFoundProblem | SenderNotFoundProblem]
+):
+    root: SpaceNotFoundProblem | UserNotFoundProblem | SenderNotFoundProblem
 
 
 class ReplaceVoiceProfileInboundConflictProblem(
@@ -15517,6 +15939,16 @@ class SelectableWebhookApiVersion(BaseModel):
     version: str = Field(..., examples=["2026-07-01"])
 
 
+class SendAppContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    fallbackText: str | MISSING = MISSING
+    layout: AppContentLayout
+    type: Literal["app"]
+    url: str | MISSING = MISSING
+
+
 class SendAttachmentContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -15604,10 +16036,15 @@ class SendMessageServiceUnavailableProblem(
     root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
-class SendMessageUpdateGroupContentPart(
-    RootModel[SendTextContent | SendAttachmentContent | SendVoiceContent]
-):
-    root: SendTextContent | SendAttachmentContent | SendVoiceContent
+class SendPollContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    options: list[PollOption]
+    question: str | MISSING = MISSING
+    selectionMode: Literal["single", "multiple"] | str | MISSING = MISSING
+    type: Literal["poll"]
+    votes: list[PollVotes] | MISSING = MISSING
 
 
 class SendTelegramOptions(BaseModel):
@@ -15671,78 +16108,6 @@ class SetOrganizationBillingContactInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class SetSpaceTypingBadRequestProblem(RootModel[HttpErrorProblem | InvalidApiVersionProblem]):
-    root: HttpErrorProblem | InvalidApiVersionProblem
-
-
-class SetSpaceTypingForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class SetSpaceTypingGatewayTimeoutProblem(
-    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
-):
-    root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class SetSpaceTypingInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class SetSpaceTypingNotFoundProblem(RootModel[SpaceNotFoundProblem | UserNotFoundProblem]):
-    root: SpaceNotFoundProblem | UserNotFoundProblem
-
-
-class ShareSpaceProfileBadRequestProblem(RootModel[HttpErrorProblem | InvalidApiVersionProblem]):
-    root: HttpErrorProblem | InvalidApiVersionProblem
-
-
-class ShareSpaceProfileForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class ShareSpaceProfileGatewayTimeoutProblem(
-    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
-):
-    root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class ShareSpaceProfileInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class ShareSpaceProfileNotFoundProblem(RootModel[SpaceNotFoundProblem | UserNotFoundProblem]):
-    root: SpaceNotFoundProblem | UserNotFoundProblem
-
-
 class SharedLineAssignmentOptIn(BaseModel):
     """
     Whether the end user has texted the assigned line from their handle since this assignment was created. Until they have, sends to them on this line are refused; once they have, the project can message them while the assignment is unreleased. A released assignment keeps its opt-in, and a re-created assignment starts pending. This records only that Photon allows replies; it is not a consent record for SMS compliance.
@@ -15784,40 +16149,6 @@ class SipOutboundConnection(BaseModel):
     )
     endpoints: list[SipEndpoint]
     realm: str
-
-
-class SmsSpace(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    createdAt: str
-    """
-    When Photon first persisted this resource.
-    """
-    details: SmsSpaceDetails
-    id: str
-    kind: str
-    metadata: ResourceMetadata
-    participantIds: list[str]
-    platform: Literal["sms"]
-    projectId: str
-    updatedAt: str
-    """
-    When Photon last persisted a change to this resource's public state.
-    """
-
-
-class SmsSpaceSnapshot(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    details: SmsSpaceDetails
-    id: str
-    kind: str
-    metadata: ResourceMetadata
-    participantIds: list[str]
-    platform: Literal["sms"]
-    projectId: str
 
 
 class SmsUser(BaseModel):
@@ -15920,43 +16251,24 @@ class SoleProprietorProfileInput(BaseModel):
     """
 
 
-class SpaceBackgroundPreset(BaseModel):
+class SpaceBackground(RootModel[SpaceBackgroundPreset | SpaceBackgroundImage]):
+    root: SpaceBackgroundPreset | SpaceBackgroundImage
+
+
+class SpaceBackgroundInput(RootModel[SpaceBackgroundPreset | SpaceBackgroundImageInput]):
+    root: SpaceBackgroundPreset | SpaceBackgroundImageInput
+
+
+class SpaceBackgroundUpdateContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    preset: (
-        Literal[
-            "skyDusk",
-            "skyHaze",
-            "skySunset",
-            "skyClear",
-            "skySunrise",
-            "skyDawn",
-            "waterLight",
-            "waterDark",
-            "auroraGreen",
-            "auroraPurple",
-            "auroraPink",
-            "colorMango",
-            "colorIce",
-            "colorPlum",
-            "colorDeepSea",
-            "colorGreenApple",
-            "colorCherry",
-            "colorBubblegum",
-            "colorTangerine",
-            "colorMagenta",
-            "colorLime",
-            "colorSilver",
-            "colorCarbon",
-            "colorStone",
-        ]
-        | str
-    )
+    background: SpaceBackgroundUpdateImage | SpaceBackgroundUpdatePreset | SpaceBackgroundUpdateNone
     """
-    A built-in chat background.
+    The Space's background after the change.
     """
-    type: Literal["preset"]
+    metadata: ContentMetadata | MISSING = MISSING
+    type: Literal["space.background.update"]
 
 
 class SpaceProfileShareContent(BaseModel):
@@ -15965,6 +16277,15 @@ class SpaceProfileShareContent(BaseModel):
     )
     metadata: ContentMetadata | MISSING = MISSING
     type: Literal["space.profile.share"]
+
+
+class SpaceRead(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    lastReadMessageId: str
+    readAt: str
+    userId: str
 
 
 class SpaceTypingUpdateContent(BaseModel):
@@ -15977,6 +16298,15 @@ class SpaceTypingUpdateContent(BaseModel):
     """
     True starts or refreshes typing; false stops it or reports a stop.
     """
+
+
+class StickerContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attachmentId: str
+    metadata: ContentMetadata | MISSING = MISSING
+    type: Literal["sticker"]
 
 
 class SubscribeSsoBadRequestProblem(
@@ -16067,6 +16397,8 @@ class TelegramSpace(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None
     createdAt: str
     """
     When Photon first persisted this resource.
@@ -16075,9 +16407,11 @@ class TelegramSpace(BaseModel):
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None
     participantIds: list[str]
     platform: Literal["telegram"]
     projectId: str
+    reads: list[SpaceRead]
     updatedAt: str
     """
     When Photon last persisted a change to this resource's public state.
@@ -16088,10 +16422,13 @@ class TelegramSpaceSnapshot(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None | MISSING = MISSING
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None | MISSING = MISSING
     details: TelegramSpaceDetails
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None | MISSING = MISSING
     participantIds: list[str]
     platform: Literal["telegram"]
     projectId: str
@@ -16514,6 +16851,18 @@ class TriggerTenDlcBrandOtpServiceUnavailableProblem(
     root: ServiceUnavailableProblem | UpstreamUnavailableProblem
 
 
+class TypingContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    active: bool
+    """
+    True starts or refreshes typing; false stops it or reports a stop.
+    """
+    metadata: ContentMetadata | MISSING = MISSING
+    type: Literal["typing"]
+
+
 class UnassignSmsLineCampaignBadRequestProblem(
     RootModel[SmsCampaignInvalidRequestProblem | InvalidApiVersionProblem]
 ):
@@ -16605,6 +16954,8 @@ class UnknownSpace(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None
     createdAt: str
     """
     When Photon first persisted this resource.
@@ -16613,9 +16964,11 @@ class UnknownSpace(BaseModel):
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None
     participantIds: list[str]
     platform: str
     projectId: str
+    reads: list[SpaceRead]
     updatedAt: str
     """
     When Photon last persisted a change to this resource's public state.
@@ -16626,10 +16979,13 @@ class UnknownSpaceSnapshot(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None | MISSING = MISSING
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None | MISSING = MISSING
     details: dict[str, JsonValue | None]
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None | MISSING = MISSING
     participantIds: list[str]
     platform: str
     projectId: str
@@ -17131,6 +17487,86 @@ class UpdateServiceIdentityGatewayTimeoutProblem(
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
+class UpdateSpaceBadRequestProblem(
+    RootModel[
+        HttpErrorProblem
+        | InvalidRequestProblem
+        | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
+    ]
+):
+    root: (
+        HttpErrorProblem
+        | InvalidRequestProblem
+        | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
+    )
+
+
+class UpdateSpaceConflictProblem(
+    RootModel[
+        AttachmentNotReadyProblem | SenderNotSendableProblem | IdempotencyRequestInProgressProblem
+    ]
+):
+    root: AttachmentNotReadyProblem | SenderNotSendableProblem | IdempotencyRequestInProgressProblem
+
+
+class UpdateSpaceForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class UpdateSpaceGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class UpdateSpaceInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class UpdateSpaceNotFoundProblem(
+    RootModel[SpaceNotFoundProblem | AttachmentNotFoundProblem | SenderNotFoundProblem]
+):
+    root: SpaceNotFoundProblem | AttachmentNotFoundProblem | SenderNotFoundProblem
+
+
+class UpdateSpaceRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    avatar: SpaceAvatarInput | None | MISSING = MISSING
+    """
+    Replacement Space avatar Attachment, or null to clear the avatar.
+    """
+    background: SpaceBackgroundPreset | SpaceBackgroundImageInput | None | MISSING = MISSING
+    """
+    Replacement chat background preset or image Attachment, or null to clear the background.
+    """
+    name: str | None | MISSING = MISSING
+    """
+    Replacement display name for the Space, or null to clear the name.
+    """
+
+
+class UpdateSpaceServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
 class UpdateTenDlcBrandBadGatewayProblem(RootModel[ServiceFailureProblem | UpstreamFailureProblem]):
     root: ServiceFailureProblem | UpstreamFailureProblem
 
@@ -17585,6 +18021,8 @@ class VoiceSpace(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None
     createdAt: str
     """
     When Photon first persisted this resource.
@@ -17593,9 +18031,11 @@ class VoiceSpace(BaseModel):
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None
     participantIds: list[str]
     platform: Literal["voice"]
     projectId: str
+    reads: list[SpaceRead]
     updatedAt: str
     """
     When Photon last persisted a change to this resource's public state.
@@ -17606,10 +18046,13 @@ class VoiceSpaceSnapshot(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None | MISSING = MISSING
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None | MISSING = MISSING
     details: VoiceSpaceDetails
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None | MISSING = MISSING
     participantIds: list[str]
     platform: Literal["voice"]
     projectId: str
@@ -17695,6 +18138,8 @@ class WhatsappBusinessSpace(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None
     createdAt: str
     """
     When Photon first persisted this resource.
@@ -17703,9 +18148,11 @@ class WhatsappBusinessSpace(BaseModel):
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None
     participantIds: list[str]
     platform: Literal["whatsapp_business"]
     projectId: str
+    reads: list[SpaceRead]
     updatedAt: str
     """
     When Photon last persisted a change to this resource's public state.
@@ -17716,10 +18163,13 @@ class WhatsappBusinessSpaceSnapshot(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None | MISSING = MISSING
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None | MISSING = MISSING
     details: WhatsappBusinessSpaceDetails
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None | MISSING = MISSING
     participantIds: list[str]
     platform: Literal["whatsapp_business"]
     projectId: str
@@ -17763,6 +18213,8 @@ class WhatsappSpace(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None
     createdAt: str
     """
     When Photon first persisted this resource.
@@ -17771,9 +18223,11 @@ class WhatsappSpace(BaseModel):
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None
     participantIds: list[str]
     platform: Literal["whatsapp"]
     projectId: str
+    reads: list[SpaceRead]
     updatedAt: str
     """
     When Photon last persisted a change to this resource's public state.
@@ -17784,10 +18238,13 @@ class WhatsappSpaceSnapshot(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None | MISSING = MISSING
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None | MISSING = MISSING
     details: WhatsappSpaceDetails
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None | MISSING = MISSING
     participantIds: list[str]
     platform: Literal["whatsapp"]
     projectId: str
@@ -17883,6 +18340,67 @@ class AcceptOrganizationInvitationServiceUnavailableProblem(
     RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
 ):
     root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class AddSpaceParticipantBadRequestProblem(
+    RootModel[
+        HttpErrorProblem
+        | InvalidRequestProblem
+        | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
+    ]
+):
+    root: (
+        HttpErrorProblem
+        | InvalidRequestProblem
+        | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
+    )
+
+
+class AddSpaceParticipantConflictProblem(
+    RootModel[SenderNotSendableProblem | IdempotencyRequestInProgressProblem]
+):
+    root: SenderNotSendableProblem | IdempotencyRequestInProgressProblem
+
+
+class AddSpaceParticipantForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class AddSpaceParticipantInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class AddSpaceParticipantServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class AppContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    fallbackText: str | MISSING = MISSING
+    layout: AppContentLayout
+    metadata: ContentMetadata | MISSING = MISSING
+    type: Literal["app"]
+    url: str | MISSING = MISSING
 
 
 class AssignSmsLineCampaignBadRequestProblem(
@@ -18821,9 +19339,19 @@ class CreateOrGetSpaceBadRequestProblem(
 
 
 class CreateOrGetSpaceConflictProblem(
-    RootModel[SpaceAmbiguousProblem | IdempotencyRequestInProgressProblem]
+    RootModel[
+        SpaceAmbiguousProblem
+        | AttachmentNotReadyProblem
+        | SenderNotSendableProblem
+        | IdempotencyRequestInProgressProblem
+    ]
 ):
-    root: SpaceAmbiguousProblem | IdempotencyRequestInProgressProblem
+    root: (
+        SpaceAmbiguousProblem
+        | AttachmentNotReadyProblem
+        | SenderNotSendableProblem
+        | IdempotencyRequestInProgressProblem
+    )
 
 
 class CreateOrGetSpaceForbiddenProblem(
@@ -19765,6 +20293,32 @@ class DeleteAccountInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class DeleteMessageBadRequestProblem(RootModel[InvalidRequestProblem | InvalidApiVersionProblem]):
+    root: InvalidRequestProblem | InvalidApiVersionProblem
+
+
+class DeleteMessageForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class DeleteMessageInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class DeleteOrganizationOauthClientBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
@@ -20133,10 +20687,13 @@ class EmailSpaceSnapshot(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None | MISSING = MISSING
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None | MISSING = MISSING
     details: EmailSpaceDetails
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None | MISSING = MISSING
     participantIds: list[str]
     platform: Literal["email"]
     projectId: str
@@ -21261,6 +21818,28 @@ class GetSpaceInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class GetSpaceParticipantForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetSpaceParticipantInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class GetSsoSubscriptionBadRequestProblem(
     RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
 ):
@@ -21509,10 +22088,33 @@ class GetWhatsappSharedLineAssignmentInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class ImessageAppContentMetadata(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, dict[str, JsonValue | None]],
+    }
+    email: EmailMetadata | MISSING = MISSING
+    imessage: ImessageAppMetadata | MISSING = MISSING
+    voice: VoiceMetadata | MISSING = MISSING
+
+
+class ImessageAttachmentContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attachmentId: str
+    metadata: ImessageAttachmentContentMetadata | MISSING = MISSING
+    type: Literal["attachment"]
+
+
 class ImessageSpace(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None
     createdAt: str
     """
     When Photon first persisted this resource.
@@ -21521,9 +22123,11 @@ class ImessageSpace(BaseModel):
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None
     participantIds: list[str]
     platform: Literal["imessage"]
     projectId: str
+    reads: list[SpaceRead]
     updatedAt: str
     """
     When Photon last persisted a change to this resource's public state.
@@ -21534,13 +22138,33 @@ class ImessageSpaceSnapshot(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None | MISSING = MISSING
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None | MISSING = MISSING
     details: ImessageSpaceDetails
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None | MISSING = MISSING
     participantIds: list[str]
     platform: Literal["imessage"]
     projectId: str
+
+
+class ImessageStickerMetadata(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    sticker: ImessageStickerOptions | MISSING = MISSING
+
+
+class ImessageTextContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    format: str
+    metadata: ImessageTextContentMetadata | MISSING = MISSING
+    text: str
+    type: Literal["text"]
 
 
 class ImessageUser(BaseModel):
@@ -21884,6 +22508,18 @@ class OtlpAnyValueDouble(BaseModel):
     doubleValue: int | float | Literal["NaN", "Infinity", "-Infinity"] | str
 
 
+class PollContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    metadata: ContentMetadata | MISSING = MISSING
+    options: list[PollOption]
+    question: str | MISSING = MISSING
+    selectionMode: Literal["single", "multiple"] | str | MISSING = MISSING
+    type: Literal["poll"]
+    votes: list[PollVotes] | MISSING = MISSING
+
+
 class ResubmitTenDlcCampaignResponse(RootModel[TenDlcCampaignPending | TenDlcCampaign]):
     root: TenDlcCampaignPending | TenDlcCampaign
 
@@ -21905,36 +22541,60 @@ class SelectableWebhookEventCatalog(BaseModel):
     successor: str | None = Field(..., examples=[None])
 
 
-class SendMessageUpdateGroupContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    parts: list[SendTextContent | SendAttachmentContent | SendVoiceContent]
-    type: Literal["group"]
-
-
-class SendMessageUpdateValue(
+class SendContentPart(
     RootModel[
-        SendMessageUpdateGroupContent | SendTextContent | SendAttachmentContent | SendVoiceContent
+        SendTextContent
+        | SendAttachmentContent
+        | SendVoiceContent
+        | SendStickerContent
+        | SendAppContent
+        | SendLocationRequestContent
+        | SendReactionContent
+        | SendMessageReadContent
+        | SendMessageDeleteContent
+        | SendPollContent
+        | SendPollVoteContent
+        | SendTypingContent
+        | SendProfileContent
     ]
 ):
-    root: SendMessageUpdateGroupContent | SendTextContent | SendAttachmentContent | SendVoiceContent
+    root: (
+        SendTextContent
+        | SendAttachmentContent
+        | SendVoiceContent
+        | SendStickerContent
+        | SendAppContent
+        | SendLocationRequestContent
+        | SendReactionContent
+        | SendMessageReadContent
+        | SendMessageDeleteContent
+        | SendPollContent
+        | SendPollVoteContent
+        | SendTypingContent
+        | SendProfileContent
+    )
 
 
-class SetSpaceTypingConstraint(BaseModel):
+class SendGroupContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    content: SpaceTypingUpdateContent
-    status: Literal["dispatched"]
-
-
-class ShareSpaceProfileConstraint(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    content: SpaceProfileShareContent
-    status: Literal["dispatched"]
+    parts: list[
+        SendTextContent
+        | SendAttachmentContent
+        | SendVoiceContent
+        | SendStickerContent
+        | SendAppContent
+        | SendLocationRequestContent
+        | SendReactionContent
+        | SendMessageReadContent
+        | SendMessageDeleteContent
+        | SendPollContent
+        | SendPollVoteContent
+        | SendTypingContent
+        | SendProfileContent
+    ]
+    type: Literal["group"]
 
 
 class SharedLineAssignment(BaseModel):
@@ -21974,25 +22634,85 @@ class SipOutboundConfiguration(BaseModel):
     connection: SipOutboundConnection
 
 
-class SpaceBackground(
-    RootModel[SpaceBackgroundImage | SpaceBackgroundPreset | SpaceBackgroundNone]
+class SmsGroupContentPart(
+    RootModel[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    ]
 ):
-    root: SpaceBackgroundImage | SpaceBackgroundPreset | SpaceBackgroundNone
-    """
-    The Space's background after the change.
-    """
+    root: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    )
 
 
-class SpaceBackgroundUpdateContent(BaseModel):
+class SmsSpace(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    background: SpaceBackgroundImage | SpaceBackgroundPreset | SpaceBackgroundNone
+    avatar: SpaceAvatar | None
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None
+    createdAt: str
     """
-    The Space's background after the change.
+    When Photon first persisted this resource.
     """
-    metadata: ContentMetadata | MISSING = MISSING
-    type: Literal["space.background.update"]
+    details: SmsSpaceDetails
+    id: str
+    kind: str
+    metadata: ResourceMetadata
+    name: str | None
+    participantIds: list[str]
+    platform: Literal["sms"]
+    projectId: str
+    reads: list[SpaceRead]
+    updatedAt: str
+    """
+    When Photon last persisted a change to this resource's public state.
+    """
+
+
+class SmsSpaceSnapshot(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    avatar: SpaceAvatar | None | MISSING = MISSING
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None | MISSING = MISSING
+    details: SmsSpaceDetails
+    id: str
+    kind: str
+    metadata: ResourceMetadata
+    name: str | None | MISSING = MISSING
+    participantIds: list[str]
+    platform: Literal["sms"]
+    projectId: str
 
 
 class SpaceSnapshot(
@@ -22027,6 +22747,7 @@ class TelegramGroupContentPart(
         | VoiceContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
+        | TypingContent
     ]
 ):
     root: (
@@ -22035,6 +22756,7 @@ class TelegramGroupContentPart(
         | VoiceContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
+        | TypingContent
     )
 
 
@@ -22140,28 +22862,6 @@ class UserSnapshot(
     ]
 
 
-class UserSnapshotInput(
-    RootModel[
-        SmsUserSnapshot
-        | WhatsappUserSnapshot
-        | WhatsappBusinessUserSnapshot
-        | EmailUserSnapshot
-        | VoiceUserSnapshot
-        | ImessageUserSnapshot
-        | TelegramUserSnapshot
-    ]
-):
-    root: (
-        SmsUserSnapshot
-        | WhatsappUserSnapshot
-        | WhatsappBusinessUserSnapshot
-        | EmailUserSnapshot
-        | VoiceUserSnapshot
-        | ImessageUserSnapshot
-        | TelegramUserSnapshot
-    )
-
-
 class ValidationFailedProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -22230,10 +22930,108 @@ class WhatsappBusinessAccount(BaseModel):
     wabaId: str
 
 
+class WhatsappBusinessGroupContentPart(
+    RootModel[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    ]
+):
+    root: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    )
+
+
+class WhatsappGroupContentPart(
+    RootModel[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    ]
+):
+    root: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    )
+
+
 class AcceptOrganizationInvitationUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
+class AddSpaceParticipantUnprocessableEntityProblem(
+    RootModel[
+        SpaceParticipantLimitProblem
+        | SharedLineGroupUnsupportedProblem
+        | ValidationFailedProblem
+        | OperationUnavailableProblem
+        | IdempotencyKeyReusedProblem
+    ]
+):
+    root: (
+        SpaceParticipantLimitProblem
+        | SharedLineGroupUnsupportedProblem
+        | ValidationFailedProblem
+        | OperationUnavailableProblem
+        | IdempotencyKeyReusedProblem
+    )
 
 
 class BillingUsageCharge(BaseModel):
@@ -22315,6 +23113,7 @@ class CreateAccountServiceKeyUnprocessableEntityProblem(
 class CreateOrGetSpaceUnprocessableEntityProblem(
     RootModel[
         SpaceRequiresOwnedAgentProblem
+        | SharedLineGroupUnsupportedProblem
         | OperationUnavailableProblem
         | ValidationFailedProblem
         | IdempotencyKeyReusedProblem
@@ -22322,6 +23121,7 @@ class CreateOrGetSpaceUnprocessableEntityProblem(
 ):
     root: (
         SpaceRequiresOwnedAgentProblem
+        | SharedLineGroupUnsupportedProblem
         | OperationUnavailableProblem
         | ValidationFailedProblem
         | IdempotencyKeyReusedProblem
@@ -22474,16 +23274,64 @@ class CreateWhatsappVoipSenderUnprocessableEntityProblem(
     )
 
 
+class DeleteMessageUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | OperationUnavailableProblem]
+):
+    root: ValidationFailedProblem | OperationUnavailableProblem
+
+
 class DisableOrganizationSsoUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
+class EmailGroupContentPart(
+    RootModel[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    ]
+):
+    root: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    )
+
+
 class EmailSpace(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    avatar: SpaceAvatar | None
+    background: SpaceBackgroundPreset | SpaceBackgroundImage | None
     createdAt: str
     """
     When Photon first persisted this resource.
@@ -22492,9 +23340,11 @@ class EmailSpace(BaseModel):
     id: str
     kind: str
     metadata: ResourceMetadata
+    name: str | None
     participantIds: list[str]
     platform: Literal["email"]
     projectId: str
+    reads: list[SpaceRead]
     updatedAt: str
     """
     When Photon last persisted a change to this resource's public state.
@@ -22511,6 +23361,12 @@ class GetDeveloperTraceUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | ResourceLimitProblem]
 ):
     root: ValidationFailedProblem | ResourceLimitProblem
+
+
+class GetSpaceParticipantUnprocessableEntityProblem(
+    RootModel[OperationUnavailableProblem | ValidationFailedProblem]
+):
+    root: OperationUnavailableProblem | ValidationFailedProblem
 
 
 class GetSpaceUnprocessableEntityProblem(
@@ -22531,26 +23387,105 @@ class GetWhatsappBusinessVerificationCodeUnprocessableEntityProblem(
     root: ValidationFailedProblem | WhatsappVerificationWindowExpiredProblem
 
 
-class ImessageGroupContentPart(
+class GroupContentPart(
     RootModel[
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
         | MessageReadContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
     ]
 ):
     root: (
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    )
+
+
+class ImessageAppContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    fallbackText: str | MISSING = MISSING
+    layout: AppContentLayout
+    metadata: ImessageAppContentMetadata | MISSING = MISSING
+    type: Literal["app"]
+    url: str | MISSING = MISSING
+
+
+class ImessageGroupContentPart(
+    RootModel[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    ]
+):
+    root: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
     )
+
+
+class ImessageStickerContentMetadata(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, dict[str, JsonValue | None]],
+    }
+    email: EmailMetadata | MISSING = MISSING
+    imessage: ImessageStickerMetadata | MISSING = MISSING
+    voice: VoiceMetadata | MISSING = MISSING
 
 
 class LeaveOrganizationUnprocessableEntityProblem(
@@ -22602,10 +23537,20 @@ class ListWebhookEventTypesResponse(
     root: SelectableWebhookEventCatalog | DeprecatedWebhookEventCatalog
 
 
-class MarkMessageReadUnprocessableEntityProblem(
-    RootModel[OperationUnavailableProblem | ValidationFailedProblem | IdempotencyKeyReusedProblem]
+class MarkSpaceReadUnprocessableEntityProblem(
+    RootModel[
+        SharedLineGroupUnsupportedProblem
+        | ValidationFailedProblem
+        | OperationUnavailableProblem
+        | IdempotencyKeyReusedProblem
+    ]
 ):
-    root: OperationUnavailableProblem | ValidationFailedProblem | IdempotencyKeyReusedProblem
+    root: (
+        SharedLineGroupUnsupportedProblem
+        | ValidationFailedProblem
+        | OperationUnavailableProblem
+        | IdempotencyKeyReusedProblem
+    )
 
 
 class MessageUpdateGroupContent(BaseModel):
@@ -22763,6 +23708,22 @@ class QueryEventsUnprocessableEntityProblem(
     root: QueryResourceLimitProblem | ValidationFailedProblem
 
 
+class RemoveSpaceParticipantUnprocessableEntityProblem(
+    RootModel[
+        SpaceParticipantLimitProblem
+        | SharedLineGroupUnsupportedProblem
+        | ValidationFailedProblem
+        | OperationUnavailableProblem
+    ]
+):
+    root: (
+        SpaceParticipantLimitProblem
+        | SharedLineGroupUnsupportedProblem
+        | ValidationFailedProblem
+        | OperationUnavailableProblem
+    )
+
+
 class ResendOrganizationInvitationUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
@@ -22807,6 +23768,87 @@ class RotateWebhookSigningSecretUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
+class SendContent(
+    RootModel[
+        SendTextContent
+        | SendAttachmentContent
+        | SendVoiceContent
+        | SendStickerContent
+        | SendAppContent
+        | SendLocationRequestContent
+        | SendReactionContent
+        | SendMessageReadContent
+        | SendMessageDeleteContent
+        | SendPollContent
+        | SendPollVoteContent
+        | SendTypingContent
+        | SendProfileContent
+        | SendGroupContent
+    ]
+):
+    root: (
+        SendTextContent
+        | SendAttachmentContent
+        | SendVoiceContent
+        | SendStickerContent
+        | SendAppContent
+        | SendLocationRequestContent
+        | SendReactionContent
+        | SendMessageReadContent
+        | SendMessageDeleteContent
+        | SendPollContent
+        | SendPollVoteContent
+        | SendTypingContent
+        | SendProfileContent
+        | SendGroupContent
+    )
+
+
+class SendMessageRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    content: (
+        SendTextContent
+        | SendAttachmentContent
+        | SendVoiceContent
+        | SendStickerContent
+        | SendAppContent
+        | SendLocationRequestContent
+        | SendReactionContent
+        | SendMessageReadContent
+        | SendMessageDeleteContent
+        | SendPollContent
+        | SendPollVoteContent
+        | SendTypingContent
+        | SendProfileContent
+        | SendGroupContent
+    )
+    """
+    What to send, selected by type: text, an attachment, voice, a poll, a reaction, typing, profile share, or a group of parts. Each platform accepts a different set of types.
+    """
+    email: SendEmailOptions | MISSING = MISSING
+    """
+    Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
+    """
+    parentMessageId: str | MISSING = MISSING
+    """
+    An earlier Message in the same Space that this one replies to or reacts to. For email, it selects the Message to reply to.
+    """
+    senderId: str
+    """
+    User that sends the Message: one of the Project's Agents, and a participant in the Space.
+    """
+    spaceId: str
+    """
+    Space to send the Message in.
+    """
+    telegram: SendTelegramOptions | MISSING = MISSING
+    """
+    Options for Spaces whose platform is telegram. A send to any other Space with this field returns INVALID_REQUEST.
+    """
+
+
 class SendMessageUnprocessableEntityProblem(
     RootModel[
         EmailRecipientSuppressedProblem
@@ -22831,62 +23873,30 @@ class SendMessageUnprocessableEntityProblem(
     )
 
 
-class SendMessageUpdateContent(BaseModel):
+class SmsGroupContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    content: (
-        SendMessageUpdateGroupContent | SendTextContent | SendAttachmentContent | SendVoiceContent
-    )
-    type: Literal["message.update"]
-
-
-class SendSpaceBackgroundUpdateContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    background: SpaceBackgroundImage | SpaceBackgroundPreset | SpaceBackgroundNone
-    """
-    The Space's background after the change.
-    """
-    type: Literal["space.background.update"]
-
-
-class SendSpaceParticipantsUpdateContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    added: list[
-        SmsUserSnapshot
-        | WhatsappUserSnapshot
-        | WhatsappBusinessUserSnapshot
-        | EmailUserSnapshot
-        | VoiceUserSnapshot
-        | ImessageUserSnapshot
-        | TelegramUserSnapshot
+    metadata: ContentMetadata | MISSING = MISSING
+    parts: list[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
     ]
-    removed: list[
-        SmsUserSnapshot
-        | WhatsappUserSnapshot
-        | WhatsappBusinessUserSnapshot
-        | EmailUserSnapshot
-        | VoiceUserSnapshot
-        | ImessageUserSnapshot
-        | TelegramUserSnapshot
-    ]
-    type: Literal["space.participants.update"]
-
-
-class SetSpaceTypingUnprocessableEntityProblem(
-    RootModel[OperationUnavailableProblem | ValidationFailedProblem]
-):
-    root: OperationUnavailableProblem | ValidationFailedProblem
-
-
-class ShareSpaceProfileUnprocessableEntityProblem(
-    RootModel[OperationUnavailableProblem | ValidationFailedProblem]
-):
-    root: OperationUnavailableProblem | ValidationFailedProblem
+    type: Literal["group"]
 
 
 class Space(
@@ -22914,16 +23924,6 @@ class Space(
     ]
 
 
-class SpaceParticipantsUpdateContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    added: list[UserSnapshot]
-    metadata: ContentMetadata | MISSING = MISSING
-    removed: list[UserSnapshot]
-    type: Literal["space.participants.update"]
-
-
 class SubscribeSsoUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
@@ -22941,6 +23941,7 @@ class TelegramGroupContent(BaseModel):
         | VoiceContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
+        | TypingContent
     ]
     type: Literal["group"]
 
@@ -23005,6 +24006,26 @@ class TriggerTenDlcBrandOtpUnprocessableEntityProblem(
         | IdempotencyKeyReusedProblem
         | UnsupportedEntityTypeProblem
         | PhoneNotSmsCapableProblem
+    )
+
+
+class UpdateSpaceUnprocessableEntityProblem(
+    RootModel[
+        SharedLineGroupUnsupportedProblem
+        | UnsupportedContentProblem
+        | MessageTooLongProblem
+        | ValidationFailedProblem
+        | OperationUnavailableProblem
+        | IdempotencyKeyReusedProblem
+    ]
+):
+    root: (
+        SharedLineGroupUnsupportedProblem
+        | UnsupportedContentProblem
+        | MessageTooLongProblem
+        | ValidationFailedProblem
+        | OperationUnavailableProblem
+        | IdempotencyKeyReusedProblem
     )
 
 
@@ -23131,72 +24152,56 @@ class WebhookDestinationPage(BaseModel):
     nextPageToken: str | MISSING = MISSING
 
 
-class WhatsappBusinessGroupContentPart(
-    RootModel[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-    ]
-):
-    root: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
+class WhatsappBusinessGroupContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
     )
+    metadata: ContentMetadata | MISSING = MISSING
+    parts: list[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    ]
+    type: Literal["group"]
 
 
-class WhatsappGroupContentPart(
-    RootModel[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-    ]
-):
-    root: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
+class WhatsappGroupContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
     )
+    metadata: ContentMetadata | MISSING = MISSING
+    parts: list[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    ]
+    type: Literal["group"]
 
 
 class BillingPlan(BaseModel):
@@ -23337,38 +24342,30 @@ class CreateWebhookDestinationResponse(BaseModel):
     signingSecret: str | None
 
 
-class EmailGroupContentPart(
-    RootModel[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-    ]
-):
-    root: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
+class EmailGroupContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
     )
+    metadata: ContentMetadata | MISSING = MISSING
+    parts: list[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    ]
+    type: Literal["group"]
 
 
 class GetOperationResponse(BaseModel):
@@ -23379,41 +24376,7 @@ class GetOperationResponse(BaseModel):
     resource: Resource | MISSING = MISSING
 
 
-class GroupContentPart(
-    RootModel[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-    ]
-):
-    root: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-    )
-
-
-class ImessageGroupContent(BaseModel):
+class GroupContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
@@ -23422,36 +24385,55 @@ class ImessageGroupContent(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
         | MessageReadContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
     ]
     type: Literal["group"]
 
 
-class ImessageMessageContent(
-    RootModel[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | MessageReadContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | ImessageGroupContent
-    ]
-):
-    root: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | MessageReadContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | ImessageGroupContent
+class ImessageGroupContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
     )
+    metadata: ImessageGroupContentMetadata | MISSING = MISSING
+    parts: list[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+    ]
+    type: Literal["group"]
+
+
+class ImessageStickerContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attachmentId: str
+    metadata: ImessageStickerContentMetadata | MISSING = MISSING
+    type: Literal["sticker"]
 
 
 class ListBillingPlansResponse(BaseModel):
@@ -23478,17 +24460,21 @@ class PlatformSpace(RootModel[Space]):
         ...,
         examples=[
             {
+                "avatar": None,
+                "background": None,
                 "createdAt": "2026-01-01T00:00:00.000Z",
                 "details": {},
                 "id": "pho_spc_00000000000000000000000001",
                 "kind": "direct",
                 "metadata": {},
+                "name": None,
                 "participantIds": [
                     "pho_usr_00000000000000000000000001",
                     "pho_usr_00000000000000000000000002",
                 ],
                 "platform": "whatsapp",
                 "projectId": "pho_prj_00000000000000000000000001",
+                "reads": [],
                 "updatedAt": "2026-01-01T00:00:00.000Z",
             }
         ],
@@ -23500,128 +24486,47 @@ class PlatformSpace(RootModel[Space]):
         return validate_all_of(data, SupportedPlatformConstraint)
 
 
-class ReceivedImessageMessage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    addressedTo: UserSnapshot | MISSING = MISSING
-    content: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | MessageReadContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | ImessageGroupContent
-    )
-    createdAt: str
-    """
-    When Photon first persisted this resource.
-    """
-    id: str
-    metadata: ResourceMetadata
-    parentMessageId: str | MISSING = MISSING
-    platform: Literal["imessage"]
-    projectId: str
-    receivedBy: UserSnapshot | MISSING = MISSING
-    sentBy: UserSnapshot
-    space: SpaceSnapshot
-    status: Literal["received"]
-    timestamps: ReceivedMessageTimestamps
-    updatedAt: str
-    """
-    When Photon last persisted a change to this resource's public state.
-    """
-
-
-class SendContentPart(
-    RootModel[
-        SendTextContent
-        | SendAttachmentContent
-        | SendVoiceContent
-        | SendReactionContent
-        | SendMessageDeleteContent
-        | SendMessageReadContent
-        | SendSpaceParticipantsUpdateContent
-        | SendSpaceTypingUpdateContent
-        | SendSpaceBackgroundUpdateContent
-        | SendSpaceProfileShareContent
-        | SendPollContent
-        | SendPollVoteContent
-        | SendPollUpdateContent
-    ]
-):
-    root: (
-        SendTextContent
-        | SendAttachmentContent
-        | SendVoiceContent
-        | SendReactionContent
-        | SendMessageDeleteContent
-        | SendMessageReadContent
-        | SendSpaceParticipantsUpdateContent
-        | SendSpaceTypingUpdateContent
-        | SendSpaceBackgroundUpdateContent
-        | SendSpaceProfileShareContent
-        | SendPollContent
-        | SendPollVoteContent
-        | SendPollUpdateContent
-    )
-
-
-class SendGroupContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    parts: list[
-        SendTextContent
-        | SendAttachmentContent
-        | SendVoiceContent
-        | SendReactionContent
-        | SendMessageDeleteContent
-        | SendMessageReadContent
-        | SendSpaceParticipantsUpdateContent
-        | SendSpaceTypingUpdateContent
-        | SendSpaceBackgroundUpdateContent
-        | SendSpaceProfileShareContent
-        | SendPollContent
-        | SendPollVoteContent
-        | SendPollUpdateContent
-    ]
-    type: Literal["group"]
-
-
-class SmsGroupContentPart(
+class SmsMessageContent(
     RootModel[
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
+        | SmsGroupContent
+        | MessageUpdateContent
     ]
 ):
     root: (
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
+        | SmsGroupContent
+        | MessageUpdateContent
     )
 
 
@@ -23646,6 +24551,7 @@ class TelegramMessageContent(
         | VoiceContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
+        | TypingContent
         | TelegramGroupContent
         | MessageUpdateContent
     ]
@@ -23656,32 +24562,10 @@ class TelegramMessageContent(
         | VoiceContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
+        | TypingContent
         | TelegramGroupContent
         | MessageUpdateContent
     )
-
-
-class WhatsappBusinessGroupContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    metadata: ContentMetadata | MISSING = MISSING
-    parts: list[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-    ]
-    type: Literal["group"]
 
 
 class WhatsappBusinessMessageContent(
@@ -23689,16 +24573,19 @@ class WhatsappBusinessMessageContent(
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
     ]
@@ -23707,42 +24594,22 @@ class WhatsappBusinessMessageContent(
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
     )
-
-
-class WhatsappGroupContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    metadata: ContentMetadata | MISSING = MISSING
-    parts: list[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-    ]
-    type: Literal["group"]
 
 
 class WhatsappMessageContent(
@@ -23750,16 +24617,19 @@ class WhatsappMessageContent(
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
     ]
@@ -23768,22 +24638,25 @@ class WhatsappMessageContent(
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
     )
 
 
-class AcceptedImessageMessage(BaseModel):
+class AcceptedSmsMessage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
@@ -23798,20 +24671,31 @@ class AcceptedImessageMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
         | MessageReadContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
-        | ImessageGroupContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | SmsGroupContent
+        | MessageUpdateContent
     )
     createdAt: str
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
-    platform: Literal["imessage"]
+    platform: Literal["sms"]
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -23841,6 +24725,7 @@ class AcceptedTelegramMessage(BaseModel):
         | VoiceContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
+        | TypingContent
         | TelegramGroupContent
         | MessageUpdateContent
     )
@@ -23848,6 +24733,7 @@ class AcceptedTelegramMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -23879,16 +24765,19 @@ class AcceptedWhatsappBusinessMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
     )
@@ -23896,6 +24785,7 @@ class AcceptedWhatsappBusinessMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -23927,16 +24817,19 @@ class AcceptedWhatsappMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
     )
@@ -23944,6 +24837,7 @@ class AcceptedWhatsappMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -23960,7 +24854,51 @@ class AcceptedWhatsappMessage(BaseModel):
     """
 
 
-class DeliveredImessageMessage(BaseModel):
+class Content(
+    RootModel[
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | GroupContent
+        | MessageUpdateContent
+    ]
+):
+    root: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | GroupContent
+        | MessageUpdateContent
+    )
+
+
+class DeliveredSmsMessage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
@@ -23969,20 +24907,31 @@ class DeliveredImessageMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
         | MessageReadContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
-        | ImessageGroupContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | SmsGroupContent
+        | MessageUpdateContent
     )
     createdAt: str
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
-    platform: Literal["imessage"]
+    platform: Literal["sms"]
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -24006,6 +24955,7 @@ class DeliveredTelegramMessage(BaseModel):
         | VoiceContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
+        | TypingContent
         | TelegramGroupContent
         | MessageUpdateContent
     )
@@ -24013,10 +24963,57 @@ class DeliveredTelegramMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
     platform: Literal["telegram"]
+    projectId: str
+    receivedBy: UserSnapshot | MISSING = MISSING
+    sentBy: UserSnapshot
+    space: SpaceSnapshot
+    status: Literal["delivered"]
+    timestamps: DeliveredMessageTimestamps
+    updatedAt: str
+    """
+    When Photon last persisted a change to this resource's public state.
+    """
+
+
+class DeliveredUnknownMessage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    addressedTo: UserSnapshot | MISSING = MISSING
+    content: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | GroupContent
+        | MessageUpdateContent
+    )
+    createdAt: str
+    """
+    When Photon first persisted this resource.
+    """
+    deletedAt: str | None
+    id: str
+    metadata: ResourceMetadata
+    parentMessageId: str | MISSING = MISSING
+    platform: str
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -24038,16 +25035,19 @@ class DeliveredWhatsappBusinessMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
     )
@@ -24055,6 +25055,7 @@ class DeliveredWhatsappBusinessMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -24080,16 +25081,19 @@ class DeliveredWhatsappMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
     )
@@ -24097,6 +25101,7 @@ class DeliveredWhatsappMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -24113,7 +25118,7 @@ class DeliveredWhatsappMessage(BaseModel):
     """
 
 
-class DispatchedImessageMessage(BaseModel):
+class DispatchedSmsMessage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
@@ -24122,20 +25127,31 @@ class DispatchedImessageMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
         | MessageReadContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
-        | ImessageGroupContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | SmsGroupContent
+        | MessageUpdateContent
     )
     createdAt: str
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
-    platform: Literal["imessage"]
+    platform: Literal["sms"]
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -24159,6 +25175,7 @@ class DispatchedTelegramMessage(BaseModel):
         | VoiceContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
+        | TypingContent
         | TelegramGroupContent
         | MessageUpdateContent
     )
@@ -24166,10 +25183,57 @@ class DispatchedTelegramMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
     platform: Literal["telegram"]
+    projectId: str
+    receivedBy: UserSnapshot | MISSING = MISSING
+    sentBy: UserSnapshot
+    space: SpaceSnapshot
+    status: Literal["dispatched"]
+    timestamps: DispatchedMessageTimestamps
+    updatedAt: str
+    """
+    When Photon last persisted a change to this resource's public state.
+    """
+
+
+class DispatchedUnknownMessage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    addressedTo: UserSnapshot | MISSING = MISSING
+    content: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | GroupContent
+        | MessageUpdateContent
+    )
+    createdAt: str
+    """
+    When Photon first persisted this resource.
+    """
+    deletedAt: str | None
+    id: str
+    metadata: ResourceMetadata
+    parentMessageId: str | MISSING = MISSING
+    platform: str
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -24191,16 +25255,19 @@ class DispatchedWhatsappBusinessMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
     )
@@ -24208,6 +25275,7 @@ class DispatchedWhatsappBusinessMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -24233,16 +25301,19 @@ class DispatchedWhatsappMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
     )
@@ -24250,6 +25321,7 @@ class DispatchedWhatsappMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -24266,44 +25338,24 @@ class DispatchedWhatsappMessage(BaseModel):
     """
 
 
-class EmailGroupContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    metadata: ContentMetadata | MISSING = MISSING
-    parts: list[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-    ]
-    type: Literal["group"]
-
-
 class EmailMessageContent(
     RootModel[
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
     ]
@@ -24312,16 +25364,19 @@ class EmailMessageContent(
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
     )
@@ -24336,16 +25391,19 @@ class FailedEmailMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
     )
@@ -24353,6 +25411,7 @@ class FailedEmailMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     failure: (
         SenderNotAuthorizedFailure
         | SenderUnavailableFailure
@@ -24389,7 +25448,7 @@ class FailedEmailMessage(BaseModel):
     """
 
 
-class FailedImessageMessage(BaseModel):
+class FailedSmsMessage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
@@ -24398,16 +25457,27 @@ class FailedImessageMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
         | MessageReadContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
-        | ImessageGroupContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | SmsGroupContent
+        | MessageUpdateContent
     )
     createdAt: str
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     failure: (
         SenderNotAuthorizedFailure
         | SenderUnavailableFailure
@@ -24431,7 +25501,7 @@ class FailedImessageMessage(BaseModel):
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
-    platform: Literal["imessage"]
+    platform: Literal["sms"]
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -24455,6 +25525,7 @@ class FailedTelegramMessage(BaseModel):
         | VoiceContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
+        | TypingContent
         | TelegramGroupContent
         | MessageUpdateContent
     )
@@ -24462,6 +25533,7 @@ class FailedTelegramMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     failure: (
         SenderNotAuthorizedFailure
         | SenderUnavailableFailure
@@ -24498,6 +25570,72 @@ class FailedTelegramMessage(BaseModel):
     """
 
 
+class FailedUnknownMessage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    addressedTo: UserSnapshot | MISSING = MISSING
+    content: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | GroupContent
+        | MessageUpdateContent
+    )
+    createdAt: str
+    """
+    When Photon first persisted this resource.
+    """
+    deletedAt: str | None
+    failure: (
+        SenderNotAuthorizedFailure
+        | SenderUnavailableFailure
+        | SenderRegistrationRequiredFailure
+        | RecipientInvalidFailure
+        | RecipientUnreachableFailure
+        | RecipientOptedOutFailure
+        | MessageTypeUnsupportedFailure
+        | MessageContentInvalidFailure
+        | MessageTooLargeFailure
+        | MessageBlockedFailure
+        | MessageBlockedByCarrierFailure
+        | MessageRateLimitedFailure
+        | MessageRejectedFailure
+        | MessageExpiredFailure
+        | MessageDeliveryFailedFailure
+        | MessageSubmissionUnknownFailure
+        | MessagingUnavailableFailure
+        | MessageFailedFailure
+    )
+    id: str
+    metadata: ResourceMetadata
+    parentMessageId: str | MISSING = MISSING
+    platform: str
+    projectId: str
+    receivedBy: UserSnapshot | MISSING = MISSING
+    sentBy: UserSnapshot
+    space: SpaceSnapshot
+    status: Literal["failed"]
+    timestamps: FailedMessageTimestamps
+    updatedAt: str
+    """
+    When Photon last persisted a change to this resource's public state.
+    """
+
+
 class FailedWhatsappBusinessMessage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -24507,16 +25645,19 @@ class FailedWhatsappBusinessMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
     )
@@ -24524,6 +25665,7 @@ class FailedWhatsappBusinessMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     failure: (
         SenderNotAuthorizedFailure
         | SenderUnavailableFailure
@@ -24569,16 +25711,19 @@ class FailedWhatsappMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
     )
@@ -24586,6 +25731,7 @@ class FailedWhatsappMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     failure: (
         SenderNotAuthorizedFailure
         | SenderUnavailableFailure
@@ -24622,44 +25768,43 @@ class FailedWhatsappMessage(BaseModel):
     """
 
 
-class GroupContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    metadata: ContentMetadata | MISSING = MISSING
-    parts: list[
-        TextContent
-        | AttachmentContent
+class ImessageMessageContent(
+    RootModel[
+        ImessageTextContent
+        | ImessageAttachmentContent
         | VoiceContent
+        | ImessageStickerContent
+        | ImessageAppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
-    ]
-    type: Literal["group"]
-
-
-class ImessageMessage(
-    RootModel[
-        ReceivedImessageMessage
-        | DispatchedImessageMessage
-        | AcceptedImessageMessage
-        | DeliveredImessageMessage
-        | FailedImessageMessage
+        | TypingContent
+        | ProfileContent
+        | ImessageGroupContent
     ]
 ):
     root: (
-        ReceivedImessageMessage
-        | DispatchedImessageMessage
-        | AcceptedImessageMessage
-        | DeliveredImessageMessage
-        | FailedImessageMessage
+        ImessageTextContent
+        | ImessageAttachmentContent
+        | VoiceContent
+        | ImessageStickerContent
+        | ImessageAppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | ImessageGroupContent
     )
 
 
@@ -24672,16 +25817,19 @@ class ReceivedEmailMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
     )
@@ -24689,10 +25837,101 @@ class ReceivedEmailMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
     platform: Literal["email"]
+    projectId: str
+    receivedBy: UserSnapshot | MISSING = MISSING
+    sentBy: UserSnapshot
+    space: SpaceSnapshot
+    status: Literal["received"]
+    timestamps: ReceivedMessageTimestamps
+    updatedAt: str
+    """
+    When Photon last persisted a change to this resource's public state.
+    """
+
+
+class ReceivedImessageMessage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    addressedTo: UserSnapshot | MISSING = MISSING
+    content: (
+        ImessageTextContent
+        | ImessageAttachmentContent
+        | VoiceContent
+        | ImessageStickerContent
+        | ImessageAppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | ImessageGroupContent
+    )
+    createdAt: str
+    """
+    When Photon first persisted this resource.
+    """
+    deletedAt: str | None
+    id: str
+    metadata: ResourceMetadata
+    parentMessageId: str | MISSING = MISSING
+    platform: Literal["imessage"]
+    projectId: str
+    receivedBy: UserSnapshot | MISSING = MISSING
+    sentBy: UserSnapshot
+    space: SpaceSnapshot
+    status: Literal["received"]
+    timestamps: ReceivedMessageTimestamps
+    updatedAt: str
+    """
+    When Photon last persisted a change to this resource's public state.
+    """
+
+
+class ReceivedSmsMessage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    addressedTo: UserSnapshot | MISSING = MISSING
+    content: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | SmsGroupContent
+        | MessageUpdateContent
+    )
+    createdAt: str
+    """
+    When Photon first persisted this resource.
+    """
+    deletedAt: str | None
+    id: str
+    metadata: ResourceMetadata
+    parentMessageId: str | MISSING = MISSING
+    platform: Literal["sms"]
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -24716,6 +25955,7 @@ class ReceivedTelegramMessage(BaseModel):
         | VoiceContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
+        | TypingContent
         | TelegramGroupContent
         | MessageUpdateContent
     )
@@ -24723,10 +25963,57 @@ class ReceivedTelegramMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
     platform: Literal["telegram"]
+    projectId: str
+    receivedBy: UserSnapshot | MISSING = MISSING
+    sentBy: UserSnapshot
+    space: SpaceSnapshot
+    status: Literal["received"]
+    timestamps: ReceivedMessageTimestamps
+    updatedAt: str
+    """
+    When Photon last persisted a change to this resource's public state.
+    """
+
+
+class ReceivedUnknownMessage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    addressedTo: UserSnapshot | MISSING = MISSING
+    content: (
+        TextContent
+        | AttachmentContent
+        | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | MessageDeleteContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | GroupContent
+        | MessageUpdateContent
+    )
+    createdAt: str
+    """
+    When Photon first persisted this resource.
+    """
+    deletedAt: str | None
+    id: str
+    metadata: ResourceMetadata
+    parentMessageId: str | MISSING = MISSING
+    platform: str
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -24748,16 +26035,19 @@ class ReceivedWhatsappBusinessMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
     )
@@ -24765,6 +26055,7 @@ class ReceivedWhatsappBusinessMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -24790,16 +26081,19 @@ class ReceivedWhatsappMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
     )
@@ -24807,6 +26101,7 @@ class ReceivedWhatsappMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -24823,148 +26118,21 @@ class ReceivedWhatsappMessage(BaseModel):
     """
 
 
-class SendContent(
+class SmsMessage(
     RootModel[
-        SendTextContent
-        | SendAttachmentContent
-        | SendVoiceContent
-        | SendReactionContent
-        | SendMessageDeleteContent
-        | SendMessageReadContent
-        | SendSpaceParticipantsUpdateContent
-        | SendSpaceTypingUpdateContent
-        | SendSpaceBackgroundUpdateContent
-        | SendSpaceProfileShareContent
-        | SendPollContent
-        | SendPollVoteContent
-        | SendPollUpdateContent
-        | SendGroupContent
-        | SendMessageUpdateContent
+        ReceivedSmsMessage
+        | DispatchedSmsMessage
+        | AcceptedSmsMessage
+        | DeliveredSmsMessage
+        | FailedSmsMessage
     ]
 ):
     root: (
-        SendTextContent
-        | SendAttachmentContent
-        | SendVoiceContent
-        | SendReactionContent
-        | SendMessageDeleteContent
-        | SendMessageReadContent
-        | SendSpaceParticipantsUpdateContent
-        | SendSpaceTypingUpdateContent
-        | SendSpaceBackgroundUpdateContent
-        | SendSpaceProfileShareContent
-        | SendPollContent
-        | SendPollVoteContent
-        | SendPollUpdateContent
-        | SendGroupContent
-        | SendMessageUpdateContent
-    )
-
-
-class SendMessageRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    content: (
-        SendTextContent
-        | SendAttachmentContent
-        | SendVoiceContent
-        | SendReactionContent
-        | SendMessageDeleteContent
-        | SendMessageReadContent
-        | SendSpaceParticipantsUpdateContent
-        | SendSpaceTypingUpdateContent
-        | SendSpaceBackgroundUpdateContent
-        | SendSpaceProfileShareContent
-        | SendPollContent
-        | SendPollVoteContent
-        | SendPollUpdateContent
-        | SendGroupContent
-        | SendMessageUpdateContent
-    )
-    """
-    What to send, selected by type: text, an attachment, voice, a poll or a group of parts, or an action such as a reaction, an edit or a delete of the Message in parentMessageId. Each platform accepts a different set of types.
-    """
-    email: SendEmailOptions | MISSING = MISSING
-    """
-    Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
-    """
-    parentMessageId: str | MISSING = MISSING
-    """
-    An earlier Message in the same Space that this one replies to or acts on. For email, it selects the Message to reply to.
-    """
-    senderId: str
-    """
-    User that sends the Message: one of the Project's Agents, and a participant in the Space.
-    """
-    spaceId: str
-    """
-    Space to send the Message in.
-    """
-    telegram: SendTelegramOptions | MISSING = MISSING
-    """
-    Options for Spaces whose platform is telegram. A send to any other Space with this field returns INVALID_REQUEST.
-    """
-
-
-class SmsGroupContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    metadata: ContentMetadata | MISSING = MISSING
-    parts: list[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-    ]
-    type: Literal["group"]
-
-
-class SmsMessageContent(
-    RootModel[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-        | SmsGroupContent
-        | MessageUpdateContent
-    ]
-):
-    root: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-        | SmsGroupContent
-        | MessageUpdateContent
+        ReceivedSmsMessage
+        | DispatchedSmsMessage
+        | AcceptedSmsMessage
+        | DeliveredSmsMessage
+        | FailedSmsMessage
     )
 
 
@@ -25037,16 +26205,19 @@ class AcceptedEmailMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
     )
@@ -25054,6 +26225,7 @@ class AcceptedEmailMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -25070,7 +26242,57 @@ class AcceptedEmailMessage(BaseModel):
     """
 
 
-class AcceptedSmsMessage(BaseModel):
+class AcceptedImessageMessage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    acceptance: (
+        DeliveryConfirmationUnavailableAcceptance
+        | DeliveryConfirmationNotApplicableAcceptance
+        | DeliveryConfirmationTimedOutAcceptance
+        | DeliveryPartiallyConfirmedAcceptance
+    )
+    addressedTo: UserSnapshot | MISSING = MISSING
+    content: (
+        ImessageTextContent
+        | ImessageAttachmentContent
+        | VoiceContent
+        | ImessageStickerContent
+        | ImessageAppContent
+        | LocationRequestContent
+        | ReactionContent
+        | MessageReadContent
+        | SpaceTypingUpdateContent
+        | SpaceBackgroundUpdateContent
+        | SpaceProfileShareContent
+        | PollContent
+        | PollVoteContent
+        | TypingContent
+        | ProfileContent
+        | ImessageGroupContent
+    )
+    createdAt: str
+    """
+    When Photon first persisted this resource.
+    """
+    deletedAt: str | None
+    id: str
+    metadata: ResourceMetadata
+    parentMessageId: str | MISSING = MISSING
+    platform: Literal["imessage"]
+    projectId: str
+    receivedBy: UserSnapshot | MISSING = MISSING
+    sentBy: UserSnapshot
+    space: SpaceSnapshot
+    status: Literal["accepted"]
+    timestamps: AcceptedMessageTimestamps
+    updatedAt: str
+    """
+    When Photon last persisted a change to this resource's public state.
+    """
+
+
+class AcceptedUnknownMessage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
@@ -25085,27 +26307,31 @@ class AcceptedSmsMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
-        | SmsGroupContent
+        | TypingContent
+        | ProfileContent
+        | GroupContent
         | MessageUpdateContent
     )
     createdAt: str
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
-    platform: Literal["sms"]
+    platform: str
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -25118,44 +26344,6 @@ class AcceptedSmsMessage(BaseModel):
     """
 
 
-class Content(
-    RootModel[
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-        | GroupContent
-        | MessageUpdateContent
-    ]
-):
-    root: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-        | GroupContent
-        | MessageUpdateContent
-    )
-
-
 class DeliveredEmailMessage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -25165,16 +26353,19 @@ class DeliveredEmailMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
     )
@@ -25182,6 +26373,7 @@ class DeliveredEmailMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -25198,78 +26390,38 @@ class DeliveredEmailMessage(BaseModel):
     """
 
 
-class DeliveredSmsMessage(BaseModel):
+class DeliveredImessageMessage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     addressedTo: UserSnapshot | MISSING = MISSING
     content: (
-        TextContent
-        | AttachmentContent
+        ImessageTextContent
+        | ImessageAttachmentContent
         | VoiceContent
+        | ImessageStickerContent
+        | ImessageAppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
-        | SmsGroupContent
-        | MessageUpdateContent
+        | TypingContent
+        | ProfileContent
+        | ImessageGroupContent
     )
     createdAt: str
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
-    platform: Literal["sms"]
-    projectId: str
-    receivedBy: UserSnapshot | MISSING = MISSING
-    sentBy: UserSnapshot
-    space: SpaceSnapshot
-    status: Literal["delivered"]
-    timestamps: DeliveredMessageTimestamps
-    updatedAt: str
-    """
-    When Photon last persisted a change to this resource's public state.
-    """
-
-
-class DeliveredUnknownMessage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    addressedTo: UserSnapshot | MISSING = MISSING
-    content: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-        | GroupContent
-        | MessageUpdateContent
-    )
-    createdAt: str
-    """
-    When Photon first persisted this resource.
-    """
-    id: str
-    metadata: ResourceMetadata
-    parentMessageId: str | MISSING = MISSING
-    platform: str
+    platform: Literal["imessage"]
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -25291,16 +26443,19 @@ class DispatchedEmailMessage(BaseModel):
         TextContent
         | AttachmentContent
         | VoiceContent
+        | StickerContent
+        | AppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
+        | MessageDeleteContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
+        | TypingContent
+        | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
     )
@@ -25308,6 +26463,7 @@ class DispatchedEmailMessage(BaseModel):
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
@@ -25324,78 +26480,38 @@ class DispatchedEmailMessage(BaseModel):
     """
 
 
-class DispatchedSmsMessage(BaseModel):
+class DispatchedImessageMessage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     addressedTo: UserSnapshot | MISSING = MISSING
     content: (
-        TextContent
-        | AttachmentContent
+        ImessageTextContent
+        | ImessageAttachmentContent
         | VoiceContent
+        | ImessageStickerContent
+        | ImessageAppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
-        | SmsGroupContent
-        | MessageUpdateContent
+        | TypingContent
+        | ProfileContent
+        | ImessageGroupContent
     )
     createdAt: str
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
-    platform: Literal["sms"]
-    projectId: str
-    receivedBy: UserSnapshot | MISSING = MISSING
-    sentBy: UserSnapshot
-    space: SpaceSnapshot
-    status: Literal["dispatched"]
-    timestamps: DispatchedMessageTimestamps
-    updatedAt: str
-    """
-    When Photon last persisted a change to this resource's public state.
-    """
-
-
-class DispatchedUnknownMessage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    addressedTo: UserSnapshot | MISSING = MISSING
-    content: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-        | GroupContent
-        | MessageUpdateContent
-    )
-    createdAt: str
-    """
-    When Photon first persisted this resource.
-    """
-    id: str
-    metadata: ResourceMetadata
-    parentMessageId: str | MISSING = MISSING
-    platform: str
+    platform: Literal["imessage"]
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -25426,32 +26542,34 @@ class EmailMessage(
     )
 
 
-class FailedSmsMessage(BaseModel):
+class FailedImessageMessage(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     addressedTo: UserSnapshot | MISSING = MISSING
     content: (
-        TextContent
-        | AttachmentContent
+        ImessageTextContent
+        | ImessageAttachmentContent
         | VoiceContent
+        | ImessageStickerContent
+        | ImessageAppContent
+        | LocationRequestContent
         | ReactionContent
-        | MessageDeleteContent
         | MessageReadContent
-        | SpaceParticipantsUpdateContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
         | SpaceProfileShareContent
         | PollContent
         | PollVoteContent
-        | PollUpdateContent
-        | SmsGroupContent
-        | MessageUpdateContent
+        | TypingContent
+        | ProfileContent
+        | ImessageGroupContent
     )
     createdAt: str
     """
     When Photon first persisted this resource.
     """
+    deletedAt: str | None
     failure: (
         SenderNotAuthorizedFailure
         | SenderUnavailableFailure
@@ -25475,7 +26593,7 @@ class FailedSmsMessage(BaseModel):
     id: str
     metadata: ResourceMetadata
     parentMessageId: str | MISSING = MISSING
-    platform: Literal["sms"]
+    platform: Literal["imessage"]
     projectId: str
     receivedBy: UserSnapshot | MISSING = MISSING
     sentBy: UserSnapshot
@@ -25488,216 +26606,22 @@ class FailedSmsMessage(BaseModel):
     """
 
 
-class FailedUnknownMessage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    addressedTo: UserSnapshot | MISSING = MISSING
-    content: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-        | GroupContent
-        | MessageUpdateContent
-    )
-    createdAt: str
-    """
-    When Photon first persisted this resource.
-    """
-    failure: (
-        SenderNotAuthorizedFailure
-        | SenderUnavailableFailure
-        | SenderRegistrationRequiredFailure
-        | RecipientInvalidFailure
-        | RecipientUnreachableFailure
-        | RecipientOptedOutFailure
-        | MessageTypeUnsupportedFailure
-        | MessageContentInvalidFailure
-        | MessageTooLargeFailure
-        | MessageBlockedFailure
-        | MessageBlockedByCarrierFailure
-        | MessageRateLimitedFailure
-        | MessageRejectedFailure
-        | MessageExpiredFailure
-        | MessageDeliveryFailedFailure
-        | MessageSubmissionUnknownFailure
-        | MessagingUnavailableFailure
-        | MessageFailedFailure
-    )
-    id: str
-    metadata: ResourceMetadata
-    parentMessageId: str | MISSING = MISSING
-    platform: str
-    projectId: str
-    receivedBy: UserSnapshot | MISSING = MISSING
-    sentBy: UserSnapshot
-    space: SpaceSnapshot
-    status: Literal["failed"]
-    timestamps: FailedMessageTimestamps
-    updatedAt: str
-    """
-    When Photon last persisted a change to this resource's public state.
-    """
-
-
-class ReceivedSmsMessage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    addressedTo: UserSnapshot | MISSING = MISSING
-    content: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-        | SmsGroupContent
-        | MessageUpdateContent
-    )
-    createdAt: str
-    """
-    When Photon first persisted this resource.
-    """
-    id: str
-    metadata: ResourceMetadata
-    parentMessageId: str | MISSING = MISSING
-    platform: Literal["sms"]
-    projectId: str
-    receivedBy: UserSnapshot | MISSING = MISSING
-    sentBy: UserSnapshot
-    space: SpaceSnapshot
-    status: Literal["received"]
-    timestamps: ReceivedMessageTimestamps
-    updatedAt: str
-    """
-    When Photon last persisted a change to this resource's public state.
-    """
-
-
-class ReceivedUnknownMessage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    addressedTo: UserSnapshot | MISSING = MISSING
-    content: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-        | GroupContent
-        | MessageUpdateContent
-    )
-    createdAt: str
-    """
-    When Photon first persisted this resource.
-    """
-    id: str
-    metadata: ResourceMetadata
-    parentMessageId: str | MISSING = MISSING
-    platform: str
-    projectId: str
-    receivedBy: UserSnapshot | MISSING = MISSING
-    sentBy: UserSnapshot
-    space: SpaceSnapshot
-    status: Literal["received"]
-    timestamps: ReceivedMessageTimestamps
-    updatedAt: str
-    """
-    When Photon last persisted a change to this resource's public state.
-    """
-
-
-class SmsMessage(
+class ImessageMessage(
     RootModel[
-        ReceivedSmsMessage
-        | DispatchedSmsMessage
-        | AcceptedSmsMessage
-        | DeliveredSmsMessage
-        | FailedSmsMessage
+        ReceivedImessageMessage
+        | DispatchedImessageMessage
+        | AcceptedImessageMessage
+        | DeliveredImessageMessage
+        | FailedImessageMessage
     ]
 ):
     root: (
-        ReceivedSmsMessage
-        | DispatchedSmsMessage
-        | AcceptedSmsMessage
-        | DeliveredSmsMessage
-        | FailedSmsMessage
+        ReceivedImessageMessage
+        | DispatchedImessageMessage
+        | AcceptedImessageMessage
+        | DeliveredImessageMessage
+        | FailedImessageMessage
     )
-
-
-class AcceptedUnknownMessage(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    acceptance: (
-        DeliveryConfirmationUnavailableAcceptance
-        | DeliveryConfirmationNotApplicableAcceptance
-        | DeliveryConfirmationTimedOutAcceptance
-        | DeliveryPartiallyConfirmedAcceptance
-    )
-    addressedTo: UserSnapshot | MISSING = MISSING
-    content: (
-        TextContent
-        | AttachmentContent
-        | VoiceContent
-        | ReactionContent
-        | MessageDeleteContent
-        | MessageReadContent
-        | SpaceParticipantsUpdateContent
-        | SpaceTypingUpdateContent
-        | SpaceBackgroundUpdateContent
-        | SpaceProfileShareContent
-        | PollContent
-        | PollVoteContent
-        | PollUpdateContent
-        | GroupContent
-        | MessageUpdateContent
-    )
-    createdAt: str
-    """
-    When Photon first persisted this resource.
-    """
-    id: str
-    metadata: ResourceMetadata
-    parentMessageId: str | MISSING = MISSING
-    platform: str
-    projectId: str
-    receivedBy: UserSnapshot | MISSING = MISSING
-    sentBy: UserSnapshot
-    space: SpaceSnapshot
-    status: Literal["accepted"]
-    timestamps: AcceptedMessageTimestamps
-    updatedAt: str
-    """
-    When Photon last persisted a change to this resource's public state.
-    """
 
 
 class UnknownMessage(
@@ -25804,6 +26728,7 @@ class PlatformMessage(RootModel[Message]):
             {
                 "content": {"format": "plain", "text": "Hello from Photon.", "type": "text"},
                 "createdAt": "2026-01-01T00:00:00.000Z",
+                "deletedAt": None,
                 "id": "pho_msg_00000000000000000000000001",
                 "metadata": {},
                 "platform": "whatsapp",
@@ -25852,153 +26777,9 @@ class SentMessage(RootModel[Message]):
             {
                 "content": {"format": "plain", "text": "Hello from Photon.", "type": "text"},
                 "createdAt": "2026-01-01T00:00:00.000Z",
+                "deletedAt": None,
                 "id": "pho_msg_00000000000000000000000001",
                 "metadata": {},
-                "platform": "whatsapp",
-                "projectId": "pho_prj_00000000000000000000000001",
-                "sentBy": {
-                    "details": {
-                        "resourceId": "pho_res_00000000000000000000000001",
-                        "type": "dedicated",
-                    },
-                    "handle": "+14155550123",
-                    "id": "pho_usr_00000000000000000000000001",
-                    "kind": "agent",
-                    "metadata": {},
-                    "platform": "whatsapp",
-                    "projectId": "pho_prj_00000000000000000000000001",
-                },
-                "space": {
-                    "details": {},
-                    "id": "pho_spc_00000000000000000000000001",
-                    "kind": "direct",
-                    "metadata": {},
-                    "participantIds": [
-                        "pho_usr_00000000000000000000000001",
-                        "pho_usr_00000000000000000000000002",
-                    ],
-                    "platform": "whatsapp",
-                    "projectId": "pho_prj_00000000000000000000000001",
-                },
-                "status": "dispatched",
-                "timestamps": {"dispatchedAt": "2026-01-01T00:00:00.000Z"},
-                "updatedAt": "2026-01-01T00:00:00.000Z",
-            }
-        ],
-    )
-
-    @model_validator(mode="before")
-    @classmethod
-    def _validate_all_of(cls, data: Any) -> Any:
-        return validate_all_of(data, SupportedPlatformConstraint, SentMessageConstraint)
-
-
-class SetSpaceTypingResponse(RootModel[Message]):
-    root: Message = Field(
-        ...,
-        examples=[
-            {
-                "content": {"type": "space.typing.update", "typing": True},
-                "createdAt": "2026-01-01T00:00:00.000Z",
-                "id": "pho_msg_00000000000000000000000001",
-                "metadata": {},
-                "platform": "whatsapp",
-                "projectId": "pho_prj_00000000000000000000000001",
-                "sentBy": {
-                    "details": {
-                        "resourceId": "pho_res_00000000000000000000000001",
-                        "type": "dedicated",
-                    },
-                    "handle": "+14155550123",
-                    "id": "pho_usr_00000000000000000000000001",
-                    "kind": "agent",
-                    "metadata": {},
-                    "platform": "whatsapp",
-                    "projectId": "pho_prj_00000000000000000000000001",
-                },
-                "space": {
-                    "details": {},
-                    "id": "pho_spc_00000000000000000000000001",
-                    "kind": "direct",
-                    "metadata": {},
-                    "participantIds": [
-                        "pho_usr_00000000000000000000000001",
-                        "pho_usr_00000000000000000000000002",
-                    ],
-                    "platform": "whatsapp",
-                    "projectId": "pho_prj_00000000000000000000000001",
-                },
-                "status": "dispatched",
-                "timestamps": {"dispatchedAt": "2026-01-01T00:00:00.000Z"},
-                "updatedAt": "2026-01-01T00:00:00.000Z",
-            }
-        ],
-    )
-
-    @model_validator(mode="before")
-    @classmethod
-    def _validate_all_of(cls, data: Any) -> Any:
-        return validate_all_of(data, SetSpaceTypingConstraint)
-
-
-class ShareSpaceProfileResponse(RootModel[Message]):
-    root: Message = Field(
-        ...,
-        examples=[
-            {
-                "content": {"type": "space.profile.share"},
-                "createdAt": "2026-01-01T00:00:00.000Z",
-                "id": "pho_msg_00000000000000000000000001",
-                "metadata": {},
-                "platform": "imessage",
-                "projectId": "pho_prj_00000000000000000000000001",
-                "sentBy": {
-                    "details": {
-                        "resourceId": "pho_res_00000000000000000000000001",
-                        "type": "dedicated",
-                    },
-                    "handle": "+14155550123",
-                    "id": "pho_usr_00000000000000000000000001",
-                    "kind": "agent",
-                    "metadata": {},
-                    "platform": "imessage",
-                    "projectId": "pho_prj_00000000000000000000000001",
-                },
-                "space": {
-                    "details": {},
-                    "id": "pho_spc_00000000000000000000000001",
-                    "kind": "direct",
-                    "metadata": {},
-                    "participantIds": [
-                        "pho_usr_00000000000000000000000001",
-                        "pho_usr_00000000000000000000000002",
-                    ],
-                    "platform": "imessage",
-                    "projectId": "pho_prj_00000000000000000000000001",
-                },
-                "status": "dispatched",
-                "timestamps": {"dispatchedAt": "2026-01-01T00:00:00.000Z"},
-                "updatedAt": "2026-01-01T00:00:00.000Z",
-            }
-        ],
-    )
-
-    @model_validator(mode="before")
-    @classmethod
-    def _validate_all_of(cls, data: Any) -> Any:
-        return validate_all_of(data, ShareSpaceProfileConstraint)
-
-
-class MarkMessageReadResponse(RootModel[Message]):
-    root: Message = Field(
-        ...,
-        examples=[
-            {
-                "content": {"type": "message.read"},
-                "createdAt": "2026-01-01T00:00:00.000Z",
-                "id": "pho_msg_00000000000000000000000001",
-                "metadata": {},
-                "parentMessageId": "pho_msg_00000000000000000000000002",
                 "platform": "whatsapp",
                 "projectId": "pho_prj_00000000000000000000000001",
                 "sentBy": {

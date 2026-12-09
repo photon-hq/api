@@ -1,0 +1,140 @@
+---
+title: "Remove a Space participant"
+icon: x
+description: "Remove a Space participant: removeSpaceParticipant in the TypeScript, Python, Rust and Go clients."
+---
+
+`DELETE /v1/projects/{id}/spaces/{spaceId}/participants/{userId}`
+
+Removes a participant User from a Space that supports participant management, or leaves the group when userId is the Agent line itself. Returns 204 when the User is already absent, or an empty 202 when accepted.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.removeSpaceParticipant(input: RemoveSpaceParticipantInput, options?: RequestOptions): Promise<RemoveSpaceParticipantOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.remove_space_participant(input: RemoveSpaceParticipantInput, *, options: RequestOptions | None = None) -> None
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.remove_space_participant(id: String, space_id: String, user_id: String, params: Option<RemoveSpaceParticipantParams>).await -> Result<ResponseValue<RemoveSpaceParticipantResponse>, Error<RemoveSpaceParticipantError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.RemoveSpaceParticipant(ctx context.Context, params *RemoveSpaceParticipantParams, opts ...RequestOption) error
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+await photon.projects.removeSpaceParticipant({
+  path: {
+    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    spaceId: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+    userId: "pho_usr_7jjakanmv9kkapkzj8nn39qvzk",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api import Photon
+from photon_api.rpc_generated import RemoveSpaceParticipantInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+photon.projects.remove_space_participant(
+    RemoveSpaceParticipantInput.model_validate({
+        "path": {
+            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "spaceId": "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+            "userId": "pho_usr_7jjakanmv9kkapkzj8nn39qvzk",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+client
+    .remove_space_participant(
+        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+        "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m".to_owned(),
+        "pho_usr_7jjakanmv9kkapkzj8nn39qvzk".to_owned(),
+        None,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?;
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photonapi "github.com/photon-hq/api/packages/go"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+err := client.Projects.RemoveSpaceParticipant(ctx, &photonapi.RemoveSpaceParticipantParams{
+	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	SpaceID: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+	UserID: "pho_usr_7jjakanmv9kkapkzj8nn39qvzk",
+})
+if err != nil {
+	return err
+}
+```
+
+</RequestExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="id" type={"string"} required>
+ID of the Project that owns the Spaces.
+</ParamField>
+
+<ParamField path="spaceId" type={"string"} required>
+ID of a Space in this Project.
+</ParamField>
+
+<ParamField path="userId" type={"string"} required>
+ID of a User participant in this Space.
+</ParamField>
+
+<ParamField query="actorId" type={"string"}>
+Project-owned Agent User ID that performs the operation. When omitted, Photon infers the executing line from the Space participants.
+</ParamField>
+
+
+## Returns
+
+**`202`** Removing the participant was accepted; subscribe to space.updated and space.participants.remove.failed for the outcome. No body.
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**`204`** The User is not a participant in this Space. No body.
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

@@ -29,6 +29,7 @@ type AcceptedEmailMessage struct {
 	Content     EmailMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -49,6 +50,7 @@ type AcceptedImessageMessage struct {
 	Content     ImessageMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -76,6 +78,7 @@ type AcceptedSmsMessage struct {
 	Content     SmsMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -96,6 +99,7 @@ type AcceptedTelegramMessage struct {
 	Content     TelegramMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -116,6 +120,7 @@ type AcceptedUnknownMessage struct {
 	Content     Content           `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -136,6 +141,7 @@ type AcceptedWhatsappBusinessMessage struct {
 	Content     WhatsappBusinessMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -156,6 +162,7 @@ type AcceptedWhatsappMessage struct {
 	Content     WhatsappMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -197,6 +204,11 @@ type AccountServiceKey struct {
 	Name         string     `json:"name"`
 	RevokedAt    *Timestamp `json:"revokedAt"`
 	ServiceKeyID string     `json:"serviceKeyId"`
+}
+
+type AddSpaceParticipantRequest struct {
+	// ID of the User in this Project to add to the Space.
+	UserID string `json:"userId"`
 }
 
 type AgentProfile struct {
@@ -257,6 +269,24 @@ const (
 	ApiKeyPermissionProjectReadUsage   ApiKeyPermission = "project:read_usage"
 	ApiKeyPermissionProjectWrite       ApiKeyPermission = "project:write"
 )
+
+type AppContent struct {
+	FallbackText *string          `json:"fallbackText,omitempty"`
+	Layout       AppContentLayout `json:"layout"`
+	Metadata     *ContentMetadata `json:"metadata,omitempty"`
+	Type         string           `json:"type"`
+	URL          *string          `json:"url,omitempty"`
+}
+
+type AppContentLayout struct {
+	ImageAttachmentID *AttachmentId `json:"imageAttachmentId,omitempty"`
+	ImageSubtitle     *string       `json:"imageSubtitle,omitempty"`
+	ImageTitle        *string       `json:"imageTitle,omitempty"`
+	Subtitle          *string       `json:"subtitle,omitempty"`
+	Title             *string       `json:"title,omitempty"`
+	TrailingSubtitle  *string       `json:"trailingSubtitle,omitempty"`
+	TrailingTitle     *string       `json:"trailingTitle,omitempty"`
+}
 
 type AssignSmsLineCampaignRequest struct {
 	// The campaign to attach, `pho_cmp_…`. It must be ready and belong to the project's organization.
@@ -1446,14 +1476,20 @@ func (u Content) AsAttachmentContent() (AttachmentContent, error) {
 // AsVoiceContent decodes the value as VoiceContent.
 func (u Content) AsVoiceContent() (VoiceContent, error) { return UnionAs[VoiceContent](u.Union) }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u Content) AsStickerContent() (StickerContent, error) { return UnionAs[StickerContent](u.Union) }
+
+// AsAppContent decodes the value as AppContent.
+func (u Content) AsAppContent() (AppContent, error) { return UnionAs[AppContent](u.Union) }
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u Content) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
 // AsReactionContent decodes the value as ReactionContent.
 func (u Content) AsReactionContent() (ReactionContent, error) {
 	return UnionAs[ReactionContent](u.Union)
-}
-
-// AsMessageDeleteContent decodes the value as MessageDeleteContent.
-func (u Content) AsMessageDeleteContent() (MessageDeleteContent, error) {
-	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -1461,9 +1497,9 @@ func (u Content) AsMessageReadContent() (MessageReadContent, error) {
 	return UnionAs[MessageReadContent](u.Union)
 }
 
-// AsSpaceParticipantsUpdateContent decodes the value as SpaceParticipantsUpdateContent.
-func (u Content) AsSpaceParticipantsUpdateContent() (SpaceParticipantsUpdateContent, error) {
-	return UnionAs[SpaceParticipantsUpdateContent](u.Union)
+// AsMessageDeleteContent decodes the value as MessageDeleteContent.
+func (u Content) AsMessageDeleteContent() (MessageDeleteContent, error) {
+	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsSpaceTypingUpdateContent decodes the value as SpaceTypingUpdateContent.
@@ -1489,10 +1525,11 @@ func (u Content) AsPollVoteContent() (PollVoteContent, error) {
 	return UnionAs[PollVoteContent](u.Union)
 }
 
-// AsPollUpdateContent decodes the value as PollUpdateContent.
-func (u Content) AsPollUpdateContent() (PollUpdateContent, error) {
-	return UnionAs[PollUpdateContent](u.Union)
-}
+// AsTypingContent decodes the value as TypingContent.
+func (u Content) AsTypingContent() (TypingContent, error) { return UnionAs[TypingContent](u.Union) }
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u Content) AsProfileContent() (ProfileContent, error) { return UnionAs[ProfileContent](u.Union) }
 
 // AsGroupContent decodes the value as GroupContent.
 func (u Content) AsGroupContent() (GroupContent, error) { return UnionAs[GroupContent](u.Union) }
@@ -1505,6 +1542,11 @@ func (u Content) AsMessageUpdateContent() (MessageUpdateContent, error) {
 type ContentMetadata struct {
 	Email *EmailMetadata `json:"email,omitempty"`
 	Voice *VoiceMetadata `json:"voice,omitempty"`
+}
+
+type ContractProblemRemediation struct {
+	Action        string  `json:"action"`
+	Documentation *string `json:"documentation,omitempty"`
 }
 
 type CountMessagesResponse struct{ Union }
@@ -1543,8 +1585,8 @@ type CreateDefaultVoiceProfileRequest struct {
 }
 
 type CreateOrGetSpaceRequest struct {
-	// Canonical Photon User IDs from this project and platform. iMessage uses the first participant as creator when a new chat is needed; remaining order is ignored. Other platforms ignore all participant order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent.
-	ParticipantIds []UserId `json:"participantIds"`
+	// Canonical Photon User IDs from this project and platform, in any order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent. Use the optional actorId query parameter to select which project-owned Agent creates the Space when multiple lines participate.
+	ParticipantIds []string `json:"participantIds"`
 	// Platform of the Space. Every participant must be a User on this platform.
 	Platform Platform `json:"platform"`
 }
@@ -1945,6 +1987,7 @@ type DeliveredEmailMessage struct {
 	Content     EmailMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                  `json:"createdAt"`
+	DeletedAt       *Timestamp                 `json:"deletedAt"`
 	ID              MessageId                  `json:"id"`
 	Metadata        ResourceMetadata           `json:"metadata"`
 	ParentMessageID *MessageId                 `json:"parentMessageId,omitempty"`
@@ -1964,6 +2007,7 @@ type DeliveredImessageMessage struct {
 	Content     ImessageMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                  `json:"createdAt"`
+	DeletedAt       *Timestamp                 `json:"deletedAt"`
 	ID              MessageId                  `json:"id"`
 	Metadata        ResourceMetadata           `json:"metadata"`
 	ParentMessageID *MessageId                 `json:"parentMessageId,omitempty"`
@@ -1990,6 +2034,7 @@ type DeliveredSmsMessage struct {
 	Content     SmsMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                  `json:"createdAt"`
+	DeletedAt       *Timestamp                 `json:"deletedAt"`
 	ID              MessageId                  `json:"id"`
 	Metadata        ResourceMetadata           `json:"metadata"`
 	ParentMessageID *MessageId                 `json:"parentMessageId,omitempty"`
@@ -2009,6 +2054,7 @@ type DeliveredTelegramMessage struct {
 	Content     TelegramMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                  `json:"createdAt"`
+	DeletedAt       *Timestamp                 `json:"deletedAt"`
 	ID              MessageId                  `json:"id"`
 	Metadata        ResourceMetadata           `json:"metadata"`
 	ParentMessageID *MessageId                 `json:"parentMessageId,omitempty"`
@@ -2028,6 +2074,7 @@ type DeliveredUnknownMessage struct {
 	Content     Content       `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                  `json:"createdAt"`
+	DeletedAt       *Timestamp                 `json:"deletedAt"`
 	ID              MessageId                  `json:"id"`
 	Metadata        ResourceMetadata           `json:"metadata"`
 	ParentMessageID *MessageId                 `json:"parentMessageId,omitempty"`
@@ -2047,6 +2094,7 @@ type DeliveredWhatsappBusinessMessage struct {
 	Content     WhatsappBusinessMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                  `json:"createdAt"`
+	DeletedAt       *Timestamp                 `json:"deletedAt"`
 	ID              MessageId                  `json:"id"`
 	Metadata        ResourceMetadata           `json:"metadata"`
 	ParentMessageID *MessageId                 `json:"parentMessageId,omitempty"`
@@ -2066,6 +2114,7 @@ type DeliveredWhatsappMessage struct {
 	Content     WhatsappMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                  `json:"createdAt"`
+	DeletedAt       *Timestamp                 `json:"deletedAt"`
 	ID              MessageId                  `json:"id"`
 	Metadata        ResourceMetadata           `json:"metadata"`
 	ParentMessageID *MessageId                 `json:"parentMessageId,omitempty"`
@@ -2191,6 +2240,7 @@ type DispatchedEmailMessage struct {
 	Content     EmailMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                   `json:"createdAt"`
+	DeletedAt       *Timestamp                  `json:"deletedAt"`
 	ID              MessageId                   `json:"id"`
 	Metadata        ResourceMetadata            `json:"metadata"`
 	ParentMessageID *MessageId                  `json:"parentMessageId,omitempty"`
@@ -2210,6 +2260,7 @@ type DispatchedImessageMessage struct {
 	Content     ImessageMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                   `json:"createdAt"`
+	DeletedAt       *Timestamp                  `json:"deletedAt"`
 	ID              MessageId                   `json:"id"`
 	Metadata        ResourceMetadata            `json:"metadata"`
 	ParentMessageID *MessageId                  `json:"parentMessageId,omitempty"`
@@ -2234,6 +2285,7 @@ type DispatchedSmsMessage struct {
 	Content     SmsMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                   `json:"createdAt"`
+	DeletedAt       *Timestamp                  `json:"deletedAt"`
 	ID              MessageId                   `json:"id"`
 	Metadata        ResourceMetadata            `json:"metadata"`
 	ParentMessageID *MessageId                  `json:"parentMessageId,omitempty"`
@@ -2253,6 +2305,7 @@ type DispatchedTelegramMessage struct {
 	Content     TelegramMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                   `json:"createdAt"`
+	DeletedAt       *Timestamp                  `json:"deletedAt"`
 	ID              MessageId                   `json:"id"`
 	Metadata        ResourceMetadata            `json:"metadata"`
 	ParentMessageID *MessageId                  `json:"parentMessageId,omitempty"`
@@ -2272,6 +2325,7 @@ type DispatchedUnknownMessage struct {
 	Content     Content       `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                   `json:"createdAt"`
+	DeletedAt       *Timestamp                  `json:"deletedAt"`
 	ID              MessageId                   `json:"id"`
 	Metadata        ResourceMetadata            `json:"metadata"`
 	ParentMessageID *MessageId                  `json:"parentMessageId,omitempty"`
@@ -2291,6 +2345,7 @@ type DispatchedWhatsappBusinessMessage struct {
 	Content     WhatsappBusinessMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                   `json:"createdAt"`
+	DeletedAt       *Timestamp                  `json:"deletedAt"`
 	ID              MessageId                   `json:"id"`
 	Metadata        ResourceMetadata            `json:"metadata"`
 	ParentMessageID *MessageId                  `json:"parentMessageId,omitempty"`
@@ -2310,6 +2365,7 @@ type DispatchedWhatsappMessage struct {
 	Content     WhatsappMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                   `json:"createdAt"`
+	DeletedAt       *Timestamp                  `json:"deletedAt"`
 	ID              MessageId                   `json:"id"`
 	Metadata        ResourceMetadata            `json:"metadata"`
 	ParentMessageID *MessageId                  `json:"parentMessageId,omitempty"`
@@ -2510,14 +2566,24 @@ func (u EmailGroupContentPart) AsVoiceContent() (VoiceContent, error) {
 	return UnionAs[VoiceContent](u.Union)
 }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u EmailGroupContentPart) AsStickerContent() (StickerContent, error) {
+	return UnionAs[StickerContent](u.Union)
+}
+
+// AsAppContent decodes the value as AppContent.
+func (u EmailGroupContentPart) AsAppContent() (AppContent, error) {
+	return UnionAs[AppContent](u.Union)
+}
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u EmailGroupContentPart) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
 // AsReactionContent decodes the value as ReactionContent.
 func (u EmailGroupContentPart) AsReactionContent() (ReactionContent, error) {
 	return UnionAs[ReactionContent](u.Union)
-}
-
-// AsMessageDeleteContent decodes the value as MessageDeleteContent.
-func (u EmailGroupContentPart) AsMessageDeleteContent() (MessageDeleteContent, error) {
-	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -2525,9 +2591,9 @@ func (u EmailGroupContentPart) AsMessageReadContent() (MessageReadContent, error
 	return UnionAs[MessageReadContent](u.Union)
 }
 
-// AsSpaceParticipantsUpdateContent decodes the value as SpaceParticipantsUpdateContent.
-func (u EmailGroupContentPart) AsSpaceParticipantsUpdateContent() (SpaceParticipantsUpdateContent, error) {
-	return UnionAs[SpaceParticipantsUpdateContent](u.Union)
+// AsMessageDeleteContent decodes the value as MessageDeleteContent.
+func (u EmailGroupContentPart) AsMessageDeleteContent() (MessageDeleteContent, error) {
+	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsSpaceTypingUpdateContent decodes the value as SpaceTypingUpdateContent.
@@ -2555,9 +2621,14 @@ func (u EmailGroupContentPart) AsPollVoteContent() (PollVoteContent, error) {
 	return UnionAs[PollVoteContent](u.Union)
 }
 
-// AsPollUpdateContent decodes the value as PollUpdateContent.
-func (u EmailGroupContentPart) AsPollUpdateContent() (PollUpdateContent, error) {
-	return UnionAs[PollUpdateContent](u.Union)
+// AsTypingContent decodes the value as TypingContent.
+func (u EmailGroupContentPart) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u EmailGroupContentPart) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
 }
 
 type EmailMailbox struct {
@@ -2618,14 +2689,22 @@ func (u EmailMessageContent) AsVoiceContent() (VoiceContent, error) {
 	return UnionAs[VoiceContent](u.Union)
 }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u EmailMessageContent) AsStickerContent() (StickerContent, error) {
+	return UnionAs[StickerContent](u.Union)
+}
+
+// AsAppContent decodes the value as AppContent.
+func (u EmailMessageContent) AsAppContent() (AppContent, error) { return UnionAs[AppContent](u.Union) }
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u EmailMessageContent) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
 // AsReactionContent decodes the value as ReactionContent.
 func (u EmailMessageContent) AsReactionContent() (ReactionContent, error) {
 	return UnionAs[ReactionContent](u.Union)
-}
-
-// AsMessageDeleteContent decodes the value as MessageDeleteContent.
-func (u EmailMessageContent) AsMessageDeleteContent() (MessageDeleteContent, error) {
-	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -2633,9 +2712,9 @@ func (u EmailMessageContent) AsMessageReadContent() (MessageReadContent, error) 
 	return UnionAs[MessageReadContent](u.Union)
 }
 
-// AsSpaceParticipantsUpdateContent decodes the value as SpaceParticipantsUpdateContent.
-func (u EmailMessageContent) AsSpaceParticipantsUpdateContent() (SpaceParticipantsUpdateContent, error) {
-	return UnionAs[SpaceParticipantsUpdateContent](u.Union)
+// AsMessageDeleteContent decodes the value as MessageDeleteContent.
+func (u EmailMessageContent) AsMessageDeleteContent() (MessageDeleteContent, error) {
+	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsSpaceTypingUpdateContent decodes the value as SpaceTypingUpdateContent.
@@ -2663,9 +2742,14 @@ func (u EmailMessageContent) AsPollVoteContent() (PollVoteContent, error) {
 	return UnionAs[PollVoteContent](u.Union)
 }
 
-// AsPollUpdateContent decodes the value as PollUpdateContent.
-func (u EmailMessageContent) AsPollUpdateContent() (PollUpdateContent, error) {
-	return UnionAs[PollUpdateContent](u.Union)
+// AsTypingContent decodes the value as TypingContent.
+func (u EmailMessageContent) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u EmailMessageContent) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
 }
 
 // AsEmailGroupContent decodes the value as EmailGroupContent.
@@ -2852,15 +2936,19 @@ type EmailSendingSetupCoverage struct {
 }
 
 type EmailSpace struct {
+	Avatar     *SpaceAvatar     `json:"avatar"`
+	Background *SpaceBackground `json:"background"`
 	// When Photon first persisted this resource.
 	CreatedAt      Timestamp         `json:"createdAt"`
 	Details        EmailSpaceDetails `json:"details"`
 	ID             SpaceId           `json:"id"`
 	Kind           string            `json:"kind"`
 	Metadata       ResourceMetadata  `json:"metadata"`
+	Name           *string           `json:"name"`
 	ParticipantIds []UserId          `json:"participantIds"`
 	Platform       string            `json:"platform"`
 	ProjectID      ProjectId         `json:"projectId"`
+	Reads          []SpaceRead       `json:"reads"`
 	// When Photon last persisted a change to this resource's public state.
 	UpdatedAt Timestamp `json:"updatedAt"`
 }
@@ -2871,13 +2959,16 @@ type EmailSpaceDetails struct {
 }
 
 type EmailSpaceSnapshot struct {
-	Details        EmailSpaceDetails `json:"details"`
-	ID             SpaceId           `json:"id"`
-	Kind           string            `json:"kind"`
-	Metadata       ResourceMetadata  `json:"metadata"`
-	ParticipantIds []UserId          `json:"participantIds"`
-	Platform       string            `json:"platform"`
-	ProjectID      ProjectId         `json:"projectId"`
+	Avatar         Nullable[SpaceAvatar]     `json:"avatar,omitzero"`
+	Background     Nullable[SpaceBackground] `json:"background,omitzero"`
+	Details        EmailSpaceDetails         `json:"details"`
+	ID             SpaceId                   `json:"id"`
+	Kind           string                    `json:"kind"`
+	Metadata       ResourceMetadata          `json:"metadata"`
+	Name           Nullable[string]          `json:"name,omitzero"`
+	ParticipantIds []UserId                  `json:"participantIds"`
+	Platform       string                    `json:"platform"`
+	ProjectID      ProjectId                 `json:"projectId"`
 }
 
 type EmailTenantSetupTimedOutProblem struct {
@@ -3114,6 +3205,7 @@ type FailedEmailMessage struct {
 	Content     EmailMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp               `json:"createdAt"`
+	DeletedAt       *Timestamp              `json:"deletedAt"`
 	Failure         MessageFailure          `json:"failure"`
 	ID              MessageId               `json:"id"`
 	Metadata        ResourceMetadata        `json:"metadata"`
@@ -3134,6 +3226,7 @@ type FailedImessageMessage struct {
 	Content     ImessageMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp               `json:"createdAt"`
+	DeletedAt       *Timestamp              `json:"deletedAt"`
 	Failure         MessageFailure          `json:"failure"`
 	ID              MessageId               `json:"id"`
 	Metadata        ResourceMetadata        `json:"metadata"`
@@ -3161,6 +3254,7 @@ type FailedSmsMessage struct {
 	Content     SmsMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp               `json:"createdAt"`
+	DeletedAt       *Timestamp              `json:"deletedAt"`
 	Failure         MessageFailure          `json:"failure"`
 	ID              MessageId               `json:"id"`
 	Metadata        ResourceMetadata        `json:"metadata"`
@@ -3181,6 +3275,7 @@ type FailedTelegramMessage struct {
 	Content     TelegramMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp               `json:"createdAt"`
+	DeletedAt       *Timestamp              `json:"deletedAt"`
 	Failure         MessageFailure          `json:"failure"`
 	ID              MessageId               `json:"id"`
 	Metadata        ResourceMetadata        `json:"metadata"`
@@ -3201,6 +3296,7 @@ type FailedUnknownMessage struct {
 	Content     Content       `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp               `json:"createdAt"`
+	DeletedAt       *Timestamp              `json:"deletedAt"`
 	Failure         MessageFailure          `json:"failure"`
 	ID              MessageId               `json:"id"`
 	Metadata        ResourceMetadata        `json:"metadata"`
@@ -3221,6 +3317,7 @@ type FailedWhatsappBusinessMessage struct {
 	Content     WhatsappBusinessMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp               `json:"createdAt"`
+	DeletedAt       *Timestamp              `json:"deletedAt"`
 	Failure         MessageFailure          `json:"failure"`
 	ID              MessageId               `json:"id"`
 	Metadata        ResourceMetadata        `json:"metadata"`
@@ -3241,6 +3338,7 @@ type FailedWhatsappMessage struct {
 	Content     WhatsappMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp               `json:"createdAt"`
+	DeletedAt       *Timestamp              `json:"deletedAt"`
 	Failure         MessageFailure          `json:"failure"`
 	ID              MessageId               `json:"id"`
 	Metadata        ResourceMetadata        `json:"metadata"`
@@ -3474,14 +3572,22 @@ func (u GroupContentPart) AsVoiceContent() (VoiceContent, error) {
 	return UnionAs[VoiceContent](u.Union)
 }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u GroupContentPart) AsStickerContent() (StickerContent, error) {
+	return UnionAs[StickerContent](u.Union)
+}
+
+// AsAppContent decodes the value as AppContent.
+func (u GroupContentPart) AsAppContent() (AppContent, error) { return UnionAs[AppContent](u.Union) }
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u GroupContentPart) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
 // AsReactionContent decodes the value as ReactionContent.
 func (u GroupContentPart) AsReactionContent() (ReactionContent, error) {
 	return UnionAs[ReactionContent](u.Union)
-}
-
-// AsMessageDeleteContent decodes the value as MessageDeleteContent.
-func (u GroupContentPart) AsMessageDeleteContent() (MessageDeleteContent, error) {
-	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -3489,9 +3595,9 @@ func (u GroupContentPart) AsMessageReadContent() (MessageReadContent, error) {
 	return UnionAs[MessageReadContent](u.Union)
 }
 
-// AsSpaceParticipantsUpdateContent decodes the value as SpaceParticipantsUpdateContent.
-func (u GroupContentPart) AsSpaceParticipantsUpdateContent() (SpaceParticipantsUpdateContent, error) {
-	return UnionAs[SpaceParticipantsUpdateContent](u.Union)
+// AsMessageDeleteContent decodes the value as MessageDeleteContent.
+func (u GroupContentPart) AsMessageDeleteContent() (MessageDeleteContent, error) {
+	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsSpaceTypingUpdateContent decodes the value as SpaceTypingUpdateContent.
@@ -3517,15 +3623,63 @@ func (u GroupContentPart) AsPollVoteContent() (PollVoteContent, error) {
 	return UnionAs[PollVoteContent](u.Union)
 }
 
-// AsPollUpdateContent decodes the value as PollUpdateContent.
-func (u GroupContentPart) AsPollUpdateContent() (PollUpdateContent, error) {
-	return UnionAs[PollUpdateContent](u.Union)
+// AsTypingContent decodes the value as TypingContent.
+func (u GroupContentPart) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u GroupContentPart) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
+}
+
+type ImessageAppContent struct {
+	FallbackText *string                     `json:"fallbackText,omitempty"`
+	Layout       AppContentLayout            `json:"layout"`
+	Metadata     *ImessageAppContentMetadata `json:"metadata,omitempty"`
+	Type         string                      `json:"type"`
+	URL          *string                     `json:"url,omitempty"`
+}
+
+type ImessageAppContentMetadata struct {
+	Email    *EmailMetadata       `json:"email,omitempty"`
+	Imessage *ImessageAppMetadata `json:"imessage,omitempty"`
+	Voice    *VoiceMetadata       `json:"voice,omitempty"`
+}
+
+type ImessageAppMetadata struct {
+	App *ImessageAppOptions `json:"app,omitempty"`
+}
+
+type ImessageAppOptions struct {
+	AppStoreID *int64  `json:"appStoreId,omitempty"`
+	BundleID   string  `json:"bundleId"`
+	Name       *string `json:"name,omitempty"`
+	TeamID     *string `json:"teamId,omitempty"`
+}
+
+type ImessageAttachmentContent struct {
+	AttachmentID AttachmentId                       `json:"attachmentId"`
+	Metadata     *ImessageAttachmentContentMetadata `json:"metadata,omitempty"`
+	Type         string                             `json:"type"`
+}
+
+type ImessageAttachmentContentMetadata struct {
+	Email    *EmailMetadata              `json:"email,omitempty"`
+	Imessage *ImessageSendEffectMetadata `json:"imessage,omitempty"`
+	Voice    *VoiceMetadata              `json:"voice,omitempty"`
 }
 
 type ImessageGroupContent struct {
-	Metadata *ContentMetadata           `json:"metadata,omitempty"`
-	Parts    []ImessageGroupContentPart `json:"parts"`
-	Type     string                     `json:"type"`
+	Metadata *ImessageGroupContentMetadata `json:"metadata,omitempty"`
+	Parts    []ImessageGroupContentPart    `json:"parts"`
+	Type     string                        `json:"type"`
+}
+
+type ImessageGroupContentMetadata struct {
+	Email    *EmailMetadata              `json:"email,omitempty"`
+	Imessage *ImessageSendEffectMetadata `json:"imessage,omitempty"`
+	Voice    *VoiceMetadata              `json:"voice,omitempty"`
 }
 
 type ImessageGroupContentPart struct{ Union }
@@ -3548,6 +3702,26 @@ func (u ImessageGroupContentPart) AsVoiceContent() (VoiceContent, error) {
 	return UnionAs[VoiceContent](u.Union)
 }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u ImessageGroupContentPart) AsStickerContent() (StickerContent, error) {
+	return UnionAs[StickerContent](u.Union)
+}
+
+// AsAppContent decodes the value as AppContent.
+func (u ImessageGroupContentPart) AsAppContent() (AppContent, error) {
+	return UnionAs[AppContent](u.Union)
+}
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u ImessageGroupContentPart) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
+// AsReactionContent decodes the value as ReactionContent.
+func (u ImessageGroupContentPart) AsReactionContent() (ReactionContent, error) {
+	return UnionAs[ReactionContent](u.Union)
+}
+
 // AsMessageReadContent decodes the value as MessageReadContent.
 func (u ImessageGroupContentPart) AsMessageReadContent() (MessageReadContent, error) {
 	return UnionAs[MessageReadContent](u.Union)
@@ -3566,6 +3740,26 @@ func (u ImessageGroupContentPart) AsSpaceBackgroundUpdateContent() (SpaceBackgro
 // AsSpaceProfileShareContent decodes the value as SpaceProfileShareContent.
 func (u ImessageGroupContentPart) AsSpaceProfileShareContent() (SpaceProfileShareContent, error) {
 	return UnionAs[SpaceProfileShareContent](u.Union)
+}
+
+// AsPollContent decodes the value as PollContent.
+func (u ImessageGroupContentPart) AsPollContent() (PollContent, error) {
+	return UnionAs[PollContent](u.Union)
+}
+
+// AsPollVoteContent decodes the value as PollVoteContent.
+func (u ImessageGroupContentPart) AsPollVoteContent() (PollVoteContent, error) {
+	return UnionAs[PollVoteContent](u.Union)
+}
+
+// AsTypingContent decodes the value as TypingContent.
+func (u ImessageGroupContentPart) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u ImessageGroupContentPart) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
 }
 
 type ImessageHandle string
@@ -3602,19 +3796,39 @@ type ImessageMessageContent struct{ Union }
 // Kind returns the "type" discriminator, or "" when absent.
 func (u ImessageMessageContent) Kind() string { return u.Discriminator("type") }
 
-// AsTextContent decodes the value as TextContent.
-func (u ImessageMessageContent) AsTextContent() (TextContent, error) {
-	return UnionAs[TextContent](u.Union)
+// AsImessageTextContent decodes the value as ImessageTextContent.
+func (u ImessageMessageContent) AsImessageTextContent() (ImessageTextContent, error) {
+	return UnionAs[ImessageTextContent](u.Union)
 }
 
-// AsAttachmentContent decodes the value as AttachmentContent.
-func (u ImessageMessageContent) AsAttachmentContent() (AttachmentContent, error) {
-	return UnionAs[AttachmentContent](u.Union)
+// AsImessageAttachmentContent decodes the value as ImessageAttachmentContent.
+func (u ImessageMessageContent) AsImessageAttachmentContent() (ImessageAttachmentContent, error) {
+	return UnionAs[ImessageAttachmentContent](u.Union)
 }
 
 // AsVoiceContent decodes the value as VoiceContent.
 func (u ImessageMessageContent) AsVoiceContent() (VoiceContent, error) {
 	return UnionAs[VoiceContent](u.Union)
+}
+
+// AsImessageStickerContent decodes the value as ImessageStickerContent.
+func (u ImessageMessageContent) AsImessageStickerContent() (ImessageStickerContent, error) {
+	return UnionAs[ImessageStickerContent](u.Union)
+}
+
+// AsImessageAppContent decodes the value as ImessageAppContent.
+func (u ImessageMessageContent) AsImessageAppContent() (ImessageAppContent, error) {
+	return UnionAs[ImessageAppContent](u.Union)
+}
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u ImessageMessageContent) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
+// AsReactionContent decodes the value as ReactionContent.
+func (u ImessageMessageContent) AsReactionContent() (ReactionContent, error) {
+	return UnionAs[ReactionContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -3637,21 +3851,49 @@ func (u ImessageMessageContent) AsSpaceProfileShareContent() (SpaceProfileShareC
 	return UnionAs[SpaceProfileShareContent](u.Union)
 }
 
+// AsPollContent decodes the value as PollContent.
+func (u ImessageMessageContent) AsPollContent() (PollContent, error) {
+	return UnionAs[PollContent](u.Union)
+}
+
+// AsPollVoteContent decodes the value as PollVoteContent.
+func (u ImessageMessageContent) AsPollVoteContent() (PollVoteContent, error) {
+	return UnionAs[PollVoteContent](u.Union)
+}
+
+// AsTypingContent decodes the value as TypingContent.
+func (u ImessageMessageContent) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u ImessageMessageContent) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
+}
+
 // AsImessageGroupContent decodes the value as ImessageGroupContent.
 func (u ImessageMessageContent) AsImessageGroupContent() (ImessageGroupContent, error) {
 	return UnionAs[ImessageGroupContent](u.Union)
 }
 
+type ImessageSendEffectMetadata struct {
+	SendEffect *string `json:"sendEffect,omitempty"`
+}
+
 type ImessageSpace struct {
+	Avatar     *SpaceAvatar     `json:"avatar"`
+	Background *SpaceBackground `json:"background"`
 	// When Photon first persisted this resource.
 	CreatedAt      Timestamp            `json:"createdAt"`
 	Details        ImessageSpaceDetails `json:"details"`
 	ID             SpaceId              `json:"id"`
 	Kind           string               `json:"kind"`
 	Metadata       ResourceMetadata     `json:"metadata"`
+	Name           *string              `json:"name"`
 	ParticipantIds []UserId             `json:"participantIds"`
 	Platform       string               `json:"platform"`
 	ProjectID      ProjectId            `json:"projectId"`
+	Reads          []SpaceRead          `json:"reads"`
 	// When Photon last persisted a change to this resource's public state.
 	UpdatedAt Timestamp `json:"updatedAt"`
 }
@@ -3659,13 +3901,59 @@ type ImessageSpace struct {
 type ImessageSpaceDetails map[string]any
 
 type ImessageSpaceSnapshot struct {
-	Details        ImessageSpaceDetails `json:"details"`
-	ID             SpaceId              `json:"id"`
-	Kind           string               `json:"kind"`
-	Metadata       ResourceMetadata     `json:"metadata"`
-	ParticipantIds []UserId             `json:"participantIds"`
-	Platform       string               `json:"platform"`
-	ProjectID      ProjectId            `json:"projectId"`
+	Avatar         Nullable[SpaceAvatar]     `json:"avatar,omitzero"`
+	Background     Nullable[SpaceBackground] `json:"background,omitzero"`
+	Details        ImessageSpaceDetails      `json:"details"`
+	ID             SpaceId                   `json:"id"`
+	Kind           string                    `json:"kind"`
+	Metadata       ResourceMetadata          `json:"metadata"`
+	Name           Nullable[string]          `json:"name,omitzero"`
+	ParticipantIds []UserId                  `json:"participantIds"`
+	Platform       string                    `json:"platform"`
+	ProjectID      ProjectId                 `json:"projectId"`
+}
+
+type ImessageStickerContent struct {
+	AttachmentID AttachmentId                    `json:"attachmentId"`
+	Metadata     *ImessageStickerContentMetadata `json:"metadata,omitempty"`
+	Type         string                          `json:"type"`
+}
+
+type ImessageStickerContentMetadata struct {
+	Email    *EmailMetadata           `json:"email,omitempty"`
+	Imessage *ImessageStickerMetadata `json:"imessage,omitempty"`
+	Voice    *VoiceMetadata           `json:"voice,omitempty"`
+}
+
+type ImessageStickerMetadata struct {
+	Sticker *ImessageStickerOptions `json:"sticker,omitempty"`
+}
+
+type ImessageStickerOptions struct {
+	Placement *ImessageStickerPlacement `json:"placement,omitempty"`
+}
+
+type ImessageStickerPlacement struct {
+	// Clockwise rotation in degrees.
+	Rotation *float64 `json:"rotation,omitempty"`
+	Scale    *float64 `json:"scale,omitempty"`
+	// Horizontal position relative to the target bubble: 0 is its left edge and 1 its right edge; values outside 0..1 place the sticker beyond the bubble.
+	X *float64 `json:"x,omitempty"`
+	// Vertical position relative to the target bubble: 0 is its top edge and 1 its bottom edge; values outside 0..1 place the sticker beyond the bubble.
+	Y *float64 `json:"y,omitempty"`
+}
+
+type ImessageTextContent struct {
+	Format   string                       `json:"format"`
+	Metadata *ImessageTextContentMetadata `json:"metadata,omitempty"`
+	Text     string                       `json:"text"`
+	Type     string                       `json:"type"`
+}
+
+type ImessageTextContentMetadata struct {
+	Email    *EmailMetadata              `json:"email,omitempty"`
+	Imessage *ImessageSendEffectMetadata `json:"imessage,omitempty"`
+	Voice    *VoiceMetadata              `json:"voice,omitempty"`
 }
 
 type ImessageUser struct {
@@ -4110,53 +4398,13 @@ type ListWhatsappAccountPhoneNumbersResponse struct {
 	WabaID        string                       `json:"wabaId"`
 }
 
+type LocationRequestContent struct {
+	Metadata *ContentMetadata `json:"metadata,omitempty"`
+	Text     *string          `json:"text,omitempty"`
+	Type     string           `json:"type"`
+}
+
 type ManagerId string
-
-type MarkMessageReadResponse struct{ Union }
-
-// Kind returns the "platform" discriminator, or "" when absent.
-func (u MarkMessageReadResponse) Kind() string { return u.Discriminator("platform") }
-
-// Platform returns the "platform" member, or "" when absent.
-func (u MarkMessageReadResponse) Platform() string { return u.Discriminator("platform") }
-
-// Status returns the "status" member, or "" when absent.
-func (u MarkMessageReadResponse) Status() string { return u.Discriminator("status") }
-
-// AsSmsMessage decodes the value as SmsMessage.
-func (u MarkMessageReadResponse) AsSmsMessage() (SmsMessage, error) {
-	return UnionAs[SmsMessage](u.Union)
-}
-
-// AsWhatsappMessage decodes the value as WhatsappMessage.
-func (u MarkMessageReadResponse) AsWhatsappMessage() (WhatsappMessage, error) {
-	return UnionAs[WhatsappMessage](u.Union)
-}
-
-// AsWhatsappBusinessMessage decodes the value as WhatsappBusinessMessage.
-func (u MarkMessageReadResponse) AsWhatsappBusinessMessage() (WhatsappBusinessMessage, error) {
-	return UnionAs[WhatsappBusinessMessage](u.Union)
-}
-
-// AsEmailMessage decodes the value as EmailMessage.
-func (u MarkMessageReadResponse) AsEmailMessage() (EmailMessage, error) {
-	return UnionAs[EmailMessage](u.Union)
-}
-
-// AsImessageMessage decodes the value as ImessageMessage.
-func (u MarkMessageReadResponse) AsImessageMessage() (ImessageMessage, error) {
-	return UnionAs[ImessageMessage](u.Union)
-}
-
-// AsTelegramMessage decodes the value as TelegramMessage.
-func (u MarkMessageReadResponse) AsTelegramMessage() (TelegramMessage, error) {
-	return UnionAs[TelegramMessage](u.Union)
-}
-
-// AsUnknownMessage decodes the value as UnknownMessage.
-func (u MarkMessageReadResponse) AsUnknownMessage() (UnknownMessage, error) {
-	return UnionAs[UnknownMessage](u.Union)
-}
 
 type Message struct{ Union }
 
@@ -4215,18 +4463,30 @@ func (u MessageAcceptance) AsDeliveryPartiallyConfirmedAcceptance() (DeliveryPar
 }
 
 type MessageBlockedByCarrierFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type MessageBlockedFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type MessageContentInvalidFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type MessageCount struct {
@@ -4251,8 +4511,12 @@ type MessageDeleteContent struct {
 type MessageDeliveryFailedFailure struct {
 	Code string `json:"code"`
 	// Unique recipients with authoritative delivery confirmation for the original send; omission means evidence is not supplied.
-	ConfirmedRecipientCount *int64 `json:"confirmedRecipientCount,omitempty"`
-	Message                 string `json:"message"`
+	ConfirmedRecipientCount *int64                      `json:"confirmedRecipientCount,omitempty"`
+	Detail                  *string                     `json:"detail,omitempty"`
+	Remediation             *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status                  float64                     `json:"status"`
+	Title                   string                      `json:"title"`
+	Type                    string                      `json:"type"`
 }
 
 type MessageDirection string
@@ -4263,13 +4527,21 @@ const (
 )
 
 type MessageExpiredFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type MessageFailedFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type MessageFailure struct{ Union }
@@ -4374,8 +4646,12 @@ type MessagePage struct {
 }
 
 type MessageRateLimitedFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type MessageReadContent struct {
@@ -4384,8 +4660,12 @@ type MessageReadContent struct {
 }
 
 type MessageRejectedFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type MessageStatus string
@@ -4404,18 +4684,30 @@ type MessageStatusCount struct {
 }
 
 type MessageSubmissionUnknownFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type MessageTooLargeFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type MessageTypeUnsupportedFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type MessageUpdateContent struct {
@@ -4460,8 +4752,12 @@ func (u MessageUpdateValue) AsMessageUpdateGroupContent() (MessageUpdateGroupCon
 }
 
 type MessagingUnavailableFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type NumberCountry struct {
@@ -5399,16 +5695,17 @@ func (u PlatformUser) AsTelegramUser() (TelegramUser, error) { return UnionAs[Te
 func (u PlatformUser) AsUnknownUser() (UnknownUser, error) { return UnionAs[UnknownUser](u.Union) }
 
 type PollContent struct {
-	Metadata      *ContentMetadata  `json:"metadata,omitempty"`
-	Options       []PollOption      `json:"options"`
-	Question      string            `json:"question"`
-	SelectionMode PollSelectionMode `json:"selectionMode"`
-	Type          string            `json:"type"`
+	Metadata      *ContentMetadata   `json:"metadata,omitempty"`
+	Options       []PollOption       `json:"options"`
+	Question      *string            `json:"question,omitempty"`
+	SelectionMode *PollSelectionMode `json:"selectionMode,omitempty"`
+	Type          string             `json:"type"`
+	Votes         []PollVotes        `json:"votes,omitempty"`
 }
 
 type PollOption struct {
-	ID   string `json:"id"`
-	Text string `json:"text"`
+	ID   *string `json:"id,omitempty"`
+	Text string  `json:"text"`
 }
 
 type PollSelectionMode string
@@ -5418,18 +5715,15 @@ const (
 	PollSelectionModeMultiple PollSelectionMode = "multiple"
 )
 
-type PollUpdateContent struct {
-	Metadata      *ContentMetadata  `json:"metadata,omitempty"`
-	Options       []PollOption      `json:"options"`
-	Question      string            `json:"question"`
-	SelectionMode PollSelectionMode `json:"selectionMode"`
-	Type          string            `json:"type"`
+type PollVoteContent struct {
+	Metadata  *ContentMetadata `json:"metadata,omitempty"`
+	OptionIds []string         `json:"optionIds"`
+	Type      string           `json:"type"`
 }
 
-type PollVoteContent struct {
-	Metadata        *ContentMetadata `json:"metadata,omitempty"`
-	SelectedOptions []PollOption     `json:"selectedOptions"`
-	Type            string           `json:"type"`
+type PollVotes struct {
+	OptionIds []string `json:"optionIds"`
+	UserID    UserId   `json:"userId"`
 }
 
 type PreviewOrganizationInvitationRequest struct {
@@ -5487,6 +5781,11 @@ type ProblemDetails struct {
 type ProblemRemediation struct {
 	Action        string  `json:"action"`
 	Documentation *string `json:"documentation,omitempty"`
+}
+
+type ProfileContent struct {
+	Metadata *ContentMetadata `json:"metadata,omitempty"`
+	Type     string           `json:"type"`
 }
 
 type ProfilePictureContentType string
@@ -5616,16 +5915,27 @@ type QueryEventsResponse struct {
 }
 
 type ReactionContent struct {
+	Kind     *ReactionKind    `json:"kind,omitempty"`
 	Metadata *ContentMetadata `json:"metadata,omitempty"`
-	Reaction string           `json:"reaction"`
-	Type     string           `json:"type"`
+	// The emoji, or the platform's name for a native reaction.
+	Reaction string `json:"reaction"`
+	Type     string `json:"type"`
 }
+
+// emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
+type ReactionKind string
+
+const (
+	ReactionKindEmoji  ReactionKind = "emoji"
+	ReactionKindNative ReactionKind = "native"
+)
 
 type ReceivedEmailMessage struct {
 	AddressedTo *UserSnapshot       `json:"addressedTo,omitempty"`
 	Content     EmailMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -5645,6 +5955,7 @@ type ReceivedImessageMessage struct {
 	Content     ImessageMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -5669,6 +5980,7 @@ type ReceivedSmsMessage struct {
 	Content     SmsMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -5688,6 +6000,7 @@ type ReceivedTelegramMessage struct {
 	Content     TelegramMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -5707,6 +6020,7 @@ type ReceivedUnknownMessage struct {
 	Content     Content       `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -5726,6 +6040,7 @@ type ReceivedWhatsappBusinessMessage struct {
 	Content     WhatsappBusinessMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -5745,6 +6060,7 @@ type ReceivedWhatsappMessage struct {
 	Content     WhatsappMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       Timestamp                 `json:"createdAt"`
+	DeletedAt       *Timestamp                `json:"deletedAt"`
 	ID              MessageId                 `json:"id"`
 	Metadata        ResourceMetadata          `json:"metadata"`
 	ParentMessageID *MessageId                `json:"parentMessageId,omitempty"`
@@ -5760,18 +6076,30 @@ type ReceivedWhatsappMessage struct {
 }
 
 type RecipientInvalidFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type RecipientOptedOutFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type RecipientUnreachableFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type RefreshTokenGrantRequest struct {
@@ -6049,6 +6377,13 @@ type SelectedOAuthGrantProjectScope struct {
 	ProjectIds []string `json:"projectIds"`
 }
 
+type SendAppContent struct {
+	FallbackText *string          `json:"fallbackText,omitempty"`
+	Layout       AppContentLayout `json:"layout"`
+	Type         string           `json:"type"`
+	URL          *string          `json:"url,omitempty"`
+}
+
 // Text shown with the attachment. Accepted on: telegram.
 type SendAttachmentCaption struct {
 	Format string `json:"format"`
@@ -6067,9 +6402,6 @@ type SendAttachmentMetadata struct {
 
 type SendContent struct{ Union }
 
-// Kind returns the "type" discriminator, or "" when absent.
-func (u SendContent) Kind() string { return u.Discriminator("type") }
-
 // AsSendTextContent decodes the value as SendTextContent.
 func (u SendContent) AsSendTextContent() (SendTextContent, error) {
 	return UnionAs[SendTextContent](u.Union)
@@ -6085,14 +6417,24 @@ func (u SendContent) AsSendVoiceContent() (SendVoiceContent, error) {
 	return UnionAs[SendVoiceContent](u.Union)
 }
 
+// AsSendStickerContent decodes the value as SendStickerContent.
+func (u SendContent) AsSendStickerContent() (SendStickerContent, error) {
+	return UnionAs[SendStickerContent](u.Union)
+}
+
+// AsSendAppContent decodes the value as SendAppContent.
+func (u SendContent) AsSendAppContent() (SendAppContent, error) {
+	return UnionAs[SendAppContent](u.Union)
+}
+
+// AsSendLocationRequestContent decodes the value as SendLocationRequestContent.
+func (u SendContent) AsSendLocationRequestContent() (SendLocationRequestContent, error) {
+	return UnionAs[SendLocationRequestContent](u.Union)
+}
+
 // AsSendReactionContent decodes the value as SendReactionContent.
 func (u SendContent) AsSendReactionContent() (SendReactionContent, error) {
 	return UnionAs[SendReactionContent](u.Union)
-}
-
-// AsSendMessageDeleteContent decodes the value as SendMessageDeleteContent.
-func (u SendContent) AsSendMessageDeleteContent() (SendMessageDeleteContent, error) {
-	return UnionAs[SendMessageDeleteContent](u.Union)
 }
 
 // AsSendMessageReadContent decodes the value as SendMessageReadContent.
@@ -6100,24 +6442,9 @@ func (u SendContent) AsSendMessageReadContent() (SendMessageReadContent, error) 
 	return UnionAs[SendMessageReadContent](u.Union)
 }
 
-// AsSendSpaceParticipantsUpdateContent decodes the value as SendSpaceParticipantsUpdateContent.
-func (u SendContent) AsSendSpaceParticipantsUpdateContent() (SendSpaceParticipantsUpdateContent, error) {
-	return UnionAs[SendSpaceParticipantsUpdateContent](u.Union)
-}
-
-// AsSendSpaceTypingUpdateContent decodes the value as SendSpaceTypingUpdateContent.
-func (u SendContent) AsSendSpaceTypingUpdateContent() (SendSpaceTypingUpdateContent, error) {
-	return UnionAs[SendSpaceTypingUpdateContent](u.Union)
-}
-
-// AsSendSpaceBackgroundUpdateContent decodes the value as SendSpaceBackgroundUpdateContent.
-func (u SendContent) AsSendSpaceBackgroundUpdateContent() (SendSpaceBackgroundUpdateContent, error) {
-	return UnionAs[SendSpaceBackgroundUpdateContent](u.Union)
-}
-
-// AsSendSpaceProfileShareContent decodes the value as SendSpaceProfileShareContent.
-func (u SendContent) AsSendSpaceProfileShareContent() (SendSpaceProfileShareContent, error) {
-	return UnionAs[SendSpaceProfileShareContent](u.Union)
+// AsSendMessageDeleteContent decodes the value as SendMessageDeleteContent.
+func (u SendContent) AsSendMessageDeleteContent() (SendMessageDeleteContent, error) {
+	return UnionAs[SendMessageDeleteContent](u.Union)
 }
 
 // AsSendPollContent decodes the value as SendPollContent.
@@ -6130,9 +6457,14 @@ func (u SendContent) AsSendPollVoteContent() (SendPollVoteContent, error) {
 	return UnionAs[SendPollVoteContent](u.Union)
 }
 
-// AsSendPollUpdateContent decodes the value as SendPollUpdateContent.
-func (u SendContent) AsSendPollUpdateContent() (SendPollUpdateContent, error) {
-	return UnionAs[SendPollUpdateContent](u.Union)
+// AsSendTypingContent decodes the value as SendTypingContent.
+func (u SendContent) AsSendTypingContent() (SendTypingContent, error) {
+	return UnionAs[SendTypingContent](u.Union)
+}
+
+// AsSendProfileContent decodes the value as SendProfileContent.
+func (u SendContent) AsSendProfileContent() (SendProfileContent, error) {
+	return UnionAs[SendProfileContent](u.Union)
 }
 
 // AsSendGroupContent decodes the value as SendGroupContent.
@@ -6140,15 +6472,7 @@ func (u SendContent) AsSendGroupContent() (SendGroupContent, error) {
 	return UnionAs[SendGroupContent](u.Union)
 }
 
-// AsSendMessageUpdateContent decodes the value as SendMessageUpdateContent.
-func (u SendContent) AsSendMessageUpdateContent() (SendMessageUpdateContent, error) {
-	return UnionAs[SendMessageUpdateContent](u.Union)
-}
-
 type SendContentPart struct{ Union }
-
-// Kind returns the "type" discriminator, or "" when absent.
-func (u SendContentPart) Kind() string { return u.Discriminator("type") }
 
 // AsSendTextContent decodes the value as SendTextContent.
 func (u SendContentPart) AsSendTextContent() (SendTextContent, error) {
@@ -6165,14 +6489,24 @@ func (u SendContentPart) AsSendVoiceContent() (SendVoiceContent, error) {
 	return UnionAs[SendVoiceContent](u.Union)
 }
 
+// AsSendStickerContent decodes the value as SendStickerContent.
+func (u SendContentPart) AsSendStickerContent() (SendStickerContent, error) {
+	return UnionAs[SendStickerContent](u.Union)
+}
+
+// AsSendAppContent decodes the value as SendAppContent.
+func (u SendContentPart) AsSendAppContent() (SendAppContent, error) {
+	return UnionAs[SendAppContent](u.Union)
+}
+
+// AsSendLocationRequestContent decodes the value as SendLocationRequestContent.
+func (u SendContentPart) AsSendLocationRequestContent() (SendLocationRequestContent, error) {
+	return UnionAs[SendLocationRequestContent](u.Union)
+}
+
 // AsSendReactionContent decodes the value as SendReactionContent.
 func (u SendContentPart) AsSendReactionContent() (SendReactionContent, error) {
 	return UnionAs[SendReactionContent](u.Union)
-}
-
-// AsSendMessageDeleteContent decodes the value as SendMessageDeleteContent.
-func (u SendContentPart) AsSendMessageDeleteContent() (SendMessageDeleteContent, error) {
-	return UnionAs[SendMessageDeleteContent](u.Union)
 }
 
 // AsSendMessageReadContent decodes the value as SendMessageReadContent.
@@ -6180,24 +6514,9 @@ func (u SendContentPart) AsSendMessageReadContent() (SendMessageReadContent, err
 	return UnionAs[SendMessageReadContent](u.Union)
 }
 
-// AsSendSpaceParticipantsUpdateContent decodes the value as SendSpaceParticipantsUpdateContent.
-func (u SendContentPart) AsSendSpaceParticipantsUpdateContent() (SendSpaceParticipantsUpdateContent, error) {
-	return UnionAs[SendSpaceParticipantsUpdateContent](u.Union)
-}
-
-// AsSendSpaceTypingUpdateContent decodes the value as SendSpaceTypingUpdateContent.
-func (u SendContentPart) AsSendSpaceTypingUpdateContent() (SendSpaceTypingUpdateContent, error) {
-	return UnionAs[SendSpaceTypingUpdateContent](u.Union)
-}
-
-// AsSendSpaceBackgroundUpdateContent decodes the value as SendSpaceBackgroundUpdateContent.
-func (u SendContentPart) AsSendSpaceBackgroundUpdateContent() (SendSpaceBackgroundUpdateContent, error) {
-	return UnionAs[SendSpaceBackgroundUpdateContent](u.Union)
-}
-
-// AsSendSpaceProfileShareContent decodes the value as SendSpaceProfileShareContent.
-func (u SendContentPart) AsSendSpaceProfileShareContent() (SendSpaceProfileShareContent, error) {
-	return UnionAs[SendSpaceProfileShareContent](u.Union)
+// AsSendMessageDeleteContent decodes the value as SendMessageDeleteContent.
+func (u SendContentPart) AsSendMessageDeleteContent() (SendMessageDeleteContent, error) {
+	return UnionAs[SendMessageDeleteContent](u.Union)
 }
 
 // AsSendPollContent decodes the value as SendPollContent.
@@ -6210,9 +6529,14 @@ func (u SendContentPart) AsSendPollVoteContent() (SendPollVoteContent, error) {
 	return UnionAs[SendPollVoteContent](u.Union)
 }
 
-// AsSendPollUpdateContent decodes the value as SendPollUpdateContent.
-func (u SendContentPart) AsSendPollUpdateContent() (SendPollUpdateContent, error) {
-	return UnionAs[SendPollUpdateContent](u.Union)
+// AsSendTypingContent decodes the value as SendTypingContent.
+func (u SendContentPart) AsSendTypingContent() (SendTypingContent, error) {
+	return UnionAs[SendTypingContent](u.Union)
+}
+
+// AsSendProfileContent decodes the value as SendProfileContent.
+func (u SendContentPart) AsSendProfileContent() (SendProfileContent, error) {
+	return UnionAs[SendProfileContent](u.Union)
 }
 
 type SendEmailMailbox struct {
@@ -6233,6 +6557,11 @@ type SendGroupContent struct {
 	Type  string            `json:"type"`
 }
 
+type SendLocationRequestContent struct {
+	Text *string `json:"text,omitempty"`
+	Type string  `json:"type"`
+}
+
 type SendMessageDeleteContent struct {
 	Reason *string `json:"reason,omitempty"`
 	Scope  *string `json:"scope,omitempty"`
@@ -6244,11 +6573,11 @@ type SendMessageReadContent struct {
 }
 
 type SendMessageRequest struct {
-	// What to send, selected by type: text, an attachment, voice, a poll or a group of parts, or an action such as a reaction, an edit or a delete of the Message in parentMessageId. Each platform accepts a different set of types.
+	// What to send, selected by type: text, an attachment, voice, a poll, a reaction, typing, profile share, or a group of parts. Each platform accepts a different set of types.
 	Content SendContent `json:"content"`
 	// Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
 	Email *SendEmailOptions `json:"email,omitempty"`
-	// An earlier Message in the same Space that this one replies to or acts on. For email, it selects the Message to reply to.
+	// An earlier Message in the same Space that this one replies to or reacts to. For email, it selects the Message to reply to.
 	ParentMessageID *string `json:"parentMessageId,omitempty"`
 	// User that sends the Message: one of the Project's Agents, and a participant in the Space.
 	SenderID string `json:"senderId"`
@@ -6258,88 +6587,33 @@ type SendMessageRequest struct {
 	Telegram *SendTelegramOptions `json:"telegram,omitempty"`
 }
 
-type SendMessageUpdateContent struct {
-	Content SendMessageUpdateValue `json:"content"`
-	Type    string                 `json:"type"`
-}
-
-type SendMessageUpdateGroupContent struct {
-	Parts []SendMessageUpdateGroupContentPart `json:"parts"`
-	Type  string                              `json:"type"`
-}
-
-type SendMessageUpdateGroupContentPart struct{ Union }
-
-// AsSendTextContent decodes the value as SendTextContent.
-func (u SendMessageUpdateGroupContentPart) AsSendTextContent() (SendTextContent, error) {
-	return UnionAs[SendTextContent](u.Union)
-}
-
-// AsSendAttachmentContent decodes the value as SendAttachmentContent.
-func (u SendMessageUpdateGroupContentPart) AsSendAttachmentContent() (SendAttachmentContent, error) {
-	return UnionAs[SendAttachmentContent](u.Union)
-}
-
-// AsSendVoiceContent decodes the value as SendVoiceContent.
-func (u SendMessageUpdateGroupContentPart) AsSendVoiceContent() (SendVoiceContent, error) {
-	return UnionAs[SendVoiceContent](u.Union)
-}
-
-type SendMessageUpdateValue struct{ Union }
-
-// AsSendMessageUpdateGroupContentPart decodes the value as SendMessageUpdateGroupContentPart.
-func (u SendMessageUpdateValue) AsSendMessageUpdateGroupContentPart() (SendMessageUpdateGroupContentPart, error) {
-	return UnionAs[SendMessageUpdateGroupContentPart](u.Union)
-}
-
-// AsSendMessageUpdateGroupContent decodes the value as SendMessageUpdateGroupContent.
-func (u SendMessageUpdateValue) AsSendMessageUpdateGroupContent() (SendMessageUpdateGroupContent, error) {
-	return UnionAs[SendMessageUpdateGroupContent](u.Union)
-}
-
 type SendPollContent struct {
-	Options       []PollOption      `json:"options"`
-	Question      string            `json:"question"`
-	SelectionMode PollSelectionMode `json:"selectionMode"`
-	Type          string            `json:"type"`
-}
-
-type SendPollUpdateContent struct {
-	Options       []PollOption      `json:"options"`
-	Question      string            `json:"question"`
-	SelectionMode PollSelectionMode `json:"selectionMode"`
-	Type          string            `json:"type"`
+	Options       []PollOption       `json:"options"`
+	Question      *string            `json:"question,omitempty"`
+	SelectionMode *PollSelectionMode `json:"selectionMode,omitempty"`
+	Type          string             `json:"type"`
+	Votes         []PollVotes        `json:"votes,omitempty"`
 }
 
 type SendPollVoteContent struct {
-	SelectedOptions []PollOption `json:"selectedOptions"`
-	Type            string       `json:"type"`
+	OptionIds []string `json:"optionIds"`
+	Type      string   `json:"type"`
+}
+
+type SendProfileContent struct {
+	Type string `json:"type"`
 }
 
 type SendReactionContent struct {
+	Kind *ReactionKind `json:"kind,omitempty"`
+	// The emoji, or the platform's name for a native reaction.
 	Reaction string `json:"reaction"`
 	Type     string `json:"type"`
 }
 
-type SendSpaceBackgroundUpdateContent struct {
-	Background SpaceBackground `json:"background"`
-	Type       string          `json:"type"`
-}
-
-type SendSpaceParticipantsUpdateContent struct {
-	Added   []UserSnapshotInput `json:"added"`
-	Removed []UserSnapshotInput `json:"removed"`
-	Type    string              `json:"type"`
-}
-
-type SendSpaceProfileShareContent struct {
-	Type string `json:"type"`
-}
-
-type SendSpaceTypingUpdateContent struct {
-	Type string `json:"type"`
-	// True starts or refreshes typing; false stops it or reports a stop.
-	Typing bool `json:"typing"`
+type SendStickerContent struct {
+	AttachmentID AttachmentId `json:"attachmentId"`
+	Type         string       `json:"type"`
 }
 
 type SendTelegramOptions struct {
@@ -6354,24 +6628,42 @@ type SendTextContent struct {
 	Type   string `json:"type"`
 }
 
+type SendTypingContent struct {
+	// True starts or refreshes typing; false stops it or reports a stop.
+	Active bool   `json:"active"`
+	Type   string `json:"type"`
+}
+
 type SendVoiceContent struct {
 	AttachmentID AttachmentId `json:"attachmentId"`
 	Type         string       `json:"type"`
 }
 
 type SenderNotAuthorizedFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type SenderRegistrationRequiredFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type SenderUnavailableFailure struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code        string                      `json:"code"`
+	Detail      *string                     `json:"detail,omitempty"`
+	Remediation *ContractProblemRemediation `json:"remediation,omitempty"`
+	Status      float64                     `json:"status"`
+	Title       string                      `json:"title"`
+	Type        string                      `json:"type"`
 }
 
 type SentMessage struct{ Union }
@@ -6446,114 +6738,6 @@ const (
 type SetOrganizationBillingContactRequest struct {
 	// Ordered list of billing email recipients (up to 3). An empty list restores the default, the organization's Owner.
 	Recipients []BillingContactRecipientInput `json:"recipients"`
-}
-
-type SetSpaceTypingConstraint struct {
-	Content SpaceTypingUpdateContent `json:"content"`
-	Status  string                   `json:"status"`
-}
-
-type SetSpaceTypingRequest struct {
-	// Agent shown as typing. It must be a participant in the Space.
-	SenderID string `json:"senderId"`
-	// True starts or refreshes typing; false stops it.
-	Typing bool `json:"typing"`
-}
-
-type SetSpaceTypingResponse struct{ Union }
-
-// Kind returns the "platform" discriminator, or "" when absent.
-func (u SetSpaceTypingResponse) Kind() string { return u.Discriminator("platform") }
-
-// Status returns the "status" member, or "" when absent.
-func (u SetSpaceTypingResponse) Status() string { return u.Discriminator("status") }
-
-// AsSmsMessage decodes the value as SmsMessage.
-func (u SetSpaceTypingResponse) AsSmsMessage() (SmsMessage, error) {
-	return UnionAs[SmsMessage](u.Union)
-}
-
-// AsWhatsappMessage decodes the value as WhatsappMessage.
-func (u SetSpaceTypingResponse) AsWhatsappMessage() (WhatsappMessage, error) {
-	return UnionAs[WhatsappMessage](u.Union)
-}
-
-// AsWhatsappBusinessMessage decodes the value as WhatsappBusinessMessage.
-func (u SetSpaceTypingResponse) AsWhatsappBusinessMessage() (WhatsappBusinessMessage, error) {
-	return UnionAs[WhatsappBusinessMessage](u.Union)
-}
-
-// AsEmailMessage decodes the value as EmailMessage.
-func (u SetSpaceTypingResponse) AsEmailMessage() (EmailMessage, error) {
-	return UnionAs[EmailMessage](u.Union)
-}
-
-// AsImessageMessage decodes the value as ImessageMessage.
-func (u SetSpaceTypingResponse) AsImessageMessage() (ImessageMessage, error) {
-	return UnionAs[ImessageMessage](u.Union)
-}
-
-// AsTelegramMessage decodes the value as TelegramMessage.
-func (u SetSpaceTypingResponse) AsTelegramMessage() (TelegramMessage, error) {
-	return UnionAs[TelegramMessage](u.Union)
-}
-
-// AsUnknownMessage decodes the value as UnknownMessage.
-func (u SetSpaceTypingResponse) AsUnknownMessage() (UnknownMessage, error) {
-	return UnionAs[UnknownMessage](u.Union)
-}
-
-type ShareSpaceProfileConstraint struct {
-	Content SpaceProfileShareContent `json:"content"`
-	Status  string                   `json:"status"`
-}
-
-type ShareSpaceProfileRequest struct {
-	// Agent whose line's contact profile (name and photo) is shared. It must be a participant in the Space.
-	SenderID string `json:"senderId"`
-}
-
-type ShareSpaceProfileResponse struct{ Union }
-
-// Kind returns the "platform" discriminator, or "" when absent.
-func (u ShareSpaceProfileResponse) Kind() string { return u.Discriminator("platform") }
-
-// Status returns the "status" member, or "" when absent.
-func (u ShareSpaceProfileResponse) Status() string { return u.Discriminator("status") }
-
-// AsSmsMessage decodes the value as SmsMessage.
-func (u ShareSpaceProfileResponse) AsSmsMessage() (SmsMessage, error) {
-	return UnionAs[SmsMessage](u.Union)
-}
-
-// AsWhatsappMessage decodes the value as WhatsappMessage.
-func (u ShareSpaceProfileResponse) AsWhatsappMessage() (WhatsappMessage, error) {
-	return UnionAs[WhatsappMessage](u.Union)
-}
-
-// AsWhatsappBusinessMessage decodes the value as WhatsappBusinessMessage.
-func (u ShareSpaceProfileResponse) AsWhatsappBusinessMessage() (WhatsappBusinessMessage, error) {
-	return UnionAs[WhatsappBusinessMessage](u.Union)
-}
-
-// AsEmailMessage decodes the value as EmailMessage.
-func (u ShareSpaceProfileResponse) AsEmailMessage() (EmailMessage, error) {
-	return UnionAs[EmailMessage](u.Union)
-}
-
-// AsImessageMessage decodes the value as ImessageMessage.
-func (u ShareSpaceProfileResponse) AsImessageMessage() (ImessageMessage, error) {
-	return UnionAs[ImessageMessage](u.Union)
-}
-
-// AsTelegramMessage decodes the value as TelegramMessage.
-func (u ShareSpaceProfileResponse) AsTelegramMessage() (TelegramMessage, error) {
-	return UnionAs[TelegramMessage](u.Union)
-}
-
-// AsUnknownMessage decodes the value as UnknownMessage.
-func (u ShareSpaceProfileResponse) AsUnknownMessage() (UnknownMessage, error) {
-	return UnionAs[UnknownMessage](u.Union)
 }
 
 type SharedLineAssignment struct {
@@ -6721,14 +6905,22 @@ func (u SmsGroupContentPart) AsVoiceContent() (VoiceContent, error) {
 	return UnionAs[VoiceContent](u.Union)
 }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u SmsGroupContentPart) AsStickerContent() (StickerContent, error) {
+	return UnionAs[StickerContent](u.Union)
+}
+
+// AsAppContent decodes the value as AppContent.
+func (u SmsGroupContentPart) AsAppContent() (AppContent, error) { return UnionAs[AppContent](u.Union) }
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u SmsGroupContentPart) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
 // AsReactionContent decodes the value as ReactionContent.
 func (u SmsGroupContentPart) AsReactionContent() (ReactionContent, error) {
 	return UnionAs[ReactionContent](u.Union)
-}
-
-// AsMessageDeleteContent decodes the value as MessageDeleteContent.
-func (u SmsGroupContentPart) AsMessageDeleteContent() (MessageDeleteContent, error) {
-	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -6736,9 +6928,9 @@ func (u SmsGroupContentPart) AsMessageReadContent() (MessageReadContent, error) 
 	return UnionAs[MessageReadContent](u.Union)
 }
 
-// AsSpaceParticipantsUpdateContent decodes the value as SpaceParticipantsUpdateContent.
-func (u SmsGroupContentPart) AsSpaceParticipantsUpdateContent() (SpaceParticipantsUpdateContent, error) {
-	return UnionAs[SpaceParticipantsUpdateContent](u.Union)
+// AsMessageDeleteContent decodes the value as MessageDeleteContent.
+func (u SmsGroupContentPart) AsMessageDeleteContent() (MessageDeleteContent, error) {
+	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsSpaceTypingUpdateContent decodes the value as SpaceTypingUpdateContent.
@@ -6766,9 +6958,14 @@ func (u SmsGroupContentPart) AsPollVoteContent() (PollVoteContent, error) {
 	return UnionAs[PollVoteContent](u.Union)
 }
 
-// AsPollUpdateContent decodes the value as PollUpdateContent.
-func (u SmsGroupContentPart) AsPollUpdateContent() (PollUpdateContent, error) {
-	return UnionAs[PollUpdateContent](u.Union)
+// AsTypingContent decodes the value as TypingContent.
+func (u SmsGroupContentPart) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u SmsGroupContentPart) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
 }
 
 type SmsLineCampaign struct {
@@ -6829,14 +7026,22 @@ func (u SmsMessageContent) AsVoiceContent() (VoiceContent, error) {
 	return UnionAs[VoiceContent](u.Union)
 }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u SmsMessageContent) AsStickerContent() (StickerContent, error) {
+	return UnionAs[StickerContent](u.Union)
+}
+
+// AsAppContent decodes the value as AppContent.
+func (u SmsMessageContent) AsAppContent() (AppContent, error) { return UnionAs[AppContent](u.Union) }
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u SmsMessageContent) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
 // AsReactionContent decodes the value as ReactionContent.
 func (u SmsMessageContent) AsReactionContent() (ReactionContent, error) {
 	return UnionAs[ReactionContent](u.Union)
-}
-
-// AsMessageDeleteContent decodes the value as MessageDeleteContent.
-func (u SmsMessageContent) AsMessageDeleteContent() (MessageDeleteContent, error) {
-	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -6844,9 +7049,9 @@ func (u SmsMessageContent) AsMessageReadContent() (MessageReadContent, error) {
 	return UnionAs[MessageReadContent](u.Union)
 }
 
-// AsSpaceParticipantsUpdateContent decodes the value as SpaceParticipantsUpdateContent.
-func (u SmsMessageContent) AsSpaceParticipantsUpdateContent() (SpaceParticipantsUpdateContent, error) {
-	return UnionAs[SpaceParticipantsUpdateContent](u.Union)
+// AsMessageDeleteContent decodes the value as MessageDeleteContent.
+func (u SmsMessageContent) AsMessageDeleteContent() (MessageDeleteContent, error) {
+	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsSpaceTypingUpdateContent decodes the value as SpaceTypingUpdateContent.
@@ -6872,9 +7077,14 @@ func (u SmsMessageContent) AsPollVoteContent() (PollVoteContent, error) {
 	return UnionAs[PollVoteContent](u.Union)
 }
 
-// AsPollUpdateContent decodes the value as PollUpdateContent.
-func (u SmsMessageContent) AsPollUpdateContent() (PollUpdateContent, error) {
-	return UnionAs[PollUpdateContent](u.Union)
+// AsTypingContent decodes the value as TypingContent.
+func (u SmsMessageContent) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u SmsMessageContent) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
 }
 
 // AsSmsGroupContent decodes the value as SmsGroupContent.
@@ -6888,15 +7098,19 @@ func (u SmsMessageContent) AsMessageUpdateContent() (MessageUpdateContent, error
 }
 
 type SmsSpace struct {
+	Avatar     *SpaceAvatar     `json:"avatar"`
+	Background *SpaceBackground `json:"background"`
 	// When Photon first persisted this resource.
 	CreatedAt      Timestamp        `json:"createdAt"`
 	Details        SmsSpaceDetails  `json:"details"`
 	ID             SpaceId          `json:"id"`
 	Kind           string           `json:"kind"`
 	Metadata       ResourceMetadata `json:"metadata"`
+	Name           *string          `json:"name"`
 	ParticipantIds []UserId         `json:"participantIds"`
 	Platform       string           `json:"platform"`
 	ProjectID      ProjectId        `json:"projectId"`
+	Reads          []SpaceRead      `json:"reads"`
 	// When Photon last persisted a change to this resource's public state.
 	UpdatedAt Timestamp `json:"updatedAt"`
 }
@@ -6904,13 +7118,16 @@ type SmsSpace struct {
 type SmsSpaceDetails map[string]any
 
 type SmsSpaceSnapshot struct {
-	Details        SmsSpaceDetails  `json:"details"`
-	ID             SpaceId          `json:"id"`
-	Kind           string           `json:"kind"`
-	Metadata       ResourceMetadata `json:"metadata"`
-	ParticipantIds []UserId         `json:"participantIds"`
-	Platform       string           `json:"platform"`
-	ProjectID      ProjectId        `json:"projectId"`
+	Avatar         Nullable[SpaceAvatar]     `json:"avatar,omitzero"`
+	Background     Nullable[SpaceBackground] `json:"background,omitzero"`
+	Details        SmsSpaceDetails           `json:"details"`
+	ID             SpaceId                   `json:"id"`
+	Kind           string                    `json:"kind"`
+	Metadata       ResourceMetadata          `json:"metadata"`
+	Name           Nullable[string]          `json:"name,omitzero"`
+	ParticipantIds []UserId                  `json:"participantIds"`
+	Platform       string                    `json:"platform"`
+	ProjectID      ProjectId                 `json:"projectId"`
 }
 
 type SmsUser struct {
@@ -7002,37 +7219,55 @@ func (u Space) AsTelegramSpace() (TelegramSpace, error) { return UnionAs[Telegra
 // AsUnknownSpace decodes the value as UnknownSpace.
 func (u Space) AsUnknownSpace() (UnknownSpace, error) { return UnionAs[UnknownSpace](u.Union) }
 
-// The Space's background after the change.
-type SpaceBackground struct{ Union }
-
-// AsSpaceBackgroundImage decodes the value as SpaceBackgroundImage.
-func (u SpaceBackground) AsSpaceBackgroundImage() (SpaceBackgroundImage, error) {
-	return UnionAs[SpaceBackgroundImage](u.Union)
+type SpaceAvatar struct {
+	AttachmentID AttachmentId `json:"attachmentId"`
+	// Read-only download address.
+	URL *string `json:"url,omitempty"`
 }
+
+type SpaceAvatarInput struct {
+	AttachmentID AttachmentId `json:"attachmentId"`
+}
+
+type SpaceBackground struct{ Union }
 
 // AsSpaceBackgroundPreset decodes the value as SpaceBackgroundPreset.
 func (u SpaceBackground) AsSpaceBackgroundPreset() (SpaceBackgroundPreset, error) {
 	return UnionAs[SpaceBackgroundPreset](u.Union)
 }
 
-// AsSpaceBackgroundNone decodes the value as SpaceBackgroundNone.
-func (u SpaceBackground) AsSpaceBackgroundNone() (SpaceBackgroundNone, error) {
-	return UnionAs[SpaceBackgroundNone](u.Union)
+// AsSpaceBackgroundImage decodes the value as SpaceBackgroundImage.
+func (u SpaceBackground) AsSpaceBackgroundImage() (SpaceBackgroundImage, error) {
+	return UnionAs[SpaceBackgroundImage](u.Union)
 }
 
 type SpaceBackgroundImage struct {
-	// The uploaded image to use.
+	AttachmentID AttachmentId `json:"attachmentId"`
+	Type         string       `json:"type"`
+	// Read-only download address.
+	URL *string `json:"url,omitempty"`
+}
+
+type SpaceBackgroundImageInput struct {
 	AttachmentID AttachmentId `json:"attachmentId"`
 	Type         string       `json:"type"`
 }
 
-type SpaceBackgroundNone struct {
-	Type string `json:"type"`
+type SpaceBackgroundInput struct{ Union }
+
+// AsSpaceBackgroundPreset decodes the value as SpaceBackgroundPreset.
+func (u SpaceBackgroundInput) AsSpaceBackgroundPreset() (SpaceBackgroundPreset, error) {
+	return UnionAs[SpaceBackgroundPreset](u.Union)
+}
+
+// AsSpaceBackgroundImageInput decodes the value as SpaceBackgroundImageInput.
+func (u SpaceBackgroundInput) AsSpaceBackgroundImageInput() (SpaceBackgroundImageInput, error) {
+	return UnionAs[SpaceBackgroundImageInput](u.Union)
 }
 
 type SpaceBackgroundPreset struct {
-	Preset SpaceBackgroundPresetName `json:"preset"`
-	Type   string                    `json:"type"`
+	Preset string `json:"preset"`
+	Type   string `json:"type"`
 }
 
 // A built-in chat background.
@@ -7066,9 +7301,42 @@ const (
 )
 
 type SpaceBackgroundUpdateContent struct {
-	Background SpaceBackground  `json:"background"`
-	Metadata   *ContentMetadata `json:"metadata,omitempty"`
-	Type       string           `json:"type"`
+	Background SpaceBackgroundUpdateValue `json:"background"`
+	Metadata   *ContentMetadata           `json:"metadata,omitempty"`
+	Type       string                     `json:"type"`
+}
+
+type SpaceBackgroundUpdateImage struct {
+	// The uploaded image to use.
+	AttachmentID AttachmentId `json:"attachmentId"`
+	Type         string       `json:"type"`
+}
+
+type SpaceBackgroundUpdateNone struct {
+	Type string `json:"type"`
+}
+
+type SpaceBackgroundUpdatePreset struct {
+	Preset SpaceBackgroundPresetName `json:"preset"`
+	Type   string                    `json:"type"`
+}
+
+// The Space's background after the change.
+type SpaceBackgroundUpdateValue struct{ Union }
+
+// AsSpaceBackgroundUpdateImage decodes the value as SpaceBackgroundUpdateImage.
+func (u SpaceBackgroundUpdateValue) AsSpaceBackgroundUpdateImage() (SpaceBackgroundUpdateImage, error) {
+	return UnionAs[SpaceBackgroundUpdateImage](u.Union)
+}
+
+// AsSpaceBackgroundUpdatePreset decodes the value as SpaceBackgroundUpdatePreset.
+func (u SpaceBackgroundUpdateValue) AsSpaceBackgroundUpdatePreset() (SpaceBackgroundUpdatePreset, error) {
+	return UnionAs[SpaceBackgroundUpdatePreset](u.Union)
+}
+
+// AsSpaceBackgroundUpdateNone decodes the value as SpaceBackgroundUpdateNone.
+func (u SpaceBackgroundUpdateValue) AsSpaceBackgroundUpdateNone() (SpaceBackgroundUpdateNone, error) {
+	return UnionAs[SpaceBackgroundUpdateNone](u.Union)
 }
 
 type SpaceCount struct {
@@ -7092,16 +7360,15 @@ type SpacePage struct {
 	NextPageToken *string `json:"nextPageToken,omitempty"`
 }
 
-type SpaceParticipantsUpdateContent struct {
-	Added    []UserSnapshot   `json:"added"`
-	Metadata *ContentMetadata `json:"metadata,omitempty"`
-	Removed  []UserSnapshot   `json:"removed"`
-	Type     string           `json:"type"`
-}
-
 type SpaceProfileShareContent struct {
 	Metadata *ContentMetadata `json:"metadata,omitempty"`
 	Type     string           `json:"type"`
+}
+
+type SpaceRead struct {
+	LastReadMessageID MessageId `json:"lastReadMessageId"`
+	ReadAt            Timestamp `json:"readAt"`
+	UserID            UserId    `json:"userId"`
 }
 
 type SpaceSnapshot struct{ Union }
@@ -7161,6 +7428,12 @@ type SpamClassification struct {
 	Confidence   *float64   `json:"confidence,omitempty"`
 	Source       string     `json:"source"`
 	Status       string     `json:"status"`
+}
+
+type StickerContent struct {
+	AttachmentID AttachmentId     `json:"attachmentId"`
+	Metadata     *ContentMetadata `json:"metadata,omitempty"`
+	Type         string           `json:"type"`
 }
 
 type SubscribeSsoRequest struct {
@@ -7263,6 +7536,11 @@ func (u TelegramGroupContentPart) AsSpaceTypingUpdateContent() (SpaceTypingUpdat
 	return UnionAs[SpaceTypingUpdateContent](u.Union)
 }
 
+// AsTypingContent decodes the value as TypingContent.
+func (u TelegramGroupContentPart) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
 type TelegramMessage struct{ Union }
 
 // AsReceivedTelegramMessage decodes the value as ReceivedTelegramMessage.
@@ -7320,6 +7598,11 @@ func (u TelegramMessageContent) AsSpaceTypingUpdateContent() (SpaceTypingUpdateC
 	return UnionAs[SpaceTypingUpdateContent](u.Union)
 }
 
+// AsTypingContent decodes the value as TypingContent.
+func (u TelegramMessageContent) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
 // AsTelegramGroupContent decodes the value as TelegramGroupContent.
 func (u TelegramMessageContent) AsTelegramGroupContent() (TelegramGroupContent, error) {
 	return UnionAs[TelegramGroupContent](u.Union)
@@ -7349,15 +7632,19 @@ const (
 )
 
 type TelegramSpace struct {
+	Avatar     *SpaceAvatar     `json:"avatar"`
+	Background *SpaceBackground `json:"background"`
 	// When Photon first persisted this resource.
 	CreatedAt      Timestamp            `json:"createdAt"`
 	Details        TelegramSpaceDetails `json:"details"`
 	ID             SpaceId              `json:"id"`
 	Kind           string               `json:"kind"`
 	Metadata       ResourceMetadata     `json:"metadata"`
+	Name           *string              `json:"name"`
 	ParticipantIds []UserId             `json:"participantIds"`
 	Platform       string               `json:"platform"`
 	ProjectID      ProjectId            `json:"projectId"`
+	Reads          []SpaceRead          `json:"reads"`
 	// When Photon last persisted a change to this resource's public state.
 	UpdatedAt Timestamp `json:"updatedAt"`
 }
@@ -7365,13 +7652,16 @@ type TelegramSpace struct {
 type TelegramSpaceDetails map[string]any
 
 type TelegramSpaceSnapshot struct {
-	Details        TelegramSpaceDetails `json:"details"`
-	ID             SpaceId              `json:"id"`
-	Kind           string               `json:"kind"`
-	Metadata       ResourceMetadata     `json:"metadata"`
-	ParticipantIds []UserId             `json:"participantIds"`
-	Platform       string               `json:"platform"`
-	ProjectID      ProjectId            `json:"projectId"`
+	Avatar         Nullable[SpaceAvatar]     `json:"avatar,omitzero"`
+	Background     Nullable[SpaceBackground] `json:"background,omitzero"`
+	Details        TelegramSpaceDetails      `json:"details"`
+	ID             SpaceId                   `json:"id"`
+	Kind           string                    `json:"kind"`
+	Metadata       ResourceMetadata          `json:"metadata"`
+	Name           Nullable[string]          `json:"name,omitzero"`
+	ParticipantIds []UserId                  `json:"participantIds"`
+	Platform       string                    `json:"platform"`
+	ProjectID      ProjectId                 `json:"projectId"`
 }
 
 type TelegramUser struct {
@@ -7751,6 +8041,13 @@ type TransferOrganizationOwnershipResponse struct {
 	PreviousOwner       OrganizationMembership `json:"previousOwner"`
 }
 
+type TypingContent struct {
+	// True starts or refreshes typing; false stops it or reports a stop.
+	Active   bool             `json:"active"`
+	Metadata *ContentMetadata `json:"metadata,omitempty"`
+	Type     string           `json:"type"`
+}
+
 type UnavailableProjectSlug struct {
 	Available bool                         `json:"available"`
 	Reason    UnavailableProjectSlugReason `json:"reason"`
@@ -7792,27 +8089,34 @@ func (u UnknownMessage) AsFailedUnknownMessage() (FailedUnknownMessage, error) {
 }
 
 type UnknownSpace struct {
+	Avatar     *SpaceAvatar     `json:"avatar"`
+	Background *SpaceBackground `json:"background"`
 	// When Photon first persisted this resource.
 	CreatedAt      Timestamp            `json:"createdAt"`
 	Details        map[string]JsonValue `json:"details"`
 	ID             SpaceId              `json:"id"`
 	Kind           string               `json:"kind"`
 	Metadata       ResourceMetadata     `json:"metadata"`
+	Name           *string              `json:"name"`
 	ParticipantIds []UserId             `json:"participantIds"`
 	Platform       PlatformIdentifier   `json:"platform"`
 	ProjectID      ProjectId            `json:"projectId"`
+	Reads          []SpaceRead          `json:"reads"`
 	// When Photon last persisted a change to this resource's public state.
 	UpdatedAt Timestamp `json:"updatedAt"`
 }
 
 type UnknownSpaceSnapshot struct {
-	Details        map[string]JsonValue `json:"details"`
-	ID             SpaceId              `json:"id"`
-	Kind           string               `json:"kind"`
-	Metadata       ResourceMetadata     `json:"metadata"`
-	ParticipantIds []UserId             `json:"participantIds"`
-	Platform       PlatformIdentifier   `json:"platform"`
-	ProjectID      ProjectId            `json:"projectId"`
+	Avatar         Nullable[SpaceAvatar]     `json:"avatar,omitzero"`
+	Background     Nullable[SpaceBackground] `json:"background,omitzero"`
+	Details        map[string]JsonValue      `json:"details"`
+	ID             SpaceId                   `json:"id"`
+	Kind           string                    `json:"kind"`
+	Metadata       ResourceMetadata          `json:"metadata"`
+	Name           Nullable[string]          `json:"name,omitzero"`
+	ParticipantIds []UserId                  `json:"participantIds"`
+	Platform       PlatformIdentifier        `json:"platform"`
+	ProjectID      ProjectId                 `json:"projectId"`
 }
 
 type UnknownUser struct {
@@ -7989,6 +8293,12 @@ type UpdateServiceIdentityResponse struct {
 	UpdatedAt              Timestamp             `json:"updatedAt"`
 	UpdatedByAccountID     string                `json:"updatedByAccountId"`
 	Version                string                `json:"version"`
+}
+
+type UpdateSpaceRequest struct {
+	Avatar     Nullable[SpaceAvatarInput]     `json:"avatar,omitzero"`
+	Background Nullable[SpaceBackgroundInput] `json:"background,omitzero"`
+	Name       Nullable[string]               `json:"name,omitzero"`
 }
 
 type UpdateTenDlcBrandRequest struct {
@@ -8236,46 +8546,6 @@ func (u UserSnapshot) AsUnknownUserSnapshot() (UnknownUserSnapshot, error) {
 	return UnionAs[UnknownUserSnapshot](u.Union)
 }
 
-type UserSnapshotInput struct{ Union }
-
-// Kind returns the "platform" discriminator, or "" when absent.
-func (u UserSnapshotInput) Kind() string { return u.Discriminator("platform") }
-
-// AsSmsUserSnapshot decodes the value as SmsUserSnapshot.
-func (u UserSnapshotInput) AsSmsUserSnapshot() (SmsUserSnapshot, error) {
-	return UnionAs[SmsUserSnapshot](u.Union)
-}
-
-// AsWhatsappUserSnapshot decodes the value as WhatsappUserSnapshot.
-func (u UserSnapshotInput) AsWhatsappUserSnapshot() (WhatsappUserSnapshot, error) {
-	return UnionAs[WhatsappUserSnapshot](u.Union)
-}
-
-// AsWhatsappBusinessUserSnapshot decodes the value as WhatsappBusinessUserSnapshot.
-func (u UserSnapshotInput) AsWhatsappBusinessUserSnapshot() (WhatsappBusinessUserSnapshot, error) {
-	return UnionAs[WhatsappBusinessUserSnapshot](u.Union)
-}
-
-// AsEmailUserSnapshot decodes the value as EmailUserSnapshot.
-func (u UserSnapshotInput) AsEmailUserSnapshot() (EmailUserSnapshot, error) {
-	return UnionAs[EmailUserSnapshot](u.Union)
-}
-
-// AsVoiceUserSnapshot decodes the value as VoiceUserSnapshot.
-func (u UserSnapshotInput) AsVoiceUserSnapshot() (VoiceUserSnapshot, error) {
-	return UnionAs[VoiceUserSnapshot](u.Union)
-}
-
-// AsImessageUserSnapshot decodes the value as ImessageUserSnapshot.
-func (u UserSnapshotInput) AsImessageUserSnapshot() (ImessageUserSnapshot, error) {
-	return UnionAs[ImessageUserSnapshot](u.Union)
-}
-
-// AsTelegramUserSnapshot decodes the value as TelegramUserSnapshot.
-func (u UserSnapshotInput) AsTelegramUserSnapshot() (TelegramUserSnapshot, error) {
-	return UnionAs[TelegramUserSnapshot](u.Union)
-}
-
 type VerifyTenDlcBrandOtpRequest struct {
 	// The verification code sent by text message to the brand's phone.
 	OtpPin string `json:"otpPin"`
@@ -8359,15 +8629,19 @@ type VoiceProfilePage struct {
 }
 
 type VoiceSpace struct {
+	Avatar     *SpaceAvatar     `json:"avatar"`
+	Background *SpaceBackground `json:"background"`
 	// When Photon first persisted this resource.
 	CreatedAt      Timestamp         `json:"createdAt"`
 	Details        VoiceSpaceDetails `json:"details"`
 	ID             SpaceId           `json:"id"`
 	Kind           string            `json:"kind"`
 	Metadata       ResourceMetadata  `json:"metadata"`
+	Name           *string           `json:"name"`
 	ParticipantIds []UserId          `json:"participantIds"`
 	Platform       string            `json:"platform"`
 	ProjectID      ProjectId         `json:"projectId"`
+	Reads          []SpaceRead       `json:"reads"`
 	// When Photon last persisted a change to this resource's public state.
 	UpdatedAt Timestamp `json:"updatedAt"`
 }
@@ -8375,13 +8649,16 @@ type VoiceSpace struct {
 type VoiceSpaceDetails map[string]any
 
 type VoiceSpaceSnapshot struct {
-	Details        VoiceSpaceDetails `json:"details"`
-	ID             SpaceId           `json:"id"`
-	Kind           string            `json:"kind"`
-	Metadata       ResourceMetadata  `json:"metadata"`
-	ParticipantIds []UserId          `json:"participantIds"`
-	Platform       string            `json:"platform"`
-	ProjectID      ProjectId         `json:"projectId"`
+	Avatar         Nullable[SpaceAvatar]     `json:"avatar,omitzero"`
+	Background     Nullable[SpaceBackground] `json:"background,omitzero"`
+	Details        VoiceSpaceDetails         `json:"details"`
+	ID             SpaceId                   `json:"id"`
+	Kind           string                    `json:"kind"`
+	Metadata       ResourceMetadata          `json:"metadata"`
+	Name           Nullable[string]          `json:"name,omitzero"`
+	ParticipantIds []UserId                  `json:"participantIds"`
+	Platform       string                    `json:"platform"`
+	ProjectID      ProjectId                 `json:"projectId"`
 }
 
 type VoiceUser struct {
@@ -8578,14 +8855,24 @@ func (u WhatsappBusinessGroupContentPart) AsVoiceContent() (VoiceContent, error)
 	return UnionAs[VoiceContent](u.Union)
 }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u WhatsappBusinessGroupContentPart) AsStickerContent() (StickerContent, error) {
+	return UnionAs[StickerContent](u.Union)
+}
+
+// AsAppContent decodes the value as AppContent.
+func (u WhatsappBusinessGroupContentPart) AsAppContent() (AppContent, error) {
+	return UnionAs[AppContent](u.Union)
+}
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u WhatsappBusinessGroupContentPart) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
 // AsReactionContent decodes the value as ReactionContent.
 func (u WhatsappBusinessGroupContentPart) AsReactionContent() (ReactionContent, error) {
 	return UnionAs[ReactionContent](u.Union)
-}
-
-// AsMessageDeleteContent decodes the value as MessageDeleteContent.
-func (u WhatsappBusinessGroupContentPart) AsMessageDeleteContent() (MessageDeleteContent, error) {
-	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -8593,9 +8880,9 @@ func (u WhatsappBusinessGroupContentPart) AsMessageReadContent() (MessageReadCon
 	return UnionAs[MessageReadContent](u.Union)
 }
 
-// AsSpaceParticipantsUpdateContent decodes the value as SpaceParticipantsUpdateContent.
-func (u WhatsappBusinessGroupContentPart) AsSpaceParticipantsUpdateContent() (SpaceParticipantsUpdateContent, error) {
-	return UnionAs[SpaceParticipantsUpdateContent](u.Union)
+// AsMessageDeleteContent decodes the value as MessageDeleteContent.
+func (u WhatsappBusinessGroupContentPart) AsMessageDeleteContent() (MessageDeleteContent, error) {
+	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsSpaceTypingUpdateContent decodes the value as SpaceTypingUpdateContent.
@@ -8623,9 +8910,14 @@ func (u WhatsappBusinessGroupContentPart) AsPollVoteContent() (PollVoteContent, 
 	return UnionAs[PollVoteContent](u.Union)
 }
 
-// AsPollUpdateContent decodes the value as PollUpdateContent.
-func (u WhatsappBusinessGroupContentPart) AsPollUpdateContent() (PollUpdateContent, error) {
-	return UnionAs[PollUpdateContent](u.Union)
+// AsTypingContent decodes the value as TypingContent.
+func (u WhatsappBusinessGroupContentPart) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u WhatsappBusinessGroupContentPart) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
 }
 
 type WhatsappBusinessMessage struct{ Union }
@@ -8675,14 +8967,24 @@ func (u WhatsappBusinessMessageContent) AsVoiceContent() (VoiceContent, error) {
 	return UnionAs[VoiceContent](u.Union)
 }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u WhatsappBusinessMessageContent) AsStickerContent() (StickerContent, error) {
+	return UnionAs[StickerContent](u.Union)
+}
+
+// AsAppContent decodes the value as AppContent.
+func (u WhatsappBusinessMessageContent) AsAppContent() (AppContent, error) {
+	return UnionAs[AppContent](u.Union)
+}
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u WhatsappBusinessMessageContent) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
 // AsReactionContent decodes the value as ReactionContent.
 func (u WhatsappBusinessMessageContent) AsReactionContent() (ReactionContent, error) {
 	return UnionAs[ReactionContent](u.Union)
-}
-
-// AsMessageDeleteContent decodes the value as MessageDeleteContent.
-func (u WhatsappBusinessMessageContent) AsMessageDeleteContent() (MessageDeleteContent, error) {
-	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -8690,9 +8992,9 @@ func (u WhatsappBusinessMessageContent) AsMessageReadContent() (MessageReadConte
 	return UnionAs[MessageReadContent](u.Union)
 }
 
-// AsSpaceParticipantsUpdateContent decodes the value as SpaceParticipantsUpdateContent.
-func (u WhatsappBusinessMessageContent) AsSpaceParticipantsUpdateContent() (SpaceParticipantsUpdateContent, error) {
-	return UnionAs[SpaceParticipantsUpdateContent](u.Union)
+// AsMessageDeleteContent decodes the value as MessageDeleteContent.
+func (u WhatsappBusinessMessageContent) AsMessageDeleteContent() (MessageDeleteContent, error) {
+	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsSpaceTypingUpdateContent decodes the value as SpaceTypingUpdateContent.
@@ -8720,9 +9022,14 @@ func (u WhatsappBusinessMessageContent) AsPollVoteContent() (PollVoteContent, er
 	return UnionAs[PollVoteContent](u.Union)
 }
 
-// AsPollUpdateContent decodes the value as PollUpdateContent.
-func (u WhatsappBusinessMessageContent) AsPollUpdateContent() (PollUpdateContent, error) {
-	return UnionAs[PollUpdateContent](u.Union)
+// AsTypingContent decodes the value as TypingContent.
+func (u WhatsappBusinessMessageContent) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u WhatsappBusinessMessageContent) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
 }
 
 // AsWhatsappBusinessGroupContent decodes the value as WhatsappBusinessGroupContent.
@@ -8736,15 +9043,19 @@ func (u WhatsappBusinessMessageContent) AsMessageUpdateContent() (MessageUpdateC
 }
 
 type WhatsappBusinessSpace struct {
+	Avatar     *SpaceAvatar     `json:"avatar"`
+	Background *SpaceBackground `json:"background"`
 	// When Photon first persisted this resource.
 	CreatedAt      Timestamp                    `json:"createdAt"`
 	Details        WhatsappBusinessSpaceDetails `json:"details"`
 	ID             SpaceId                      `json:"id"`
 	Kind           string                       `json:"kind"`
 	Metadata       ResourceMetadata             `json:"metadata"`
+	Name           *string                      `json:"name"`
 	ParticipantIds []UserId                     `json:"participantIds"`
 	Platform       string                       `json:"platform"`
 	ProjectID      ProjectId                    `json:"projectId"`
+	Reads          []SpaceRead                  `json:"reads"`
 	// When Photon last persisted a change to this resource's public state.
 	UpdatedAt Timestamp `json:"updatedAt"`
 }
@@ -8752,10 +9063,13 @@ type WhatsappBusinessSpace struct {
 type WhatsappBusinessSpaceDetails map[string]any
 
 type WhatsappBusinessSpaceSnapshot struct {
+	Avatar         Nullable[SpaceAvatar]        `json:"avatar,omitzero"`
+	Background     Nullable[SpaceBackground]    `json:"background,omitzero"`
 	Details        WhatsappBusinessSpaceDetails `json:"details"`
 	ID             SpaceId                      `json:"id"`
 	Kind           string                       `json:"kind"`
 	Metadata       ResourceMetadata             `json:"metadata"`
+	Name           Nullable[string]             `json:"name,omitzero"`
 	ParticipantIds []UserId                     `json:"participantIds"`
 	Platform       string                       `json:"platform"`
 	ProjectID      ProjectId                    `json:"projectId"`
@@ -8893,14 +9207,24 @@ func (u WhatsappGroupContentPart) AsVoiceContent() (VoiceContent, error) {
 	return UnionAs[VoiceContent](u.Union)
 }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u WhatsappGroupContentPart) AsStickerContent() (StickerContent, error) {
+	return UnionAs[StickerContent](u.Union)
+}
+
+// AsAppContent decodes the value as AppContent.
+func (u WhatsappGroupContentPart) AsAppContent() (AppContent, error) {
+	return UnionAs[AppContent](u.Union)
+}
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u WhatsappGroupContentPart) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
 // AsReactionContent decodes the value as ReactionContent.
 func (u WhatsappGroupContentPart) AsReactionContent() (ReactionContent, error) {
 	return UnionAs[ReactionContent](u.Union)
-}
-
-// AsMessageDeleteContent decodes the value as MessageDeleteContent.
-func (u WhatsappGroupContentPart) AsMessageDeleteContent() (MessageDeleteContent, error) {
-	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -8908,9 +9232,9 @@ func (u WhatsappGroupContentPart) AsMessageReadContent() (MessageReadContent, er
 	return UnionAs[MessageReadContent](u.Union)
 }
 
-// AsSpaceParticipantsUpdateContent decodes the value as SpaceParticipantsUpdateContent.
-func (u WhatsappGroupContentPart) AsSpaceParticipantsUpdateContent() (SpaceParticipantsUpdateContent, error) {
-	return UnionAs[SpaceParticipantsUpdateContent](u.Union)
+// AsMessageDeleteContent decodes the value as MessageDeleteContent.
+func (u WhatsappGroupContentPart) AsMessageDeleteContent() (MessageDeleteContent, error) {
+	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsSpaceTypingUpdateContent decodes the value as SpaceTypingUpdateContent.
@@ -8938,9 +9262,14 @@ func (u WhatsappGroupContentPart) AsPollVoteContent() (PollVoteContent, error) {
 	return UnionAs[PollVoteContent](u.Union)
 }
 
-// AsPollUpdateContent decodes the value as PollUpdateContent.
-func (u WhatsappGroupContentPart) AsPollUpdateContent() (PollUpdateContent, error) {
-	return UnionAs[PollUpdateContent](u.Union)
+// AsTypingContent decodes the value as TypingContent.
+func (u WhatsappGroupContentPart) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u WhatsappGroupContentPart) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
 }
 
 type WhatsappMessage struct{ Union }
@@ -8990,14 +9319,24 @@ func (u WhatsappMessageContent) AsVoiceContent() (VoiceContent, error) {
 	return UnionAs[VoiceContent](u.Union)
 }
 
+// AsStickerContent decodes the value as StickerContent.
+func (u WhatsappMessageContent) AsStickerContent() (StickerContent, error) {
+	return UnionAs[StickerContent](u.Union)
+}
+
+// AsAppContent decodes the value as AppContent.
+func (u WhatsappMessageContent) AsAppContent() (AppContent, error) {
+	return UnionAs[AppContent](u.Union)
+}
+
+// AsLocationRequestContent decodes the value as LocationRequestContent.
+func (u WhatsappMessageContent) AsLocationRequestContent() (LocationRequestContent, error) {
+	return UnionAs[LocationRequestContent](u.Union)
+}
+
 // AsReactionContent decodes the value as ReactionContent.
 func (u WhatsappMessageContent) AsReactionContent() (ReactionContent, error) {
 	return UnionAs[ReactionContent](u.Union)
-}
-
-// AsMessageDeleteContent decodes the value as MessageDeleteContent.
-func (u WhatsappMessageContent) AsMessageDeleteContent() (MessageDeleteContent, error) {
-	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsMessageReadContent decodes the value as MessageReadContent.
@@ -9005,9 +9344,9 @@ func (u WhatsappMessageContent) AsMessageReadContent() (MessageReadContent, erro
 	return UnionAs[MessageReadContent](u.Union)
 }
 
-// AsSpaceParticipantsUpdateContent decodes the value as SpaceParticipantsUpdateContent.
-func (u WhatsappMessageContent) AsSpaceParticipantsUpdateContent() (SpaceParticipantsUpdateContent, error) {
-	return UnionAs[SpaceParticipantsUpdateContent](u.Union)
+// AsMessageDeleteContent decodes the value as MessageDeleteContent.
+func (u WhatsappMessageContent) AsMessageDeleteContent() (MessageDeleteContent, error) {
+	return UnionAs[MessageDeleteContent](u.Union)
 }
 
 // AsSpaceTypingUpdateContent decodes the value as SpaceTypingUpdateContent.
@@ -9035,9 +9374,14 @@ func (u WhatsappMessageContent) AsPollVoteContent() (PollVoteContent, error) {
 	return UnionAs[PollVoteContent](u.Union)
 }
 
-// AsPollUpdateContent decodes the value as PollUpdateContent.
-func (u WhatsappMessageContent) AsPollUpdateContent() (PollUpdateContent, error) {
-	return UnionAs[PollUpdateContent](u.Union)
+// AsTypingContent decodes the value as TypingContent.
+func (u WhatsappMessageContent) AsTypingContent() (TypingContent, error) {
+	return UnionAs[TypingContent](u.Union)
+}
+
+// AsProfileContent decodes the value as ProfileContent.
+func (u WhatsappMessageContent) AsProfileContent() (ProfileContent, error) {
+	return UnionAs[ProfileContent](u.Union)
 }
 
 // AsWhatsappGroupContent decodes the value as WhatsappGroupContent.
@@ -9174,15 +9518,19 @@ type WhatsappSignupExpiredProblem struct {
 }
 
 type WhatsappSpace struct {
+	Avatar     *SpaceAvatar     `json:"avatar"`
+	Background *SpaceBackground `json:"background"`
 	// When Photon first persisted this resource.
 	CreatedAt      Timestamp            `json:"createdAt"`
 	Details        WhatsappSpaceDetails `json:"details"`
 	ID             SpaceId              `json:"id"`
 	Kind           string               `json:"kind"`
 	Metadata       ResourceMetadata     `json:"metadata"`
+	Name           *string              `json:"name"`
 	ParticipantIds []UserId             `json:"participantIds"`
 	Platform       string               `json:"platform"`
 	ProjectID      ProjectId            `json:"projectId"`
+	Reads          []SpaceRead          `json:"reads"`
 	// When Photon last persisted a change to this resource's public state.
 	UpdatedAt Timestamp `json:"updatedAt"`
 }
@@ -9190,13 +9538,16 @@ type WhatsappSpace struct {
 type WhatsappSpaceDetails map[string]any
 
 type WhatsappSpaceSnapshot struct {
-	Details        WhatsappSpaceDetails `json:"details"`
-	ID             SpaceId              `json:"id"`
-	Kind           string               `json:"kind"`
-	Metadata       ResourceMetadata     `json:"metadata"`
-	ParticipantIds []UserId             `json:"participantIds"`
-	Platform       string               `json:"platform"`
-	ProjectID      ProjectId            `json:"projectId"`
+	Avatar         Nullable[SpaceAvatar]     `json:"avatar,omitzero"`
+	Background     Nullable[SpaceBackground] `json:"background,omitzero"`
+	Details        WhatsappSpaceDetails      `json:"details"`
+	ID             SpaceId                   `json:"id"`
+	Kind           string                    `json:"kind"`
+	Metadata       ResourceMetadata          `json:"metadata"`
+	Name           Nullable[string]          `json:"name,omitzero"`
+	ParticipantIds []UserId                  `json:"participantIds"`
+	Platform       string                    `json:"platform"`
+	ProjectID      ProjectId                 `json:"projectId"`
 }
 
 type WhatsappSubscriptionRefusedProblem struct {
