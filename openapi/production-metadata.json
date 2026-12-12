@@ -1,7 +1,7 @@
 {
   "sourceUrl": "https://api.photon.codes/openapi.json?version=2026-07-01",
-  "sha256": "28ddfee2fb43b32f1b96a46c8095c7e61b65d8c5076f63a936ef9e0fb816875a",
-  "fetchedAt": "2026-12-09T10:45:37.099Z",
+  "sha256": "a2c84c2a7027ef28564f1fba8ace9a7139496852f74517cd9a386b785a359405",
+  "fetchedAt": "2026-12-12T07:43:03.156Z",
   "apiVersion": "2026-07-01",
-  "etag": "\"sha256-c90d2c1acb87a7cae77c437bef7c785f143ee1fe163e8ee49cab95bd1e78e6b5\""
+  "etag": "\"sha256-d1e5d514db9d957e96b4fdec4409a260174407dac1076b1e6337e661ec91dac6\""
 }

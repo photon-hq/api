@@ -1,42 +1,60 @@
 #![forbid(unsafe_code)]
 
+extern crate self as photon_sdk_core;
+
 mod client;
 mod config_generated;
+mod event_envelope;
+mod event_errors;
+#[cfg(feature = "events")]
+mod event_subscription;
 mod upload;
+mod version_error;
 mod webhooks;
-#[allow(unused_parens)]
-mod generated {
-    include!("generated.rs");
 
-    #[allow(clippy::result_large_err)]
-    async fn send_idempotent(
-        core: &support::ClientCore,
-        request: reqwest::Request,
-    ) -> Result<reqwest::Response, support::Error<std::convert::Infallible>> {
-        support::send(core, crate::client::mark_idempotent_operation(request)).await
-    }
+include!("support.generated.rs");
+include!("modules.generated.rs");
 
-    impl Client {
-        /// A client that sends `options` with each of its calls, sharing this
-        /// client's connection pool, retries and credentials. Use it for one
-        /// call, as in `client.with_request_options(options).get_project(id)`.
-        #[must_use]
-        pub fn with_request_options(&self, options: crate::RequestOptions) -> Self {
-            let mut core = self.core.clone();
-            core.set_backend(options.layer(core.backend().clone()));
-            Self { core }
-        }
+pub use client::{DEFAULT_MAXIMUM_RETRY_AFTER, RequestOptions};
+pub use config_generated::DEFAULT_BASE_URL;
+pub use event_envelope::EventEnvelope;
+pub use event_errors::{EventDecodeError, EventStreamError, WebhookError};
+#[cfg(feature = "events")]
+pub use event_subscription::{EventDelivery, EventStreamItem};
+pub use support::{
+    AuthError, Credential, Error, ExecuteFuture, ExposeSecret, HttpBackend, LinkPaginator,
+    Middleware, MiddlewareBackend, Next, ReqwestBackend, ResponseValue, RetryBackend, RetryOutcome,
+    RetryPolicy, SecretString, SentIdempotencyKey, TokenFuture, TokenProvider, TransportError,
+    exponential_backoff, next_link,
+};
+pub use upload::UploadFile;
+pub use version_error::{ApiVersionError, ApiVersionErrorCode, ApiVersionErrorOrigin};
+pub use webhooks::{InvalidWebhookSecret, WebhookSecret, WebhookVerificationError, verify_webhook};
 
-        pub(crate) fn set_backend(&mut self, backend: std::sync::Arc<dyn HttpBackend>) {
-            self.core.set_backend(backend);
-        }
-    }
+#[doc(hidden)]
+pub mod __sdk {
+    pub use crate::client::{
+        build_default_client,
+        builder::{AssembleClient, PhotonClientBuilder},
+        mark_idempotent_operation,
+    };
+    #[cfg(feature = "event-models")]
+    pub use crate::event_envelope::{checked_event_json, decode_event};
+    #[cfg(feature = "events")]
+    pub use crate::event_subscription::{SubscribeOptions, subscribe as subscribe_events};
+    #[cfg(all(feature = "blocking", not(target_arch = "wasm32")))]
+    pub use crate::support::BlockingRuntime;
+    pub use crate::support::{
+        AuthError, AuthKind, AuthScheme, ClientCore, Credential, Date, DateTime, Error,
+        ExecuteFuture, ExposeSecret, HeaderError, HeaderShape, HttpBackend, LinkPaginator,
+        Middleware, MiddlewareBackend, Next, PercentEncoding, ReqwestBackend, ResponseValue,
+        RetryBackend, RetryOutcome, RetryPolicy, SecretString, SentIdempotencyKey, StatusSpec,
+        TokenFuture, TokenProvider, TransportError, attach_auth, build_url_on, check_known_members,
+        classify_error, decode_success, decode_success_bytes, deserialize_normalized,
+        exponential_backoff, integral, is_strict, next_link, parse_header, read_error_body,
+        read_success_body, require_header, retained_members, send, sent_idempotency_key,
+        serialize_form, serialize_millis, serialize_simple, strictly, unexpected_status,
+    };
 }
 
-pub use client::{
-    DEFAULT_API_VERSION, DEFAULT_BASE_URL, DEFAULT_MAXIMUM_RETRY_AFTER, PhotonClientBuilder,
-    RequestOptions, SOURCE_SHA256,
-};
-pub use generated::*;
-pub use upload::UploadFile;
-pub use webhooks::{InvalidWebhookSecret, WebhookSecret, WebhookVerificationError, verify_webhook};
+pub const SDK_VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -16,10 +16,10 @@
 // Python `def handle_delivery(body, headers)`, Rust `impl Receiver` with
 // `from_env()` and `handle(body, headers)`, Go `newReceiver()` returning an
 // `http.Handler` (its `main` is not run). The check hands it a `message.received`
-// delivery signed with PHOTON_WEBHOOK_SECRET, which it must accept with a 2xx,
-// and the same delivery with a changed body, which it must reject with 400.
-// For the valid delivery it must read the message and mark it read, with the
-// idempotency key `read-<webhook-id>`; for the tampered one it must send nothing.
+// delivery signed with PHOTON_WEBHOOK_SECRET, a tampered copy, and a delivery
+// signed for a different API date. It must answer 204, 400 and 503 respectively.
+// Only the valid delivery reads the message and marks it read, with the
+// idempotency key `read-<webhook-id>`.
 // Nothing reaches the API: TypeScript examples run with a fetch that sends
 // every request to the mock, Python examples with the client's base URL set
 // to it, Rust examples with `.base_url(...)` added before `.build()`, and Go
@@ -35,15 +35,18 @@
 // pyright from tools/python-codegen/requirements-dev.txt.
 // `node tools/openapi/check-docs-examples.mjs delivery <contract.json>...`
 // checks the receiver examples' delivery against each contract's
-// SmsMessageReceivedEvent schema.
+// ImessageMessageReceivedEvent schema.
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { createHmac, randomBytes } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import {
+  GO_RECEIVER_MAIN, PYTHON_RECEIVER, RECEIVED_MESSAGE, RECEIVER, RECEIVER_REQUESTS,
+  RUST_RECEIVER_MAIN, TYPESCRIPT_RECEIVER_MAIN, WEBHOOK_PROJECT_ID, WEBHOOK_SECRET, webhookDeliveries,
+} from "./docs-webhook-fixture.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 
@@ -123,18 +126,15 @@ export function collectExamples(docs, language) {
 const tools = join(root, "tools/openapi/dist");
 assert.ok(existsSync(join(tools, "contract-values.js")), "run npm run build:tools first");
 const { childPointer, contractValues, describeIssues, refPointer } = await import(pathToFileURL(join(tools, "contract-values.js")).href);
-const { contractPath, INTERNAL_CONTRACT_PATH, PUBLIC_CONTRACT_PATH } = await import(pathToFileURL(join(tools, "shared.js")).href);
+const { contractPath, PUBLIC_CONTRACT_PATH } = await import(pathToFileURL(join(tools, "shared.js")).href);
 
 /** The public contract: the tree's own in the public tree, public/'s in the internal one. */
 export function readContract() {
-  const path = contractPath(root) === INTERNAL_CONTRACT_PATH ? join("public", PUBLIC_CONTRACT_PATH) : PUBLIC_CONTRACT_PATH;
-  return JSON.parse(readFileSync(join(root, path), "utf8"));
+  return JSON.parse(readFileSync(join(publicRoot, PUBLIC_CONTRACT_PATH), "utf8"));
 }
 
-// A fresh synthetic signing secret per run, for the webhook receiver examples.
-const WEBHOOK_SECRET = `whsec_${randomBytes(32).toString("base64")}`;
+const publicRoot = contractPath(root) === PUBLIC_CONTRACT_PATH ? root : join(root, "public");
 const REQUEST_ID = "req_docs_example";
-const TIMESTAMP = "2026-01-01T00:00:00.000Z";
 /** The environment variable that holds the example credential of each security scheme. */
 const CREDENTIALS = {
   accountServiceKey: "PHOTON_API_KEY", projectApiKey: "PHOTON_PROJECT_API_KEY",
@@ -142,61 +142,16 @@ const CREDENTIALS = {
 };
 const PAGE_2 = "page_2";
 
-// The receiver examples' delivery: a message.received event, written by hand
-// until the tree carries the event schemas. CI validates it against
-// production's SmsMessageReceivedEvent (check-docs-examples.mjs delivery <contract>...).
-const WEBHOOK_PROJECT_ID = "pho_prj_00000000000000000000000001";
-const RECEIVED_MESSAGE = {
-  id: "pho_msg_00000000000000000000000001", projectId: WEBHOOK_PROJECT_ID, platform: "sms",
-  space: {
-    details: {}, id: "pho_spc_00000000000000000000000001", kind: "direct", metadata: {},
-    participantIds: ["pho_usr_00000000000000000000000001", "pho_usr_00000000000000000000000002"], platform: "sms", projectId: WEBHOOK_PROJECT_ID,
-  },
-  sentBy: { details: {}, handle: "+14155550124", id: "pho_usr_00000000000000000000000002", kind: "user", metadata: {}, platform: "sms", projectId: WEBHOOK_PROJECT_ID },
-  content: { format: "plain", text: "Is my order on its way?", type: "text" }, metadata: {},
-  createdAt: TIMESTAMP, updatedAt: TIMESTAMP, deletedAt: null, status: "received", timestamps: { receivedAt: TIMESTAMP },
-};
-const EVENT_ID = "pho_evt_00000000000000000000000001";
-const DELIVERY_SCHEMA = "#/components/schemas/SmsMessageReceivedEvent";
-
-/**
- * The deliveries a receiver example is handed: a `message.received` event
- * signed with PHOTON_WEBHOOK_SECRET as Photon signs it, which it must accept,
- * and the same delivery with a changed body, which it must reject.
- */
-export function webhookDeliveries(now = Math.floor(Date.now() / 1000)) {
-  const event = {
-    id: EVENT_ID, type: "message.received", apiVersion: "2026-07-01", source: "sms.photon", timestamp: new Date(now * 1000).toISOString(),
-    data: { projectId: WEBHOOK_PROJECT_ID, object: RECEIVED_MESSAGE },
-  };
-  const body = JSON.stringify(event);
-  const key = Buffer.from(WEBHOOK_SECRET.slice("whsec_".length), "base64");
-  const signature = createHmac("sha256", key).update(`${EVENT_ID}.${now}.${body}`).digest("base64");
-  const headers = { "content-type": "application/json", "webhook-id": EVENT_ID, "webhook-timestamp": String(now), "webhook-signature": `v1,${signature}` };
-  return [
-    { body, headers, accept: true },
-    { body: body.replace("Is my order", "Was my order"), headers, accept: false },
-  ];
-}
-
-/** Throw unless the valid delivery's event matches the contract's SmsMessageReceivedEvent. */
+/** Throw unless the valid delivery's event matches the contract's ImessageMessageReceivedEvent. */
 export function checkDelivery(document) {
-  const values = contractValues(document);
-  assert.ok(values.node(DELIVERY_SCHEMA), "The contract has no SmsMessageReceivedEvent schema");
-  const issues = values.issues(DELIVERY_SCHEMA, JSON.parse(webhookDeliveries()[0].body));
-  assert.equal(issues.length, 0, `The receiver examples' delivery does not match SmsMessageReceivedEvent: ${describeIssues(issues)}`);
+  const model = "ImessageMessageReceivedEvent";
+  const schema = childPointer(document.$defs ? "#/$defs" : "#/components/schemas", model);
+  const values = contractValues(document.$defs ? { $defs: document.$defs } : document);
+  assert.ok(values.node(schema), `The contract has no ${model} schema`);
+  const [valid] = webhookDeliveries(document.apiVersion ?? document.info.version);
+  const issues = values.issues(schema, JSON.parse(valid.body));
+  assert.equal(issues.length, 0, `The receiver examples' delivery does not match ${model}: ${describeIssues(issues)}`);
 }
-
-/** A receiver example, in any language: it defines a handler instead of sending requests itself. */
-const RECEIVER = /^(export const handleDelivery = |def handle_delivery\(|impl Receiver \{|func newReceiver\()/m;
-/**
- * What a receiver sends for the two deliveries: the valid one's message read and its Space marked read, once.
- * The mock answers the read as a platform without read receipts does, and the receiver still accepts the delivery.
- */
-const RECEIVER_REQUESTS = [
-  `GET /v1/projects/${WEBHOOK_PROJECT_ID}/messages/${RECEIVED_MESSAGE.id}`,
-  `POST /v1/projects/${WEBHOOK_PROJECT_ID}/spaces/${RECEIVED_MESSAGE.space.id}/read read-${EVENT_ID}`,
-];
 
 const otherOrganization = (params, environment) => params.organizationId !== environment.PHOTON_ORGANIZATION_ID
   && { unexpected: `organization ${params.organizationId}` };
@@ -386,7 +341,9 @@ export function createMock(document) {
   return { environment, answer, checkResponse };
 }
 
-const mock = createMock(readContract());
+const docsContract = readContract();
+const datedModule = `v${docsContract.info.version.replaceAll("-", "_")}`;
+const mock = createMock(docsContract);
 export const { environment: ENVIRONMENT, answer, checkResponse } = mock;
 
 async function startMock() {
@@ -446,7 +403,7 @@ async function runExamples(examples, mock, commandFor) {
       ...options,
       env: {
         ...process.env, ...ENVIRONMENT, DOCS_CHECK_BASE_URL: mock.baseUrl,
-        DOCS_CHECK_DELIVERIES: JSON.stringify(webhookDeliveries()), ...options?.env,
+        DOCS_CHECK_DELIVERIES: JSON.stringify(webhookDeliveries(docsContract.info.version)), ...options?.env,
       },
     });
     const unexpected = mock.state.unexpected.slice(before.unexpected);
@@ -505,18 +462,7 @@ globalThis.fetch = async (input, init) => {
   return original(process.env.DOCS_CHECK_BASE_URL + url.pathname + url.search, { method: request.method, headers: request.headers, body, signal: request.signal });
 };
 `);
-  // A receiver example's handler is handed the check's deliveries.
-  writeFileSync(join(work, "deliver.mjs"), `
-import { pathToFileURL } from "node:url";
-const { handleDelivery } = await import(pathToFileURL(process.argv[2]).href);
-for (const { body, headers, accept } of JSON.parse(process.env.DOCS_CHECK_DELIVERIES)) {
-  const response = await handleDelivery(new Request("https://receiver.example/webhooks/photon", { method: "POST", headers, body }));
-  if (accept ? response.status < 200 || response.status > 299 : response.status !== 400) {
-    console.error((accept ? "A valid" : "A tampered") + " delivery was answered " + response.status);
-    process.exit(1);
-  }
-}
-`);
+  writeFileSync(join(work, "deliver.mjs"), TYPESCRIPT_RECEIVER_MAIN);
   return runExamples(examples, mock, ({ name, code }) => {
     const runner = RECEIVER.test(code) ? ["deliver.mjs"] : [];
     return [process.execPath, ["--no-warnings", "--import", "./mock-fetch.mjs", ...runner, `examples/${name}.ts`], { cwd: work }];
@@ -536,22 +482,16 @@ async function checkPython(examples, work, mock) {
   // Every client the example creates talks to the mock.
   writeFileSync(join(work, "run.py"), `
 import json, os, runpy, sys
-import photon_api
+from photon_api import ${datedModule} as sdk
 
-for cls in (photon_api.Photon, photon_api.AsyncPhoton):
+for cls in (sdk.Photon, sdk.AsyncPhoton):
     def patched(self, *args, __original=cls.__init__, **kwargs):
         kwargs["base_url"] = os.environ["DOCS_CHECK_BASE_URL"]
         kwargs["strict_response_validation"] = True
         __original(self, *args, **kwargs)
     cls.__init__ = patched
 namespace = runpy.run_path(sys.argv[1], run_name="__main__")
-# A receiver example's handler is handed the check's deliveries.
-handle = namespace.get("handle_delivery")
-for delivery in json.loads(os.environ["DOCS_CHECK_DELIVERIES"]) if handle else []:
-    status = handle(delivery["body"].encode(), delivery["headers"])
-    if not (200 <= status < 300 if delivery["accept"] else status == 400):
-        kind = "valid" if delivery["accept"] else "tampered"
-        sys.exit(f"A {kind} delivery was answered {status}")
+${PYTHON_RECEIVER}
 `);
   return runExamples(examples, mock, ({ name }) => [python, ["run.py", `examples/${name}.py`], { cwd: work }]);
 }
@@ -581,35 +521,11 @@ export function redirectBuilders(code, location) {
   return result + code.slice(from);
 }
 
-// A Rust receiver example defines `impl Receiver` with `from_env()` and
-// `handle(body, headers)` and no `main`; this one hands it the check's deliveries.
-const RUST_RECEIVER_MAIN = `
-#[tokio::main]
-async fn main() {
-    let receiver = Receiver::from_env().expect("Receiver::from_env");
-    let deliveries: serde_json::Value =
-        serde_json::from_str(&std::env::var("DOCS_CHECK_DELIVERIES").unwrap()).unwrap();
-    for delivery in deliveries.as_array().unwrap() {
-        let mut headers = http::HeaderMap::new();
-        for (name, value) in delivery["headers"].as_object().unwrap() {
-            headers.insert(
-                http::HeaderName::from_bytes(name.as_bytes()).unwrap(),
-                http::HeaderValue::from_str(value.as_str().unwrap()).unwrap(),
-            );
-        }
-        let body = delivery["body"].as_str().unwrap().as_bytes();
-        let status = receiver.handle(body, &headers).await;
-        let accept = delivery["accept"].as_bool().unwrap();
-        let kind = if accept { "valid" } else { "tampered" };
-        let answered = if accept { (200..300).contains(&status) } else { status == 400 };
-        assert!(answered, "A {kind} delivery was answered {status}");
-    }
-}
-`;
-
 async function checkRust(examples, work, mock) {
   mkdirSync(join(work, "src/bin"), { recursive: true });
   mkdirSync(join(work, "fmt"));
+  const inventory = JSON.parse(readFileSync(join(root, "openapi/sdk-versions.json"), "utf8"));
+  const deprecatedEntry = inventory.notices?.[docsContract.info.version]?.kind === "retirement";
   for (const { name, code } of examples) writeFileSync(join(work, "fmt", `${name}.rs`), code);
   run("rustfmt", ["--check", "--edition", "2024", ...examples.map(({ name }) => `fmt/${name}.rs`)], { cwd: work });
   for (const { name, location, code } of examples) {
@@ -617,7 +533,7 @@ async function checkRust(examples, work, mock) {
     const receiver = RECEIVER.test(code) ? RUST_RECEIVER_MAIN : "";
     const rewritten = redirectBuilders(code, location) + receiver;
     // Examples compile without warnings, such as unused imports.
-    writeFileSync(join(work, "src/bin", `${name}.rs`), `#![deny(warnings)]\n${rewritten}`);
+    writeFileSync(join(work, "src/bin", `${name}.rs`), `#![deny(warnings)]\n${deprecatedEntry ? "#![allow(deprecated)]\n" : ""}${rewritten}`);
   }
   writeFileSync(join(work, "src/lib.rs"), "");
   writeFileSync(join(work, "Cargo.toml"), `[package]
@@ -627,7 +543,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-photonhq-api = { path = ${JSON.stringify(join(root, "packages/rust"))} }
+photonhq-api = { path = ${JSON.stringify(join(root, "packages/rust"))}, features = ["${datedModule}", "event-models"] }
 http = "=${crateVersion("http")}"
 rand = "=${crateVersion("rand")}"
 serde_json = "=${crateVersion("serde_json")}"
@@ -651,7 +567,7 @@ export function redirectClients(code, location) {
   const marker = "photonapi.NewClient(";
   assert.ok(code.includes(marker), `${location}: no photonapi.NewClient( to redirect`);
   assert.match(code, /^\t"os"$/m, `${location}: import "os" so the check can redirect the client`);
-  const override = 'photonapi.WithBaseURL(os.Getenv("DOCS_CHECK_BASE_URL"))';
+  const override = 'photon.WithBaseURL(os.Getenv("DOCS_CHECK_BASE_URL"))';
   let result = "";
   let from = 0;
   for (let start = code.indexOf(marker); start >= 0; start = code.indexOf(marker, from)) {
@@ -670,47 +586,6 @@ export function redirectClients(code, location) {
   }
   return result + code.slice(from);
 }
-
-// A Go receiver example defines `newReceiver()`, which returns its
-// `http.Handler`; its own `main` is renamed, and this one hands the handler
-// the check's deliveries.
-const GO_RECEIVER_MAIN = `package main
-
-import (
-	"encoding/json"
-	"log"
-	"net/http"
-	"net/http/httptest"
-	"os"
-	"strings"
-)
-
-func main() {
-	handler, err := newReceiver()
-	if err != nil {
-		log.Fatal(err)
-	}
-	var deliveries []struct {
-		Body    string
-		Headers map[string]string
-		Accept  bool
-	}
-	if err := json.Unmarshal([]byte(os.Getenv("DOCS_CHECK_DELIVERIES")), &deliveries); err != nil {
-		log.Fatal(err)
-	}
-	for _, delivery := range deliveries {
-		request := httptest.NewRequest(http.MethodPost, "/webhooks/photon", strings.NewReader(delivery.Body))
-		for name, value := range delivery.Headers {
-			request.Header.Set(name, value)
-		}
-		recorder := httptest.NewRecorder()
-		handler.ServeHTTP(recorder, request)
-		if ok := recorder.Code >= 200 && recorder.Code < 300; ok != delivery.Accept || (!ok && recorder.Code != http.StatusBadRequest) {
-			log.Fatalf("A delivery (accept: %v) was answered %d", delivery.Accept, recorder.Code)
-		}
-	}
-}
-`;
 
 async function checkGo(examples, work, mock) {
   const module = /^module (\S+)$/m.exec(readFileSync(join(root, "packages/go/go.mod"), "utf8"))?.[1];
@@ -741,6 +616,8 @@ async function checkGo(examples, work, mock) {
 
 export async function checkDocsExamples(language, { docs = join(root, "docs") } = {}) {
   assert.ok(Object.hasOwn(LANGUAGES, language), "Usage: check-docs-examples.mjs typescript|python|rust|go");
+  const events = join(publicRoot, "openapi/versions", docsContract.info.version, "events.json");
+  checkDelivery(JSON.parse(readFileSync(events, "utf8")));
   const examples = collectExamples(docs, language);
   assert.ok(examples.length > 0, `No ${language} examples in ${docs}`);
   const work = mkdtempSync(join(tmpdir(), `photon-docs-${language}-`));
@@ -767,7 +644,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         throw new Error(`${contract}: ${error.message}`, { cause: error });
       }
     }
-    console.log(`The receiver examples' delivery matches SmsMessageReceivedEvent in ${contracts.join(", ")}.`);
+    console.log(`The receiver examples' delivery matches ImessageMessageReceivedEvent in ${contracts.join(", ")}.`);
   } else {
     const count = await checkDocsExamples(command);
     console.log(`${count} ${command} documentation examples compile and run against the mock API.`);

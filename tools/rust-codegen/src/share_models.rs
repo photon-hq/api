@@ -524,8 +524,7 @@ mod tests {
 
     #[test]
     fn committed_client_argument_models_are_not_shared_reexports() {
-        let source =
-            std::fs::read_to_string(crate::repository_root().join(crate::OUTPUT_PATH)).unwrap();
+        let source = std::fs::read_to_string(crate::tests::generated_path()).unwrap();
         let syntax = syn::parse_file(&source).unwrap();
         let items = syntax
             .items

@@ -6,7 +6,6 @@ import type { JsonObject } from "./shared.js";
 
 const config = {
   environment: "production",
-  schemaPath: "openapi/staging.json",
   defaultBaseUrl: "https://api.example.test",
   authEndpoints: { oauth: { flows: { authorizationCode: {
     authorizationUrl: "https://identity.example.test/authorize",
@@ -45,11 +44,12 @@ test("rejects missing production endpoints, staging defaults and unknown config 
   assert.throws(() => validateSdkConfig(config, "staging"));
 });
 
-test("the internal contract is openapi/staging.json; the public repository's is openapi/openapi.json", () => {
-  assert.equal(validateSdkConfig(config, "production").schemaPath, "openapi/staging.json");
+test("only the production public projection has an explicit contract path", () => {
+  assert.equal(validateSdkConfig(config, "production").schemaPath, undefined);
   assert.equal(validateSdkConfig({ ...config, schemaPath: "openapi/openapi.json" }, "production").schemaPath, "openapi/openapi.json");
   const staging = { ...config, environment: "staging", defaultBaseUrl: "https://api.staging.example.test", authEndpoints: {} };
-  assert.equal(validateSdkConfig(staging, "staging").schemaPath, "openapi/staging.json");
+  assert.equal(validateSdkConfig(staging, "staging").schemaPath, undefined);
+  assert.throws(() => validateSdkConfig({ ...staging, schemaPath: "openapi/staging.json" }), /schemaPath/);
   assert.throws(() => validateSdkConfig({ ...staging, schemaPath: "openapi/openapi.json" }), /schemaPath/);
   assert.throws(() => validateSdkConfig({ ...config, schemaPath: "openapi/production.json" }), /schemaPath/);
 });
@@ -175,16 +175,14 @@ test("binding supports OIDC and every OAuth flow without changing scopes or secu
   assert.deepEqual(bindSchemaTarget(output, target, sourceConfig), source);
 });
 
-test("all four runtime modules record the selected date and source hash", () => {
-  const target = validateSdkConfig({ ...config, apiVersion: "2026-07-01" });
-  const hash = "a".repeat(64);
-  const generated = runtimeFiles(target, hash);
-  assert.deepEqual(generated, runtimeFiles(target, hash));
-  assert.equal(Object.keys(generated).length, 4);
-  for (const [path, contents] of Object.entries(generated)) {
-    if (!path.startsWith("packages/go/")) assert.ok(contents.includes(config.defaultBaseUrl));
-    assert.ok(contents.includes(target.apiVersion!));
-    assert.ok(contents.includes(hash));
+test("shared runtime configuration has no contract date or hash", () => {
+  const target = validateSdkConfig(config);
+  const generated = runtimeFiles(target);
+  assert.deepEqual(generated, runtimeFiles(target));
+  assert.equal(Object.keys(generated).length, 2);
+  for (const contents of Object.values(generated)) {
+    assert.ok(contents.includes(config.defaultBaseUrl));
+    assert.doesNotMatch(contents, /DEFAULT_API_VERSION|SOURCE_SHA256/);
     assert.ok(!contents.includes("staging"));
   }
 });

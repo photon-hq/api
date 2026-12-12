@@ -26,6 +26,39 @@ export function isObject(value: unknown): value is JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+/**
+ * A schema's open-union extension: the union's discriminating property, the
+ * schema for unknown values and the values reserved for later. ADS-0011 names
+ * it `x-photon-union` (`{ discriminator, unknown, reserved }`). Contracts that
+ * have not moved to it, today all of them, write `x-photon-extension`, whose
+ * `fallback` member is the schema for unknown values. Keep reading that until
+ * no document these tools read carries it: the synced staging and production
+ * snapshots, the public contract and the photon-hq/api export. A schema with
+ * both is read from `x-photon-union`.
+ *
+ * The discriminating property is OpenAPI's `discriminator.propertyName` when
+ * the schema declares one (ADS-0011 rule 4 requires it beside the extension,
+ * which only MAY repeat it), else the extension's `discriminator`.
+ */
+export interface OpenUnion {
+  discriminator: JsonValue | undefined;
+  unknown: JsonValue | undefined;
+  reserved: JsonValue | undefined;
+}
+
+export function openUnion(schema: JsonObject): OpenUnion | undefined {
+  const current = schema["x-photon-union"];
+  const legacy = schema["x-photon-extension"];
+  const extension = isObject(current)
+    ? { discriminator: current.discriminator, unknown: current.unknown, reserved: current.reserved }
+    : isObject(legacy)
+      ? { discriminator: legacy.discriminator, unknown: legacy.fallback, reserved: legacy.reserved }
+      : undefined;
+  if (!extension) return undefined;
+  const declared = isObject(schema.discriminator) ? schema.discriminator.propertyName : undefined;
+  return typeof declared === "string" ? { ...extension, discriminator: declared } : extension;
+}
+
 export function pascalCase(value: string): string {
   const words = value
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
@@ -198,15 +231,18 @@ function operationRoots(document: JsonObject): Map<string, SchemaRoot> {
 }
 
 /**
- * The component an open-union fallback names. Photon's extension points at the
- * zod definition (`"x-photon-extension": {"fallback": "#/$defs/UnknownMessage"}`);
- * the public contract keeps the component carrying that name. Resolve it as
+ * The component an open-union fallback names. `#/components/schemas/<Name>`
+ * names that component. Photon's contracts point at the zod definition instead
+ * (`"x-photon-union": {"unknown": "#/$defs/UnknownMessage"}`); the public
+ * contract keeps the component carrying that name. Resolve it as
  * tools/release/public-contract.mjs does: the name itself or a `_`-separated
  * suffix, preferring the candidate that shares the longest prefix with the
  * component declaring the fallback. An unresolvable fallback returns the bare
  * name, which the check then reports as an unresolved reference.
  */
 function fallbackComponent(schemas: JsonObject, fallback: string, namespace: string): string {
+  const component = componentName(fallback);
+  if (component !== undefined) return component;
   const local = /^#\/\$defs\/([A-Za-z0-9_]+)$/.exec(fallback);
   if (!local) return fallback;
   const name = local[1]!;
@@ -241,10 +277,8 @@ function referencedComponents(value: JsonValue, schemas: JsonObject, namespace =
         if (mapped !== undefined) found.push(mapped);
       }
     }
-    const extension = value["x-photon-extension"];
-    if (isObject(extension) && typeof extension.fallback === "string") {
-      found.push(fallbackComponent(schemas, extension.fallback, namespace));
-    }
+    const fallback = openUnion(value)?.unknown;
+    if (typeof fallback === "string") found.push(fallbackComponent(schemas, fallback, namespace));
     for (const child of Object.values(value)) referencedComponents(child, schemas, namespace, found);
   }
   return found;

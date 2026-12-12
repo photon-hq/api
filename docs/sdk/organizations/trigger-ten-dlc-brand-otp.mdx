@@ -4,9 +4,9 @@ icon: arrow-up-right
 description: "Trigger sole-proprietor OTP: triggerTenDlcBrandOtp in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
 
-Requests delivery of a verification code for an organization-owned sole-proprietor brand. A 202 response acknowledges the delivery request and does not mean the brand has been verified. Inspect the OTP status and submit the received code through verifyTenDlcBrandOtp. Requests may be rate limited. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration.
+Requests delivery of a verification code for an organization-owned sole-proprietor brand. A 202 response acknowledges the delivery request and does not mean the brand has been verified. Inspect the OTP status and submit the received code through verifyTenDlcBrandOtp. Requests may be rate limited. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window. Supply organizationId for the organization that owns the registration.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.trigger_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<TriggerTenDlcBrandOtpError>>
+client.trigger_ten_dlc_brand_otp(brand_id: String, organization_id: String, params: Option<TriggerTenDlcBrandOtpParams>).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<TriggerTenDlcBrandOtpError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -33,7 +33,7 @@ client.Organizations.TriggerTenDlcBrandOtp(ctx context.Context, params *TriggerT
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
@@ -41,10 +41,7 @@ const photon = new Photon({
 const result = await photon.organizations.triggerTenDlcBrandOtp({
   path: {
     brandId: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
-    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
-  },
-  headers: {
-    idempotencyKey: "idempotencyKey",
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
   },
 });
 ```
@@ -52,25 +49,23 @@ const result = await photon.organizations.triggerTenDlcBrandOtp({
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import TriggerTenDlcBrandOtpInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import TriggerTenDlcBrandOtpInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.trigger_ten_dlc_brand_otp(
     TriggerTenDlcBrandOtpInput.model_validate({
         "path": {
             "brandId": "pho_brd_2za900adtv99n9p9z9u9z00i1z",
-            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
-        },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
         },
     })
 )
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -78,9 +73,9 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .trigger_ten_dlc_brand_otp(
-        "idempotencyKey".to_owned(),
         "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
         "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        None,
     )
     .await
     .map_err(|error| format!("{error:?}"))?
@@ -92,13 +87,13 @@ import (
 	"context"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.TriggerTenDlcBrandOtp(ctx, &photonapi.TriggerTenDlcBrandOtpParams{
-	IdempotencyKey: "idempotencyKey",
 	BrandID: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
 	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
 })
@@ -130,7 +125,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -138,7 +133,7 @@ Identifies one logical mutation across retries.
 The brand registration the request applies to.
 </ParamField>
 
-<ParamField path="organization_id" type={"string"} required>
+<ParamField path="organizationId" type={"string"} required>
 The organization that owns the brand registration.
 </ParamField>
 

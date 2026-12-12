@@ -87,19 +87,30 @@ def generate(document: dict, environment: str | None) -> str:
     """Run generate.sh in a scratch repository; return the generated models module."""
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        (root / "openapi").mkdir()
-        (root / "openapi/sdk.json").write_text(json.dumps(document))
+        inputs = root / "contract"
+        inputs.mkdir()
+        (inputs / "sdk.json").write_text(json.dumps(document))
+        (inputs / "rpc-manifest.json").write_text(
+            json.dumps({"sourceSha256": "0" * 64, "operations": []})
+        )
+        config = {"defaultBaseUrl": "https://example.test"}
         if environment is not None:
-            (root / "config").mkdir()
-            (root / "config/sdk.json").write_text(json.dumps({"environment": environment}))
+            config["environment"] = environment
+        (root / "config").mkdir()
+        (root / "config/sdk.json").write_text(json.dumps(config))
         shutil.copytree(REPO / "tools/python-codegen", root / "tools/python-codegen")
         package = root / "packages/python"
-        (package / "src/photon_api/generated").mkdir(parents=True)
-        for path in ["__init__.py", "generated/__init__.py", "rpc_generated.py"]:
-            (package / "src/photon_api" / path).write_text("")
+        dated_package = package / "src/photon_api/v2026_10_28"
+        dated_package.mkdir(parents=True)
+        (dated_package / "rpc_generated.py").touch()
         shutil.copy2(REPO / "packages/python/pyproject.toml", package / "pyproject.toml")
-        env = dict(os.environ, PYTHON_BIN=sys.executable)
-        env["RUFF_BIN"] = str(Path(sys.executable).parent / "ruff")
+        env = dict(
+            os.environ,
+            PYTHON_BIN=sys.executable,
+            RUFF_BIN=str(Path(sys.executable).parent / "ruff"),
+            PHOTON_SDK_DATE="2026-10-28",
+            PHOTON_SDK_INPUT_DIR=str(inputs),
+        )
         subprocess.run(
             ["bash", "tools/python-codegen/generate.sh"],
             cwd=root,
@@ -108,7 +119,7 @@ def generate(document: dict, environment: str | None) -> str:
             check=True,
             timeout=60,
         )
-        return (package / "src/photon_api/generated/models.py").read_text()
+        return (dated_package / "generated/models.py").read_text()
 
 
 def defined(source: str) -> set[str]:

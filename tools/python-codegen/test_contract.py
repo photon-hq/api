@@ -102,23 +102,35 @@ class ContractGenerationTests(unittest.TestCase):
         repo = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "openapi").mkdir()
-            (root / "openapi/sdk.json").write_text(json.dumps(document))
+            inputs = root / "contract"
+            inputs.mkdir()
+            (inputs / "sdk.json").write_text(json.dumps(document))
+            (inputs / "rpc-manifest.json").write_text(
+                json.dumps({"sourceSha256": "0" * 64, "operations": []})
+            )
+            config = root / "config"
+            config.mkdir()
+            (config / "sdk.json").write_text(json.dumps({"defaultBaseUrl": "https://example.test"}))
             shutil.copytree(repo / "tools/python-codegen", root / "tools/python-codegen")
             package = root / "packages/python"
-            generated = package / "src/photon_api/generated"
+            generated = package / "src/photon_api/v2026_10_28/generated"
             generated.mkdir(parents=True)
-            for path in ["__init__.py", "generated/__init__.py", "rpc_generated.py"]:
-                (package / "src/photon_api" / path).write_text("")
+            (package / "src/photon_api/__init__.py").touch()
+            (generated.parent / "rpc_generated.py").touch()
             shutil.copy2(repo / "packages/python/pyproject.toml", package / "pyproject.toml")
             shutil.copy2(
                 repo / "packages/python/src/photon_api/_model_base.py",
                 package / "src/photon_api/_model_base.py",
             )
             (root / "cases.json").write_text(json.dumps(cases))
-            env = dict(os.environ, PYTHON_BIN=sys.executable)
-            env["RUFF_BIN"] = str(Path(sys.executable).parent / "ruff")
-            env["PYTHONPATH"] = str(package / "src")
+            env = dict(
+                os.environ,
+                PYTHON_BIN=sys.executable,
+                RUFF_BIN=str(Path(sys.executable).parent / "ruff"),
+                PHOTON_SDK_DATE="2026-10-28",
+                PHOTON_SDK_INPUT_DIR=str(inputs),
+                PYTHONPATH=os.pathsep.join([str(package / "src"), str(generated)]),
+            )
             results = []
             for mode in ["adapter", "stock"]:
                 if mode == "stock":
@@ -143,7 +155,7 @@ class ContractGenerationTests(unittest.TestCase):
                 results.append((generated / "models.py").read_bytes())
                 probe = """
 import json
-from photon_api.generated import models
+import models
 from pydantic import ValidationError
 
 for case in json.load(open('cases.json')):

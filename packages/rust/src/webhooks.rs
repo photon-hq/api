@@ -6,6 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use reqwest::header::HeaderMap;
 use standardwebhooks::{Webhook, WebhookError as StandardWebhookError};
 
+use crate::{EventDecodeError, EventEnvelope, WebhookError};
+
 const SECRET_PREFIX: &str = "whsec_";
 const TOLERANCE_SECONDS: u128 = 5 * 60;
 
@@ -61,6 +63,8 @@ pub enum WebhookVerificationError {
     /// `webhook-timestamp` is more than five minutes from this server's clock,
     /// in the past or the future: a replayed delivery, or a clock out of sync.
     TimestampOutOfRange,
+    /// The authenticated event ID differs from the signed delivery header.
+    EventIdMismatch,
 }
 
 impl fmt::Display for WebhookVerificationError {
@@ -68,6 +72,7 @@ impl fmt::Display for WebhookVerificationError {
         formatter.write_str(match self {
             Self::InvalidSignature => "no matching webhook signature",
             Self::TimestampOutOfRange => "webhook timestamp more than five minutes away",
+            Self::EventIdMismatch => "signed webhook ID does not match the event ID",
         })
     }
 }
@@ -85,7 +90,7 @@ pub fn verify_webhook(
     payload: &[u8],
     headers: &HeaderMap,
     secret: &WebhookSecret,
-) -> Result<(), WebhookVerificationError> {
+) -> Result<EventEnvelope, WebhookError> {
     // The library computes `now - timestamp` in i64, which overflows for an
     // extreme timestamp before any signature is checked.
     let now = SystemTime::now()
@@ -99,16 +104,29 @@ pub fn verify_webhook(
             i128::from(timestamp).abs_diff(i128::from(now)) > TOLERANCE_SECONDS
         });
     if outside {
-        return Err(WebhookVerificationError::TimestampOutOfRange);
+        return Err(WebhookError::Verification(
+            WebhookVerificationError::TimestampOutOfRange,
+        ));
     }
-    secret
-        .0
-        .verify(payload, headers)
-        .map_err(|error| match error {
+    secret.0.verify(payload, headers).map_err(|error| {
+        WebhookError::Verification(match error {
             StandardWebhookError::TimestampTooOldError
             | StandardWebhookError::FutureTimestampError => {
                 WebhookVerificationError::TimestampOutOfRange
             }
             _ => WebhookVerificationError::InvalidSignature,
         })
+    })?;
+    let json = serde_json::from_slice(payload)
+        .map_err(|_| EventDecodeError::Malformed("expected a JSON event body"))?;
+    let envelope = EventEnvelope::read(json)?;
+    let signed_id = headers
+        .get("webhook-id")
+        .and_then(|header| header.to_str().ok());
+    if signed_id != Some(envelope.id()) {
+        return Err(WebhookError::Verification(
+            WebhookVerificationError::EventIdMismatch,
+        ));
+    }
+    Ok(envelope)
 }

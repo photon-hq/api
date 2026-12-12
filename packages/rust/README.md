@@ -1,26 +1,19 @@
 # photonhq-api
 
-SDK-created clients (`Client::new` and the default `PhotonClientBuilder`) send
-`Photon-Version: 2026-07-01`. `DEFAULT_API_VERSION` and `SOURCE_SHA256`
-identify the build's date and source contract. Override the pin using
-`PhotonClientBuilder::static_headers`, its header provider, or per call with
-`client.with_request_options(RequestOptions::new().header("Photon-Version", ...))`.
-The service validates the date.
-
-`Client::with_client` and `PhotonClientBuilder::reqwest_client` keep your supplied
-reqwest client, including its headers, TLS and proxy settings. They add no default
-date. Set `Photon-Version` in that client or through the SDK's explicit header
-options; without one, the request uses the service's missing-header behavior.
-Per-call request options still win.
-
 Rust client for the Photon API, generated from the public OpenAPI contract.
 Requires Rust 1.88+. The Cargo package is `photonhq-api`; the library is
 `photon_ai_api`.
 
+Every release includes all non-retired API dates. To use a preview date,
+enable its dated feature. Preview entry points may break in a minor release.
+The release notes mark every preview break and name its API date.
+Removing a retired date's entry point is a breaking release: a minor below
+1.0, a major from 1.0.
+
 ## Installation
 
 ```sh
-cargo add photonhq-api
+cargo add photonhq-api --features v2026_07_01
 ```
 
 The client is async and runs on Tokio.
@@ -28,7 +21,8 @@ The client is async and runs on Tokio.
 ## Quickstart
 
 ```rust,no_run
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 async fn count_projects() -> Result<(), Box<dyn std::error::Error>> {
     let token = std::env::var("PHOTON_API_TOKEN")?;
@@ -78,13 +72,22 @@ in your application's own authentication flow, then supply the current token.
 
 ## Using the client
 
+Enable the feature `v2026_07_01` for that API date; no dated client is compiled by
+default. The dated client sends exactly one `Photon-Version`, replacing any
+client, per-call, or supplied reqwest value case-insensitively. The crate root
+provides shared types, not a client. Raw responses and errors expose the echoed
+date through `photon_version()`; `Error<E>::api_version_failure()` returns
+`Option<&ApiVersionError>` without requiring the operation type. It contains
+`code`, `requested`, and `supported_versions`; the `Http(ResponseValue<Bytes>)`
+origin carries the status, response headers, and echoed date.
+
 - Operations are methods on `Client` with snake-case names, for example
   `count_projects`. Path parameters are arguments; optional query parameters use
   a `...Params` builder (for example `CountProjectsParams`). A setter is named
   after its parameter, except that a name matching a standard trait method gets
   a trailing underscore, so `ListVoiceProfilesParams::default().default_(...)`
   sets the `default` parameter.
-- Models live in `photon_ai_api::types`.
+- Models live in `photon_ai_api::v2026_07_01::types`.
 - A file upload, such as `upload_attachment`, takes `&UploadFile`, built with
   `UploadFile::new(data, content_type)` and an optional `.filename(name)`. The
   method sends the `multipart/related` body the API takes (JSON that describes
@@ -102,10 +105,10 @@ in your application's own authentication flow, then supply the current token.
   take precedence.
 - For one call, `client.with_request_options(RequestOptions::new().header(name, value))`
   returns a client with the same connections, retry settings and credentials
-  whose requests also carry those headers. Each replaces the client's value for
-  the same name, including a supplied reqwest client's default headers; headers
-  set by the operation still take precedence. `BlockingClient` has no request
-  options.
+  whose requests also carry those headers. Except for `Photon-Version`, each
+  replaces the client's value for the same name, including a supplied reqwest
+  client's default headers; headers set by the operation still take precedence
+  for those names. `BlockingClient` has no request options.
 
 Serde checks required fields, primitive types, unions and constants, and a
 response that fails these checks returns `Error::Decode`. A nullable field the
@@ -142,7 +145,8 @@ drives the async client on its own current-thread Tokio runtime. Build and call
 it outside any async runtime (for example on a `std::thread`).
 
 ```rust,no_run
-use photon_ai_api::{BlockingClient, Credential, SecretString, DEFAULT_BASE_URL};
+use photon_ai_api::{Credential, SecretString, DEFAULT_BASE_URL};
+use photon_ai_api::v2026_07_01::BlockingClient;
 
 let client = BlockingClient::new(DEFAULT_BASE_URL)?
     .with_credential("accountServiceKey", Credential::Bearer(SecretString::from(token)));
@@ -170,6 +174,7 @@ a unit variant such as `Status400` for a status documented without a body.
 | `Protocol` | Malformed HTTP or decompression failure. |
 | `Redirect` | The redirect policy was exhausted. |
 | `Api(ResponseValue<E>)` | A documented error status, decoded into `E`, with status and headers. |
+| `ApiVersion` | The API reported an invalid or retired API date. Use `api_version_failure()` to inspect it independently of `E`. |
 | `UnexpectedStatus { status, headers, body, idempotency_key }` | An undocumented status; the raw body is kept. |
 | `Decode { status, headers, path, body, truncated, idempotency_key }` | A response body did not match its model. Error bodies are kept up to 64 KiB. |
 | `InterruptedBody` | The connection dropped while a streamed body was read. |
@@ -207,7 +212,8 @@ These apply to clients built with `PhotonClientBuilder`.
   exceeds `maximum_retry_after`, the client stops retrying and returns that
   response, which is then reported as an error for an error status.
 - `reqwest_client(reqwest::Client)` supplies your own HTTP client; the per-attempt
-  timeout and retry behavior still apply.
+  timeout and retry behavior still apply. This and `Client::with_client` keep the
+  supplied client's TLS, proxy settings, and other default headers.
 
 ## Base URL
 
@@ -255,23 +261,72 @@ Requests through a `reqwest::Client` you pass to `Client::with_client` carry
 its own headers and no SDK `User-Agent`.
 Nothing else is sent: no host name, user, path or environment value.
 
-## Webhooks
+## Dated events
 
-`verify_webhook` checks a webhook delivery's
-[Standard Webhooks](https://www.standardwebhooks.com/) signature with the
-destination's signing secret, a `WebhookSecret` checked once from its
-`whsec_...` value. Pass the body exactly as it arrived and the request's
-`http::HeaderMap`, as axum and hyper provide. It returns `Ok(())` when the
-delivery verified, and the body is the event, or a `WebhookVerificationError`
-when it does not verify: answer that with `400` and ignore the body.
-`WebhookSecret::new` returns `InvalidWebhookSecret` for a value that is not a
-signing secret, a misconfiguration rather than a bad delivery.
+For HTTP calls, the date feature is enough and does not compile the event
+models. Add `event-models` to use the dated `Event` and `event_models` types
+or parse webhook deliveries:
+
+```sh
+cargo add photonhq-api --features v2026_07_01,event-models
+```
 
 ```rust,no_run
 let secret = WebhookSecret::new(&webhook_secret)?;
-verify_webhook(&body, &headers, &secret)?;
-let event: serde_json::Value = serde_json::from_slice(&body)?;
+let event = v2026_07_01::parse_webhook(&body, &headers, &secret)?;
 ```
+
+Pass the original bytes for [Standard Webhooks](https://www.standardwebhooks.com/)
+verification. `parse_webhook` returns `WebhookError::Verification` for a bad
+signature and `WebhookError::Decode(EventDecodeError::VersionMismatch { .. })`
+for a different date. `parse_webhook_envelope` returns `EventDecodeError` directly.
+Root `verify_webhook` works without a date or event feature. During destination
+upgrades, it returns an envelope for routing to the right `parse_webhook_envelope`;
+it does not convert it.
+
+Known event data is decoded by generated Serde models or produces `EventDecodeError`.
+Additional fields don't prevent decoding. Schema refinements not represented in
+those models (such as regexes on plain strings) are not rechecked.
+`Event::Unknown { id, r#type, api_version, raw }` retains unfamiliar event types without decoding their data.
+
+For subscriptions, enable `events` alongside `v2026_07_01`.
+`events` includes `event-models`. The stream opens on first poll inside Tokio,
+using the client's credentials, API origin and pinned date. The default `rustls`
+feature selects TLS for both HTTP and WebSocket.
+
+```rust,no_run
+use futures_util::{StreamExt, pin_mut};
+use photon_ai_api::{EventStreamError, EventStreamItem};
+use photon_ai_api::v2026_07_01::{Client, SubscribeOptions};
+
+async fn read_events(client: &Client, project_id: String, start_seq: u64) -> Result<(), EventStreamError> {
+    let stream = client.subscribe_events(SubscribeOptions { project_id, start_seq });
+    pin_mut!(stream);
+    while let Some(item) = stream.next().await {
+        match item? {
+            EventStreamItem::Started { start_seq } => println!("Accepted cursor: {start_seq}"),
+            EventStreamItem::Delivery(delivery) => println!("Delivered: {}", delivery.seq),
+            EventStreamItem::Undecodable { seq, error } => eprintln!("Cannot decode {seq}: {error}"),
+            _ => {}
+        }
+    }
+    Ok(())
+}
+```
+
+Use `start_seq: 0` (also the default for `SubscribeOptions::new`) to start live.
+The first successful item is `Started`. Save its acknowledged `start_seq` as
+your initial cursor, before any delivery. Keep an existing positive cursor
+when resuming. Advance it after processing a `Delivery` or deliberately
+skipping an `Undecodable` item. Reconnect with your last saved cursor; never
+use `0` after a positive cursor. See [Cursors and replay](https://photon.codes/docs/beta/api-reference/websocket/cursors).
+
+The stream pauses reads when its bounded queue fills and does not reconnect.
+Dropping it closes the socket. Explicitly non-fatal command and reply notices do
+not interrupt read-only subscriptions. A terminal `Err(EventStreamError)` ends
+the stream: `ApiVersion` exposes the root `ApiVersionError` for invalid or
+retired versions, and `Rejected` includes the server's reason and retry delay
+when supplied.
 
 ## API reference
 
@@ -299,12 +354,12 @@ root:
 ```sh
 npm ci
 npm run regenerate:rust
-cargo test --locked -p photonhq-api
+cargo test --locked -p photonhq-api --all-features
 ```
 
-`npm run regenerate:rust` runs the pinned public Spargen generator through
-Cargo. CI regenerates the client from the committed contract and fails if the
-output differs from the committed files.
+`npm run regenerate:rust` runs the pinned Spargen generator through Cargo for
+each published date. The source repository compares the full generated tree
+before export.
 
 ## Support and security
 

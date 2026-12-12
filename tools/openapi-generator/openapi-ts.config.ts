@@ -12,9 +12,13 @@ const upperFirst = (value: string): string => `${value.charAt(0).toUpperCase()}$
 const operationName = (template: string) => (operationId: string): string =>
   template.replace("{{Name}}", upperFirst(operationId)).replace("{{name}}", operationId);
 const preserved = (template: string) => ({ case: "preserve" as const, name: operationName(template) });
+const version = process.env.PHOTON_SDK_DATE;
+if (version === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(version)) {
+  throw new Error("TypeScript generation requires PHOTON_SDK_DATE");
+}
 
 export default defineConfig({
-  input: "../../openapi/sdk.json",
+  input: `${process.env.PHOTON_SDK_INPUT_DIR ?? "../../openapi"}/sdk.json`,
   // readOnly/writeOnly are annotations in OpenAPI 3.1; the contract names
   // request and response shapes separately. Without this, Hey API derived
   // `<Component>Writable` request variants that drop readOnly properties.
@@ -25,7 +29,7 @@ export default defineConfig({
     patch: { input: prepareInput },
   },
   output: {
-    path: "../../packages/typescript/src/generated",
+    path: `../../packages/typescript/src/${version}/generated`,
     importFileExtension: ".js",
     tsConfigPath: "../../packages/typescript/tsconfig.json",
     // Only the operation ID casing reads this: keep `createM2MToken` rather

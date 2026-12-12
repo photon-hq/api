@@ -26,7 +26,7 @@ const schemaHelpers = new Set(['absent', 'narrowed', 'openEnum', 'openNumberEnum
 export function markPureSchemas(source) {
   const ast = ts.createSourceFile('schemas.ts', source, ts.ScriptTarget.Latest, true);
   const helpers = new Set(ast.statements.filter((statement) => ts.isImportDeclaration(statement) &&
-    ts.isStringLiteral(statement.moduleSpecifier) && statement.moduleSpecifier.text === '../validation.js' &&
+    ts.isStringLiteral(statement.moduleSpecifier) && ['../validation.js', '../../validation.js'].includes(statement.moduleSpecifier.text) &&
     !statement.importClause?.isTypeOnly && statement.importClause?.namedBindings &&
     ts.isNamedImports(statement.importClause.namedBindings))
     .flatMap((statement) => [...statement.importClause.namedBindings.elements])
@@ -155,7 +155,10 @@ export function boundZodTypes(source, typesSource) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const base = new URL('../../packages/typescript/src/generated/', import.meta.url);
+  const version = process.env.PHOTON_SDK_DATE;
+  assert.match(version ?? '', /^\d{4}-\d{2}-\d{2}$/, 'TypeScript generation requires PHOTON_SDK_DATE');
+  const directory = process.argv.includes('--events') ? 'event-models' : 'generated';
+  const base = new URL(`../../packages/typescript/src/${version}/${directory}/`, import.meta.url);
   const zodPath = new URL('zod.gen.ts', base);
   const result = boundZodTypes(
     await readFile(zodPath, 'utf8'),

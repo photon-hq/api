@@ -14,6 +14,7 @@ import {
 } from "./naming.js";
 import { addUnknownPlatformMembers } from "./prepare-sdk.js";
 import { validateSdkConfig, type NamingWaiver } from "./sdk-config.js";
+import { documentApiDate, sdkDirectory } from "./sdk-paths.js";
 import { assert, contractPath as configuredContractPath, isObject, repositoryRoot, sdkPackages, type JsonObject } from "./shared.js";
 
 /**
@@ -38,14 +39,16 @@ const LANGUAGES = ["typescript", "python", "rust"] as const;
 type Language = (typeof LANGUAGES)[number];
 
 export function sdkNamingViolations(language: Language, contract: JsonObject, root = repositoryRoot, contractPath?: string): NamingViolation[] {
+  const date = documentApiDate(contract);
+  const directory = sdkDirectory(language, date);
   const read = (path: string): string => readFileSync(resolve(root, path), "utf8");
   if (language === "typescript") {
     return checkTypeScriptNaming(contract, ["types.gen.ts", "zod.gen.ts"].map((name) => {
-      const file = `packages/typescript/src/generated/${name}`;
+      const file = `${directory}/generated/${name}`;
       return { file, text: read(file) };
     }));
   }
-  if (language === "rust") return checkRustNaming(contract, read("packages/rust/src/generated.rs"));
+  if (language === "rust") return checkRustNaming(contract, read(`${directory}/generated.rs`), `${directory}/generated.rs`);
   // Python classes are mapped to their source pointers by the generator's own
   // parser (tools/python-codegen/check_naming.py).
   const scratch = mkdtempSync(join(tmpdir(), "photon-python-naming-"));
@@ -55,7 +58,7 @@ export function sdkNamingViolations(language: Language, contract: JsonObject, ro
     const result = spawnSync(python, [
       "tools/python-codegen/check_naming.py",
       "--contract", contractPath ?? resolve(root, configuredContractPath(root)),
-      "--sdk", "openapi/sdk.json",
+      "--sdk", `openapi/versions/${date}/sdk.json`,
       "--json", output,
       "--limit", "0",
     ], { cwd: root, stdio: ["ignore", "inherit", "inherit"] });

@@ -79,7 +79,7 @@ attempt and has no upper cap.
 
 <CodeGroup>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const apiKey = process.env.PHOTON_API_KEY;
 const organizationId = process.env.PHOTON_ORGANIZATION_ID;
@@ -104,8 +104,8 @@ console.log(result.count);
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import CountProjectsInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import CountProjectsInput
 
 api_key = os.environ["PHOTON_API_KEY"]
 organization_id = os.environ["PHOTON_ORGANIZATION_ID"]
@@ -125,7 +125,8 @@ with Photon(
 ```rust Rust
 use std::time::Duration;
 
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::{Credential, SecretString};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -159,7 +160,8 @@ import (
 	"os"
 	"time"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 func main() {
@@ -170,9 +172,9 @@ func main() {
 	}
 
 	client := photonapi.NewClient(
-		photonapi.WithAPIKey(apiKey),
-		photonapi.WithMaxRetries(1),
-		photonapi.WithMaxRetryAfter(5*time.Second),
+		photon.WithAPIKey(apiKey),
+		photon.WithMaxRetries(1),
+		photon.WithMaxRetryAfter(5*time.Second),
 	)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -206,7 +208,8 @@ sent, counting the first: `ApiError` for an error status, and `TransportError`
 for a network failure or timeout.
 
 ```typescript
-import { ApiError, Photon, TransportError } from "@photon-ai/api";
+import { ApiError, TransportError } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const apiKey = process.env.PHOTON_API_KEY;
 const organizationId = process.env.PHOTON_ORGANIZATION_ID;

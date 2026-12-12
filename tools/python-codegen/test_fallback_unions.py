@@ -65,6 +65,44 @@ class FallbackUnionTest(unittest.TestCase):
         }
         self.assertEqual(fallback_unions(document), ["User"])
 
+    def test_reads_the_fallback_from_x_photon_union_before_x_photon_extension(self):
+        def ref(name):
+            return {"$ref": f"#/components/schemas/{name}"}
+
+        union = {"discriminator": "platform", "unknown": "#/components/schemas/UnknownUser"}
+        document = {
+            "components": {
+                "schemas": {
+                    "User": {
+                        "anyOf": [ref("SmsUser"), ref("UnknownUser")],
+                        "x-photon-union": union,
+                    },
+                    "UserInput": {"anyOf": [ref("SmsUser")], "x-photon-union": union},
+                    # x-photon-union wins: its fallback is not the last member here.
+                    "Both": {
+                        "anyOf": [ref("SmsUser"), ref("UnknownUser")],
+                        "x-photon-union": {
+                            "discriminator": "platform",
+                            "unknown": "#/$defs/SmsUser",
+                        },
+                        "x-photon-extension": {
+                            "discriminator": "platform",
+                            "fallback": "#/$defs/UnknownUser",
+                        },
+                    },
+                    # x-photon-union's member is `unknown`, not `fallback`.
+                    "Misnamed": {
+                        "anyOf": [ref("SmsUser"), ref("UnknownUser")],
+                        "x-photon-union": {
+                            "discriminator": "platform",
+                            "fallback": "#/$defs/UnknownUser",
+                        },
+                    },
+                }
+            }
+        }
+        self.assertEqual(fallback_unions(document), ["User"])
+
     def test_a_known_platform_stays_its_member_when_it_gains_a_member_the_fallback_declares(self):
         value = {"platform": "sms", "id": "u1"}
         # Smart mode prefers the member that sets more fields: here the fallback.

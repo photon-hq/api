@@ -33,7 +33,7 @@ client.Projects.ListDeveloperTraces(ctx context.Context, params *ListDeveloperTr
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
@@ -52,8 +52,8 @@ const result = await photon.projects.listDeveloperTraces({
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import ListDeveloperTracesInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import ListDeveloperTracesInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.projects.list_developer_traces(
@@ -70,7 +70,8 @@ result = photon.projects.list_developer_traces(
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -93,11 +94,12 @@ import (
 	"context"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.ListDeveloperTraces(ctx, &photonapi.ListDeveloperTracesParams{
 	ProjectID: "projectId",
 	From: "2026-01-01T00:00:00Z",
@@ -219,7 +221,7 @@ The nextPageToken of the previous page, to read the page after it. Leave it out 
 
 **`200`** A bounded page of Developer trace summaries. ListDeveloperTracesResponse
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="nextPageToken" type={"string"}>
 Opaque token for the next page: send it as pageToken. Left out on the last page.
@@ -231,5 +233,5 @@ Opaque token for the next page: send it as pageToken. Left out on the last page.
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

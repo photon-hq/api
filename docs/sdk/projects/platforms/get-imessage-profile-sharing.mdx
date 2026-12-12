@@ -1,0 +1,134 @@
+---
+title: "Get iMessage profile sharing"
+icon: arrow-down-left
+description: "Get iMessage profile sharing: getImessageProfileSharing in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/projects/{projectId}/platforms/imessage/profile-sharing`
+
+Reads whether the project's dedicated lines share their iMessage contact profile automatically. Off until set. Requires platforms:read bound to the path project.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.platforms.getImessageProfileSharing(input: GetImessageProfileSharingInput, options?: RequestOptions): Promise<GetImessageProfileSharingOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.platforms.get_imessage_profile_sharing(input: GetImessageProfileSharingInput, *, options: RequestOptions | None = None) -> models.ImessageProfileSharing
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_imessage_profile_sharing(project_id: String).await -> Result<ResponseValue<types::ImessageProfileSharing>, Error<GetImessageProfileSharingError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Platforms.GetImessageProfileSharing(ctx context.Context, params *GetImessageProfileSharingParams, opts ...RequestOption) (*ImessageProfileSharing, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.platforms.getImessageProfileSharing({
+  path: {
+    projectId: "projectId",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import GetImessageProfileSharingInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.platforms.get_imessage_profile_sharing(
+    GetImessageProfileSharingInput.model_validate({
+        "path": {
+            "projectId": "projectId",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_imessage_profile_sharing("projectId".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.Platforms.GetImessageProfileSharing(ctx, &photonapi.GetImessageProfileSharingParams{
+	ProjectID: "projectId",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "automatic": true
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
+</ParamField>
+
+
+## Returns
+
+**`200`** The project's automatic sharing setting. ImessageProfileSharing
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="automatic" type={"boolean"} required>
+Whether the project's dedicated lines share their iMessage contact profile automatically. Lines in `none` mode and shared lines never share.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

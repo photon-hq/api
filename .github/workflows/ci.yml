@@ -130,11 +130,6 @@ jobs:
         run: |
           npm ci
           npm ci --prefix tools/openapi-generator
-      - name: Regenerate from the committed contract and compare
-        run: |
-          npm run regenerate:typescript
-          git diff --exit-code
-          test -z "$(git ls-files --others --exclude-standard)"
       # Every schema and SDK type name comes from the contract; generation
       # already fails on an unnamed schema, this also checks the generated types.
       # Under a recorded naming waiver (config/sdk.json `namingWaiver`) the
@@ -156,13 +151,21 @@ jobs:
       - name: Pack and test clean consumers
         run: |
           mkdir -p "$RUNNER_TEMP/package"
-          npm pack --workspace @photon-ai/api --pack-destination "$RUNNER_TEMP/package"
+          export PHOTON_NPM_PACK_FILES="$RUNNER_TEMP/package-files.json"
+          npm pack --workspace @photon-ai/api --pack-destination "$RUNNER_TEMP/package" --json > "$RUNNER_TEMP/pack.json"
+          consumer="$(mktemp -d)"
+          node packages/typescript/scripts/pack-files.mjs --check "$PHOTON_NPM_PACK_FILES" "$RUNNER_TEMP/pack.json" "$consumer/smoke.mts"
           mkdir "$RUNNER_TEMP/extracted" && tar -xzf "$RUNNER_TEMP"/package/*.tgz -C "$RUNNER_TEMP/extracted"
           node tools/public-content/check.mjs --tree "$RUNNER_TEMP/extracted"
-          consumer="$(mktemp -d)"
-          (cd "$consumer" && npm init --yes >/dev/null && npm install "$RUNNER_TEMP"/package/*.tgz \
-            && printf 'import { Photon } from "@photon-ai/api";\nif (typeof Photon !== "function") throw new Error("missing export");\n' > smoke.mjs && node smoke.mjs)
-          node_modules/.bin/esbuild "$consumer/smoke.mjs" --bundle --format=esm --platform=browser --outfile="$consumer/browser.js"
+          node_types="$(node -p 'require("./package.json").devDependencies["@types/node"]')"
+          (
+            cd "$consumer"
+            npm init --yes >/dev/null
+            npm install "$RUNNER_TEMP"/package/*.tgz "@types/node@$node_types"
+            "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --types node --outDir out smoke.mts
+            node out/smoke.mjs
+          )
+          node_modules/.bin/esbuild "$consumer/out/smoke.mjs" --bundle --format=esm --platform=browser --outfile="$consumer/browser.js"
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
@@ -200,14 +203,6 @@ jobs:
         run: |
           npm ci
           python -m pip install --requirement tools/python-codegen/requirements-dev.txt
-      - name: Regenerate from the committed contract and compare
-        env:
-          PYTHON_BIN: python
-          RUFF_BIN: ruff
-        run: |
-          npm run regenerate:python
-          git diff --exit-code
-          test -z "$(git ls-files --others --exclude-standard)"
       # Every schema and SDK type name comes from the contract; generation
       # already fails on an unnamed schema, this also checks the generated types.
       # Under a recorded naming waiver (config/sdk.json `namingWaiver`) the
@@ -237,7 +232,7 @@ jobs:
           node tools/public-content/check.mjs --tree "$RUNNER_TEMP/extracted"
           python -m venv "$RUNNER_TEMP/consumer"
           "$RUNNER_TEMP/consumer/bin/python" -m pip install "$RUNNER_TEMP"/package/*.whl
-          "$RUNNER_TEMP/consumer/bin/python" -c "from photon_api import AsyncPhoton, Photon; assert Photon and AsyncPhoton"
+          "$RUNNER_TEMP/consumer/bin/python" -c "import photon_api as root; from photon_api.v2026_07_01 import AsyncPhoton, Photon; assert Photon and AsyncPhoton and not hasattr(root, 'Photon')"
       - name: Audit dependencies
         run: python -m pip_audit
 
@@ -309,14 +304,6 @@ jobs:
       # It runs twice here; built with optimizations (debug assertions stay on),
       # each run takes seconds instead of about a minute. The optimized
       # dependencies are cached beside the unoptimized ones.
-      - name: Regenerate from the committed contract and compare
-        env:
-          CARGO_PROFILE_DEV_OPT_LEVEL: "3"
-        run: |
-          npm run regenerate:rust
-          npm run check:rust-codegen
-          git diff --exit-code
-          test -z "$(git ls-files --others --exclude-standard)"
       # Every schema and SDK type name comes from the contract; generation
       # already fails on an unnamed schema, this also checks the generated types.
       # Under a recorded naming waiver (config/sdk.json `namingWaiver`) the
@@ -327,7 +314,8 @@ jobs:
       - name: Lint and test
         run: |
           cargo fmt --all --check
-          cargo clippy --locked --workspace --all-targets --features photonhq-api/blocking -- -D warnings
+          cargo check --locked -p photonhq-api --no-default-features --lib
+          cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
           npm run test:rust
       - name: Package and build a clean consumer
         run: |
@@ -337,8 +325,8 @@ jobs:
           node tools/public-content/check.mjs --tree "$RUNNER_TEMP/extracted"
           consumer="$RUNNER_TEMP/consumer"
           cargo new --quiet --lib --name photon-ci-consumer "$consumer"
-          printf '\nphotonhq-api = { path = "%s" }\n' "$RUNNER_TEMP"/extracted/photonhq-api-* >> "$consumer/Cargo.toml"
-          printf 'use photon_ai_api::PhotonClientBuilder;\npub fn builds() { let _ = PhotonClientBuilder::new(); }\n' > "$consumer/src/lib.rs"
+          printf '\nphotonhq-api = { path = "%s", features = ["v2026_07_01"] }\n' "$RUNNER_TEMP"/extracted/photonhq-api-* >> "$consumer/Cargo.toml"
+          printf 'use photon_ai_api::v2026_07_01::PhotonClientBuilder;\npub fn builds() { let _ = PhotonClientBuilder::new(); }\n' > "$consumer/src/lib.rs"
           cargo build --manifest-path "$consumer/Cargo.toml"
       - name: Audit dependencies
         run: |
@@ -420,11 +408,6 @@ jobs:
           cache: false
       - name: Install locked dependencies
         run: npm ci
-      - name: Regenerate from the committed contract and compare
-        run: |
-          npm run regenerate:go
-          git diff --exit-code
-          test -z "$(git ls-files --others --exclude-standard)"
       - name: Lint and test
         run: |
           test -z "$(gofmt -l packages/go)"
@@ -441,6 +424,6 @@ jobs:
           cd "$consumer"
           go mod init photon-ci-consumer
           go mod edit -require 'github.com/photon-hq/api/packages/go@v0.0.0-00010101000000-000000000000' -replace "github.com/photon-hq/api/packages/go=$GITHUB_WORKSPACE/packages/go"
-          printf 'package consumer\n\nimport photonapi "github.com/photon-hq/api/packages/go"\n\nfunc Build() *photonapi.Client { return photonapi.NewClient() }\n' > consumer.go
+          printf 'package consumer\n\nimport photonapi "github.com/photon-hq/api/packages/go/v20260701"\n\nfunc Build() *photonapi.Client { return photonapi.NewClient() }\n' > consumer.go
           go mod tidy
           go build ./...

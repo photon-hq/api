@@ -13,7 +13,7 @@ const NODE = `photon-api-ts/${version} (${process.platform}; ${process.arch}) no
 
 async function sentUserAgent(options: TransportOptions, init?: RequestInit): Promise<string | null> {
   let sent: string | null = null;
-  const fetch = createPhotonFetch({
+  const fetch = createPhotonFetch("2030-01-01", {
     retry: false,
     fetch: async (input, requestInit) => {
       sent = new Request(input, requestInit).headers.get("user-agent");

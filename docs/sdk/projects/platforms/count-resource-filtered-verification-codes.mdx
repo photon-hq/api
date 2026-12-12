@@ -33,7 +33,7 @@ client.Projects.Platforms.CountResourceFilteredVerificationCodes(ctx context.Con
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
@@ -49,8 +49,8 @@ const result = await photon.projects.platforms.countResourceFilteredVerification
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import CountResourceFilteredVerificationCodesInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import CountResourceFilteredVerificationCodesInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.projects.platforms.count_resource_filtered_verification_codes(
@@ -64,7 +64,8 @@ result = photon.projects.platforms.count_resource_filtered_verification_codes(
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -82,11 +83,12 @@ import (
 	"context"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.Platforms.CountResourceFilteredVerificationCodes(ctx, &photonapi.CountResourceFilteredVerificationCodesParams{
 	ProjectID: "projectId",
 	ResourceID: "resourceId",

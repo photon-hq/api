@@ -1,15 +1,15 @@
 # Photon API
 
-The public OpenAPI contract of the Photon API, a Postman collection generated
-from it, and TypeScript, Python, Rust and Go clients generated from the same
-contract.
+The dated OpenAPI contracts of the Photon API, one package per SDK language,
+and a Postman collection for the documentation date. Choose a dated SDK
+entry point to select its types and the date it sends.
 
 | Language | Package | Install | Documentation |
 | --- | --- | --- | --- |
 | TypeScript / JavaScript | [`@photon-ai/api`](https://www.npmjs.com/package/@photon-ai/api) | `npm install @photon-ai/api` | [packages/typescript](packages/typescript/README.md) |
 | Python | [`photonhq-api`](https://pypi.org/project/photonhq-api/) | `pip install photonhq-api` | [packages/python](packages/python/README.md) |
-| Rust | [`photonhq-api`](https://crates.io/crates/photonhq-api) | `cargo add photonhq-api` | [packages/rust](packages/rust/README.md) |
-| Go | [`github.com/photon-hq/api/packages/go`](https://pkg.go.dev/github.com/photon-hq/api/packages/go) | `go get github.com/photon-hq/api/packages/go` | [packages/go](packages/go/README.md) |
+| Rust | [`photonhq-api`](https://crates.io/crates/photonhq-api) | `cargo add photonhq-api --features v2026_07_01` | [packages/rust](packages/rust/README.md) |
+| Go | [`github.com/photon-hq/api/packages/go`](https://pkg.go.dev/github.com/photon-hq/api/packages/go) | `go get github.com/photon-hq/api/packages/go/v20260701` | [packages/go](packages/go/README.md) |
 
 | File | Contents |
 | --- | --- |
@@ -51,11 +51,17 @@ dashboard and documentation to create credentials.
 
 ## Versioning
 
+Every SDK release includes all non-retired API dates: preview, latest, and
+maintain. Preview dates ship in ordinary releases; their entry points may have
+breaking changes in a minor release. The release notes mark every preview
+break and name its API date. Removing a retired date's entry point is a
+breaking release: a minor below 1.0, a major from 1.0.
+
 The three packages share one version and are released together: every release
 publishes `@photon-ai/api`, `photonhq-api` and `photonhq-api` at the same
 version, even when one of them has no changes. Releases follow semantic
-versioning, starting at 0.1.0; before 1.0, breaking changes increase the minor
-version. Each release is tagged `v<version>` and its changes are listed in
+versioning, starting at 0.1.0; before 1.0, features and breaking changes bump
+the minor version. Each release is tagged `v<version>` and its changes are listed in
 [CHANGELOG.md](CHANGELOG.md). A release's GitHub page carries the exact files
 published to npm, PyPI and crates.io, with their SHA-256s and GitHub build
 attestations (`gh attestation verify FILE --repo photon-hq/api`).
@@ -75,9 +81,11 @@ python -m pip install -e packages/python
 npm test
 ```
 
-`npm run regenerate:typescript`, `regenerate:python` and `regenerate:rust`
-regenerate one client. CI regenerates each client and the collection from the
-committed contract and fails if the output differs from the committed files.
+`npm run regenerate:typescript`, `regenerate:python`, `regenerate:rust`, and
+`regenerate:go` rebuild one package across its published dates. Each date's
+input is in `openapi/versions/`. Reproduction of the exported SDKs is checked
+at the source before export; this repository verifies provenance and tests the
+published tree.
 
 ## Support and security
 

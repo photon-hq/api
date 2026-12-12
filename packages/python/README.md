@@ -1,13 +1,17 @@
 # photonhq-api
 
-This build sends `Photon-Version: 2026-07-01`. `DEFAULT_API_VERSION` and
-`SOURCE_SHA256` identify its date and source contract. Set `Photon-Version` in
-the client's `headers` or a call's `options={"headers": {...}}` to override the
-pin.
-The override wins case-insensitively; the service validates the date.
-
 Synchronous and asynchronous Python client for the Photon API, generated from the
 public OpenAPI contract. Requires Python 3.11+ and imports as `photon_api`.
+One wheel installs the supported API dates as separate modules. The examples
+use `photon_api.v2026_07_01`; its `API_VERSION` and `SOURCE_SHA256`
+identify the API date and source contract. `photon_api.SDK_VERSION` is
+the installed package version, independent of the API date.
+
+Every release includes all non-retired API dates. To use a preview date,
+import its dated module. Preview entry points may break in a minor release.
+The release notes mark every preview break and name its API date.
+Removing a retired date's entry point is a breaking release: a minor below
+1.0, a major from 1.0.
 
 ## Installation
 
@@ -20,8 +24,8 @@ pip install photonhq-api
 ```python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import CountProjectsInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import CountProjectsInput
 
 token = os.environ["PHOTON_API_TOKEN"]
 request = CountProjectsInput.model_validate(
@@ -61,12 +65,12 @@ in your application's own authentication flow, then supply the current token.
 every attempt, including retries, so it can return a freshly refreshed token.
 For `AsyncPhoton` the callable may be async; for `Photon` it must be synchronous.
 
-## Using the client
+## Making requests
 
 ```python
 import asyncio
 
-from photon_api import AsyncPhoton
+from photon_api.v2026_07_01 import AsyncPhoton
 
 
 async def main() -> None:
@@ -82,7 +86,7 @@ asyncio.run(main())
 - Operations are grouped into namespaces that follow the API paths, for example
   `photon.organizations.projects.count`. Namespaces and methods are snake_case,
   as in `photon.projects.agent_profile.get`. Each method takes one input model from
-  `photon_api.rpc_generated` (for example `CountProjectsInput`) with
+  `photon_api.v2026_07_01.rpc_generated` (for example `CountProjectsInput`) with
   `path`, `query`, `body` and header members as the operation declares.
 - A file upload, such as `photon.projects.upload_attachment`, takes an
   `UploadFile(data=..., content_type=..., filename=...)` from `photon_api`
@@ -96,9 +100,13 @@ asyncio.run(main())
 - Every method also takes a keyword-only `options`, a `RequestOptions`
   dictionary, for one call: its `headers` replace the client's value for the
   same header names, and a header member of the input still takes precedence.
+  The dated module's `Photon-Version` always wins: it replaces any value from
+  `headers`, `options`, the input or an injected HTTPX client, regardless of
+  case, on every attempt.
 - The normal facade returns the response model. `photon.raw` has the same methods
-  and returns a `RawResponse` with `data`, `status`, `headers` and `request_id`
-  (the `x-request-id` response header when present).
+  and returns a `RawResponse` with `data`, `status`, `headers`, `request_id`
+  and `photon_version`. The last two come from the `x-request-id` and
+  `Photon-Version` response headers when present, or are `None`.
 - Close the client to release connections: use `with` / `async with`, or call
   `close()` / `await close()`. A client you pass in with `client=` is not closed
   for you.
@@ -135,20 +143,30 @@ is supported; use `model_dump(mode="json", by_alias=True, exclude_unset=True)`.
 
 ## Errors
 
-All errors extend `PhotonError`, which carries `operation_id`, `request_id` and
-`idempotency_key` when known.
+Import error classes from `photon_api`; they are the same for every
+dated client. All errors extend `PhotonError`, which carries `operation_id`,
+`request_id` and `idempotency_key` when known. `photon_version` is the echoed
+`Photon-Version` response header, or `None` when not echoed, regardless of the
+date sent. `InvalidApiVersionError` and `ApiVersionRetiredError` are
+`ApiVersionError` subclasses, not `ApiError`. They expose `code`, `requested`,
+and `supported_versions`. When `error.origin.kind == "http"`,
+`error.origin.error` is the full `ApiError` and is also the exception's cause.
+The version error exposes the same request ID and echoed `photon_version`.
 
 | Class | Raised when | Attributes |
 | --- | --- | --- |
-| `ApiError` | The API returns a non-success status. The message is the problem `detail` when present. | `status`, `headers`, `body` (parsed JSON, or `None`), `raw_body`, `operation_id`, `request_id`, `idempotency_key` |
+| `ApiError` | The API returns a non-success status other than a version rejection. The message is the problem `detail` when present. | `status` (an integer), `headers`, `body` (parsed JSON, or `None`), `raw_body`, `operation_id`, `request_id`, `idempotency_key` |
 | `ResponseValidationError` | A successful response has an undocumented status, is not empty when it should be, or cannot be parsed as the JSON the operation returns, or, with `strict_response_validation=True`, does not match its model. | `status`, `raw_body`, `operation_id`, `request_id`, `idempotency_key` |
 | `TransportError` | The request failed at the HTTP layer (connection error, timeout) on the last attempt. | `operation_id`, `idempotency_key`; the `httpx` error is in `__cause__` |
 
 ```python
-from photon_api import ApiError
+from photon_api import ApiError, ApiVersionError
 
 try:
     photon.organizations.projects.count(request)
+except ApiVersionError as error:
+    print(error.code, error.requested, error.supported_versions)
+    raise
 except ApiError as error:
     print(error.status, error.request_id, error.body)
     raise
@@ -227,23 +245,76 @@ An empty value adds nothing. A `User-Agent` in `headers` or in a call's
 pass as `client`, other than HTTPX's default. Nothing else is sent: no host name, user, path or
 environment value.
 
-## Webhooks
-
-`verify_webhook` checks a webhook delivery's
-[Standard Webhooks](https://www.standardwebhooks.com/) signature with the
-destination's signing secret (`whsec_...`). Pass the body exactly as it arrived,
-before anything parses it. When it returns, the delivery verified and the body
-is the event. It raises `WebhookVerificationError` when the delivery does not
-verify: answer that with `400` and ignore the body.
+## Dated events
 
 ```python
-import json
+from photon_api.v2026_07_01 import UnknownEvent, parse_webhook
 
-from photon_api import verify_webhook
-
-verify_webhook(body, headers, secret=webhook_secret)
-event = json.loads(body)
+event = parse_webhook(body, headers, secret=webhook_secret)
+if isinstance(event, UnknownEvent):
+    handle_unknown(event.raw)
 ```
+
+Pass the original request bytes for [Standard Webhooks](https://www.standardwebhooks.com/)
+verification. Bad signatures raise `WebhookVerificationError`; the wrong API date
+raises `EventDecodeError` with `kind == "versionMismatch"` and the expected and
+actual dates in `failure`. During an upgrade, use root `verify_webhook`
+and route its envelope by `api_version` to the dated `parse_webhook_envelope`.
+The SDK does not convert events between dates.
+
+Known `data` is decoded by generated Pydantic models or raises `EventDecodeError`.
+Additional fields don't prevent decoding. The SDK does not run a second schema
+validator or enforce producer refinements absent from the Pydantic model.
+Unknown event types pass through with their original JSON in `raw`.
+
+Install `photonhq-api[events]` to use `AsyncPhoton.events.subscribe`. It uses
+the client's credentials, API origin and import date. It yields
+`EventStreamItem[Event]`: one `Started` with the server's acknowledged `start_seq`,
+then `Delivery` or `Undecodable` items. A delivery with a valid `seq` but an
+invalid payload, envelope or API date yields `Undecodable(seq, error)` with an
+`EventDecodeError`; it does not end the stream.
+
+Use `start_seq=0` to start at the current tail, or a saved positive cursor to
+resume after it. Save `Started.start_seq` as your initial cursor before
+processing any delivery. Keep an existing positive cursor when resuming.
+Advance it after processing a delivery or deliberately skipping an undecodable
+one. To retry an undecodable delivery instead, stop without advancing past it.
+
+```python
+from contextlib import aclosing
+
+from photon_api import Delivery, Started, Undecodable
+from photon_api.v2026_07_01 import AsyncPhoton, SubscribeOptions
+
+options = SubscribeOptions(project_id=project_id, start_seq=load_cursor())
+async with AsyncPhoton(headers={"Authorization": f"Bearer {project_key}"}) as photon:
+    async with aclosing(photon.events.subscribe(options)) as events:
+        async for item in events:
+            match item:
+                case Started(start_seq):
+                    if options.start_seq == 0:
+                        save_cursor(start_seq)
+                case Delivery(event, seq):
+                    await handle_event(event)
+                    save_cursor(seq)
+                case Undecodable(seq, error):
+                    await record_skipped_delivery(seq, error)
+                    save_cursor(seq)
+```
+
+The SDK does not reconnect automatically. Resubscribe with the same dated
+client and saved cursor; never go back to `0` once it is positive. Duplicates
+are possible; reconnecting with `0` selects a new tail and can miss intervening
+events. See [Cursors and replay](https://photon.codes/docs/beta/api-reference/websocket/cursors).
+Use `aclosing` to release the socket on early exit.
+
+An overflowing `queue_limit` (default 128) raises `EventStreamError` with
+`kind == "queueFull"`. Explicitly non-fatal command and reply notices do not
+interrupt read-only subscriptions. Terminal server rejections expose
+`failure.code`, `failure.retryable`, and optional `failure.reason` and
+`failure.retry_after_ms` when `failure.kind == "rejected"`. Use `retryable`
+and any supplied delay when deciding whether to resubscribe. Unknown or
+retired API dates still raise `InvalidApiVersionError` or `ApiVersionRetiredError`.
 
 ## API reference
 

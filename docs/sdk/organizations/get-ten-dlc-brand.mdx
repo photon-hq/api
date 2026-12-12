@@ -4,9 +4,9 @@ icon: arrow-down-left
 description: "Get a redacted brand: getTenDlcBrand in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
-Returns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration.
+Returns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organizationId for the organization that owns the registration.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -33,7 +33,7 @@ client.Organizations.GetTenDlcBrand(ctx context.Context, params *GetTenDlcBrandP
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
@@ -41,7 +41,7 @@ const photon = new Photon({
 const result = await photon.organizations.getTenDlcBrand({
   path: {
     brandId: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
-    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
   },
 });
 ```
@@ -49,22 +49,23 @@ const result = await photon.organizations.getTenDlcBrand({
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import GetTenDlcBrandInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import GetTenDlcBrandInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.get_ten_dlc_brand(
     GetTenDlcBrandInput.model_validate({
         "path": {
             "brandId": "pho_brd_2za900adtv99n9p9z9u9z00i1z",
-            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
         },
     })
 )
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -85,11 +86,12 @@ import (
 	"context"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.GetTenDlcBrand(ctx, &photonapi.GetTenDlcBrandParams{
 	BrandID: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
 	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
@@ -174,7 +176,7 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 The brand registration the request applies to.
 </ParamField>
 
-<ParamField path="organization_id" type={"string"} required>
+<ParamField path="organizationId" type={"string"} required>
 The organization that owns the brand registration.
 </ParamField>
 
@@ -183,7 +185,7 @@ The organization that owns the brand registration.
 
 **`200`** The redacted brand. TenDlcBrand
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="capabilities" type={"TenDlcBrandCapabilities"} required>
 
@@ -227,5 +229,5 @@ Why the registration was not accepted, while the brand is action_required becaus
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

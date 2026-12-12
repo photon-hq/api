@@ -7,12 +7,13 @@ use std::{
 use anyhow::{Context, Result, bail, ensure};
 use spargen::{Build, CargoIntegration, Code, Diagnostic, Outcome, Report, Severity, Spec};
 
+mod events;
 mod file_upload;
 mod idempotency;
+mod layout;
 mod share_models;
 
 const SPEC_PATH: &str = "openapi/sdk.json";
-const OUTPUT_PATH: &str = "packages/rust/src/generated.rs";
 
 fn repository_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -113,9 +114,9 @@ struct SpargenInput {
 }
 
 impl SpargenInput {
-    fn prepare() -> Result<Self> {
+    fn prepare(source: &std::path::Path) -> Result<Self> {
         let mut document: serde_json::Value = serde_json::from_str(
-            &fs::read_to_string(SPEC_PATH).context("failed to read the SDK input")?,
+            &fs::read_to_string(source).with_context(|| format!("read {}", source.display()))?,
         )
         .context("the SDK input is not JSON")?;
         let idempotent_ops = idempotency::operations(&document)?;
@@ -222,8 +223,8 @@ fn wrap_assemble_backend(source: &str) -> Result<String> {
 /// Generate the Rust client and post-process it in the scratch directory, and
 /// return its source. Nothing is written to the committed client here, so a
 /// step that fails leaves it unchanged.
-fn generate() -> Result<(Report, String)> {
-    let input = SpargenInput::prepare()?;
+fn generate(spec: &std::path::Path) -> Result<(Report, String, String)> {
+    let input = SpargenInput::prepare(spec)?;
     let output = input.scratch.0.join("generated.rs");
     let output_path = output
         .to_str()
@@ -240,7 +241,7 @@ fn generate() -> Result<(Report, String)> {
     );
     let source = source.replace(
         native_constructor,
-        "Self::with_client(crate::client::build_default_client(reqwest::Client::builder()).map_err(crate::Error::request_construction)?, base_url)",
+        "Self::with_client(photon_sdk_core::__sdk::build_default_client(reqwest::Client::builder()).map_err(photon_sdk_core::Error::request_construction)?, base_url)",
     );
     let source = file_upload::rewrite(&source, &input.uploads)?;
     let source = idempotency::rewrite(&source, &input.idempotent_ops)?;
@@ -255,7 +256,8 @@ fn generate() -> Result<(Report, String)> {
         stats.shared_headers,
         stats.headers
     );
-    Ok((report, source))
+    let (dated, runtime) = layout::split_runtime(&source)?;
+    Ok((report, dated, runtime))
 }
 
 fn main() -> Result<()> {
@@ -266,16 +268,32 @@ fn main() -> Result<()> {
     };
 
     env::set_current_dir(repository_root()).context("failed to enter repository root")?;
-    let (report, source) = generate()?;
-    if check_only {
-        let committed = fs::read(OUTPUT_PATH).context("failed to read committed Rust client")?;
-        ensure!(
-            committed == source.as_bytes(),
-            "{OUTPUT_PATH} is out of date; run `npm run generate:rust`"
-        );
-    } else {
-        fs::write(OUTPUT_PATH, source).context("failed to write the Rust client")?;
+    let (date, directory) = layout::dated_output()?;
+    let input = PathBuf::from(
+        env::var_os("PHOTON_SDK_INPUT_DIR")
+            .context("Rust generation requires PHOTON_SDK_INPUT_DIR")?,
+    );
+    ensure!(input.is_absolute(), "PHOTON_SDK_INPUT_DIR must be absolute");
+    let runtime_path = PathBuf::from(
+        env::var_os("PHOTON_RUST_RUNTIME")
+            .context("Rust generation requires PHOTON_RUST_RUNTIME")?,
+    );
+    let (report, source, runtime) = generate(&input.join("sdk.json"))?;
+    let (source, mut module) = layout::dated_client(source, &date)?;
+    if !check_only {
+        fs::create_dir_all(&directory)?;
     }
+    if let Some(event_spec) = env::var_os("PHOTON_SDK_EVENT_SPEC").filter(|value| !value.is_empty())
+    {
+        events::write_models(&PathBuf::from(event_spec), &directory, check_only)?;
+        module.push_str(
+            "\n#[cfg(feature = \"event-models\")]\ninclude!(\"event_models.generated.rs\");\n\
+            #[cfg(feature = \"event-models\")]\ninclude!(\"events.generated.rs\");\n",
+        );
+    }
+    layout::write_or_check(&directory.join("generated.rs"), &source, check_only)?;
+    layout::write_or_check(&directory.join("mod.rs"), &module, check_only)?;
+    layout::merge_runtime(&runtime_path, &runtime)?;
 
     let accepted = |code| {
         report
@@ -286,7 +304,8 @@ fn main() -> Result<()> {
     };
     let action = if check_only { "checked" } else { "generated" };
     println!(
-        "{action} {OUTPUT_PATH} with {} accepted validation warnings and {} accepted default warnings",
+        "{action} {} with {} accepted validation warnings and {} accepted default warnings",
+        directory.display(),
         accepted(Code::ValidationKeywordIgnored),
         accepted(Code::SchemaDefaultNotApplied)
     );
@@ -323,9 +342,16 @@ mod tests {
     }
 
     fn generated_syntax() -> syn::File {
-        let source = fs::read_to_string(repository_root().join(OUTPUT_PATH))
-            .expect("generated Rust must exist");
+        let source = fs::read_to_string(generated_path()).expect("generated Rust must exist");
         syn::parse_file(&source).expect("generated Rust must parse")
+    }
+
+    pub(crate) fn generated_path() -> PathBuf {
+        let root = repository_root();
+        let sdk: Value =
+            serde_json::from_reader(fs::File::open(root.join(SPEC_PATH)).unwrap()).unwrap();
+        let date = sdk["info"]["version"].as_str().unwrap().replace('-', "_");
+        root.join(format!("packages/rust/src/v{date}/generated.rs"))
     }
 
     fn type_name(item: &syn::ItemImpl) -> Option<&syn::Ident> {
@@ -458,7 +484,7 @@ mod tests {
         let manifest =
             fs::read_to_string(repository_root().join("packages/rust/Cargo.toml")).unwrap();
         assert!(manifest.contains("\nblocking = []\n"));
-        let generated = fs::read_to_string(repository_root().join(OUTPUT_PATH)).unwrap();
+        let generated = fs::read_to_string(generated_path()).unwrap();
         assert!(generated.contains("feature = \"blocking\""));
         assert!(!generated.contains("unexpected_cfgs"));
     }
@@ -468,9 +494,11 @@ mod tests {
         let spec = generation_spec();
         assert_eq!(spec.path().as_str(), SPEC_PATH);
 
-        let build = generation_build(OUTPUT_PATH);
+        let output = generated_path();
+        let output = output.to_str().unwrap();
+        let build = generation_build(output);
         assert_eq!(build.spec().path().as_str(), SPEC_PATH);
-        assert_eq!(build.output().as_str(), OUTPUT_PATH);
+        assert_eq!(build.output().as_str(), output);
     }
 
     #[test]
@@ -573,20 +601,37 @@ mod tests {
     #[test]
     fn support_audit_has_no_unapproved_diagnostics_or_omissions() {
         env::set_current_dir(repository_root()).unwrap();
-        let input = SpargenInput::prepare().unwrap();
+        let input = SpargenInput::prepare(std::path::Path::new(SPEC_PATH)).unwrap();
         let report = input.run(|| spargen::check(&generation_spec())).unwrap();
         validate_report(&report, Outcome::Clean).unwrap();
     }
 
     #[test]
     fn generated_client_exposes_every_source_operation() {
-        // The contract named by config/sdk.json (openapi/staging.json in the
-        // internal repository, openapi/openapi.json in the public one).
         let config: Value = serde_json::from_str(
             &fs::read_to_string(repository_root().join("config/sdk.json")).unwrap(),
         )
         .unwrap();
-        let contract = config["schemaPath"].as_str().unwrap();
+        let environment = config["environment"].as_str().unwrap();
+        let contract = match config.get("schemaPath") {
+            None => {
+                let sdk: Value = serde_json::from_str(
+                    &fs::read_to_string(repository_root().join(SPEC_PATH)).unwrap(),
+                )
+                .unwrap();
+                format!(
+                    "openapi/versions/{}/{}.json",
+                    sdk["info"]["version"].as_str().unwrap(),
+                    environment,
+                )
+            }
+            Some(path) if environment == "production" && path == "openapi/openapi.json" => {
+                "openapi/openapi.json".to_owned()
+            }
+            Some(_) => panic!(
+                "schemaPath is only allowed for the public projection (openapi/openapi.json)"
+            ),
+        };
         let document: Value =
             serde_json::from_str(&fs::read_to_string(repository_root().join(contract)).unwrap())
                 .unwrap();

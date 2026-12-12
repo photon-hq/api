@@ -29,8 +29,11 @@ Stripe, Speakeasy, the AWS and Azure SDK guidelines):
   A one-value enum is a constant (typically a union discriminator) and stays closed.
 - **`default` is documentation** (`@default` on the type), never filled in.
 - **Unions tolerate members added later** where the contract declares a
-  fallback (`x-photon-extension: {discriminator, fallback}`, the platform
-  unions). The contract lists only the known members; SDK preparation appends
+  fallback (`x-photon-union: {discriminator, unknown}`, or
+  `x-photon-extension: {discriminator, fallback}`, which contracts that have
+  not moved to `x-photon-union` write, today all of them; the platform
+  unions). The discriminating property is OpenAPI's
+  `discriminator.propertyName` when declared, else the extension's. The contract lists only the known members; SDK preparation appends
   the fallback as the last member of a union that responses use (see
   `addUnknownPlatformMembers` in `tools/openapi/src/prepare-sdk.ts`). The known
   members are tried first, and a value only the fallback
@@ -54,7 +57,7 @@ prerelease). They never change the contract.
 | `number` (Zod) | An integer is `z.number().refine(Number.isInteger)`: `z.int()` also rejects integers beyond ±(2^53 − 1), which the contract allows. | The plugin emits an unbounded integer check. |
 | `tuple` (Zod and TypeScript) | A `prefixItems` array whose length is not fixed becomes `z.array(z.unknown()).refine(prefixItems([...]))` and the type `unknown[]`: it may be shorter than the prefix and, without `items: false`, longer. 0.99.0 emits a fixed tuple ([#352](https://github.com/hey-api/hey-api/issues/352)). | The generator emits open tuples. |
 | `unknown` (Zod) | `{ not: {} }`, a member that must be absent, is `never` in the types and `absent()` in Zod: not checked in a response, so a service that adds the member later (a problem's `remediation`) does not break the SDK. 0.99.0's parser drops `not`. | The parser keeps `not: {}` and the plugin leaves response members unchecked. |
-| `union` (Zod and TypeScript), `intersection` (Zod) | The fallback member of a union with `x-photon-extension` becomes `unknownMember(discriminator, fallback)` (`packages/typescript/src/validation.ts`) and the type `{ <discriminator>: "UNKNOWN"; raw: <Fallback> }`. An `allOf` that narrows such a union (`PlatformUser`) is `narrowed(union, ...others)`: a Zod intersection would merge the wrapper with the other members' output and fail. | The generator supports forward-compatible unions. |
+| `union` (Zod and TypeScript), `intersection` (Zod) | The fallback member of a union with `x-photon-union` (or `x-photon-extension`) becomes `unknownMember(discriminator, fallback)` (`packages/typescript/src/validation.ts`) and the type `{ <discriminator>: "UNKNOWN"; raw: <Fallback> }`. An `allOf` that narrows such a union (`PlatformUser`) is `narrowed(union, ...others)`: a Zod intersection would merge the wrapper with the other members' output and fail. | The generator supports forward-compatible unions. |
 | `string` (Zod) | `format: binary` is `z.instanceof(Blob)` (File included), as the Fetch client sends and returns it ([#4265](https://github.com/hey-api/hey-api/issues/4265)). | The plugin emits a Blob check for binary. |
 
 The hooks read the input schema by the resolver path, flattening a union whose

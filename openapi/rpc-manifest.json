@@ -1,6 +1,6 @@
 {
-  "sourceSha256": "324faf1d12758a7e5ba29f880b64620c659806de07b6f423a6ec680200ce927f",
-  "operationCount": 225,
+  "sourceSha256": "4b5197dbd4e9138e3f080ab52423eb67990eb68684d076b71595542ddcdb2675",
+  "operationCount": 229,
   "operations": [
     {
       "operationId": "acceptOrganizationInvitation",
@@ -3664,15 +3664,15 @@
         "organizations"
       ],
       "httpMethod": "POST",
-      "path": "/v1/organizations/{organization_id}/10dlc/brands",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/brands",
       "safe": false,
-      "idempotencyKeyRequired": true,
+      "idempotencyKeyRequired": false,
       "parameters": [
         {
           "name": "idempotencyKey",
           "wireName": "Idempotency-Key",
           "location": "header",
-          "required": true,
+          "required": false,
           "schema": {
             "maxLength": 255,
             "minLength": 1,
@@ -3681,8 +3681,8 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -3739,7 +3739,7 @@
         }
       },
       "summary": "Register a brand",
-      "description": "Registers an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted.",
+      "description": "Registers an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.",
       "requestBody": {
         "required": true,
         "content": {
@@ -3754,10 +3754,22 @@
         "organizations"
       ],
       "httpMethod": "POST",
-      "path": "/v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/campaigns",
       "safe": false,
-      "idempotencyKeyRequired": true,
+      "idempotencyKeyRequired": false,
       "parameters": [
+        {
+          "name": "idempotencyKey",
+          "wireName": "Idempotency-Key",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[\\x21-\\x7e]{1,255}$",
+            "type": "string"
+          }
+        },
         {
           "name": "brandId",
           "wireName": "brandId",
@@ -3769,24 +3781,12 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
             "pattern": "^pho_org_[0-9a-z]{26}$",
-            "type": "string"
-          }
-        },
-        {
-          "name": "idempotencyKey",
-          "wireName": "Idempotency-Key",
-          "location": "header",
-          "required": true,
-          "schema": {
-            "maxLength": 128,
-            "minLength": 8,
-            "pattern": "^[!-~]{8,128}$",
             "type": "string"
           }
         }
@@ -3839,7 +3839,7 @@
         }
       },
       "summary": "Register a campaign",
-      "description": "Creates a campaign for an organization-owned brand, charges the non-refundable registration amount, and submits automatically after brand verification and qualification. The selected use cases are immutable after submission. Replay a pending request with the same body and Idempotency-Key.",
+      "description": "Creates a campaign for an organization-owned brand, charges the non-refundable registration amount, and submits automatically after brand verification and qualification. The selected use cases are immutable after submission. Replay a pending request with the same body and Idempotency-Key; a request sent without a key can't be replayed, and sending it again registers another campaign. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.",
       "requestBody": {
         "required": true,
         "content": {
@@ -4520,6 +4520,83 @@
       },
       "summary": "Delete a Service Identity credential",
       "description": "Deletes an API key or M2M client; this can't be undone. Its secrets stop working, and the tokens an M2M client obtained stop being accepted at once. A later read or delete answers 404."
+    },
+    {
+      "operationId": "deleteTenDlcBrand",
+      "rpcMethod": "deleteTenDlcBrand",
+      "namespace": [
+        "organizations"
+      ],
+      "httpMethod": "DELETE",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/brands/{brandId}",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "brandId",
+          "wireName": "brandId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_brd_[0-9a-z]{26}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "organizationId",
+          "wireName": "organizationId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_org_[0-9a-z]{26}$",
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "204": {},
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/DeleteTenDlcBrandForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/BrandNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/DeleteTenDlcBrandConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "413": {
+          "application/problem+json": "#/components/schemas/PayloadTooLargeProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/DeleteTenDlcBrandUnprocessableEntityProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/DeleteTenDlcBrandInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/DeleteTenDlcBrandBadGatewayProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/DeleteTenDlcBrandServiceUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/DeleteTenDlcBrandGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Delete an unverified brand registration",
+      "description": "Deletes a brand whose registration was never verified: one in status otp_required or action_required that has no campaigns. The deletion is final once this returns; the brand is no longer listed, and every route addressing its ID returns BRAND_NOT_FOUND. Deleting a brand that is already deleted also returns BRAND_NOT_FOUND, so a client that retries after a lost response can treat it as done. A deleted brand still counts toward the organization's rolling registration limit."
     },
     {
       "operationId": "deleteVoiceProfile",
@@ -5855,6 +5932,66 @@
       },
       "summary": "Get an event type's reader schema",
       "description": "Returns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body."
+    },
+    {
+      "operationId": "getImessageProfileSharing",
+      "rpcMethod": "getImessageProfileSharing",
+      "namespace": [
+        "projects",
+        "platforms"
+      ],
+      "httpMethod": "GET",
+      "path": "/v1/projects/{projectId}/platforms/imessage/profile-sharing",
+      "safe": true,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "projectId",
+          "wireName": "projectId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/ImessageProfileSharing"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/GetImessageProfileSharingForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/GetImessageProfileSharingInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/GetImessageProfileSharingGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Get iMessage profile sharing",
+      "description": "Reads whether the project's dedicated lines share their iMessage contact profile automatically. Off until set. Requires platforms:read bound to the path project."
     },
     {
       "operationId": "getMessage",
@@ -8064,7 +8201,7 @@
         "organizations"
       ],
       "httpMethod": "GET",
-      "path": "/v1/organizations/{organization_id}/10dlc/brands/{brandId}",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/brands/{brandId}",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
@@ -8079,8 +8216,8 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -8128,7 +8265,7 @@
         }
       },
       "summary": "Get a redacted brand",
-      "description": "Returns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organization_id for the organization that owns the registration."
+      "description": "Returns the redacted registration record for brandId within the selected organization. Use this representation to inspect registration state; it does not return every sensitive field originally submitted when the brand was registered. Supply organizationId for the organization that owns the registration."
     },
     {
       "operationId": "getTenDlcBrandOtp",
@@ -8137,7 +8274,7 @@
         "organizations"
       ],
       "httpMethod": "GET",
-      "path": "/v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
@@ -8152,8 +8289,8 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -8201,7 +8338,7 @@
         }
       },
       "summary": "Get sole-proprietor OTP status",
-      "description": "Returns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organization_id for the organization that owns the registration."
+      "description": "Returns the redacted one-time-password verification state for an organization-owned brand. OTP verification applies only to sole-proprietor brands. Reading this endpoint does not request another code or verify a supplied code; use the trigger and verification operations for those actions. Supply organizationId for the organization that owns the registration."
     },
     {
       "operationId": "getTenDlcCampaign",
@@ -8210,7 +8347,7 @@
         "organizations"
       ],
       "httpMethod": "GET",
-      "path": "/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
@@ -8225,8 +8362,8 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -8274,7 +8411,70 @@
         }
       },
       "summary": "Get a campaign",
-      "description": "Returns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organization_id for the organization that owns the registration."
+      "description": "Returns the registration record and current state of campaignId within the selected organization. This is the read operation for observing a campaign after registration or correction; a successful read does not itself indicate that registration has been approved. Supply organizationId for the organization that owns the registration."
+    },
+    {
+      "operationId": "getTenDlcCampaignFees",
+      "rpcMethod": "getTenDlcCampaignFees",
+      "namespace": [
+        "organizations"
+      ],
+      "httpMethod": "GET",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/fees",
+      "safe": true,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "organizationId",
+          "wireName": "organizationId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^pho_org_[0-9a-z]{26}$",
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/GetTenDlcCampaignFeesResponse"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/GetTenDlcCampaignFeesForbiddenProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/CampaignFeesUnavailableProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/GetTenDlcCampaignFeesInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/GetTenDlcCampaignFeesBadGatewayProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/GetTenDlcCampaignFeesServiceUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/GetTenDlcCampaignFeesGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Get campaign fees",
+      "description": "Returns what registering a campaign bills the selected organization: the non-refundable registration fee, charged again on every resubmission, and this organization's monthly fee for each campaign, billed from carrier approval. Amounts are in cents and exclude tax. Show them before creating or resubmitting a campaign."
     },
     {
       "operationId": "getUser",
@@ -11977,13 +12177,13 @@
         "organizations"
       ],
       "httpMethod": "GET",
-      "path": "/v1/organizations/{organization_id}/10dlc/brands",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/brands",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -12059,7 +12259,7 @@
         }
       },
       "summary": "List brands",
-      "description": "Lists the selected organization's 10DLC brands, a page at a time. Use status to filter the result, and pageSize and pageToken to page through it: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organization_id for the organization that owns the registration."
+      "description": "Lists the selected organization's 10DLC brands, a page at a time. Use status to filter the result, and pageSize and pageToken to page through it: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. Entries use a brand summary representation (identifier, display name, profile type, entity type when present, status and timestamps) rather than the full redacted brand; use getTenDlcBrand to read a brand's redacted registration details. Supply organizationId for the organization that owns the registration."
     },
     {
       "operationId": "listTenDlcCampaignReviewHistory",
@@ -12068,7 +12268,7 @@
         "organizations"
       ],
       "httpMethod": "GET",
-      "path": "/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/review-history",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
@@ -12083,8 +12283,8 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -12154,7 +12354,7 @@
         }
       },
       "summary": "List campaign review history",
-      "description": "Returns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organization_id for the organization that owns the registration."
+      "description": "Returns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organizationId for the organization that owns the registration."
     },
     {
       "operationId": "listTenDlcCampaigns",
@@ -12163,13 +12363,13 @@
         "organizations"
       ],
       "httpMethod": "GET",
-      "path": "/v1/organizations/{organization_id}/10dlc/campaigns",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/campaigns",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -12264,7 +12464,7 @@
         }
       },
       "summary": "List campaigns",
-      "description": "Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases, and use pageSize and pageToken to page through the result: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organization_id for the organization that owns the registration."
+      "description": "Lists 10DLC campaigns visible within the selected organization. Filter by brandId, status or useCases, and use pageSize and pageToken to page through the result: pass the nextPageToken of one page as the pageToken of the next, until a page has no nextPageToken. The result describes campaign registration state; listing a campaign does not submit or modify it. Supply organizationId for the organization that owns the registration."
     },
     {
       "operationId": "listTenDlcCampaignUseCases",
@@ -12273,13 +12473,13 @@
         "organizations"
       ],
       "httpMethod": "GET",
-      "path": "/v1/organizations/{organization_id}/10dlc/campaign-use-cases",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/campaign-use-cases",
       "safe": true,
       "idempotencyKeyRequired": false,
       "parameters": [
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -14704,10 +14904,22 @@
         "organizations"
       ],
       "httpMethod": "POST",
-      "path": "/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/resubmit",
       "safe": false,
-      "idempotencyKeyRequired": true,
+      "idempotencyKeyRequired": false,
       "parameters": [
+        {
+          "name": "idempotencyKey",
+          "wireName": "Idempotency-Key",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[\\x21-\\x7e]{1,255}$",
+            "type": "string"
+          }
+        },
         {
           "name": "campaignId",
           "wireName": "campaignId",
@@ -14719,24 +14931,12 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
             "pattern": "^pho_org_[0-9a-z]{26}$",
-            "type": "string"
-          }
-        },
-        {
-          "name": "idempotencyKey",
-          "wireName": "Idempotency-Key",
-          "location": "header",
-          "required": true,
-          "schema": {
-            "maxLength": 128,
-            "minLength": 8,
-            "pattern": "^[!-~]{8,128}$",
             "type": "string"
           }
         },
@@ -14805,7 +15005,7 @@
         }
       },
       "summary": "Resubmit a rejected campaign",
-      "description": "Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key.",
+      "description": "Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key; a request sent without a key can't be replayed. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.",
       "requestBody": {
         "required": true,
         "content": {
@@ -15907,6 +16107,72 @@
       }
     },
     {
+      "operationId": "setImessageProfileSharing",
+      "rpcMethod": "setImessageProfileSharing",
+      "namespace": [
+        "projects",
+        "platforms"
+      ],
+      "httpMethod": "PUT",
+      "path": "/v1/projects/{projectId}/platforms/imessage/profile-sharing",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "projectId",
+          "wireName": "projectId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/ImessageProfileSharing"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/SetImessageProfileSharingForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/SetImessageProfileSharingInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/SetImessageProfileSharingGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Set iMessage profile sharing",
+      "description": "Turns automatic sharing of the iMessage contact profile on or off for the project's dedicated lines. Lines in none mode and shared lines never share. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The setting does not change any line's resourceVersion. Requires platforms:write bound to the path project.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": "#/components/schemas/ImessageProfileSharing"
+        }
+      }
+    },
+    {
       "operationId": "setOrganizationBillingContact",
       "rpcMethod": "setOrganizationBillingContact",
       "namespace": [
@@ -16140,15 +16406,15 @@
         "organizations"
       ],
       "httpMethod": "POST",
-      "path": "/v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp",
       "safe": false,
-      "idempotencyKeyRequired": true,
+      "idempotencyKeyRequired": false,
       "parameters": [
         {
           "name": "idempotencyKey",
           "wireName": "Idempotency-Key",
           "location": "header",
-          "required": true,
+          "required": false,
           "schema": {
             "maxLength": 255,
             "minLength": 1,
@@ -16167,8 +16433,8 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -16222,7 +16488,7 @@
         }
       },
       "summary": "Trigger sole-proprietor OTP",
-      "description": "Requests delivery of a verification code for an organization-owned sole-proprietor brand. A 202 response acknowledges the delivery request and does not mean the brand has been verified. Inspect the OTP status and submit the received code through verifyTenDlcBrandOtp. Requests may be rate limited. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration."
+      "description": "Requests delivery of a verification code for an organization-owned sole-proprietor brand. A 202 response acknowledges the delivery request and does not mean the brand has been verified. Inspect the OTP status and submit the received code through verifyTenDlcBrandOtp. Requests may be rate limited. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window. Supply organizationId for the organization that owns the registration."
     },
     {
       "operationId": "unassignSmsLineCampaign",
@@ -17379,15 +17645,15 @@
         "organizations"
       ],
       "httpMethod": "PATCH",
-      "path": "/v1/organizations/{organization_id}/10dlc/brands/{brandId}",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/brands/{brandId}",
       "safe": false,
-      "idempotencyKeyRequired": true,
+      "idempotencyKeyRequired": false,
       "parameters": [
         {
           "name": "idempotencyKey",
           "wireName": "Idempotency-Key",
           "location": "header",
-          "required": true,
+          "required": false,
           "schema": {
             "maxLength": 255,
             "minLength": 1,
@@ -17406,8 +17672,8 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -17464,7 +17730,7 @@
         }
       },
       "summary": "Correct a brand",
-      "description": "Updates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.",
+      "description": "Updates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.",
       "requestBody": {
         "required": true,
         "content": {
@@ -17479,10 +17745,22 @@
         "organizations"
       ],
       "httpMethod": "PATCH",
-      "path": "/v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}",
       "safe": false,
-      "idempotencyKeyRequired": true,
+      "idempotencyKeyRequired": false,
       "parameters": [
+        {
+          "name": "idempotencyKey",
+          "wireName": "Idempotency-Key",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[\\x21-\\x7e]{1,255}$",
+            "type": "string"
+          }
+        },
         {
           "name": "campaignId",
           "wireName": "campaignId",
@@ -17494,24 +17772,12 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
             "pattern": "^pho_org_[0-9a-z]{26}$",
-            "type": "string"
-          }
-        },
-        {
-          "name": "idempotencyKey",
-          "wireName": "Idempotency-Key",
-          "location": "header",
-          "required": true,
-          "schema": {
-            "maxLength": 128,
-            "minLength": 8,
-            "pattern": "^[!-~]{8,128}$",
             "type": "string"
           }
         },
@@ -17583,7 +17849,7 @@
         }
       },
       "summary": "Update a campaign",
-      "description": "Updates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.",
+      "description": "Updates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.",
       "requestBody": {
         "required": true,
         "content": {
@@ -18003,16 +18269,16 @@
       "namespace": [
         "organizations"
       ],
-      "httpMethod": "PUT",
-      "path": "/v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp",
+      "httpMethod": "POST",
+      "path": "/v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp/verify",
       "safe": false,
-      "idempotencyKeyRequired": true,
+      "idempotencyKeyRequired": false,
       "parameters": [
         {
           "name": "idempotencyKey",
           "wireName": "Idempotency-Key",
           "location": "header",
-          "required": true,
+          "required": false,
           "schema": {
             "maxLength": 255,
             "minLength": 1,
@@ -18031,8 +18297,8 @@
           }
         },
         {
-          "name": "organization_id",
-          "wireName": "organization_id",
+          "name": "organizationId",
+          "wireName": "organizationId",
           "location": "path",
           "required": true,
           "schema": {
@@ -18086,7 +18352,7 @@
         }
       },
       "summary": "Verify sole-proprietor OTP",
-      "description": "Submits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration.",
+      "description": "Submits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window. Supply organizationId for the organization that owns the registration.",
       "requestBody": {
         "required": true,
         "content": {
@@ -18095,5 +18361,5 @@
       }
     }
   ],
-  "sourceMetadataSha256": "bf1e51b49180a795c6131237467dc3a68edf30093b2de5e9b15381b889f468dd"
+  "sourceMetadataSha256": "c8b27f7736f017806345d36c64eb214f34b17c816914260225d4472e9ae5b74f"
 }

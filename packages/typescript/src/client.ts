@@ -1,31 +1,20 @@
-import { createClient, type Client } from "./generated/client/index.js";
-import { ZodError } from "zod";
-import { DEFAULT_BASE_URL } from "./config.generated.js";
+import { ZodError, type ZodType } from "zod";
 import {
   ApiError,
+  ApiVersionRetiredError,
+  InvalidApiVersionError,
   ResponseValidationError,
   TransportError,
 } from "./errors.js";
 import { loosen } from "./validation.js";
 import {
   attemptsMade,
-  createPhotonFetch,
   IDEMPOTENT_OPERATION_HEADER,
   idempotencyKeySent,
   type HeaderProvider,
   type RetryOptions,
 } from "./transport.js";
-import {
-  createRpcNamespaces,
-  operationMediaTypes,
-  type OutputSchemas,
-  type PhotonNamespaces,
-  type PhotonRawNamespaces,
-  type RawResponse,
-  type RequestOptions,
-  type SdkFunction,
-} from "./rpc.generated.js";
-import { invokeWithTelemetry } from "./telemetry.js";
+import { invokeWithTelemetry, type SendMessageOperations } from "./telemetry.js";
 import { multipartRelated } from "./uploads.js";
 
 export interface PhotonOptions {
@@ -64,73 +53,67 @@ interface HeyApiResult {
   response?: Response;
 }
 
-// The selected contract determines the namespaces present in each build.
-export interface Photon extends Readonly<PhotonNamespaces> {}
+export interface RequestOptions {
+  signal?: AbortSignal;
+  headers?: HeadersInit;
+}
 
-export class Photon {
-  readonly raw: PhotonRawNamespaces;
+export interface RawResponse<T> {
+  data: T;
+  status: number;
+  headers: Headers;
+  requestId?: string;
+  readonly photonVersion?: string;
+}
 
-  readonly #client: Client;
+export type SdkFunction = (options: any) => any;
+export type OutputSchemas<Output> = Readonly<Record<string, ZodType<Output>>>;
+export type OperationMedia = Record<string, {
+  request?: string;
+  rawRequest?: true;
+  fileUpload?: true;
+  idempotent?: true;
+  responses: string[];
+  accept: string[];
+  responseKinds: Record<string, "binary" | "json" | "empty">;
+}>;
+
+export class RpcInvoker {
+  readonly #apiVersion: string;
 
   readonly #strictResponseValidation: boolean;
 
   readonly #telemetry: boolean;
 
-  constructor(options: PhotonOptions = {}) {
+  constructor(
+    private readonly client: unknown,
+    private readonly mediaTypes: OperationMedia,
+    private readonly sendMessageOperations: SendMessageOperations,
+    options: Pick<PhotonOptions, "strictResponseValidation" | "telemetry"> & { apiVersion: string },
+  ) {
+    this.#apiVersion = options.apiVersion;
     this.#strictResponseValidation = options.strictResponseValidation ?? false;
     this.#telemetry = options.telemetry ?? true;
-    this.#client = createClient({
-      baseUrl: options.baseUrl ?? DEFAULT_BASE_URL,
-      fetch: createPhotonFetch(options),
-      responseStyle: "fields",
-      throwOnError: false,
-    });
-
-    const namespaces = createRpcNamespaces({
-      data: async <Input, Output>(
-        operationId: string,
-        sdkFunction: SdkFunction,
-        outputSchemas: OutputSchemas<Output>,
-        input: Input | undefined,
-        requestOptions: RequestOptions | undefined,
-      ): Promise<Output> => {
-        const result = await this.#invoke<Input, Output>(
-          operationId,
-          sdkFunction,
-          outputSchemas,
-          input,
-          requestOptions,
-        );
-        return result.data;
-      },
-      raw: async <Input, Output>(
-        operationId: string,
-        sdkFunction: SdkFunction,
-        outputSchemas: OutputSchemas<Output>,
-        input: Input | undefined,
-        requestOptions: RequestOptions | undefined,
-      ): Promise<RawResponse<Output>> =>
-        this.#invoke<Input, Output>(
-          operationId,
-          sdkFunction,
-          outputSchemas,
-          input,
-          requestOptions,
-        ),
-    });
-
-    Object.assign(this, namespaces.data);
-    this.raw = namespaces.raw;
   }
 
-  #invoke<Input, Output>(
+  async data<Input, Output>(
+    operationId: string,
+    sdkFunction: SdkFunction,
+    outputSchemas: OutputSchemas<Output>,
+    input: Input | undefined,
+    requestOptions: RequestOptions | undefined,
+  ): Promise<Output> {
+    return (await this.raw(operationId, sdkFunction, outputSchemas, input, requestOptions)).data;
+  }
+
+  raw<Input, Output>(
     operationId: string,
     sdkFunction: SdkFunction,
     outputSchemas: OutputSchemas<Output>,
     input: Input | undefined,
     requestOptions: RequestOptions | undefined,
   ): Promise<RawResponse<Output>> {
-    return invokeWithTelemetry(this.#telemetry, operationId, input, (resolvedInput) =>
+    return invokeWithTelemetry(this.#telemetry, operationId, this.sendMessageOperations, input, (resolvedInput) =>
       this.#execute(operationId, sdkFunction, outputSchemas, resolvedInput, requestOptions),
     );
   }
@@ -157,7 +140,7 @@ export class Photon {
         headers.set(wireName, value);
       }
     }
-    const media = operationMediaTypes[operationId];
+    const media = this.mediaTypes[operationId];
     if (media?.idempotent) headers.set(IDEMPOTENT_OPERATION_HEADER, "1");
     if (media?.request) headers.set("Content-Type", media.request);
     if (media?.accept.length) headers.set("Accept", media.accept.join(", "));
@@ -178,7 +161,7 @@ export class Photon {
     const result = (await sdkFunction({
       ...sdkInput,
       ...(media?.rawRequest || media?.fileUpload ? { bodySerializer: null } : {}),
-      client: this.#client,
+      client: this.client,
       headers: Object.fromEntries(headers),
       signal: requestOptions?.signal,
       // Defer successful decoding so each status uses its declared
@@ -196,6 +179,7 @@ export class Photon {
           cause: error instanceof TransportError ? error.cause : error,
           operationId,
           requestId: error instanceof TransportError ? error.requestId : undefined,
+          photonVersion: error instanceof TransportError ? error.photonVersion : undefined,
           idempotencyKey:
             error instanceof TransportError ? error.idempotencyKey : undefined,
           attempts: error instanceof TransportError ? error.attempts : undefined,
@@ -204,6 +188,7 @@ export class Photon {
     }
 
     const requestId = result.response.headers.get("x-request-id") ?? undefined;
+    const photonVersion = result.response.headers.get("Photon-Version") ?? undefined;
     const idempotencyKey = idempotencyKeySent(result.response);
     const status = result.response.status;
     if (result.error !== undefined && !result.response.ok &&
@@ -215,6 +200,7 @@ export class Photon {
         status,
         headers: result.response.headers,
         requestId,
+        photonVersion,
       };
     }
     if (result.error !== undefined) {
@@ -224,7 +210,7 @@ export class Photon {
         throw new ResponseValidationError(
           operationId,
           errorBody instanceof ZodError ? errorBody.issues : [],
-          { status, cause: errorBody, requestId, idempotencyKey },
+          { status, cause: errorBody, requestId, photonVersion, idempotencyKey },
         );
       }
       // Any other status is the service's answer, whatever its body holds
@@ -236,7 +222,7 @@ export class Photon {
         typeof errorBody.detail === "string"
           ? errorBody.detail
           : `Photon API returned HTTP ${status}`;
-      throw new ApiError(detail, {
+      const httpError = new ApiError(detail, {
         operationId,
         requestId,
         idempotencyKey,
@@ -249,6 +235,22 @@ export class Photon {
             ? errorBody
             : JSON.stringify(errorBody),
       });
+      if (typeof errorBody === "object" && errorBody !== null && "code" in errorBody) {
+        const { code } = errorBody;
+        if (code === "INVALID_API_VERSION" || code === "RETIRED_API_VERSION") {
+          const versions = "supportedVersions" in errorBody ? errorBody.supportedVersions : undefined;
+          const supportedVersions = Array.isArray(versions)
+            ? versions.filter((date): date is string => typeof date === "string")
+            : [];
+          const ErrorType = code === "INVALID_API_VERSION" ? InvalidApiVersionError : ApiVersionRetiredError;
+          throw new ErrorType(detail, {
+            requested: this.#apiVersion,
+            supportedVersions,
+            origin: { kind: "http", error: httpError },
+          });
+        }
+      }
+      throw httpError;
     }
 
     if (media) {
@@ -259,6 +261,7 @@ export class Photon {
           status,
           cause: new Error(`Undocumented successful status ${status}`),
           requestId,
+          photonVersion,
           idempotencyKey,
         });
       }
@@ -277,6 +280,7 @@ export class Photon {
           cause: error,
           operationId,
           requestId,
+          photonVersion,
           idempotencyKey,
           attempts: attemptsMade(result.response),
         });
@@ -308,7 +312,7 @@ export class Photon {
         throw new ResponseValidationError(
           operationId,
           error instanceof ZodError ? error.issues : [],
-          { status, cause: error, requestId, idempotencyKey },
+          { status, cause: error, requestId, photonVersion, idempotencyKey },
         );
       }
     }
@@ -318,6 +322,7 @@ export class Photon {
       status,
       headers: result.response.headers,
       requestId,
+      photonVersion,
     };
   }
 }

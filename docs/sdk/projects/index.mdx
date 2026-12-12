@@ -952,7 +952,7 @@ client.send_message(id: String, params: Option<SendMessageParams>, body: &types:
 **[Upload attachment](/api-client/sdk/projects/upload-attachment)**
 
 ```rust Rust
-client.upload_attachment(id: String, params: Option<UploadAttachmentParams>, file: &UploadFile).await -> Result<ResponseValue<UploadAttachmentResponse>, Error<UploadAttachmentError>>
+client.upload_attachment(id: String, params: Option<UploadAttachmentParams>, file: &photon_sdk_core::UploadFile).await -> Result<ResponseValue<UploadAttachmentResponse>, Error<UploadAttachmentError>>
 ```
 `POST /v1/projects/{id}/attachments`
 
@@ -1122,7 +1122,7 @@ client.Projects.CountUsers(ctx context.Context, params *CountUsersParams, opts .
 **[Download attachment](/api-client/sdk/projects/download-attachment)**
 
 ```go Go
-client.Projects.DownloadAttachment(ctx context.Context, params *DownloadAttachmentParams, opts ...RequestOption) (*BinaryResponse, error)
+client.Projects.DownloadAttachment(ctx context.Context, params *DownloadAttachmentParams, opts ...RequestOption) (*photonapi.BinaryResponse, error)
 ```
 `GET /v1/projects/{id}/attachments/{attachmentId}/content`
 
@@ -1220,7 +1220,7 @@ client.Projects.AddSpaceParticipant(ctx context.Context, params *AddSpacePartici
 **[Create or get a Space](/api-client/sdk/projects/create-or-get-space)**
 
 ```go Go
-client.Projects.CreateOrGetSpace(ctx context.Context, params *CreateOrGetSpaceParams, opts ...RequestOption) (*Union, error)
+client.Projects.CreateOrGetSpace(ctx context.Context, params *CreateOrGetSpaceParams, opts ...RequestOption) (*photonapi.Union, error)
 ```
 `POST /v1/projects/{id}/spaces`
 
@@ -1781,10 +1781,6 @@ When Photon first persisted this resource.
 
 </ResponseField>
 
-<ResponseField name="metadata" type={"ResourceMetadata"} required>
-
-</ResponseField>
-
 <ResponseField name="parentMessageId" type={"string"}>
 
 </ResponseField>
@@ -1817,6 +1813,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"sms\""} required>
 
 </ResponseField>
@@ -1834,6 +1834,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedSmsMessage">
 
 <ResponseField name="content" type={"SmsMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -1861,6 +1865,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"sms\""} required>
 
 </ResponseField>
@@ -1878,6 +1886,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredSmsMessage">
 
 <ResponseField name="content" type={"SmsMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -1905,6 +1917,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"sms\""} required>
 
 </ResponseField>
@@ -1925,6 +1941,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"whatsapp\""} required>
 
 </ResponseField>
@@ -1942,6 +1962,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedWhatsappMessage">
 
 <ResponseField name="content" type={"WhatsappMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -1969,6 +1993,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"whatsapp\""} required>
 
 </ResponseField>
@@ -1986,6 +2014,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredWhatsappMessage">
 
 <ResponseField name="content" type={"WhatsappMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -2013,6 +2045,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"whatsapp\""} required>
 
 </ResponseField>
@@ -2033,6 +2069,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"whatsapp_business\""} required>
 
 </ResponseField>
@@ -2050,6 +2090,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedWhatsappBusinessMessage">
 
 <ResponseField name="content" type={"WhatsappBusinessMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -2077,6 +2121,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"whatsapp_business\""} required>
 
 </ResponseField>
@@ -2094,6 +2142,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredWhatsappBusinessMessage">
 
 <ResponseField name="content" type={"WhatsappBusinessMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -2121,6 +2173,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"whatsapp_business\""} required>
 
 </ResponseField>
@@ -2141,6 +2197,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"email\""} required>
 
 </ResponseField>
@@ -2158,6 +2218,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedEmailMessage">
 
 <ResponseField name="content" type={"EmailMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"OutboundEmailMessageMetadata"} required>
 
 </ResponseField>
 
@@ -2185,6 +2249,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"OutboundEmailMessageMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"email\""} required>
 
 </ResponseField>
@@ -2202,6 +2270,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredEmailMessage">
 
 <ResponseField name="content" type={"EmailMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"OutboundEmailMessageMetadata"} required>
 
 </ResponseField>
 
@@ -2229,6 +2301,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"OutboundEmailMessageMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"email\""} required>
 
 </ResponseField>
@@ -2249,6 +2325,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"imessage\""} required>
 
 </ResponseField>
@@ -2266,6 +2346,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedImessageMessage">
 
 <ResponseField name="content" type={"ImessageMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -2293,6 +2377,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"imessage\""} required>
 
 </ResponseField>
@@ -2310,6 +2398,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredImessageMessage">
 
 <ResponseField name="content" type={"ImessageMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -2337,6 +2429,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"imessage\""} required>
 
 </ResponseField>
@@ -2357,6 +2453,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"telegram\""} required>
 
 </ResponseField>
@@ -2374,6 +2474,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedTelegramMessage">
 
 <ResponseField name="content" type={"TelegramMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -2401,6 +2505,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"telegram\""} required>
 
 </ResponseField>
@@ -2418,6 +2526,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredTelegramMessage">
 
 <ResponseField name="content" type={"TelegramMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -2442,6 +2554,10 @@ When Photon last persisted a change to this resource's public state.
 </ResponseField>
 
 <ResponseField name="failure" type={"MessageFailure"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -2938,10 +3054,6 @@ When Photon first persisted this resource.
 
 </ResponseField>
 
-<ResponseField name="metadata" type={"ResourceMetadata"} required>
-
-</ResponseField>
-
 <ResponseField name="parentMessageId" type={"string"}>
 
 </ResponseField>
@@ -2974,6 +3086,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"sms\""} required>
 
 </ResponseField>
@@ -2998,6 +3114,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"sms\""} required>
 
 </ResponseField>
@@ -3015,6 +3135,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredSmsMessage">
 
 <ResponseField name="content" type={"SmsMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -3042,6 +3166,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"sms\""} required>
 
 </ResponseField>
@@ -3059,6 +3187,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedWhatsappMessage">
 
 <ResponseField name="content" type={"WhatsappMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -3086,6 +3218,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"whatsapp\""} required>
 
 </ResponseField>
@@ -3103,6 +3239,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredWhatsappMessage">
 
 <ResponseField name="content" type={"WhatsappMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -3130,6 +3270,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"whatsapp\""} required>
 
 </ResponseField>
@@ -3147,6 +3291,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedWhatsappBusinessMessage">
 
 <ResponseField name="content" type={"WhatsappBusinessMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -3174,6 +3322,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"whatsapp_business\""} required>
 
 </ResponseField>
@@ -3191,6 +3343,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredWhatsappBusinessMessage">
 
 <ResponseField name="content" type={"WhatsappBusinessMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -3218,6 +3374,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"whatsapp_business\""} required>
 
 </ResponseField>
@@ -3235,6 +3395,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedEmailMessage">
 
 <ResponseField name="content" type={"EmailMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"OutboundEmailMessageMetadata"} required>
 
 </ResponseField>
 
@@ -3262,6 +3426,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"OutboundEmailMessageMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"email\""} required>
 
 </ResponseField>
@@ -3279,6 +3447,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredEmailMessage">
 
 <ResponseField name="content" type={"EmailMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"OutboundEmailMessageMetadata"} required>
 
 </ResponseField>
 
@@ -3306,6 +3478,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"OutboundEmailMessageMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"email\""} required>
 
 </ResponseField>
@@ -3323,6 +3499,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedImessageMessage">
 
 <ResponseField name="content" type={"ImessageMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -3350,6 +3530,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"imessage\""} required>
 
 </ResponseField>
@@ -3367,6 +3551,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredImessageMessage">
 
 <ResponseField name="content" type={"ImessageMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -3394,6 +3582,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"imessage\""} required>
 
 </ResponseField>
@@ -3411,6 +3603,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DispatchedTelegramMessage">
 
 <ResponseField name="content" type={"TelegramMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -3438,6 +3634,10 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
+
+</ResponseField>
+
 <ResponseField name="platform" type={"\"telegram\""} required>
 
 </ResponseField>
@@ -3455,6 +3655,10 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="DeliveredTelegramMessage">
 
 <ResponseField name="content" type={"TelegramMessageContent"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 
@@ -3479,6 +3683,10 @@ When Photon last persisted a change to this resource's public state.
 </ResponseField>
 
 <ResponseField name="failure" type={"MessageFailure"} required>
+
+</ResponseField>
+
+<ResponseField name="metadata" type={"ResourceMetadata"} required>
 
 </ResponseField>
 

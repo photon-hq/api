@@ -104,6 +104,8 @@ function prepareSchema(schema: unknown): void {
  * validation-only keywords, and with `default` moved into its description.
  * Hey API 0.99.0 has no option to omit either from the Zod schemas.
  */
+const validationModule = process.env.PHOTON_SDK_DATE ? "../../validation.js" : "../validation.js";
+
 export function prepareInput(spec: object): void {
   const document = spec as Record<string, any>;
   const visit = (holder: unknown): void => {
@@ -153,21 +155,36 @@ function openEnumValues(items: readonly EnumItem[] | undefined): { kind: "string
 
 /**
  * The unknown-member fallback of a union that declares one in
- * `x-photon-extension` (`{ discriminator, fallback }`), and its position among
- * the union's members. The platform unions (User, Message, ...) list it last;
- * a union without it (a request's `<Name>Input`) has none.
+ * `x-photon-union` (`{ discriminator, unknown }`, ADS-0011) or
+ * `x-photon-extension` (`{ discriminator, fallback }`), which contracts that
+ * have not moved to `x-photon-union` write (today all of them; keep reading it
+ * until no document these tools read carries it), and its position among the
+ * union's members. A schema with both is read from `x-photon-union`. The
+ * discriminating property is OpenAPI's `discriminator.propertyName` when
+ * declared, else the extension's. The platform unions (User, Message, ...)
+ * list it last; a union without it (a request's `<Name>Input`) has none.
  */
 type Fallback = { discriminator: string; index: number };
 function unionFallback(ctx: ResolverContext & { schemas: readonly { $ref?: string }[] }): Fallback | undefined {
   return fallbackOf(sourceSchema(ctx), ctx.schemas);
 }
 function fallbackOf(schema: Json | undefined, members: readonly { $ref?: string }[]): Fallback | undefined {
-  const extension = schema?.["x-photon-extension"] as { discriminator?: unknown; fallback?: unknown } | undefined;
-  const { discriminator, fallback } = extension ?? {};
+  const { discriminator, fallback } = openUnion(schema);
   if (typeof discriminator !== "string" || typeof fallback !== "string") return undefined;
   const name = fallback.slice(fallback.lastIndexOf("/") + 1);
   const index = members.findIndex((member) => member.$ref === `#/components/schemas/${name}`);
   return index < 0 ? undefined : { discriminator, index };
+}
+const isJsonObject = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+function openUnion(schema: Json | undefined): { discriminator?: unknown; fallback?: unknown } {
+  const current = schema?.["x-photon-union"] as { discriminator?: unknown; unknown?: unknown } | undefined;
+  const legacy = schema?.["x-photon-extension"] as { discriminator?: unknown; fallback?: unknown } | undefined;
+  const extension = isJsonObject(current) ? { discriminator: current.discriminator, fallback: current.unknown }
+    : isJsonObject(legacy) ? { discriminator: legacy.discriminator, fallback: legacy.fallback } : {};
+  const declared = schema?.discriminator as { propertyName?: unknown } | undefined;
+  return isJsonObject(declared) && typeof declared.propertyName === "string"
+    ? { ...extension, discriminator: declared.propertyName } : extension;
 }
 /** Whether a `$ref` names a union with an unknown-member fallback. */
 function referencesFallbackUnion(ctx: ResolverContext, member: { $ref?: string }): boolean {
@@ -237,7 +254,7 @@ export const zodResolvers: Plugins.Zod.Resolvers = {
     const fallback = unionFallback(ctx as never);
     if (!fallback) return undefined;
     const { $, symbols } = ctx;
-    const helper = ctx.plugin.symbolOnce("unknownMember", { external: "../validation.js" });
+    const helper = ctx.plugin.symbolOnce("unknownMember", { external: validationModule });
     const members = ctx.childResults.map(({ chain }, index) => index !== fallback.index ? chain
       : $(helper).call($.literal(fallback.discriminator), chain));
     return $(symbols.z).attr("union").call($.array().pretty().elements(...members));
@@ -252,7 +269,7 @@ export const zodResolvers: Plugins.Zod.Resolvers = {
     const { $ } = ctx;
     const members = ctx.childResults.map(({ chain, meta }) =>
       meta.hasLazy ? $(ctx.symbols.z).attr("lazy").call($.func().do(chain.return())) : chain);
-    const helper = ctx.plugin.symbolOnce("narrowed", { external: "../validation.js" });
+    const helper = ctx.plugin.symbolOnce("narrowed", { external: validationModule });
     return $(helper).call(members[index], ...members.filter((_, position) => position !== index));
   },
   // Objects keep members the SDK does not know, whatever additionalProperties
@@ -275,7 +292,7 @@ export const zodResolvers: Plugins.Zod.Resolvers = {
     const open = openEnumValues(ctx.schema.items as EnumItem[] | undefined);
     if (!open) return undefined;
     const helper = ctx.plugin.symbolOnce(open.kind === "string" ? "openEnum" : "openNumberEnum", {
-      external: "../validation.js",
+      external: validationModule,
     });
     return ctx.$(helper).call(ctx.$.array(...open.values.map((value) => ctx.$.literal(value))));
   },
@@ -286,7 +303,7 @@ export const zodResolvers: Plugins.Zod.Resolvers = {
     const { $, schema, symbols } = ctx;
     if (!isOpenPrefix(schema as never) || schema.const !== undefined) return undefined;
     const members = ctx.childResults.map((result) => ctx.applyModifiers(result, { optional: false }).chain);
-    const check = ctx.plugin.symbolOnce("prefixItems", { external: "../validation.js" });
+    const check = ctx.plugin.symbolOnce("prefixItems", { external: validationModule });
     return $(symbols.z).attr("array").call($(symbols.z).attr("unknown").call())
       .attr("refine").call($(check).call($.array(...members)),
         $.object().prop("message", $.literal("Items do not match their positions")));
@@ -307,7 +324,7 @@ export const zodResolvers: Plugins.Zod.Resolvers = {
     // the member later. Union members told apart only by it share every other
     // member's schema, so the parsed value is the same whichever member matches.
     if (!isNever(sourceSchema(ctx))) return undefined;
-    return ctx.$(ctx.plugin.symbolOnce("absent", { external: "../validation.js" })).call();
+    return ctx.$(ctx.plugin.symbolOnce("absent", { external: validationModule })).call();
   },
   string(ctx) {
     // `format: binary` is a Blob (or File), as the Fetch client sends and returns it.

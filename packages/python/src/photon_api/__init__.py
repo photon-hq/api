@@ -1,27 +1,60 @@
-from .client import AsyncPhoton, Photon
-from .config_generated import DEFAULT_API_VERSION, SOURCE_SHA256
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from ._event_envelope import EventEnvelope
+from ._event_errors import EventDecodeError, EventStreamError
+from ._event_subscription import Delivery, EventDelivery, EventStreamItem, Started, Undecodable
 from .errors import (
     ApiError,
+    ApiVersionError,
+    ApiVersionErrorOrigin,
+    ApiVersionRetiredError,
+    HttpApiVersionErrorOrigin,
+    InvalidApiVersionError,
     PhotonError,
     ResponseValidationError,
     TransportError,
+    WebSocketApiVersionErrorOrigin,
 )
-from .transport import RawResponse, RequestOptions
-from .uploads import UploadFile
+from .metadata import SDK_VERSION, RawResponse, RequestOptions
 from .webhooks import WebhookVerificationError, verify_webhook
 
+if TYPE_CHECKING:
+    from .uploads import UploadFile
+else:
+
+    def __getattr__(name: str) -> type[UploadFile]:
+        if name == "UploadFile":
+            from .uploads import UploadFile
+
+            return UploadFile
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 __all__ = [
+    "SDK_VERSION",
     "ApiError",
-    "AsyncPhoton",
-    "DEFAULT_API_VERSION",
-    "Photon",
+    "ApiVersionError",
+    "ApiVersionErrorOrigin",
+    "ApiVersionRetiredError",
+    "Delivery",
+    "EventDecodeError",
+    "EventDelivery",
+    "EventEnvelope",
+    "EventStreamError",
+    "EventStreamItem",
+    "HttpApiVersionErrorOrigin",
+    "InvalidApiVersionError",
     "PhotonError",
     "RawResponse",
     "RequestOptions",
     "ResponseValidationError",
-    "SOURCE_SHA256",
+    "Started",
     "TransportError",
+    "Undecodable",
     "UploadFile",
+    "WebSocketApiVersionErrorOrigin",
     "WebhookVerificationError",
     "verify_webhook",
 ]

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "generate": "openapi-ts -f openapi-ts.config.ts",
+    "generate:events": "openapi-ts -f event-models.config.ts && node bound-zod-types.mjs --events",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {

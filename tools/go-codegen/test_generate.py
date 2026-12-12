@@ -11,9 +11,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 import generate
+from models import Mapper, type_name
+from operations import Node, OperationGenerator, response_accept
 
 
 def obj(properties: dict, required: tuple = (), **extra) -> dict:
@@ -61,8 +62,10 @@ SCHEMAS = {
 
 
 def render(name: str) -> str:
-    with mock.patch.object(generate, "SCHEMAS", SCHEMAS), mock.patch.object(generate, "mapper", generate.Mapper()):
-        return generate.gofmt("package photonapi\n\n" + generate.emit_model(name) + generate.drain())
+    mapper = Mapper(SCHEMAS)
+    body = mapper.emit_model(name) + mapper.drain()
+    module = (generate.PACKAGE_DIR / "go.mod").read_text().split()[1]
+    return generate.gofmt("package synthetic\n\n" + generate.imports(body, module) + body)
 
 
 def structs(source: str) -> dict[str, list[str]]:
@@ -78,7 +81,7 @@ class InlineObjectTest(unittest.TestCase):
             types["Parent"],
             [
                 'Owner ParentOwner `json:"owner"`',
-                'Latest Nullable[ParentLatest] `json:"latest,omitzero"`',
+                'Latest photonapi.Nullable[ParentLatest] `json:"latest,omitzero"`',
                 'Previous *ParentPrevious `json:"previous"`',
                 'Entries []ParentEntriesItem `json:"entries"`',
                 'ByKey map[string]ParentByKeyValue `json:"byKey,omitempty"`',
@@ -88,7 +91,7 @@ class InlineObjectTest(unittest.TestCase):
                 'Open *ParentOpen `json:"open,omitempty"`',
                 'Extras map[string]any `json:"extras,omitempty"`',
                 'Empty map[string]any `json:"empty,omitempty"`',
-                'Variant *Union `json:"variant,omitempty"`',
+                'Variant *photonapi.Union `json:"variant,omitempty"`',
             ],
         )
         self.assertEqual(
@@ -107,7 +110,7 @@ class InlineObjectTest(unittest.TestCase):
     def test_nullable_collection_elements_round_trip(self):
         # Compile the synthetic models into a copy of the package and round-trip
         # null items and values through encoding/json.
-        roundtrip = """package photonapi
+        roundtrip = """package synthetic
 
 import (
 	"encoding/json"
@@ -132,21 +135,73 @@ func TestSyntheticRoundTrip(t *testing.T) {
         with tempfile.TemporaryDirectory() as tmp:
             package = Path(tmp) / "go"
             shutil.copytree(generate.PACKAGE_DIR, package, ignore=shutil.ignore_patterns("*_test.go"))
-            (package / "synthetic_models_test.go").write_text(render("Parent"))
-            (package / "synthetic_roundtrip_test.go").write_text(roundtrip)
-            proc = subprocess.run(["go", "test", "-run", "TestSyntheticRoundTrip", "."], cwd=package, capture_output=True, text=True)
+            synthetic = package / "synthetic"
+            synthetic.mkdir()
+            (synthetic / "models_test.go").write_text(render("Parent"))
+            (synthetic / "roundtrip_test.go").write_text(roundtrip)
+            proc = subprocess.run(["go", "test", "-run", "TestSyntheticRoundTrip", "./synthetic"], cwd=package, capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_allof_over_a_union_stays_a_union(self):
         # The union's full surface survives: decoders for every member, the
         # union's discriminator, and one accessor per constraint member.
         source = render("Narrowed")
-        self.assertIn("type Narrowed struct{ Union }", source)
+        self.assertIn("type Narrowed struct{ photonapi.Union }", source)
         self.assertIn('func (u Narrowed) Kind() string { return u.Discriminator("kind") }', source)
         self.assertIn('func (u Narrowed) Status() string { return u.Discriminator("status") }', source)
         self.assertIn("func (u Narrowed) AsBase() (Base, error)", source)
         self.assertIn("func (u Narrowed) AsOther() (Other, error)", source)
         self.assertNotIn("type Narrowed struct {\n", source)
+
+    def test_inline_allof_over_a_union_hoists_its_constrained_payload(self):
+        mapper = Mapper(SCHEMAS)
+        envelope = mapper.emit_struct("Event", {
+            "type": "object",
+            "properties": {"data": SCHEMAS["Narrowed"]},
+            "required": ["data"],
+        })
+        self.assertIn("\tData EventData", envelope)
+        hoisted = mapper.drain()
+        self.assertIn("type EventData struct{ photonapi.Union }", hoisted)
+        self.assertIn('func (u EventData) Status() string { return u.Discriminator("status") }', hoisted)
+
+    def test_union_discriminator_comes_from_x_photon_union_first(self):
+        base = {"$ref": "#/components/schemas/Base"}
+        other = {"$ref": "#/components/schemas/Other"}
+        schemas = {
+            **SCHEMAS,
+            "Current": {"anyOf": [base, other], "x-photon-union": {"discriminator": "platform", "unknown": "#/$defs/Other"}},
+            "Both": {
+                "anyOf": [base, other],
+                "x-photon-union": {"discriminator": "platform"},
+                "x-photon-extension": {"discriminator": "kind"},
+            },
+        }
+        schemas["Declared"] = {
+            "anyOf": [base, other],
+            "discriminator": {"propertyName": "platform"},
+            "x-photon-union": {"unknown": "#/$defs/Other"},
+        }
+        # A union without an open-union extension gets no Kind(), even with OpenAPI's discriminator.
+        schemas["Closed"] = {"anyOf": [base, other], "discriminator": {"propertyName": "platform"}}
+        schemas["Overridden"] = {
+            "anyOf": [base, other],
+            "discriminator": {"propertyName": "platform"},
+            "x-photon-union": {"discriminator": "kind", "unknown": "#/$defs/Other"},
+        }
+        mapper = Mapper(schemas)
+        current = mapper.emit_model("Current")
+        both = mapper.emit_model("Both")
+        declared = mapper.emit_model("Declared")
+        overridden = mapper.emit_model("Overridden")
+        closed = mapper.emit_model("Closed")
+        # OpenAPI's discriminator names the property when the extension does not repeat it, and wins over it.
+        self.assertIn('func (u Declared) Kind() string { return u.Discriminator("platform") }', declared)
+        self.assertIn('func (u Overridden) Kind() string { return u.Discriminator("platform") }', overridden)
+        self.assertNotIn("Kind()", closed)
+        self.assertIn('func (u Current) Kind() string { return u.Discriminator("platform") }', current)
+        self.assertIn('func (u Both) Kind() string { return u.Discriminator("platform") }', both)
+        self.assertNotIn('Discriminator("kind")', both)
 
     def test_multi_status_responses_get_a_named_union(self):
         op = {
@@ -159,17 +214,15 @@ func TestSyntheticRoundTrip(t *testing.T) {
                 "202": {"application/json": "#/components/schemas/Other"},
             },
         }
-        node = generate.Node(("things",))
-        with mock.patch.object(generate, "mapper", generate.Mapper()), mock.patch.object(generate, "RESPONSE_UNIONS", {}):
-            structure, code = generate.emit_op(node, op)
-        self.assertIn("type ChangeThingResponse struct {\n\tUnion\n\tstatus int\n}", structure)
+        structure, code = OperationGenerator(Mapper(SCHEMAS)).emit_op(Node(("things",)), op)
+        self.assertIn("type ChangeThingResponse struct {\n\tphotonapi.Union\n\tstatus int\n}", structure)
         # Statuses sharing a schema share one decoder, gated on those statuses.
         self.assertEqual(structure.count("func (u ChangeThingResponse) AsBase()"), 1)
         self.assertIn("the body of status 200, 201", structure)
         self.assertIn("if u.status != 0 && u.status != 200 && u.status != 201 {", structure)
         self.assertIn("if u.status != 0 && u.status != 202 {", structure)
         self.assertIn("func (u ChangeThingResponse) Status() int { return u.status }", structure)
-        self.assertIn("func (u *ChangeThingResponse) setStatus(code int) { u.status = code }", structure)
+        self.assertIn("\tspec.ResponseStatus = &out.status\n", code)
         self.assertIn("(*ChangeThingResponse, error)", code)
 
     def test_downloads_stream_through_binary_response(self):
@@ -191,11 +244,11 @@ func TestSyntheticRoundTrip(t *testing.T) {
                 "parameters": [],
                 "responses": {"200": {media_type: ref}, "404": problem, "default": problem},
             }
-            with self.subTest(media_type=media_type, schema=ref), mock.patch.object(generate, "SCHEMAS", schemas), mock.patch.object(generate, "mapper", generate.Mapper()):
-                _, code = generate.emit_op(generate.Node(("files",)), op)
-                self.assertIn("(*BinaryResponse, error)", code)
-                self.assertIn(f'\tspec.accept = "{accept}"\n', code)
-                self.assertIn("\tvar out BinaryResponse\n", code)
+            with self.subTest(media_type=media_type, schema=ref):
+                _, code = OperationGenerator(Mapper(schemas)).emit_op(Node(("files",)), op)
+                self.assertIn("(*photonapi.BinaryResponse, error)", code)
+                self.assertIn(f'\tspec.Accept = "{accept}"\n', code)
+                self.assertIn("\tvar out photonapi.BinaryResponse\n", code)
 
     def test_response_accept_lists_each_error_media_type_once(self):
         op = {"responses": {
@@ -204,21 +257,21 @@ func TestSyntheticRoundTrip(t *testing.T) {
             "406": {"application/json": None, "application/problem+json": None},
             "default": {"application/problem+json": None},
         }}
-        self.assertEqual(generate.response_accept(op, "application/pdf"), "application/pdf, application/problem+json, application/json")
-        self.assertEqual(generate.response_accept(op, "*/*"), "*/*")
+        self.assertEqual(response_accept(op, "application/pdf"), "application/pdf, application/problem+json, application/json")
+        self.assertEqual(response_accept(op, "*/*"), "*/*")
 
     def test_path_parameters_hoist_nothing(self):
         op = {
             "operationId": "getThing",
             "parameters": [{"location": "path", "name": "thing", "wireName": "thing", "required": True, "schema": obj({"id": {"type": "string"}})}],
         }
-        with mock.patch.object(generate, "mapper", generate.Mapper()):
-            fields = generate.param_fields(op)
-            self.assertEqual(generate.mapper.hoisted, {})
+        mapper = Mapper(SCHEMAS)
+        fields = OperationGenerator(mapper).param_fields(op)
+        self.assertEqual(mapper.hoisted, {})
         self.assertEqual(fields[0]["type"], "string")
 
     def test_conflicting_inline_objects_fail(self):
-        mapper = generate.Mapper()
+        mapper = Mapper(SCHEMAS)
         mapper.hoist("ParentOwner", obj({"a": {"type": "string"}}))
         self.assertEqual(mapper.hoist("ParentOwner", obj({"a": {"type": "string"}})), "ParentOwner")
         with self.assertRaises(SystemExit):
@@ -240,30 +293,29 @@ func TestSyntheticRoundTrip(t *testing.T) {
                 "parameters": parameters, "requestBody": {"required": True, "content": content},
                 "responses": {"204": {}},
             }
-            with mock.patch.object(generate, "mapper", generate.Mapper()):
-                return generate.emit_op(generate.Node(("things",)), op)
+            return OperationGenerator(Mapper(SCHEMAS)).emit_op(Node(("things",)), op)
 
         for media_type in ("multipart/related", "Multipart/Related; type=application/json"):
             with self.subTest(media_type=media_type):
                 structure, code = upload({media_type: "#/components/schemas/ThingUpload"}, [key])
                 self.assertIn(
-                    "\t// Body is the request body.\n\tBody *UploadFile\n"
+                    "\t// Body is the request body.\n\tBody *photonapi.UploadFile\n"
                     "\t// Metadata is JSON the API stores with the file. Nil or empty sends none.\n\tMetadata map[string]any\n}",
                     structure,
                 )
-                self.assertIn("\tspec.setFile(params.Body, params.Metadata)\n", code)
-                self.assertNotIn("rawBody", code)
+                self.assertIn("\tspec.SetFile(params.Body, params.Metadata)\n", code)
+                self.assertNotIn("RawBody", code)
         structure, code = upload({"application/octet-stream": {"type": "string", "format": "binary"}}, [length, key])
         self.assertIn("\t// Body is the request body.\n\tBody io.Reader\n}", structure)
         self.assertNotIn("Metadata", structure)
         self.assertIn("\tContentLength int64\n", structure)
-        self.assertIn("\tspec.length = params.ContentLength\n", code)
-        self.assertIn("\tspec.rawBody = params.Body\n", code)
-        self.assertNotIn("setFile", code)
+        self.assertIn("\tspec.Length = params.ContentLength\n", code)
+        self.assertIn("\tspec.RawBody = params.Body\n", code)
+        self.assertNotIn("SetFile", code)
 
-    def test_upload_file_is_reserved_for_the_runtime(self):
-        self.assertIn("UploadFile", generate.HANDWRITTEN)
-        self.assertEqual(generate.type_name("UploadFile"), "UploadFileModel")
+    def test_dated_client_name_is_reserved(self):
+        self.assertEqual(type_name("Client"), "ClientModel")
+        self.assertEqual(type_name("UploadFile"), "UploadFile")
 
     def test_optional_idempotency_key_stays_string_and_marks_spec_idempotent(self):
         for required in (True, False):
@@ -293,13 +345,13 @@ func TestSyntheticRoundTrip(t *testing.T) {
                 ],
                 "responses": {"204": {}},
             }
-            with self.subTest(required=required), mock.patch.object(generate, "mapper", generate.Mapper()):
-                structure, code = generate.emit_op(generate.Node(("things",)), op)
+            with self.subTest(required=required):
+                structure, code = OperationGenerator(Mapper(SCHEMAS)).emit_op(Node(("things",)), op)
                 self.assertIn("\t// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.\n\tIdempotencyKey string\n", structure)
                 self.assertNotIn("IdempotencyKey *string", structure)
                 self.assertIn("\tXTraceNote *string\n", structure)
-                self.assertIn("\tspec.idempotent = true\n", code)
-                self.assertIn('\tspec.setHeader("Idempotency-Key", params.IdempotencyKey)\n', code)
+                self.assertIn("\tspec.Idempotent = true\n", code)
+                self.assertIn('\tspec.SetHeader("Idempotency-Key", params.IdempotencyKey)\n', code)
 
         unkeyed = {
             "operationId": "createPlain",
@@ -312,9 +364,8 @@ func TestSyntheticRoundTrip(t *testing.T) {
             "parameters": [],
             "responses": {"204": {}},
         }
-        with mock.patch.object(generate, "mapper", generate.Mapper()):
-            _, code = generate.emit_op(generate.Node(("things",)), unkeyed)
-            self.assertNotIn("spec.idempotent = true", code)
+        _, code = OperationGenerator(Mapper(SCHEMAS)).emit_op(Node(("things",)), unkeyed)
+        self.assertNotIn("spec.Idempotent = true", code)
 
     def test_an_optional_json_body_is_a_pointer_sent_only_when_set(self):
         for required in (True, False):
@@ -330,19 +381,15 @@ func TestSyntheticRoundTrip(t *testing.T) {
                 "requestBody": {"required": required, "content": {"application/json": "#/components/schemas/Status"}},
                 "responses": {"204": {}},
             }
-            with (
-                self.subTest(required=required),
-                mock.patch.object(generate, "SCHEMAS", SCHEMAS),
-                mock.patch.object(generate, "mapper", generate.Mapper()),
-            ):
-                structure, code = generate.emit_op(generate.Node(("things",)), op)
+            with self.subTest(required=required):
+                structure, code = OperationGenerator(Mapper(SCHEMAS)).emit_op(Node(("things",)), op)
                 if required:
                     self.assertIn("\tBody Status\n", structure)
-                    self.assertIn("\tspec.setJSON(params.Body)\n", code)
+                    self.assertIn("\tspec.SetJSON(params.Body)\n", code)
                     self.assertNotIn("params.Body != nil", code)
                 else:
                     self.assertIn("\tBody *Status\n", structure)
-                    self.assertIn("\tif params.Body != nil {\n\t\tspec.setJSON(params.Body)\n\t}\n", code)
+                    self.assertIn("\tif params.Body != nil {\n\t\tspec.SetJSON(params.Body)\n\t}\n", code)
 
     def test_an_optional_nullable_json_body_keeps_absent_null_and_value_apart(self):
         schemas = {**SCHEMAS, "MaybeStatus": {"anyOf": [{"$ref": "#/components/schemas/Status"}, {"type": "null"}]}}
@@ -362,14 +409,10 @@ func TestSyntheticRoundTrip(t *testing.T) {
                 "requestBody": {"required": False, "content": {"application/json": content}},
                 "responses": {"204": {}},
             }
-            with (
-                self.subTest(content=content),
-                mock.patch.object(generate, "SCHEMAS", schemas),
-                mock.patch.object(generate, "mapper", generate.Mapper()),
-            ):
-                structure, code = generate.emit_op(generate.Node(("things",)), op)
-                self.assertIn(f"\tBody {typ}\n", structure)
-                self.assertIn("\tif !params.Body.IsZero() {\n\t\tspec.setJSON(params.Body)\n\t}\n", code)
+            with self.subTest(content=content):
+                structure, code = OperationGenerator(Mapper(schemas)).emit_op(Node(("things",)), op)
+                self.assertIn(f"\tBody photonapi.{typ}\n", structure)
+                self.assertIn("\tif !params.Body.IsZero() {\n\t\tspec.SetJSON(params.Body)\n\t}\n", code)
 
 
 if __name__ == "__main__":

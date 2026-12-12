@@ -1,0 +1,11 @@
+{
+  "versions": [
+    "2026-07-01"
+  ],
+  "latest": null,
+  "notices": {
+    "2026-07-01": {
+      "kind": "preview"
+    }
+  }
+}

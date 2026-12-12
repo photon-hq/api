@@ -1,6 +1,6 @@
 // Writes src/version.generated.ts from package.json before each build, so the
-// built client reports the version it is published as: the staging publish
-// sets it with `npm version`, and release-please in the public lane.
+// built client reports the version it is published as: each release sets
+// that version in package.json before it builds and packs.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));

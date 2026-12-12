@@ -6,10 +6,45 @@ import {
   type Span,
 } from "@opentelemetry/api";
 
+export type SendMessageOperations = Readonly<Record<string, string>>;
+
 const TRACER_NAME = "@photon-ai/sdk";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// Like OpenTelemetry's `_OTHER` HTTP method: a value the SDK cannot name is
+// never recorded as "send", which consumers read as a message.
+const OTHER_OPERATION = "_OTHER";
+
+// sendMessage stores every content type as a Message, but only "send" puts a
+// message in front of people. The generated table names what each type does;
+// a group is "from_parts".
+function sendOperationName(content: unknown, sendMessageOperations: SendMessageOperations): string {
+  const type = isRecord(content) ? content.type : undefined;
+  const operation =
+    typeof type === "string" && Object.hasOwn(sendMessageOperations, type)
+      ? sendMessageOperations[type]
+      : undefined;
+  if (operation === "from_parts") {
+    return groupOperationName(isRecord(content) ? content.parts : undefined, sendMessageOperations);
+  }
+  return operation ?? OTHER_OPERATION;
+}
+
+// A group sends a message when any part does; otherwise it does what all of
+// its parts do.
+function groupOperationName(parts: unknown, sendMessageOperations: SendMessageOperations): string {
+  if (!Array.isArray(parts)) {
+    return OTHER_OPERATION;
+  }
+  const names = new Set(parts.map((part) => sendOperationName(part, sendMessageOperations)));
+  if (names.has("send")) {
+    return "send";
+  }
+  const [only] = names;
+  return names.size === 1 && only !== undefined ? only : OTHER_OPERATION;
 }
 
 function activeTraceParent(): string | undefined {
@@ -75,6 +110,7 @@ function recordSpanError(span: Span, error: unknown): void {
 }
 
 function traceSendMessage<Input, Result extends { data: unknown }>(
+  sendMessageOperations: SendMessageOperations,
   input: Input | undefined,
   run: (resolvedInput: Input | undefined) => Promise<Result>,
 ): Promise<Result> {
@@ -85,15 +121,21 @@ function traceSendMessage<Input, Result extends { data: unknown }>(
     input.body.spaceId.length > 0
       ? input.body.spaceId
       : undefined;
+  const operationName = sendOperationName(
+    isRecord(input) && isRecord(input.body) ? input.body.content : undefined,
+    sendMessageOperations,
+  );
 
+  // OpenTelemetry names a messaging span "{operation} {destination}" and leaves
+  // out a destination with unbounded values, such as a Space ID.
   return trace.getTracer(TRACER_NAME).startActiveSpan(
-    "photon.message send",
+    operationName,
     {
       kind: SpanKind.PRODUCER,
       attributes: {
         "messaging.system": "photon",
         "messaging.operation.type": "send",
-        "messaging.operation.name": "send",
+        "messaging.operation.name": operationName,
         ...(spaceId !== undefined
           ? {
               "messaging.destination.name": spaceId,
@@ -126,6 +168,7 @@ function traceSendMessage<Input, Result extends { data: unknown }>(
 export function invokeWithTelemetry<Input, Result extends { data: unknown }>(
   enabled: boolean,
   operationId: string,
+  sendMessageOperations: SendMessageOperations,
   input: Input | undefined,
   run: (resolvedInput: Input | undefined) => Promise<Result>,
 ): Promise<Result> {
@@ -133,7 +176,7 @@ export function invokeWithTelemetry<Input, Result extends { data: unknown }>(
     return run(input);
   }
   if (operationId === "sendMessage") {
-    return traceSendMessage(input, run);
+    return traceSendMessage(sendMessageOperations, input, run);
   }
   if (
     operationId === "ingestInsightsEvent" ||

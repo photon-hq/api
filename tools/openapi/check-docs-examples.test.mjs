@@ -6,8 +6,9 @@ import { isDeepStrictEqual } from "node:util";
 import { Webhook } from "standardwebhooks";
 import {
   answer, checkDelivery, checkResponse, collectExamples, createMock, ENVIRONMENT, extractBlocks, readContract, redirectBuilders, SKIP_MARKER,
-  strictClients, webhookDeliveries,
+  strictClients,
 } from "./check-docs-examples.mjs";
+import { webhookDeliveries } from "./docs-webhook-fixture.mjs";
 
 const page = `---
 title: "Example"
@@ -173,13 +174,17 @@ test("a body that does not match the contract fails with the operation, status a
   }), { message: "createProject 201: the mock's body does not match the contract: /slug must NOT have additional properties" });
 });
 
-test("receiver examples get a delivery signed with the check's secret and a tampered copy, and the mock serves its message", () => {
-  const [valid, tampered] = webhookDeliveries();
+test("receiver examples get valid, tampered, and signed wrong-date deliveries, and the mock serves their message", () => {
+  const date = readContract().info.version;
+  const [valid, tampered, wrongDate] = webhookDeliveries(date);
   const verifier = new Webhook(ENVIRONMENT.PHOTON_WEBHOOK_SECRET);
   const event = verifier.verify(valid.body, valid.headers);
   assert.equal(event.type, "message.received");
-  assert.ok(valid.accept && !tampered.accept);
+  assert.equal(event.apiVersion, date);
+  assert.equal(event.source, "imessage.photon");
+  assert.deepEqual([valid.expectedStatus, tampered.expectedStatus, wrongDate.expectedStatus], [204, 400, 503]);
   assert.throws(() => verifier.verify(tampered.body, tampered.headers), /signature/);
+  assert.notEqual(verifier.verify(wrongDate.body, wrongDate.headers).apiVersion, date);
   const message = `/v1/projects/${event.data.projectId}/messages/${event.data.object.id}`;
   assert.equal(answer({ method: "GET", url: message, headers: projectKey }).body.id, event.data.object.id);
   const read = answer({ method: "POST", url: `/v1/projects/${event.data.projectId}/spaces/${event.data.object.space.id}/read`, headers: { ...projectKey, "idempotency-key": "k" } });
@@ -193,12 +198,14 @@ test("receiver examples get a delivery signed with the check's secret and a tamp
   assert.equal(answer({ method: "POST", url: destinations, headers: { ...json, ...projectKey, "idempotency-key": "k" }, body }).status, 201);
 });
 
-test("the receiver examples' delivery is checked against the contract's SmsMessageReceivedEvent", () => {
+test("the receiver examples' delivery is checked against the HTTP and event contracts' ImessageMessageReceivedEvent", () => {
   const contract = (schemas) => ({ openapi: "3.1.0", info: { title: "Events", version: "1" }, paths: {}, components: { schemas } });
-  checkDelivery(contract({ SmsMessageReceivedEvent: { properties: { type: { const: "message.received" } }, required: ["type", "data"], type: "object" } }));
-  assert.throws(() => checkDelivery(contract({ SmsMessageReceivedEvent: { properties: { type: { const: "message.sent" } }, type: "object" } })),
-    /does not match SmsMessageReceivedEvent: \/type must be equal to constant/);
-  assert.throws(() => checkDelivery(contract({})), /has no SmsMessageReceivedEvent schema/);
+  const schema = { properties: { type: { const: "message.received" } }, required: ["type", "data"], type: "object" };
+  checkDelivery(contract({ ImessageMessageReceivedEvent: schema }));
+  checkDelivery({ apiVersion: "2026-07-01", $defs: { ImessageMessageReceivedEvent: schema } });
+  assert.throws(() => checkDelivery(contract({ ImessageMessageReceivedEvent: { properties: { type: { const: "message.sent" } }, type: "object" } })),
+    /does not match ImessageMessageReceivedEvent: \/type must be equal to constant/);
+  assert.throws(() => checkDelivery(contract({})), /has no ImessageMessageReceivedEvent schema/);
 });
 
 test("only PhotonClientBuilder chains are redirected to the mock", () => {

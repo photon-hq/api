@@ -10,7 +10,7 @@ import {
   prepareSdk,
 } from "./prepare-sdk.js";
 import { manifestOperation } from "./operation-manifest.js";
-import { repositoryRoot, type JsonObject } from "./shared.js";
+import { isObject, repositoryRoot, type JsonObject } from "./shared.js";
 
 const fixture = (name: string): JsonObject =>
   JSON.parse(readFileSync(resolve(repositoryRoot, `tools/openapi/fixtures/naming/${name}.json`), "utf8")) as JsonObject;
@@ -536,4 +536,69 @@ test("SDK preparation adds the unknown-platform fallback once and fails where it
     responses: { "200": { description: "ok", content: { "application/json": { schema: { $ref: "#/components/schemas/SendParticipantsContent" } } } } },
   };
   assert.throws(() => prepareSdk(shared, { lane: "public" }), /SendParticipantsContent is used by requests and responses and refers to the platform union User/);
+});
+
+// The same contract with ADS-0011's extension: `x-photon-union`, whose
+// `unknown` member names the fallback.
+function renameUnionExtension(source: JsonObject): JsonObject {
+  const renamed = structuredClone(source);
+  for (const schema of Object.values((renamed.components as JsonObject).schemas as JsonObject)) {
+    const union = schema as JsonObject;
+    const extension = union["x-photon-extension"];
+    if (!isObject(extension)) continue;
+    const { fallback, ...rest } = extension;
+    delete union["x-photon-extension"];
+    union["x-photon-union"] = { ...rest, unknown: fallback! };
+  }
+  return renamed;
+}
+
+test("SDK preparation reads the fallback from x-photon-union as it does from x-photon-extension", () => {
+  const legacy = platformSource();
+  const current = renameUnionExtension(legacy);
+  assert.equal(JSON.stringify(current).includes("x-photon-extension"), false);
+  for (const lane of ["public", "internal"] as const) {
+    const expected = structuredClone(prepareSdk(legacy, { lane }).sdk.components as JsonObject);
+    const actual = prepareSdk(current, { lane }).sdk.components as JsonObject;
+    assert.deepEqual(actual, (renameUnionExtension({ components: expected }).components as JsonObject));
+  }
+
+  // A schema with both is read from x-photon-union.
+  const both = platformSource();
+  const user = ((both.components as JsonObject).schemas as JsonObject).User as JsonObject;
+  user["x-photon-union"] = { discriminator: "platform", unknown: "#/components/schemas/UnknownUser", reserved: ["sms", "email"] };
+  user["x-photon-extension"] = { discriminator: "platform", fallback: "#/$defs/NoSuchUser" };
+  const prepared = ((prepareSdk(both, { lane: "public" }).sdk.components as JsonObject).schemas as JsonObject).User as JsonObject;
+  assert.deepEqual(prepared.anyOf, [
+    { $ref: "#/components/schemas/SmsUser" },
+    { $ref: "#/components/schemas/EmailUser" },
+    { $ref: "#/components/schemas/UnknownUser" },
+  ]);
+  const unnamed = renameUnionExtension(platformSource());
+  delete ((((unnamed.components as JsonObject).schemas as JsonObject).User as JsonObject)["x-photon-union"] as JsonObject).unknown;
+  assert.throws(() => prepareSdk(unnamed, { lane: "public" }), /User: the open-union extension names no schema for unknown values/);
+});
+
+test("SDK preparation takes the discriminating property from OpenAPI's discriminator when the extension does not repeat it", () => {
+  // ADS-0011 rule 4: OpenAPI's discriminator names the property; x-photon-union MAY repeat it.
+  const source = renameUnionExtension(platformSource());
+  const schemas = (source.components as JsonObject).schemas as JsonObject;
+  for (const name of ["User", "Message"]) {
+    const union = schemas[name] as JsonObject;
+    delete (union["x-photon-union"] as JsonObject).discriminator;
+    union.discriminator = { propertyName: "platform" };
+  }
+  const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+  for (const lane of ["public", "internal"] as const) {
+    const prepared = (prepareSdk(source, { lane }).sdk.components as JsonObject).schemas as JsonObject;
+    assert.deepEqual((prepared.User as JsonObject).anyOf, [ref("SmsUser"), ref("EmailUser"), ref("UnknownUser")]);
+    assert.deepEqual((prepared.Message as JsonObject).anyOf, [ref("SmsMessage"), ref("UnknownMessage")]);
+  }
+  // OpenAPI's discriminator wins over a different property in the extension.
+  const content = renameUnionExtension(platformSource());
+  const user = ((content.components as JsonObject).schemas as JsonObject).User as JsonObject;
+  (user["x-photon-union"] as JsonObject).discriminator = "kind";
+  user.discriminator = { propertyName: "platform" };
+  const prepared = ((prepareSdk(content, { lane: "public" }).sdk.components as JsonObject).schemas as JsonObject).User as JsonObject;
+  assert.deepEqual(prepared.anyOf, [ref("SmsUser"), ref("EmailUser"), ref("UnknownUser")]);
 });

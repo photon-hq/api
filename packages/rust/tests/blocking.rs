@@ -1,6 +1,10 @@
 //! Compiled only with the `blocking` feature; CI type-checks it with
-//! `cargo check -p photonhq-api --features blocking --all-targets`.
-#![cfg(feature = "blocking")]
+//! `cargo check -p photonhq-api --all-features --all-targets`.
+#![allow(deprecated)]
+
+mod support;
+
+use support::dated;
 
 use std::{
     io::{Read, Write},
@@ -8,7 +12,8 @@ use std::{
     thread,
 };
 
-use photon_ai_api::{BlockingClient, Credential, SecretString, UploadAttachmentParams, UploadFile};
+use dated::{BlockingClient, UploadAttachmentParams};
+use photon_ai_api::{Credential, SecretString, UploadFile};
 
 #[test]
 fn blocking_client_builds_on_a_plain_thread() {

@@ -19,7 +19,7 @@ returns.
 
 <CodeGroup>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const apiKey = process.env.PHOTON_API_KEY;
 const organizationId = process.env.PHOTON_ORGANIZATION_ID;
@@ -42,8 +42,8 @@ console.log(`${response.data.projects.length} projects on this page`);
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import ListProjectsInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import ListProjectsInput
 
 api_key = os.environ["PHOTON_API_KEY"]
 organization_id = os.environ["PHOTON_ORGANIZATION_ID"]
@@ -53,12 +53,14 @@ with Photon(headers={"Authorization": f"Bearer {api_key}"}) as photon:
         ListProjectsInput.model_validate({"path": {"organizationId": organization_id}})
     )
     print(response.status, response.request_id)
+    print(response.photon_version)
     print(response.headers.get("content-type"))
     print(f"{len(response.data.projects)} projects on this page")
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::{Credential, SecretString};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -94,7 +96,8 @@ import (
 	"log"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 func main() {
@@ -104,13 +107,13 @@ func main() {
 		log.Fatal("Set PHOTON_API_KEY and PHOTON_ORGANIZATION_ID")
 	}
 
-	client := photonapi.NewClient(photonapi.WithAPIKey(apiKey))
+	client := photonapi.NewClient(photon.WithAPIKey(apiKey))
 
-	var info photonapi.ResponseInfo
+	var info photon.ResponseInfo
 	page, err := client.Organizations.Projects.List(
 		context.Background(),
 		&photonapi.ListProjectsParams{OrganizationID: organizationID},
-		photonapi.WithResponseInfo(&info),
+		photon.WithResponseInfo(&info),
 	)
 	if err != nil {
 		log.Fatal(err)

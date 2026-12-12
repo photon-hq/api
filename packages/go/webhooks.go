@@ -5,8 +5,47 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/photon-hq/api/packages/go/internal/eventwire"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 )
+
+// EventEnvelope is routing metadata authenticated by a webhook signature or an authenticated socket.
+type EventEnvelope = eventwire.EventEnvelope
+
+type EventDecodeError = eventwire.EventDecodeError
+type EventDecodeErrorKind = eventwire.EventDecodeErrorKind
+
+const (
+	EventDecodeMalformed       = eventwire.EventDecodeMalformed
+	EventDecodeVersionMismatch = eventwire.EventDecodeVersionMismatch
+)
+
+type EventStreamError = eventwire.EventStreamError
+type EventStreamErrorKind = eventwire.EventStreamErrorKind
+
+const (
+	EventStreamConnectFailed = eventwire.EventStreamConnectFailed
+	EventStreamTimeout       = eventwire.EventStreamTimeout
+	EventStreamDisconnected  = eventwire.EventStreamDisconnected
+	EventStreamProtocol      = eventwire.EventStreamProtocol
+	EventStreamQueueFull     = eventwire.EventStreamQueueFull
+	EventStreamRejected      = eventwire.EventStreamRejected
+)
+
+type SubscribeOptions = eventwire.SubscribeOptions
+
+// EventStreamItem is one of EventStreamStarted, EventDelivery or EventUndecodable.
+type EventStreamItem[T any] = eventwire.EventStreamItem[T]
+
+// EventStreamStarted carries the acknowledged cursor before any delivery.
+type EventStreamStarted[T any] = eventwire.EventStreamStarted[T]
+
+// EventDelivery carries a decoded event and its sequence.
+type EventDelivery[T any] = eventwire.EventDelivery[T]
+
+// EventUndecodable carries a delivery's sequence and its *EventDecodeError
+// without ending the subscription.
+type EventUndecodable[T any] = eventwire.EventUndecodable[T]
 
 // WebhookVerificationError is returned by VerifyWebhook when a delivery fails
 // verification: missing or invalid headers, a timestamp more than five minutes
@@ -44,23 +83,30 @@ var webhookReasons = []error{
 //
 // A delivery that fails verification returns a *WebhookVerificationError; a
 // bad secret returns ErrInvalidWebhookSecret.
-func VerifyWebhook(payload []byte, header http.Header, secret string) error {
+func VerifyWebhook(payload []byte, header http.Header, secret string) (EventEnvelope, error) {
 	key, ok := strings.CutPrefix(secret, "whsec_")
 	if !ok || key == "" {
-		return ErrInvalidWebhookSecret
+		return nil, ErrInvalidWebhookSecret
 	}
 	verifier, err := standardwebhooks.NewWebhook(key)
 	if err != nil {
-		return ErrInvalidWebhookSecret
+		return nil, ErrInvalidWebhookSecret
 	}
 	err = verifier.Verify(payload, header)
 	if err == nil {
-		return nil
+		envelope, decodeErr := eventwire.Read(payload)
+		if decodeErr != nil {
+			return nil, decodeErr
+		}
+		if envelope.ID() != header.Get("webhook-id") {
+			return nil, &WebhookVerificationError{reason: "signed webhook ID does not match the event ID"}
+		}
+		return envelope, nil
 	}
 	for _, reason := range webhookReasons {
 		if errors.Is(err, reason) {
-			return &WebhookVerificationError{reason: reason.Error()}
+			return nil, &WebhookVerificationError{reason: reason.Error()}
 		}
 	}
-	return &WebhookVerificationError{reason: err.Error()}
+	return nil, &WebhookVerificationError{reason: err.Error()}
 }

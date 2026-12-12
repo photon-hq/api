@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import email.utils
-import importlib.metadata
 import inspect
 import json
 import math
@@ -14,37 +13,33 @@ import uuid
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Generic, TypedDict, TypeVar
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx
 from pydantic import TypeAdapter, ValidationError
 
 from ._model_base import loosen
-from .config_generated import DEFAULT_API_VERSION
-from .errors import ApiError, ResponseValidationError, TransportError
-from .uploads import multipart_related
+from .errors import (
+    ApiError,
+    ApiVersionRetiredError,
+    HttpApiVersionErrorOrigin,
+    InvalidApiVersionError,
+    ResponseValidationError,
+    TransportError,
+)
+from .metadata import SDK_VERSION, RawResponse, RequestOptions
+from .uploads import UploadFile, multipart_related
 
-T = TypeVar("T")
 HeaderMap = Mapping[str, str]
 SyncHeaderProvider = HeaderMap | Callable[[], HeaderMap]
 AsyncHeaderProvider = HeaderMap | Callable[[], HeaderMap | Awaitable[HeaderMap]]
 
 
-class RequestOptions(TypedDict, total=False):
-    """Options for one call, passed to a method as `options=`.
-
-    `headers` are sent with that call only. They replace the client's value
-    for the same header, case-insensitively; a header parameter set on the
-    operation's input takes precedence over them.
-    """
-
-    headers: HeaderMap
-
-
 RETRYABLE_STATUSES = frozenset({408, 429, 502, 503, 504})
 IDEMPOTENT_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE"})
 DEFAULT_MAX_RETRY_AFTER = 60.0
+_VERSION_HEADER = "Photon-Version"
 
 
 def user_agent_header(product: str | None = None) -> str:
@@ -52,10 +47,7 @@ def user_agent_header(product: str | None = None) -> str:
     product tokens first, then ``photon-api-python/<version> (<platform>;
     <machine>) python/<version>``. The version is the installed distribution's;
     from an uninstalled source tree the SDK token has no version."""
-    try:
-        sdk = f"photon-api-python/{importlib.metadata.version('photonhq-api')}"
-    except importlib.metadata.PackageNotFoundError:
-        sdk = "photon-api-python"
+    sdk = f"photon-api-python/{SDK_VERSION}" if SDK_VERSION is not None else "photon-api-python"
     sdk += f" ({sys.platform}; {platform.machine().lower()}) python/{platform.python_version()}"
     caller = (product or "").strip()
     return f"{caller} {sdk}" if caller else sdk
@@ -84,14 +76,6 @@ class OperationSpec:
     file_upload: bool = False
     accept_media_types: tuple[str, ...] = ()
     idempotent: bool = False
-
-
-@dataclass(frozen=True, slots=True)
-class RawResponse(Generic[T]):
-    data: T
-    status: int
-    headers: dict[str, str]
-    request_id: str | None
 
 
 def _render_path(template: str, values: Mapping[str, Any]) -> str:
@@ -175,9 +159,11 @@ def _response_data(
     operation: OperationSpec,
     strict_response_validation: bool,
     *,
+    requested_version: str,
     idempotency_key: str | None = None,
 ) -> Any:
     request_id = response.headers.get("x-request-id")
+    photon_version = response.headers.get(_VERSION_HEADER)
     status_key = str(response.status_code)
     # A documented status that is not 2XX but not an error either (304 Not
     # Modified, answering a conditional request) is decoded like a success.
@@ -187,13 +173,15 @@ def _response_data(
             body = response.json() if raw_body else None
         except ValueError:
             body = None
-        detail = (
-            body.get("detail")
-            if isinstance(body, dict) and isinstance(body.get("detail"), str)
+        detail = body.get("detail") if isinstance(body, dict) else None
+        code = body.get("code") if isinstance(body, dict) else None
+        message = (
+            detail
+            if isinstance(detail, str)
             else f"Photon API returned HTTP {response.status_code}"
         )
-        raise ApiError(
-            detail,
+        http_error = ApiError(
+            message,
             status=response.status_code,
             headers=dict(response.headers),
             body=body,
@@ -201,7 +189,25 @@ def _response_data(
             operation_id=operation.operation_id,
             request_id=request_id,
             idempotency_key=idempotency_key,
+            photon_version=photon_version,
         )
+        if code in ("INVALID_API_VERSION", "RETIRED_API_VERSION"):
+            versions = body.get("supportedVersions")
+            supported_versions = (
+                tuple(v for v in versions if isinstance(v, str))
+                if isinstance(versions, list)
+                else ()
+            )
+            version_error = (
+                InvalidApiVersionError if code == "INVALID_API_VERSION" else ApiVersionRetiredError
+            )
+            raise version_error(
+                message,
+                origin=HttpApiVersionErrorOrigin(error=http_error),
+                requested=requested_version,
+                supported_versions=supported_versions,
+            ) from http_error
+        raise http_error
 
     if status_key in operation.success_responses:
         output_adapter = operation.success_responses[status_key]
@@ -215,9 +221,10 @@ def _response_data(
             operation_id=operation.operation_id,
             request_id=request_id,
             idempotency_key=idempotency_key,
+            photon_version=photon_version,
         )
 
-    if output_adapter is bytes:
+    if isinstance(output_adapter, type):
         return response.content
 
     if output_adapter is None:
@@ -229,6 +236,7 @@ def _response_data(
                 operation_id=operation.operation_id,
                 request_id=request_id,
                 idempotency_key=idempotency_key,
+                photon_version=photon_version,
             )
         return None
     try:
@@ -251,6 +259,7 @@ def _response_data(
         operation_id=operation.operation_id,
         request_id=request_id,
         idempotency_key=idempotency_key,
+        photon_version=photon_version,
     ) from failure
 
 
@@ -263,7 +272,6 @@ def _request_parts(
     payload: Mapping[str, Any],
     configured_headers: HeaderMap,
     options: RequestOptions | None,
-    client_headers: httpx.Headers,
     user_agent: str | None,
 ) -> tuple[str, dict[str, Any], Any, dict[str, str]]:
     path = _render_path(operation.path, payload.get("path") or {})
@@ -282,16 +290,12 @@ def _request_parts(
     )
     if user_agent is not None:
         headers.setdefault("User-Agent", user_agent)
-    if (
-        DEFAULT_API_VERSION
-        and "Photon-Version" not in headers
-        and "Photon-Version" not in client_headers
-    ):
-        headers["Photon-Version"] = DEFAULT_API_VERSION
     if operation.request_media_type:
         headers["Content-Type"] = operation.request_media_type
     if operation.file_upload:
-        body, headers["Content-Type"] = multipart_related(body, payload.get("metadata"))
+        body, headers["Content-Type"] = multipart_related(
+            cast(UploadFile, body), payload.get("metadata")
+        )
     if operation.accept_media_types:
         headers["Accept"] = ", ".join(operation.accept_media_types)
     return path, query, body, dict(headers)
@@ -336,6 +340,7 @@ class _CallState:
     payload: Mapping[str, Any]
     options: RequestOptions | None
     base_url: str
+    api_version: str
     user_agent: str
     timeout: float
     max_attempts: int
@@ -345,18 +350,18 @@ class _CallState:
     attempt: int = 0
     idempotency_key: str | None = None
     sent_idempotency_key: str | None = None
+    last_photon_version: str | None = None
     last_error: Exception | None = None
 
     def next_request(
         self, configured: HeaderMap, client: httpx.Client | httpx.AsyncClient
-    ) -> dict[str, Any]:
+    ) -> httpx.Request:
         self.attempt += 1
         path, query, body, headers = _request_parts(
             self.operation,
             self.payload,
             configured,
             self.options,
-            client.headers,
             _default_user_agent(client, self.user_agent),
         )
         self.idempotency_key = _apply_idempotency_key(
@@ -366,18 +371,21 @@ class _CallState:
             # Decided once configured headers are merged, so a client-wide
             # Idempotency-Key enables retries too.
             self.attempts = self.max_attempts
-        self.sent_idempotency_key = _effective_idempotency_key(headers, client.headers)
-        self.idempotency_key = self.idempotency_key or self.sent_idempotency_key
-        return {
-            "method": self.operation.method,
-            "url": f"{self.base_url}{path}",
-            "params": query,
+        request = client.build_request(
+            self.operation.method,
+            f"{self.base_url}{path}",
+            params=query,
             **({"content": body} if _raw_body(self.operation) else {"json": body}),
-            "headers": headers,
-            "timeout": self.timeout,
-        }
+            headers=headers,
+            timeout=self.timeout,
+        )
+        request.headers[_VERSION_HEADER] = self.api_version
+        self.sent_idempotency_key = request.headers.get("idempotency-key") or None
+        self.idempotency_key = self.idempotency_key or self.sent_idempotency_key
+        return request
 
     def retry_delay(self, response: httpx.Response) -> float | None:
+        self.last_photon_version = response.headers.get(_VERSION_HEADER)
         self.sent_idempotency_key = response.request.headers.get("idempotency-key") or None
         if self.sent_idempotency_key is not None:
             self.idempotency_key = self.idempotency_key or self.sent_idempotency_key
@@ -396,6 +404,7 @@ class _CallState:
             response,
             self.operation,
             self.strict_response_validation,
+            requested_version=self.api_version,
             idempotency_key=self.sent_idempotency_key,
         )
         return RawResponse(
@@ -403,6 +412,7 @@ class _CallState:
             status=response.status_code,
             headers=dict(response.headers),
             request_id=response.headers.get("x-request-id"),
+            photon_version=self.last_photon_version,
         )
 
     def error_delay(self, error: httpx.HTTPError) -> float | None:
@@ -424,6 +434,7 @@ class _CallState:
             "Photon request failed",
             operation_id=self.operation.operation_id,
             idempotency_key=self.sent_idempotency_key,
+            photon_version=self.last_photon_version,
         )
 
 
@@ -432,6 +443,7 @@ class SyncTransport:
         self,
         *,
         base_url: str,
+        api_version: str,
         headers: SyncHeaderProvider | None,
         timeout: float,
         max_attempts: int,
@@ -441,6 +453,7 @@ class SyncTransport:
         strict_response_validation: bool = False,
     ) -> None:
         self._base_url = base_url.rstrip("/")
+        self._api_version = api_version
         self._headers = headers
         self._user_agent = user_agent_header(user_agent)
         self._timeout = timeout
@@ -465,6 +478,7 @@ class SyncTransport:
             payload,
             options,
             self._base_url,
+            self._api_version,
             self._user_agent,
             self._timeout,
             self._max_attempts,
@@ -475,9 +489,8 @@ class SyncTransport:
             configured = self._headers() if callable(self._headers) else self._headers or {}
             if inspect.isawaitable(configured):
                 raise TypeError("Photon sync header providers cannot be async")
-            request_kwargs = call.next_request(configured, self._client)
             try:
-                response = self._client.request(**request_kwargs)
+                response = self._client.send(call.next_request(configured, self._client))
                 delay = call.retry_delay(response)
                 if delay is not None:
                     time.sleep(delay)
@@ -496,6 +509,7 @@ class AsyncTransport:
         self,
         *,
         base_url: str,
+        api_version: str,
         headers: AsyncHeaderProvider | None,
         timeout: float,
         max_attempts: int,
@@ -505,6 +519,7 @@ class AsyncTransport:
         strict_response_validation: bool = False,
     ) -> None:
         self._base_url = base_url.rstrip("/")
+        self._api_version = api_version
         self._headers = headers
         self._user_agent = user_agent_header(user_agent)
         self._timeout = timeout
@@ -518,6 +533,24 @@ class AsyncTransport:
         if self._owns_client:
             await self._client.aclose()
 
+    async def _configured_headers(self) -> Mapping[str, str]:
+        configured = self._headers() if callable(self._headers) else self._headers or {}
+        return await configured if inspect.isawaitable(configured) else configured
+
+    async def event_target(self) -> tuple[str, dict[str, str]]:
+        headers = self._client.headers.copy()
+        headers.update(await self._configured_headers())
+        for name in tuple(headers):
+            if name in (
+                "host",
+                "connection",
+                "upgrade",
+                "content-length",
+                "transfer-encoding",
+            ) or name.startswith("sec-websocket-"):
+                del headers[name]
+        return self._base_url, dict(headers)
+
     async def request(
         self,
         operation: OperationSpec,
@@ -529,6 +562,7 @@ class AsyncTransport:
             payload,
             options,
             self._base_url,
+            self._api_version,
             self._user_agent,
             self._timeout,
             self._max_attempts,
@@ -536,12 +570,9 @@ class AsyncTransport:
             self._strict_response_validation,
         )
         while call.attempt < call.attempts:
-            configured = self._headers() if callable(self._headers) else self._headers or {}
-            if inspect.isawaitable(configured):
-                configured = await configured
-            request_kwargs = call.next_request(configured, self._client)
+            configured = await self._configured_headers()
             try:
-                response = await self._client.request(**request_kwargs)
+                response = await self._client.send(call.next_request(configured, self._client))
                 delay = call.retry_delay(response)
                 if delay is not None:
                     await asyncio.sleep(delay)

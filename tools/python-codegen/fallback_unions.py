@@ -17,12 +17,28 @@ import ast
 PREFIX = "#/components/schemas/"
 
 
+def union_fallback(schema) -> object:
+    """The schema for unknown values an open-union extension names.
+
+    `x-photon-union` (ADS-0011) names it in `unknown`. Contracts that have not
+    moved to it, today all of them, write `x-photon-extension`, which names it
+    in `fallback`; keep reading that until no document these tools read
+    carries it. A schema with both is read from `x-photon-union`.
+    """
+    if not isinstance(schema, dict):
+        return None
+    current = schema.get("x-photon-union")
+    if isinstance(current, dict):
+        return current.get("unknown")
+    legacy = schema.get("x-photon-extension")
+    return legacy.get("fallback") if isinstance(legacy, dict) else None
+
+
 def fallback_unions(document: dict) -> list[str]:
-    """Components whose last union member is their `x-photon-extension` fallback."""
+    """Components whose last union member is their open-union fallback."""
     found = []
     for name, schema in document.get("components", {}).get("schemas", {}).items():
-        extension = schema.get("x-photon-extension") if isinstance(schema, dict) else None
-        fallback = extension.get("fallback") if isinstance(extension, dict) else None
+        fallback = union_fallback(schema)
         if not isinstance(fallback, str):
             continue
         members = schema.get("anyOf") or schema.get("oneOf") or []

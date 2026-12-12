@@ -8,27 +8,21 @@ release publishes `@photon-ai/api` to npm, `photonhq-api` to PyPI, and
 `photonhq-api` to crates.io at the same version, and tags the Go module
 `github.com/photon-hq/api/packages/go` as `packages/go/v<version>`, even when one of them has no
 changes. A version of one package therefore matches the same version of the
-others and was generated from the same API contract.
+others. Each release includes one entry point per non-retired API date,
+including preview, latest, and maintained dates.
 
 ## Semantic versioning
 
-Releases follow [semantic versioning](https://semver.org). While the version is
-below 1.0:
+Choose a preview date by importing its dated entry point, not by installing
+a different package. Preview entry points are outside the compatibility
+guarantee and may break in a minor release. The release notes mark every
+preview break and name its API date. Pin the package version if you need to
+control when you take those changes.
 
-- a release with breaking changes increases the minor version, for example from
-  0.2.1 to 0.3.0;
-- every other release increases the patch version, for example from 0.2.0 to
-  0.2.1.
-
-Breaking changes include renamed or removed methods, types, and fields. Pin
-your dependency to one minor version and upgrade on purpose:
-
-| Package manager | Range that stays within one minor version |
-| --- | --- |
-| npm | The default `^0.x.y` range already does. |
-| pip | Use a compatible-release specifier, such as `photonhq-api~=0.x.y`. |
-| Cargo | The default `0.x.y` requirement already does. |
-| Go modules | `go get github.com/photon-hq/api/packages/go@v0.x.y` records the exact version in `go.mod`; it changes only when you run `go get` again. |
+Adding a preview date, promoting it to latest, or adding to the latest date
+requires a minor bump. A latest or maintained date never changes incompatibly.
+Removing a retired date's entry point is a breaking release: a minor below
+1.0, a major from 1.0.
 
 Because responses are read leniently, an installed client keeps working when the
 API adds fields or enum values. All four clients accept new fields: TypeScript

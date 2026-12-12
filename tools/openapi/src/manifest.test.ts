@@ -4,6 +4,7 @@ import test from "node:test";
 import { resolve } from "node:path";
 import { addUnknownPlatformMembers, namesFromContract, prepareOptionsFor, prepareSdk, type PrepareOptions } from "./prepare-sdk.js";
 import { jsonSdkDocument } from "./media-types.js";
+import { documentApiDate, sdkDirectory } from "./sdk-paths.js";
 import { prepareMethodSurface } from "./method-surface.js";
 import { loadSdkConfig } from "./sdk-config.js";
 import { loadSource, sourceMetadataSha256 } from "./source-metadata.js";
@@ -203,7 +204,7 @@ test("manifest and the TypeScript and Python facades expose every OpenAPI operat
   const present = sdkPackages();
   if (present.python) {
     const python = await readFile(
-      resolve(repositoryRoot, "packages/python/src/photon_api/rpc_generated.py"),
+      resolve(repositoryRoot, sdkDirectory("python", documentApiDate(source)), "rpc_generated.py"),
       "utf8",
     );
     for (const { operationId } of manifest.operations) {
@@ -213,10 +214,10 @@ test("manifest and the TypeScript and Python facades expose every OpenAPI operat
   if (!present.typescript) return;
   const [typescript, schemas] = await Promise.all([
     readFile(
-      resolve(repositoryRoot, "packages/typescript/src/rpc.generated.ts"),
+    resolve(repositoryRoot, sdkDirectory("typescript", documentApiDate(source)), "rpc.generated.ts"),
       "utf8",
     ),
-    readFile(resolve(repositoryRoot, "packages/typescript/src/schemas.ts"), "utf8"),
+    readFile(resolve(repositoryRoot, sdkDirectory("typescript", documentApiDate(source)), "schemas.ts"), "utf8"),
   ]);
   for (const { operationId } of manifest.operations) {
     assert.match(typescript, new RegExp(`Sdk\\.${operationId}\\b`));

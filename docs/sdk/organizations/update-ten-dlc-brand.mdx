@@ -4,9 +4,9 @@ icon: pencil
 description: "Correct a brand: updateTenDlcBrand in the TypeScript, Python, Rust and Go clients."
 ---
 
-`PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+`PATCH /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
-Updates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable.
+Updates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.update_ten_dlc_brand(input: UpdateTenDlcBrandInput, *, opti
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_ten_dlc_brand(idempotency_key: String, brand_id: String, organization_id: String, body: &types::UpdateTenDlcBrandRequest).await -> Result<ResponseValue<UpdateTenDlcBrandResponse>, Error<UpdateTenDlcBrandError>>
+client.update_ten_dlc_brand(brand_id: String, organization_id: String, params: Option<UpdateTenDlcBrandParams>, body: &types::UpdateTenDlcBrandRequest).await -> Result<ResponseValue<UpdateTenDlcBrandResponse>, Error<UpdateTenDlcBrandError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -33,7 +33,7 @@ client.Organizations.UpdateTenDlcBrand(ctx context.Context, params *UpdateTenDlc
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
@@ -41,10 +41,7 @@ const photon = new Photon({
 const result = await photon.organizations.updateTenDlcBrand({
   path: {
     brandId: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
-    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
-  },
-  headers: {
-    idempotencyKey: "idempotencyKey",
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
   },
   body: {
     profile: {
@@ -60,18 +57,15 @@ const result = await photon.organizations.updateTenDlcBrand({
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import UpdateTenDlcBrandInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import UpdateTenDlcBrandInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.update_ten_dlc_brand(
     UpdateTenDlcBrandInput.model_validate({
         "path": {
             "brandId": "pho_brd_2za900adtv99n9p9z9u9z00i1z",
-            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
-        },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
         },
         "body": {
             "profile": {
@@ -86,7 +80,8 @@ result = photon.organizations.update_ten_dlc_brand(
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -94,9 +89,9 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_ten_dlc_brand(
-        "idempotencyKey".to_owned(),
         "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
         "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "profile": {
                 "type": "organization",
@@ -117,11 +112,12 @@ import (
 	"encoding/json"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.UpdateTenDlcBrandRequest
 if err := json.Unmarshal([]byte(`{
 	"profile": {
@@ -134,7 +130,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.UpdateTenDlcBrand(ctx, &photonapi.UpdateTenDlcBrandParams{
-	IdempotencyKey: "idempotencyKey",
 	BrandID: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
 	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
 	Body: body,
@@ -274,7 +269,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -282,7 +277,7 @@ Identifies one logical mutation across retries.
 The brand registration the request applies to.
 </ParamField>
 
-<ParamField path="organization_id" type={"string"} required>
+<ParamField path="organizationId" type={"string"} required>
 The organization that owns the brand registration.
 </ParamField>
 

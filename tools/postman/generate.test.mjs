@@ -340,8 +340,9 @@ test("isolated CLI reproduces patterned examples", async (t) => {
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "openapi"));
   await mkdir(join(root, "config"));
-  await writeFile(join(root, "config/sdk.json"), JSON.stringify({ environment: "production", apiVersion, schemaPath: "openapi/openapi.json" }));
+  await writeFile(join(root, "config/sdk.json"), JSON.stringify({ environment: "production", schemaPath: "openapi/openapi.json" }));
   const input = structuredClone(schema);
+  input.info.version = apiVersion;
   input.paths["/v1/projects/count"].get.parameters = [{ name: "trace", in: "query", schema: { type: "string", pattern: "^[a-f0-9]{32}$" } }];
   await writeFile(join(root, "openapi/openapi.json"), JSON.stringify(input));
   const run = () => execFileSync(process.execPath, [fileURLToPath(new URL("./run.mjs", import.meta.url))], { cwd: root, env: { ...process.env, PHOTON_TEST_SECRET: "not-for-generation" }, stdio: "pipe" });

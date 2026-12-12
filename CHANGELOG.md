@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.13.0 (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sdk:** 2026-07-01 (preview): Import clients and contract types from dated entry points. Package roots no longer export clients, and the import sets Photon-Version.
+* The 10DLC operations are now under /v1/organizations/{organizationId}/ten-dlc/ and take organizationId. verifyTenDlcBrandOtp now sends POST .../ten-dlc/brands/{brandId}/otp/verify; PUT .../otp is no longer available, so earlier SDK versions cannot verify a brand OTP. IdempotencyConflictProblem and IdempotencyKeyRequiredProblem are removed: the 10DLC create and update operations answer 409 with IdempotencyRequestInProgressProblem and 503 with IdempotencyUnavailableProblem, and Idempotency-Key is now optional on them. OAuthGrantClientSource has a new value, manifest_app.
+* **sdk:** sendMessage spans are no longer named "photon.message <operation>". A message is now the span "send".
+* update the public API from production (breaking)
+
+### Features
+
+* **public:** publish iMessage profile sharing and drop the exclusions of operations decided public (ENG-7484, ENG-7485, ENG-7655)
+* **public:** publish the 10DLC brand deletion and campaign fee operations (ENG-7483)
+* **sdk:** select the API date through dated entry points
+* update the public API from production (breaking)
+* update the public API from production (breaking)
+
+
+### Bug Fixes
+
+* **sdk:** name each sendMessage span after what the content does (ENG-7587)
+
 ## 0.12.0 (2026-12-09)
 
 

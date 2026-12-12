@@ -8,6 +8,7 @@ import {
   pythonModelName,
   renderPython,
   renderTypeScript,
+  sendMessageOperations,
   type ManifestOperation,
   type RpcManifest,
 } from "./generate-facades.js";
@@ -439,7 +440,7 @@ test("a multipart/related request body is a file upload the client builds from t
   upload.requestBody = { required: true, content: { "multipart/related": { type: "string", format: "binary" } } };
   assert.deepEqual(operationMedia(upload), { fileUpload: true, responses: [], accept: [], responseKinds: { "204": "empty" } });
   const python = renderPython({ operations: [upload] });
-  assert.match(python, /^from \.uploads import UploadFile$/m);
+  assert.match(python, /^from photon_api import RawResponse, RequestOptions, UploadFile$/m);
   assert.match(python, /    body: UploadFile\n    metadata: dict\[str, Any\] \| None = None\n/);
   assert.match(python, /    file_upload=True,\n/);
   assert.doesNotMatch(python, /raw_request=True/);
@@ -473,4 +474,115 @@ test("operations declaring required or optional Idempotency-Key emit idempotent 
   assert.equal(operationMedia(unkeyed).idempotent, undefined);
   assert.doesNotMatch(renderTypeScript({ operations: [unkeyed] }), /"idempotent"/);
   assert.doesNotMatch(renderPython({ operations: [unkeyed] }), /idempotent=True/);
+});
+
+const sendMessage: ManifestOperation = {
+  ...operation("sendMessage", { "202": { "application/json": "#/components/schemas/SentMessage" } }),
+  requestBody: {
+    required: true,
+    content: { "application/json": "#/components/schemas/SendMessageRequest" },
+  },
+};
+const content = (type: string, properties: Record<string, unknown> = {}) => ({
+  type: "object",
+  properties: { type: { const: type }, ...properties },
+});
+const group = (parts: string) =>
+  content("group", { parts: { type: "array", items: { $ref: `#/components/schemas/${parts}` } } });
+const union = (...names: string[]) => ({
+  anyOf: names.map((name) => ({ $ref: `#/components/schemas/${name}` })),
+});
+const sendSchemas = (members: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+  SendMessageRequest: {
+    type: "object",
+    properties: { content: { $ref: "#/components/schemas/SendContent" } },
+  },
+  SendContent: union(...Object.keys(members)),
+  ...members,
+  ...extra,
+});
+const textAndReaction = {
+  SendTextContent: content("text"),
+  SendReactionContent: content("reaction"),
+};
+
+test("names what sendMessage does with each content type from the table", () => {
+  const operations = sendMessageOperations(
+    { operations: [sendMessage] },
+    sendSchemas(textAndReaction),
+    { text: "send", reaction: "react" },
+  );
+  assert.deepEqual(operations, { text: "send", reaction: "react" });
+  assert.match(
+    renderTypeScript({ operations: [sendMessage] }, operations),
+    /export const sendMessageOperations: Readonly<Record<string, string>> = \{\n  "text": "send",\n  "reaction": "react"\n\};/,
+  );
+});
+
+test("fails generation when sendMessage accepts a content type the table does not name", () => {
+  assert.throws(
+    () => sendMessageOperations({ operations: [sendMessage] }, sendSchemas(textAndReaction), { text: "send" }),
+    /sendMessage: content reaction has no messaging operation; add it to SEND_CONTENT_OPERATIONS/,
+  );
+});
+
+test("leaves out a content type only the table names", () => {
+  assert.deepEqual(
+    sendMessageOperations({ operations: [sendMessage] }, sendSchemas(textAndReaction), {
+      text: "send",
+      reaction: "react",
+      "poll.vote": "vote",
+    }),
+    { text: "send", reaction: "react" },
+  );
+});
+
+test("reads the parts of every grouped content schema", () => {
+  const schemas = sendSchemas(
+    { SendTextContent: content("text"), SendGroupContent: group("SendContentPart") },
+    { SendContentPart: union("SendTextContent", "SendReactionContent"), SendReactionContent: content("reaction") },
+  );
+  assert.deepEqual(
+    sendMessageOperations({ operations: [sendMessage] }, schemas, {
+      text: "send",
+      group: "from_parts",
+      reaction: "react",
+    }),
+    { text: "send", group: "from_parts", reaction: "react" },
+  );
+  const twoGroups = sendSchemas(
+    {
+      SendTextContent: content("text"),
+      SendGroupContent: group("TextParts"),
+      SendGroupPreview: group("ReactionParts"),
+    },
+    {
+      TextParts: union("SendTextContent"),
+      ReactionParts: union("SendReactionContent"),
+      SendReactionContent: content("reaction"),
+    },
+  );
+  assert.throws(
+    () => sendMessageOperations({ operations: [sendMessage] }, twoGroups, { text: "send", group: "from_parts" }),
+    /sendMessage: content reaction has no messaging operation/,
+  );
+});
+
+test("fails generation when a content union lists members under both anyOf and oneOf", () => {
+  const both = {
+    ...sendSchemas(textAndReaction),
+    SendContent: {
+      anyOf: [{ $ref: "#/components/schemas/SendTextContent" }],
+      oneOf: [{ $ref: "#/components/schemas/SendReactionContent" }],
+    },
+  };
+  assert.throws(
+    () => sendMessageOperations({ operations: [sendMessage] }, both, { text: "send", reaction: "react" }),
+    /lists members under both anyOf and oneOf/,
+  );
+});
+
+test("names no content when the contract has no sendMessage", () => {
+  assert.deepEqual(sendMessageOperations({ operations: [] }, {}), {});
+  assert.match(renderTypeScript({ operations: [] }), /sendMessageOperations: Readonly<Record<string, string>> = \{\};/);
 });
