@@ -6,7 +6,7 @@
 //! raw `multipart/related` body only with a required Content-Type header
 //! parameter that carries the caller's boundary, so [`restore_content_type`]
 //! adds that parameter to the copy Spargen reads, and [`rewrite`] then gives
-//! each upload method one `file: &crate::UploadFile` argument in place of
+//! each upload method one shared `UploadFile` argument in place of
 //! Spargen's `content_type` and `body`. The method builds both from the file
 //! (`UploadFile::multipart_related` in packages/rust/src/upload.rs) before the
 //! rest of Spargen's code runs unchanged.
@@ -22,7 +22,7 @@ use syn::{Expr, FnArg, ImplItem, ImplItemFn, Item, ItemImpl, Pat, Stmt, Type};
 const HTTP_METHODS: &[&str] = &[
     "get", "put", "post", "delete", "patch", "options", "head", "trace",
 ];
-const UPLOAD_FILE: &str = "file: &crate::UploadFile";
+const UPLOAD_FILE: &str = "file: &photon_sdk_core::UploadFile";
 
 fn resolve<'a>(document: &'a Value, mut value: &'a Value) -> Result<&'a Value> {
     for _ in 0..32 {
@@ -393,7 +393,7 @@ fn rewrite_blocking(
 }
 
 /// Give each file upload's async and blocking client methods one
-/// `file: &crate::UploadFile` argument in place of Spargen's `content_type`
+/// `file: &photon_sdk_core::UploadFile` argument in place of Spargen's `content_type`
 /// and `body`. Fails when Spargen's output no longer has the expected shape.
 pub fn rewrite(source: &str, operation_ids: &[String]) -> Result<String> {
     if operation_ids.is_empty() {
@@ -590,11 +590,11 @@ mod __spargen_blocking {
         let expected = SPARGEN_OUTPUT
             .replace(
                 "        content_type: String,\n        body: &types::UploadRequest,\n",
-                "        file: &crate::UploadFile,\n",
+                "        file: &photon_sdk_core::UploadFile,\n",
             )
             .replace(
                 "            content_type: String,\n            body: &types::UploadRequest,\n",
-                "            file: &crate::UploadFile,\n",
+                "            file: &photon_sdk_core::UploadFile,\n",
             )
             .replace(
                 "UploadAttachmentError>> {\n        let mut request",

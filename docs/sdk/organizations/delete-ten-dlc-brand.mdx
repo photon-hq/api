@@ -1,0 +1,125 @@
+---
+title: "Delete an unverified brand registration"
+icon: x
+description: "Delete an unverified brand registration: deleteTenDlcBrand in the TypeScript, Python, Rust and Go clients."
+---
+
+`DELETE /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
+
+Deletes a brand whose registration was never verified: one in status otp_required or action_required that has no campaigns. The deletion is final once this returns; the brand is no longer listed, and every route addressing its ID returns BRAND_NOT_FOUND. Deleting a brand that is already deleted also returns BRAND_NOT_FOUND, so a client that retries after a lost response can treat it as done. A deleted brand still counts toward the organization's rolling registration limit.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.deleteTenDlcBrand(input: DeleteTenDlcBrandInput, options?: RequestOptions): Promise<DeleteTenDlcBrandOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.delete_ten_dlc_brand(input: DeleteTenDlcBrandInput, *, options: RequestOptions | None = None) -> None
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.delete_ten_dlc_brand(brand_id: String, organization_id: String).await -> Result<ResponseValue<()>, Error<DeleteTenDlcBrandError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.DeleteTenDlcBrand(ctx context.Context, params *DeleteTenDlcBrandParams, opts ...RequestOption) error
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+await photon.organizations.deleteTenDlcBrand({
+  path: {
+    brandId: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import DeleteTenDlcBrandInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+photon.organizations.delete_ten_dlc_brand(
+    DeleteTenDlcBrandInput.model_validate({
+        "path": {
+            "brandId": "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+client
+    .delete_ten_dlc_brand(
+        "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
+        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?;
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+err := client.Organizations.DeleteTenDlcBrand(ctx, &photonapi.DeleteTenDlcBrandParams{
+	BrandID: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
+	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
+})
+if err != nil {
+	return err
+}
+```
+
+</RequestExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="brandId" type={"string"} required>
+The brand registration the request applies to.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization that owns the brand registration.
+</ParamField>
+
+
+## Returns
+
+**`204`** The brand was deleted. No body.
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

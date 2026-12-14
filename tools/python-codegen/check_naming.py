@@ -29,7 +29,7 @@ import generate  # noqa: E402
 from collapse import install  # noqa: E402
 from datamodel_code_generator.__main__ import main  # noqa: E402
 
-MODELS = "packages/python/src/photon_api/generated/models.py"
+MODELS = "packages/python/src/photon_api/vYYYY_MM_DD/generated/models.py"
 _SPECIAL = re.compile(r"#-datamodel-code-generator-#-.*?-#-special-#")
 
 

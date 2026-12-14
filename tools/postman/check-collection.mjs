@@ -249,10 +249,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const root = new URL("../../", import.meta.url);
   // Default: the contract config/sdk.json names (openapi/openapi.json in the public repository).
   const config = JSON.parse(await readFile(new URL("config/sdk.json", root), "utf8"));
-  assert.ok(config.apiVersion, "config/sdk.json must pin the API date every request sends");
-  const options = { apiVersion: config.apiVersion };
   const contract = values.schema ?? config.schemaPath;
   const schema = JSON.parse(await readFile(new URL(contract, root), "utf8"));
+  assert.match(schema.info?.version ?? "", /^\d{4}-\d{2}-\d{2}$/, "Postman validation requires a dated document");
+  const options = { apiVersion: schema.info.version };
   const collection = JSON.parse(await readFile(new URL("postman/collection.json", root), "utf8"));
   try {
     if (values["source-only"]) {
@@ -260,7 +260,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         ...checkCollectionSource(schema, collection, options), responses: checkCollectionResponsesSource(schema, collection),
       });
     } else {
-      const validators = await import(new URL("packages/typescript/dist/schemas.js", root));
+      const validators = await import(new URL(`packages/typescript/dist/${schema.info.version}/schemas.js`, root));
       console.log("Validated Postman requests against source and SDK schemas, and responses against source schemas:", checkCollection(schema, collection, validators, options));
     }
   } catch (error) {

@@ -17,10 +17,12 @@ from typing import Any
 import pytest
 import standardwebhooks.webhooks
 
-from photon_api import PhotonError, WebhookVerificationError, verify_webhook
+from photon_api import EventDecodeError, PhotonError, WebhookVerificationError, verify_webhook
 
 EVENT_ID = "pho_evt_00000000000000000000000001"
-BODY = json.dumps({"id": EVENT_ID, "type": "message.received", "text": "Hello 🌍"})
+BODY = json.dumps(
+    {"id": EVENT_ID, "type": "message.received", "apiVersion": "2099-01-01", "text": "Hello 🌍"}
+)
 
 
 def new_secret() -> str:
@@ -53,8 +55,20 @@ def rejected(raised: pytest.ExceptionInfo[WebhookVerificationError]) -> None:
 
 def test_verifies_a_delivery_signed_with_the_destination_secret() -> None:
     secret = new_secret()
-    assert verify_webhook(BODY.encode(), delivery([secret]), secret=secret) is None
-    assert verify_webhook(BODY, delivery([secret]), secret=secret) is None
+    for value in (BODY.encode(), BODY):
+        envelope = verify_webhook(value, delivery([secret]), secret=secret)
+        assert (envelope.id, envelope.type, envelope.api_version) == (
+            EVENT_ID,
+            "message.received",
+            "2099-01-01",
+        )
+
+
+def test_rejects_a_signed_id_that_disagrees_with_the_envelope() -> None:
+    secret = new_secret()
+    body = BODY.replace(EVENT_ID, "another-event").encode()
+    with pytest.raises(WebhookVerificationError, match="does not match the event ID"):
+        verify_webhook(body, delivery([secret], body=body), secret=secret)
 
 
 def test_reads_headers_in_any_case() -> None:
@@ -172,4 +186,5 @@ def test_matches_the_standard_webhooks_reference_signature(
         "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=",
     }
     secret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
-    verify_webhook(b'{"test": 2432232314}', headers, secret=secret)
+    with pytest.raises(EventDecodeError):
+        verify_webhook(b'{"test": 2432232314}', headers, secret=secret)

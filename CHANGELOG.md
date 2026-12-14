@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.13.0 (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* **Dated entry points:** Clients and contract types now come from the entry point of the API date they target, and the package roots no longer export a client. The entry point sets `Photon-Version` on every request and replaces any `Photon-Version` set in headers or request options. To upgrade:
+  * TypeScript: import `Photon`, the contract types and the Zod schemas from `@photon-ai/api/2026-07-01`. The `@photon-ai/api/schemas` subpath is removed.
+  * Python: import `Photon` and `AsyncPhoton` from `photon_api.v2026_07_01`, and input models such as `CountProjectsInput` from `photon_api.v2026_07_01.rpc_generated`.
+  * Go: import `github.com/photon-hq/api/packages/go/v20260701` and call its `NewClient`. Client options such as `WithAPIKey` stay in the root package.
+  * Rust: enable the `v2026_07_01` feature (`cargo add photonhq-api --features v2026_07_01`) and use `photon_ai_api::v2026_07_01::PhotonClientBuilder`. Models are in `photon_ai_api::v2026_07_01::types`.
+* **API date constants:** The package roots no longer export `DEFAULT_API_VERSION` or `SOURCE_SHA256` (Go `DefaultAPIVersion` and `SourceSHA256`); the date is the entry point you import. Python exposes `photon_api.v2026_07_01.API_VERSION` and `SOURCE_SHA256`, Go `v20260701.APIVersion` and `SourceSHA256`, and Rust `v2026_07_01::API_VERSION`. TypeScript has no replacement constant.
+* **Webhook verification:** `verifyWebhook` (Python and Rust `verify_webhook`, Go `VerifyWebhook`) now returns the verified event envelope (`id`, `type` and `apiVersion`). After the signature check it also rejects a body that is not a JSON event with `EventDecodeError`, and a delivery whose `webhook-id` differs from the event `id` with `WebhookVerificationError`. Go: it returns `(EventEnvelope, error)`, so write `_, err := photonapi.VerifyWebhook(...)`. Rust: it returns `Result<EventEnvelope, WebhookError>`; a bad signature is `WebhookError::Verification`. To verify and decode the event in one call, use `parseWebhook` (see Features).
+* **API version errors:** In TypeScript and Python, a request rejected for its API date (`400 INVALID_API_VERSION` or `410 RETIRED_API_VERSION`) now raises `InvalidApiVersionError` or `ApiVersionRetiredError` instead of `ApiError`. Both extend the root `ApiVersionError`, which is not an `ApiError`; catch it where you handled these responses as `ApiError`.
+* **TypeScript telemetry:** `sendMessage` spans are named after what the content does, the same value as `messaging.operation.name`: `send` for a message, or `react`, `vote`, `mark_read`, `delete`, `typing` or `share_profile`. A group is `send` when any part is a message, and content the SDK cannot name is `_OTHER`. Every `sendMessage` span used to be named `photon.message send`; update trace queries, dashboards and alerts that match that name.
+* **Rust TLS:** HTTPS now comes from the default `rustls` feature. If you set `default-features = false`, add `rustls` to keep HTTPS.
+* 2026-07-01 (preview): **10DLC:** The 10DLC operations are now under `/v1/organizations/{organizationId}/ten-dlc/` and take `organizationId`. `verifyTenDlcBrandOtp` now sends `POST .../ten-dlc/brands/{brandId}/otp/verify`; `PUT .../otp` is no longer available, so earlier SDK versions cannot verify a brand OTP. `IdempotencyConflictProblem` and `IdempotencyKeyRequiredProblem` are removed: the 10DLC operations that change a registration answer `409` with `IdempotencyRequestInProgressProblem` and `503` with `IdempotencyUnavailableProblem`, and `Idempotency-Key` is now optional on them.
+* 2026-07-01 (preview): **Problem remediation:** `429 RATE_LIMITED` and `503 UPSTREAM_UNAVAILABLE` problems now always include `remediation`, with a required `action` and an optional `documentation` link. The earlier contract did not allow `remediation` on them. Code that builds these problem types, such as test fixtures, must set it.
+* 2026-07-01 (preview): **Outbound email metadata:** Email Messages you send (accepted, dispatched, delivered and failed) type their `metadata` as `OutboundEmailMessageMetadata` instead of `ResourceMetadata`, which adds `email.feedback` (see Features). Received Email Messages keep `ResourceMetadata`. Update code that names `ResourceMetadata` for the metadata of a sent Email Message.
+* 2026-07-01 (preview): **Event query statistics:** `queryEvents` returns `statistics.bytesRead` and `statistics.rowsRead` as integers. `EventQueryStatistics` declares them as `int64` in Go, `i64` in Rust and `int` in Python instead of floating-point types; convert where your code expects a float.
+* 2026-07-01 (preview): **`Idempotent-Replayed`:** The optional `Idempotent-Replayed` response header is now declared only on the success responses of operations that accept `Idempotency-Key`. Other responses, including every error response, no longer declare it, and typed response headers for them no longer carry it.
+* 2026-07-01 (preview): **OAuth grants:** `OAuthGrantClientSource` has a new value, `manifest_app`. Handle values you don't recognize in exhaustive matches.
+
+### Features
+
+* **Typed webhook events:** `parseWebhook` (Python and Rust `parse_webhook`, Go `ParseWebhook`) in each dated entry point verifies a delivery's signature and decodes it into that date's event types. An unknown event type keeps its original JSON. For a destination moving between API dates, pass the envelope from the root `verifyWebhook` to the matching date's `parseWebhookEnvelope`. Rust needs the `event-models` feature.
+* **WebSocket event subscriptions:** Stream a project's events over WebSocket with the client's credentials and API date, and resume from a saved cursor: TypeScript `photon.events.subscribe` (on the Node.js 22+ built-in WebSocket), Python `AsyncPhoton.events.subscribe` (install `photonhq-api[events]`), Go `SubscribeEvents`, and Rust `subscribe_events` (the `events` feature, which includes `event-models`).
+* **iMessage profile sharing:** `getImessageProfileSharing` and `setImessageProfileSharing` read and set whether a project's dedicated lines share their iMessage contact profile automatically.
+* **10DLC:** `deleteTenDlcBrand` deletes a brand registration that was never verified and has no campaigns, and `getTenDlcCampaignFees` returns the campaign registration fee and the monthly campaign fee billed to the organization.
+* **Email delivery feedback:** Email Messages you send carry `metadata.email.feedback` when there is any: the latest delivery report for each visible recipient (`diagnostics`), complaint reports for each recipient (`complaints`) and the number of complaints that name no visible recipient (`unattributedComplaintCount`).
+* **Version reporting:** Raw responses and HTTP errors expose the `Photon-Version` the service echoed (TypeScript `photonVersion`, Python `photon_version`, Go `PhotonVersion`, Rust `photon_version()`). Each package exports its own version as `SDK_VERSION` (Go `SDKVersion`), independent of the API date.
+
+### Bug Fixes
+
+* **TypeScript telemetry:** A `sendMessage` call that reacts, votes, marks a message read, deletes a message, shows typing or shares a profile is no longer recorded with `messaging.operation.name` `send`, which trace consumers read as a sent message.
+
+### Other Changes
+
+* Go: the module now requires `github.com/coder/websocket`, for event subscriptions.
+* Rust: the `events` feature adds the optional `tokio-tungstenite` and `futures-util` dependencies.
+* Python: the `events` extra installs `python-socketio[asyncio-client]`.
+* TypeScript: the npm package contains only the compiled JavaScript and type declarations, without the TypeScript sources and source maps.
+* Python: the source distribution contains only the `photon_api` package.
+
 ## 0.12.0 (2026-12-09)
 
 

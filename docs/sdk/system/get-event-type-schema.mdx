@@ -33,7 +33,7 @@ client.System.GetEventTypeSchema(ctx context.Context, params *GetEventTypeSchema
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon();
 const result = await photon.system.getEventTypeSchema({
@@ -44,8 +44,8 @@ const result = await photon.system.getEventTypeSchema({
 ```
 
 ```python Python
-from photon_api import Photon
-from photon_api.rpc_generated import GetEventTypeSchemaInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import GetEventTypeSchemaInput
 
 photon = Photon()
 result = photon.system.get_event_type_schema(
@@ -58,7 +58,7 @@ result = photon.system.get_event_type_schema(
 ```
 
 ```rust Rust
-use photon_ai_api::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let client = PhotonClientBuilder::new().build()?;
 let result = client
@@ -72,7 +72,7 @@ let result = client
 import (
 	"context"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()

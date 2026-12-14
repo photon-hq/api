@@ -4,9 +4,9 @@ icon: arrow-down-left
 description: "List campaign review history: listTenDlcCampaignReviewHistory in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/review-history`
 
-Returns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organization_id for the organization that owns the registration.
+Returns observed review-state changes for an organization-owned campaign, ordered newest first. Navigate the result with pageSize and pageToken. The history records changes already observed by Photon; it does not initiate a new review or resubmit the campaign. Supply organizationId for the organization that owns the registration.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -33,7 +33,7 @@ client.Organizations.ListTenDlcCampaignReviewHistory(ctx context.Context, params
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
@@ -41,7 +41,7 @@ const photon = new Photon({
 const result = await photon.organizations.listTenDlcCampaignReviewHistory({
   path: {
     campaignId: "pho_cmp_e500008ao9za0300zzeatz7qaz",
-    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
   },
 });
 ```
@@ -49,22 +49,23 @@ const result = await photon.organizations.listTenDlcCampaignReviewHistory({
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import ListTenDlcCampaignReviewHistoryInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import ListTenDlcCampaignReviewHistoryInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.list_ten_dlc_campaign_review_history(
     ListTenDlcCampaignReviewHistoryInput.model_validate({
         "path": {
             "campaignId": "pho_cmp_e500008ao9za0300zzeatz7qaz",
-            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
         },
     })
 )
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -86,11 +87,12 @@ import (
 	"context"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.ListTenDlcCampaignReviewHistory(ctx, &photonapi.ListTenDlcCampaignReviewHistoryParams{
 	CampaignID: "pho_cmp_e500008ao9za0300zzeatz7qaz",
 	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
@@ -138,7 +140,7 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 The campaign the request applies to.
 </ParamField>
 
-<ParamField path="organization_id" type={"string"} required>
+<ParamField path="organizationId" type={"string"} required>
 The organization that owns the campaign.
 </ParamField>
 
@@ -155,7 +157,7 @@ The nextPageToken of the previous page. Omit it to get the first page.
 
 **`200`** A page of observed campaign review changes, newest first. ListTenDlcCampaignReviewHistoryResponse
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="items" type={"array of ListTenDlcCampaignReviewHistoryResponseItemsItem"} required>
 
@@ -167,5 +169,5 @@ The pageToken that gets the next page. Omitted on the final page.
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

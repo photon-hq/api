@@ -1,11 +1,18 @@
-export { Photon, type PhotonOptions } from "./client.js";
-export { DEFAULT_API_VERSION, SOURCE_SHA256 } from "./config.generated.js";
+export type { PhotonOptions, RawResponse, RequestOptions } from "./client.js";
+export { VERSION as SDK_VERSION } from "./version.generated.js";
 export {
   ApiError,
+  ApiVersionError,
+  ApiVersionRetiredError,
+  InvalidApiVersionError,
   PhotonError,
   ResponseValidationError,
   TransportError,
+  type ApiVersionErrorOptions,
+  type ApiVersionErrorOrigin,
+  type HttpApiVersionErrorOrigin,
   type ResponseValidationErrorOptions,
+  type WebSocketApiVersionErrorOrigin,
 } from "./errors.js";
 export type {
   HeaderProvider,
@@ -13,21 +20,12 @@ export type {
   RetryContext,
   RetryOptions,
 } from "./transport.js";
+export type { EventEnvelope } from "./event-envelope.js";
+export { EventDecodeError, EventStreamError } from "./event-errors.js";
+export type { EventDelivery, EventStreamItem } from "./event-subscription.js";
 export {
   verifyWebhook,
   WebhookVerificationError,
   type VerifyWebhookOptions,
   type WebhookHeaders,
 } from "./webhooks.js";
-export type {
-  PhotonNamespaces,
-  PhotonRawNamespaces,
-  RawResponse,
-  RequestOptions,
-} from "./rpc.generated.js";
-export * from "./schemas.js";
-
-// Contract types, type-only as Hey API's own entry exposes them: component
-// schemas plus each operation's `<Op>Data`, `<Op>Errors`/`<Op>Error` and
-// `<Op>Responses`/`<Op>Response`.
-export type * from "./generated/types.gen.js";

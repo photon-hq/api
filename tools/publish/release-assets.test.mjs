@@ -4,13 +4,30 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { expectedAssets, formatSums, parseSums, verifyAssets } from "./release-assets.mjs";
+import { assertPackagedDates, expectedAssets, formatSums, parseSums, verifyAssets } from "./release-assets.mjs";
+import { assertGoModuleMajor } from "./go-module-version.mjs";
 
 const names = { npm: "@example/api", pypi: "example-api", crate: "example-api" };
 
 test("a release has exactly the npm tarball, wheel, sdist and crate of its version", () => {
   assert.deepEqual(expectedAssets(names, "0.2.0"), ["example-api-0.2.0.crate", "example-api-0.2.0.tgz", "example_api-0.2.0-py3-none-any.whl", "example_api-0.2.0.tar.gz"]);
   assert.throws(() => expectedAssets(names, "v0.2.0"), /Not a release version/);
+});
+
+test("major Go releases require the exact module suffix before the publisher can run", () => {
+  const module = "module example.com/api/packages/go";
+  for (const version of ["0.13.0", "1.0.0"]) assert.doesNotThrow(() => assertGoModuleMajor(version, module));
+  assert.doesNotThrow(() => assertGoModuleMajor("2.0.0", `${module}/v2`));
+  for (const goMod of [module, `${module}/v20`, `${module}/v3`]) {
+    assert.throws(() => assertGoModuleMajor("2.0.0", goMod), /must end in \/v2/);
+  }
+});
+
+test("package entry points must match the release's SDK inventory", () => {
+  const dates = ["2026-07-01"];
+  assertPackagedDates("typescript", ["package/dist/2026-07-01/index.js"], dates);
+  assert.throws(() => assertPackagedDates("python",
+    ["photon_api/v2026_07_01/__init__.py", "photon_api/v2027_01_01/__init__.py"], dates), /package dates differ/);
 });
 
 test("sums round-trip through a release body", () => {

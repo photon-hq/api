@@ -21,6 +21,8 @@ const language = process.argv[2];
 assert.ok(["typescript", "python", "rust", "go"].includes(language), "Usage: check-code-samples.mjs typescript|python|rust|go");
 
 const document = JSON.parse(readFileSync(join(root, "openapi/openapi.mintlify.json"), "utf8"));
+const apiDate = document.info.version;
+const datedModule = `v${apiDate.replaceAll("-", "_")}`;
 const samples = [];
 for (const item of Object.values(document.paths)) {
   for (const operation of Object.values(item)) {
@@ -86,7 +88,8 @@ function checkPython() {
   run(python, ["-m", "pyright", "--pythonpath", interpreter, "samples"], { cwd: work });
   writeFileSync(join(work, "run.py"), `
 import glob, os, runpy, sys
-import httpx, photon_api
+import httpx
+from photon_api import ${datedModule} as sdk
 from photon_api import ApiError
 
 os.environ["PHOTON_API_TOKEN"] = "pho_ask_sample"
@@ -94,12 +97,12 @@ sent = []
 def handler(request):
     sent.append(request)
     return httpx.Response(418, headers={"content-type": "application/problem+json"}, content=${JSON.stringify(problem)})
-original = photon_api.Photon.__init__
+original = sdk.Photon.__init__
 def patched(self, *args, **kwargs):
     kwargs["client"] = httpx.Client(transport=httpx.MockTransport(handler))
     kwargs["max_attempts"] = 1
     original(self, *args, **kwargs)
-photon_api.Photon.__init__ = patched
+sdk.Photon.__init__ = patched
 failures = []
 for path in sorted(glob.glob("samples/*.py")):
     before = len(sent)
@@ -129,7 +132,6 @@ async function checkRust() {
   const calls = samples.map(({ operationId }, index) =>
     `    match sample_${index}().await {\n        Err(error) if error.to_string().contains("418") => {}\n        other => failures.push(format!("${operationId}: {other:?}")),\n    }`);
   writeFileSync(join(work, "src/main.rs"), `#![allow(unused_imports, unused_variables)]
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
 
 fn base_url() -> String {
     std::env::var("SAMPLE_BASE_URL").expect("SAMPLE_BASE_URL")
@@ -153,7 +155,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-photonhq-api = { path = ${JSON.stringify(join(root, "packages/rust"))} }
+photonhq-api = { path = ${JSON.stringify(join(root, "packages/rust"))}, features = ["${datedModule}"] }
 serde_json = "=${crateVersion("serde_json")}"
 tokio = { version = "=${crateVersion("tokio")}", features = ["macros", "rt-multi-thread"] }
 
@@ -197,8 +199,8 @@ async function checkGo() {
   const functions = samples.map(({ source }, index) => {
     const lines = source
       .replace(/^import \([\s\S]*?\n\)\n\n/, "")
-      .replaceAll("photonapi.NewClient()", 'photonapi.NewClient(photonapi.WithBaseURL(os.Getenv("SAMPLE_BASE_URL")))')
-      .replaceAll("photonapi.NewClient(photonapi.", 'photonapi.NewClient(photonapi.WithBaseURL(os.Getenv("SAMPLE_BASE_URL")), photonapi.')
+      .replaceAll("photonapi.NewClient()", 'photonapi.NewClient(photon.WithBaseURL(os.Getenv("SAMPLE_BASE_URL")))')
+      .replaceAll("photonapi.NewClient(photon.WithAPIKey", 'photonapi.NewClient(photon.WithBaseURL(os.Getenv("SAMPLE_BASE_URL")), photon.WithAPIKey')
       .split("\n");
     return `func sample${index}() error {\n\t${lines.join("\n\t")}\n\treturn nil\n}\n`;
   });
@@ -214,7 +216,8 @@ import (
 
 	"context"
 
-	photonapi ${JSON.stringify(module)}
+	photon ${JSON.stringify(module)}
+	photonapi ${JSON.stringify(`${module}/v${apiDate.replaceAll("-", "")}`)}
 )
 
 var _ = json.Unmarshal
@@ -225,7 +228,7 @@ var failures []string
 
 func check(operationId string, sample func() error) {
 	err := sample()
-	var apiError *photonapi.APIError
+	var apiError *photon.APIError
 	if err == nil {
 		failures = append(failures, operationId+": the 418 answer raised no error")
 	} else if !errors.As(err, &apiError) || apiError.StatusCode != 418 {

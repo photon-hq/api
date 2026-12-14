@@ -1,5 +1,4 @@
 import { TransportError } from "./errors.js";
-import { DEFAULT_API_VERSION } from "./config.generated.js";
 import { userAgentHeader } from "./user-agent.js";
 
 export type HeaderValues =
@@ -85,7 +84,7 @@ function toHeaders(values: HeaderValues | undefined): Headers {
   return headers;
 }
 
-async function resolveHeaders(provider: HeaderProvider | undefined): Promise<Headers> {
+export async function resolveHeaders(provider: HeaderProvider | undefined): Promise<Headers> {
   if (typeof provider === "function") {
     return toHeaders(await provider());
   }
@@ -220,6 +219,7 @@ function retryableRequest(method: string, headers: Headers): boolean {
 export const DEFAULT_MAXIMUM_RETRY_AFTER_MS = 60_000;
 
 export function createPhotonFetch(
+  version: string,
   options: TransportOptions,
 ): typeof globalThis.fetch {
   const fetchImplementation = options.fetch ?? globalThis.fetch;
@@ -245,6 +245,7 @@ export function createPhotonFetch(
     let lastError: unknown;
     // The request ID of a response whose body could not be read.
     let lastRequestId: string | undefined;
+    let lastPhotonVersion: string | undefined;
 
     for (let attempt = 1; attempt <= (canRetry ? maxAttempts : 1); attempt += 1) {
       const request = original.clone();
@@ -253,9 +254,6 @@ export function createPhotonFetch(
       request.headers.forEach((value, key) => mergedHeaders.set(key, value));
       if (userAgent !== undefined && !mergedHeaders.has("user-agent")) {
         mergedHeaders.set("user-agent", userAgent);
-      }
-      if (DEFAULT_API_VERSION && !mergedHeaders.has("Photon-Version")) {
-        mergedHeaders.set("Photon-Version", DEFAULT_API_VERSION);
       }
       if (attempt === 1) {
         const existingKey = mergedHeaders.get("idempotency-key");
@@ -268,6 +266,7 @@ export function createPhotonFetch(
       if (selectedIdempotencyKey !== undefined) {
         mergedHeaders.set("Idempotency-Key", selectedIdempotencyKey);
       }
+      mergedHeaders.set("Photon-Version", version);
       if (attempt === 1) {
         canRetry =
           retry !== undefined &&
@@ -289,6 +288,7 @@ export function createPhotonFetch(
         selectedIdempotencyKey ??= sentIdempotencyKey;
         const response = await fetchImplementation(attemptRequest);
         lastRequestId = response.headers.get("x-request-id") ?? undefined;
+        lastPhotonVersion = response.headers.get("Photon-Version") ?? undefined;
         const retryAfter = retryAfterMs(response);
         const canRetryResponse =
           canRetry &&
@@ -317,6 +317,7 @@ export function createPhotonFetch(
           throw new TransportError("Photon request failed", {
             cause: error,
             requestId: lastRequestId,
+            photonVersion: lastPhotonVersion,
             idempotencyKey: sentIdempotencyKey,
           });
         }
@@ -325,6 +326,7 @@ export function createPhotonFetch(
           throw new TransportError("Photon request failed", {
             cause: error,
             requestId: lastRequestId,
+            photonVersion: lastPhotonVersion,
             idempotencyKey: sentIdempotencyKey,
             attempts: attempt,
           });
@@ -338,6 +340,7 @@ export function createPhotonFetch(
     throw new TransportError("Photon request failed", {
       cause: lastError,
       requestId: lastRequestId,
+      photonVersion: lastPhotonVersion,
       idempotencyKey: sentIdempotencyKey,
     });
   };

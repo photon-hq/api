@@ -8,7 +8,7 @@ Photon sends your project's events to an HTTPS endpoint you control, as signed
 Each client verifies a delivery with one call. After that, the same client
 reads and answers the message the event names.
 
-This page covers the client side. [Webhooks](/message-delivery/webhook) covers
+This page covers the client side. [Webhook delivery](https://photon.codes/docs/beta/message-delivery/webhook) covers
 delivery: retries, ordering, duplicate deliveries, and the dashboard.
 
 ## Create a destination
@@ -28,7 +28,7 @@ The Rust example uses the [`tokio`](https://crates.io/crates/tokio),
 <CodeGroup>
 ```typescript TypeScript
 import { randomUUID } from "node:crypto";
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const apiKey = process.env.PHOTON_PROJECT_API_KEY;
 const projectId = process.env.PHOTON_PROJECT_ID;
@@ -59,8 +59,8 @@ console.log(created.destination.destinationId);
 import os
 import uuid
 
-from photon_api import Photon
-from photon_api.rpc_generated import CreateWebhookDestinationInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import CreateWebhookDestinationInput
 
 api_key = os.environ["PHOTON_PROJECT_API_KEY"]
 project_id = os.environ["PHOTON_PROJECT_ID"]
@@ -86,9 +86,8 @@ with Photon(headers={"Authorization": f"Bearer {api_key}"}) as photon:
 ```
 
 ```rust Rust
-use photon_ai_api::{
-    CreateWebhookDestinationParams, Credential, PhotonClientBuilder, SecretString, types,
-};
+use photon_ai_api::v2026_07_01::{CreateWebhookDestinationParams, PhotonClientBuilder, types};
+use photon_ai_api::{Credential, SecretString};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -130,7 +129,8 @@ import (
 	"log"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 func main() {
@@ -140,7 +140,7 @@ func main() {
 		log.Fatal("Set PHOTON_PROJECT_API_KEY and PHOTON_PROJECT_ID")
 	}
 
-	client := photonapi.NewClient(photonapi.WithAPIKey(apiKey))
+	client := photonapi.NewClient(photon.WithAPIKey(apiKey))
 
 	var body photonapi.CreateWebhookDestinationRequest
 	if err := json.Unmarshal([]byte(`{
@@ -168,11 +168,17 @@ func main() {
 
 ## Receive a delivery
 
-A receiver verifies the request before it does anything else. When verification
-fails, it answers `400` and ignores the body. When it succeeds, the body is the
-event: here, a `message.received` event, whose `data` names the project and
-the message. The receiver reads the message with `getMessage`, marks the
-conversation it arrived in as read with `markSpaceRead`, and answers `204`.
+A receiver passes the original body to the dated parser. The parser verifies
+the signature and decodes the event for the destination's API date. These
+examples handle the iMessage variant of `message.received`. The typed `data`
+names the project and message. The receiver reads the message with
+`getMessage`, marks its conversation as read with `markSpaceRead`, and answers
+`204`. Other event variants are acknowledged without taking action.
+
+An invalid signature gets `400`. If the authenticated event's API date does
+not match the parser's date, return `503` so delivery can retry once the matching
+code is deployed. Do not return `400` for a version mismatch: Photon does not
+[retry 4xx responses other than 404, 408 and 429](https://photon.codes/docs/beta/message-delivery/webhook#retries-and-ordering).
 
 Each example is a handler you call from your web framework's route. The Go
 example is an `http.Handler`. The Rust example takes an `http::HeaderMap`, as
@@ -180,11 +186,13 @@ axum and hyper provide, and uses the [`http`](https://crates.io/crates/http)
 and [`serde_json`](https://crates.io/crates/serde_json) crates. A secret that
 is not a `whsec_...` signing secret is the receiver's own misconfiguration, not
 a bad delivery: the Rust example checks it once when the receiver starts, and
-the others answer it with `500` rather than `400`.
+the others answer it with `500` rather than `400`. Enable `event-models` and
+the dated Cargo feature `v2026_07_01` for the Rust receiver.
 
 <CodeGroup>
 ```typescript TypeScript
-import { ApiError, Photon, verifyWebhook, WebhookVerificationError } from "@photon-ai/api";
+import { ApiError, EventDecodeError, WebhookVerificationError } from "@photon-ai/api";
+import { parseWebhook, Photon, type Event } from "@photon-ai/api/2026-07-01";
 
 const apiKey = process.env.PHOTON_PROJECT_API_KEY;
 const secret = process.env.PHOTON_WEBHOOK_SECRET;
@@ -206,25 +214,22 @@ function problemCode(body: unknown): string | undefined {
 // Call this from your HTTP route with the incoming request, and send the
 // response it returns.
 export const handleDelivery = async (request: Request): Promise<Response> => {
-  // Verify the body exactly as it arrived, before anything parses it.
-  const body = await request.text();
+  const body = new Uint8Array(await request.arrayBuffer());
+  let event: Event;
   try {
-    verifyWebhook(body, request.headers, { secret });
+    event = parseWebhook(body, request.headers, { secret });
   } catch (error) {
+    if (error instanceof EventDecodeError) {
+      return new Response(null, { status: error.kind === "versionMismatch" ? 503 : 400 });
+    }
     if (error instanceof WebhookVerificationError) {
       return new Response(null, { status: 400 });
     }
+    if (error instanceof TypeError) return new Response(null, { status: 500 });
     throw error;
   }
 
-  // The fields this receiver reads: every event's id and type, and the
-  // project, message and Space a message.received event names.
-  const event = JSON.parse(body) as {
-    id: string;
-    type: string;
-    data: { projectId: string; object: { id: string; space: { id: string } } };
-  };
-  if (event.type === "message.received") {
+  if (!event.unknown && event.type === "message.received" && event.source === "imessage.photon") {
     const { projectId, object } = event.data;
     const message = await photon.projects.getMessage({ path: { id: projectId, messageId: object.id } });
     console.log(`Received a message on ${message?.platform}`);
@@ -246,12 +251,16 @@ export const handleDelivery = async (request: Request): Promise<Response> => {
 ```
 
 ```python Python
-import json
 import os
 from collections.abc import Mapping
 
-from photon_api import ApiError, Photon, WebhookVerificationError, verify_webhook
-from photon_api.rpc_generated import GetMessageInput, MarkSpaceReadInput
+from photon_api import ApiError, EventDecodeError, WebhookVerificationError
+from photon_api.v2026_07_01 import Photon, parse_webhook
+from photon_api.v2026_07_01.event_models_generated import (
+    ImessageMessageReceivedEvent,
+    ReceivedImessageMessage,
+)
+from photon_api.v2026_07_01.rpc_generated import GetMessageInput, MarkSpaceReadInput
 
 api_key = os.environ["PHOTON_PROJECT_API_KEY"]
 secret = os.environ["PHOTON_WEBHOOK_SECRET"]
@@ -262,20 +271,22 @@ photon = Photon(headers={"Authorization": f"Bearer {api_key}"})
 def handle_delivery(body: bytes, headers: Mapping[str, str]) -> int:
     """Call this from your HTTP route with the raw body and the headers, and
     answer with the status it returns."""
-    # Verify the body exactly as it arrived, before anything parses it.
     try:
-        verify_webhook(body, headers, secret=secret)
+        event = parse_webhook(body, headers, secret=secret)
+    except EventDecodeError as error:
+        return 503 if error.kind == "versionMismatch" else 400
     except WebhookVerificationError:
         return 400
+    except ValueError:
+        return 500
 
-    event = json.loads(body)
-    if event["type"] == "message.received":
-        project_id = event["data"]["projectId"]
-        received = event["data"]["object"]
+    if isinstance(event, ImessageMessageReceivedEvent):
+        project_id = event.data.projectId
+        received = event.data.object.root
+        if not isinstance(received, ReceivedImessageMessage):
+            return 204
         message = photon.projects.get_message(
-            GetMessageInput.model_validate(
-                {"path": {"id": project_id, "messageId": received["id"]}}
-            )
+            GetMessageInput.model_validate({"path": {"id": project_id, "messageId": received.id}})
         )
         if message is not None:
             print("Received a message on", message.model_dump(mode="json")["platform"])
@@ -283,9 +294,9 @@ def handle_delivery(body: bytes, headers: Mapping[str, str]) -> int:
             photon.projects.mark_space_read(
                 MarkSpaceReadInput.model_validate(
                     {
-                        "path": {"id": project_id, "spaceId": received["space"]["id"]},
+                        "path": {"id": project_id, "spaceId": received.space.id},
                         # One key per event, so a retried delivery repeats this request.
-                        "headers": {"Idempotency-Key": f"read-{event['id']}"},
+                        "headers": {"Idempotency-Key": f"read-{event.id}"},
                     }
                 )
             )
@@ -301,10 +312,16 @@ def handle_delivery(body: bytes, headers: Mapping[str, str]) -> int:
 use std::error::Error;
 
 use http::HeaderMap;
-use photon_ai_api::types::MarkSpaceReadUnprocessableEntityProblem;
+use photon_ai_api::v2026_07_01::event_models::{
+    ImessageMessageReceivedEventDataobject, SpaceSnapshot, SpaceSnapshotVariant0,
+};
+use photon_ai_api::v2026_07_01::types::MarkSpaceReadUnprocessableEntityProblem;
+use photon_ai_api::v2026_07_01::{
+    Client, Event, GetMessageResponse, MarkSpaceReadError, MarkSpaceReadParams,
+    PhotonClientBuilder, parse_webhook,
+};
 use photon_ai_api::{
-    Client, Credential, Error as PhotonError, GetMessageResponse, MarkSpaceReadError,
-    MarkSpaceReadParams, PhotonClientBuilder, SecretString, WebhookSecret, verify_webhook,
+    Credential, Error as PhotonError, EventDecodeError, SecretString, WebhookError, WebhookSecret,
 };
 
 struct Receiver {
@@ -328,11 +345,13 @@ impl Receiver {
     /// Call this from your HTTP route with the raw body and the headers, and
     /// answer with the status it returns.
     async fn handle(&self, body: &[u8], headers: &HeaderMap) -> u16 {
-        // Verify the body exactly as it arrived, before anything parses it.
-        if verify_webhook(body, headers, &self.secret).is_err() {
-            return 400;
-        }
-        match self.process(body).await {
+        let event = match parse_webhook(body, headers, &self.secret) {
+            Ok(event) => event,
+            Err(WebhookError::Decode(EventDecodeError::VersionMismatch { .. })) => return 503,
+            Err(WebhookError::Decode(_) | WebhookError::Verification(_)) => return 400,
+            Err(_) => return 500,
+        };
+        match self.process(event).await {
             Ok(()) => 204,
             Err(error) => {
                 eprintln!("{error}");
@@ -341,19 +360,19 @@ impl Receiver {
         }
     }
 
-    async fn process(&self, body: &[u8]) -> Result<(), Box<dyn Error>> {
-        let event: serde_json::Value = serde_json::from_slice(body)?;
-        if event["type"] != "message.received" {
+    async fn process(&self, event: Event) -> Result<(), Box<dyn Error>> {
+        let Event::ImessageMessageReceivedEvent(received) = event else {
             return Ok(());
-        }
-        let event_id = event["id"].as_str().ok_or("no event id")?;
-        let project_id = event["data"]["projectId"].as_str().ok_or("no projectId")?;
-        let message_id = event["data"]["object"]["id"]
-            .as_str()
-            .ok_or("no message id")?;
-        let space_id = event["data"]["object"]["space"]["id"]
-            .as_str()
-            .ok_or("no space id")?;
+        };
+        let (message_id, space) = match &received.data.object {
+            ImessageMessageReceivedEventDataobject::MessageVariant0(message) => {
+                (&message.id, &message.space)
+            }
+            ImessageMessageReceivedEventDataobject::MessageVariant1(message) => {
+                (&message.id, &message.space)
+            }
+        };
+        let project_id = &received.data.project_id;
         let response = self
             .client
             .get_message(project_id.to_owned(), message_id.to_owned(), None)
@@ -364,8 +383,16 @@ impl Receiver {
             let message = serde_json::to_value(&message)?;
             println!("Received a message on {}", message["platform"]);
         }
+        let space_id = match space {
+            SpaceSnapshot::SpaceSnapshotVariant0(snapshot) => match snapshot.as_ref() {
+                SpaceSnapshotVariant0::ImessageSpaceSnapshot(space) => &space.id,
+                _ => return Ok(()),
+            },
+            SpaceSnapshot::SpaceSnapshotVariant1(space) => &space.id,
+        };
         // One key per event, so a retried delivery repeats this request.
-        let params = MarkSpaceReadParams::default().idempotency_key(format!("read-{event_id}"));
+        let params =
+            MarkSpaceReadParams::default().idempotency_key(format!("read-{}", received.id));
         let read = self
             .client
             .mark_space_read(project_id.to_owned(), space_id.to_owned(), Some(params))
@@ -394,7 +421,6 @@ impl Receiver {
 package main
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -402,7 +428,9 @@ import (
 	"net/http"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+	"github.com/photon-hq/api/packages/go/v20260701/eventmodels"
 )
 
 func main() {
@@ -420,7 +448,7 @@ func newReceiver() (http.Handler, error) {
 	if apiKey == "" || secret == "" {
 		return nil, errors.New("set PHOTON_PROJECT_API_KEY and PHOTON_WEBHOOK_SECRET")
 	}
-	client := photonapi.NewClient(photonapi.WithAPIKey(apiKey))
+	client := photonapi.NewClient(photon.WithAPIKey(apiKey))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Verify the body exactly as it arrived, before anything parses it.
@@ -429,10 +457,15 @@ func newReceiver() (http.Handler, error) {
 			http.Error(w, "unreadable body", http.StatusBadRequest)
 			return
 		}
-		err = photonapi.VerifyWebhook(body, r.Header, secret)
-		var invalid *photonapi.WebhookVerificationError
-		if errors.As(err, &invalid) {
-			http.Error(w, "invalid signature", http.StatusBadRequest)
+		event, err := photonapi.ParseWebhook(body, r.Header, secret)
+		var invalid *photon.WebhookVerificationError
+		var malformed *photon.EventDecodeError
+		if errors.As(err, &malformed) && malformed.Kind == photon.EventDecodeVersionMismatch {
+			http.Error(w, "wrong event API version", http.StatusServiceUnavailable)
+			return
+		}
+		if malformed != nil || errors.As(err, &invalid) {
+			http.Error(w, "invalid delivery", http.StatusBadRequest)
 			return
 		}
 		if err != nil {
@@ -441,43 +474,34 @@ func newReceiver() (http.Handler, error) {
 			return
 		}
 
-		// The fields this receiver reads: every event's id and type, and the
-		// project, message and Space a message.received event names.
-		var event struct {
-			ID   string `json:"id"`
-			Type string `json:"type"`
-			Data struct {
-				ProjectID string `json:"projectId"`
-				Object    struct {
-					ID    string `json:"id"`
-					Space struct {
-						ID string `json:"id"`
-					} `json:"space"`
-				} `json:"object"`
-			} `json:"data"`
-		}
-		if err := json.Unmarshal(body, &event); err != nil {
-			http.Error(w, "invalid event", http.StatusBadRequest)
-			return
-		}
-		if event.Type == "message.received" {
+		if received, ok := event.(eventmodels.ImessageMessageReceivedEvent); ok {
+			object, err := photon.UnionAs[photonapi.ReceivedImessageMessage](received.Data.Object.Union)
+			if err != nil {
+				http.Error(w, "invalid message", http.StatusBadRequest)
+				return
+			}
 			message, err := client.Projects.GetMessage(r.Context(), &photonapi.GetMessageParams{
-				ID:        event.Data.ProjectID,
-				MessageID: event.Data.Object.ID,
+				ID:        string(received.Data.ProjectID),
+				MessageID: string(object.ID),
 			})
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
 			fmt.Println("Received a message on", message.Platform())
+			space, err := object.Space.AsImessageSpaceSnapshot()
+			if err != nil {
+				http.Error(w, "invalid space", http.StatusBadRequest)
+				return
+			}
 			err = client.Projects.MarkSpaceRead(r.Context(), &photonapi.MarkSpaceReadParams{
-				ID:      event.Data.ProjectID,
-				SpaceID: event.Data.Object.Space.ID,
+				ID:      string(received.Data.ProjectID),
+				SpaceID: string(space.ID),
 				// One key per event, so a retried delivery repeats this request.
-				IdempotencyKey: "read-" + event.ID,
+				IdempotencyKey: "read-" + string(received.ID),
 			})
 			// A platform without read receipts: the delivery still succeeds.
-			var apiErr *photonapi.APIError
+			var apiErr *photon.APIError
 			if err != nil && !(errors.As(err, &apiErr) && apiErr.Code() == "OPERATION_UNAVAILABLE") {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
@@ -511,18 +535,25 @@ A few things the examples rely on:
   it was when Photon sent the event. `getMessage` reads it as it is now, as the
   client's typed `PlatformMessage`.
 
-## Verify a delivery
+## Verify without decoding the payload
 
-| Language | Call | When the delivery does not verify |
+The root verifier is useful when a single receiver accepts deliveries for
+several dates. After verification, route by the authenticated `apiVersion`
+and call that date's `parseWebhookEnvelope` (TypeScript), `parse_webhook_envelope`
+(Python or Rust), or `ParseWebhookEnvelope` (Go). If your receiver has no
+parser for that date yet, return `503`, just as for a version mismatch above.
+
+| Language | Call | When signature verification fails |
 | --- | --- | --- |
 | TypeScript | `verifyWebhook(body, headers, { secret })`: `body` a `string` or `Uint8Array`, `headers` a `Headers` or a record such as Node's `IncomingHttpHeaders` | Throws `WebhookVerificationError`, a `PhotonError` |
 | Python | `verify_webhook(body, headers, secret=secret)`: `body` `bytes` or `str`, `headers` a `Mapping[str, str]` | Raises `WebhookVerificationError`, a `PhotonError` |
-| Rust | `verify_webhook(body, &headers, &secret)`: `body` a `&[u8]`, `headers` an `http::HeaderMap`, `secret` a `WebhookSecret` | Returns `Err(WebhookVerificationError)`: `InvalidSignature` or `TimestampOutOfRange` |
+| Rust | `verify_webhook(body, &headers, &secret)`: `body` a `&[u8]`, `headers` an `http::HeaderMap`, `secret` a `WebhookSecret` | Returns `WebhookError::Verification` |
 | Go | `VerifyWebhook(body, r.Header, secret)`: `body` a `[]byte`, `r.Header` an `http.Header` | Returns a `*WebhookVerificationError` |
 
-A call that returns without an error has verified the delivery, and the body is
-the event. A secret that is not a `whsec_...` signing secret is a configuration
-error, not a bad delivery, and each client reports it apart: a `TypeError` in
+A successful call returns an `EventEnvelope` with the authenticated event ID, type, and API
+version. The verifier does not decode a dated payload. An authenticated envelope with invalid routing
+fields fails with an `EventDecodeError`. A secret that is not a `whsec_...`
+signing secret is a configuration error, not a bad delivery: a `TypeError` in
 TypeScript, a `ValueError` in Python, `InvalidWebhookSecret` from
 `WebhookSecret::new` in Rust, and `ErrInvalidWebhookSecret` in Go.
 
@@ -559,3 +590,11 @@ that knows either one verifies it. The rotation request's `overlapSeconds` sets
 that period, from 0 to 604800 seconds (seven days), and it is 86400 (one day)
 by default; the response's `previousSecretExpiresAt` says when it ends. Switch
 the receiver to the new secret before the previous one expires.
+
+## Resume a WebSocket subscription
+
+WebSocket subscriptions use the same dated event types. On an initial live
+subscription, save the `startSeq` from `started` before handling any delivery.
+On resume, keep the saved cursor. Advance it after each delivery you process or
+`undecodable` item you choose to skip. Reconnect with the last saved cursor,
+never `0` once it is positive. See [Cursors and replay](https://photon.codes/docs/beta/api-reference/websocket/cursors).

@@ -4,9 +4,9 @@ icon: arrow-up-right
 description: "Register a brand: createTenDlcBrand in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/organizations/{organization_id}/10dlc/brands`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands`
 
-Registers an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted.
+Registers an encrypted US 10DLC brand. Registration is free, but it is refused with 402 before anything is created when the organization has no payment method on file, or has an invoice overdue 7 days or more or a disputed payment. Registration starts immediately and consumes one of the organization's rolling registration slots; deleting the brand later does not return the slot. The response is redacted; EIN and phone are write-only and represented only by their last four characters. Poll the URL in Location while status is submitting or submitted. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.create_ten_dlc_brand(input: CreateTenDlcBrandInput, *, opti
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_ten_dlc_brand(idempotency_key: String, organization_id: String, body: &types::CreateTenDlcBrandRequest).await -> Result<ResponseValue<types::TenDlcBrand>, Error<CreateTenDlcBrandError>>
+client.create_ten_dlc_brand(organization_id: String, params: Option<CreateTenDlcBrandParams>, body: &types::CreateTenDlcBrandRequest).await -> Result<ResponseValue<types::TenDlcBrand>, Error<CreateTenDlcBrandError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -33,17 +33,14 @@ client.Organizations.CreateTenDlcBrand(ctx context.Context, params *CreateTenDlc
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
 });
 const result = await photon.organizations.createTenDlcBrand({
   path: {
-    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
-  },
-  headers: {
-    idempotencyKey: "idempotencyKey",
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
   },
   body: {
     profile: {
@@ -73,17 +70,14 @@ const result = await photon.organizations.createTenDlcBrand({
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import CreateTenDlcBrandInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import CreateTenDlcBrandInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.create_ten_dlc_brand(
     CreateTenDlcBrandInput.model_validate({
         "path": {
-            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
-        },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
         },
         "body": {
             "profile": {
@@ -112,7 +106,8 @@ result = photon.organizations.create_ten_dlc_brand(
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -120,8 +115,8 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_ten_dlc_brand(
-        "idempotencyKey".to_owned(),
         "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "profile": {
                 "address": {
@@ -156,11 +151,12 @@ import (
 	"encoding/json"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.CreateTenDlcBrandRequest
 if err := json.Unmarshal([]byte(`{
 	"profile": {
@@ -187,7 +183,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.CreateTenDlcBrand(ctx, &photonapi.CreateTenDlcBrandParams{
-	IdempotencyKey: "idempotencyKey",
 	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
 	Body: body,
 })
@@ -267,11 +262,11 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="organization_id" type={"string"} required>
+<ParamField path="organizationId" type={"string"} required>
 The organization that registers the brand.
 </ParamField>
 

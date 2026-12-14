@@ -1,13 +1,12 @@
 {
   "name": "@photon-ai/api",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Generated Photon API RPC client for Node.js and browsers",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
   "files": [
     "dist",
-    "src",
     "README.md",
     "LICENSE"
   ],
@@ -16,9 +15,9 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./schemas": {
-      "types": "./dist/schemas.d.ts",
-      "import": "./dist/schemas.js"
+    "./2026-07-01": {
+      "types": "./dist/2026-07-01/index.d.ts",
+      "import": "./dist/2026-07-01/index.js"
     }
   },
   "engines": {
@@ -27,8 +26,9 @@
   "scripts": {
     "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && node scripts/version.mjs",
     "build": "tsc -p tsconfig.json",
+    "postbuild": "node scripts/pack-files.mjs",
     "pretest": "npm run build && node -e \"require('node:fs').rmSync('.test-dist', { recursive: true, force: true })\"",
-    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/*.test.js",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/*.test.js scripts/*.test.mjs",
     "prepack": "npm run build",
     "pack:check": "npm pack --dry-run"
   },

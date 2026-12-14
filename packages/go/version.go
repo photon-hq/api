@@ -1,4 +1,4 @@
 package photonapi
 
-// version is the client's release version, which the release updates.
-const version = "0.12.0" // x-release-please-version
+// SDKVersion is the module's release version, not an API date.
+const SDKVersion = "0.13.0" // x-release-please-version

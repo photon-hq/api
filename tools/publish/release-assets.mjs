@@ -8,6 +8,7 @@
 //   node tools/publish/release-assets.mjs sums RELEASE_BODY_FILE         extract sums from a release body
 // SUMS is a file of `sha256sum` lines (a release body works too).
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -64,6 +65,34 @@ export async function verifyAssets({ directory, expected, sums }) {
   assert.deepEqual([...sums.keys()].sort(), expected, `Recorded SHA-256s do not cover exactly the release files: ${[...sums.keys()].join(", ")}`);
   for (const name of expected) assert.equal(actual.get(name), sums.get(name), `SHA-256 mismatch for ${name}; refusing to publish a file that was not tested`);
   return actual;
+}
+
+const datedPaths = {
+  typescript: /^package\/dist\/(\d{4}-\d{2}-\d{2})\//,
+  python: /(?:^|\/)photon_api\/v(\d{4})_(\d{2})_(\d{2})\//,
+  rust: /^[^/]+\/src\/v(\d{4})_(\d{2})_(\d{2})\//,
+  go: /(?:^|@v[^/]+\/)v(\d{4})(\d{2})(\d{2})\//,
+};
+
+export function assertPackagedDates(language, paths, dates) {
+  const found = new Set(paths.flatMap((path) => {
+    const match = datedPaths[language].exec(path);
+    return match ? [match.slice(1).join("-")] : [];
+  }));
+  assert.deepEqual([...found].sort(), [...dates].sort(), `${language}: package dates differ from the SDK inventory`);
+}
+
+export async function checkPackageDates({ directory, version, dates, goDirectory, root = "." }) {
+  for (const file of expectedAssets(await packageNames(root), version)) {
+    const language = file.endsWith(".tgz") ? "typescript" : file.endsWith(".crate") ? "rust" : "python";
+    const zip = file.endsWith(".whl");
+    const paths = execFileSync(zip ? "unzip" : "tar", [zip ? "-Z1" : "-tzf", join(directory, file)], { encoding: "utf8" });
+    assertPackagedDates(language, paths.split("\n"), dates);
+  }
+  if (goDirectory) {
+    const paths = (await readdir(goDirectory, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map(({ name }) => `${name}/`);
+    assertPackagedDates("go", paths, dates);
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

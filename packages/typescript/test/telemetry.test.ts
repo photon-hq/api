@@ -20,62 +20,10 @@ import {
   type Tracer,
   type TracerProvider,
 } from "@opentelemetry/api";
-import { ApiError, Photon } from "../src/index.js";
+import { ApiError } from "../src/index.js";
 import { invokeWithTelemetry } from "../src/telemetry.js";
-
-const PROJECT_ID = "pho_prj_00000000000000000000000001";
-const SPACE_ID = "pho_spc_00000000000000000000000001";
-const SENDER_ID = "pho_usr_00000000000000000000000001";
-const MESSAGE_ID = "pho_msg_00000000000000000000000001";
-
-const SEND_INPUT = {
-  path: { id: PROJECT_ID },
-  headers: { idempotencyKey: "send-telemetry-test" },
-  body: {
-    spaceId: SPACE_ID,
-    senderId: SENDER_ID,
-    content: { type: "text" as const, format: "plain" as const, text: "Hello" },
-  },
-};
-
-function sentMessageResponse(id = MESSAGE_ID): Response {
-  return Response.json(
-    {
-      content: { format: "plain", text: "Hello", type: "text" },
-      createdAt: "2026-01-01T00:00:00.000Z",
-      deletedAt: null,
-      id,
-      metadata: {},
-      platform: "whatsapp",
-      projectId: PROJECT_ID,
-      sentBy: {
-        details: {
-          resourceId: "pho_res_00000000000000000000000001",
-          type: "dedicated",
-        },
-        handle: "+14155550123",
-        id: SENDER_ID,
-        kind: "agent",
-        metadata: {},
-        platform: "whatsapp",
-        projectId: PROJECT_ID,
-      },
-      space: {
-        details: {},
-        id: SPACE_ID,
-        kind: "direct",
-        metadata: {},
-        participantIds: [SENDER_ID, "pho_usr_00000000000000000000000002"],
-        platform: "whatsapp",
-        projectId: PROJECT_ID,
-      },
-      status: "dispatched",
-      timestamps: { dispatchedAt: "2026-01-01T00:00:00.000Z" },
-      updatedAt: "2026-01-01T00:00:00.000Z",
-    },
-    { status: 202, headers: { "x-request-id": "req_send_1" } },
-  );
-}
+import { Photon, sendMessageOperations, type SendContent } from "./entry.generated.js";
+import { MESSAGE_ID, PROJECT_ID, SEND_INPUT, SENDER_ID, SPACE_ID, sentMessageResponse } from "./telemetry-message-fixture.js";
 
 class AsyncHooksContextManager implements ContextManager {
   readonly #storage = new AsyncLocalStorage<Context>();
@@ -290,6 +238,7 @@ test("telemetry is a pure no-op when OpenTelemetry is unconfigured", async () =>
   const captured = await invokeWithTelemetry(
     true,
     "ingestInsightsEvent",
+    sendMessageOperations,
     original,
     async (resolved) => ({ data: resolved }),
   );
@@ -322,7 +271,7 @@ test("sendMessage attaches standard OTel messaging attributes with zero photon.*
   const [parent, dataSpan, rawSpan] = spans;
   for (const sendSpan of [dataSpan!, rawSpan!]) {
     assert.equal(sendSpan.tracerName, "@photon-ai/sdk");
-    assert.equal(sendSpan.name, "photon.message send");
+    assert.equal(sendSpan.name, "send");
     assert.equal(sendSpan.kind, SpanKind.PRODUCER);
     assert.equal(sendSpan.ended, true);
     assert.equal(sendSpan.spanContext().traceId, parent!.spanContext().traceId);
@@ -344,6 +293,118 @@ test("sendMessage attaches standard OTel messaging attributes with zero photon.*
     dataSpan!.spanContext().spanId,
     rawSpan!.spanContext().spanId,
   ]);
+});
+
+test("sendMessage names the span after what the content does", async (t) => {
+  const cases: ReadonlyArray<readonly [SendContent, string]> = [
+    [{ type: "text", format: "plain", text: "Hello" }, "send"],
+    [
+      {
+        type: "group",
+        parts: [
+          { type: "text", format: "plain", text: "Hello" },
+          { type: "sticker", attachmentId: "pho_att_00000000000000000000000001" },
+        ],
+      },
+      "send",
+    ],
+    [
+      {
+        type: "group",
+        parts: [
+          { type: "reaction", reaction: "👍" },
+          { type: "text", format: "plain", text: "Hello" },
+        ],
+      },
+      "send",
+    ],
+    [
+      {
+        type: "group",
+        parts: [
+          { type: "reaction", reaction: "👍" },
+          { type: "reaction", reaction: "❤️" },
+        ],
+      },
+      "react",
+    ],
+    [
+      {
+        type: "group",
+        parts: [
+          { type: "reaction", reaction: "👍" },
+          { type: "typing", active: false },
+        ],
+      },
+      "_OTHER",
+    ],
+    [{ type: "reaction", reaction: "👍" }, "react"],
+    [{ type: "poll.vote", optionIds: ["opt_1"] }, "vote"],
+    [{ type: "message.read" }, "mark_read"],
+    [{ type: "message.delete" }, "delete"],
+    [{ type: "typing", active: true }, "typing"],
+    [{ type: "profile" }, "share_profile"],
+  ];
+  const { spans } = installTelemetry(t);
+  const photon = new Photon({
+    strictResponseValidation: true,
+    retry: false,
+    fetch: async () => sentMessageResponse(),
+  });
+
+  for (const [content] of cases) {
+    await photon.projects.sendMessage({
+      ...SEND_INPUT,
+      body: { ...SEND_INPUT.body, content },
+    });
+  }
+
+  assert.deepEqual(
+    spans.map((span) => [span.name, span.attributes["messaging.operation.name"]]),
+    cases.map(([, operationName]) => [operationName, operationName]),
+  );
+  for (const span of spans) {
+    assert.equal(span.kind, SpanKind.PRODUCER);
+    assert.equal(span.attributes["messaging.operation.type"], "send");
+    assert.equal(span.attributes["messaging.message.id"], MESSAGE_ID);
+  }
+});
+
+test("sendMessage records content the SDK cannot name as _OTHER, never send", async (t) => {
+  const { spans } = installTelemetry(t);
+  const contents: unknown[] = [
+    { type: "contact", name: "Ada" },
+    { type: "group", parts: [{ type: "contact", name: "Ada" }] },
+    { type: "group", parts: [] },
+    { type: "group" },
+    {},
+    undefined,
+  ];
+
+  for (const content of contents) {
+    await invokeWithTelemetry(
+      true,
+      "sendMessage",
+      sendMessageOperations,
+      { body: { spaceId: SPACE_ID, senderId: SENDER_ID, content } },
+      async () => ({ data: { id: MESSAGE_ID } }),
+    );
+  }
+
+  assert.deepEqual(
+    spans.map((span) => [span.name, span.attributes["messaging.operation.name"]]),
+    contents.map(() => ["_OTHER", "_OTHER"]),
+  );
+});
+
+test("sendMessage uses the invoking date's operation table", async (t) => {
+  const { spans } = installTelemetry(t);
+  const body = { ...SEND_INPUT.body, content: { type: "reaction", reaction: "👍" } };
+  for (const operations of [{ text: "send" }, sendMessageOperations]) {
+    await invokeWithTelemetry(true, "sendMessage", operations, { body },
+      async () => ({ data: { id: MESSAGE_ID } }));
+  }
+  assert.deepEqual(spans.map((span) => span.name), ["_OTHER", "react"]);
 });
 
 test("sendMessage records span error status and ends the span on failure", async (t) => {
@@ -390,6 +451,7 @@ test("ingestInsightsEvent and ingestInsightsEvents populate otelTraceParent when
     const enrichedPoint = await invokeWithTelemetry(
       true,
       "ingestInsightsEvent",
+      sendMessageOperations,
       pointInput,
       async (resolved) => ({ data: resolved }),
     );
@@ -446,6 +508,7 @@ test("ingestInsightsEvent and ingestInsightsEvents populate otelTraceParent when
     const enrichedBatch = await invokeWithTelemetry(
       true,
       "ingestInsightsEvents",
+      sendMessageOperations,
       batchInput,
       async (resolved) => ({ data: resolved }),
     );
@@ -499,6 +562,7 @@ test("telemetry: false disables SDK spans and traceparent injection", async (t) 
     const result = await invokeWithTelemetry(
       false,
       "ingestInsightsEvent",
+      sendMessageOperations,
       eventInput,
       async (resolved) => ({ data: resolved }),
     );

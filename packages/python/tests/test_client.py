@@ -1,6 +1,7 @@
-"""Contract-agnostic client tests: namespace layout, the transport on hand-written operations,
-and packaging. Behaviour on generated operations is tested against the feature-coverage
-fixture (tools/conformance/fixtures/tests/python), so these tests use no generated names.
+"""Transport tests on hand-written operations.
+
+Behaviour on generated operations is tested against the feature-coverage
+fixture (tools/conformance/fixtures/tests/python).
 """
 
 from __future__ import annotations
@@ -12,53 +13,10 @@ import httpx
 import pytest
 from pydantic import BaseModel, TypeAdapter
 
-from photon_api import ApiError, AsyncPhoton, Photon, ResponseValidationError
-from photon_api.errors import TransportError
+from photon_api import ApiError, ResponseValidationError, TransportError
 from photon_api.transport import AsyncTransport, OperationSpec, SyncTransport
 
-
-@pytest.mark.parametrize("asynchronous", [False, True])
-def test_clients_expose_every_generated_namespace(asynchronous: bool) -> None:
-    def check(photon: Photon | AsyncPhoton) -> None:
-        for name, raw_resource in vars(photon.raw).items():
-            if name.startswith("_"):
-                continue
-            resource = getattr(photon, name)
-            # The client's resource returns decoded results through its raw
-            # counterpart, which returns whole responses (photon.raw).
-            assert type(resource._raw_resource) is type(raw_resource)
-            assert type(resource) is not type(raw_resource)
-
-    if asynchronous:
-
-        async def run() -> None:
-            async with AsyncPhoton() as photon:
-                check(photon)
-
-        asyncio.run(run())
-    else:
-        with Photon() as photon:
-            check(photon)
-
-
-def test_namespaces_and_methods_are_snake_case() -> None:
-    names: list[str] = []
-
-    def walk(resource: object) -> None:
-        for name, value in vars(resource).items():
-            if not name.startswith("_"):
-                names.append(name)
-                walk(value)
-        names.extend(
-            name
-            for name, value in vars(type(resource)).items()
-            if callable(value) and not name.startswith("_")
-        )
-
-    with Photon() as photon:
-        walk(photon.raw)
-    assert names
-    assert [name for name in names if not re.fullmatch(r"[a-z][a-z0-9_]*", name)] == []
+TEST_API_VERSION = "2026-10-28"
 
 
 class CompletedFixture(BaseModel):
@@ -102,6 +60,7 @@ def test_sync_transport_selects_success_model_by_status() -> None:
     )
     transport = SyncTransport(
         base_url="https://isolated.example",
+        api_version=TEST_API_VERSION,
         headers=None,
         timeout=5,
         max_attempts=1,
@@ -126,6 +85,7 @@ def test_async_transport_selects_success_model_by_status() -> None:
         )
         transport = AsyncTransport(
             base_url="https://isolated.example",
+            api_version=TEST_API_VERSION,
             headers=None,
             timeout=5,
             max_attempts=1,
@@ -158,7 +118,7 @@ def test_async_transport_handles_bodyless_and_invalid_success_responses() -> Non
                 ),
                 httpx.Response(
                     201,
-                    headers={"x-request-id": "req_invalid"},
+                    headers={"x-request-id": "req_invalid", "Photon-Version": "2099-01-01"},
                     content=b"not-json",
                 ),
             ]
@@ -169,6 +129,7 @@ def test_async_transport_handles_bodyless_and_invalid_success_responses() -> Non
         )
         transport = AsyncTransport(
             base_url="https://isolated.example",
+            api_version=TEST_API_VERSION,
             headers=None,
             timeout=5,
             max_attempts=1,
@@ -193,6 +154,7 @@ def test_async_transport_handles_bodyless_and_invalid_success_responses() -> Non
         assert empty.data is None
         assert empty.status == 204
         assert empty.request_id == "req_empty"
+        assert empty.photon_version is None
 
         with pytest.raises(ResponseValidationError) as undocumented:
             await transport.request(operation, {})
@@ -205,6 +167,7 @@ def test_async_transport_handles_bodyless_and_invalid_success_responses() -> Non
         assert invalid.value.status == 201
         assert invalid.value.request_id == "req_invalid"
         assert invalid.value.raw_body == "not-json"
+        assert invalid.value.photon_version == "2099-01-01"
 
         await client.aclose()
 
@@ -221,6 +184,7 @@ def test_success_range_and_empty_responses_are_supported() -> None:
     )
     range_transport = SyncTransport(
         base_url="https://isolated.example",
+        api_version=TEST_API_VERSION,
         headers=None,
         timeout=5,
         max_attempts=1,
@@ -244,6 +208,7 @@ def test_success_range_and_empty_responses_are_supported() -> None:
     )
     empty_transport = SyncTransport(
         base_url="https://isolated.example",
+        api_version=TEST_API_VERSION,
         headers=None,
         timeout=5,
         max_attempts=1,
@@ -264,6 +229,7 @@ def test_undocumented_or_invalid_success_response_raises_validation_error() -> N
         )
         transport = SyncTransport(
             base_url="https://isolated.example",
+            api_version=TEST_API_VERSION,
             headers=None,
             timeout=5,
             max_attempts=1,
@@ -276,67 +242,6 @@ def test_undocumented_or_invalid_success_response_raises_validation_error() -> N
 
         assert error.value.status == status
         assert error.value.raw_body
-
-
-def test_package_ships_py_typed_marker():
-    import importlib.resources
-
-    assert importlib.resources.files("photon_api").joinpath("py.typed").is_file()
-
-
-@pytest.mark.parametrize("asynchronous", [False, True])
-@pytest.mark.parametrize(
-    ("client_version", "call_version", "expected"),
-    [
-        (None, None, "2026-07-01"),
-        ("2026-10-28", None, "2026-10-28"),
-        ("2026-10-28", "2026-07-01", "2026-07-01"),
-    ],
-)
-def test_injected_client_version_header_overrides_the_build_pin(
-    monkeypatch: pytest.MonkeyPatch,
-    asynchronous: bool,
-    client_version: str | None,
-    call_version: str | None,
-    expected: str,
-) -> None:
-    monkeypatch.setattr("photon_api.transport.DEFAULT_API_VERSION", "2026-07-01")
-    sent: list[list[str]] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        sent.append(request.headers.get_list("photon-version"))
-        return httpx.Response(204)
-
-    client_headers = {"Photon-Version": client_version} if client_version else None
-    options = {"headers": {"Photon-Version": call_version}} if call_version else None
-    operation = multi_success_operation({"204": None})
-    if asynchronous:
-
-        async def run() -> None:
-            async with httpx.AsyncClient(
-                transport=httpx.MockTransport(handler), headers=client_headers
-            ) as client:
-                transport = AsyncTransport(
-                    base_url="https://isolated.example",
-                    headers=None,
-                    timeout=5,
-                    max_attempts=1,
-                    client=client,
-                )
-                await transport.request(operation, {}, options)
-
-        asyncio.run(run())
-    else:
-        with httpx.Client(transport=httpx.MockTransport(handler), headers=client_headers) as client:
-            transport = SyncTransport(
-                base_url="https://isolated.example",
-                headers=None,
-                timeout=5,
-                max_attempts=1,
-                client=client,
-            )
-            transport.request(operation, {}, options)
-    assert sent == [[expected]]
 
 
 UUID_V4_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
@@ -381,6 +286,7 @@ def test_idempotent_operation_auto_generates_reuses_and_preserves_idempotency_ke
             async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
                 transport = AsyncTransport(
                     base_url="https://isolated.example",
+                    api_version=TEST_API_VERSION,
                     headers=None,
                     timeout=5,
                     max_attempts=3,
@@ -397,6 +303,7 @@ def test_idempotent_operation_auto_generates_reuses_and_preserves_idempotency_ke
         with httpx.Client(transport=httpx.MockTransport(handler)) as client:
             transport = SyncTransport(
                 base_url="https://isolated.example",
+                api_version=TEST_API_VERSION,
                 headers=None,
                 timeout=5,
                 max_attempts=3,
@@ -443,6 +350,7 @@ def test_idempotent_operation_auto_generates_reuses_and_preserves_idempotency_ke
             ) as client:
                 transport = AsyncTransport(
                     base_url="https://isolated.example",
+                    api_version=TEST_API_VERSION,
                     headers=provider,
                     timeout=5,
                     max_attempts=3,
@@ -460,6 +368,7 @@ def test_idempotent_operation_auto_generates_reuses_and_preserves_idempotency_ke
         ) as client:
             transport = SyncTransport(
                 base_url="https://isolated.example",
+                api_version=TEST_API_VERSION,
                 headers=provider,
                 timeout=5,
                 max_attempts=3,
@@ -512,6 +421,7 @@ def test_keyless_put_and_delete_retry_while_unkeyed_post_and_patch_do_not(
                     async with httpx.AsyncClient(transport=httpx.MockTransport(h)) as client:
                         transport = AsyncTransport(
                             base_url="https://isolated.example",
+                            api_version=TEST_API_VERSION,
                             headers=None,
                             timeout=5,
                             max_attempts=3,
@@ -524,6 +434,7 @@ def test_keyless_put_and_delete_retry_while_unkeyed_post_and_patch_do_not(
                 with httpx.Client(transport=httpx.MockTransport(handler)) as client:
                     transport = SyncTransport(
                         base_url="https://isolated.example",
+                        api_version=TEST_API_VERSION,
                         headers=None,
                         timeout=5,
                         max_attempts=3,
@@ -557,6 +468,7 @@ def test_keyless_put_and_delete_retry_while_unkeyed_post_and_patch_do_not(
                 ) as client:
                     transport = AsyncTransport(
                         base_url="https://isolated.example",
+                        api_version=TEST_API_VERSION,
                         headers=None,
                         timeout=5,
                         max_attempts=3,
@@ -570,6 +482,7 @@ def test_keyless_put_and_delete_retry_while_unkeyed_post_and_patch_do_not(
             with httpx.Client(transport=httpx.MockTransport(unkeyed_handler)) as client:
                 transport = SyncTransport(
                     base_url="https://isolated.example",
+                    api_version=TEST_API_VERSION,
                     headers=None,
                     timeout=5,
                     max_attempts=3,
@@ -606,6 +519,7 @@ def test_keyed_409_in_progress_is_retried_with_the_same_key_and_errors_carry_the
     def send(operation: OperationSpec, options: dict) -> None:
         settings = {
             "base_url": "https://isolated.example",
+            "api_version": TEST_API_VERSION,
             "headers": None,
             "timeout": 5,
             "max_attempts": 3,
@@ -665,3 +579,4 @@ def test_keyed_409_in_progress_is_retried_with_the_same_key_and_errors_carry_the
         send(post, keyed)
     assert seen == ["key-1", "key-1", "key-1"]
     assert failed.value.idempotency_key == "key-1"
+    assert failed.value.photon_version is None

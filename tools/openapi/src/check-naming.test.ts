@@ -15,7 +15,6 @@ const approvedWaiver = { ...namingWaiver, approvedBy: "API owner", approvedOn: "
 // A production configuration (the public repository has no config/sdk.production.json).
 const production = {
   environment: "production",
-  schemaPath: "openapi/staging.json",
   defaultBaseUrl: "https://api.example.test",
   authEndpoints: {},
 };

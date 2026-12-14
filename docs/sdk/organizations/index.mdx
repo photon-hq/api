@@ -61,28 +61,28 @@ photon.organizations.listServiceIdentityPermissions(input: ListServiceIdentityPe
 ```typescript TypeScript
 photon.organizations.listTenDlcBrands(input: ListTenDlcBrandsInput, options?: RequestOptions): Promise<ListTenDlcBrandsOutput>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands`
 
 **[List campaign review history](/api-client/sdk/organizations/list-ten-dlc-campaign-review-history)**
 
 ```typescript TypeScript
 photon.organizations.listTenDlcCampaignReviewHistory(input: ListTenDlcCampaignReviewHistoryInput, options?: RequestOptions): Promise<ListTenDlcCampaignReviewHistoryOutput>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/review-history`
 
 **[List campaigns](/api-client/sdk/organizations/list-ten-dlc-campaigns)**
 
 ```typescript TypeScript
 photon.organizations.listTenDlcCampaigns(input: ListTenDlcCampaignsInput, options?: RequestOptions): Promise<ListTenDlcCampaignsOutput>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns`
 
 **[List campaign use cases](/api-client/sdk/organizations/list-ten-dlc-campaign-use-cases)**
 
 ```typescript TypeScript
 photon.organizations.listTenDlcCampaignUseCases(input: ListTenDlcCampaignUseCasesInput, options?: RequestOptions): Promise<ListTenDlcCampaignUseCasesOutput>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaign-use-cases`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaign-use-cases`
 
 **[Check organization deletion prerequisites](/api-client/sdk/organizations/check-organization-deletion)**
 
@@ -138,21 +138,28 @@ photon.organizations.getSsoSubscription(input: GetSsoSubscriptionInput, options?
 ```typescript TypeScript
 photon.organizations.getTenDlcBrand(input: GetTenDlcBrandInput, options?: RequestOptions): Promise<GetTenDlcBrandOutput>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```typescript TypeScript
 photon.organizations.getTenDlcBrandOtp(input: GetTenDlcBrandOtpInput, options?: RequestOptions): Promise<GetTenDlcBrandOtpOutput>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
 
 **[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
 
 ```typescript TypeScript
 photon.organizations.getTenDlcCampaign(input: GetTenDlcCampaignInput, options?: RequestOptions): Promise<GetTenDlcCampaignOutput>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
+
+**[Get campaign fees](/api-client/sdk/organizations/get-ten-dlc-campaign-fees)**
+
+```typescript TypeScript
+photon.organizations.getTenDlcCampaignFees(input: GetTenDlcCampaignFeesInput, options?: RequestOptions): Promise<GetTenDlcCampaignFeesOutput>
+```
+`GET /v1/organizations/{organizationId}/ten-dlc/fees`
 
 **[Accept an invitation to all organization projects](/api-client/sdk/organizations/accept-organization-invitation)**
 
@@ -229,14 +236,14 @@ photon.organizations.createServiceIdentityM2MClient(input: CreateServiceIdentity
 ```typescript TypeScript
 photon.organizations.createTenDlcBrand(input: CreateTenDlcBrandInput, options?: RequestOptions): Promise<CreateTenDlcBrandOutput>
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands`
 
 **[Register a campaign](/api-client/sdk/organizations/create-ten-dlc-campaign)**
 
 ```typescript TypeScript
 photon.organizations.createTenDlcCampaign(input: CreateTenDlcCampaignInput, options?: RequestOptions): Promise<CreateTenDlcCampaignOutput>
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/campaigns`
 
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
@@ -264,7 +271,7 @@ photon.organizations.resendOrganizationInvitation(input: ResendOrganizationInvit
 ```typescript TypeScript
 photon.organizations.resubmitTenDlcCampaign(input: ResubmitTenDlcCampaignInput, options?: RequestOptions): Promise<ResubmitTenDlcCampaignOutput>
 ```
-`POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
+`POST /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/resubmit`
 
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
@@ -320,7 +327,14 @@ photon.organizations.transferOrganizationOwnership(input: TransferOrganizationOw
 ```typescript TypeScript
 photon.organizations.triggerTenDlcBrandOtp(input: TriggerTenDlcBrandOtpInput, options?: RequestOptions): Promise<TriggerTenDlcBrandOtpOutput>
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
+
+**[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
+
+```typescript TypeScript
+photon.organizations.verifyTenDlcBrandOtp(input: VerifyTenDlcBrandOtpInput, options?: RequestOptions): Promise<VerifyTenDlcBrandOtpOutput>
+```
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp/verify`
 
 **[Change organization name](/api-client/sdk/organizations/update-organization)**
 
@@ -355,21 +369,14 @@ photon.organizations.updateServiceIdentity(input: UpdateServiceIdentityInput, op
 ```typescript TypeScript
 photon.organizations.updateTenDlcBrand(input: UpdateTenDlcBrandInput, options?: RequestOptions): Promise<UpdateTenDlcBrandOutput>
 ```
-`PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+`PATCH /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
 
 ```typescript TypeScript
 photon.organizations.updateTenDlcCampaign(input: UpdateTenDlcCampaignInput, options?: RequestOptions): Promise<UpdateTenDlcCampaignOutput>
 ```
-`PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
-
-**[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
-
-```typescript TypeScript
-photon.organizations.verifyTenDlcBrandOtp(input: VerifyTenDlcBrandOtpInput, options?: RequestOptions): Promise<VerifyTenDlcBrandOtpOutput>
-```
-`PUT /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`PATCH /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
 
 **[Delete organization](/api-client/sdk/organizations/close-organization)**
 
@@ -391,6 +398,13 @@ photon.organizations.deleteOrganizationOauthClient(input: DeleteOrganizationOaut
 photon.organizations.deleteServiceIdentityCredential(input: DeleteServiceIdentityCredentialInput, options?: RequestOptions): Promise<DeleteServiceIdentityCredentialOutput>
 ```
 `DELETE /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
+
+**[Delete an unverified brand registration](/api-client/sdk/organizations/delete-ten-dlc-brand)**
+
+```typescript TypeScript
+photon.organizations.deleteTenDlcBrand(input: DeleteTenDlcBrandInput, options?: RequestOptions): Promise<DeleteTenDlcBrandOutput>
+```
+`DELETE /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -462,28 +476,28 @@ photon.organizations.list_service_identity_permissions(input: ListServiceIdentit
 ```python Python
 photon.organizations.list_ten_dlc_brands(input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None) -> models.ListTenDlcBrandsResponse
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands`
 
 **[List campaign review history](/api-client/sdk/organizations/list-ten-dlc-campaign-review-history)**
 
 ```python Python
 photon.organizations.list_ten_dlc_campaign_review_history(input: ListTenDlcCampaignReviewHistoryInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignReviewHistoryResponse
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/review-history`
 
 **[List campaigns](/api-client/sdk/organizations/list-ten-dlc-campaigns)**
 
 ```python Python
 photon.organizations.list_ten_dlc_campaigns(input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignsResponse
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns`
 
 **[List campaign use cases](/api-client/sdk/organizations/list-ten-dlc-campaign-use-cases)**
 
 ```python Python
 photon.organizations.list_ten_dlc_campaign_use_cases(input: ListTenDlcCampaignUseCasesInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignUseCasesResponse
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaign-use-cases`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaign-use-cases`
 
 **[Check organization deletion prerequisites](/api-client/sdk/organizations/check-organization-deletion)**
 
@@ -539,21 +553,28 @@ photon.organizations.get_sso_subscription(input: GetSsoSubscriptionInput, *, opt
 ```python Python
 photon.organizations.get_ten_dlc_brand(input: GetTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.TenDlcBrand
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```python Python
 photon.organizations.get_ten_dlc_brand_otp(input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
 
 **[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
 
 ```python Python
 photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
+
+**[Get campaign fees](/api-client/sdk/organizations/get-ten-dlc-campaign-fees)**
+
+```python Python
+photon.organizations.get_ten_dlc_campaign_fees(input: GetTenDlcCampaignFeesInput, *, options: RequestOptions | None = None) -> models.GetTenDlcCampaignFeesResponse
+```
+`GET /v1/organizations/{organizationId}/ten-dlc/fees`
 
 **[Accept an invitation to all organization projects](/api-client/sdk/organizations/accept-organization-invitation)**
 
@@ -630,14 +651,14 @@ photon.organizations.create_service_identity_m2m_client(input: CreateServiceIden
 ```python Python
 photon.organizations.create_ten_dlc_brand(input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.TenDlcBrand
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands`
 
 **[Register a campaign](/api-client/sdk/organizations/create-ten-dlc-campaign)**
 
 ```python Python
 photon.organizations.create_ten_dlc_campaign(input: CreateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.CreateTenDlcCampaignResponse
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/campaigns`
 
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
@@ -665,7 +686,7 @@ photon.organizations.resend_organization_invitation(input: ResendOrganizationInv
 ```python Python
 photon.organizations.resubmit_ten_dlc_campaign(input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.ResubmitTenDlcCampaignResponse
 ```
-`POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
+`POST /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/resubmit`
 
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
@@ -721,7 +742,14 @@ photon.organizations.transfer_organization_ownership(input: TransferOrganization
 ```python Python
 photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
+
+**[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
+
+```python Python
+photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
+```
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp/verify`
 
 **[Change organization name](/api-client/sdk/organizations/update-organization)**
 
@@ -756,21 +784,14 @@ photon.organizations.update_service_identity(input: UpdateServiceIdentityInput, 
 ```python Python
 photon.organizations.update_ten_dlc_brand(input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.TenDlcBrand
 ```
-`PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+`PATCH /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
 
 ```python Python
 photon.organizations.update_ten_dlc_campaign(input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
 ```
-`PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
-
-**[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
-
-```python Python
-photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
-```
-`PUT /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`PATCH /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
 
 **[Delete organization](/api-client/sdk/organizations/close-organization)**
 
@@ -792,6 +813,13 @@ photon.organizations.delete_organization_oauth_client(input: DeleteOrganizationO
 photon.organizations.delete_service_identity_credential(input: DeleteServiceIdentityCredentialInput, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
+
+**[Delete an unverified brand registration](/api-client/sdk/organizations/delete-ten-dlc-brand)**
+
+```python Python
+photon.organizations.delete_ten_dlc_brand(input: DeleteTenDlcBrandInput, *, options: RequestOptions | None = None) -> None
+```
+`DELETE /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -863,28 +891,28 @@ client.list_service_identity_permissions(organization_id: String).await -> Resul
 ```rust Rust
 client.list_ten_dlc_brands(organization_id: String, params: Option<ListTenDlcBrandsParams>).await -> Result<ResponseValue<types::ListTenDlcBrandsResponse>, Error<ListTenDlcBrandsError>>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands`
 
 **[List campaign review history](/api-client/sdk/organizations/list-ten-dlc-campaign-review-history)**
 
 ```rust Rust
 client.list_ten_dlc_campaign_review_history(campaign_id: String, organization_id: String, params: Option<ListTenDlcCampaignReviewHistoryParams>).await -> Result<ResponseValue<types::ListTenDlcCampaignReviewHistoryResponse>, Error<ListTenDlcCampaignReviewHistoryError>>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/review-history`
 
 **[List campaigns](/api-client/sdk/organizations/list-ten-dlc-campaigns)**
 
 ```rust Rust
 client.list_ten_dlc_campaigns(organization_id: String, params: Option<ListTenDlcCampaignsParams>).await -> Result<ResponseValue<types::ListTenDlcCampaignsResponse>, Error<ListTenDlcCampaignsError>>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns`
 
 **[List campaign use cases](/api-client/sdk/organizations/list-ten-dlc-campaign-use-cases)**
 
 ```rust Rust
 client.list_ten_dlc_campaign_use_cases(organization_id: String).await -> Result<ResponseValue<types::ListTenDlcCampaignUseCasesResponse>, Error<ListTenDlcCampaignUseCasesError>>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaign-use-cases`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaign-use-cases`
 
 **[Check organization deletion prerequisites](/api-client/sdk/organizations/check-organization-deletion)**
 
@@ -940,21 +968,28 @@ client.get_sso_subscription(organization_id: String).await -> Result<ResponseVal
 ```rust Rust
 client.get_ten_dlc_brand(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrand>, Error<GetTenDlcBrandError>>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```rust Rust
 client.get_ten_dlc_brand_otp(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<GetTenDlcBrandOtpError>>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
 
 **[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
 
 ```rust Rust
 client.get_ten_dlc_campaign(campaign_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcCampaign>, Error<GetTenDlcCampaignError>>
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
+
+**[Get campaign fees](/api-client/sdk/organizations/get-ten-dlc-campaign-fees)**
+
+```rust Rust
+client.get_ten_dlc_campaign_fees(organization_id: String).await -> Result<ResponseValue<types::GetTenDlcCampaignFeesResponse>, Error<GetTenDlcCampaignFeesError>>
+```
+`GET /v1/organizations/{organizationId}/ten-dlc/fees`
 
 **[Accept an invitation to all organization projects](/api-client/sdk/organizations/accept-organization-invitation)**
 
@@ -1029,16 +1064,16 @@ client.create_service_identity_m2m_client(organization_id: String, service_ident
 **[Register a brand](/api-client/sdk/organizations/create-ten-dlc-brand)**
 
 ```rust Rust
-client.create_ten_dlc_brand(idempotency_key: String, organization_id: String, body: &types::CreateTenDlcBrandRequest).await -> Result<ResponseValue<types::TenDlcBrand>, Error<CreateTenDlcBrandError>>
+client.create_ten_dlc_brand(organization_id: String, params: Option<CreateTenDlcBrandParams>, body: &types::CreateTenDlcBrandRequest).await -> Result<ResponseValue<types::TenDlcBrand>, Error<CreateTenDlcBrandError>>
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands`
 
 **[Register a campaign](/api-client/sdk/organizations/create-ten-dlc-campaign)**
 
 ```rust Rust
-client.create_ten_dlc_campaign(brand_id: String, organization_id: String, idempotency_key: String, body: &types::CreateTenDlcCampaignRequest).await -> Result<ResponseValue<types::CreateTenDlcCampaignResponse>, Error<CreateTenDlcCampaignError>>
+client.create_ten_dlc_campaign(brand_id: String, organization_id: String, params: Option<CreateTenDlcCampaignParams>, body: &types::CreateTenDlcCampaignRequest).await -> Result<ResponseValue<types::CreateTenDlcCampaignResponse>, Error<CreateTenDlcCampaignError>>
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/campaigns`
 
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
@@ -1064,9 +1099,9 @@ client.resend_organization_invitation(organization_id: String, invitation_id: St
 **[Resubmit a rejected campaign](/api-client/sdk/organizations/resubmit-ten-dlc-campaign)**
 
 ```rust Rust
-client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, if_match: String, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
+client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, if_match: String, params: Option<ResubmitTenDlcCampaignParams>, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
 ```
-`POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
+`POST /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/resubmit`
 
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
@@ -1120,9 +1155,16 @@ client.transfer_organization_ownership(organization_id: String, params: Option<T
 **[Trigger sole-proprietor OTP](/api-client/sdk/organizations/trigger-ten-dlc-brand-otp)**
 
 ```rust Rust
-client.trigger_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<TriggerTenDlcBrandOtpError>>
+client.trigger_ten_dlc_brand_otp(brand_id: String, organization_id: String, params: Option<TriggerTenDlcBrandOtpParams>).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<TriggerTenDlcBrandOtpError>>
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
+
+**[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
+
+```rust Rust
+client.verify_ten_dlc_brand_otp(brand_id: String, organization_id: String, params: Option<VerifyTenDlcBrandOtpParams>, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<VerifyTenDlcBrandOtpError>>
+```
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp/verify`
 
 **[Change organization name](/api-client/sdk/organizations/update-organization)**
 
@@ -1155,23 +1197,16 @@ client.update_service_identity(organization_id: String, service_identity_id: Str
 **[Correct a brand](/api-client/sdk/organizations/update-ten-dlc-brand)**
 
 ```rust Rust
-client.update_ten_dlc_brand(idempotency_key: String, brand_id: String, organization_id: String, body: &types::UpdateTenDlcBrandRequest).await -> Result<ResponseValue<UpdateTenDlcBrandResponse>, Error<UpdateTenDlcBrandError>>
+client.update_ten_dlc_brand(brand_id: String, organization_id: String, params: Option<UpdateTenDlcBrandParams>, body: &types::UpdateTenDlcBrandRequest).await -> Result<ResponseValue<UpdateTenDlcBrandResponse>, Error<UpdateTenDlcBrandError>>
 ```
-`PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+`PATCH /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
 
 ```rust Rust
-client.update_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, if_match: String, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
+client.update_ten_dlc_campaign(campaign_id: String, organization_id: String, if_match: String, params: Option<UpdateTenDlcCampaignParams>, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
 ```
-`PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
-
-**[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
-
-```rust Rust
-client.verify_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<VerifyTenDlcBrandOtpError>>
-```
-`PUT /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`PATCH /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
 
 **[Delete organization](/api-client/sdk/organizations/close-organization)**
 
@@ -1193,6 +1228,13 @@ client.delete_organization_oauth_client(organization_id: String, client_id: Stri
 client.delete_service_identity_credential(organization_id: String, service_identity_id: String, credential_id: String, params: Option<DeleteServiceIdentityCredentialParams>).await -> Result<ResponseValue<()>, Error<DeleteServiceIdentityCredentialError>>
 ```
 `DELETE /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
+
+**[Delete an unverified brand registration](/api-client/sdk/organizations/delete-ten-dlc-brand)**
+
+```rust Rust
+client.delete_ten_dlc_brand(brand_id: String, organization_id: String).await -> Result<ResponseValue<()>, Error<DeleteTenDlcBrandError>>
+```
+`DELETE /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -1264,28 +1306,28 @@ client.Organizations.ListServiceIdentityPermissions(ctx context.Context, params 
 ```go Go
 client.Organizations.ListTenDlcBrands(ctx context.Context, params *ListTenDlcBrandsParams, opts ...RequestOption) (*ListTenDlcBrandsResponse, error)
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands`
 
 **[List campaign review history](/api-client/sdk/organizations/list-ten-dlc-campaign-review-history)**
 
 ```go Go
 client.Organizations.ListTenDlcCampaignReviewHistory(ctx context.Context, params *ListTenDlcCampaignReviewHistoryParams, opts ...RequestOption) (*ListTenDlcCampaignReviewHistoryResponse, error)
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/review-history`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/review-history`
 
 **[List campaigns](/api-client/sdk/organizations/list-ten-dlc-campaigns)**
 
 ```go Go
 client.Organizations.ListTenDlcCampaigns(ctx context.Context, params *ListTenDlcCampaignsParams, opts ...RequestOption) (*ListTenDlcCampaignsResponse, error)
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns`
 
 **[List campaign use cases](/api-client/sdk/organizations/list-ten-dlc-campaign-use-cases)**
 
 ```go Go
 client.Organizations.ListTenDlcCampaignUseCases(ctx context.Context, params *ListTenDlcCampaignUseCasesParams, opts ...RequestOption) (*ListTenDlcCampaignUseCasesResponse, error)
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaign-use-cases`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaign-use-cases`
 
 **[Check organization deletion prerequisites](/api-client/sdk/organizations/check-organization-deletion)**
 
@@ -1341,21 +1383,28 @@ client.Organizations.GetSsoSubscription(ctx context.Context, params *GetSsoSubsc
 ```go Go
 client.Organizations.GetTenDlcBrand(ctx context.Context, params *GetTenDlcBrandParams, opts ...RequestOption) (*TenDlcBrand, error)
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```go Go
 client.Organizations.GetTenDlcBrandOtp(ctx context.Context, params *GetTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error)
 ```
-`GET /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
 
 **[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
 
 ```go Go
 client.Organizations.GetTenDlcCampaign(ctx context.Context, params *GetTenDlcCampaignParams, opts ...RequestOption) (*TenDlcCampaign, error)
 ```
-`GET /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
+
+**[Get campaign fees](/api-client/sdk/organizations/get-ten-dlc-campaign-fees)**
+
+```go Go
+client.Organizations.GetTenDlcCampaignFees(ctx context.Context, params *GetTenDlcCampaignFeesParams, opts ...RequestOption) (*GetTenDlcCampaignFeesResponse, error)
+```
+`GET /v1/organizations/{organizationId}/ten-dlc/fees`
 
 **[Accept an invitation to all organization projects](/api-client/sdk/organizations/accept-organization-invitation)**
 
@@ -1432,14 +1481,14 @@ client.Organizations.CreateServiceIdentityM2MClient(ctx context.Context, params 
 ```go Go
 client.Organizations.CreateTenDlcBrand(ctx context.Context, params *CreateTenDlcBrandParams, opts ...RequestOption) (*TenDlcBrand, error)
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands`
 
 **[Register a campaign](/api-client/sdk/organizations/create-ten-dlc-campaign)**
 
 ```go Go
 client.Organizations.CreateTenDlcCampaign(ctx context.Context, params *CreateTenDlcCampaignParams, opts ...RequestOption) (*CreateTenDlcCampaignResponse, error)
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/campaigns`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/campaigns`
 
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
@@ -1467,7 +1516,7 @@ client.Organizations.ResendOrganizationInvitation(ctx context.Context, params *R
 ```go Go
 client.Organizations.ResubmitTenDlcCampaign(ctx context.Context, params *ResubmitTenDlcCampaignParams, opts ...RequestOption) (*ResubmitTenDlcCampaignResponse, error)
 ```
-`POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
+`POST /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/resubmit`
 
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
@@ -1523,7 +1572,14 @@ client.Organizations.TransferOrganizationOwnership(ctx context.Context, params *
 ```go Go
 client.Organizations.TriggerTenDlcBrandOtp(ctx context.Context, params *TriggerTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error)
 ```
-`POST /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
+
+**[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
+
+```go Go
+client.Organizations.VerifyTenDlcBrandOtp(ctx context.Context, params *VerifyTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error)
+```
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp/verify`
 
 **[Change organization name](/api-client/sdk/organizations/update-organization)**
 
@@ -1558,21 +1614,14 @@ client.Organizations.UpdateServiceIdentity(ctx context.Context, params *UpdateSe
 ```go Go
 client.Organizations.UpdateTenDlcBrand(ctx context.Context, params *UpdateTenDlcBrandParams, opts ...RequestOption) (*TenDlcBrand, error)
 ```
-`PATCH /v1/organizations/{organization_id}/10dlc/brands/{brandId}`
+`PATCH /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
 
 ```go Go
 client.Organizations.UpdateTenDlcCampaign(ctx context.Context, params *UpdateTenDlcCampaignParams, opts ...RequestOption) (*TenDlcCampaign, error)
 ```
-`PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
-
-**[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
-
-```go Go
-client.Organizations.VerifyTenDlcBrandOtp(ctx context.Context, params *VerifyTenDlcBrandOtpParams, opts ...RequestOption) (*TenDlcBrandOtp, error)
-```
-`PUT /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`PATCH /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
 
 **[Delete organization](/api-client/sdk/organizations/close-organization)**
 
@@ -1594,6 +1643,13 @@ client.Organizations.DeleteOrganizationOauthClient(ctx context.Context, params *
 client.Organizations.DeleteServiceIdentityCredential(ctx context.Context, params *DeleteServiceIdentityCredentialParams, opts ...RequestOption) error
 ```
 `DELETE /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
+
+**[Delete an unverified brand registration](/api-client/sdk/organizations/delete-ten-dlc-brand)**
+
+```go Go
+client.Organizations.DeleteTenDlcBrand(ctx context.Context, params *DeleteTenDlcBrandParams, opts ...RequestOption) error
+```
+`DELETE /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
@@ -2261,6 +2317,19 @@ A plain-language explanation of the current campaign state.
 
 <ResponseField name="useCases" type={"array of TenDlcCampaignUseCase"} required>
 
+</ResponseField>
+
+
+### GetTenDlcCampaignFeesResponse
+
+What registering a campaign bills the organization.
+
+<ResponseField name="campaignMonthly" type={"TenDlcCampaignFee"} required>
+This organization's monthly fee for each campaign, set by its subscription. Billed each month for each campaign, starting when carriers approve it.
+</ResponseField>
+
+<ResponseField name="campaignRegistration" type={"TenDlcCampaignFee"} required>
+Charged when a campaign is registered, and again on every resubmission. Non-refundable.
 </ResponseField>
 
 

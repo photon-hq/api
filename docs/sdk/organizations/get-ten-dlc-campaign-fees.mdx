@@ -1,0 +1,145 @@
+---
+title: "Get campaign fees"
+icon: arrow-down-left
+description: "Get campaign fees: getTenDlcCampaignFees in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/organizations/{organizationId}/ten-dlc/fees`
+
+Returns what registering a campaign bills the selected organization: the non-refundable registration fee, charged again on every resubmission, and this organization's monthly fee for each campaign, billed from carrier approval. Amounts are in cents and exclude tax. Show them before creating or resubmitting a campaign.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.organizations.getTenDlcCampaignFees(input: GetTenDlcCampaignFeesInput, options?: RequestOptions): Promise<GetTenDlcCampaignFeesOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.organizations.get_ten_dlc_campaign_fees(input: GetTenDlcCampaignFeesInput, *, options: RequestOptions | None = None) -> models.GetTenDlcCampaignFeesResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_ten_dlc_campaign_fees(organization_id: String).await -> Result<ResponseValue<types::GetTenDlcCampaignFeesResponse>, Error<GetTenDlcCampaignFeesError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Organizations.GetTenDlcCampaignFees(ctx context.Context, params *GetTenDlcCampaignFeesParams, opts ...RequestOption) (*GetTenDlcCampaignFeesResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.organizations.getTenDlcCampaignFees({
+  path: {
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import GetTenDlcCampaignFeesInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.organizations.get_ten_dlc_campaign_fees(
+    GetTenDlcCampaignFeesInput.model_validate({
+        "path": {
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_ten_dlc_campaign_fees("pho_org_9agu0zz0aa009z030zm05f1a00".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Organizations.GetTenDlcCampaignFees(ctx, &photonapi.GetTenDlcCampaignFeesParams{
+	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "campaignMonthly": {
+    "amountCentsDecimal": "string",
+    "currency": "string"
+  },
+  "campaignRegistration": {
+    "amountCentsDecimal": "string",
+    "currency": "string"
+  }
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="organizationId" type={"string"} required>
+The organization the fees are quoted for.
+</ParamField>
+
+
+## Returns
+
+**`200`** The campaign fees for the organization. GetTenDlcCampaignFeesResponse
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="campaignMonthly" type={"TenDlcCampaignFee"} required>
+This organization's monthly fee for each campaign, set by its subscription. Billed each month for each campaign, starting when carriers approve it.
+</ResponseField>
+
+<ResponseField name="campaignRegistration" type={"TenDlcCampaignFee"} required>
+Charged when a campaign is registered, and again on every resubmission. Non-refundable.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

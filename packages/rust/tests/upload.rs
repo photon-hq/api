@@ -1,11 +1,15 @@
 //! File uploads: an `UploadFile` goes out as the `multipart/related` body that
 //! every Photon SDK builds byte for byte, through a local HTTP server.
+#![allow(deprecated)]
+
+mod support;
+
+use support::dated;
+
 use std::{sync::Arc, time::Duration};
 
-use photon_ai_api::{
-    Client, Credential, Error, PhotonClientBuilder, SecretString, UploadAttachmentParams,
-    UploadAttachmentResponse, UploadFile,
-};
+use dated::{Client, PhotonClientBuilder, UploadAttachmentParams, UploadAttachmentResponse};
+use photon_ai_api::{Credential, Error, SecretString, UploadFile};
 use serde_json::json;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
