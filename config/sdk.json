@@ -1,7 +1,6 @@
 {
   "environment": "production",
-  "apiVersion": "2026-07-01",
-  "schemaPath": "openapi/openapi.json",
+  "contractsVersion": "0.41.0",
   "defaultBaseUrl": "https://api.photon.codes",
   "authEndpoints": {
     "oauth2": {
@@ -12,5 +11,6 @@
         }
       }
     }
-  }
+  },
+  "schemaPath": "openapi/openapi.json"
 }

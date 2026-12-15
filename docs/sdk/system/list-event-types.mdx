@@ -33,21 +33,21 @@ client.System.ListEventTypes(ctx context.Context, params *ListEventTypesParams, 
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon();
 const result = await photon.system.listEventTypes();
 ```
 
 ```python Python
-from photon_api import Photon
+from photon_api.v2026_07_01 import Photon
 
 photon = Photon()
 result = photon.system.list_event_types()
 ```
 
 ```rust Rust
-use photon_ai_api::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let client = PhotonClientBuilder::new().build()?;
 let result = client
@@ -61,7 +61,7 @@ let result = client
 import (
 	"context"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()

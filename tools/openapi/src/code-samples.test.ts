@@ -15,6 +15,7 @@ import type { JsonObject } from "./shared.js";
 
 const document: JsonObject = {
   openapi: "3.1.0",
+  info: { version: "2026-07-01" },
   paths: {
     "/v1/projects/{projectId}": {
       parameters: [{ name: "projectId", in: "path", required: true, schema: { $ref: "#/components/schemas/ProjectId" } }],
@@ -116,10 +117,10 @@ const rustClient = `impl Client {
 }`;
 
 const goClient = `// ProjectsService groups the projects operations.
-type ProjectsService struct{ c *core }
+type ProjectsService struct{ c *transport.Client }
 
 // AuthService groups the auth operations.
-type AuthService struct{ c *core }
+type AuthService struct{ c *transport.Client }
 
 type Client struct {
 	c        *core
@@ -127,18 +128,18 @@ type Client struct {
 	Auth     *AuthService
 }
 
-func newClient(c *core) *Client {
+func NewClient(opts ...photonapi.Option) *Client {
 	client := &Client{c: c}
 	client.Projects = newProjectsService(c)
 	client.Auth = newAuthService(c)
 	return client
 }
 
-func newProjectsService(c *core) *ProjectsService {
+func newProjectsService(c *transport.Client) *ProjectsService {
 	return &ProjectsService{c: c}
 }
 
-func newAuthService(c *core) *AuthService {
+func newAuthService(c *transport.Client) *AuthService {
 	return &AuthService{c: c}
 }
 
@@ -156,15 +157,15 @@ type CreateParams struct {
 	Body CreateProjectRequest
 }
 
-func (s *ProjectsService) Get(ctx context.Context, params *GetParams, opts ...RequestOption) (*Project, error) {
+func (s *ProjectsService) Get(ctx context.Context, params *GetParams, opts ...photonapi.RequestOption) (*Project, error) {
 	return nil, nil
 }
 
-func (s *ProjectsService) Create(ctx context.Context, params *CreateParams, opts ...RequestOption) error {
+func (s *ProjectsService) Create(ctx context.Context, params *CreateParams, opts ...photonapi.RequestOption) error {
 	return nil
 }
 
-func (s *AuthService) ListScopes(ctx context.Context, opts ...RequestOption) (*Scopes, error) {
+func (s *AuthService) ListScopes(ctx context.Context, opts ...photonapi.RequestOption) (*Scopes, error) {
 	return nil, nil
 }
 `;
@@ -283,7 +284,7 @@ test("samples call the SDK method with the operation's required inputs", () => {
   assert.match(typescriptSample(document, listScopes), /new Photon\(\);\nconst result = await photon\.auth\.listScopes\(\);$/);
 
   const python = pythonSample(document, createProject, "photon.projects.create");
-  assert.match(python, /from photon_api\.rpc_generated import CreateProjectInput/);
+  assert.match(python, /from photon_api\.v2026_07_01\.rpc_generated import CreateProjectInput/);
   assert.match(python, /^photon\.projects\.create\(\n    CreateProjectInput\.model_validate\(/m);
   assert.match(python, /"Idempotency-Key": "idempotencyKey"/);
   assert.match(python, /"kind": "sms"/);
@@ -295,7 +296,7 @@ test("samples call the SDK method with the operation's required inputs", () => {
   assert.match(rustSample(document, listScopes, []), /PhotonClientBuilder::new\(\)\.build\(\)\?;\nlet result = client\n    \.list_scopes\(\)/);
 
   const go = goSample(document, createProject, goMethods(goClient).get("projects.Create")!);
-  assert.match(go, /photonapi\.NewClient\(photonapi\.WithAPIKey\(os\.Getenv\("PHOTON_API_TOKEN"\)\)\)/);
+  assert.match(go, /photonapi\.NewClient\(photon\.WithAPIKey\(os\.Getenv\("PHOTON_API_TOKEN"\)\)\)/);
   assert.match(go, /var body photonapi\.CreateProjectRequest/);
   assert.match(go, /"kind": "sms"/);
   assert.match(go, /\tIdempotencyKey: "idempotencyKey",/);
@@ -335,7 +336,7 @@ test("a file upload's samples pass the file, and no Content-Type or Content-Leng
   assert.match(typescript, /headers: \{\n    "idempotency-key": "idempotency-key",\n  \},\n  body: new File\(\["Hello from Photon\."\], "hello\.txt", \{ type: "text\/plain" \}\),/);
 
   const python = pythonSample(upload, uploadAttachment, "photon.projects.upload_attachment");
-  assert.match(python, /^from photon_api import Photon, UploadFile$/m);
+  assert.match(python, /^from photon_api import UploadFile\nfrom photon_api\.v2026_07_01 import Photon$/m);
   assert.match(python, /"body": UploadFile\(data=b"Hello from Photon\.", content_type="text\/plain", filename="hello\.txt"\),/);
 
   const rust = rustSample(upload, uploadAttachment, [
@@ -344,7 +345,7 @@ test("a file upload's samples pass the file, and no Content-Type or Content-Leng
   assert.deepEqual(rustSignatures("pub async fn upload_attachment(&self, id: String, file: &crate::UploadFile) -> Result<(), ()> {}").get("upload_attachment"), [
     { name: "id", type: "String" }, { name: "file", type: "&UploadFile" },
   ]);
-  assert.match(rust, /^use photon_ai_api::\{Credential, PhotonClientBuilder, SecretString, UploadFile\};$/m);
+  assert.match(rust, /^use photon_ai_api::\{Credential, SecretString, UploadFile\};\nuse photon_ai_api::v2026_07_01::PhotonClientBuilder;$/m);
   assert.match(rust, /&UploadFile::new\("Hello from Photon\.", "text\/plain"\)\.filename\("hello\.txt"\),/);
 
   const go = goSample(upload, uploadAttachment, {
@@ -354,7 +355,7 @@ test("a file upload's samples pass the file, and no Content-Type or Content-Leng
       { name: "IdempotencyKey", location: "header", wireName: "idempotency-key", type: "string", optional: false },
     ],
   });
-  assert.match(go, /\tBody: &photonapi\.UploadFile\{Data: \[\]byte\("Hello from Photon\."\), ContentType: "text\/plain", Filename: "hello\.txt"\},/);
+  assert.match(go, /\tBody: &photon\.UploadFile\{Data: \[\]byte\("Hello from Photon\."\), ContentType: "text\/plain", Filename: "hello\.txt"\},/);
   for (const sample of [typescript, python, rust, go]) assert.doesNotMatch(sample, /content-(type|length)|ContentLength|strings\.NewReader/i);
 
   const structured: ManifestOperation = { ...uploadAttachment, requestBody: { required: true, content: { "multipart/related": { type: "object", properties: { file: { type: "string" } } } } } };

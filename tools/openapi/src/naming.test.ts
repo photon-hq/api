@@ -167,7 +167,8 @@ test("the contract rules import nothing, so they can be packaged on their own", 
   assert.doesNotMatch(source, /^\s*import\b|\bfrom\s*["']|\brequire\(|\bimport\(/m);
 });
 
-test("an open-union fallback component is part of the public surface", () => {
+for (const key of ["x-photon-union", "x-photon-extension"] as const) test(`an open-union fallback component (${key}) is part of the public surface`, () => {
+  const member = key === "x-photon-union" ? "unknown" : "fallback";
   const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
   const status = (value: string) => ({
     type: "object",
@@ -190,12 +191,12 @@ test("an open-union fallback component is part of the public surface", () => {
       schemas: {
         Message: {
           anyOf: [ref("SmsMessage")],
-          "x-photon-extension": { discriminator: "platform", fallback: "#/$defs/UnknownMessage" },
+          [key]: { discriminator: "platform", [member]: "#/$defs/UnknownMessage" },
         },
         SmsMessage: { ...status("sent"), properties: { platform: { const: "sms" }, content: ref("Content") } },
         // Reached only through the fallback: its inline members need names.
         UnknownMessage: { oneOf: [status("received"), status("failed")] },
-        Content: { anyOf: [ref("TextContent")], "x-photon-extension": { fallback: "#/$defs/UnknownContent" } },
+        Content: { anyOf: [ref("TextContent")], [key]: { [member]: "#/$defs/UnknownContent" } },
         TextContent: { type: "object", properties: { text: { type: "string" } } },
         // Resolved like tools/release/public-contract.mjs: a "_"-separated suffix.
         Photon20260701_UnknownContent: { type: "object", properties: { type: { type: "string" } } },
@@ -217,6 +218,37 @@ test("an open-union fallback component is part of the public surface", () => {
   delete schemas.Photon20260701_UnknownContent;
   const unresolved = checkContractNaming(document).violations.filter(({ rule }) => rule === "unresolved-reference");
   assert.deepEqual(unresolved.map(({ name }) => name), ["UnknownContent"]);
+});
+
+test("x-photon-union is read before x-photon-extension, and may name the component itself", () => {
+  const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+  const document: JsonObject = {
+    openapi: "3.1.0",
+    info: { title: "Fallback", version: "1" },
+    paths: {
+      "/v1/messages": {
+        get: {
+          operationId: "listMessages",
+          responses: { "200": { description: "OK", content: { "application/json": { schema: ref("Message") } } } },
+        },
+      },
+    },
+    components: {
+      schemas: {
+        Message: {
+          anyOf: [ref("SmsMessage")],
+          "x-photon-union": { discriminator: "platform", unknown: "#/components/schemas/unknown_message" },
+          "x-photon-extension": { discriminator: "platform", fallback: "#/$defs/NoSuchMessage" },
+        },
+        SmsMessage: { type: "object", properties: { platform: { const: "sms" } } },
+        unknown_message: { type: "object", properties: { platform: { type: "string" } } },
+      },
+    },
+  };
+  const { violations } = checkContractNaming(document);
+  assert.deepEqual(violations.map(({ rule, pointer }) => `${rule} ${pointer}`), [
+    "component-name /components/schemas/unknown_message",
+  ]);
 });
 
 test("component names follow the convention", () => {

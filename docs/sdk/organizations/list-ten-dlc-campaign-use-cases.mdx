@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "List campaign use cases: listTenDlcCampaignUseCases in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/organizations/{organization_id}/10dlc/campaign-use-cases`
+`GET /v1/organizations/{organizationId}/ten-dlc/campaign-use-cases`
 
 Returns the selectable messaging purposes and the allowed selection count. Campaign registration types are derived automatically from the brand profile and selected purposes.
 
@@ -33,14 +33,14 @@ client.Organizations.ListTenDlcCampaignUseCases(ctx context.Context, params *Lis
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
 });
 const result = await photon.organizations.listTenDlcCampaignUseCases({
   path: {
-    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
   },
 });
 ```
@@ -48,21 +48,22 @@ const result = await photon.organizations.listTenDlcCampaignUseCases({
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import ListTenDlcCampaignUseCasesInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import ListTenDlcCampaignUseCasesInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.list_ten_dlc_campaign_use_cases(
     ListTenDlcCampaignUseCasesInput.model_validate({
         "path": {
-            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
         },
     })
 )
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -80,11 +81,12 @@ import (
 	"context"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Organizations.ListTenDlcCampaignUseCases(ctx, &photonapi.ListTenDlcCampaignUseCasesParams{
 	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
 })
@@ -119,7 +121,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="organization_id" type={"string"} required>
+<ParamField path="organizationId" type={"string"} required>
 The organization the request is made for. Every organization gets the same catalog.
 </ParamField>
 
@@ -128,7 +130,7 @@ The organization the request is made for. Every organization gets the same catal
 
 **`200`** The current campaign use-case catalog. ListTenDlcCampaignUseCasesResponse
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="items" type={"array of ListTenDlcCampaignUseCasesResponseItemsItem"} required>
 
@@ -144,5 +146,5 @@ Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carri
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
 
-Headers: `ETag`, `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 

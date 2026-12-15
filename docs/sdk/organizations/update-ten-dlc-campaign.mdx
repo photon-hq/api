@@ -4,9 +4,9 @@ icon: pencil
 description: "Update a campaign: updateTenDlcCampaign in the TypeScript, Python, Rust and Go clients."
 ---
 
-`PATCH /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}`
+`PATCH /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
 
-Updates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content.
+Updates the campaign fields the body names, as a JSON Merge Patch: an omitted field keeps its value, and null removes embeddedLinkSample. If-Match must carry the ETag from your latest read of the campaign. Name changes are local and allowed in every state. Eligible rejected campaigns save content locally until resubmit. Ready campaigns allow asynchronous sample changes. Other states lock campaign content. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.update_ten_dlc_campaign(input: UpdateTenDlcCampaignInput, *
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, if_match: String, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
+client.update_ten_dlc_campaign(campaign_id: String, organization_id: String, if_match: String, params: Option<UpdateTenDlcCampaignParams>, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -33,7 +33,7 @@ client.Organizations.UpdateTenDlcCampaign(ctx context.Context, params *UpdateTen
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
@@ -41,10 +41,9 @@ const photon = new Photon({
 const result = await photon.organizations.updateTenDlcCampaign({
   path: {
     campaignId: "pho_cmp_e500008ao9za0300zzeatz7qaz",
-    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
   },
   headers: {
-    idempotencyKey: "idempotencyKey",
     "If-Match": "\"!\"",
   },
   body: {
@@ -56,18 +55,17 @@ const result = await photon.organizations.updateTenDlcCampaign({
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import UpdateTenDlcCampaignInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import UpdateTenDlcCampaignInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.update_ten_dlc_campaign(
     UpdateTenDlcCampaignInput.model_validate({
         "path": {
             "campaignId": "pho_cmp_e500008ao9za0300zzeatz7qaz",
-            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
         },
         "headers": {
-            "Idempotency-Key": "idempotencyKey",
             "If-Match": "\"!\"",
         },
         "body": {
@@ -78,7 +76,8 @@ result = photon.organizations.update_ten_dlc_campaign(
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -88,8 +87,8 @@ let result = client
     .update_ten_dlc_campaign(
         "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
         "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
-        "idempotencyKey".to_owned(),
         "\"!\"".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "description": "descriptiondescriptiondescriptiondescription",
         }))?,
@@ -105,11 +104,12 @@ import (
 	"encoding/json"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.UpdateTenDlcCampaignRequest
 if err := json.Unmarshal([]byte(`{
 	"description": "descriptiondescriptiondescriptiondescription"
@@ -119,7 +119,6 @@ if err := json.Unmarshal([]byte(`{
 result, err := client.Organizations.UpdateTenDlcCampaign(ctx, &photonapi.UpdateTenDlcCampaignParams{
 	CampaignID: "pho_cmp_e500008ao9za0300zzeatz7qaz",
 	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
-	IdempotencyKey: "idempotencyKey",
 	IfMatch: "\"!\"",
 	Body: body,
 })
@@ -268,16 +267,16 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
 <ParamField path="campaignId" type={"string"} required>
 The campaign the request applies to.
 </ParamField>
 
-<ParamField path="organization_id" type={"string"} required>
+<ParamField path="organizationId" type={"string"} required>
 The organization that owns the campaign.
-</ParamField>
-
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one campaign mutation across retries. UUIDs are recommended.
 </ParamField>
 
 <ParamField header="If-Match" type={"string"} required>

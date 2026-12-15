@@ -15,7 +15,7 @@ account service key or a service identity credential, and
 
 <CodeGroup>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const apiKey = process.env.PHOTON_API_KEY;
 const organizationId = process.env.PHOTON_ORGANIZATION_ID;
@@ -39,8 +39,8 @@ for (const project of page.projects) {
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import ListProjectsInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import ListProjectsInput
 
 api_key = os.environ["PHOTON_API_KEY"]
 organization_id = os.environ["PHOTON_ORGANIZATION_ID"]
@@ -59,7 +59,8 @@ with Photon(headers={"Authorization": f"Bearer {api_key}"}) as photon:
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, ListProjectsParams, PhotonClientBuilder, SecretString};
+use photon_ai_api::v2026_07_01::{ListProjectsParams, PhotonClientBuilder};
+use photon_ai_api::{Credential, SecretString};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -95,7 +96,8 @@ import (
 	"log"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 func main() {
@@ -105,11 +107,11 @@ func main() {
 		log.Fatal("Set PHOTON_API_KEY and PHOTON_ORGANIZATION_ID")
 	}
 
-	client := photonapi.NewClient(photonapi.WithAPIKey(apiKey))
+	client := photonapi.NewClient(photon.WithAPIKey(apiKey))
 
 	page, err := client.Organizations.Projects.List(context.Background(), &photonapi.ListProjectsParams{
 		OrganizationID: organizationID,
-		PageSize:       photonapi.Ptr(int64(10)),
+		PageSize:       photon.Ptr(int64(10)),
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -147,7 +149,7 @@ headers to send.
 <Tab title="Python">
 Methods are grouped into namespaces that follow the API paths, in snake_case,
 such as `photon.organizations.projects.list` or `photon.projects.agent_profile.get`.
-Each method takes one input model from `photon_api.rpc_generated`, named
+Each method takes one input model from `photon_api.v2026_07_01.rpc_generated`, named
 after the operation: `ListProjectsInput` for `listProjects`. Build it with
 `model_validate` from a dictionary that uses the contract's names, with
 `path`, `query`, `headers`, and `body` keys as the endpoint declares. Header
@@ -167,7 +169,9 @@ Each method also takes a keyword-only `options` argument for one call, a
 `RequestOptions` dictionary from `photon_api`. Its `headers` are extra
 headers to send, as in `photon.projects.get(input, options={"headers": headers})`.
 They replace the client's value for the same header name; a header in the
-input's `headers` takes precedence over them.
+input's `headers` takes precedence over them. The dated client replaces any
+`Photon-Version` from those sources or an injected HTTPX client with its own
+date, regardless of case, on every attempt.
 
 `Photon` is synchronous. `AsyncPhoton` has the same methods as coroutines. Close
 a client to release its connections: use `with` or `async with`, or call
@@ -189,7 +193,7 @@ replace the client's value for the same name, including a supplied
 `reqwest::Client`'s default headers; a header parameter passed to the method
 takes precedence over them.
 
-Models are in `photon_ai_api::types`, with snake_case fields. A call returns
+Models are in `photon_ai_api::v2026_07_01::types`, with snake_case fields. A call returns
 `Result<ResponseValue<T>, Error<E>>`: `into_inner()` gives the body, and
 [Raw responses](/api-client/raw-responses) covers the rest. When an operation
 has more than one success status, `T` is an enum with a variant for each, such
@@ -242,7 +246,7 @@ and reuses it across its own retries.
 <CodeGroup>
 ```typescript TypeScript
 import { randomUUID } from "node:crypto";
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const apiKey = process.env.PHOTON_API_KEY;
 const organizationId = process.env.PHOTON_ORGANIZATION_ID;
@@ -266,8 +270,8 @@ console.log(project.projectId);
 import os
 import uuid
 
-from photon_api import Photon
-from photon_api.rpc_generated import CreateProjectInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import CreateProjectInput
 
 api_key = os.environ["PHOTON_API_KEY"]
 organization_id = os.environ["PHOTON_ORGANIZATION_ID"]
@@ -286,10 +290,10 @@ with Photon(headers={"Authorization": f"Bearer {api_key}"}) as photon:
 ```
 
 ```rust Rust
-use photon_ai_api::{
-    CreateProjectParams, CreateProjectResponse, Credential, PhotonClientBuilder, SecretString,
-    types,
+use photon_ai_api::v2026_07_01::{
+    CreateProjectParams, CreateProjectResponse, PhotonClientBuilder, types,
 };
+use photon_ai_api::{Credential, SecretString};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -333,7 +337,8 @@ import (
 	"log"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 func main() {
@@ -343,14 +348,14 @@ func main() {
 		log.Fatal("Set PHOTON_API_KEY and PHOTON_ORGANIZATION_ID")
 	}
 
-	client := photonapi.NewClient(photonapi.WithAPIKey(apiKey))
+	client := photonapi.NewClient(photon.WithAPIKey(apiKey))
 
 	// IdempotencyKey is left empty, so the client generates one.
 	project, err := client.Organizations.Projects.Create(context.Background(), &photonapi.CreateProjectParams{
 		OrganizationID: organizationID,
 		Body: photonapi.CreateProjectRequest{
 			Name: "Support",
-			Slug: photonapi.Ptr("support"),
+			Slug: photon.Ptr("support"),
 		},
 	})
 	if err != nil {
@@ -407,7 +412,7 @@ local mock server in tests, set the base URL when you create the client.
 
 <CodeGroup>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const apiKey = process.env.PHOTON_API_KEY;
 const organizationId = process.env.PHOTON_ORGANIZATION_ID;
@@ -427,8 +432,8 @@ console.log(result.count);
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import CountProjectsInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import CountProjectsInput
 
 api_key = os.environ["PHOTON_API_KEY"]
 organization_id = os.environ["PHOTON_ORGANIZATION_ID"]
@@ -444,7 +449,8 @@ with Photon(
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::{Credential, SecretString};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -475,7 +481,8 @@ import (
 	"log"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 func main() {
@@ -486,8 +493,8 @@ func main() {
 	}
 
 	client := photonapi.NewClient(
-		photonapi.WithBaseURL("http://localhost:8080"),
-		photonapi.WithAPIKey(apiKey),
+		photon.WithBaseURL("http://localhost:8080"),
+		photon.WithAPIKey(apiKey),
 	)
 
 	result, err := client.Organizations.Projects.Count(context.Background(), &photonapi.CountProjectsParams{

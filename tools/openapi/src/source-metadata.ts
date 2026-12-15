@@ -1,6 +1,8 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { laneFiles, loadSdkConfig, schemaPath, validateSchemaTarget, type SdkConfig } from "./sdk-config.js";
+import { datedContractPaths, versionCatalog } from "./contract-paths.js";
+import { publicSdkInventory } from "./sdk-inventory.js";
+import { laneFiles, loadSdkConfig, validateSchemaTarget, type SdkConfig } from "./sdk-config.js";
 import { assert, isObject, PUBLIC_CONTRACT_PATH, readJson, repositoryRoot, sha256, stableJson, type JsonObject } from "./shared.js";
 
 export interface SourceMetadata {
@@ -60,6 +62,8 @@ export function sourceMetadataSha256(metadata: SourceMetadata): string {
 }
 
 export function validateSourceMetadata(source: JsonObject, value: unknown, sourceUrl: string, apiVersion?: string): SourceMetadata {
+  if (apiVersion !== undefined) assert(isObject(source.info) && source.info.version === apiVersion,
+    `Expected OpenAPI info.version ${apiVersion}`);
   const metadata = validateMetadata(value, apiVersion);
   assert(metadata.sourceUrl === sourceUrl, "Source metadata URL differs from the configured acquisition URL");
   assert(metadata.sha256 === sha256(stableJson(source)), "Source metadata hash differs from the canonical raw snapshot");
@@ -67,27 +71,46 @@ export function validateSourceMetadata(source: JsonObject, value: unknown, sourc
 }
 
 export function validatePublicSourceMetadata(source: JsonObject, value: unknown, manifest: JsonObject, apiVersion: string): SourceMetadata {
+  assert(isObject(source.info) && source.info.version === apiVersion, `Expected public OpenAPI info.version ${apiVersion}`);
   const metadata = validateMetadata(value, apiVersion);
   assert(manifest.sourceSha256 === sha256(stableJson(source)), "RPC manifest differs from the filtered contract");
   assert(manifest.sourceMetadataSha256 === sourceMetadataSha256(metadata), "RPC manifest source metadata binding is missing or differs");
   return metadata;
 }
 
-export async function loadSource(config: SdkConfig): Promise<{ source: JsonObject; metadata?: SourceMetadata }> {
-  const source = await readJson<JsonObject>(schemaPath(config));
-  validateSchemaTarget(source, config);
-  if (config.apiVersion === undefined) return { source };
-  const files = laneFiles[config.environment];
-  const metadata = await readJson<unknown>(resolve(repositoryRoot, files.metadata));
+export async function loadSource(
+  config: SdkConfig,
+  { date, root = repositoryRoot }: { date?: string; root?: string } = {},
+): Promise<{ source: JsonObject; metadata: SourceMetadata }> {
   if (config.schemaPath === PUBLIC_CONTRACT_PATH) {
-    const manifest = await readJson<JsonObject>(resolve(repositoryRoot, "openapi/rpc-manifest.json"));
-    return { source, metadata: validatePublicSourceMetadata(source, metadata, manifest, config.apiVersion) };
+    const paths = date === undefined ? {
+      snapshot: PUBLIC_CONTRACT_PATH, metadata: "openapi/production-metadata.json", directory: "openapi",
+    } : datedContractPaths(date, "public");
+    const [source, metadata, manifest] = await Promise.all([
+      readJson<JsonObject>(resolve(root, paths.snapshot)),
+      readJson(resolve(root, paths.metadata)),
+      readJson<JsonObject>(resolve(root, paths.directory, "rpc-manifest.json")),
+    ]);
+    validateSchemaTarget(source, config);
+    assert(isObject(source.info) && typeof source.info.version === "string", "Public contract requires info.version");
+    return { source, metadata: validatePublicSourceMetadata(source, metadata, manifest, date ?? source.info.version) };
   }
-  const acquisition = await readJson<{ openapiSourceUrl: string }>(resolve(repositoryRoot, files.fetchConfig));
-  return { source, metadata: validateSourceMetadata(source, metadata, datedSourceUrl(acquisition.openapiSourceUrl, config.apiVersion), config.apiVersion) };
+  const version = date ?? versionCatalog(root).documentVersion;
+  const paths = datedContractPaths(version, config.environment);
+  const [source, metadata, { openapiSourceUrl }] = await Promise.all([
+    readJson<JsonObject>(resolve(root, paths.snapshot)),
+    readJson(resolve(root, paths.metadata)),
+    readJson<{ openapiSourceUrl: string }>(resolve(root, laneFiles[config.environment].fetchConfig)),
+  ]);
+  validateSchemaTarget(source, config);
+  return { source, metadata: validateSourceMetadata(source, metadata, datedSourceUrl(openapiSourceUrl, version), version) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  await loadSource(await loadSdkConfig());
+  const config = await loadSdkConfig();
+  await loadSource(config);
+  if (config.schemaPath === PUBLIC_CONTRACT_PATH) {
+    for (const date of publicSdkInventory(repositoryRoot).versions) await loadSource(config, { date });
+  }
   console.log("Verified the source contract and its configured provenance boundary");
 }

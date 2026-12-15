@@ -3,10 +3,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { canonicalize } from "json-canonicalize";
-import { isObject, pascalCase, type JsonObject, type JsonValue } from "./contract-naming.js";
+import { datedContractPaths, versionCatalog } from "./contract-paths.js";
+import { isObject, openUnion, pascalCase, type JsonObject, type JsonValue } from "./contract-naming.js";
 
 /** The JSON helpers the contract naming rules define, shared with every tool. */
-export { isObject, pascalCase };
+export { isObject, openUnion, pascalCase };
 export type { JsonObject, JsonValue };
 
 export const repositoryRoot = resolve(import.meta.dirname, "../../..");
@@ -24,20 +25,19 @@ export function sdkPackages(root = repositoryRoot): { typescript: boolean; pytho
   };
 }
 
-/**
- * Where each repository keeps its contract (config/sdk.json `schemaPath`):
- * the internal repository at openapi/staging.json, the public repository at
- * openapi/openapi.json.
- */
-export const INTERNAL_CONTRACT_PATH = "openapi/staging.json";
 export const PUBLIC_CONTRACT_PATH = "openapi/openapi.json";
 
-/** The contract path of this checkout, from config/sdk.json. */
 export function contractPath(root = repositoryRoot): string {
-  const config = JSON.parse(readFileSync(resolve(root, "config/sdk.json"), "utf8")) as { schemaPath?: unknown };
+  const config = JSON.parse(readFileSync(resolve(root, "config/sdk.json"), "utf8")) as {
+    environment: "staging" | "production";
+    schemaPath?: unknown;
+  };
+  if (config.schemaPath === undefined) {
+    return datedContractPaths(versionCatalog(root).documentVersion, config.environment).snapshot;
+  }
   assert(
-    config.schemaPath === INTERNAL_CONTRACT_PATH || config.schemaPath === PUBLIC_CONTRACT_PATH,
-    `config/sdk.json schemaPath must be ${INTERNAL_CONTRACT_PATH} or ${PUBLIC_CONTRACT_PATH}`,
+    config.environment === "production" && config.schemaPath === PUBLIC_CONTRACT_PATH,
+    `config/sdk.json schemaPath is only allowed for the public projection (${PUBLIC_CONTRACT_PATH})`,
   );
   return config.schemaPath;
 }

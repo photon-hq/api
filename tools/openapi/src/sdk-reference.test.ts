@@ -126,47 +126,47 @@ const rustClient = `impl Client {
 }`;
 
 const goClient = `// ProjectsService groups the projects operations.
-type ProjectsService struct{ c *core }
+type ProjectsService struct{ c *transport.Client }
 
 // ProjectsPlatformsService groups the projects.platforms operations.
-type ProjectsPlatformsService struct{ c *core }
+type ProjectsPlatformsService struct{ c *transport.Client }
 
 // ProjectsPlatformsImessageService groups the projects.platforms.imessage operations.
-type ProjectsPlatformsImessageService struct{ c *core }
+type ProjectsPlatformsImessageService struct{ c *transport.Client }
 
 // ProjectsPlatformsImessageAssignmentsService groups the projects.platforms.imessage.assignments operations.
-type ProjectsPlatformsImessageAssignmentsService struct{ c *core }
+type ProjectsPlatformsImessageAssignmentsService struct{ c *transport.Client }
 
 type Client struct {
 	c        *core
 	Projects *ProjectsService
 }
 
-func newClient(c *core) *Client {
+func NewClient(opts ...photonapi.Option) *Client {
 	client := &Client{c: c}
 	client.Projects = newProjectsService(c)
 	return client
 }
 
-func newProjectsService(c *core) *ProjectsService {
+func newProjectsService(c *transport.Client) *ProjectsService {
 	s := &ProjectsService{c: c}
 	s.Platforms = newProjectsPlatformsService(c)
 	return s
 }
 
-func newProjectsPlatformsService(c *core) *ProjectsPlatformsService {
+func newProjectsPlatformsService(c *transport.Client) *ProjectsPlatformsService {
 	s := &ProjectsPlatformsService{c: c}
 	s.Imessage = newProjectsPlatformsImessageService(c)
 	return s
 }
 
-func newProjectsPlatformsImessageService(c *core) *ProjectsPlatformsImessageService {
+func newProjectsPlatformsImessageService(c *transport.Client) *ProjectsPlatformsImessageService {
 	s := &ProjectsPlatformsImessageService{c: c}
 	s.Assignments = newProjectsPlatformsImessageAssignmentsService(c)
 	return s
 }
 
-func newProjectsPlatformsImessageAssignmentsService(c *core) *ProjectsPlatformsImessageAssignmentsService {
+func newProjectsPlatformsImessageAssignmentsService(c *transport.Client) *ProjectsPlatformsImessageAssignmentsService {
 	return &ProjectsPlatformsImessageAssignmentsService{c: c}
 }
 
@@ -175,11 +175,11 @@ type GetProjectParams struct {
 	ProjectID string
 }
 
-func (s *ProjectsService) Get(ctx context.Context, params *GetProjectParams, opts ...RequestOption) (*Project, error) {
+func (s *ProjectsService) Get(ctx context.Context, params *GetProjectParams, opts ...photonapi.RequestOption) (*Project, error) {
 	return nil, nil
 }
 
-func (s *ProjectsPlatformsImessageAssignmentsService) List(ctx context.Context, opts ...RequestOption) (*ListImessageAssignmentsResponse, error) {
+func (s *ProjectsPlatformsImessageAssignmentsService) List(ctx context.Context, opts ...photonapi.RequestOption) (*ListImessageAssignmentsResponse, error) {
 	return nil, nil
 }
 `;
@@ -314,7 +314,10 @@ test("pages cover every method and nav.json keeps the guide while replacing the 
   });
 });
 
-test("SDK response reference includes platform fallbacks without widening reserved variants", () => {
+for (const [key, extension] of [
+  ["x-photon-union", { discriminator: "platform", unknown: "#/$defs/Unknown", reserved: ["sms", "telegram"] }],
+  ["x-photon-extension", { discriminator: "platform", fallback: "#/$defs/Unknown", reserved: ["sms", "telegram"] }],
+] satisfies [string, JsonObject][]) test(`SDK response reference includes platform fallbacks (${key}) without widening reserved variants`, () => {
   const [projects] = resources(document, manifest, sources);
   const method = projects!.methods[0]!;
   const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
@@ -331,7 +334,7 @@ test("SDK response reference includes platform fallbacks without widening reserv
       Unknown: { oneOf: [ref("DispatchedUnknown"), ref("AcceptedUnknown")] },
       Message: {
         anyOf: [ref("Sms")],
-        "x-photon-extension": { discriminator: "platform", fallback: "#/$defs/Unknown", reserved: ["sms", "telegram"] },
+        [key]: structuredClone(extension),
       },
       Dispatched: { properties: { status: { const: "dispatched" } } },
       Known: { properties: { platform: { enum: ["sms", "telegram"] } } },
@@ -432,18 +435,18 @@ type Client struct {
 	Files  *FilesService
 }
 
-func newClient(c *core) *Client {
+func NewClient(opts ...photonapi.Option) *Client {
 	client := &Client{c: c}
 	client.Tokens = newTokensService(c)
 	client.Files = newFilesService(c)
 	return client
 }
 
-func newTokensService(c *core) *TokensService {
+func newTokensService(c *transport.Client) *TokensService {
 	return &TokensService{c: c}
 }
 
-func newFilesService(c *core) *FilesService {
+func newFilesService(c *transport.Client) *FilesService {
 	return &FilesService{c: c}
 }
 
@@ -457,11 +460,11 @@ type DownloadFileParams struct {
 	ID string
 }
 
-func (s *TokensService) Create(ctx context.Context, params *CreateTokenParams, opts ...RequestOption) (*Token, error) {
+func (s *TokensService) Create(ctx context.Context, params *CreateTokenParams, opts ...photonapi.RequestOption) (*Token, error) {
 	return nil, nil
 }
 
-func (s *FilesService) Download(ctx context.Context, params *DownloadFileParams, opts ...RequestOption) ([]byte, error) {
+func (s *FilesService) Download(ctx context.Context, params *DownloadFileParams, opts ...photonapi.RequestOption) ([]byte, error) {
 	return nil, nil
 }
 `,

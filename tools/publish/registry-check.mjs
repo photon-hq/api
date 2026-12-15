@@ -9,23 +9,28 @@ import { createHash } from "node:crypto";
 import { appendFile, copyFile, mkdir, readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { compareVersions } from "./hosted-postman.mjs";
 
 const digest = (algorithm, bytes) => createHash(algorithm).update(bytes).digest();
 const sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
 // Network errors, timeouts, 429 and 5xx may clear up; `verify` retries them.
 const transient = (error) => Object.assign(error, { transient: true });
 
-export async function getJson(url, fetcher = fetch) {
+export async function registryResponse(url, fetcher = fetch, redirect = "error") {
   let response;
   try {
-    response = await fetcher(url, { redirect: "error", signal: AbortSignal.timeout(30000), headers: { Accept: "application/json", "User-Agent": "photon-api-release" } });
+    response = await fetcher(url, { redirect, signal: AbortSignal.timeout(30000), headers: { Accept: "application/json", "User-Agent": "photon-api-release" } });
   } catch (error) {
     throw transient(error);
   }
   if (response.status === 404) return null;
   if (response.status === 429 || response.status >= 500) throw transient(new Error(`Registry check failed: HTTP ${response.status} for ${url}`));
   assert.ok(response.ok, `Registry check failed: HTTP ${response.status} for ${url}`);
-  return response.json();
+  return response;
+}
+
+export async function getJson(url, fetcher = fetch) {
+  return (await registryResponse(url, fetcher))?.json() ?? null;
 }
 
 /** Returns the artifacts still missing from the registry; throws on different bytes. */
@@ -33,10 +38,16 @@ export async function registryState({ registry, name, version, artifacts, fetche
   if (registry === "npm") {
     const [file] = artifacts.filter((artifact) => artifact.name.endsWith(".tgz"));
     assert.ok(file && artifacts.length === 1, "Expected exactly one npm tarball");
-    const published = await getJson(`https://registry.npmjs.org/${name.replace("/", "%2f")}/${version}`, fetcher);
-    if (!published) return { missing: [file.name], exists: false };
-    assert.equal(published.dist.integrity, `sha512-${digest("sha512", file.bytes).toString("base64")}`, "npm already has this version with different bytes; release a new version instead");
-    return { missing: [], exists: true };
+    const url = `https://registry.npmjs.org/${name.replace("/", "%2f")}`;
+    const published = await getJson(`${url}/${version}`, fetcher);
+    if (published) assert.equal(published.dist.integrity, `sha512-${digest("sha512", file.bytes).toString("base64")}`,
+      "npm already has this version with different bytes; release a new version instead");
+    const missing = published ? [] : [file.name];
+    const current = (await getJson(url, fetcher))?.["dist-tags"]?.latest;
+    if (current !== undefined) assert.ok(compareVersions(current, version) <= 0,
+      `npm latest already points to newer ${current}; refusing to move it back to ${version}`);
+    if (current !== version) missing.push(`npm dist-tag latest=${version}`);
+    return { missing, exists: published !== null };
   }
   if (registry === "pypi") {
     const published = await getJson(`https://pypi.org/pypi/${name}/${version}/json`, fetcher);
@@ -59,6 +70,11 @@ export async function registryState({ registry, name, version, artifacts, fetche
   assert.ok(!published.version.yanked, "crates.io version is yanked; release a new version instead");
   assert.equal(published.version.checksum, digest("sha256", file.bytes).toString("hex"), "crates.io already has this version with different bytes");
   return { missing: [], exists: true, crateExists };
+}
+
+export async function readRegistryArtifacts(directory) {
+  const names = (await readdir(directory)).filter((file) => /\.(tgz|whl|tar\.gz|crate)$/.test(file)).sort();
+  return Promise.all(names.map(async (name) => ({ name, bytes: await readFile(join(directory, name)) })));
 }
 
 /**
@@ -90,10 +106,10 @@ export async function verifyPublished({ timeoutMs = 10 * 60 * 1000, intervalMs =
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const [mode, registry, name, version, directory] = process.argv.slice(2);
-  assert.ok(["plan", "verify"].includes(mode) && registry && name && /^\d+\.\d+\.\d+$/.test(version ?? "") && directory,
+  assert.ok(["plan", "verify"].includes(mode) && ["npm", "pypi", "crates"].includes(registry) && name && directory,
     "Usage: registry-check.mjs plan|verify npm|pypi|crates NAME VERSION ARTIFACT_DIRECTORY");
-  const names = (await readdir(directory)).filter((file) => /\.(tgz|whl|tar\.gz|crate)$/.test(file)).sort();
-  const artifacts = await Promise.all(names.map(async (file) => ({ name: file, bytes: await readFile(join(directory, file)) })));
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  const artifacts = await readRegistryArtifacts(directory);
   if (mode === "verify") {
     await verifyPublished({ registry, name, version, artifacts });
     console.log(`All ${registry} artifacts for ${name} ${version} match the built files.`);
@@ -104,7 +120,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       await mkdir(pending);
       for (const file of state.missing) await copyFile(join(directory, file), join(pending, file));
     }
-    const lines = [`publish=${state.missing.length > 0}`, `bootstrap=${registry === "crates" ? !state.crateExists : false}`];
+    const lines = [`publish=${registry === "npm" ? !state.exists : state.missing.length > 0}`, `bootstrap=${registry === "crates" ? !state.crateExists : false}`];
     if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `${lines.join("\n")}\n`);
     console.log(lines.join("\n"));
   }

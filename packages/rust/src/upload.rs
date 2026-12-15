@@ -1,10 +1,8 @@
 //! File uploads: the bytes, media type and name of a file, sent as a
 //! `multipart/related` body (RFC 2387).
 
-use std::{
-    collections::BTreeMap,
-    fmt::{self, Write as _},
-};
+use std::fmt::Write as _;
+use std::{collections::BTreeMap, fmt};
 
 use bytes::Bytes;
 use serde::Serialize;
@@ -86,7 +84,8 @@ impl UploadFile {
     /// The request's Content-Type and its `multipart/related` body. An empty
     /// media type is an error, and so is one with CR or LF, which would add
     /// part headers.
-    pub(crate) fn multipart_related(&self) -> Result<(String, Bytes), &'static str> {
+    #[doc(hidden)]
+    pub fn multipart_related(&self) -> Result<(String, Bytes), &'static str> {
         if self.content_type.trim().is_empty() {
             return Err("the upload has no content type");
         }

@@ -2,12 +2,13 @@
 // (tools/conformance/fixtures/tests/typescript), so a schema sync cannot break it.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Photon, type PhotonNamespaces } from "../src/index.js";
+import { Photon, TEST_API_VERSION, type PhotonNamespaces } from "./entry.generated.js";
 
-import { createPhotonFetch, IDEMPOTENT_OPERATION_HEADER, idempotencyKeySent } from "../src/transport.js";
+import { createPhotonFetch as versionedFetch, IDEMPOTENT_OPERATION_HEADER, idempotencyKeySent } from "../src/transport.js";
 import { TransportError } from "../src/errors.js";
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const createPhotonFetch = versionedFetch.bind(undefined, TEST_API_VERSION);
 
 test("the public client exposes every generated namespace in data and raw modes", () => {
   const photon = new Photon();
@@ -21,10 +22,12 @@ test("the public client exposes every generated namespace in data and raw modes"
 test("transport auto-generates per-call UUIDv4 for idempotent operations and preserves caller keys", async () => {
   const seen: string[] = [];
   const photonFetch = createPhotonFetch({
+    headers: { "PHOTON-VERSION": "different-client-version" },
     retry: { baseDelayMs: 1, maximumDelayMs: 1 },
     fetch: async (input, init) => {
       const request = new Request(input, init);
       assert.equal(request.headers.get(IDEMPOTENT_OPERATION_HEADER), null);
+      assert.equal(request.headers.get("Photon-Version"), TEST_API_VERSION);
       seen.push(request.headers.get("idempotency-key") ?? "");
       if (seen.length === 1) return new Response(null, { status: 503, headers: { "Retry-After": "0" } });
       if (seen.length === 3) throw new Error("connection reset");
@@ -193,6 +196,33 @@ test("transport errors carry the Idempotency-Key that was sent", async () => {
     }),
     (error: unknown) => error instanceof TransportError && error.idempotencyKey === "key-2",
   );
+});
+
+test("transport errors keep the latest response's Photon-Version without inventing an echo", async () => {
+  const cases: [echoes: (string | null)[], expected: string | undefined][] = [
+    [[], undefined],
+    [["2099-01-01"], "2099-01-01"],
+    [["2099-01-01", "2099-02-01"], "2099-02-01"],
+    [["2099-01-01", null], undefined],
+  ];
+  for (const [echoes, expected] of cases) {
+    let attempts = 0;
+    const photonFetch = createPhotonFetch({
+      retry: { maxAttempts: echoes.length + 1, baseDelayMs: 1, maximumDelayMs: 1 },
+      fetch: async () => {
+        const echo = echoes[attempts++];
+        if (echo === undefined) throw new Error("connection reset");
+        const headers = new Headers({ "Retry-After": "0" });
+        if (echo !== null) headers.set("pHoToN-vErSiOn", echo);
+        return new Response(null, { status: 503, headers });
+      },
+    });
+    await assert.rejects(
+      photonFetch("https://isolated.example/v1/items"),
+      (error: unknown) => error instanceof TransportError && error.photonVersion === expected,
+    );
+    assert.equal(attempts, echoes.length + 1);
+  }
 });
 
 test("a configured 409 status still retries only a keyed IDEMPOTENCY_REQUEST_IN_PROGRESS", async () => {

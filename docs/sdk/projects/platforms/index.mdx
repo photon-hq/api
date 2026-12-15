@@ -126,6 +126,13 @@ photon.projects.platforms.getImessage(input: GetProjectImessagePlatformInput, op
 ```
 `GET /v1/projects/{projectId}/platforms/imessage`
 
+**[Get iMessage profile sharing](/api-client/sdk/projects/platforms/get-imessage-profile-sharing)**
+
+```typescript TypeScript
+photon.projects.platforms.getImessageProfileSharing(input: GetImessageProfileSharingInput, options?: RequestOptions): Promise<GetImessageProfileSharingOutput>
+```
+`GET /v1/projects/{projectId}/platforms/imessage/profile-sharing`
+
 **[Get operation](/api-client/sdk/projects/platforms/get-operation)**
 
 ```typescript TypeScript
@@ -300,6 +307,13 @@ photon.projects.platforms.createDefaultVoiceProfile(input: CreateDefaultVoicePro
 photon.projects.platforms.replaceVoiceProfileInbound(input: ReplaceVoiceProfileInboundInput, options?: RequestOptions): Promise<ReplaceVoiceProfileInboundOutput>
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
+
+**[Set iMessage profile sharing](/api-client/sdk/projects/platforms/set-imessage-profile-sharing)**
+
+```typescript TypeScript
+photon.projects.platforms.setImessageProfileSharing(input: SetImessageProfileSharingInput, options?: RequestOptions): Promise<SetImessageProfileSharingOutput>
+```
+`PUT /v1/projects/{projectId}/platforms/imessage/profile-sharing`
 
 **[Update default Voice profile](/api-client/sdk/projects/platforms/update-default-voice-profile)**
 
@@ -520,6 +534,13 @@ photon.projects.platforms.get_imessage(input: GetProjectImessagePlatformInput, *
 ```
 `GET /v1/projects/{projectId}/platforms/imessage`
 
+**[Get iMessage profile sharing](/api-client/sdk/projects/platforms/get-imessage-profile-sharing)**
+
+```python Python
+photon.projects.platforms.get_imessage_profile_sharing(input: GetImessageProfileSharingInput, *, options: RequestOptions | None = None) -> models.ImessageProfileSharing
+```
+`GET /v1/projects/{projectId}/platforms/imessage/profile-sharing`
+
 **[Get operation](/api-client/sdk/projects/platforms/get-operation)**
 
 ```python Python
@@ -694,6 +715,13 @@ photon.projects.platforms.create_default_voice_profile(input: CreateDefaultVoice
 photon.projects.platforms.replace_voice_profile_inbound(input: ReplaceVoiceProfileInboundInput, *, options: RequestOptions | None = None) -> models.VoiceProfileInboundConfiguration
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
+
+**[Set iMessage profile sharing](/api-client/sdk/projects/platforms/set-imessage-profile-sharing)**
+
+```python Python
+photon.projects.platforms.set_imessage_profile_sharing(input: SetImessageProfileSharingInput, *, options: RequestOptions | None = None) -> models.ImessageProfileSharing
+```
+`PUT /v1/projects/{projectId}/platforms/imessage/profile-sharing`
 
 **[Update default Voice profile](/api-client/sdk/projects/platforms/update-default-voice-profile)**
 
@@ -914,6 +942,13 @@ client.get_project_imessage_platform(project_id: String).await -> Result<Respons
 ```
 `GET /v1/projects/{projectId}/platforms/imessage`
 
+**[Get iMessage profile sharing](/api-client/sdk/projects/platforms/get-imessage-profile-sharing)**
+
+```rust Rust
+client.get_imessage_profile_sharing(project_id: String).await -> Result<ResponseValue<types::ImessageProfileSharing>, Error<GetImessageProfileSharingError>>
+```
+`GET /v1/projects/{projectId}/platforms/imessage/profile-sharing`
+
 **[Get operation](/api-client/sdk/projects/platforms/get-operation)**
 
 ```rust Rust
@@ -1088,6 +1123,13 @@ client.create_default_voice_profile(project_id: String, body: &types::CreateDefa
 client.replace_voice_profile_inbound(profile_id: String, project_id: String, body: &types::ReplaceVoiceProfileInboundRequest).await -> Result<ResponseValue<ReplaceVoiceProfileInboundResponse>, Error<ReplaceVoiceProfileInboundError>>
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
+
+**[Set iMessage profile sharing](/api-client/sdk/projects/platforms/set-imessage-profile-sharing)**
+
+```rust Rust
+client.set_imessage_profile_sharing(project_id: String, body: &types::ImessageProfileSharing).await -> Result<ResponseValue<types::ImessageProfileSharing>, Error<SetImessageProfileSharingError>>
+```
+`PUT /v1/projects/{projectId}/platforms/imessage/profile-sharing`
 
 **[Update default Voice profile](/api-client/sdk/projects/platforms/update-default-voice-profile)**
 
@@ -1308,6 +1350,13 @@ client.Projects.Platforms.GetImessage(ctx context.Context, params *GetProjectIme
 ```
 `GET /v1/projects/{projectId}/platforms/imessage`
 
+**[Get iMessage profile sharing](/api-client/sdk/projects/platforms/get-imessage-profile-sharing)**
+
+```go Go
+client.Projects.Platforms.GetImessageProfileSharing(ctx context.Context, params *GetImessageProfileSharingParams, opts ...RequestOption) (*ImessageProfileSharing, error)
+```
+`GET /v1/projects/{projectId}/platforms/imessage/profile-sharing`
+
 **[Get operation](/api-client/sdk/projects/platforms/get-operation)**
 
 ```go Go
@@ -1482,6 +1531,13 @@ client.Projects.Platforms.CreateDefaultVoiceProfile(ctx context.Context, params 
 client.Projects.Platforms.ReplaceVoiceProfileInbound(ctx context.Context, params *ReplaceVoiceProfileInboundParams, opts ...RequestOption) (*VoiceProfileInboundConfiguration, error)
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
+
+**[Set iMessage profile sharing](/api-client/sdk/projects/platforms/set-imessage-profile-sharing)**
+
+```go Go
+client.Projects.Platforms.SetImessageProfileSharing(ctx context.Context, params *SetImessageProfileSharingParams, opts ...RequestOption) (*ImessageProfileSharing, error)
+```
+`PUT /v1/projects/{projectId}/platforms/imessage/profile-sharing`
 
 **[Update default Voice profile](/api-client/sdk/projects/platforms/update-default-voice-profile)**
 
@@ -1878,6 +1934,15 @@ Pass it as `pageToken` to get the next page. Omitted on the last page.
 
 <ResponseField name="mode" type={"\"dedicated\""} required>
 
+</ResponseField>
+
+
+### ImessageProfileSharing
+
+
+
+<ResponseField name="automatic" type={"boolean"} required>
+Whether the project's dedicated lines share their iMessage contact profile automatically. Lines in `none` mode and shared lines never share.
 </ResponseField>
 
 

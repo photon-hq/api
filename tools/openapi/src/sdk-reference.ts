@@ -13,6 +13,7 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { goMethods, MINTLIFY_CONTRACT_PATH, pythonMethods, rustMethods, type CodeSample } from "./code-samples.js";
 import type { ManifestOperation, RpcManifest } from "./generate-facades.js";
+import { documentApiDate, sdkDirectory } from "./sdk-paths.js";
 import { addUnknownPlatformMembers } from "./prepare-sdk.js";
 import { componentName, schemaBranches, schemaObject } from "./schema-shapes.js";
 import {
@@ -479,12 +480,13 @@ async function main(): Promise<void> {
   const rootFlag = process.argv.indexOf("--root");
   const root = rootFlag > 0 ? resolve(process.argv[rootFlag + 1]!) : repositoryRoot;
   const document = await readJson<JsonObject>(resolve(root, MINTLIFY_CONTRACT_PATH));
+  const date = documentApiDate(document);
   const manifest = await readJson<RpcManifest>(resolve(root, "openapi/rpc-manifest.json"));
   const tree = resources(document, manifest, {
-    typescriptClient: await readFile(resolve(root, "packages/typescript/src/rpc.generated.ts"), "utf8"),
-    pythonClient: await readFile(resolve(root, "packages/python/src/photon_api/rpc_generated.py"), "utf8"),
-    rustClient: await readFile(resolve(root, "packages/rust/src/generated.rs"), "utf8"),
-    goClient: await readFile(resolve(root, "packages/go/operations_generated.go"), "utf8"),
+    typescriptClient: await readFile(resolve(root, sdkDirectory("typescript", date), "rpc.generated.ts"), "utf8"),
+    pythonClient: await readFile(resolve(root, sdkDirectory("python", date), "rpc_generated.py"), "utf8"),
+    rustClient: await readFile(resolve(root, sdkDirectory("rust", date), "generated.rs"), "utf8"),
+    goClient: await readFile(resolve(root, sdkDirectory("go", date), "operations_generated.go"), "utf8"),
   });
   const pages = sdkReferencePages(document, tree);
   await rm(resolve(root, SDK_REFERENCE_DIR), { recursive: true, force: true });

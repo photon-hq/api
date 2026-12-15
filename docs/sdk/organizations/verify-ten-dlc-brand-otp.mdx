@@ -1,12 +1,12 @@
 ---
 title: "Verify sole-proprietor OTP"
-icon: pencil
+icon: arrow-up-right
 description: "Verify sole-proprietor OTP: verifyTenDlcBrandOtp in the TypeScript, Python, Rust and Go clients."
 ---
 
-`PUT /v1/organizations/{organization_id}/10dlc/brands/{brandId}/otp`
+`POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp/verify`
 
-Submits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Supply the required Idempotency-Key header. Supply organization_id for the organization that owns the registration.
+Submits otpPin for the selected organization-owned sole-proprietor brand and returns its updated, redacted verification state. A rejected code, a locked verification flow, or rate limiting is reported as an error; read the current OTP status before deciding whether to request another code. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window. Supply organizationId for the organization that owns the registration.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput, 
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.verify_ten_dlc_brand_otp(idempotency_key: String, brand_id: String, organization_id: String, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<VerifyTenDlcBrandOtpError>>
+client.verify_ten_dlc_brand_otp(brand_id: String, organization_id: String, params: Option<VerifyTenDlcBrandOtpParams>, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<VerifyTenDlcBrandOtpError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -33,7 +33,7 @@ client.Organizations.VerifyTenDlcBrandOtp(ctx context.Context, params *VerifyTen
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
@@ -41,10 +41,7 @@ const photon = new Photon({
 const result = await photon.organizations.verifyTenDlcBrandOtp({
   path: {
     brandId: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
-    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
-  },
-  headers: {
-    idempotencyKey: "idempotencyKey",
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
   },
   body: {
     otpPin: "otpPin",
@@ -55,18 +52,15 @@ const result = await photon.organizations.verifyTenDlcBrandOtp({
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import VerifyTenDlcBrandOtpInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import VerifyTenDlcBrandOtpInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.verify_ten_dlc_brand_otp(
     VerifyTenDlcBrandOtpInput.model_validate({
         "path": {
             "brandId": "pho_brd_2za900adtv99n9p9z9u9z00i1z",
-            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
-        },
-        "headers": {
-            "Idempotency-Key": "idempotencyKey",
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
         },
         "body": {
             "otpPin": "otpPin",
@@ -76,7 +70,8 @@ result = photon.organizations.verify_ten_dlc_brand_otp(
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -84,9 +79,9 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .verify_ten_dlc_brand_otp(
-        "idempotencyKey".to_owned(),
         "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
         "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "otpPin": "otpPin",
         }))?,
@@ -102,11 +97,12 @@ import (
 	"encoding/json"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.VerifyTenDlcBrandOtpRequest
 if err := json.Unmarshal([]byte(`{
 	"otpPin": "otpPin"
@@ -114,7 +110,6 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Organizations.VerifyTenDlcBrandOtp(ctx, &photonapi.VerifyTenDlcBrandOtpParams{
-	IdempotencyKey: "idempotencyKey",
 	BrandID: "pho_brd_2za900adtv99n9p9z9u9z00i1z",
 	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
 	Body: body,
@@ -147,7 +142,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField header="Idempotency-Key" type={"string"} required>
+<ParamField header="Idempotency-Key" type={"string"}>
 Identifies one logical mutation across retries.
 </ParamField>
 
@@ -155,7 +150,7 @@ Identifies one logical mutation across retries.
 The brand registration the request applies to.
 </ParamField>
 
-<ParamField path="organization_id" type={"string"} required>
+<ParamField path="organizationId" type={"string"} required>
 The organization that owns the brand registration.
 </ParamField>
 

@@ -25,9 +25,17 @@ Before an error reaches you, the client retries the requests it can retry. See
 Every error the client throws extends `PhotonError`, which has `operationId`,
 `requestId`, and `idempotencyKey` when they are known.
 
+Version rejections use the root `InvalidApiVersionError` or
+`ApiVersionRetiredError`, both subclasses of `ApiVersionError`, not
+`ApiError`. `ApiVersionError` extends `PhotonError`. The errors carry the
+problem `code`, `requested` date, and `supportedVersions`. When
+`error.origin.kind === "http"`, `error.origin.error` is the full `ApiError`,
+including its numeric `status`, response headers, and `photonVersion` if the
+server echoed it.
+
 | Class | Thrown when | Fields |
 | --- | --- | --- |
-| `ApiError` | The API returns an error status. The message is the problem's `detail`, or `Photon API returned HTTP <status>`. | `status`, `headers`, `body` (the parsed JSON, or the text), `rawBody` (the body as text; for a JSON body, the parsed body serialized again), `requestId`, `idempotencyKey`, `attempts` |
+| `ApiError` | The API returns an error status other than a version rejection. The message is the problem's `detail`, or `Photon API returned HTTP <status>`. | `status`, `headers`, `body` (the parsed JSON, or the text), `rawBody` (the body as text; for a JSON body, the parsed body serialized again), `requestId`, `idempotencyKey`, `attempts` |
 | `TransportError` | The request did not complete: a network failure or an attempt that exceeded `timeoutMs`, before or while the body arrived, or a call cancelled through its `signal`. | `cause`, the underlying error or the signal's abort reason; `idempotencyKey`; `attempts` |
 | `ResponseValidationError` | A successful response has a status the contract does not list or cannot be decoded, or, with `strictResponseValidation: true`, does not match its schema. | `status`, `issues` (Zod issues), `requestId`, `idempotencyKey`, `cause` |
 
@@ -39,12 +47,21 @@ the contract. The contract's error types are exported for reference, per
 operation, such as `GetProjectErrors`.
 </Tab>
 <Tab title="Python">
-Every error the client raises extends `PhotonError`, which has `operation_id`,
-`request_id`, and `idempotency_key` when they are known.
+Import errors from `photon_api`, regardless of which dated client you
+use. Every error extends `PhotonError`, which has `operation_id`, `request_id`,
+and `idempotency_key` when they are known. `photon_version` is the
+`Photon-Version` echoed by the response, or `None` if absent.
+
+Problem Details codes `INVALID_API_VERSION` and `RETIRED_API_VERSION` raise
+`InvalidApiVersionError` and `ApiVersionRetiredError`, respectively. Both
+are `ApiVersionError` subclasses, not `ApiError`. `ApiVersionError` extends
+`PhotonError`. They have `code`, `requested`, and `supported_versions`.
+When `error.origin.kind == "http"`, `error.origin.error` is the `ApiError`
+with the status, headers, body, and echoed `photon_version`.
 
 | Class | Raised when | Attributes |
 | --- | --- | --- |
-| `ApiError` | The API returns an error status. The message is the problem's `detail`, or `Photon API returned HTTP <status>`. | `status`, `headers`, `body` (the parsed JSON, or `None`), `raw_body`, `request_id`, `idempotency_key` |
+| `ApiError` | The API returns an error status other than a version rejection. The message is the problem's `detail`, or `Photon API returned HTTP <status>`. | `status`, `headers`, `body` (the parsed JSON, or `None`), `raw_body`, `request_id`, `idempotency_key` |
 | `TransportError` | The request failed in `httpx`, for example a connection error or a timeout, on its last attempt. | `idempotency_key`; the `httpx` error is in `__cause__` |
 | `ResponseValidationError` | A successful response has a status the contract does not list, is not empty when it should be, or cannot be parsed as the JSON the operation returns, or, with `strict_response_validation=True`, does not match its model. | `status`, `raw_body`, `request_id`, `idempotency_key` |
 
@@ -59,6 +76,7 @@ status, such as `GetProjectError::Status404`. `Error` is non-exhaustive.
 | Variant | When |
 | --- | --- |
 | `Api(ResponseValue<E>)` | The API returned an error status the operation documents. The body is decoded into `E`, with the status and headers. |
+| `ApiVersion` | An invalid or retired API date. `api_version_failure()` returns the shared error with its requested date, supported dates, and origin. |
 | `UnexpectedStatus { status, headers, body, idempotency_key }` | The API returned a status the operation does not document. The raw body is kept. |
 | `Transport` | DNS, connection, or TLS failure. |
 | `Timeout` | The request timeout elapsed. |
@@ -66,7 +84,7 @@ status, such as `GetProjectError::Status404`. `Error` is non-exhaustive.
 | `RequestConstruction` | The request could not be built, for example because no registered credential matches the operation. Nothing was sent. |
 | `Protocol`, `Redirect`, `InterruptedBody` | Malformed HTTP, an exhausted redirect policy, or a connection dropped while reading the body. |
 
-An error status is `Api` only when the operation documents it. Others arrive as
+Apart from API version problems, an error status is `Api` only when the operation documents it. Others arrive as
 `UnexpectedStatus`: `429`, for example, is documented on some operations and
 not on others. Check both variants when you act on a status code.
 
@@ -133,7 +151,8 @@ with `PROJECT_NOT_FOUND`:
 
 <CodeGroup>
 ```typescript TypeScript
-import { ApiError, Photon } from "@photon-ai/api";
+import { ApiError } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const apiKey = process.env.PHOTON_API_KEY;
 if (!apiKey) throw new Error("Set PHOTON_API_KEY");
@@ -166,8 +185,9 @@ try {
 ```python Python
 import os
 
-from photon_api import ApiError, Photon
-from photon_api.rpc_generated import GetProjectInput
+from photon_api import ApiError
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import GetProjectInput
 
 api_key = os.environ["PHOTON_API_KEY"]
 # A project ID that does not exist.
@@ -184,7 +204,8 @@ with Photon(headers={"Authorization": f"Bearer {api_key}"}) as photon:
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, Error, GetProjectError, PhotonClientBuilder, SecretString};
+use photon_ai_api::v2026_07_01::{GetProjectError, PhotonClientBuilder};
+use photon_ai_api::{Credential, Error, SecretString};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -221,7 +242,8 @@ import (
 	"log"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 func main() {
@@ -230,7 +252,7 @@ func main() {
 		log.Fatal("Set PHOTON_API_KEY")
 	}
 
-	client := photonapi.NewClient(photonapi.WithAPIKey(apiKey))
+	client := photonapi.NewClient(photon.WithAPIKey(apiKey))
 
 	// A project ID that does not exist.
 	projectID := "pho_prj_00000000000000000000000000"
@@ -238,7 +260,7 @@ func main() {
 	project, err := client.Projects.Get(context.Background(), &photonapi.GetProjectParams{
 		ProjectID: projectID,
 	})
-	var apiErr *photonapi.APIError
+	var apiErr *photon.APIError
 	switch {
 	case err == nil:
 		fmt.Println(project.Name)

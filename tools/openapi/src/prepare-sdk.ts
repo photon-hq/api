@@ -8,6 +8,7 @@ import { loadSource, sourceMetadataSha256 } from "./source-metadata.js";
 import {
   assert,
   isObject,
+  openUnion,
   pascalCase,
   repositoryRoot,
   sha256,
@@ -298,7 +299,9 @@ function openObject(schema: JsonValue): JsonValue {
 /**
  * Unknown platforms, an SDK policy like open enums: the contract lists a
  * platform union's known members (`User`: `SmsUser`, ...) and names, in
- * `x-photon-extension` (`{ discriminator: "platform", fallback }`), the
+ * `x-photon-union` (`{ discriminator: "platform", unknown }`, or
+ * `x-photon-extension`'s `fallback` in contracts that have not moved to it;
+ * the property comes from OpenAPI's `discriminator` when declared), the
  * definition a platform added later takes (`#/$defs/UnknownUser`). SDK
  * preparation appends that component as the union's last member, so a client
  * generated today reads a newer platform's resource instead of failing, and a
@@ -326,14 +329,14 @@ export function addUnknownPlatformMembers(document: JsonObject, required = false
   if (!components || !isObject(document.paths)) return [];
   const unions: { name: string; key: "anyOf" | "oneOf"; fallback: string }[] = [];
   for (const [name, schema] of Object.entries(components)) {
-    const extension = isObject(schema) ? schema["x-photon-extension"] : undefined;
-    if (!isObject(schema) || !isObject(extension) || extension.discriminator !== "platform") continue;
-    assert(typeof extension.fallback === "string", `${name}: x-photon-extension names no fallback`);
+    const extension = isObject(schema) ? openUnion(schema) : undefined;
+    if (!isObject(schema) || !extension || extension.discriminator !== "platform") continue;
+    assert(typeof extension.unknown === "string", `${name}: the open-union extension names no schema for unknown values`);
     const key = Array.isArray(schema.anyOf) ? "anyOf" : Array.isArray(schema.oneOf) ? "oneOf" : undefined;
     assert(key !== undefined, `${name}: a platform union must be an anyOf or oneOf`);
-    const fallback = extension.fallback.slice(extension.fallback.lastIndexOf("/") + 1);
+    const fallback = extension.unknown.slice(extension.unknown.lastIndexOf("/") + 1);
     if (!isObject(components[fallback])) {
-      assert(!required, `${name}: the fallback component ${fallback} (${extension.fallback}) is missing`);
+      assert(!required, `${name}: the fallback component ${fallback} (${extension.unknown}) is missing`);
       continue;
     }
     unions.push({ name, key, fallback });
@@ -498,7 +501,7 @@ async function main(): Promise<void> {
   const options = prepareOptionsFor(config);
   const { lane, namingWaived } = options;
   const { sdk, manifest } = prepareSdk(source, options);
-  if (metadata) manifest.sourceMetadataSha256 = sourceMetadataSha256(metadata);
+  manifest.sourceMetadataSha256 = sourceMetadataSha256(metadata);
   validateSchemaTarget(sdk, config);
   await writeAtomic(resolve(repositoryRoot, "openapi/sdk.json"), stableJson(sdk));
   await writeAtomic(resolve(repositoryRoot, "openapi/rpc-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);

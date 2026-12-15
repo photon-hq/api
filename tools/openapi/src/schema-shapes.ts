@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isObject, type JsonObject, type JsonValue } from "./shared.js";
+import { isObject, openUnion, type JsonObject, type JsonValue } from "./shared.js";
 
 const MAX_COMPOSITION_DEPTH = 6;
 
@@ -183,9 +183,9 @@ function labelAlternatives(document: JsonObject, alternatives: Alternative[]): O
 }
 
 function excludeReservedPlatforms(schema: JsonObject, member: JsonValue, shape: ObjectShape): ObjectShape {
-  const extension = schema["x-photon-extension"];
-  if (!isObject(extension) || extension.discriminator !== "platform" || typeof extension.fallback !== "string" ||
-    !Array.isArray(extension.reserved) || componentName(member) !== extension.fallback.split("/").at(-1)) return shape;
+  const extension = openUnion(schema);
+  if (!extension || extension.discriminator !== "platform" || typeof extension.unknown !== "string" ||
+    !Array.isArray(extension.reserved) || componentName(member) !== extension.unknown.split("/").at(-1)) return shape;
   const platform = shape.properties.get("platform");
   if (!platform) return shape;
   const properties = new Map(shape.properties).set("platform", [...platform, { not: { enum: extension.reserved } }]);

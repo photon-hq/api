@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createHmac, randomBytes } from "node:crypto";
 import test from "node:test";
-import { PhotonError, verifyWebhook, WebhookVerificationError } from "../src/index.js";
+import { EventDecodeError, PhotonError, verifyWebhook, WebhookVerificationError } from "../src/index.js";
+import { parseWebhook, TEST_API_VERSION, type KnownEvent, type SmsMessageReceivedEvent } from "./entry.generated.js";
 
 // Sign a delivery the way Photon does, independently of the library under test:
 // HMAC-SHA256 over "<id>.<timestamp>.<body>", keyed with the secret's decoded bytes.
@@ -17,7 +18,7 @@ function sign(signingSecret: string, id: string, timestamp: number, body: string
 
 const now = () => Math.floor(Date.now() / 1000);
 const eventId = "pho_evt_00000000000000000000000001";
-const body = JSON.stringify({ id: eventId, type: "message.received", text: "Hello 🌍" });
+const body = JSON.stringify({ id: eventId, type: "message.received", apiVersion: "2099-01-01", text: "Hello 🌍" });
 
 function delivery(signingSecrets: string[], timestamp = now(), payload: string | Uint8Array = body): Headers {
   return new Headers({
@@ -38,9 +39,11 @@ function rejects(run: () => unknown, message: RegExp): void {
   });
 }
 
-test("verifies a delivery signed with the destination's secret and returns nothing", () => {
+test("verifies a delivery and returns only the authenticated routing fields", () => {
   const current = secret();
-  assert.equal(verifyWebhook(body, delivery([current]), { secret: current }), undefined);
+  assert.deepEqual(verifyWebhook(body, delivery([current]), { secret: current }), {
+    id: eventId, type: "message.received", apiVersion: "2099-01-01",
+  });
 });
 
 test("reads the body as bytes and the headers from a record in any case", () => {
@@ -69,6 +72,8 @@ test("rejects a bad signature, a changed body, and another destination's secret"
   const otherScheme = new Headers(headers);
   otherScheme.set("webhook-signature", (headers.get("webhook-signature") as string).replace("v1,", "v2,"));
   rejects(() => verifyWebhook(body, otherScheme, { secret: current }), /no matching signature/i);
+  const wrongId = body.replace(eventId, "another-event");
+  rejects(() => verifyWebhook(wrongId, delivery([current], now(), wrongId), { secret: current }), /does not match the event ID/);
 });
 
 test("rejects a timestamp more than five minutes old or ahead", () => {
@@ -146,7 +151,40 @@ test("matches the Standard Webhooks reference signature", (context) => {
     "webhook-timestamp": "1614265330",
     "webhook-signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=",
   };
-  assert.doesNotThrow(() =>
+  assert.throws(() =>
     verifyWebhook('{"test": 2432232314}', headers, { secret: "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }),
+    EventDecodeError,
   );
+});
+
+test("the dated package exports the decoded named event and known union", () => {
+  const projectId = "pho_prj_00000000000000000000000001";
+  const senderId = "pho_usr_00000000000000000000000002";
+  const timestamp = new Date().toISOString();
+  const payload = JSON.stringify({
+    id: eventId, type: "message.received", apiVersion: TEST_API_VERSION, source: "sms.photon", timestamp,
+    data: {
+      projectId,
+      object: {
+        id: "pho_msg_00000000000000000000000001", projectId, platform: "sms", status: "received",
+        space: {
+          id: "pho_spc_00000000000000000000000001", projectId, kind: "direct", platform: "sms", details: {},
+          metadata: {}, participantIds: ["pho_usr_00000000000000000000000001", senderId],
+        },
+        sentBy: { id: senderId, projectId, platform: "sms", kind: "user", handle: "+14155550124", details: {}, metadata: {} },
+        content: { type: "text", format: "plain", text: "Hello" }, metadata: {},
+        createdAt: timestamp, updatedAt: timestamp, deletedAt: null, timestamps: { receivedAt: timestamp },
+      },
+    },
+  });
+  const signingSecret = secret();
+  const event = parseWebhook(payload, delivery([signingSecret], now(), payload), { secret: signingSecret });
+  if (event.unknown || event.type !== "message.received" || event.source !== "sms.photon") {
+    assert.fail("Expected a known SMS event");
+  }
+  const received: SmsMessageReceivedEvent = event;
+  const knownFlag = (known: KnownEvent): false => known.unknown;
+  assert.equal(received.unknown, false);
+  assert.equal(knownFlag(received), false);
+  assert.equal(received.data.projectId, projectId);
 });

@@ -5,7 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"time"
+
+	"github.com/photon-hq/api/packages/go/internal/transport"
 )
+
+// UploadFile is the body of a multipart/related file upload such as
+// UploadAttachment. The SDK sets the request Content-Type and Content-Length.
+type UploadFile = transport.UploadFile
 
 // Timestamp is an RFC 3339 instant. It is written as UTC with millisecond
 // precision (2026-01-01T00:00:00.000Z), the only form the service accepts.

@@ -21,7 +21,7 @@ import (
 
 const eventID = "pho_evt_00000000000000000000000001"
 
-var body = []byte(`{"id":"pho_evt_00000000000000000000000001","type":"message.received","text":"Hello 🌍"}`)
+var body = []byte(`{"id":"pho_evt_00000000000000000000000001","type":"message.received","apiVersion":"2099-01-01","text":"Hello 🌍"}`)
 
 func newSecret(t *testing.T) string {
 	t.Helper()
@@ -54,6 +54,11 @@ func delivery(secrets []string, timestamp int64, payload []byte) http.Header {
 
 func now() int64 { return time.Now().Unix() }
 
+func verificationError(payload []byte, headers http.Header, secret string) error {
+	_, err := photonapi.VerifyWebhook(payload, headers, secret)
+	return err
+}
+
 func rejected(t *testing.T, err error, reason string) {
 	t.Helper()
 	var verification *photonapi.WebhookVerificationError
@@ -79,37 +84,47 @@ func TestVerifyWebhookSignerMatchesTheReferenceVector(t *testing.T) {
 
 func TestVerifyWebhookAcceptsTheDestinationSecret(t *testing.T) {
 	secret := newSecret(t)
-	if err := photonapi.VerifyWebhook(body, delivery([]string{secret}, now(), body), secret); err != nil {
+	envelope, err := photonapi.VerifyWebhook(body, delivery([]string{secret}, now(), body), secret)
+	if err != nil {
 		t.Fatal(err)
 	}
+	if envelope.ID() != eventID || envelope.Type() != "message.received" || envelope.APIVersion() != "2099-01-01" {
+		t.Fatal("unexpected envelope routing metadata")
+	}
+}
+
+func TestVerifyWebhookRejectsSignedIDMismatch(t *testing.T) {
+	secret := newSecret(t)
+	changed := []byte(strings.Replace(string(body), eventID, "another-event", 1))
+	rejected(t, verificationError(changed, delivery([]string{secret}, now(), changed), secret), "does not match the event ID")
 }
 
 func TestVerifyWebhookRejectsABadSignature(t *testing.T) {
 	secret := newSecret(t)
 	header := delivery([]string{secret}, now(), body)
 	changed := []byte(strings.Replace(string(body), "Hello", "Hullo", 1))
-	rejected(t, photonapi.VerifyWebhook(changed, header, secret), "no matching signature")
-	rejected(t, photonapi.VerifyWebhook(body, header, newSecret(t)), "no matching signature")
+	rejected(t, verificationError(changed, header, secret), "no matching signature")
+	rejected(t, verificationError(body, header, newSecret(t)), "no matching signature")
 	forged := header.Clone()
 	forged.Set("Webhook-Signature", "v1,"+base64.StdEncoding.EncodeToString(make([]byte, 32)))
-	rejected(t, photonapi.VerifyWebhook(body, forged, secret), "no matching signature")
+	rejected(t, verificationError(body, forged, secret), "no matching signature")
 	otherScheme := header.Clone()
 	otherScheme.Set("Webhook-Signature", strings.Replace(header.Get("Webhook-Signature"), "v1,", "v2,", 1))
-	rejected(t, photonapi.VerifyWebhook(body, otherScheme, secret), "no matching signature")
+	rejected(t, verificationError(body, otherScheme, secret), "no matching signature")
 }
 
 func TestVerifyWebhookRejectsATimestampMoreThanFiveMinutesAway(t *testing.T) {
 	secret := newSecret(t)
-	rejected(t, photonapi.VerifyWebhook(body, delivery([]string{secret}, now()-301, body), secret), "too old")
-	rejected(t, photonapi.VerifyWebhook(body, delivery([]string{secret}, now()+301, body), secret), "too new")
+	rejected(t, verificationError(body, delivery([]string{secret}, now()-301, body), secret), "too old")
+	rejected(t, verificationError(body, delivery([]string{secret}, now()+301, body), secret), "too new")
 	for _, offset := range []int64{-290, 290} {
-		if err := photonapi.VerifyWebhook(body, delivery([]string{secret}, now()+offset, body), secret); err != nil {
+		if _, err := photonapi.VerifyWebhook(body, delivery([]string{secret}, now()+offset, body), secret); err != nil {
 			t.Fatal(err)
 		}
 	}
 	unreadable := delivery([]string{secret}, now(), body)
 	unreadable.Set("Webhook-Timestamp", "yesterday")
-	rejected(t, photonapi.VerifyWebhook(body, unreadable, secret), "invalid signature headers")
+	rejected(t, verificationError(body, unreadable, secret), "invalid signature headers")
 }
 
 func TestVerifyWebhookRejectsAnExtremeTimestampWithoutAValidSignature(t *testing.T) {
@@ -118,7 +133,7 @@ func TestVerifyWebhookRejectsAnExtremeTimestampWithoutAValidSignature(t *testing
 		header := delivery([]string{secret}, now(), body)
 		header.Set("Webhook-Timestamp", timestamp)
 		header.Set("Webhook-Signature", "v1,"+base64.StdEncoding.EncodeToString(make([]byte, 32)))
-		rejected(t, photonapi.VerifyWebhook(body, header, secret), "message timestamp too")
+		rejected(t, verificationError(body, header, secret), "message timestamp too")
 	}
 }
 
@@ -127,14 +142,14 @@ func TestVerifyWebhookAcceptsEitherSecretDuringARotationAndOnlyTheNewOneAfterIt(
 	// While both keys are valid, Photon signs with each of them in one header.
 	both := delivery([]string{previous, current}, now(), body)
 	for _, secret := range []string{previous, current} {
-		if err := photonapi.VerifyWebhook(body, both, secret); err != nil {
+		if _, err := photonapi.VerifyWebhook(body, both, secret); err != nil {
 			t.Fatal(err)
 		}
 	}
 	// Once the previous key expires, Photon signs with the new one alone.
-	rejected(t, photonapi.VerifyWebhook(body, delivery([]string{current}, now(), body), previous), "no matching signature")
+	rejected(t, verificationError(body, delivery([]string{current}, now(), body), previous), "no matching signature")
 	// A timestamp failure is reported as such, not as a signature mismatch.
-	rejected(t, photonapi.VerifyWebhook(body, delivery([]string{previous, current}, now()-301, body), current), "too old")
+	rejected(t, verificationError(body, delivery([]string{previous, current}, now()-301, body), current), "too old")
 }
 
 func TestVerifyWebhookRejectsMissingHeaders(t *testing.T) {
@@ -142,14 +157,14 @@ func TestVerifyWebhookRejectsMissingHeaders(t *testing.T) {
 	for _, name := range []string{"Webhook-Id", "Webhook-Timestamp", "Webhook-Signature"} {
 		header := delivery([]string{secret}, now(), body)
 		header.Del(name)
-		rejected(t, photonapi.VerifyWebhook(body, header, secret), "missing required headers")
+		rejected(t, verificationError(body, header, secret), "missing required headers")
 	}
 }
 
 func TestVerifyWebhookRejectsAMissingOrMalformedSecret(t *testing.T) {
 	header := delivery([]string{newSecret(t)}, now(), body)
 	for _, secret := range []string{"", "pho_sk_api_key", "whsec_", "whsec_not base64!"} {
-		err := photonapi.VerifyWebhook(body, header, secret)
+		_, err := photonapi.VerifyWebhook(body, header, secret)
 		if err != photonapi.ErrInvalidWebhookSecret {
 			t.Fatalf("secret %q: got %v, want ErrInvalidWebhookSecret alone", secret, err)
 		}

@@ -12,6 +12,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { childPointer, contractValues, refPointer, type ContractValues } from "./contract-values.js";
 import type { ManifestOperation, ManifestParameter, RpcManifest } from "./generate-facades.js";
+import { documentApiDate, sdkDirectory, sdkModule } from "./sdk-paths.js";
 import { isFileUpload, isMultipartRelated } from "./media-types.js";
 import {
   assert,
@@ -147,13 +148,13 @@ export function goMethods(source: string): Map<string, GoMethod> {
   for (const match of source.matchAll(/\/\/ (\w+Service) groups the ([\w.]+) operations\./g)) namespaces.set(match[1]!, match[2]!);
   // The client's service tree: `client.X = newYService(c)`, then `s.X = newYService(c)` per service.
   const paths = new Map<string, string>();
-  const root = /\nfunc newClient\(c \*core\) \*Client \{([\s\S]*?)\n\}/.exec(source);
+  const root = /\nfunc NewClient\(opts \.\.\.photonapi\.Option\) \*Client \{([\s\S]*?)\n\}/.exec(source);
   assert(root, "Go client constructor not found");
   const pending: Array<[string, string]> = [...root[1]!.matchAll(/client\.(\w+) = new(\w+Service)\(c\)/g)].map((match) => [match[2]!, `client.${match[1]!}`]);
   while (pending.length) {
     const [service, path] = pending.pop()!;
     paths.set(service, path);
-    const constructor = new RegExp(`\\nfunc new${service}\\(c \\*core\\) \\*${service} \\{([\\s\\S]*?)\\n\\}`).exec(source);
+    const constructor = new RegExp(`\\nfunc new${service}\\(c \\*transport\\.Client\\) \\*${service} \\{([\\s\\S]*?)\\n\\}`).exec(source);
     assert(constructor, `Go service constructor new${service} not found`);
     for (const match of constructor[1]!.matchAll(/s\.(\w+) = new(\w+Service)\(c\)/g)) pending.push([match[2]!, `${path}.${match[1]!}`]);
   }
@@ -168,7 +169,7 @@ export function goMethods(source: string): Map<string, GoMethod> {
     structs.set(match[1]!, { fields, bodyType: body?.[1]?.trim() });
   }
   const methods = new Map<string, GoMethod>();
-  for (const match of source.matchAll(/\nfunc \(s \*(\w+Service)\) (\w+)\(ctx context\.Context(?:, params \*(\w+Params))?, opts \.\.\.RequestOption\) ((?:\([^)]*\))|error) \{/g)) {
+  for (const match of source.matchAll(/\nfunc \(s \*(\w+Service)\) (\w+)\(ctx context\.Context(?:, params \*(\w+Params))?, opts \.\.\.photonapi\.RequestOption\) ((?:\([^)]*\))|error) \{/g)) {
     const [, service, method, paramsType, returns] = match;
     const namespace = namespaces.get(service!);
     const path = paths.get(service!);
@@ -469,7 +470,7 @@ export function typescriptSample(document: JsonObject, operation: ManifestOperat
     : "const photon = new Photon();";
   const call = `await photon.${[...operation.namespace, operation.rpcMethod].join(".")}(${argument})`;
   return [
-    'import { Photon } from "@photon-ai/api";',
+    `import { Photon } from "@photon-ai/api/${documentApiDate(document)}";`,
     "",
     client,
     hasResult(operation) ? `const result = ${call};` : `${call};`,
@@ -489,9 +490,10 @@ export function pythonSample(document: JsonObject, operation: ManifestOperation,
       : inputs.body.binary ? `b${JSON.stringify(inputs.body.value)}` : pythonLiteral(inputs.body.value, "        ");
     literal = literal === "{}" ? `{\n        "body": ${body},\n    }` : `${literal.slice(0, -5)}        "body": ${body},\n    }`;
   }
-  const imports = inputs.body?.upload ? "from photon_api import Photon, UploadFile" : "from photon_api import Photon";
+  const module = `photon_api.${sdkModule("python", documentApiDate(document))}`;
+  const imports = `${inputs.body?.upload ? "from photon_api import UploadFile\n" : ""}from ${module} import Photon`;
   const lines = scheme ? ["import os", "", imports] : [imports];
-  if (literal) lines.push(`from photon_api.rpc_generated import ${typeName}`);
+  if (literal) lines.push(`from ${module}.rpc_generated import ${typeName}`);
   lines.push("");
   lines.push(scheme ? 'photon = Photon(headers={"Authorization": f"Bearer {os.environ[\'PHOTON_API_TOKEN\']}"})' : "photon = Photon()");
   const call = literal ? `${callPath}(\n    ${typeName}.model_validate(${literal})\n)` : `${callPath}()`;
@@ -529,17 +531,19 @@ export function rustSample(document: JsonObject, operation: ManifestOperation, s
   const call = argumentsText.some((text) => text.includes("\n")) || argumentsText.join(", ").length > 60
     ? `(\n        ${argumentsText.join(",\n        ")},\n    )`
     : `(${argumentsText.join(", ")})`;
+  const sdk = `use photon_ai_api::${sdkModule("rust", documentApiDate(document))}::PhotonClientBuilder;`;
   const upload = inputs.body?.upload ? ", UploadFile" : "";
   const lines = scheme
     ? [
-        `use photon_ai_api::{Credential, PhotonClientBuilder, SecretString${upload}};`,
+        `use photon_ai_api::{Credential, SecretString${upload}};`,
+        sdk,
         "",
         'let token = std::env::var("PHOTON_API_TOKEN")?;',
         "let client = PhotonClientBuilder::new()",
         `    .credential(${JSON.stringify(scheme)}, Credential::Bearer(SecretString::from(token)))`,
         "    .build()?;",
       ]
-    : [upload ? `use photon_ai_api::{PhotonClientBuilder${upload}};` : "use photon_ai_api::PhotonClientBuilder;", "", "let client = PhotonClientBuilder::new().build()?;"];
+    : [...(upload ? ["use photon_ai_api::UploadFile;"] : []), sdk, "", "let client = PhotonClientBuilder::new().build()?;"];
   const request = [
     "client",
     `    .${snakeCase(operation.operationId)}${call}`,
@@ -569,12 +573,13 @@ export function goSample(document: JsonObject, operation: ManifestOperation, met
     "import (",
     ...stdlib.map((name) => `\t"${name}"`),
     "",
-    '\tphotonapi "github.com/photon-hq/api/packages/go"',
+    ...(scheme || inputs.body?.upload ? ['\tphoton "github.com/photon-hq/api/packages/go"'] : []),
+    `\tphotonapi "github.com/photon-hq/api/packages/go/${sdkModule("go", documentApiDate(document))}"`,
     ")",
     "",
     "ctx := context.Background()",
     scheme
-      ? 'client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))'
+      ? 'client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))'
       : "client := photonapi.NewClient()",
   ];
   const sets: string[] = [];
@@ -590,7 +595,7 @@ export function goSample(document: JsonObject, operation: ManifestOperation, met
   if (inputs.body) {
     assert(method.bodyType, `${operation.operationId}: Go takes no body the contract requires`);
     if (inputs.body.upload) {
-      sets.push(`\tBody: &photonapi.UploadFile{Data: []byte(${JSON.stringify(inputs.body.value)}), ContentType: ${JSON.stringify(inputs.body.mediaType)}, Filename: ${JSON.stringify(FILE_NAME)}},`);
+      sets.push(`\tBody: &photon.UploadFile{Data: []byte(${JSON.stringify(inputs.body.value)}), ContentType: ${JSON.stringify(inputs.body.mediaType)}, Filename: ${JSON.stringify(FILE_NAME)}},`);
     } else if (inputs.body.binary) {
       sets.push(`\tBody: strings.NewReader(${JSON.stringify(inputs.body.value)}),`);
     } else {
@@ -664,11 +669,12 @@ async function main(): Promise<void> {
   const rootFlag = process.argv.indexOf("--root");
   const root = rootFlag > 0 ? resolve(process.argv[rootFlag + 1]!) : repositoryRoot;
   const document = await readJson<JsonObject>(resolve(root, "openapi/openapi.json"));
+  const date = documentApiDate(document);
   const manifest = await readJson<RpcManifest>(resolve(root, "openapi/rpc-manifest.json"));
   const sources = {
-    pythonClient: await readFile(resolve(root, "packages/python/src/photon_api/rpc_generated.py"), "utf8"),
-    rustClient: await readFile(resolve(root, "packages/rust/src/generated.rs"), "utf8"),
-    goClient: await readFile(resolve(root, "packages/go/operations_generated.go"), "utf8"),
+    pythonClient: await readFile(resolve(root, sdkDirectory("python", date), "rpc_generated.py"), "utf8"),
+    rustClient: await readFile(resolve(root, sdkDirectory("rust", date), "generated.rs"), "utf8"),
+    goClient: await readFile(resolve(root, sdkDirectory("go", date), "operations_generated.go"), "utf8"),
   };
   const output = withCodeSamples(document, manifest, sources);
   await writeAtomic(resolve(root, MINTLIFY_CONTRACT_PATH), `${JSON.stringify(output, null, 2)}\n`);

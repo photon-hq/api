@@ -1,7 +1,6 @@
-import { resolve, relative, isAbsolute } from "node:path";
+import { resolve } from "node:path";
 import {
   assert,
-  INTERNAL_CONTRACT_PATH,
   isObject,
   PUBLIC_CONTRACT_PATH,
   readJson,
@@ -12,8 +11,8 @@ import {
 
 export interface SdkConfig {
   environment: "staging" | "production";
-  apiVersion?: string;
-  schemaPath: string;
+  contractsVersion?: string;
+  schemaPath?: typeof PUBLIC_CONTRACT_PATH;
   defaultBaseUrl: string;
   authEndpoints: Record<string, {
     openIdConnectUrl?: string;
@@ -128,7 +127,7 @@ export function validateSdkConfig(
   assert(isObject(value), "SDK config must be an object");
   const fields = [
     "environment",
-    "apiVersion",
+    "contractsVersion",
     "schemaPath",
     "defaultBaseUrl",
     "authEndpoints",
@@ -146,9 +145,11 @@ export function validateSdkConfig(
     expectedEnvironment === undefined || value.environment === expectedEnvironment,
     `Expected ${expectedEnvironment} SDK config`,
   );
-  if (value.apiVersion !== undefined) {
-    assert(typeof value.apiVersion === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.apiVersion), "apiVersion must be an exact YYYY-MM-DD date");
-  }
+  assert(
+    value.contractsVersion === undefined ||
+      (typeof value.contractsVersion === "string" && /^\d+\.\d+\.\d+$/.test(value.contractsVersion)),
+    "contractsVersion must be an exact published version",
+  );
   if (Object.hasOwn(value, "namingWaiver")) {
     assert(value.environment === "production", "namingWaiver applies only to the production (public) configuration");
     validateNamingWaiver(value.namingWaiver, requireNamingApproval);
@@ -177,12 +178,9 @@ export function validateSdkConfig(
       }
     }
   }
-  // The internal repository's checked-in contract; the public repository
-  // keeps its (production) contract at openapi/openapi.json.
   assert(
-    value.schemaPath === INTERNAL_CONTRACT_PATH ||
-      (value.environment === "production" && value.schemaPath === PUBLIC_CONTRACT_PATH),
-    `schemaPath must be ${INTERNAL_CONTRACT_PATH} (or ${PUBLIC_CONTRACT_PATH} for the public repository's production contract), the checked-in contract used by generation and CI`,
+    value.schemaPath === undefined || (value.environment === "production" && value.schemaPath === PUBLIC_CONTRACT_PATH),
+    `schemaPath is only allowed for the public projection (${PUBLIC_CONTRACT_PATH})`,
   );
   if (value.environment === "production") {
     for (const url of [
@@ -198,24 +196,14 @@ export function validateSdkConfig(
   return value as unknown as SdkConfig;
 }
 
-/**
- * Each lane's committed files. A lane keeps its own snapshot of its
- * environment's aggregate and the verified record of where it came from: the
- * internal lane generates from the staging snapshot at its SDK schema path, and
- * the public lane prepares its contract from the production snapshot.
- */
 export const laneFiles = {
   staging: {
     sdkConfig: "config/sdk.json",
     fetchConfig: "config/openapi-fetch.json",
-    snapshot: undefined,
-    metadata: "openapi/staging-metadata.json",
   },
   production: {
     sdkConfig: "config/sdk.production.json",
     fetchConfig: "config/openapi-fetch.production.json",
-    snapshot: "openapi/production.json",
-    metadata: "openapi/production-metadata.json",
   },
 } as const;
 
@@ -227,16 +215,6 @@ export async function loadSdkConfig(
     await readJson(resolve(repositoryRoot, configPath)),
     expectedEnvironment,
   );
-}
-
-export function schemaPath(config: SdkConfig): string {
-  const path = resolve(repositoryRoot, config.schemaPath);
-  const pathFromRoot = relative(repositoryRoot, path);
-  assert(
-    !pathFromRoot.startsWith("..") && !isAbsolute(pathFromRoot),
-    "Schema must remain inside the source tree",
-  );
-  return path;
 }
 
 /** Visit only OpenAPI routing/auth metadata, never body properties or examples. */

@@ -69,6 +69,7 @@ jobs:
           TAG: ${{ steps.plan.outputs.tag }}
           VERSION: ${{ steps.plan.outputs.version }}
         run: |
+          node tools/publish/go-module-version.mjs "$VERSION" packages/go/go.mod
           npm ci --ignore-scripts
           npm run check:source
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json"
@@ -119,7 +120,7 @@ jobs:
         env:
           # Empty after the first release: npm then uses trusted publishing.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
-        run: npm publish ./dist/*.tgz --access public --provenance --ignore-scripts
+        run: npm publish ./dist/*.tgz --tag latest --access public --provenance --ignore-scripts
       - name: Verify the registry bytes
         run: node tools/publish/registry-check.mjs verify npm @photon-ai/api "${{ needs.verify.outputs.version }}" dist
 

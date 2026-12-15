@@ -1,12 +1,13 @@
 # @photon-ai/api
 
-This build sends `Photon-Version: 2026-07-01`. `DEFAULT_API_VERSION` and
-`SOURCE_SHA256` identify its date and source contract. Set `Photon-Version` in
-the client's `headers` or a call's `headers` to override the pin. The override
-wins case-insensitively; the service decides whether that date is supported.
-
 TypeScript client for the Photon API, generated from the public OpenAPI contract.
 Runs on Node.js 22+ and modern browsers.
+
+Every release includes all non-retired API dates. To use a preview date,
+import its dated entry point. Preview entry points may break in a minor release.
+The release notes mark every preview break and name its API date.
+Removing a retired date's entry point is a breaking release: a minor below
+1.0, a major from 1.0.
 
 ## Installation
 
@@ -17,7 +18,7 @@ npm install @photon-ai/api
 ## Quickstart
 
 ```ts
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const token = process.env.PHOTON_API_TOKEN;
 const organizationId = process.env.PHOTON_ORGANIZATION_ID;
@@ -75,6 +76,10 @@ credentials in browser bundles.
 
 ## Using the client
 
+The date in the client import determines the request and response types and the
+single `Photon-Version` sent. It replaces any value in client or call headers,
+regardless of casing. The package root has no client.
+
 Operations are grouped into namespaces that follow the API paths, for example
 `photon.organizations.projects.count`. Each method takes one input object with
 `path`, `query`, `body` and `headers` members as the operation declares, and an
@@ -83,8 +88,8 @@ single call.
 
 - `photon.<namespace>.<method>(...)` resolves to the response data.
 - `photon.raw.<namespace>.<method>(...)` resolves to
-  `{ data, status, headers, requestId }`. `requestId` is the `x-request-id`
-  response header when present.
+  `{ data, status, headers, requestId, photonVersion }`. `requestId` and
+  `photonVersion` are the values returned by the service, when present.
 
 Request input is typed by the contract and sent as given; the API validates it.
 Successful responses are decoded using the representation the contract declares
@@ -119,12 +124,18 @@ An empty object sends none.
 
 ## Errors
 
-All errors extend `PhotonError`, which carries `operationId`, `requestId` and
-`idempotencyKey` when known.
+All errors extend `PhotonError`, which carries `operationId`, `requestId`,
+`idempotencyKey`, and the echoed `photonVersion` when known.
+
+`InvalidApiVersionError` and `ApiVersionRetiredError` share the root
+`ApiVersionError`, which is separate from `ApiError`. They expose `code`,
+`requested`, and `supportedVersions`. On HTTP failures, `error.origin.kind`
+is `"http"` and `error.origin.error` is the full `ApiError`. The version
+error exposes the same request ID and echoed `photonVersion`, when present.
 
 | Class | Thrown when | Fields |
 | --- | --- | --- |
-| `ApiError` | The API returns a non-success status. The message is the problem `detail` when present. | `status`, `headers`, `body` (parsed JSON, or text), `rawBody`, `operationId`, `requestId`, `idempotencyKey`, `attempts` |
+| `ApiError` | The API returns a non-success status other than a version rejection. The message is the problem `detail` when present. | `status` (a number), `headers`, `body` (parsed JSON, or text), `rawBody`, `operationId`, `requestId`, `idempotencyKey`, `attempts` |
 | `ResponseValidationError` | A successful response has an undocumented status or cannot be decoded, or, with `strictResponseValidation: true`, does not match its schema. | `status`, `issues`, `operationId`, `requestId`, `idempotencyKey`, `cause` |
 | `TransportError` | The request could not complete: network failure, timeout, cancellation, or a response body that could not be read. | `cause` (the underlying error, or the `signal`'s abort reason), `operationId`, `requestId`, `idempotencyKey`, `attempts` |
 
@@ -133,12 +144,14 @@ first. It is set on an `ApiError`, and on a `TransportError` for a network
 failure or timeout.
 
 ```ts
-import { ApiError } from "@photon-ai/api";
+import { ApiError, ApiVersionError } from "@photon-ai/api";
 
 try {
   await photon.organizations.projects.count({ path: { organizationId } });
 } catch (error) {
-  if (error instanceof ApiError) {
+  if (error instanceof ApiVersionError) {
+    console.error(error.code, error.requested, error.supportedVersions);
+  } else if (error instanceof ApiError && error.status >= 500) {
     console.error(error.status, error.requestId, error.body);
   }
   throw error;
@@ -220,9 +233,14 @@ const photon = new Photon({ baseUrl: "http://localhost:8080", fetch: myFetch });
 ## Telemetry
 
 When the application registers an OpenTelemetry `TracerProvider`, the client
-reports `sendMessage` as a `photon.message send` producer span with the
-standard `messaging.*` and `gen_ai.conversation.id` attributes. Without a
-provider nothing is recorded. Pass `telemetry: false` to turn it off.
+reports each `sendMessage` call as a producer span with the standard
+`messaging.*` and `gen_ai.conversation.id` attributes. The span is named after
+its operation, also in `messaging.operation.name`, which says what the content
+does: `send` for a message, or `react`, `vote`, `mark_read`, `delete`,
+`typing` or `share_profile`. A group is `send` when any part is a message, and
+otherwise the operation all its parts share. Content the SDK cannot name is
+`_OTHER`.
+Without a provider nothing is recorded. Pass `telemetry: false` to turn it off.
 
 ## User-Agent
 
@@ -256,22 +274,65 @@ An empty value adds nothing. A `User-Agent` in `headers` (or in a call's
 headers) replaces the whole value, and so does one a custom `fetch` sets.
 Nothing else is sent: no host name, user, path or environment value.
 
-## Webhooks
+## Dated events
 
-`verifyWebhook` checks a webhook delivery's
-[Standard Webhooks](https://www.standardwebhooks.com/) signature with the
-destination's signing secret (`whsec_...`). Pass the body exactly as it arrived,
-before anything parses it. When it returns, the delivery verified and the body
-is the event. It throws `WebhookVerificationError` when the delivery does not
-verify: answer that with `400` and ignore the body.
+Use the same dated import for HTTP, webhook events, and WebSocket events.
+`parseWebhook` verifies the [Standard Webhooks](https://www.standardwebhooks.com/)
+signature with the destination's `whsec_...` secret. Pass the original body bytes.
 
 ```ts
-import { verifyWebhook } from "@photon-ai/api";
+import { parseWebhook, Photon } from "@photon-ai/api/2026-07-01";
 
-const body = await request.text();
-verifyWebhook(body, request.headers, { secret: webhookSecret });
-const event = JSON.parse(body);
+const body = new Uint8Array(await request.arrayBuffer());
+const event = parseWebhook(body, request.headers, { secret: webhookSecret });
+if (event.unknown) handleUnknown(event.raw);
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${projectKey}` },
+});
+const startSeq = loadCursor() ?? 0;
+for await (const item of photon.events.subscribe({ projectId, startSeq })) {
+  if (item.kind === "started") {
+    if (startSeq === 0) await saveCursor(item.startSeq);
+    continue;
+  }
+  if (item.kind === "delivery") {
+    await handleEvent(item.event);
+  } else if (!shouldSkip(item.error)) {
+    break;
+  }
+  await saveCursor(item.seq);
+}
 ```
+
+Bad signatures raise `WebhookVerificationError`; the wrong API date raises
+`EventDecodeError` with `kind === "versionMismatch"`, even for an unknown event. For an upgrade, call root
+`verifyWebhook` once and pass its envelope to the matching date's
+`parseWebhookEnvelope`. No conversion is performed.
+
+Known `data` is decoded by the generated Zod model or raises `EventDecodeError`.
+Import `KnownEvent` or a named variant such as `SmsMessageReceivedEvent` from
+the dated entry point to use the decoded types in your own signatures.
+Additional fields don't prevent decoding. Constraints not represented in that
+model (for example, producer-only refinements) are not rechecked. Unknown event
+types retain the original JSON in `raw`.
+
+`events.subscribe` uses the Node.js 22+ built-in WebSocket to speak the Socket.IO
+event protocol with the client's credentials, API origin, and import date.
+The first `EventStreamItem` is `started`. Save its acknowledged `startSeq` as
+the initial processed cursor before handling any deliveries. On resume, keep
+your existing positive cursor. Save the `seq` after processing a `delivery`
+or deliberately skipping an `undecodable` item.
+`undecodable` carries the decode error and does not stop the stream. Reconnect
+with the last saved cursor; never reconnect with `0` after saving a positive
+cursor. See [Cursors and replay](https://photon.codes/docs/beta/api-reference/websocket/cursors).
+There is no automatic reconnect. Breaking the loop or aborting `signal` closes
+the connection.
+`queueLimit` defaults to 128; an overflowing queue raises `EventStreamError`
+with `kind === "queueFull"`. Explicitly non-fatal command and reply notices do not
+interrupt read-only subscriptions. A `rejected` stream error includes
+`retryAfterMs` and `reason` when the server sends them. Invalid and retired
+version rejections use the root API-version errors.
 
 ## API reference
 

@@ -1,5 +1,7 @@
 import { Webhook, WebhookVerificationError as StandardWebhookError } from "standardwebhooks";
 import { PhotonError } from "./errors.js";
+import { readEnvelope, type EventEnvelope } from "./event-envelope.js";
+import { EventDecodeError } from "./event-errors.js";
 
 /** A webhook request's headers: a Fetch API `Headers`, or a record such as Node's `IncomingHttpHeaders`. */
 export type WebhookHeaders =
@@ -23,7 +25,8 @@ export class WebhookVerificationError extends PhotonError {}
  * `webhook-signature` signatures must be the HMAC-SHA256 of
  * `<webhook-id>.<webhook-timestamp>.<payload>` under the secret, and
  * `webhook-timestamp` must be within five minutes of the current time.
- * Pass the request body exactly as it arrived, before any JSON parsing.
+ * Pass the request body exactly as it arrived. Only authenticated routing
+ * metadata is returned; no dated event schema is applied.
  *
  * @throws {WebhookVerificationError} The delivery did not verify.
  * @throws {TypeError} The secret is not a webhook signing secret.
@@ -32,7 +35,7 @@ export function verifyWebhook(
   payload: string | Uint8Array,
   headers: WebhookHeaders,
   options: VerifyWebhookOptions,
-): void {
+): EventEnvelope {
   const verifier = signingKey(options.secret);
   const id = header(headers, "webhook-id");
   const timestamp = header(headers, "webhook-timestamp");
@@ -42,9 +45,10 @@ export function verifyWebhook(
   }
   // The library reads the timestamp with parseInt; accept only Unix seconds, as the other clients do.
   if (!/^\d+$/.test(timestamp)) throw new WebhookVerificationError("Invalid webhook-timestamp header");
+  const body = text(payload);
   try {
     verifier.verify(
-      text(payload),
+      body,
       { "webhook-id": id, "webhook-timestamp": timestamp, "webhook-signature": signature },
       { jsonParse: false },
     );
@@ -52,6 +56,15 @@ export function verifyWebhook(
     if (error instanceof StandardWebhookError) throw new WebhookVerificationError(error.message);
     throw error;
   }
+  let json: unknown;
+  try {
+    json = JSON.parse(body);
+  } catch {
+    throw new EventDecodeError({ kind: "malformed" }, "Expected a JSON event body");
+  }
+  const envelope = readEnvelope(json);
+  if (envelope.id !== id) throw new WebhookVerificationError("Signed webhook ID does not match the event ID");
+  return envelope;
 }
 
 function signingKey(secret: unknown): Webhook {

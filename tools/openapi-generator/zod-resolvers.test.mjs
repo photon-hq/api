@@ -6,9 +6,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 import { createClient } from '@hey-api/openapi-ts';
-import configured from './openapi-ts.config.ts';
 
-const config = await configured;
+process.env.PHOTON_SDK_DATE = '2026-07-01';
+const config = await (await import('./openapi-ts.config.ts')).default;
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
@@ -87,6 +87,19 @@ const schemas = {
   MemberHolder: { type: 'object', additionalProperties: false, properties: { member: ref('Member'), members: { type: 'array', items: ref('Member') } }, required: ['member'] },
   PlatformConstraint: { type: 'object', additionalProperties: true, properties: { platform: { enum: ['sms', 'email'] } }, required: ['platform'] },
   PlatformMember: { allOf: [ref('Member'), ref('PlatformConstraint')] },
+  // The same union with ADS-0011's x-photon-union, which names the fallback in
+  // `unknown` and is read before an x-photon-extension beside it.
+  UnionMember: { anyOf: [ref('SmsMember'), ref('EmailMember'), ref('UnknownMember')],
+    'x-photon-union': { discriminator: 'platform', unknown: '#/components/schemas/UnknownMember', reserved: ['sms', 'email'] },
+    'x-photon-extension': { discriminator: 'kind', fallback: '#/$defs/SmsMember' } },
+  UnionPlatformMember: { allOf: [ref('UnionMember'), ref('PlatformConstraint')] },
+  // ADS-0011 rule 4: OpenAPI's discriminator names the property, and the extension need not repeat it.
+  DeclaredUnionMember: { anyOf: [ref('SmsMember'), ref('EmailMember'), ref('UnknownMember')],
+    discriminator: { propertyName: 'platform' },
+    'x-photon-union': { unknown: '#/components/schemas/UnknownMember', reserved: ['sms', 'email'] } },
+  // An x-photon-union that is not an object is ignored, as by the other readers.
+  MalformedUnionMember: { anyOf: [ref('SmsMember'), ref('EmailMember'), ref('UnknownMember')],
+    'x-photon-union': [], 'x-photon-extension': platformExtension },
 };
 const input = {
   openapi: '3.1.0', info: { title: 'Resolver contracts', version: '1' },
@@ -117,10 +130,10 @@ before(async () => {
   directory = await mkdtemp(join(root, 'tools/openapi-generator/.resolver-test-'));
   await copyFile(join(root, 'packages/typescript/src/validation.ts'), join(directory, 'validation.ts'));
   await createClient({ ...config, input,
-    output: { ...config.output, path: join(directory, 'generated'), tsConfigPath: null } });
-  const entry = `export * from './generated/zod.gen.ts';
-export * from './generated/sdk.gen.ts';
-export { createClient } from './generated/client/client.gen.ts';`;
+    output: { ...config.output, path: join(directory, 'entry/generated'), tsConfigPath: null } });
+  const entry = `export * from './entry/generated/zod.gen.ts';
+export * from './entry/generated/sdk.gen.ts';
+export { createClient } from './entry/generated/client/client.gen.ts';`;
   const { outputFiles } = await build({ stdin: { contents: entry, loader: 'ts', resolveDir: directory },
     bundle: true, write: false, platform: 'node', format: 'esm' });
   await writeFile(join(directory, 'bundle.mjs'), outputFiles[0].text);
@@ -220,7 +233,7 @@ test('a property that must be absent (not: {}) is typed never but not checked in
   // A service that adds the member later (a problem's remediation) does not break the SDK.
   check('Forbidden', { name: 'x', legacy: 'anything' }, true);
   check('ForbiddenOpen', { name: 'x', legacy: 'anything' }, true);
-  const types = await readFile(join(directory, 'generated/types.gen.ts'), 'utf8');
+  const types = await readFile(join(directory, 'entry/generated/types.gen.ts'), 'utf8');
   assert.match(types, /export type Forbidden = \{[^}]*legacy\?: never;/);
 });
 test('open prefixItems allow shorter and longer arrays; closed tuples stay fixed', () => {
@@ -245,6 +258,20 @@ test('a platform union reads a platform added later as { platform: "UNKNOWN", ra
   check('PlatformMember', { platform: 1, id: 'u3' }, false);
   check('MemberInput', sms, true);
   check('MemberInput', later, false);
+});
+test('a union declared in x-photon-union reads a platform added later the same way', () => {
+  const sms = { platform: 'sms', handle: '+1', extra: true };
+  const later = { platform: 'fax', id: 'u1', handle: 'h', details: { a: 1 } };
+  check('UnionMember', sms, true);
+  check('UnionMember', { platform: 'email', address: 'a@example.com' }, true);
+  check('UnionMember', later, true, { platform: 'UNKNOWN', raw: later });
+  check('UnionMember', { platform: 'fax' }, false);
+  check('UnionPlatformMember', sms, true);
+  check('UnionPlatformMember', later, true, { platform: 'UNKNOWN', raw: later });
+  check('DeclaredUnionMember', sms, true);
+  check('DeclaredUnionMember', later, true, { platform: 'UNKNOWN', raw: later });
+  check('MalformedUnionMember', sms, true);
+  check('MalformedUnionMember', later, true, { platform: 'UNKNOWN', raw: later });
 });
 test('binary fields accept Blob/File without changing bytes', async () => {
   for (const value of [new Blob([new Uint8Array([0, 255, 128])]), new File(['text'], 'a.txt')]) {
@@ -299,8 +326,8 @@ test('generated SDK preserves upload/download bytes and multipart File values', 
 });
 test('generated declarations: open enums, optional defaulted members, binary types', async () => {
   const consumer = `import type { z } from 'zod';
-import { zDefaults, zBinary, zOpenEnum, zClosedEnum } from './generated/zod.gen.js';
-import type { OpenEnum } from './generated/types.gen.js';
+import { zDefaults, zBinary, zOpenEnum, zClosedEnum } from './entry/generated/zod.gen.js';
+import type { OpenEnum } from './entry/generated/types.gen.js';
 const input: z.input<typeof zDefaults> = { required: 'x', nullable: null };
 // A default is not filled in, so parsed output may omit the member.
 const output: z.output<typeof zDefaults> = { required: 'x', nullable: null };
@@ -316,8 +343,8 @@ const notString: OpenEnum = 1;
 // @ts-expect-error a single value is a constant
 const future: z.output<typeof zClosedEnum> = 'future';
 export { input, output, bytes, later, laterType };
-import type { Member, MemberInput } from './generated/types.gen.js';
-import { zMember } from './generated/zod.gen.js';
+import type { Member, MemberInput } from './entry/generated/types.gen.js';
+import { zMember } from './entry/generated/zod.gen.js';
 export function describe(member: Member): string {
   if (member.platform === 'sms') return member.handle;
   if (member.platform === 'UNKNOWN') return \`\${member.raw.platform} \${member.raw.id}\`;
@@ -328,20 +355,28 @@ export const parsed: Member = zMember.parse({ platform: 'fax', id: 'u1' });
 // @ts-expect-error a platform added later is wrapped, not a Member of its own
 export const bare: Member = { platform: 'fax', id: 'u1' };
 // @ts-expect-error a request carries known platforms only
-export const request: MemberInput = { platform: 'UNKNOWN', raw: { platform: 'fax', id: 'u1' } };`;
+export const request: MemberInput = { platform: 'UNKNOWN', raw: { platform: 'fax', id: 'u1' } };
+import type { UnionMember } from './entry/generated/types.gen.js';
+export function describeUnion(member: UnionMember): string {
+  if (member.platform === 'sms') return member.handle;
+  if (member.platform === 'UNKNOWN') return \`\${member.raw.platform} \${member.raw.id}\`;
+  return member.address;
+}
+// @ts-expect-error a platform added later is wrapped, not a UnionMember of its own
+export const bareUnion: UnionMember = { platform: 'fax', id: 'u1' };`;
   await writeFile(join(directory, 'consumer.ts'), consumer);
   execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'),
     '--ignoreConfig', '--strict', '--skipLibCheck', '--declaration', '--target', 'ES2022',
     '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--outDir', join(directory, 'dist'),
-    join(directory, 'consumer.ts'), join(directory, 'generated/sdk.gen.ts')], { stdio: 'pipe' });
-  const built = await import(pathToFileURL(join(directory, 'dist/generated/zod.gen.js')).href);
+    join(directory, 'consumer.ts'), join(directory, 'entry/generated/sdk.gen.ts')], { stdio: 'pipe' });
+  const built = await import(pathToFileURL(join(directory, 'dist/entry/generated/zod.gen.js')).href);
   assert.deepEqual(built.zDefaults.parse({ required: 'x', nullable: null }), { required: 'x', nullable: null });
-  const browser = await build({ stdin: { contents: `export { binary, checkHeaders } from './generated/sdk.gen.ts';`,
+  const browser = await build({ stdin: { contents: `export { binary, checkHeaders } from './entry/generated/sdk.gen.ts';`,
     loader: 'ts', resolveDir: directory }, bundle: true, write: false, platform: 'browser', format: 'esm' });
   assert.equal(browser.outputFiles.length, 1);
 });
 test('a default stays documented on the generated type', async () => {
   const { readFile } = await import('node:fs/promises');
-  const types = await readFile(join(directory, 'generated/types.gen.ts'), 'utf8');
+  const types = await readFile(join(directory, 'entry/generated/types.gen.ts'), 'utf8');
   assert.match(types, /@default "ready"\s*\*\/\s*label\?: string/);
 });

@@ -12,10 +12,26 @@ const respond = (routes) => async (url) => {
 test("npm: missing versions publish, identical versions skip, different bytes stop", async () => {
   const artifacts = [{ name: "a-0.1.0.tgz", bytes }];
   const url = "https://registry.npmjs.org/@scope%2fa/0.1.0";
-  assert.deepEqual((await registryState({ registry: "npm", name: "@scope/a", version: "0.1.0", artifacts, fetcher: respond({}) })).missing, ["a-0.1.0.tgz"]);
+  assert.deepEqual((await registryState({ registry: "npm", name: "@scope/a", version: "0.1.0", artifacts, fetcher: respond({}) })).missing,
+    ["a-0.1.0.tgz", "npm dist-tag latest=0.1.0"]);
   const integrity = `sha512-${createHash("sha512").update(bytes).digest("base64")}`;
-  assert.deepEqual((await registryState({ registry: "npm", name: "@scope/a", version: "0.1.0", artifacts, fetcher: respond({ [url]: { dist: { integrity } } }) })).missing, []);
+  assert.deepEqual((await registryState({ registry: "npm", name: "@scope/a", version: "0.1.0", artifacts,
+    fetcher: respond({ [url]: { dist: { integrity } }, [url.replace("/0.1.0", "")]: { "dist-tags": { latest: "0.1.0" } } }) })).missing, []);
   await assert.rejects(registryState({ registry: "npm", name: "@scope/a", version: "0.1.0", artifacts, fetcher: respond({ [url]: { dist: { integrity: "sha512-x" } } }) }), /different bytes/);
+});
+
+test("npm: matching bytes without the latest pointer are not verified; older retries cannot roll it back", async () => {
+  const version = "0.1.2";
+  const url = "https://registry.npmjs.org/@scope%2fa";
+  const options = { registry: "npm", name: "@scope/a", version, artifacts: [{ name: `a-${version}.tgz`, bytes }] };
+  const integrity = `sha512-${createHash("sha512").update(bytes).digest("base64")}`;
+  const routes = { [`${url}/${version}`]: { dist: { integrity } }, [url]: { "dist-tags": { latest: "0.1.0" } } };
+  const read = () => registryState({ ...options, fetcher: respond(routes) });
+  assert.deepEqual(await read(), { missing: [`npm dist-tag latest=${version}`], exists: true });
+  routes[url]["dist-tags"].latest = "0.1.10";
+  await assert.rejects(read(), /refusing to move it back/);
+  routes[url]["dist-tags"].latest = version;
+  assert.deepEqual(await read(), { missing: [], exists: true });
 });
 
 test("pypi: only missing files publish and yanked or unexpected files stop", async () => {
@@ -46,7 +62,8 @@ test("verify: waits for the registry, then fails after the window; different byt
   };
   const sequence = (...responses) => {
     let calls = 0;
-    const fetcher = async () => {
+    const fetcher = async (url) => {
+      if (!url.endsWith("/0.1.0")) return Response.json({ "dist-tags": { latest: "0.1.0" } });
       const next = responses[Math.min(calls++, responses.length - 1)];
       if (next instanceof Error) throw next;
       return typeof next === "number" ? new Response(null, { status: next }) : Response.json(next);

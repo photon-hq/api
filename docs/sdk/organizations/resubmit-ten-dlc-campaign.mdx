@@ -4,9 +4,9 @@ icon: arrow-up-right
 description: "Resubmit a rejected campaign: resubmitTenDlcCampaign in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/organizations/{organization_id}/10dlc/campaigns/{campaignId}/resubmit`
+`POST /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/resubmit`
 
-Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key.
+Resubmits saved campaign corrections, with an optional appeal explanation. An explanation is required when content has not changed. If-Match must carry the ETag from your latest read of the campaign. Each accepted resubmission incurs the existing non-refundable registration amount. Replay pending requests with the same body, If-Match and Idempotency-Key; a request sent without a key can't be replayed. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.organizations.resubmit_ten_dlc_campaign(input: ResubmitTenDlcCampaignInpu
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, idempotency_key: String, if_match: String, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
+client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, if_match: String, params: Option<ResubmitTenDlcCampaignParams>, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -33,7 +33,7 @@ client.Organizations.ResubmitTenDlcCampaign(ctx context.Context, params *Resubmi
 
 <RequestExample>
 ```typescript TypeScript
-import { Photon } from "@photon-ai/api";
+import { Photon } from "@photon-ai/api/2026-07-01";
 
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
@@ -41,10 +41,9 @@ const photon = new Photon({
 const result = await photon.organizations.resubmitTenDlcCampaign({
   path: {
     campaignId: "pho_cmp_e500008ao9za0300zzeatz7qaz",
-    organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00",
+    organizationId: "pho_org_9agu0zz0aa009z030zm05f1a00",
   },
   headers: {
-    idempotencyKey: "idempotencyKey",
     "If-Match": "\"!\"",
   },
   body: {},
@@ -54,18 +53,17 @@ const result = await photon.organizations.resubmitTenDlcCampaign({
 ```python Python
 import os
 
-from photon_api import Photon
-from photon_api.rpc_generated import ResubmitTenDlcCampaignInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import ResubmitTenDlcCampaignInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
 result = photon.organizations.resubmit_ten_dlc_campaign(
     ResubmitTenDlcCampaignInput.model_validate({
         "path": {
             "campaignId": "pho_cmp_e500008ao9za0300zzeatz7qaz",
-            "organization_id": "pho_org_9agu0zz0aa009z030zm05f1a00",
+            "organizationId": "pho_org_9agu0zz0aa009z030zm05f1a00",
         },
         "headers": {
-            "Idempotency-Key": "idempotencyKey",
             "If-Match": "\"!\"",
         },
         "body": {},
@@ -74,7 +72,8 @@ result = photon.organizations.resubmit_ten_dlc_campaign(
 ```
 
 ```rust Rust
-use photon_ai_api::{Credential, PhotonClientBuilder, SecretString};
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -84,8 +83,8 @@ let result = client
     .resubmit_ten_dlc_campaign(
         "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
         "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
-        "idempotencyKey".to_owned(),
         "\"!\"".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({}))?,
     )
     .await
@@ -99,11 +98,12 @@ import (
 	"encoding/json"
 	"os"
 
-	photonapi "github.com/photon-hq/api/packages/go"
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
 )
 
 ctx := context.Background()
-client := photonapi.NewClient(photonapi.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.ResubmitTenDlcCampaignRequest
 if err := json.Unmarshal([]byte(`{}`), &body); err != nil {
 	return err
@@ -111,7 +111,6 @@ if err := json.Unmarshal([]byte(`{}`), &body); err != nil {
 result, err := client.Organizations.ResubmitTenDlcCampaign(ctx, &photonapi.ResubmitTenDlcCampaignParams{
 	CampaignID: "pho_cmp_e500008ao9za0300zzeatz7qaz",
 	OrganizationID: "pho_org_9agu0zz0aa009z030zm05f1a00",
-	IdempotencyKey: "idempotencyKey",
 	IfMatch: "\"!\"",
 	Body: body,
 })
@@ -139,16 +138,16 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
 <ParamField path="campaignId" type={"string"} required>
 The campaign the request applies to.
 </ParamField>
 
-<ParamField path="organization_id" type={"string"} required>
+<ParamField path="organizationId" type={"string"} required>
 The organization that owns the campaign.
-</ParamField>
-
-<ParamField header="Idempotency-Key" type={"string"} required>
-Identifies one campaign mutation across retries. UUIDs are recommended.
 </ParamField>
 
 <ParamField header="If-Match" type={"string"} required>
