@@ -16,12 +16,12 @@ photon.projects.platforms.getSmsLineCampaignAssignment(input: GetSmsLineCampaign
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.get_sms_line_campaign_assignment(input: GetSmsLineCampaignAssignmentInput, *, options: RequestOptions | None = None) -> models.GetSmsLineCampaignAssignmentResponse
+photon.projects.platforms.get_sms_line_campaign_assignment(input: GetSmsLineCampaignAssignmentInput | GetSmsLineCampaignAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.GetSmsLineCampaignAssignmentResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_sms_line_campaign_assignment(project_id: String, resource_id: String).await -> Result<ResponseValue<types::GetSmsLineCampaignAssignmentResponse>, Error<GetSmsLineCampaignAssignmentError>>
+client.get_sms_line_campaign_assignment(path: GetSmsLineCampaignAssignmentPath).await -> Result<ResponseValue<types::GetSmsLineCampaignAssignmentResponse>, Error<GetSmsLineCampaignAssignmentError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,14 +65,19 @@ result = photon.projects.platforms.get_sms_line_campaign_assignment(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{GetSmsLineCampaignAssignmentPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_sms_line_campaign_assignment("projectId".to_owned(), "resourceId".to_owned())
+    .get_sms_line_campaign_assignment(
+        GetSmsLineCampaignAssignmentPath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
+    )
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();

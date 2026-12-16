@@ -16,12 +16,12 @@ photon.organizations.getTenDlcCampaign(input: GetTenDlcCampaignInput, options?: 
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
+photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput | GetTenDlcCampaignInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_ten_dlc_campaign(campaign_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcCampaign>, Error<GetTenDlcCampaignError>>
+client.get_ten_dlc_campaign(path: GetTenDlcCampaignPath).await -> Result<ResponseValue<types::TenDlcCampaign>, Error<GetTenDlcCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,7 +65,7 @@ result = photon.organizations.get_ten_dlc_campaign(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{GetTenDlcCampaignPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -73,8 +73,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .get_ten_dlc_campaign(
-        "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
-        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        GetTenDlcCampaignPath {
+            organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+            campaign_id: "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
+        },
     )
     .await
     .map_err(|error| format!("{error:?}"))?

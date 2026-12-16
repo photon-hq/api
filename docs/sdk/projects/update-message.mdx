@@ -1,0 +1,172 @@
+---
+title: "Update a Message"
+icon: pencil
+description: "Update a Message: updateMessage in the TypeScript, Python, Rust and Go clients."
+---
+
+`PATCH /v1/projects/{projectId}/messages/{messageId}`
+
+Requests an update to an outbound Message sent by a Project Agent line, or to a received collaborative Message (such as a poll) on platforms that support it. Returns an empty 202 when accepted; subscribe to message.updated and message.update.failed for the asynchronous outcome.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.updateMessage(input: UpdateMessageInput, options?: RequestOptions): Promise<UpdateMessageOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.update_message(input: UpdateMessageInput | UpdateMessageInputTypedDict, *, options: RequestOptions | None = None) -> None
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.update_message(path: UpdateMessagePath, params: Option<UpdateMessageParams>, body: &types::UpdateMessageRequest).await -> Result<ResponseValue<()>, Error<UpdateMessageError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.UpdateMessage(ctx context.Context, params *UpdateMessageParams, opts ...RequestOption) error
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+await photon.projects.updateMessage({
+  path: {
+    messageId: "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+  },
+  body: {
+    content: {
+      type: "text",
+      format: "format",
+      text: "text",
+    },
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import UpdateMessageInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+photon.projects.update_message(
+    UpdateMessageInput.model_validate({
+        "path": {
+            "messageId": "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+        },
+        "body": {
+            "content": {
+                "type": "text",
+                "format": "format",
+                "text": "text",
+            },
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateMessagePath};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+client
+    .update_message(
+        UpdateMessagePath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            message_id: "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn".to_owned(),
+        },
+        None,
+        &serde_json::from_value(serde_json::json!({
+            "content": {
+                "type": "text",
+                "format": "format",
+                "text": "text",
+            },
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?;
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.UpdateMessageRequest
+if err := json.Unmarshal([]byte(`{
+	"content": {
+		"type": "text",
+		"format": "format",
+		"text": "text"
+	}
+}`), &body); err != nil {
+	return err
+}
+err := client.Projects.UpdateMessage(ctx, &photonapi.UpdateMessageParams{
+	MessageID: "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+```
+
+</RequestExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
+<ParamField path="messageId" type={"string"} required>
+ID of a Message in this Project.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+ID of the Project that owns the Messages.
+</ParamField>
+
+
+## Body
+
+<ParamField body="content" type={"UpdateContent"}>
+Updated content for an eligible outbound Message, or for a received collaborative Message (such as a poll) on platforms that support it. Required at runtime.
+</ParamField>
+
+
+## Returns
+
+**`202`** The edit was accepted; subscribe to message.updated and message.update.failed for the outcome. No body.
+
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

@@ -13,7 +13,21 @@ export interface EventEnvelope {
 type EventJson = Readonly<Record<string, unknown>>;
 const snapshots = new WeakMap<EventEnvelope, EventJson>();
 
-export function readEnvelope(json: unknown): EventEnvelope {
+/**
+ * Read an event that arrived over your own authenticated connection to Photon,
+ * such as a Socket.IO subscription, as a decoded object, a JSON string, or
+ * UTF-8 bytes. This function does not verify signatures; for webhooks, use
+ * `verifyWebhook` instead.
+ */
+export function readEventEnvelope(json: unknown): EventEnvelope {
+  try {
+    if (json instanceof Uint8Array) {
+      json = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(json);
+    }
+    json = typeof json === "string" ? JSON.parse(json) : structuredClone(json);
+  } catch {
+    throw new EventDecodeError({ kind: "malformed" }, "Expected a JSON event body");
+  }
   if (typeof json !== "object" || json === null || Array.isArray(json)) {
     throw new EventDecodeError({ kind: "malformed" }, "Expected a JSON event object");
   }

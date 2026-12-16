@@ -16,12 +16,12 @@ photon.organizations.updateOrganizationMemberRole(input: UpdateOrganizationMembe
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.update_organization_member_role(input: UpdateOrganizationMemberRoleInput, *, options: RequestOptions | None = None) -> models.UpdateOrganizationMemberRoleResponse
+photon.organizations.update_organization_member_role(input: UpdateOrganizationMemberRoleInput | UpdateOrganizationMemberRoleInputTypedDict, *, options: RequestOptions | None = None) -> models.UpdateOrganizationMemberRoleResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_organization_member_role(organization_id: String, member_account_id: String, body: &types::UpdateOrganizationMemberRoleRequest).await -> Result<ResponseValue<types::UpdateOrganizationMemberRoleResponse>, Error<UpdateOrganizationMemberRoleError>>
+client.update_organization_member_role(path: UpdateOrganizationMemberRolePath, body: &types::UpdateOrganizationMemberRoleRequest).await -> Result<ResponseValue<types::UpdateOrganizationMemberRoleResponse>, Error<UpdateOrganizationMemberRoleError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -73,7 +73,7 @@ result = photon.organizations.update_organization_member_role(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateOrganizationMemberRolePath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -81,8 +81,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_organization_member_role(
-        "organizationId".to_owned(),
-        "memberAccountId".to_owned(),
+        UpdateOrganizationMemberRolePath {
+            organization_id: "organizationId".to_owned(),
+            member_account_id: "memberAccountId".to_owned(),
+        },
         &serde_json::from_value(serde_json::json!({
             "expectedVersion": "199907994739909",
             "role": "admin",

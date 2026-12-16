@@ -1,0 +1,168 @@
+---
+title: "Get a User's shared location"
+icon: arrow-down-left
+description: "Get a User's shared location: getUserLocation in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/projects/{projectId}/users/{userId}/location`
+
+Queries the messaging platform in real time for the location this User is currently sharing with the querying Agent line. Returns null coordinates, address, and locatedAt when the User shares location but has no current fix.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.getUserLocation(input: GetUserLocationInput, options?: RequestOptions): Promise<GetUserLocationOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.get_user_location(input: GetUserLocationInput | GetUserLocationInputTypedDict, *, options: RequestOptions | None = None) -> models.UserLocation
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_user_location(path: GetUserLocationPath, actor_id: String).await -> Result<ResponseValue<types::UserLocation>, Error<GetUserLocationError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.GetUserLocation(ctx context.Context, params *GetUserLocationParams, opts ...RequestOption) (*UserLocation, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.getUserLocation({
+  path: {
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    userId: "pho_usr_7jjakanmv9kkapkzj8nn39qvzk",
+  },
+  query: {
+    actorId: "pho_usr_7jjakanmv9kkapkzj8nn39qvzk",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import GetUserLocationInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.get_user_location(
+    GetUserLocationInput.model_validate({
+        "path": {
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "userId": "pho_usr_7jjakanmv9kkapkzj8nn39qvzk",
+        },
+        "query": {
+            "actorId": "pho_usr_7jjakanmv9kkapkzj8nn39qvzk",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::{GetUserLocationPath, PhotonClientBuilder};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_user_location(
+        GetUserLocationPath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            user_id: "pho_usr_7jjakanmv9kkapkzj8nn39qvzk".to_owned(),
+        },
+        "pho_usr_7jjakanmv9kkapkzj8nn39qvzk".to_owned(),
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.GetUserLocation(ctx, &photonapi.GetUserLocationParams{
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	UserID: "pho_usr_7jjakanmv9kkapkzj8nn39qvzk",
+	ActorID: "pho_usr_7jjakanmv9kkapkzj8nn39qvzk",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "address": "1 Apple Park Way, Cupertino, CA 95014",
+  "coordinates": {
+    "accuracyMeters": 35,
+    "latitude": 37.3349,
+    "longitude": -122.009
+  },
+  "locatedAt": "2026-11-20T07:58:12.000Z"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+ID of the Project that owns the Users.
+</ParamField>
+
+<ParamField path="userId" type={"string"} required>
+ID of a User in this Project.
+</ParamField>
+
+<ParamField query="actorId" type={"string"} required>
+Project-owned Agent User ID that performs this live platform query.
+</ParamField>
+
+
+## Returns
+
+**`200`** The User's live shared location. UserLocation
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="address" type={"string | null"} required>
+Formatted street address when available from the platform, otherwise null.
+</ResponseField>
+
+<ResponseField name="coordinates" type={"LocationCoordinates | null"} required>
+Latest known coordinates, or null when the User shares location but has no current fix.
+</ResponseField>
+
+<ResponseField name="locatedAt" type={"string (date-time) | null"} required>
+When the coordinates were recorded (UTC ISO 8601), or null when coordinates is null.
+</ResponseField>
+

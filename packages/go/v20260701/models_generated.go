@@ -246,6 +246,14 @@ type AllOAuthGrantProjectScope struct {
 
 type AllWebhookEvents []any
 
+type AnsweredWebhookPing struct {
+	// ID of the webhook.ping event that was sent, also sent as its webhook-id header.
+	EventID string `json:"eventId"`
+	Outcome string `json:"outcome"`
+	// HTTP status the endpoint answered with. Redirects are not followed, so any 3xx, 4xx or 5xx status also counts as an answer.
+	StatusCode int64 `json:"statusCode"`
+}
+
 type ApiKey struct {
 	APIKeyID             string               `json:"apiKeyId"`
 	CreatedAt            photonapi.Timestamp  `json:"createdAt"`
@@ -266,6 +274,7 @@ const (
 	ApiKeyPermissionInsightsRead       ApiKeyPermission = "insights:read"
 	ApiKeyPermissionInsightsWrite      ApiKeyPermission = "insights:write"
 	ApiKeyPermissionMessagesRead       ApiKeyPermission = "messages:read"
+	ApiKeyPermissionModelsUse          ApiKeyPermission = "models:use"
 	ApiKeyPermissionPlatformsRead      ApiKeyPermission = "platforms:read"
 	ApiKeyPermissionPlatformsWrite     ApiKeyPermission = "platforms:write"
 	ApiKeyPermissionProjectRead        ApiKeyPermission = "project:read"
@@ -311,7 +320,7 @@ type Attachment struct {
 	CreatedAt   photonapi.Timestamp `json:"createdAt"`
 	Filename    *string             `json:"filename,omitempty"`
 	ID          string              `json:"id"`
-	Metadata    map[string]any      `json:"metadata,omitempty"`
+	Metadata    map[string]any      `json:"metadata,omitzero"`
 	ProjectID   string              `json:"projectId"`
 	SizeBytes   int64               `json:"sizeBytes"`
 	UpdatedAt   photonapi.Timestamp `json:"updatedAt"`
@@ -1394,7 +1403,7 @@ type ClickHouseSqlQueryColumn struct {
 
 type ClickHouseSqlQueryRequest struct {
 	// Values for the {name:Type} placeholders in sql, keyed by placeholder name. Each value is a string that ClickHouse parses as its placeholder's type. Every placeholder needs a value, and every value needs a placeholder. At most 64 parameters, each value at most 16384 UTF-8 bytes, and at most 32768 UTF-8 bytes for all names and values together.
-	Parameters map[string]string `json:"parameters,omitempty"`
+	Parameters map[string]string `json:"parameters,omitzero"`
 	// One read-only ClickHouse SQL SELECT statement, at most 65536 UTF-8 bytes. Write values as {name:Type} placeholders and pass them in parameters.
 	Sql string `json:"sql"`
 }
@@ -1598,8 +1607,30 @@ type CreateDefaultVoiceProfileRequest struct {
 	Protocol string `json:"protocol"`
 }
 
+type CreateDeveloperOtelExportDestinationRequest struct {
+	// Controls which span attributes are forwarded. metadata_only removes http.request.body.content, http.response.body.content, messaging.message.body.content, http.request.header.*, http.response.header.*, url.full, url.path, url.query, url.fragment, http.url, http.target, exception.message, exception.stacktrace, sender, and linePhoneNumber from spans, span events, and span links, and clears the span status message. All other attributes, including custom, resource, and scope attributes and exception.type, pass through unchanged. content forwards spans unchanged when available. Defaults to metadata_only when omitted.
+	ContentMode *DeveloperOtelExportContentMode `json:"contentMode,omitempty"`
+	// Whether trace export is enabled for this destination. Defaults to true on create; setting enabled to true on a paused or exporter-disabled destination resets health to active.
+	Enabled *bool `json:"enabled,omitempty"`
+	// Absolute HTTPS OTLP base URL on port 443 or 4318 without userinfo, query, fragment, or blocked IP address. A write accepts an IP address host only if it is a public IPv4 address.
+	Endpoint string `json:"endpoint"`
+	// Write-only HTTP headers sent with OTLP export requests. Header names are lowercased, unique, non-reserved tokens, at most 16 headers and 8 KiB total. Values are never returned. Omit to store no headers.
+	Headers map[string]string `json:"headers,omitzero"`
+	// Display name of the export destination, 1 to 64 Unicode code points without control characters, unique within the project.
+	Name string `json:"name"`
+}
+
+type CreateEmailInboxRequest struct {
+	// The hosted domain the address is on: one of inboxDomains from GET /v1/projects/{projectId}/platforms/email, such as bots.love. A domain this environment does not offer returns 422.
+	Domain string `json:"domain"`
+	// The part of the address before the @: 1 to 64 letters and digits, with single dots, hyphens or underscores between them. Stored lowercase, so `Concierge` and `concierge` are the same address. Omit it and Photon picks a random, unused one of 10 lowercase letters and digits. A retry with the same Idempotency-Key must repeat it exactly, case included, or omit it again.
+	LocalPart *string `json:"localPart,omitempty"`
+}
+
 type CreateOrGetSpaceRequest struct {
-	// Canonical Photon User IDs from this project and platform, in any order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent. Use the optional actorId query parameter to select which project-owned Agent creates the Space when multiple lines participate.
+	// Optional initial display name for a newly created group Space. Applied only when creating a new group on platforms that support creation-time naming; rejected on direct Spaces and platforms without creation-time naming.
+	Name *string `json:"name,omitempty"`
+	// User IDs from this project and platform. Counts including the acting agent: sms 2–9; email 1–51; whatsapp 2; whatsapp_business 2; imessage 2–32; telegram 2. Use actorId to select which project-owned agent creates the Space when multiple lines participate.
 	ParticipantIds []string `json:"participantIds"`
 	// Platform of the Space. Every participant must be a User on this platform.
 	Platform Platform `json:"platform"`
@@ -1934,7 +1965,7 @@ type CreateVoiceProfileRequest struct {
 }
 
 type CreateWebhookDestinationRequest struct {
-	// Webhook API version the deliveries follow, as a date such as `2026-07-01`. It must be selectable, and it can't be changed later: a new version needs a new destination.
+	// Webhook API version the deliveries follow, as a date such as `2026-07-01`. It must be selectable. To move the destination to another version later, disable it and update `apiVersion`.
 	APIVersion string `json:"apiVersion"`
 	// Note about the destination, up to 1000 characters.
 	Description *string `json:"description,omitempty"`
@@ -1942,15 +1973,22 @@ type CreateWebhookDestinationRequest struct {
 	EnabledEvents WebhookEventSelection `json:"enabledEvents"`
 	// Display name of the destination, up to 256 characters.
 	Name string `json:"name"`
-	// `enabled` delivers events from the start, and `disabled` creates the destination paused. Defaults to `enabled`.
+	// `enabled` delivers events from the start. `disabled` creates the destination with deliveries stopped; events produced while disabled are not delivered later. Defaults to `enabled`.
 	Status *WebhookDestinationStatus `json:"status,omitempty"`
 	// HTTPS URL that receives the deliveries, without credentials or a fragment.
 	URL string `json:"url"`
 }
 
-type CreateWebhookDestinationResponse struct {
-	Destination   WebhookDestination `json:"destination"`
-	SigningSecret *string            `json:"signingSecret"`
+type CreateWebhookDestinationResponse struct{ photonapi.Union }
+
+// AsEnabledWebhookDestinationWithSecret decodes the value as EnabledWebhookDestinationWithSecret.
+func (u CreateWebhookDestinationResponse) AsEnabledWebhookDestinationWithSecret() (EnabledWebhookDestinationWithSecret, error) {
+	return photonapi.UnionAs[EnabledWebhookDestinationWithSecret](u.Union)
+}
+
+// AsDisabledWebhookDestinationWithSecret decodes the value as DisabledWebhookDestinationWithSecret.
+func (u CreateWebhookDestinationResponse) AsDisabledWebhookDestinationWithSecret() (DisabledWebhookDestinationWithSecret, error) {
+	return photonapi.UnionAs[DisabledWebhookDestinationWithSecret](u.Union)
 }
 
 type CreateWhatsappSharedLineAssignmentRequest struct {
@@ -2167,24 +2205,65 @@ type DeliveryPartiallyConfirmedAcceptance struct {
 	Message             string               `json:"message"`
 }
 
-type DeprecatedWebhookApiVersion struct {
-	Retirement WebhookApiVersionRetirement `json:"retirement"`
-	Selectable bool                        `json:"selectable"`
-	Status     string                      `json:"status"`
-	Successor  *string                     `json:"successor"`
-	Version    string                      `json:"version"`
+type DeveloperOtelExportContentMode string
+
+const (
+	DeveloperOtelExportContentModeMetadataOnly DeveloperOtelExportContentMode = "metadata_only"
+	DeveloperOtelExportContentModeContent      DeveloperOtelExportContentMode = "content"
+)
+
+type DeveloperOtelExportDestination struct {
+	// Configured redaction mode. Known values are metadata_only and content; clients must tolerate additional modes.
+	ContentMode string `json:"contentMode"`
+	// Timestamp when the export destination was created.
+	CreatedAt photonapi.Timestamp `json:"createdAt"`
+	// Whether trace export is enabled for this destination. Defaults to true on create; setting enabled to true on a paused or exporter-disabled destination resets health to active.
+	Enabled bool `json:"enabled"`
+	// Absolute HTTPS OTLP base URL on port 443 or 4318 without userinfo, query, fragment, or blocked IP address. A write accepts an IP address host only if it is a public IPv4 address.
+	Endpoint string `json:"endpoint"`
+	// Opaque strong entity-tag, identical to the item response's ETag header.
+	Etag string `json:"etag"`
+	// Sorted lowercase names of configured export request headers. Header values are never returned.
+	HeaderNames []string                             `json:"headerNames"`
+	Health      DeveloperOtelExportDestinationHealth `json:"health"`
+	// Unique identifier of the export destination.
+	ID string `json:"id"`
+	// Display name of the export destination, 1 to 64 Unicode code points without control characters, unique within the project.
+	Name string `json:"name"`
+	// Project that owns the export destination.
+	ProjectID string `json:"projectId"`
+	// Timestamp when the export destination was last updated.
+	UpdatedAt photonapi.Timestamp `json:"updatedAt"`
 }
 
-type DeprecatedWebhookEventCatalog struct {
-	APIVersion        string                      `json:"apiVersion"`
-	ContractNamespace string                      `json:"contractNamespace"`
-	Events            []WebhookEventType          `json:"events"`
-	PackageVersion    string                      `json:"packageVersion"`
-	Retirement        WebhookApiVersionRetirement `json:"retirement"`
-	Selectable        bool                        `json:"selectable"`
-	Status            string                      `json:"status"`
-	Successor         *string                     `json:"successor"`
+// Delivery health state recorded by the trace exporter.
+type DeveloperOtelExportDestinationHealth struct {
+	DisabledAt     *photonapi.Timestamp `json:"disabledAt"`
+	DisabledReason *string              `json:"disabledReason"`
+	// Number of consecutive failed export batches since the last success or config reset.
+	FailedBatches int64                `json:"failedBatches"`
+	FailingSince  *photonapi.Timestamp `json:"failingSince"`
+	LastStatus    *int64               `json:"lastStatus"`
+	LastSuccessAt *photonapi.Timestamp `json:"lastSuccessAt"`
+	// Current delivery health state: active, failing, or disabled. Clients must tolerate additional states.
+	Status DeveloperOtelExportHealthStatus `json:"status"`
 }
+
+type DeveloperOtelExportDestinationList struct {
+	// Export destinations configured for the project.
+	Destinations []DeveloperOtelExportDestination `json:"destinations"`
+}
+
+type DeveloperOtelExportDestinationTestResult struct {
+	// Milliseconds spent loading the destination, opening its headers, and attempting delivery.
+	DurationMs int64   `json:"durationMs"`
+	Failure    *string `json:"failure"`
+	StatusCode *int64  `json:"statusCode"`
+	// Whether the destination confirmed acceptance of the span.
+	Success bool `json:"success"`
+}
+
+type DeveloperOtelExportHealthStatus string
 
 type DeviceAuthorizeResponse struct {
 	// Opaque device code to exchange at POST /v1/auth/device/token while waiting for the user to authorize.
@@ -2247,6 +2326,37 @@ type DisableOrganizationSsoRequest struct {
 	Domains []string `json:"domains,omitempty"`
 	// The configuration's version from your last read. If the configuration has changed since, the request fails with 409 ORGANIZATION_SSO_CONFLICT; read it again and retry.
 	ExpectedVersion string `json:"expectedVersion"`
+}
+
+type DisabledWebhookDestination struct {
+	APIVersion     string                           `json:"apiVersion"`
+	CreatedAt      photonapi.Timestamp              `json:"createdAt"`
+	DeletedAt      *photonapi.Timestamp             `json:"deletedAt"`
+	Description    *string                          `json:"description"`
+	DisabledReason WebhookDestinationDisabledReason `json:"disabledReason"`
+	EnabledEvents  WebhookEventSelection            `json:"enabledEvents"`
+	ID             string                           `json:"id"`
+	Name           string                           `json:"name"`
+	ProjectID      string                           `json:"projectId"`
+	Status         string                           `json:"status"`
+	UpdatedAt      photonapi.Timestamp              `json:"updatedAt"`
+	URL            string                           `json:"url"`
+}
+
+type DisabledWebhookDestinationWithSecret struct {
+	APIVersion     string                           `json:"apiVersion"`
+	CreatedAt      photonapi.Timestamp              `json:"createdAt"`
+	DeletedAt      *photonapi.Timestamp             `json:"deletedAt"`
+	Description    *string                          `json:"description"`
+	DisabledReason WebhookDestinationDisabledReason `json:"disabledReason"`
+	EnabledEvents  WebhookEventSelection            `json:"enabledEvents"`
+	ID             string                           `json:"id"`
+	Name           string                           `json:"name"`
+	ProjectID      string                           `json:"projectId"`
+	SigningSecret  *string                          `json:"signingSecret"`
+	Status         string                           `json:"status"`
+	UpdatedAt      photonapi.Timestamp              `json:"updatedAt"`
+	URL            string                           `json:"url"`
 }
 
 type DispatchedEmailMessage struct {
@@ -2709,6 +2819,129 @@ func (u EmailGroupContentPart) AsProfileContent() (ProfileContent, error) {
 	return photonapi.UnionAs[ProfileContent](u.Union)
 }
 
+type EmailInboxOperation struct{ photonapi.Union }
+
+// AsEmailInboxOperationPending decodes the value as EmailInboxOperationPending.
+func (u EmailInboxOperation) AsEmailInboxOperationPending() (EmailInboxOperationPending, error) {
+	return photonapi.UnionAs[EmailInboxOperationPending](u.Union)
+}
+
+// AsEmailInboxOperationSucceeded decodes the value as EmailInboxOperationSucceeded.
+func (u EmailInboxOperation) AsEmailInboxOperationSucceeded() (EmailInboxOperationSucceeded, error) {
+	return photonapi.UnionAs[EmailInboxOperationSucceeded](u.Union)
+}
+
+// AsEmailInboxOperationFailed decodes the value as EmailInboxOperationFailed.
+func (u EmailInboxOperation) AsEmailInboxOperationFailed() (EmailInboxOperationFailed, error) {
+	return photonapi.UnionAs[EmailInboxOperationFailed](u.Union)
+}
+
+// AsEmailInboxOperationCancelled decodes the value as EmailInboxOperationCancelled.
+func (u EmailInboxOperation) AsEmailInboxOperationCancelled() (EmailInboxOperationCancelled, error) {
+	return photonapi.UnionAs[EmailInboxOperationCancelled](u.Union)
+}
+
+type EmailInboxOperationCancelled struct {
+	CompletedAt photonapi.Timestamp     `json:"completedAt"`
+	CreatedAt   photonapi.Timestamp     `json:"createdAt"`
+	Error       any                     `json:"error"`
+	ID          string                  `json:"id"`
+	Response    any                     `json:"response"`
+	Status      string                  `json:"status"`
+	Type        EmailInboxOperationType `json:"type"`
+	UpdatedAt   photonapi.Timestamp     `json:"updatedAt"`
+}
+
+type EmailInboxOperationError struct{ photonapi.Union }
+
+// AsEmailInboxProvisionFailedProblem decodes the value as EmailInboxProvisionFailedProblem.
+func (u EmailInboxOperationError) AsEmailInboxProvisionFailedProblem() (EmailInboxProvisionFailedProblem, error) {
+	return photonapi.UnionAs[EmailInboxProvisionFailedProblem](u.Union)
+}
+
+// AsEmailInboxReleaseFailedProblem decodes the value as EmailInboxReleaseFailedProblem.
+func (u EmailInboxOperationError) AsEmailInboxReleaseFailedProblem() (EmailInboxReleaseFailedProblem, error) {
+	return photonapi.UnionAs[EmailInboxReleaseFailedProblem](u.Union)
+}
+
+// AsProblemDetails decodes the value as ProblemDetails.
+func (u EmailInboxOperationError) AsProblemDetails() (ProblemDetails, error) {
+	return photonapi.UnionAs[ProblemDetails](u.Union)
+}
+
+type EmailInboxOperationFailed struct {
+	CompletedAt photonapi.Timestamp      `json:"completedAt"`
+	CreatedAt   photonapi.Timestamp      `json:"createdAt"`
+	Error       EmailInboxOperationError `json:"error"`
+	ID          string                   `json:"id"`
+	Response    any                      `json:"response"`
+	Status      string                   `json:"status"`
+	Type        EmailInboxOperationType  `json:"type"`
+	UpdatedAt   photonapi.Timestamp      `json:"updatedAt"`
+}
+
+type EmailInboxOperationPending struct {
+	CompletedAt any                              `json:"completedAt"`
+	CreatedAt   photonapi.Timestamp              `json:"createdAt"`
+	Error       any                              `json:"error"`
+	ID          string                           `json:"id"`
+	Response    any                              `json:"response"`
+	Status      EmailInboxOperationPendingStatus `json:"status"`
+	Type        EmailInboxOperationType          `json:"type"`
+	UpdatedAt   photonapi.Timestamp              `json:"updatedAt"`
+}
+
+type EmailInboxOperationPendingStatus string
+
+const (
+	EmailInboxOperationPendingStatusPending EmailInboxOperationPendingStatus = "pending"
+	EmailInboxOperationPendingStatusRunning EmailInboxOperationPendingStatus = "running"
+)
+
+type EmailInboxOperationResult struct {
+	ResourceID string `json:"resourceId"`
+}
+
+type EmailInboxOperationSucceeded struct {
+	CompletedAt photonapi.Timestamp        `json:"completedAt"`
+	CreatedAt   photonapi.Timestamp        `json:"createdAt"`
+	Error       any                        `json:"error"`
+	ID          string                     `json:"id"`
+	Response    *EmailInboxOperationResult `json:"response"`
+	Status      string                     `json:"status"`
+	Type        EmailInboxOperationType    `json:"type"`
+	UpdatedAt   photonapi.Timestamp        `json:"updatedAt"`
+}
+
+type EmailInboxOperationType string
+
+const (
+	EmailInboxOperationTypeResourceProvision EmailInboxOperationType = "resource.provision"
+	EmailInboxOperationTypeResourceRelease   EmailInboxOperationType = "resource.release"
+)
+
+type EmailInboxProvisionFailedProblem struct {
+	Code        string             `json:"code"`
+	Detail      *string            `json:"detail,omitempty"`
+	Instance    *string            `json:"instance,omitempty"`
+	Remediation ProblemRemediation `json:"remediation"`
+	RequestID   *string            `json:"requestId,omitempty"`
+	Status      float64            `json:"status"`
+	Title       string             `json:"title"`
+	Type        string             `json:"type"`
+}
+
+type EmailInboxReleaseFailedProblem struct {
+	Code        string             `json:"code"`
+	Detail      *string            `json:"detail,omitempty"`
+	Instance    *string            `json:"instance,omitempty"`
+	Remediation ProblemRemediation `json:"remediation"`
+	RequestID   *string            `json:"requestId,omitempty"`
+	Status      float64            `json:"status"`
+	Title       string             `json:"title"`
+	Type        string             `json:"type"`
+}
+
 type EmailMailbox struct {
 	Address EmailMailboxAddress `json:"address"`
 	// The captured display name, when known.
@@ -2871,6 +3104,11 @@ type EmailOrganizationSendingPolicy struct {
 	UpdatedAt           photonapi.Timestamp            `json:"updatedAt"`
 }
 
+type EmailPlatform struct {
+	// The hosted domains this project can create Inboxes on: the values POST .../platforms/email/inboxes accepts as domain. Empty when Inboxes are not offered here.
+	InboxDomains []string `json:"inboxDomains"`
+}
+
 type EmailRecipientComplaints struct {
 	// Complaint reports attributed to this recipient.
 	Count        int64              `json:"count"`
@@ -3000,6 +3238,133 @@ type EmailRecommendationsCoverage struct {
 	SendingSetup    EmailSendingSetupCoverage `json:"sendingSetup"`
 }
 
+type EmailReputation struct {
+	Availability EmailReputationAvailability `json:"availability"`
+	Evaluation   EmailReputationEvaluation   `json:"evaluation"`
+	// The rules behind `evaluation`. Empty for `none`.
+	Findings  []EmailReputationFinding `json:"findings"`
+	Pause     *EmailReputationPause    `json:"pause"`
+	ProjectID string                   `json:"projectId"`
+	ReadAt    photonapi.Timestamp      `json:"readAt"`
+	// The window thresholds that apply to this Project. The `complaint_rate` pause applies only after the Project completes sending review.
+	Thresholds []EmailReputationThreshold `json:"thresholds"`
+	// The `day` window, then the `week` window. Empty for `no_data`.
+	Windows []EmailReputationWindow `json:"windows"`
+}
+
+// `warn` warns about sending reputation; `pause` pauses sending.
+type EmailReputationAction string
+
+const (
+	EmailReputationActionWarn  EmailReputationAction = "warn"
+	EmailReputationActionPause EmailReputationAction = "pause"
+)
+
+// `no_data` when the Project has no Email sending set up yet; then `windows`, `thresholds` and `findings` are empty, `evaluation` is `none` and `pause` is null.
+type EmailReputationAvailability string
+
+const (
+	EmailReputationAvailabilityAvailable EmailReputationAvailability = "available"
+	EmailReputationAvailabilityNoData    EmailReputationAvailability = "no_data"
+)
+
+// The reputation rules' verdict on the current windows. A verdict is not an action: whether sending is paused is `pause`.
+type EmailReputationEvaluation string
+
+const (
+	EmailReputationEvaluationNone  EmailReputationEvaluation = "none"
+	EmailReputationEvaluationWarn  EmailReputationEvaluation = "warn"
+	EmailReputationEvaluationPause EmailReputationEvaluation = "pause"
+)
+
+type EmailReputationFinding struct {
+	Action EmailReputationAction      `json:"action"`
+	Period *EmailReputationPeriod     `json:"period"`
+	Rule   EmailReputationFindingRule `json:"rule"`
+}
+
+// `hard_bounce_rate` and `complaint_rate`: a window's rate reached its threshold. `new_sender_complaint`: a recipient reported spam before the Project completed sending review. `complaint_reported`: a recipient reported spam.
+type EmailReputationFindingRule string
+
+const (
+	EmailReputationFindingRuleHardBounceRate     EmailReputationFindingRule = "hard_bounce_rate"
+	EmailReputationFindingRuleComplaintRate      EmailReputationFindingRule = "complaint_rate"
+	EmailReputationFindingRuleNewSenderComplaint EmailReputationFindingRule = "new_sender_complaint"
+	EmailReputationFindingRuleComplaintReported  EmailReputationFindingRule = "complaint_reported"
+)
+
+// Deliveries the provider accepted after `start` and up to `end`, which is `readAt`.
+type EmailReputationInterval struct {
+	End   photonapi.Timestamp `json:"end"`
+	Start photonapi.Timestamp `json:"start"`
+}
+
+type EmailReputationPause struct {
+	// The rules that paused sending. Empty when the pause predates recorded causes.
+	Findings []EmailReputationFinding `json:"findings"`
+	PausedAt *photonapi.Timestamp     `json:"pausedAt"`
+}
+
+// `day` for the last 24 hours, `week` for the last 7 days.
+type EmailReputationPeriod string
+
+const (
+	EmailReputationPeriodDay  EmailReputationPeriod = "day"
+	EmailReputationPeriodWeek EmailReputationPeriod = "week"
+)
+
+type EmailReputationRuleEvaluation struct {
+	Action               EmailReputationAction `json:"action"`
+	EvaluatedRateDecimal *string               `json:"evaluatedRateDecimal"`
+	// Whether the window has at least `minimumDistinctHardBouncedRecipients` distinct hard-bounced recipients, so the rule can act.
+	MinimumDistinctHardBouncedRecipientsMet bool                         `json:"minimumDistinctHardBouncedRecipientsMet"`
+	Rule                                    EmailReputationThresholdRule `json:"rule"`
+}
+
+type EmailReputationThreshold struct {
+	Action EmailReputationAction `json:"action"`
+	// The fewest distinct hard-bounced recipients the window needs before the rule acts. 0 when there is no minimum.
+	MinimumDistinctHardBouncedRecipients int64 `json:"minimumDistinctHardBouncedRecipients"`
+	// The threshold as a percentage decimal string, for example `4` for 4%.
+	RateDecimal string                       `json:"rateDecimal"`
+	Rule        EmailReputationThresholdRule `json:"rule"`
+}
+
+// `hard_bounce_rate`: hard bounces per accepted delivery. `complaint_rate`: spam complaint reports per accepted delivery.
+type EmailReputationThresholdRule string
+
+const (
+	EmailReputationThresholdRuleHardBounceRate EmailReputationThresholdRule = "hard_bounce_rate"
+	EmailReputationThresholdRuleComplaintRate  EmailReputationThresholdRule = "complaint_rate"
+)
+
+type EmailReputationWindow struct {
+	// Recipient deliveries the provider accepted in the window: the denominator of both rates.
+	AcceptedDeliveries   int64   `json:"acceptedDeliveries"`
+	ComplaintRateDecimal *string `json:"complaintRateDecimal"`
+	// Spam complaint reports.
+	ComplaintReports int64 `json:"complaintReports"`
+	// Distinct recipients among the hard bounces.
+	DistinctHardBouncedRecipients int64   `json:"distinctHardBouncedRecipients"`
+	HardBounceRateDecimal         *string `json:"hardBounceRateDecimal"`
+	// Accepted deliveries that hard-bounced.
+	HardBouncedDeliveries int64                   `json:"hardBouncedDeliveries"`
+	Interval              EmailReputationInterval `json:"interval"`
+	Period                EmailReputationPeriod   `json:"period"`
+	// Each entry of `thresholds`, in the same order, as the policy evaluated it on this window.
+	RuleEvaluations []EmailReputationRuleEvaluation `json:"ruleEvaluations"`
+	Status          EmailReputationWindowStatus     `json:"status"`
+}
+
+// `sufficient`: the window's data is complete. `insufficient`: the window's data may be incomplete, so the counts and rates may change. `no_deliveries`: nothing was accepted, so there is no rate.
+type EmailReputationWindowStatus string
+
+const (
+	EmailReputationWindowStatusSufficient   EmailReputationWindowStatus = "sufficient"
+	EmailReputationWindowStatusInsufficient EmailReputationWindowStatus = "insufficient"
+	EmailReputationWindowStatusNoDeliveries EmailReputationWindowStatus = "no_deliveries"
+)
+
 type EmailSendingPolicies struct {
 	Organization EmailOrganizationSendingPolicy `json:"organization"`
 	Project      EmailSendingPolicy             `json:"project"`
@@ -3098,6 +3463,35 @@ type EmailUserSnapshot struct {
 	Metadata  ResourceMetadata `json:"metadata"`
 	Platform  string           `json:"platform"`
 	ProjectID ProjectId        `json:"projectId"`
+}
+
+type EnabledWebhookDestination struct {
+	APIVersion    string                `json:"apiVersion"`
+	CreatedAt     photonapi.Timestamp   `json:"createdAt"`
+	DeletedAt     *photonapi.Timestamp  `json:"deletedAt"`
+	Description   *string               `json:"description"`
+	EnabledEvents WebhookEventSelection `json:"enabledEvents"`
+	ID            string                `json:"id"`
+	Name          string                `json:"name"`
+	ProjectID     string                `json:"projectId"`
+	Status        string                `json:"status"`
+	UpdatedAt     photonapi.Timestamp   `json:"updatedAt"`
+	URL           string                `json:"url"`
+}
+
+type EnabledWebhookDestinationWithSecret struct {
+	APIVersion    string                `json:"apiVersion"`
+	CreatedAt     photonapi.Timestamp   `json:"createdAt"`
+	DeletedAt     *photonapi.Timestamp  `json:"deletedAt"`
+	Description   *string               `json:"description"`
+	EnabledEvents WebhookEventSelection `json:"enabledEvents"`
+	ID            string                `json:"id"`
+	Name          string                `json:"name"`
+	ProjectID     string                `json:"projectId"`
+	SigningSecret *string               `json:"signingSecret"`
+	Status        string                `json:"status"`
+	UpdatedAt     photonapi.Timestamp   `json:"updatedAt"`
+	URL           string                `json:"url"`
 }
 
 type EnterprisePlanRequiredProblem struct {
@@ -4345,6 +4739,7 @@ type ListResourcesType string
 const (
 	ListResourcesTypeCosmosLine     ListResourcesType = "cosmos_line"
 	ListResourcesTypeEmailDomain    ListResourcesType = "email_domain"
+	ListResourcesTypeEmailInbox     ListResourcesType = "email_inbox"
 	ListResourcesTypeTelegramBot    ListResourcesType = "telegram_bot"
 	ListResourcesTypeVoipLine       ListResourcesType = "voip_line"
 	ListResourcesTypeWhatsappSender ListResourcesType = "whatsapp_sender"
@@ -4479,7 +4874,6 @@ const (
 type ListWebhookApiVersionsResponse struct {
 	APIVersions       []WebhookApiVersion `json:"apiVersions"`
 	ContractNamespace string              `json:"contractNamespace"`
-	PackageVersion    string              `json:"packageVersion"`
 }
 
 type ListWebhookEgressAddressesResponse struct {
@@ -4494,9 +4888,9 @@ func (u ListWebhookEventTypesResponse) AsSelectableWebhookEventCatalog() (Select
 	return photonapi.UnionAs[SelectableWebhookEventCatalog](u.Union)
 }
 
-// AsDeprecatedWebhookEventCatalog decodes the value as DeprecatedWebhookEventCatalog.
-func (u ListWebhookEventTypesResponse) AsDeprecatedWebhookEventCatalog() (DeprecatedWebhookEventCatalog, error) {
-	return photonapi.UnionAs[DeprecatedWebhookEventCatalog](u.Union)
+// AsRetiredWebhookEventCatalog decodes the value as RetiredWebhookEventCatalog.
+func (u ListWebhookEventTypesResponse) AsRetiredWebhookEventCatalog() (RetiredWebhookEventCatalog, error) {
+	return photonapi.UnionAs[RetiredWebhookEventCatalog](u.Union)
 }
 
 type ListWhatsappAccountPhoneNumbersResponse struct {
@@ -4504,6 +4898,15 @@ type ListWhatsappAccountPhoneNumbersResponse struct {
 	NextPageToken *string                      `json:"nextPageToken,omitempty"`
 	PhoneNumbers  []WhatsappAccountPhoneNumber `json:"phoneNumbers"`
 	WabaID        string                       `json:"wabaId"`
+}
+
+type LocationCoordinates struct {
+	// Horizontal accuracy radius in meters.
+	AccuracyMeters float64 `json:"accuracyMeters"`
+	// WGS 84 latitude in decimal degrees.
+	Latitude float64 `json:"latitude"`
+	// WGS 84 longitude in decimal degrees.
+	Longitude float64 `json:"longitude"`
 }
 
 type LocationRequestContent struct {
@@ -4992,7 +5395,7 @@ type OAuthScope struct {
 type Operation struct {
 	Cancellable  bool                 `json:"cancellable"`
 	CreatedAt    photonapi.Timestamp  `json:"createdAt"`
-	Detail       map[string]any       `json:"detail,omitempty"`
+	Detail       map[string]any       `json:"detail,omitzero"`
 	EndedAt      *photonapi.Timestamp `json:"endedAt,omitempty"`
 	Error        *OperationError      `json:"error,omitempty"`
 	OperationID  string               `json:"operationId"`
@@ -5309,6 +5712,8 @@ type OrganizationBillingPaymentMethod struct {
 	// True when a card is saved for the organization: its default payment method, or else the first one attached to it.
 	CardOnFile    bool                  `json:"cardOnFile"`
 	PaymentMethod *BillingPaymentMethod `json:"paymentMethod"`
+	// True when the payer has no card and pays with a shared payment token granted by a connected platform.
+	SharedPaymentTokenOnFile bool `json:"sharedPaymentTokenOnFile"`
 }
 
 type OrganizationBillingPeriod struct {
@@ -5693,6 +6098,18 @@ type PhoneCarrier struct {
 	MobileNetworkCode *string `json:"mobileNetworkCode,omitempty"`
 	Name              *string `json:"name,omitempty"`
 	NormalizedName    *string `json:"normalizedName,omitempty"`
+}
+
+type PingWebhookDestinationResponse struct{ photonapi.Union }
+
+// AsAnsweredWebhookPing decodes the value as AnsweredWebhookPing.
+func (u PingWebhookDestinationResponse) AsAnsweredWebhookPing() (AnsweredWebhookPing, error) {
+	return photonapi.UnionAs[AnsweredWebhookPing](u.Union)
+}
+
+// AsUnansweredWebhookPing decodes the value as UnansweredWebhookPing.
+func (u PingWebhookDestinationResponse) AsUnansweredWebhookPing() (UnansweredWebhookPing, error) {
+	return photonapi.UnionAs[UnansweredWebhookPing](u.Union)
 }
 
 type Platform string
@@ -6096,8 +6513,9 @@ type ReceivedEmailMessage struct {
 }
 
 type ReceivedImessageMessage struct {
-	AddressedTo *UserSnapshot          `json:"addressedTo,omitempty"`
-	Content     ImessageMessageContent `json:"content"`
+	AddressedTo *UserSnapshot `json:"addressedTo,omitempty"`
+	// Inbound stickers are discarded, not delivered as sticker Messages.
+	Content ImessageMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       photonapi.Timestamp       `json:"createdAt"`
 	DeletedAt       *photonapi.Timestamp      `json:"deletedAt"`
@@ -6287,14 +6705,6 @@ type RemoveOrganizationMemberResponse struct {
 	Version        string                      `json:"version"`
 }
 
-type ReplaceVoiceProfileInboundRequest struct {
-	Credentials *SipInboundCredentialsWithPassword `json:"credentials"`
-	// The SIP URI Photon delivers inbound calls to, such as `sips:agent@sip.example.com:5061`. `sips:` means TLS. `sip:` means UDP unless it adds `;transport=tcp` or `;transport=tls`. The host must be a public DNS name or IPv4 address.
-	DestinationURI string `json:"destinationUri"`
-	// The profile's current `version`. Refused if the profile has changed since.
-	ExpectedVersion int64 `json:"expectedVersion"`
-}
-
 type RequiresActionBillingOperation struct {
 	CompletedAt any `json:"completedAt"`
 	// RFC 3339 date-time timestamp.
@@ -6330,7 +6740,7 @@ type ResendOrganizationInvitationResponse struct {
 type Resource struct {
 	Abilities []string            `json:"abilities"`
 	CreatedAt photonapi.Timestamp `json:"createdAt"`
-	// Per-type public detail. Only voip_line includes activationState: activating or active. Every voip_line includes it; without an owner-matched saved record it defaults to active. This includes imported, legacy and unallocated numbers. This is not provider-confirmed readiness; elapsed time alone never changes saved activation. A retired number retains its saved activation state.
+	// Per-type public detail. email_inbox contains address (string). To send from the Inbox, create or get the email User for its address and use that User ID as senderId. Only voip_line includes activationState: activating or active. Every voip_line includes it; without an owner-matched saved record it defaults to active. This includes imported, legacy and unallocated numbers. This is not provider-confirmed readiness; elapsed time alone never changes saved activation. A retired number retains its saved activation state.
 	Detail    map[string]any       `json:"detail"`
 	ID        string               `json:"id"`
 	ProjectID string               `json:"projectId"`
@@ -6387,6 +6797,24 @@ func (u ResubmitTenDlcCampaignResponse) AsTenDlcCampaignPending() (TenDlcCampaig
 // AsTenDlcCampaign decodes the value as TenDlcCampaign.
 func (u ResubmitTenDlcCampaignResponse) AsTenDlcCampaign() (TenDlcCampaign, error) {
 	return photonapi.UnionAs[TenDlcCampaign](u.Union)
+}
+
+type RetiredWebhookApiVersion struct {
+	APIVersion string                      `json:"apiVersion"`
+	Retirement WebhookApiVersionRetirement `json:"retirement"`
+	Selectable bool                        `json:"selectable"`
+	Status     string                      `json:"status"`
+	Successor  *string                     `json:"successor"`
+}
+
+type RetiredWebhookEventCatalog struct {
+	APIVersion        string                      `json:"apiVersion"`
+	ContractNamespace string                      `json:"contractNamespace"`
+	Events            []WebhookEventType          `json:"events"`
+	Retirement        WebhookApiVersionRetirement `json:"retirement"`
+	Selectable        bool                        `json:"selectable"`
+	Status            string                      `json:"status"`
+	Successor         *string                     `json:"successor"`
 }
 
 type RetryWebhookDeliveryRequest struct {
@@ -6488,14 +6916,14 @@ type RotateWebhookSigningSecretResponse struct {
 }
 
 type SelectableWebhookApiVersion struct {
+	APIVersion string                            `json:"apiVersion"`
 	Retirement *WebhookApiVersionRetirement      `json:"retirement"`
 	Selectable bool                              `json:"selectable"`
 	Status     SelectableWebhookApiVersionStatus `json:"status"`
 	Successor  *string                           `json:"successor"`
-	Version    string                            `json:"version"`
 }
 
-// Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
+// Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; it changes only in backward-compatible, additive ways. `maintain`: still selectable and frozen, superseded by `successor`.
 type SelectableWebhookApiVersionStatus string
 
 const (
@@ -6508,7 +6936,6 @@ type SelectableWebhookEventCatalog struct {
 	APIVersion        string                            `json:"apiVersion"`
 	ContractNamespace string                            `json:"contractNamespace"`
 	Events            []WebhookEventType                `json:"events"`
-	PackageVersion    string                            `json:"packageVersion"`
 	Retirement        *WebhookApiVersionRetirement      `json:"retirement"`
 	Selectable        bool                              `json:"selectable"`
 	Status            SelectableWebhookApiVersionStatus `json:"status"`
@@ -6718,11 +7145,11 @@ type SendMessageReadContent struct {
 }
 
 type SendMessageRequest struct {
-	// What to send, selected by type: text, an attachment, voice, a poll, a reaction, typing, profile share, or a group of parts. Each platform accepts a different set of types.
+	// What to send. The Space's platform determines which types and combinations it accepts.
 	Content SendContent `json:"content"`
 	// Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
 	Email *SendEmailOptions `json:"email,omitempty"`
-	// An earlier Message in the same Space that this one replies to or reacts to. For email, it selects the Message to reply to.
+	// An earlier Message in this Space. Required for a reaction or an individual read receipt. Only supported platforms accept a parent for an ordinary reply.
 	ParentMessageID *string `json:"parentMessageId,omitempty"`
 	// User that sends the Message: one of the Project's Agents, and a participant in the Space.
 	SenderID string `json:"senderId"`
@@ -6733,11 +7160,14 @@ type SendMessageRequest struct {
 }
 
 type SendPollContent struct {
-	Options       []PollOption       `json:"options"`
+	Options       []SendPollOption   `json:"options"`
 	Question      *string            `json:"question,omitempty"`
 	SelectionMode *PollSelectionMode `json:"selectionMode,omitempty"`
 	Type          string             `json:"type"`
-	Votes         []PollVotes        `json:"votes,omitempty"`
+}
+
+type SendPollOption struct {
+	Text string `json:"text"`
 }
 
 type SendPollVoteContent struct {
@@ -7510,6 +7940,19 @@ type SpaceCount struct {
 
 type SpaceId string
 
+type SpaceLocation struct {
+	Address     *string              `json:"address"`
+	Coordinates *LocationCoordinates `json:"coordinates"`
+	LocatedAt   *photonapi.Timestamp `json:"locatedAt"`
+	// ID of the Space participant sharing this location.
+	UserID string `json:"userId"`
+}
+
+type SpaceLocations struct {
+	// Space participants currently sharing their location with the querying line.
+	Items []SpaceLocation `json:"items"`
+}
+
 type SpaceOrderBy string
 
 const (
@@ -8221,6 +8664,13 @@ type TypingContent struct {
 	Type     string           `json:"type"`
 }
 
+type UnansweredWebhookPing struct {
+	// ID of the webhook.ping event that was sent, also sent as its webhook-id header.
+	EventID string            `json:"eventId"`
+	Outcome string            `json:"outcome"`
+	Reason  WebhookPingReason `json:"reason"`
+}
+
 type UnavailableProjectSlug struct {
 	Available bool                         `json:"available"`
 	Reason    UnavailableProjectSlugReason `json:"reason"`
@@ -8326,6 +8776,28 @@ type UpdateAgentProfileRequest struct {
 	LastName  photonapi.Nullable[string] `json:"lastName,omitzero"`
 }
 
+type UpdateContent struct{ photonapi.Union }
+
+// AsSendTextContent decodes the value as SendTextContent.
+func (u UpdateContent) AsSendTextContent() (SendTextContent, error) {
+	return photonapi.UnionAs[SendTextContent](u.Union)
+}
+
+// AsSendAppContent decodes the value as SendAppContent.
+func (u UpdateContent) AsSendAppContent() (SendAppContent, error) {
+	return photonapi.UnionAs[SendAppContent](u.Union)
+}
+
+// AsUpdatePollContent decodes the value as UpdatePollContent.
+func (u UpdateContent) AsUpdatePollContent() (UpdatePollContent, error) {
+	return photonapi.UnionAs[UpdatePollContent](u.Union)
+}
+
+// AsSendPollVoteContent decodes the value as SendPollVoteContent.
+func (u UpdateContent) AsSendPollVoteContent() (SendPollVoteContent, error) {
+	return photonapi.UnionAs[SendPollVoteContent](u.Union)
+}
+
 type UpdateDefaultVoiceProfileRequest struct {
 	// The profile's current `version`. Refused if the profile has changed since.
 	ExpectedVersion int64 `json:"expectedVersion"`
@@ -8333,6 +8805,24 @@ type UpdateDefaultVoiceProfileRequest struct {
 	MediaEncryption *VoiceProfileMediaEncryption `json:"mediaEncryption,omitempty"`
 	// The signaling protocol. Only `sip` is supported. Omit it to keep the current value.
 	Protocol *string `json:"protocol,omitempty"`
+}
+
+type UpdateDeveloperOtelExportDestinationRequest struct {
+	// Controls which span attributes are forwarded. metadata_only removes http.request.body.content, http.response.body.content, messaging.message.body.content, http.request.header.*, http.response.header.*, url.full, url.path, url.query, url.fragment, http.url, http.target, exception.message, exception.stacktrace, sender, and linePhoneNumber from spans, span events, and span links, and clears the span status message. All other attributes, including custom, resource, and scope attributes and exception.type, pass through unchanged. content forwards spans unchanged when available. Omit to keep the current mode.
+	ContentMode *DeveloperOtelExportContentMode `json:"contentMode,omitempty"`
+	// Whether trace export is enabled for this destination. Defaults to true on create; setting enabled to true on a paused or exporter-disabled destination resets health to active.
+	Enabled *bool `json:"enabled,omitempty"`
+	// Absolute HTTPS OTLP base URL on port 443 or 4318 without userinfo, query, fragment, or blocked IP address. A write accepts an IP address host only if it is a public IPv4 address.
+	Endpoint *string `json:"endpoint,omitempty"`
+	// Write-only HTTP headers sent with OTLP export requests. Header names are lowercased, unique, non-reserved tokens, at most 16 headers and 8 KiB total. Values are never returned. Replaces the entire header set; {} removes every header. Omit to keep the stored headers. Required when the endpoint moves to another origin while headers are stored.
+	Headers map[string]string `json:"headers,omitzero"`
+	// Display name of the export destination, 1 to 64 Unicode code points without control characters, unique within the project.
+	Name *string `json:"name,omitempty"`
+}
+
+type UpdateMessageRequest struct {
+	// Updated content for an eligible outbound Message, or for a received collaborative Message (such as a poll) on platforms that support it. Required at runtime.
+	Content *UpdateContent `json:"content,omitempty"`
 }
 
 type UpdateOAuthGrantRequest struct {
@@ -8427,6 +8917,13 @@ type UpdateOrganizationSsoPolicyRequest struct {
 	ExpectedVersion string `json:"expectedVersion"`
 	// Whether people who sign in through the organization's SSO connection and have never been members join the organization as Viewers (just-in-time provisioning). Removed members aren't re-admitted this way, and existing members keep their roles.
 	SSOJitEnabled bool `json:"ssoJitEnabled"`
+}
+
+type UpdatePollContent struct {
+	Options       []PollOption       `json:"options"`
+	Question      *string            `json:"question,omitempty"`
+	SelectionMode *PollSelectionMode `json:"selectionMode,omitempty"`
+	Type          string             `json:"type"`
 }
 
 type UpdateProjectApiKeyRequest struct {
@@ -8612,16 +9109,21 @@ type UpdateVoiceProfileRequest struct {
 }
 
 type UpdateWebhookDestinationRequest struct {
+	// New webhook API version, as a date such as `2026-07-01`. Accepted only when the destination is `disabled` before or after the request, otherwise refused with `409 WEBHOOK_DESTINATION_NOT_DISABLED`. Send it with `status: disabled` to stop deliveries and change the version in one request, or, on a disabled destination, with `status: enabled` to move it to a selectable version in place. The destination keeps its ID, URL and signing secret. The event selection must exist in the new version.
+	APIVersion  *string                    `json:"apiVersion,omitempty"`
 	Description photonapi.Nullable[string] `json:"description,omitzero"`
-	// New event selection, replacing the current one: up to 256 distinct types from the destination's API version, or `["*"]` alone for every event. Changing the selection is refused with `409 FAILED_PRECONDITION` while the API version is deprecated.
+	// New event selection, replacing the current one: up to 256 distinct types from the API version the destination has after the request, or `["*"]` alone for every event. Changing the selection is refused with `409 WEBHOOK_API_VERSION_RETIRED` while the destination's API version is retired, unless the request also moves it to a selectable `apiVersion`.
 	EnabledEvents *WebhookEventSelection `json:"enabledEvents,omitempty"`
 	// New display name, up to 256 characters.
 	Name *string `json:"name,omitempty"`
-	// `enabled` resumes deliveries and `disabled` pauses them.
+	// `disabled` stops deliveries; events produced while disabled are not delivered later. `enabled` delivers the events produced from then on. Enabling a destination whose API version is retired is refused with `409 WEBHOOK_API_VERSION_RETIRED` unless the request also moves it to a selectable `apiVersion`.
 	Status *WebhookDestinationStatus `json:"status,omitempty"`
 	// New HTTPS URL that receives the deliveries, without credentials or a fragment.
 	URL *string `json:"url,omitempty"`
 }
+
+// Exactly two parts: JSON with contentType, sizeBytes, and optional filename and metadata, followed by the file bytes. sizeBytes must match the file length.
+type UploadAttachmentRequest []byte
 
 type User struct{ photonapi.Union }
 
@@ -8666,6 +9168,17 @@ const (
 	UserLineTypeShared    UserLineType = "shared"
 	UserLineTypeDedicated UserLineType = "dedicated"
 )
+
+type UserLocation struct {
+	Address     *string              `json:"address"`
+	Coordinates *LocationCoordinates `json:"coordinates"`
+	LocatedAt   *photonapi.Timestamp `json:"locatedAt"`
+}
+
+type UserNotificationStatus struct {
+	// Whether notifications from the querying line are currently silenced for this User, such as when Focus or Do Not Disturb is active.
+	Silenced bool `json:"silenced"`
+}
 
 type UserPage struct {
 	// Unsupported platforms and records with unsupported data are omitted.
@@ -8870,9 +9383,20 @@ func (u WebhookApiVersion) AsSelectableWebhookApiVersion() (SelectableWebhookApi
 	return photonapi.UnionAs[SelectableWebhookApiVersion](u.Union)
 }
 
-// AsDeprecatedWebhookApiVersion decodes the value as DeprecatedWebhookApiVersion.
-func (u WebhookApiVersion) AsDeprecatedWebhookApiVersion() (DeprecatedWebhookApiVersion, error) {
-	return photonapi.UnionAs[DeprecatedWebhookApiVersion](u.Union)
+// AsRetiredWebhookApiVersion decodes the value as RetiredWebhookApiVersion.
+func (u WebhookApiVersion) AsRetiredWebhookApiVersion() (RetiredWebhookApiVersion, error) {
+	return photonapi.UnionAs[RetiredWebhookApiVersion](u.Union)
+}
+
+type WebhookApiVersionRetiredStop struct {
+	// GET this catalog to see the selectable webhook API dates.
+	APIVersionsURL string `json:"apiVersionsUrl"`
+	// The destination's `apiVersion` is the retired date. Change it to a supported date before or while enabling the destination.
+	Code string `json:"code"`
+	// Migration guide for the retired date, when available in the versions catalog.
+	MigrationGuide *string `json:"migrationGuide,omitempty"`
+	// Selectable dates from the webhook API versions catalog.
+	SupportedVersions []string `json:"supportedVersions"`
 }
 
 type WebhookApiVersionRetirement struct {
@@ -8880,18 +9404,41 @@ type WebhookApiVersionRetirement struct {
 	Reason         string `json:"reason"`
 }
 
-type WebhookDestination struct {
-	APIVersion    string                   `json:"apiVersion"`
-	CreatedAt     photonapi.Timestamp      `json:"createdAt"`
-	DeletedAt     *photonapi.Timestamp     `json:"deletedAt"`
-	Description   *string                  `json:"description"`
-	DestinationID string                   `json:"destinationId"`
-	EnabledEvents WebhookEventSelection    `json:"enabledEvents"`
-	Name          string                   `json:"name"`
-	ProjectID     string                   `json:"projectId"`
-	Status        WebhookDestinationStatus `json:"status"`
-	UpdatedAt     photonapi.Timestamp      `json:"updatedAt"`
-	URL           string                   `json:"url"`
+type WebhookDeliveryStop struct {
+	Code WebhookDeliveryStopCode `json:"code"`
+}
+
+// `turned_off`: disabled by the developer or before reasons were recorded. `delivery_failures`: deliveries kept failing. `receiver_gone`: the endpoint returned HTTP 410. Fix the endpoint if needed, then enable the destination.
+type WebhookDeliveryStopCode string
+
+const (
+	WebhookDeliveryStopCodeTurnedOff        WebhookDeliveryStopCode = "turned_off"
+	WebhookDeliveryStopCodeDeliveryFailures WebhookDeliveryStopCode = "delivery_failures"
+	WebhookDeliveryStopCodeReceiverGone     WebhookDeliveryStopCode = "receiver_gone"
+)
+
+type WebhookDestination struct{ photonapi.Union }
+
+// AsEnabledWebhookDestination decodes the value as EnabledWebhookDestination.
+func (u WebhookDestination) AsEnabledWebhookDestination() (EnabledWebhookDestination, error) {
+	return photonapi.UnionAs[EnabledWebhookDestination](u.Union)
+}
+
+// AsDisabledWebhookDestination decodes the value as DisabledWebhookDestination.
+func (u WebhookDestination) AsDisabledWebhookDestination() (DisabledWebhookDestination, error) {
+	return photonapi.UnionAs[DisabledWebhookDestination](u.Union)
+}
+
+type WebhookDestinationDisabledReason struct{ photonapi.Union }
+
+// AsWebhookDeliveryStop decodes the value as WebhookDeliveryStop.
+func (u WebhookDestinationDisabledReason) AsWebhookDeliveryStop() (WebhookDeliveryStop, error) {
+	return photonapi.UnionAs[WebhookDeliveryStop](u.Union)
+}
+
+// AsWebhookApiVersionRetiredStop decodes the value as WebhookApiVersionRetiredStop.
+func (u WebhookDestinationDisabledReason) AsWebhookApiVersionRetiredStop() (WebhookApiVersionRetiredStop, error) {
+	return photonapi.UnionAs[WebhookApiVersionRetiredStop](u.Union)
 }
 
 type WebhookDestinationPage struct {
@@ -8908,7 +9455,7 @@ const (
 
 type WebhookEgressAddress string
 
-type WebhookEventSchema map[string]JsonValue
+type WebhookEventDefinition map[string]JsonValue
 
 type WebhookEventSelection struct{ photonapi.Union }
 
@@ -8942,6 +9489,17 @@ type WebhookEventTypeList []WebhookEventTypeName
 type WebhookEventTypeName string
 
 type WebhookEventWildcard string
+
+// Why no HTTP answer arrived. blocked_destination: the URL is not a valid https URL or resolves to an address that is not public. dns_failed: the hostname did not resolve, or resolved to no address. connection_failed: the connection was refused, or closed or reset before an answer, including a reset during the TLS handshake. timed_out: no answer arrived within 5 seconds. tls_failed: the TLS handshake failed with a TLS error: the port does not speak TLS, or the certificate expired, is not trusted or does not match the host.
+type WebhookPingReason string
+
+const (
+	WebhookPingReasonBlockedDestination WebhookPingReason = "blocked_destination"
+	WebhookPingReasonDnsFailed          WebhookPingReason = "dns_failed"
+	WebhookPingReasonConnectionFailed   WebhookPingReason = "connection_failed"
+	WebhookPingReasonTimedOut           WebhookPingReason = "timed_out"
+	WebhookPingReasonTlsFailed          WebhookPingReason = "tls_failed"
+)
 
 type WhatsappAccountDisconnectFailedProblem struct {
 	Code        string             `json:"code"`

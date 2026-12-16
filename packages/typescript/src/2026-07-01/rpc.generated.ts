@@ -340,6 +340,7 @@ export const operationMediaTypes: OperationMedia = {
   },
   "createDefaultVoiceProfile": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -350,6 +351,35 @@ export const operationMediaTypes: OperationMedia = {
     "responseKinds": {
       "200": "json",
       "201": "json"
+    }
+  },
+  "createDeveloperOtelExportDestination": {
+    "request": "application/json",
+    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "201": "json"
+    }
+  },
+  "createEmailInbox": {
+    "request": "application/json",
+    "idempotent": true,
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json",
+      "202": "json"
     }
   },
   "createOrganization": {
@@ -659,6 +689,27 @@ export const operationMediaTypes: OperationMedia = {
       "200": "json"
     }
   },
+  "deleteDeveloperOtelExportDestination": {
+    "responses": [],
+    "accept": [
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "204": "empty"
+    }
+  },
+  "deleteEmailInbox": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "202": "json"
+    }
+  },
   "deleteMessage": {
     "responses": [],
     "accept": [
@@ -889,6 +940,18 @@ export const operationMediaTypes: OperationMedia = {
       "200": "json"
     }
   },
+  "getDeveloperOtelExportDestination": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "getDeveloperOtelQuerySchema": {
     "responses": [
       "application/json"
@@ -914,6 +977,42 @@ export const operationMediaTypes: OperationMedia = {
     }
   },
   "getEmailDeliveryMetrics": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getEmailInbox": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getEmailInboxOperation": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getEmailReputation": {
     "responses": [
       "application/json"
     ],
@@ -1226,6 +1325,18 @@ export const operationMediaTypes: OperationMedia = {
       "200": "json"
     }
   },
+  "getProjectEmailPlatform": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "getProjectImessagePlatform": {
     "responses": [
       "application/json"
@@ -1421,6 +1532,30 @@ export const operationMediaTypes: OperationMedia = {
       "304": "empty"
     }
   },
+  "getUserLocation": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getUserNotificationStatus": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "getVoiceLineProfileAssignment": {
     "responses": [
       "application/json"
@@ -1544,6 +1679,18 @@ export const operationMediaTypes: OperationMedia = {
     }
   },
   "listBillingPlans": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "listDeveloperOtelExportDestinations": {
     "responses": [
       "application/json"
     ],
@@ -1891,6 +2038,18 @@ export const operationMediaTypes: OperationMedia = {
       "200": "json"
     }
   },
+  "listSpaceLocations": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "listSpaces": {
     "responses": [
       "application/json"
@@ -2056,6 +2215,28 @@ export const operationMediaTypes: OperationMedia = {
     "responseKinds": {
       "202": "empty",
       "204": "empty"
+    }
+  },
+  "notifyMessage": {
+    "idempotent": true,
+    "responses": [],
+    "accept": [
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "202": "empty"
+    }
+  },
+  "pingWebhookDestination": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
     }
   },
   "previewOrganizationBillingChange": {
@@ -2274,20 +2455,6 @@ export const operationMediaTypes: OperationMedia = {
     "responseKinds": {
       "202": "empty",
       "204": "empty"
-    }
-  },
-  "replaceVoiceProfileInbound": {
-    "request": "application/json",
-    "responses": [
-      "application/json"
-    ],
-    "accept": [
-      "application/json",
-      "application/problem+json"
-    ],
-    "responseKinds": {
-      "200": "json",
-      "201": "json"
     }
   },
   "resendOrganizationInvitation": {
@@ -2546,6 +2713,18 @@ export const operationMediaTypes: OperationMedia = {
       "202": "json"
     }
   },
+  "testDeveloperOtelExportDestination": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
   "transferOrganizationOwnership": {
     "request": "application/json",
     "idempotent": true,
@@ -2632,6 +2811,30 @@ export const operationMediaTypes: OperationMedia = {
     ],
     "responseKinds": {
       "200": "json"
+    }
+  },
+  "updateDeveloperOtelExportDestination": {
+    "request": "application/json",
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "updateMessage": {
+    "request": "application/json",
+    "idempotent": true,
+    "responses": [],
+    "accept": [
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "202": "empty"
     }
   },
   "updateOAuthGrant": {
@@ -4223,7 +4426,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Change a project subscription's plan
              *
-             * Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry.
+             * Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. A project another service manages answers 409 PROJECT_MANAGED: change its plan through that service.
              */
             changeProjectSubscriptionPlan: (input: Schemas.ChangeProjectSubscriptionPlanInput, options?: RequestOptions) => invokers.data<Schemas.ChangeProjectSubscriptionPlanInput, Schemas.ChangeProjectSubscriptionPlanOutput>(
                 "changeProjectSubscriptionPlan",
@@ -4481,12 +4684,24 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Create default Voice profile
              *
-             * Creates the project default Voice profile when absent. An identical replay returns the existing default without changing its version; a different existing default conflicts. Direction configuration is managed separately. Requires platforms:write bound to the path project.
+             * Creates the project default Voice profile when absent. Repeating the request without a key returns the existing default with 200 when its protocol and mediaEncryption match, without changing its version; a different existing default answers 409 VOICE_DEFAULT_PROFILE_EXISTS. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the default with 200, and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Direction configuration is managed separately. Requires platforms:write bound to the path project.
              */
             createDefaultVoiceProfile: (input: Schemas.CreateDefaultVoiceProfileInput, options?: RequestOptions) => invokers.data<Schemas.CreateDefaultVoiceProfileInput, Schemas.CreateDefaultVoiceProfileOutput>(
                 "createDefaultVoiceProfile",
                 Sdk.createDefaultVoiceProfile,
                 Schemas.CreateDefaultVoiceProfileOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Create email Inbox
+             *
+             * Claims the address localPart@domain on a hosted domain, or a random unused address on domain when localPart is omitted. An address in use, reserved by Photon or released earlier returns 409 EMAIL_INBOX_ADDRESS_TAKEN; released addresses are never assigned again. The plan's email.max_email_inboxes value sets the project's Inbox limit, which is separate from its custom-domain limit; creates in progress count toward it. Poll the operation in Location until the Inbox is ready. Read response.resourceId on success, then get the resource to find detail.address. To send from it, create or get the email User for that address and use its id as senderId. An optional Idempotency-Key is scoped to this project and endpoint: a retry with the same key and body returns the operation the first request started, and the same key with a different body returns 422 IDEMPOTENCY_KEY_REUSED. A refused request starts no operation, so a retry with its key is checked again. Requires platforms:write. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_INBOX_PROVISION_FAILED`.
+             */
+            createEmailInbox: (input: Schemas.CreateEmailInboxInput, options?: RequestOptions) => invokers.data<Schemas.CreateEmailInboxInput, Schemas.CreateEmailInboxOutput>(
+                "createEmailInbox",
+                Sdk.createEmailInbox,
+                Schemas.CreateEmailInboxOutputSchemas,
                 input,
                 options,
             ),
@@ -4523,6 +4738,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
                 "createWhatsappVoipSender",
                 Sdk.createWhatsappVoipSender,
                 Schemas.CreateWhatsappVoipSenderOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Delete email Inbox
+             *
+             * Releases one hosted email Inbox. The address is tombstoned and never assigned again. Answers 202 with Location at the Inbox operation; poll it until the Release finishes. A successful Release means Photon has applied the tombstone; a send that passed its final check may still finish. If the Release fails, delete the Inbox again to start a new Release; the address stays released throughout. Takes no Idempotency-Key: releasing the same Inbox twice is the same request. An Inbox that is already released, or an ID that is not an Inbox of this project, returns 404. Requires platforms:write. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_INBOX_RELEASE_FAILED`.
+             */
+            deleteEmailInbox: (input: Schemas.DeleteEmailInboxInput, options?: RequestOptions) => invokers.data<Schemas.DeleteEmailInboxInput, Schemas.DeleteEmailInboxOutput>(
+                "deleteEmailInbox",
+                Sdk.deleteEmailInbox,
+                Schemas.DeleteEmailInboxOutputSchemas,
                 input,
                 options,
             ),
@@ -4599,6 +4826,42 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
                 options,
             ),
             /**
+             * Get email Inbox
+             *
+             * Reads one hosted email Inbox. This is the same resource GET /v1/projects/{projectId}/platforms/resources/{resourceId} returns, with detail.address. A released Inbox stays readable and reads `retired`. An ID that is not an Inbox of this project returns 404. Requires platforms:read.
+             */
+            getEmailInbox: (input: Schemas.GetEmailInboxInput, options?: RequestOptions) => invokers.data<Schemas.GetEmailInboxInput, Schemas.GetEmailInboxOutput>(
+                "getEmailInbox",
+                Sdk.getEmailInbox,
+                Schemas.GetEmailInboxOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get email Inbox operation
+             *
+             * Reads a hosted Inbox creation or release operation. Poll at the Retry-After interval while it is pending or running. A successful release means Photon has applied the tombstone; a send that passed its final check may still finish.
+             */
+            getEmailInboxOperation: (input: Schemas.GetEmailInboxOperationInput, options?: RequestOptions) => invokers.data<Schemas.GetEmailInboxOperationInput, Schemas.GetEmailInboxOperationOutput>(
+                "getEmailInboxOperation",
+                Sdk.getEmailInboxOperation,
+                Schemas.GetEmailInboxOperationOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get email reputation
+             *
+             * Reads the Project's email sending reputation as Photon's reputation policy evaluates it: hard bounce and spam complaint counts and rates over the last 24 hours and 7 days, the thresholds that apply to the Project, the current verdict, and whether the policy has paused the Project's sending, with when and why. Rates count recipient deliveries the provider accepted; feedback Photon support reviewed and set aside is excluded. Operator, Organization and billing pauses are returned by the email sending policies. Requires platforms:read for the path Project.
+             */
+            getEmailReputation: (input: Schemas.GetEmailReputationInput, options?: RequestOptions) => invokers.data<Schemas.GetEmailReputationInput, Schemas.GetEmailReputationOutput>(
+                "getEmailReputation",
+                Sdk.getEmailReputation,
+                Schemas.GetEmailReputationOutputSchemas,
+                input,
+                options,
+            ),
+            /**
              * Get email sending policies
              *
              * Reads Organization email recipient allowances shared across all its Projects, with rolling 60-second and 24-hour windows. Also returns Project and Organization review status and Photon policy pauses. Projects have no separate recipient quota. These limits are independent of subscription allowances. A policy pause blocks sending; an unpaused policy does not guarantee that every domain, suppression or account check permits a send. Requires platforms:read for the path Project.
@@ -4637,12 +4900,24 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Get operation
              *
-             * Reads one operation using the same operation representation as creation and list. The API includes detail.setupUrl only with platforms:write for this project. This is the polling endpoint every asynchronous request here points its Location at, and it resolves from the moment that request is accepted — an operation is committed before its work is dispatched, so there is no window in which the URL 404s. Poll until `state` is one of `succeeded`, `failed` or `cancelled`, pacing from the Retry-After the accepting response returned. While an email domain waits for DNS, `detail` always contains the manual records and may additionally contain `automaticSetup` with a signed provider URL to open separately. Once the operation has produced a resource, the response carries that resource too, so the poll that finishes is also the one that tells you what you got. `succeeded` means the work is done; billing runs behind it and is not something the caller waits on. Operations are never purged, so a 404 means the id was never this project's. Requires the platforms:read permission bound to the project resource in the path.
+             * Reads one operation using the same operation representation as creation and list. The API includes detail.setupUrl only with platforms:write for this project. This is the polling endpoint every asynchronous request here points its Location at, and it resolves from the moment that request is accepted — an operation is committed before its work is dispatched, so there is no window in which the URL 404s. Poll until `state` is one of `succeeded`, `failed` or `cancelled`, pacing from the Retry-After the accepting response returned. While an email domain waits for DNS, `detail` always contains the manual records and may additionally contain `automaticSetup` with a signed provider URL to open separately. Once the operation has produced a resource, the response carries that resource too, so the poll that finishes is also the one that tells you what you got. `succeeded` means the work is done; billing runs behind it and is not something the caller waits on. Operations are never purged, so a 404 means the id was never this project's. A hosted email Inbox creation or release is read from GET /v1/projects/{projectId}/platforms/email/operations/{operationId} instead, so its id answers 404 here. Requires the platforms:read permission bound to the project resource in the path.
              */
             getOperation: (input: Schemas.GetOperationInput, options?: RequestOptions) => invokers.data<Schemas.GetOperationInput, Schemas.GetOperationOutput>(
                 "getOperation",
                 Sdk.getOperation,
                 Schemas.GetOperationOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get project Email platform
+             *
+             * Lists the hosted domains this project can create Inboxes on, the values POST /v1/projects/{projectId}/platforms/email/inboxes accepts as domain. The list differs between Photon environments, so read it instead of hardcoding one. Answered in-process, so it survives an outage of the private service. Requires the platforms:read permission bound to the project resource in the path.
+             */
+            getProjectEmailPlatform: (input: Schemas.GetProjectEmailPlatformInput, options?: RequestOptions) => invokers.data<Schemas.GetProjectEmailPlatformInput, Schemas.GetProjectEmailPlatformOutput>(
+                "getProjectEmailPlatform",
+                Sdk.getProjectEmailPlatform,
+                Schemas.GetProjectEmailPlatformOutputSchemas,
                 input,
                 options,
             ),
@@ -4793,7 +5068,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * List operations
              *
-             * Lists the project's operations using the same operation representation as creation and GET. The API includes detail.setupUrl only with platforms:write for this project. Results are oldest first — every provision and release it has ever asked for, including the ones still running. This is the entire in-flight view: a resource only appears once it is real, so nothing half-built shows up in the resource list and nothing in flight is missing from this one. Filter by `resourceId` to get one resource's whole history, which for a pooled line is every tenure this project has had on it. `state` is comma-separated; `type` accepts one operation type and an absent filter means everything, including failed and cancelled operations. `endedAfter` keeps only operations that finished after that instant, so what failed or was withdrawn recently is one short page. Requires the platforms:read permission bound to the project resource in the path.
+             * Lists the project's operations using the same operation representation as creation and GET. The API includes detail.setupUrl only with platforms:write for this project. Results are oldest first — every provision and release it has ever asked for, including the ones still running. A resource only appears once it is real, so nothing half-built shows up in the resource list. Hosted email Inbox creations and releases are not listed here: poll each one at the Location its request returned. Filter by `resourceId` to get one resource's whole history, which for a pooled line is every tenure this project has had on it. `state` is comma-separated; `type` accepts one operation type and an absent filter means everything, including failed and cancelled operations. `endedAfter` keeps only operations that finished after that instant, so what failed or was withdrawn recently is one short page. Requires the platforms:read permission bound to the project resource in the path.
              */
             listOperations: (input: Schemas.ListOperationsInput, options?: RequestOptions) => invokers.data<Schemas.ListOperationsInput, Schemas.ListOperationsOutput>(
                 "listOperations",
@@ -4889,7 +5164,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Provision dedicated WhatsApp line
              *
-             * Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
+             * Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. Dedicated WhatsApp lines are offered only to organizations Photon has enabled for them; for any other organization this answers 403 WHATSAPP_PERSONAL_NOT_AVAILABLE before the plan is checked, and starts nothing. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
              */
             provisionWhatsappDedicatedLine: (input: Schemas.ProvisionWhatsappDedicatedLineInput, options?: RequestOptions) => invokers.data<Schemas.ProvisionWhatsappDedicatedLineInput, Schemas.ProvisionWhatsappDedicatedLineOutput>(
                 "provisionWhatsappDedicatedLine",
@@ -4925,7 +5200,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Release resource
              *
-             * Gives one resource back, whatever it is. What that means is the resource's own business: an SMS number goes back to the provider and is retired, a dedicated iMessage line goes back to the shared pool and stays in existence for someone else to claim. Either way the provider is contacted first where there is one, then a single transaction disables every ability, ends the project's hold and closes the charge period — so a provider that refuses leaves the resource exactly as it was, still owned and still billed. A WhatsApp Business sender is the exception: Meta never holds its release. A number on a Photon VoIP line is deregistered as a best effort, tried up to three times, a second or two apart, only while the failure is temporary; a number the customer brought is not sent to Meta at all; the sender is retired either way, and the number stays in the customer's WhatsApp Business Account. Usually finishes inside this request and answers 200; if the provider is slow it answers 202 and the Location points at the operation to poll. The decrement runs behind the answer either way, so the resource is gone when you are told it is. Takes no Idempotency-Key — releasing the same resource twice is the same request. Releasing one that is already gone answers 404. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_RELEASE_FAILED`, `NUMBER_RELEASE_FAILED`, `RESOURCE_NOT_FOUND`, `TELEGRAM_RELEASE_FAILED`, `WHATSAPP_SENDER_RELEASE_FAILED`.
+             * Gives one resource back, whatever it is. What that means is the resource's own business: an SMS number goes back to the provider and is retired, a dedicated iMessage line goes back to the shared pool and stays in existence for someone else to claim. Either way the provider is contacted first where there is one, then a single transaction disables every ability, ends the project's hold and closes the charge period — so a provider that refuses leaves the resource exactly as it was, still owned and still billed. A WhatsApp Business sender is the exception: Meta never holds its release. A number on a Photon VoIP line is deregistered as a best effort, tried up to three times, a second or two apart, only while the failure is temporary; a number the customer brought is not sent to Meta at all; the sender is retired either way, and the number stays in the customer's WhatsApp Business Account. Usually finishes inside this request and answers 200; if the provider is slow it answers 202 and the Location points at the operation to poll. The decrement runs behind the answer either way, so the resource is gone when you are told it is. Takes no Idempotency-Key — releasing the same resource twice is the same request. Releasing one that is already gone answers 404. A hosted email Inbox answers 409 EMAIL_INBOX_ROUTE_REQUIRED: delete it with DELETE /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_RELEASE_FAILED`, `NUMBER_RELEASE_FAILED`, `RESOURCE_NOT_FOUND`, `TELEGRAM_RELEASE_FAILED`, `WHATSAPP_SENDER_RELEASE_FAILED`.
              */
             releaseResource: (input: Schemas.ReleaseResourceInput, options?: RequestOptions) => invokers.data<Schemas.ReleaseResourceInput, Schemas.ReleaseResourceOutput>(
                 "releaseResource",
@@ -4955,18 +5230,6 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
                 "releaseWhatsappSharedLineAssignment",
                 Sdk.releaseWhatsappSharedLineAssignment,
                 Schemas.ReleaseWhatsappSharedLineAssignmentOutputSchemas,
-                input,
-                options,
-            ),
-            /**
-             * Replace Voice inbound configuration
-             *
-             * Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
-             */
-            replaceVoiceProfileInbound: (input: Schemas.ReplaceVoiceProfileInboundInput, options?: RequestOptions) => invokers.data<Schemas.ReplaceVoiceProfileInboundInput, Schemas.ReplaceVoiceProfileInboundOutput>(
-                "replaceVoiceProfileInbound",
-                Sdk.replaceVoiceProfileInbound,
-                Schemas.ReplaceVoiceProfileInboundOutputSchemas,
                 input,
                 options,
             ),
@@ -5116,9 +5379,21 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             options,
         ),
         /**
+         * Create trace export destination
+         *
+         * Creates a trace export destination for the project, up to 5 destinations per project with unique names. Supplied headers are write-only and encrypted at rest; responses return only sorted lowercase header names. Supply an optional Idempotency-Key to retry the same request in this project. The original result is retained for 24 hours from completion, without extending the window on replay.
+         */
+        createDeveloperOtelExportDestination: (input: Schemas.CreateDeveloperOtelExportDestinationInput, options?: RequestOptions) => invokers.data<Schemas.CreateDeveloperOtelExportDestinationInput, Schemas.CreateDeveloperOtelExportDestinationOutput>(
+            "createDeveloperOtelExportDestination",
+            Sdk.createDeveloperOtelExportDestination,
+            Schemas.CreateDeveloperOtelExportDestinationOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Create or get a Space
          *
-         * Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
+         * Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, explicit actorId (when provided), and initial group name (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. Optional name applies only when creating a new group Space on platforms that declare creation-time naming; direct Spaces and platforms without creation-time naming reject name with OPERATION_UNAVAILABLE. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
          */
         createOrGetSpace: (input: Schemas.CreateOrGetSpaceInput, options?: RequestOptions) => invokers.data<Schemas.CreateOrGetSpaceInput, Schemas.CreateOrGetSpaceOutput>(
             "createOrGetSpace",
@@ -5176,9 +5451,21 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             options,
         ),
         /**
+         * Delete trace export destination
+         *
+         * Permanently deletes a trace export destination owned by the project.
+         */
+        deleteDeveloperOtelExportDestination: (input: Schemas.DeleteDeveloperOtelExportDestinationInput, options?: RequestOptions) => invokers.data<Schemas.DeleteDeveloperOtelExportDestinationInput, Schemas.DeleteDeveloperOtelExportDestinationOutput>(
+            "deleteDeveloperOtelExportDestination",
+            Sdk.deleteDeveloperOtelExportDestination,
+            Schemas.DeleteDeveloperOtelExportDestinationOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Delete a Message
          *
-         * Deletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
+         * Deletes an outbound Message or withdraws an outbound reaction or poll vote sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
          */
         deleteMessage: (input: Schemas.DeleteMessageInput, options?: RequestOptions) => invokers.data<Schemas.DeleteMessageInput, Schemas.DeleteMessageOutput>(
             "deleteMessage",
@@ -5232,6 +5519,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             "getAttachment",
             Sdk.getAttachment,
             Schemas.GetAttachmentOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Get trace export destination
+         *
+         * Returns one trace export destination owned by the project. Header values are never returned.
+         */
+        getDeveloperOtelExportDestination: (input: Schemas.GetDeveloperOtelExportDestinationInput, options?: RequestOptions) => invokers.data<Schemas.GetDeveloperOtelExportDestinationInput, Schemas.GetDeveloperOtelExportDestinationOutput>(
+            "getDeveloperOtelExportDestination",
+            Sdk.getDeveloperOtelExportDestination,
+            Schemas.GetDeveloperOtelExportDestinationOutputSchemas,
             input,
             options,
         ),
@@ -5332,9 +5631,33 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             options,
         ),
         /**
+         * Get a User's shared location
+         *
+         * Queries the messaging platform in real time for the location this User is currently sharing with the querying Agent line. Returns null coordinates, address, and locatedAt when the User shares location but has no current fix.
+         */
+        getUserLocation: (input: Schemas.GetUserLocationInput, options?: RequestOptions) => invokers.data<Schemas.GetUserLocationInput, Schemas.GetUserLocationOutput>(
+            "getUserLocation",
+            Sdk.getUserLocation,
+            Schemas.GetUserLocationOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Get a User's notification status
+         *
+         * Queries the messaging platform in real time to check whether notifications from the querying Agent line are currently silenced for this User, such as when Focus or Do Not Disturb is active.
+         */
+        getUserNotificationStatus: (input: Schemas.GetUserNotificationStatusInput, options?: RequestOptions) => invokers.data<Schemas.GetUserNotificationStatusInput, Schemas.GetUserNotificationStatusOutput>(
+            "getUserNotificationStatus",
+            Sdk.getUserNotificationStatus,
+            Schemas.GetUserNotificationStatusOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Get webhook destination
          *
-         * Returns the configuration of one webhook destination belonging to the selected project. Missing or deleted destinations are reported as errors. This read does not disclose the signing secret returned when the destination or a secret rotation was created.
+         * Returns the configuration of one webhook destination belonging to the selected project. Only disabled destinations include `disabledReason`. Missing or deleted destinations are reported as errors. This read never returns the signing secret.
          */
         getWebhookDestination: (input: Schemas.GetWebhookDestinationInput, options?: RequestOptions) => invokers.data<Schemas.GetWebhookDestinationInput, Schemas.GetWebhookDestinationOutput>(
             "getWebhookDestination",
@@ -5346,7 +5669,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Get webhook event schema
          *
-         * Returns the published reader JSON Schema for eventType in the requested webhook apiVersion. Use it to interpret events for that exact payload version. The response media type is application/schema+json; an authorized conditional request may return 304 without a body. Unsupported event/version combinations are rejected.
+         * Returns the published reader JSON Schema for eventType. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. The response media type is application/schema+json; an authorized conditional request may return 304 without a body. Unsupported event/version combinations are rejected. [Event types](https://photon.codes/docs/beta/message-delivery/event-types) describes the event types of each apiVersion and the fields every event has.
          */
         getWebhookEventSchema: (input: Schemas.GetWebhookEventSchemaInput, options?: RequestOptions) => invokers.data<Schemas.GetWebhookEventSchemaInput, Schemas.GetWebhookEventSchemaOutput>(
             "getWebhookEventSchema",
@@ -5364,6 +5687,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             "listAttachments",
             Sdk.listAttachments,
             Schemas.ListAttachmentsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List trace export destinations
+         *
+         * Lists trace export destinations configured for the project. Header values are never returned; only sorted lowercase header names are included.
+         */
+        listDeveloperOtelExportDestinations: (input: Schemas.ListDeveloperOtelExportDestinationsInput, options?: RequestOptions) => invokers.data<Schemas.ListDeveloperOtelExportDestinationsInput, Schemas.ListDeveloperOtelExportDestinationsOutput>(
+            "listDeveloperOtelExportDestinations",
+            Sdk.listDeveloperOtelExportDestinations,
+            Schemas.ListDeveloperOtelExportDestinationsOutputSchemas,
             input,
             options,
         ),
@@ -5416,6 +5751,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             options,
         ),
         /**
+         * List shared locations in a Space
+         *
+         * Lists Space participants who currently share their live location with the querying Agent line. Queries the platform in real time rather than stored Photon state. When actorId is omitted, Photon infers the executing Agent line from the Space participants.
+         */
+        listSpaceLocations: (input: Schemas.ListSpaceLocationsInput, options?: RequestOptions) => invokers.data<Schemas.ListSpaceLocationsInput, Schemas.ListSpaceLocationsOutput>(
+            "listSpaceLocations",
+            Sdk.listSpaceLocations,
+            Schemas.ListSpaceLocationsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * List Spaces
          *
          * Lists the Project's stored Spaces, with optional participant and Message filters. Results are eventually consistent.
@@ -5454,7 +5801,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * List webhook destinations
          *
-         * Returns a cursor-paginated page of active webhook destinations configured for the selected project. Use pageSize and pageToken to navigate it. The listing returns destination configuration, never signing secrets.
+         * Returns a cursor-paginated page of the project's non-deleted webhook destinations. Disabled destinations include `disabledReason`. Use pageSize and pageToken to navigate the results. The listing never returns signing secrets.
          */
         listWebhookDestinations: (input: Schemas.ListWebhookDestinationsInput, options?: RequestOptions) => invokers.data<Schemas.ListWebhookDestinationsInput, Schemas.ListWebhookDestinationsOutput>(
             "listWebhookDestinations",
@@ -5478,7 +5825,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * List webhook event types
          *
-         * Lists the webhook event types available in the requested apiVersion, including their descriptions, audiences and reader-schema URLs. Use this versioned catalog when selecting a destination's enabledEvents. The response may include version-retirement information; an authorized conditional request can return 304 without a body.
+         * Lists webhook event types with descriptions, audiences and reader-schema URLs. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. Use this versioned catalog when selecting a destination's enabledEvents. The response may include version-retirement information; an authorized conditional request can return 304 without a body. [Event types](https://photon.codes/docs/beta/message-delivery/event-types) describes the event types of each apiVersion and the fields every event has.
          */
         listWebhookEventTypes: (input: Schemas.ListWebhookEventTypesInput, options?: RequestOptions) => invokers.data<Schemas.ListWebhookEventTypesInput, Schemas.ListWebhookEventTypesOutput>(
             "listWebhookEventTypes",
@@ -5496,6 +5843,30 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             "markSpaceRead",
             Sdk.markSpaceRead,
             Schemas.MarkSpaceReadOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Notify recipient of a Message
+         *
+         * Requests a notify-anyway alert for an outbound Message sent by a Project Agent line when the recipient has silenced notifications. Does not modify the Message or advance updatedAt. Returns an empty 202 when accepted; subscribe to message.notified and message.notify.failed for the asynchronous outcome.
+         */
+        notifyMessage: (input: Schemas.NotifyMessageInput, options?: RequestOptions) => invokers.data<Schemas.NotifyMessageInput, Schemas.NotifyMessageOutput>(
+            "notifyMessage",
+            Sdk.notifyMessage,
+            Schemas.NotifyMessageOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Ping webhook destination
+         *
+         * Sends one signed webhook.ping event, built for the destination's API version, to an enabled destination that the project created, and waits up to 5 seconds for the endpoint's answer. The response says which HTTP status the endpoint answered with, or why no answer arrived. Redirects are not followed, so any 3xx, 4xx or 5xx status counts as an answer. A ping is sent once and never retried, and no answer, such as 410, changes the destination. A disabled destination answers 409 WEBHOOK_DESTINATION_DISABLED until it is enabled, and a deleted one answers 410 WEBHOOK_DESTINATION_DELETED. A 429 means too many pings are in progress; wait for the Retry-After interval before sending another.
+         */
+        pingWebhookDestination: (input: Schemas.PingWebhookDestinationInput, options?: RequestOptions) => invokers.data<Schemas.PingWebhookDestinationInput, Schemas.PingWebhookDestinationOutput>(
+            "pingWebhookDestination",
+            Sdk.pingWebhookDestination,
+            Schemas.PingWebhookDestinationOutputSchemas,
             input,
             options,
         ),
@@ -5586,6 +5957,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             options,
         ),
         /**
+         * Test trace export destination
+         *
+         * Sends one synthetic OTLP span to the project's export destination without changing its delivery health or configuration.
+         */
+        testDeveloperOtelExportDestination: (input: Schemas.TestDeveloperOtelExportDestinationInput, options?: RequestOptions) => invokers.data<Schemas.TestDeveloperOtelExportDestinationInput, Schemas.TestDeveloperOtelExportDestinationOutput>(
+            "testDeveloperOtelExportDestination",
+            Sdk.testDeveloperOtelExportDestination,
+            Schemas.TestDeveloperOtelExportDestinationOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Update project
          *
          * Updates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted.
@@ -5594,6 +5977,30 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             "updateProject",
             Sdk.updateProject,
             Schemas.UpdateProjectOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Update trace export destination
+         *
+         * Updates a trace export destination. Include replacement headers or an empty headers object when moving a destination with stored headers to a different origin. Header values are never returned. Changing the canonical endpoint, replacing headers, or enabling a paused or exporter-disabled destination resets health to active.
+         */
+        updateDeveloperOtelExportDestination: (input: Schemas.UpdateDeveloperOtelExportDestinationInput, options?: RequestOptions) => invokers.data<Schemas.UpdateDeveloperOtelExportDestinationInput, Schemas.UpdateDeveloperOtelExportDestinationOutput>(
+            "updateDeveloperOtelExportDestination",
+            Sdk.updateDeveloperOtelExportDestination,
+            Schemas.UpdateDeveloperOtelExportDestinationOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Update a Message
+         *
+         * Requests an update to an outbound Message sent by a Project Agent line, or to a received collaborative Message (such as a poll) on platforms that support it. Returns an empty 202 when accepted; subscribe to message.updated and message.update.failed for the asynchronous outcome.
+         */
+        updateMessage: (input: Schemas.UpdateMessageInput, options?: RequestOptions) => invokers.data<Schemas.UpdateMessageInput, Schemas.UpdateMessageOutput>(
+            "updateMessage",
+            Sdk.updateMessage,
+            Schemas.UpdateMessageOutputSchemas,
             input,
             options,
         ),
@@ -5624,7 +6031,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Update webhook destination
          *
-         * Updates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation.
+         * Updates the supplied URL, name, description, status, enabledEvents or apiVersion fields on a project's webhook destination and returns its updated configuration. apiVersion changes only when the destination is disabled before or after the request. Event selections are checked against the versioned catalog of the resulting API version; signing-secret rotation is a separate operation.
          */
         updateWebhookDestination: (input: Schemas.UpdateWebhookDestinationInput, options?: RequestOptions) => invokers.data<Schemas.UpdateWebhookDestinationInput, Schemas.UpdateWebhookDestinationOutput>(
             "updateWebhookDestination",
@@ -5650,7 +6057,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Get an event type's reader schema
          *
-         * Returns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body.
+         * Returns the reader JSON Schema for an event in the selected webhook API version. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. A matching If-None-Match returns 304 without a body.
          */
         getEventTypeSchema: (input: Schemas.GetEventTypeSchemaInput, options?: RequestOptions) => invokers.data<Schemas.GetEventTypeSchemaInput, Schemas.GetEventTypeSchemaOutput>(
             "getEventTypeSchema",
@@ -5662,9 +6069,9 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * List event types
          *
-         * Lists the events for the selected payload date; GET /v1/event-types/{eventType}/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body.
+         * Lists the events for the selected webhook API version; GET /v1/event-types/{eventType}/schema returns each one's reader schema. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. A matching If-None-Match returns 304 without a body.
          */
-        listEventTypes: (input: Schemas.ListEventTypesInput = {}, options?: RequestOptions) => invokers.data<Schemas.ListEventTypesInput, Schemas.ListEventTypesOutput>(
+        listEventTypes: (input: Schemas.ListEventTypesInput, options?: RequestOptions) => invokers.data<Schemas.ListEventTypesInput, Schemas.ListEventTypesOutput>(
             "listEventTypes",
             Sdk.listEventTypes,
             Schemas.ListEventTypesOutputSchemas,
@@ -7003,7 +7410,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Change a project subscription's plan
              *
-             * Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry.
+             * Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. A project another service manages answers 409 PROJECT_MANAGED: change its plan through that service.
              */
             changeProjectSubscriptionPlan: (input: Schemas.ChangeProjectSubscriptionPlanInput, options?: RequestOptions) => invokers.raw<Schemas.ChangeProjectSubscriptionPlanInput, Schemas.ChangeProjectSubscriptionPlanOutput>(
                 "changeProjectSubscriptionPlan",
@@ -7261,12 +7668,24 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Create default Voice profile
              *
-             * Creates the project default Voice profile when absent. An identical replay returns the existing default without changing its version; a different existing default conflicts. Direction configuration is managed separately. Requires platforms:write bound to the path project.
+             * Creates the project default Voice profile when absent. Repeating the request without a key returns the existing default with 200 when its protocol and mediaEncryption match, without changing its version; a different existing default answers 409 VOICE_DEFAULT_PROFILE_EXISTS. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the default with 200, and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Direction configuration is managed separately. Requires platforms:write bound to the path project.
              */
             createDefaultVoiceProfile: (input: Schemas.CreateDefaultVoiceProfileInput, options?: RequestOptions) => invokers.raw<Schemas.CreateDefaultVoiceProfileInput, Schemas.CreateDefaultVoiceProfileOutput>(
                 "createDefaultVoiceProfile",
                 Sdk.createDefaultVoiceProfile,
                 Schemas.CreateDefaultVoiceProfileOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Create email Inbox
+             *
+             * Claims the address localPart@domain on a hosted domain, or a random unused address on domain when localPart is omitted. An address in use, reserved by Photon or released earlier returns 409 EMAIL_INBOX_ADDRESS_TAKEN; released addresses are never assigned again. The plan's email.max_email_inboxes value sets the project's Inbox limit, which is separate from its custom-domain limit; creates in progress count toward it. Poll the operation in Location until the Inbox is ready. Read response.resourceId on success, then get the resource to find detail.address. To send from it, create or get the email User for that address and use its id as senderId. An optional Idempotency-Key is scoped to this project and endpoint: a retry with the same key and body returns the operation the first request started, and the same key with a different body returns 422 IDEMPOTENCY_KEY_REUSED. A refused request starts no operation, so a retry with its key is checked again. Requires platforms:write. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_INBOX_PROVISION_FAILED`.
+             */
+            createEmailInbox: (input: Schemas.CreateEmailInboxInput, options?: RequestOptions) => invokers.raw<Schemas.CreateEmailInboxInput, Schemas.CreateEmailInboxOutput>(
+                "createEmailInbox",
+                Sdk.createEmailInbox,
+                Schemas.CreateEmailInboxOutputSchemas,
                 input,
                 options,
             ),
@@ -7303,6 +7722,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
                 "createWhatsappVoipSender",
                 Sdk.createWhatsappVoipSender,
                 Schemas.CreateWhatsappVoipSenderOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Delete email Inbox
+             *
+             * Releases one hosted email Inbox. The address is tombstoned and never assigned again. Answers 202 with Location at the Inbox operation; poll it until the Release finishes. A successful Release means Photon has applied the tombstone; a send that passed its final check may still finish. If the Release fails, delete the Inbox again to start a new Release; the address stays released throughout. Takes no Idempotency-Key: releasing the same Inbox twice is the same request. An Inbox that is already released, or an ID that is not an Inbox of this project, returns 404. Requires platforms:write. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_INBOX_RELEASE_FAILED`.
+             */
+            deleteEmailInbox: (input: Schemas.DeleteEmailInboxInput, options?: RequestOptions) => invokers.raw<Schemas.DeleteEmailInboxInput, Schemas.DeleteEmailInboxOutput>(
+                "deleteEmailInbox",
+                Sdk.deleteEmailInbox,
+                Schemas.DeleteEmailInboxOutputSchemas,
                 input,
                 options,
             ),
@@ -7379,6 +7810,42 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
                 options,
             ),
             /**
+             * Get email Inbox
+             *
+             * Reads one hosted email Inbox. This is the same resource GET /v1/projects/{projectId}/platforms/resources/{resourceId} returns, with detail.address. A released Inbox stays readable and reads `retired`. An ID that is not an Inbox of this project returns 404. Requires platforms:read.
+             */
+            getEmailInbox: (input: Schemas.GetEmailInboxInput, options?: RequestOptions) => invokers.raw<Schemas.GetEmailInboxInput, Schemas.GetEmailInboxOutput>(
+                "getEmailInbox",
+                Sdk.getEmailInbox,
+                Schemas.GetEmailInboxOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get email Inbox operation
+             *
+             * Reads a hosted Inbox creation or release operation. Poll at the Retry-After interval while it is pending or running. A successful release means Photon has applied the tombstone; a send that passed its final check may still finish.
+             */
+            getEmailInboxOperation: (input: Schemas.GetEmailInboxOperationInput, options?: RequestOptions) => invokers.raw<Schemas.GetEmailInboxOperationInput, Schemas.GetEmailInboxOperationOutput>(
+                "getEmailInboxOperation",
+                Sdk.getEmailInboxOperation,
+                Schemas.GetEmailInboxOperationOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get email reputation
+             *
+             * Reads the Project's email sending reputation as Photon's reputation policy evaluates it: hard bounce and spam complaint counts and rates over the last 24 hours and 7 days, the thresholds that apply to the Project, the current verdict, and whether the policy has paused the Project's sending, with when and why. Rates count recipient deliveries the provider accepted; feedback Photon support reviewed and set aside is excluded. Operator, Organization and billing pauses are returned by the email sending policies. Requires platforms:read for the path Project.
+             */
+            getEmailReputation: (input: Schemas.GetEmailReputationInput, options?: RequestOptions) => invokers.raw<Schemas.GetEmailReputationInput, Schemas.GetEmailReputationOutput>(
+                "getEmailReputation",
+                Sdk.getEmailReputation,
+                Schemas.GetEmailReputationOutputSchemas,
+                input,
+                options,
+            ),
+            /**
              * Get email sending policies
              *
              * Reads Organization email recipient allowances shared across all its Projects, with rolling 60-second and 24-hour windows. Also returns Project and Organization review status and Photon policy pauses. Projects have no separate recipient quota. These limits are independent of subscription allowances. A policy pause blocks sending; an unpaused policy does not guarantee that every domain, suppression or account check permits a send. Requires platforms:read for the path Project.
@@ -7417,12 +7884,24 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Get operation
              *
-             * Reads one operation using the same operation representation as creation and list. The API includes detail.setupUrl only with platforms:write for this project. This is the polling endpoint every asynchronous request here points its Location at, and it resolves from the moment that request is accepted — an operation is committed before its work is dispatched, so there is no window in which the URL 404s. Poll until `state` is one of `succeeded`, `failed` or `cancelled`, pacing from the Retry-After the accepting response returned. While an email domain waits for DNS, `detail` always contains the manual records and may additionally contain `automaticSetup` with a signed provider URL to open separately. Once the operation has produced a resource, the response carries that resource too, so the poll that finishes is also the one that tells you what you got. `succeeded` means the work is done; billing runs behind it and is not something the caller waits on. Operations are never purged, so a 404 means the id was never this project's. Requires the platforms:read permission bound to the project resource in the path.
+             * Reads one operation using the same operation representation as creation and list. The API includes detail.setupUrl only with platforms:write for this project. This is the polling endpoint every asynchronous request here points its Location at, and it resolves from the moment that request is accepted — an operation is committed before its work is dispatched, so there is no window in which the URL 404s. Poll until `state` is one of `succeeded`, `failed` or `cancelled`, pacing from the Retry-After the accepting response returned. While an email domain waits for DNS, `detail` always contains the manual records and may additionally contain `automaticSetup` with a signed provider URL to open separately. Once the operation has produced a resource, the response carries that resource too, so the poll that finishes is also the one that tells you what you got. `succeeded` means the work is done; billing runs behind it and is not something the caller waits on. Operations are never purged, so a 404 means the id was never this project's. A hosted email Inbox creation or release is read from GET /v1/projects/{projectId}/platforms/email/operations/{operationId} instead, so its id answers 404 here. Requires the platforms:read permission bound to the project resource in the path.
              */
             getOperation: (input: Schemas.GetOperationInput, options?: RequestOptions) => invokers.raw<Schemas.GetOperationInput, Schemas.GetOperationOutput>(
                 "getOperation",
                 Sdk.getOperation,
                 Schemas.GetOperationOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get project Email platform
+             *
+             * Lists the hosted domains this project can create Inboxes on, the values POST /v1/projects/{projectId}/platforms/email/inboxes accepts as domain. The list differs between Photon environments, so read it instead of hardcoding one. Answered in-process, so it survives an outage of the private service. Requires the platforms:read permission bound to the project resource in the path.
+             */
+            getProjectEmailPlatform: (input: Schemas.GetProjectEmailPlatformInput, options?: RequestOptions) => invokers.raw<Schemas.GetProjectEmailPlatformInput, Schemas.GetProjectEmailPlatformOutput>(
+                "getProjectEmailPlatform",
+                Sdk.getProjectEmailPlatform,
+                Schemas.GetProjectEmailPlatformOutputSchemas,
                 input,
                 options,
             ),
@@ -7573,7 +8052,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * List operations
              *
-             * Lists the project's operations using the same operation representation as creation and GET. The API includes detail.setupUrl only with platforms:write for this project. Results are oldest first — every provision and release it has ever asked for, including the ones still running. This is the entire in-flight view: a resource only appears once it is real, so nothing half-built shows up in the resource list and nothing in flight is missing from this one. Filter by `resourceId` to get one resource's whole history, which for a pooled line is every tenure this project has had on it. `state` is comma-separated; `type` accepts one operation type and an absent filter means everything, including failed and cancelled operations. `endedAfter` keeps only operations that finished after that instant, so what failed or was withdrawn recently is one short page. Requires the platforms:read permission bound to the project resource in the path.
+             * Lists the project's operations using the same operation representation as creation and GET. The API includes detail.setupUrl only with platforms:write for this project. Results are oldest first — every provision and release it has ever asked for, including the ones still running. A resource only appears once it is real, so nothing half-built shows up in the resource list. Hosted email Inbox creations and releases are not listed here: poll each one at the Location its request returned. Filter by `resourceId` to get one resource's whole history, which for a pooled line is every tenure this project has had on it. `state` is comma-separated; `type` accepts one operation type and an absent filter means everything, including failed and cancelled operations. `endedAfter` keeps only operations that finished after that instant, so what failed or was withdrawn recently is one short page. Requires the platforms:read permission bound to the project resource in the path.
              */
             listOperations: (input: Schemas.ListOperationsInput, options?: RequestOptions) => invokers.raw<Schemas.ListOperationsInput, Schemas.ListOperationsOutput>(
                 "listOperations",
@@ -7669,7 +8148,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Provision dedicated WhatsApp line
              *
-             * Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
+             * Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. Dedicated WhatsApp lines are offered only to organizations Photon has enabled for them; for any other organization this answers 403 WHATSAPP_PERSONAL_NOT_AVAILABLE before the plan is checked, and starts nothing. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
              */
             provisionWhatsappDedicatedLine: (input: Schemas.ProvisionWhatsappDedicatedLineInput, options?: RequestOptions) => invokers.raw<Schemas.ProvisionWhatsappDedicatedLineInput, Schemas.ProvisionWhatsappDedicatedLineOutput>(
                 "provisionWhatsappDedicatedLine",
@@ -7705,7 +8184,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Release resource
              *
-             * Gives one resource back, whatever it is. What that means is the resource's own business: an SMS number goes back to the provider and is retired, a dedicated iMessage line goes back to the shared pool and stays in existence for someone else to claim. Either way the provider is contacted first where there is one, then a single transaction disables every ability, ends the project's hold and closes the charge period — so a provider that refuses leaves the resource exactly as it was, still owned and still billed. A WhatsApp Business sender is the exception: Meta never holds its release. A number on a Photon VoIP line is deregistered as a best effort, tried up to three times, a second or two apart, only while the failure is temporary; a number the customer brought is not sent to Meta at all; the sender is retired either way, and the number stays in the customer's WhatsApp Business Account. Usually finishes inside this request and answers 200; if the provider is slow it answers 202 and the Location points at the operation to poll. The decrement runs behind the answer either way, so the resource is gone when you are told it is. Takes no Idempotency-Key — releasing the same resource twice is the same request. Releasing one that is already gone answers 404. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_RELEASE_FAILED`, `NUMBER_RELEASE_FAILED`, `RESOURCE_NOT_FOUND`, `TELEGRAM_RELEASE_FAILED`, `WHATSAPP_SENDER_RELEASE_FAILED`.
+             * Gives one resource back, whatever it is. What that means is the resource's own business: an SMS number goes back to the provider and is retired, a dedicated iMessage line goes back to the shared pool and stays in existence for someone else to claim. Either way the provider is contacted first where there is one, then a single transaction disables every ability, ends the project's hold and closes the charge period — so a provider that refuses leaves the resource exactly as it was, still owned and still billed. A WhatsApp Business sender is the exception: Meta never holds its release. A number on a Photon VoIP line is deregistered as a best effort, tried up to three times, a second or two apart, only while the failure is temporary; a number the customer brought is not sent to Meta at all; the sender is retired either way, and the number stays in the customer's WhatsApp Business Account. Usually finishes inside this request and answers 200; if the provider is slow it answers 202 and the Location points at the operation to poll. The decrement runs behind the answer either way, so the resource is gone when you are told it is. Takes no Idempotency-Key — releasing the same resource twice is the same request. Releasing one that is already gone answers 404. A hosted email Inbox answers 409 EMAIL_INBOX_ROUTE_REQUIRED: delete it with DELETE /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_RELEASE_FAILED`, `NUMBER_RELEASE_FAILED`, `RESOURCE_NOT_FOUND`, `TELEGRAM_RELEASE_FAILED`, `WHATSAPP_SENDER_RELEASE_FAILED`.
              */
             releaseResource: (input: Schemas.ReleaseResourceInput, options?: RequestOptions) => invokers.raw<Schemas.ReleaseResourceInput, Schemas.ReleaseResourceOutput>(
                 "releaseResource",
@@ -7735,18 +8214,6 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
                 "releaseWhatsappSharedLineAssignment",
                 Sdk.releaseWhatsappSharedLineAssignment,
                 Schemas.ReleaseWhatsappSharedLineAssignmentOutputSchemas,
-                input,
-                options,
-            ),
-            /**
-             * Replace Voice inbound configuration
-             *
-             * Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
-             */
-            replaceVoiceProfileInbound: (input: Schemas.ReplaceVoiceProfileInboundInput, options?: RequestOptions) => invokers.raw<Schemas.ReplaceVoiceProfileInboundInput, Schemas.ReplaceVoiceProfileInboundOutput>(
-                "replaceVoiceProfileInbound",
-                Sdk.replaceVoiceProfileInbound,
-                Schemas.ReplaceVoiceProfileInboundOutputSchemas,
                 input,
                 options,
             ),
@@ -7896,9 +8363,21 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             options,
         ),
         /**
+         * Create trace export destination
+         *
+         * Creates a trace export destination for the project, up to 5 destinations per project with unique names. Supplied headers are write-only and encrypted at rest; responses return only sorted lowercase header names. Supply an optional Idempotency-Key to retry the same request in this project. The original result is retained for 24 hours from completion, without extending the window on replay.
+         */
+        createDeveloperOtelExportDestination: (input: Schemas.CreateDeveloperOtelExportDestinationInput, options?: RequestOptions) => invokers.raw<Schemas.CreateDeveloperOtelExportDestinationInput, Schemas.CreateDeveloperOtelExportDestinationOutput>(
+            "createDeveloperOtelExportDestination",
+            Sdk.createDeveloperOtelExportDestination,
+            Schemas.CreateDeveloperOtelExportDestinationOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Create or get a Space
          *
-         * Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
+         * Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, explicit actorId (when provided), and initial group name (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. Optional name applies only when creating a new group Space on platforms that declare creation-time naming; direct Spaces and platforms without creation-time naming reject name with OPERATION_UNAVAILABLE. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
          */
         createOrGetSpace: (input: Schemas.CreateOrGetSpaceInput, options?: RequestOptions) => invokers.raw<Schemas.CreateOrGetSpaceInput, Schemas.CreateOrGetSpaceOutput>(
             "createOrGetSpace",
@@ -7956,9 +8435,21 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             options,
         ),
         /**
+         * Delete trace export destination
+         *
+         * Permanently deletes a trace export destination owned by the project.
+         */
+        deleteDeveloperOtelExportDestination: (input: Schemas.DeleteDeveloperOtelExportDestinationInput, options?: RequestOptions) => invokers.raw<Schemas.DeleteDeveloperOtelExportDestinationInput, Schemas.DeleteDeveloperOtelExportDestinationOutput>(
+            "deleteDeveloperOtelExportDestination",
+            Sdk.deleteDeveloperOtelExportDestination,
+            Schemas.DeleteDeveloperOtelExportDestinationOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Delete a Message
          *
-         * Deletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
+         * Deletes an outbound Message or withdraws an outbound reaction or poll vote sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
          */
         deleteMessage: (input: Schemas.DeleteMessageInput, options?: RequestOptions) => invokers.raw<Schemas.DeleteMessageInput, Schemas.DeleteMessageOutput>(
             "deleteMessage",
@@ -8012,6 +8503,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             "getAttachment",
             Sdk.getAttachment,
             Schemas.GetAttachmentOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Get trace export destination
+         *
+         * Returns one trace export destination owned by the project. Header values are never returned.
+         */
+        getDeveloperOtelExportDestination: (input: Schemas.GetDeveloperOtelExportDestinationInput, options?: RequestOptions) => invokers.raw<Schemas.GetDeveloperOtelExportDestinationInput, Schemas.GetDeveloperOtelExportDestinationOutput>(
+            "getDeveloperOtelExportDestination",
+            Sdk.getDeveloperOtelExportDestination,
+            Schemas.GetDeveloperOtelExportDestinationOutputSchemas,
             input,
             options,
         ),
@@ -8112,9 +8615,33 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             options,
         ),
         /**
+         * Get a User's shared location
+         *
+         * Queries the messaging platform in real time for the location this User is currently sharing with the querying Agent line. Returns null coordinates, address, and locatedAt when the User shares location but has no current fix.
+         */
+        getUserLocation: (input: Schemas.GetUserLocationInput, options?: RequestOptions) => invokers.raw<Schemas.GetUserLocationInput, Schemas.GetUserLocationOutput>(
+            "getUserLocation",
+            Sdk.getUserLocation,
+            Schemas.GetUserLocationOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Get a User's notification status
+         *
+         * Queries the messaging platform in real time to check whether notifications from the querying Agent line are currently silenced for this User, such as when Focus or Do Not Disturb is active.
+         */
+        getUserNotificationStatus: (input: Schemas.GetUserNotificationStatusInput, options?: RequestOptions) => invokers.raw<Schemas.GetUserNotificationStatusInput, Schemas.GetUserNotificationStatusOutput>(
+            "getUserNotificationStatus",
+            Sdk.getUserNotificationStatus,
+            Schemas.GetUserNotificationStatusOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Get webhook destination
          *
-         * Returns the configuration of one webhook destination belonging to the selected project. Missing or deleted destinations are reported as errors. This read does not disclose the signing secret returned when the destination or a secret rotation was created.
+         * Returns the configuration of one webhook destination belonging to the selected project. Only disabled destinations include `disabledReason`. Missing or deleted destinations are reported as errors. This read never returns the signing secret.
          */
         getWebhookDestination: (input: Schemas.GetWebhookDestinationInput, options?: RequestOptions) => invokers.raw<Schemas.GetWebhookDestinationInput, Schemas.GetWebhookDestinationOutput>(
             "getWebhookDestination",
@@ -8126,7 +8653,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Get webhook event schema
          *
-         * Returns the published reader JSON Schema for eventType in the requested webhook apiVersion. Use it to interpret events for that exact payload version. The response media type is application/schema+json; an authorized conditional request may return 304 without a body. Unsupported event/version combinations are rejected.
+         * Returns the published reader JSON Schema for eventType. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. The response media type is application/schema+json; an authorized conditional request may return 304 without a body. Unsupported event/version combinations are rejected. [Event types](https://photon.codes/docs/beta/message-delivery/event-types) describes the event types of each apiVersion and the fields every event has.
          */
         getWebhookEventSchema: (input: Schemas.GetWebhookEventSchemaInput, options?: RequestOptions) => invokers.raw<Schemas.GetWebhookEventSchemaInput, Schemas.GetWebhookEventSchemaOutput>(
             "getWebhookEventSchema",
@@ -8144,6 +8671,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             "listAttachments",
             Sdk.listAttachments,
             Schemas.ListAttachmentsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * List trace export destinations
+         *
+         * Lists trace export destinations configured for the project. Header values are never returned; only sorted lowercase header names are included.
+         */
+        listDeveloperOtelExportDestinations: (input: Schemas.ListDeveloperOtelExportDestinationsInput, options?: RequestOptions) => invokers.raw<Schemas.ListDeveloperOtelExportDestinationsInput, Schemas.ListDeveloperOtelExportDestinationsOutput>(
+            "listDeveloperOtelExportDestinations",
+            Sdk.listDeveloperOtelExportDestinations,
+            Schemas.ListDeveloperOtelExportDestinationsOutputSchemas,
             input,
             options,
         ),
@@ -8196,6 +8735,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             options,
         ),
         /**
+         * List shared locations in a Space
+         *
+         * Lists Space participants who currently share their live location with the querying Agent line. Queries the platform in real time rather than stored Photon state. When actorId is omitted, Photon infers the executing Agent line from the Space participants.
+         */
+        listSpaceLocations: (input: Schemas.ListSpaceLocationsInput, options?: RequestOptions) => invokers.raw<Schemas.ListSpaceLocationsInput, Schemas.ListSpaceLocationsOutput>(
+            "listSpaceLocations",
+            Sdk.listSpaceLocations,
+            Schemas.ListSpaceLocationsOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * List Spaces
          *
          * Lists the Project's stored Spaces, with optional participant and Message filters. Results are eventually consistent.
@@ -8234,7 +8785,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * List webhook destinations
          *
-         * Returns a cursor-paginated page of active webhook destinations configured for the selected project. Use pageSize and pageToken to navigate it. The listing returns destination configuration, never signing secrets.
+         * Returns a cursor-paginated page of the project's non-deleted webhook destinations. Disabled destinations include `disabledReason`. Use pageSize and pageToken to navigate the results. The listing never returns signing secrets.
          */
         listWebhookDestinations: (input: Schemas.ListWebhookDestinationsInput, options?: RequestOptions) => invokers.raw<Schemas.ListWebhookDestinationsInput, Schemas.ListWebhookDestinationsOutput>(
             "listWebhookDestinations",
@@ -8258,7 +8809,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * List webhook event types
          *
-         * Lists the webhook event types available in the requested apiVersion, including their descriptions, audiences and reader-schema URLs. Use this versioned catalog when selecting a destination's enabledEvents. The response may include version-retirement information; an authorized conditional request can return 304 without a body.
+         * Lists webhook event types with descriptions, audiences and reader-schema URLs. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. Use this versioned catalog when selecting a destination's enabledEvents. The response may include version-retirement information; an authorized conditional request can return 304 without a body. [Event types](https://photon.codes/docs/beta/message-delivery/event-types) describes the event types of each apiVersion and the fields every event has.
          */
         listWebhookEventTypes: (input: Schemas.ListWebhookEventTypesInput, options?: RequestOptions) => invokers.raw<Schemas.ListWebhookEventTypesInput, Schemas.ListWebhookEventTypesOutput>(
             "listWebhookEventTypes",
@@ -8276,6 +8827,30 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             "markSpaceRead",
             Sdk.markSpaceRead,
             Schemas.MarkSpaceReadOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Notify recipient of a Message
+         *
+         * Requests a notify-anyway alert for an outbound Message sent by a Project Agent line when the recipient has silenced notifications. Does not modify the Message or advance updatedAt. Returns an empty 202 when accepted; subscribe to message.notified and message.notify.failed for the asynchronous outcome.
+         */
+        notifyMessage: (input: Schemas.NotifyMessageInput, options?: RequestOptions) => invokers.raw<Schemas.NotifyMessageInput, Schemas.NotifyMessageOutput>(
+            "notifyMessage",
+            Sdk.notifyMessage,
+            Schemas.NotifyMessageOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Ping webhook destination
+         *
+         * Sends one signed webhook.ping event, built for the destination's API version, to an enabled destination that the project created, and waits up to 5 seconds for the endpoint's answer. The response says which HTTP status the endpoint answered with, or why no answer arrived. Redirects are not followed, so any 3xx, 4xx or 5xx status counts as an answer. A ping is sent once and never retried, and no answer, such as 410, changes the destination. A disabled destination answers 409 WEBHOOK_DESTINATION_DISABLED until it is enabled, and a deleted one answers 410 WEBHOOK_DESTINATION_DELETED. A 429 means too many pings are in progress; wait for the Retry-After interval before sending another.
+         */
+        pingWebhookDestination: (input: Schemas.PingWebhookDestinationInput, options?: RequestOptions) => invokers.raw<Schemas.PingWebhookDestinationInput, Schemas.PingWebhookDestinationOutput>(
+            "pingWebhookDestination",
+            Sdk.pingWebhookDestination,
+            Schemas.PingWebhookDestinationOutputSchemas,
             input,
             options,
         ),
@@ -8366,6 +8941,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             options,
         ),
         /**
+         * Test trace export destination
+         *
+         * Sends one synthetic OTLP span to the project's export destination without changing its delivery health or configuration.
+         */
+        testDeveloperOtelExportDestination: (input: Schemas.TestDeveloperOtelExportDestinationInput, options?: RequestOptions) => invokers.raw<Schemas.TestDeveloperOtelExportDestinationInput, Schemas.TestDeveloperOtelExportDestinationOutput>(
+            "testDeveloperOtelExportDestination",
+            Sdk.testDeveloperOtelExportDestination,
+            Schemas.TestDeveloperOtelExportDestinationOutputSchemas,
+            input,
+            options,
+        ),
+        /**
          * Update project
          *
          * Updates the identified project's name, slug, or both, and returns the updated project; an omitted field keeps its value. A slug is checked as createProject checks one: 422 for its shape, 400 INVALID_ARGUMENT when reserved, 409 SLUG_TAKEN when another live project holds it. The old slug is freed at once and does not redirect. Use an authorized account or organization service-identity credential; a project API key is not accepted.
@@ -8374,6 +8961,30 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             "updateProject",
             Sdk.updateProject,
             Schemas.UpdateProjectOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Update trace export destination
+         *
+         * Updates a trace export destination. Include replacement headers or an empty headers object when moving a destination with stored headers to a different origin. Header values are never returned. Changing the canonical endpoint, replacing headers, or enabling a paused or exporter-disabled destination resets health to active.
+         */
+        updateDeveloperOtelExportDestination: (input: Schemas.UpdateDeveloperOtelExportDestinationInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateDeveloperOtelExportDestinationInput, Schemas.UpdateDeveloperOtelExportDestinationOutput>(
+            "updateDeveloperOtelExportDestination",
+            Sdk.updateDeveloperOtelExportDestination,
+            Schemas.UpdateDeveloperOtelExportDestinationOutputSchemas,
+            input,
+            options,
+        ),
+        /**
+         * Update a Message
+         *
+         * Requests an update to an outbound Message sent by a Project Agent line, or to a received collaborative Message (such as a poll) on platforms that support it. Returns an empty 202 when accepted; subscribe to message.updated and message.update.failed for the asynchronous outcome.
+         */
+        updateMessage: (input: Schemas.UpdateMessageInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateMessageInput, Schemas.UpdateMessageOutput>(
+            "updateMessage",
+            Sdk.updateMessage,
+            Schemas.UpdateMessageOutputSchemas,
             input,
             options,
         ),
@@ -8404,7 +9015,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Update webhook destination
          *
-         * Updates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation.
+         * Updates the supplied URL, name, description, status, enabledEvents or apiVersion fields on a project's webhook destination and returns its updated configuration. apiVersion changes only when the destination is disabled before or after the request. Event selections are checked against the versioned catalog of the resulting API version; signing-secret rotation is a separate operation.
          */
         updateWebhookDestination: (input: Schemas.UpdateWebhookDestinationInput, options?: RequestOptions) => invokers.raw<Schemas.UpdateWebhookDestinationInput, Schemas.UpdateWebhookDestinationOutput>(
             "updateWebhookDestination",
@@ -8430,7 +9041,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Get an event type's reader schema
          *
-         * Returns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body.
+         * Returns the reader JSON Schema for an event in the selected webhook API version. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. A matching If-None-Match returns 304 without a body.
          */
         getEventTypeSchema: (input: Schemas.GetEventTypeSchemaInput, options?: RequestOptions) => invokers.raw<Schemas.GetEventTypeSchemaInput, Schemas.GetEventTypeSchemaOutput>(
             "getEventTypeSchema",
@@ -8442,9 +9053,9 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * List event types
          *
-         * Lists the events for the selected payload date; GET /v1/event-types/{eventType}/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body.
+         * Lists the events for the selected webhook API version; GET /v1/event-types/{eventType}/schema returns each one's reader schema. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. A matching If-None-Match returns 304 without a body.
          */
-        listEventTypes: (input: Schemas.ListEventTypesInput = {}, options?: RequestOptions) => invokers.raw<Schemas.ListEventTypesInput, Schemas.ListEventTypesOutput>(
+        listEventTypes: (input: Schemas.ListEventTypesInput, options?: RequestOptions) => invokers.raw<Schemas.ListEventTypesInput, Schemas.ListEventTypesOutput>(
             "listEventTypes",
             Sdk.listEventTypes,
             Schemas.ListEventTypesOutputSchemas,

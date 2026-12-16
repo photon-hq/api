@@ -128,12 +128,18 @@ assert.ok(existsSync(join(tools, "contract-values.js")), "run npm run build:tool
 const { childPointer, contractValues, describeIssues, refPointer } = await import(pathToFileURL(join(tools, "contract-values.js")).href);
 const { contractPath, PUBLIC_CONTRACT_PATH } = await import(pathToFileURL(join(tools, "shared.js")).href);
 
-/** The public contract: the tree's own in the public tree, public/'s in the internal one. */
-export function readContract() {
-  return JSON.parse(readFileSync(join(publicRoot, PUBLIC_CONTRACT_PATH), "utf8"));
+const publicRoot = contractPath(root) === PUBLIC_CONTRACT_PATH ? root : join(root, "public");
+/** The public contract's file: the tree's own in the public tree, public/'s in the internal one. */
+export const DOCS_CONTRACT = join(publicRoot, PUBLIC_CONTRACT_PATH);
+
+/** The public contract, read when the check runs: importing this module reads no contract. */
+function readContract() {
+  return JSON.parse(readFileSync(DOCS_CONTRACT, "utf8"));
 }
 
-const publicRoot = contractPath(root) === PUBLIC_CONTRACT_PATH ? root : join(root, "public");
+/** The dated module the Python and Rust examples import for a contract's date. */
+const datedModule = (contract) => `v${contract.info.version.replaceAll("-", "_")}`;
+
 const REQUEST_ID = "req_docs_example";
 /** The environment variable that holds the example credential of each security scheme. */
 const CREDENTIALS = {
@@ -155,10 +161,10 @@ export function checkDelivery(document) {
 
 const otherOrganization = (params, environment) => params.organizationId !== environment.PHOTON_ORGANIZATION_ID
   && { unexpected: `organization ${params.organizationId}` };
-const otherMessage = (params) => (params.id !== WEBHOOK_PROJECT_ID || params.messageId !== RECEIVED_MESSAGE.id)
-  && { unexpected: `message ${params.messageId} in project ${params.id}` };
-const otherSpace = (params) => (params.id !== WEBHOOK_PROJECT_ID || params.spaceId !== RECEIVED_MESSAGE.space.id)
-  && { unexpected: `space ${params.spaceId} in project ${params.id}` };
+const otherMessage = (params) => (params.projectId !== WEBHOOK_PROJECT_ID || params.messageId !== RECEIVED_MESSAGE.id)
+  && { unexpected: `message ${params.messageId} in project ${params.projectId}` };
+const otherSpace = (params) => (params.projectId !== WEBHOOK_PROJECT_ID || params.spaceId !== RECEIVED_MESSAGE.space.id)
+  && { unexpected: `space ${params.spaceId} in project ${params.projectId}` };
 
 /**
  * The operations the guide's examples call, and what only the guide knows
@@ -179,7 +185,7 @@ const GUIDE_OPERATIONS = {
   getProject: ({ params }, environment) => (params.projectId === environment.PHOTON_PROJECT_ID
     ? [200, { projectId: params.projectId }] : [404, {}, "PROJECT_NOT_FOUND"]),
   createWebhookDestination: () => [201],
-  getMessage: ({ params }) => otherMessage(params) || [200, { id: params.messageId, projectId: params.id }],
+  getMessage: ({ params }) => otherMessage(params) || [200, { id: params.messageId, projectId: params.projectId }],
   markSpaceRead: ({ params }) => otherSpace(params) || [422, {}, "OPERATION_UNAVAILABLE"],
 };
 
@@ -341,12 +347,8 @@ export function createMock(document) {
   return { environment, answer, checkResponse };
 }
 
-const docsContract = readContract();
-const datedModule = `v${docsContract.info.version.replaceAll("-", "_")}`;
-const mock = createMock(docsContract);
-export const { environment: ENVIRONMENT, answer, checkResponse } = mock;
-
-async function startMock() {
+/** Serve `api`, a contract with its mock from createMock, on a local port; the result carries both. */
+async function startMock(api) {
   const state = { requests: 0, unexpected: [], rejected: [], served: [] };
   const server = createServer((request, response) => {
     const chunks = [];
@@ -355,7 +357,7 @@ async function startMock() {
       state.requests += 1;
       let result;
       try {
-        result = answer({ method: request.method, url: request.url, headers: request.headers, body: Buffer.concat(chunks).toString("utf8") });
+        result = api.answer({ method: request.method, url: request.url, headers: request.headers, body: Buffer.concat(chunks).toString("utf8") });
       } catch (error) {
         result = { unexpected: error.message };
       }
@@ -375,7 +377,7 @@ async function startMock() {
     });
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  return { state, server, baseUrl: `http://127.0.0.1:${server.address().port}` };
+  return { ...api, state, server, baseUrl: `http://127.0.0.1:${server.address().port}` };
 }
 
 const run = (command, args, options = {}) => execFileSync(command, args, { stdio: "inherit", ...options });
@@ -402,8 +404,8 @@ async function runExamples(examples, mock, commandFor) {
     const { status, signal } = await runAsync(command, args, {
       ...options,
       env: {
-        ...process.env, ...ENVIRONMENT, DOCS_CHECK_BASE_URL: mock.baseUrl,
-        DOCS_CHECK_DELIVERIES: JSON.stringify(webhookDeliveries(docsContract.info.version)), ...options?.env,
+        ...process.env, ...mock.environment, DOCS_CHECK_BASE_URL: mock.baseUrl,
+        DOCS_CHECK_DELIVERIES: JSON.stringify(webhookDeliveries(mock.contract.info.version)), ...options?.env,
       },
     });
     const unexpected = mock.state.unexpected.slice(before.unexpected);
@@ -482,7 +484,7 @@ async function checkPython(examples, work, mock) {
   // Every client the example creates talks to the mock.
   writeFileSync(join(work, "run.py"), `
 import json, os, runpy, sys
-from photon_api import ${datedModule} as sdk
+from photon_api import ${datedModule(mock.contract)} as sdk
 
 for cls in (sdk.Photon, sdk.AsyncPhoton):
     def patched(self, *args, __original=cls.__init__, **kwargs):
@@ -525,7 +527,7 @@ async function checkRust(examples, work, mock) {
   mkdirSync(join(work, "src/bin"), { recursive: true });
   mkdirSync(join(work, "fmt"));
   const inventory = JSON.parse(readFileSync(join(root, "openapi/sdk-versions.json"), "utf8"));
-  const deprecatedEntry = inventory.notices?.[docsContract.info.version]?.kind === "retirement";
+  const deprecatedEntry = inventory.notices?.[mock.contract.info.version]?.kind === "retirement";
   for (const { name, code } of examples) writeFileSync(join(work, "fmt", `${name}.rs`), code);
   run("rustfmt", ["--check", "--edition", "2024", ...examples.map(({ name }) => `fmt/${name}.rs`)], { cwd: work });
   for (const { name, location, code } of examples) {
@@ -543,7 +545,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-photonhq-api = { path = ${JSON.stringify(join(root, "packages/rust"))}, features = ["${datedModule}", "event-models"] }
+photonhq-api = { path = ${JSON.stringify(join(root, "packages/rust"))}, features = ["${datedModule(mock.contract)}", "event-models"] }
 http = "=${crateVersion("http")}"
 rand = "=${crateVersion("rand")}"
 serde_json = "=${crateVersion("serde_json")}"
@@ -616,12 +618,14 @@ async function checkGo(examples, work, mock) {
 
 export async function checkDocsExamples(language, { docs = join(root, "docs") } = {}) {
   assert.ok(Object.hasOwn(LANGUAGES, language), "Usage: check-docs-examples.mjs typescript|python|rust|go");
-  const events = join(publicRoot, "openapi/versions", docsContract.info.version, "events.json");
+  const contract = readContract();
+  const api = { contract, ...createMock(contract) };
+  const events = join(publicRoot, "openapi/versions", contract.info.version, "events.json");
   checkDelivery(JSON.parse(readFileSync(events, "utf8")));
   const examples = collectExamples(docs, language);
   assert.ok(examples.length > 0, `No ${language} examples in ${docs}`);
   const work = mkdtempSync(join(tmpdir(), `photon-docs-${language}-`));
-  const mock = await startMock();
+  const mock = await startMock(api);
   try {
     const check = { typescript: checkTypeScript, python: checkPython, rust: checkRust, go: checkGo }[language];
     const failures = await check(examples, work, mock);

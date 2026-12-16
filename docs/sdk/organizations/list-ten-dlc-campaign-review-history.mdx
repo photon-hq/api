@@ -16,12 +16,12 @@ photon.organizations.listTenDlcCampaignReviewHistory(input: ListTenDlcCampaignRe
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.list_ten_dlc_campaign_review_history(input: ListTenDlcCampaignReviewHistoryInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignReviewHistoryResponse
+photon.organizations.list_ten_dlc_campaign_review_history(input: ListTenDlcCampaignReviewHistoryInput | ListTenDlcCampaignReviewHistoryInputTypedDict, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignReviewHistoryResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_ten_dlc_campaign_review_history(campaign_id: String, organization_id: String, params: Option<ListTenDlcCampaignReviewHistoryParams>).await -> Result<ResponseValue<types::ListTenDlcCampaignReviewHistoryResponse>, Error<ListTenDlcCampaignReviewHistoryError>>
+client.list_ten_dlc_campaign_review_history(path: ListTenDlcCampaignReviewHistoryPath, params: Option<ListTenDlcCampaignReviewHistoryParams>).await -> Result<ResponseValue<types::ListTenDlcCampaignReviewHistoryResponse>, Error<ListTenDlcCampaignReviewHistoryError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,7 +65,7 @@ result = photon.organizations.list_ten_dlc_campaign_review_history(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{ListTenDlcCampaignReviewHistoryPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -73,8 +73,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .list_ten_dlc_campaign_review_history(
-        "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
-        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        ListTenDlcCampaignReviewHistoryPath {
+            organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+            campaign_id: "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
+        },
         None,
     )
     .await

@@ -16,12 +16,12 @@ photon.organizations.updateOrganizationOauthClient(input: UpdateOrganizationOaut
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.update_organization_oauth_client(input: UpdateOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> models.UpdateOrganizationOauthClientResponse
+photon.organizations.update_organization_oauth_client(input: UpdateOrganizationOauthClientInput | UpdateOrganizationOauthClientInputTypedDict, *, options: RequestOptions | None = None) -> models.UpdateOrganizationOauthClientResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_organization_oauth_client(organization_id: String, client_id: String, if_match: String, body: &types::UpdateOrganizationOauthClientRequest).await -> Result<ResponseValue<types::UpdateOrganizationOauthClientResponse>, Error<UpdateOrganizationOauthClientError>>
+client.update_organization_oauth_client(path: UpdateOrganizationOauthClientPath, if_match: String, body: &types::UpdateOrganizationOauthClientRequest).await -> Result<ResponseValue<types::UpdateOrganizationOauthClientResponse>, Error<UpdateOrganizationOauthClientError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -73,7 +73,7 @@ result = photon.organizations.update_organization_oauth_client(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateOrganizationOauthClientPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -81,8 +81,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_organization_oauth_client(
-        "organizationId".to_owned(),
-        "client_0".to_owned(),
+        UpdateOrganizationOauthClientPath {
+            organization_id: "organizationId".to_owned(),
+            client_id: "client_0".to_owned(),
+        },
         "\"z-_-_-az_a-0a_0zO9Ja-9a960-0_--_9a-a9-0_-_G\"".to_owned(),
         &serde_json::from_value(serde_json::json!({}))?,
     )

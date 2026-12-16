@@ -18,17 +18,18 @@ export function sourceValidator(source) {
   ajv.addVocabulary(["openapi", "info", "servers", "paths", "components", "security", "tags",
     "externalDocs", "webhooks", "jsonSchemaDialect", "example", "discriminator", "xml"]);
   const extensionKeywords = new Set();
-  function extensions(value) {
+  function registerAnnotations(value) {
     if (!value || typeof value !== "object") return;
+    if (typeof value.format === "string" && !(value.format in ajv.formats)) ajv.addFormat(value.format, true);
     for (const [key, child] of Object.entries(value)) {
       if (key.startsWith("x-") && !extensionKeywords.has(key)) {
         ajv.addKeyword(key);
         extensionKeywords.add(key);
       }
-      extensions(child);
+      registerAnnotations(child);
     }
   }
-  extensions(source);
+  registerAnnotations(source);
   const uri = "https://postman-check.invalid/source.json";
   ajv.addSchema(source, uri);
   const compiled = new Map();

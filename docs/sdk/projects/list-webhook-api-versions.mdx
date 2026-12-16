@@ -16,7 +16,7 @@ photon.projects.listWebhookApiVersions(input: ListWebhookApiVersionsInput, optio
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.list_webhook_api_versions(input: ListWebhookApiVersionsInput, *, options: RequestOptions | None = None) -> models.ListWebhookApiVersionsResponse
+photon.projects.list_webhook_api_versions(input: ListWebhookApiVersionsInput | ListWebhookApiVersionsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListWebhookApiVersionsResponse
 ```
 </Tab>
 <Tab title="Rust">
@@ -103,15 +103,14 @@ _ = result
 {
   "apiVersions": [
     {
+      "apiVersion": "2026-07-01",
       "retirement": null,
       "selectable": true,
       "status": "preview",
-      "successor": null,
-      "version": "2026-07-01"
+      "successor": null
     }
   ],
-  "contractNamespace": "@photon-hq/contracts",
-  "packageVersion": "string"
+  "contractNamespace": "@photon-hq/contracts"
 }
 ```
 
@@ -139,10 +138,6 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 </ResponseField>
 
 <ResponseField name="contractNamespace" type={"\"@photon-hq/contracts\""} required>
-
-</ResponseField>
-
-<ResponseField name="packageVersion" type={"string"} required>
 
 </ResponseField>
 

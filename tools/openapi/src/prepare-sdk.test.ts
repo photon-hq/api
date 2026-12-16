@@ -1,16 +1,21 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import test from "node:test";
 
 import {
   addUnknownPlatformMembers,
+  HELD_BACK_RECORD,
   hoistOperationSchemas,
+  holdBackOperations,
   laneFor,
   prepareSdk,
+  readHeldBack,
 } from "./prepare-sdk.js";
 import { manifestOperation } from "./operation-manifest.js";
-import { isObject, repositoryRoot, type JsonObject } from "./shared.js";
+import { isObject, repositoryRoot, sha256, stableJson, type JsonObject } from "./shared.js";
 
 const fixture = (name: string): JsonObject =>
   JSON.parse(readFileSync(resolve(repositoryRoot, `tools/openapi/fixtures/naming/${name}.json`), "utf8")) as JsonObject;
@@ -30,6 +35,66 @@ test("SDK preparation rejects invalid source references and duplicate operation 
     "/first": { get: { operationId: "duplicate", responses: {} } },
     "/second": { post: { operationId: "duplicate", responses: {} } },
   } }), /Duplicate operationId duplicate/);
+});
+
+test("a held-back operation leaves the SDK input and manifest the contract would have without it", () => {
+  const source = JSON.parse(readFileSync(resolve(repositoryRoot, "tools/conformance/fixtures/feature-coverage.json"), "utf8")) as JsonObject;
+  const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+  const streaming = structuredClone(source);
+  const schemas = (streaming.components as JsonObject).schemas as JsonObject;
+  // Schemas only the new operation uses, one of them through another, and
+  // Widget, which released operations use too.
+  schemas.WidgetStreamOptions = { type: "object", properties: { heartbeat: { type: "boolean" } } };
+  schemas.WidgetStreamRequest = { type: "object", required: ["widget"], properties: { widget: ref("Widget"), options: ref("WidgetStreamOptions") } };
+  schemas.WidgetEvent = { type: "object", required: ["widget"], properties: { widget: ref("Widget") } };
+  // Reusable components only it uses (a parameter and a header, each with a
+  // schema of its own), and a header released operations use too.
+  schemas.WidgetStreamCursor = { type: "string" };
+  schemas.WidgetStreamFormat = { type: "string", enum: ["compact", "full"] };
+  const components = streaming.components as JsonObject;
+  components.parameters = { WidgetStreamFormat: { name: "format", in: "query", schema: ref("WidgetStreamFormat") } };
+  (components.headers as JsonObject)["Widget-Stream-Cursor"] = { schema: ref("WidgetStreamCursor") };
+  (streaming.paths as JsonObject)["/v1/fixture/widgets/stream"] = { post: {
+    operationId: "streamWidgets", summary: "Stream widget events", tags: ["Widget streams"],
+    parameters: [{ $ref: "#/components/parameters/WidgetStreamFormat" }],
+    requestBody: { required: true, content: { "application/json": { schema: ref("WidgetStreamRequest") } } },
+    responses: { "200": {
+      description: "Widget events.",
+      headers: {
+        "Widget-Stream-Cursor": { $ref: "#/components/headers/Widget-Stream-Cursor" },
+        "X-Request-ID": { $ref: "#/components/headers/X-Request-ID" },
+      },
+      content: { "application/json": { schema: ref("WidgetEvent") }, "text/event-stream": { schema: ref("WidgetEvent") } },
+    } },
+  } };
+  streaming.tags = [{ name: "Widgets" }, { name: "Widget streams" }];
+  const without = { ...structuredClone(source), tags: [{ name: "Widgets" }] };
+  for (const lane of ["internal", "public"] as const) {
+    const held = prepareSdk(streaming, { lane, heldBack: ["streamWidgets"] });
+    const expected = prepareSdk(without, { lane });
+    assert.deepEqual(held.sdk, expected.sdk, lane);
+    assert.deepEqual({ ...held.manifest, sourceSha256: "" }, { ...expected.manifest, sourceSha256: "" }, lane);
+    assert.equal(held.manifest.sourceSha256, sha256(stableJson(streaming)), "The manifest still binds the whole source");
+  }
+  assert.deepEqual(holdBackOperations(structuredClone(streaming), ["streamWidgets"]),
+    ["WidgetEvent", "WidgetStreamCursor", "WidgetStreamFormat", "WidgetStreamOptions", "WidgetStreamRequest"]);
+  assert.throws(() => prepareSdk(streaming, { heldBack: ["streamWidget"] }), /Held-back operations the contract doesn't have: streamWidget/);
+});
+
+test("the held-back record lists operations with their reasons, and its absence holds nothing back", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "photon-held-back-"));
+  try {
+    assert.deepEqual(await readHeldBack(directory), []);
+    const reason = "response media type 'text/event-stream' is not supported at /paths/~1widgets~1stream/post/responses/200/content/text~1event-stream";
+    await writeFile(join(directory, HELD_BACK_RECORD), JSON.stringify({ operations: { streamWidgets: { reasons: [reason] }, exportWidgets: { reasons: [reason] } } }));
+    assert.deepEqual(await readHeldBack(directory), ["exportWidgets", "streamWidgets"]);
+    await writeFile(join(directory, HELD_BACK_RECORD), JSON.stringify({ operations: { streamWidgets: { reasons: [] } } }));
+    await assert.rejects(readHeldBack(directory), /streamWidgets needs its reasons/);
+    await writeFile(join(directory, HELD_BACK_RECORD), JSON.stringify({ heldBack: ["streamWidgets"] }));
+    await assert.rejects(readHeldBack(directory), /must be \{ "operations"/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test("RPC manifest retains operation prose without changing the callable surface", () => {
@@ -579,6 +644,30 @@ test("SDK preparation reads the fallback from x-photon-union as it does from x-p
   assert.throws(() => prepareSdk(unnamed, { lane: "public" }), /User: the open-union extension names no schema for unknown values/);
 });
 
+test("generators receive open unions without OpenAPI discriminators, including nested and request schemas", () => {
+  const source = renameUnionExtension(platformSource());
+  const schemas = (source.components as JsonObject).schemas as JsonObject;
+  const user = schemas.User as JsonObject;
+  delete (user["x-photon-union"] as JsonObject).discriminator;
+  user.discriminator = { propertyName: "platform", mapping: { sms: "#/components/schemas/SmsUser" } };
+  (schemas.SendContent as JsonObject).discriminator = { propertyName: "type" };
+  schemas.Items = { type: "array", items: structuredClone(schemas.SendContent!) };
+  schemas.Closed = { oneOf: [{ $ref: "#/components/schemas/SmsUser" }], discriminator: { propertyName: "platform" } };
+  const original = structuredClone(source);
+  for (const lane of ["internal", "public"] as const) {
+    const prepared = (prepareSdk(source, { lane }).sdk.components as JsonObject).schemas as JsonObject;
+    for (const schema of [prepared.User, prepared.UserInput, prepared.SendContent, (prepared.Items as JsonObject).items]) {
+      assert.ok(isObject(schema) && isObject(schema["x-photon-union"]));
+      assert.equal(schema.discriminator, undefined);
+    }
+    assert.deepEqual((prepared.User as JsonObject)["x-photon-union"], {
+      discriminator: "platform", unknown: "#/$defs/UnknownUser", reserved: ["sms", "email"],
+    });
+    assert.deepEqual(prepared.Closed, schemas.Closed);
+    assert.deepEqual(source, original);
+  }
+});
+
 test("SDK preparation takes the discriminating property from OpenAPI's discriminator when the extension does not repeat it", () => {
   // ADS-0011 rule 4: OpenAPI's discriminator names the property; x-photon-union MAY repeat it.
   const source = renameUnionExtension(platformSource());
@@ -594,11 +683,16 @@ test("SDK preparation takes the discriminating property from OpenAPI's discrimin
     assert.deepEqual((prepared.User as JsonObject).anyOf, [ref("SmsUser"), ref("EmailUser"), ref("UnknownUser")]);
     assert.deepEqual((prepared.Message as JsonObject).anyOf, [ref("SmsMessage"), ref("UnknownMessage")]);
   }
-  // OpenAPI's discriminator wins over a different property in the extension.
-  const content = renameUnionExtension(platformSource());
-  const user = ((content.components as JsonObject).schemas as JsonObject).User as JsonObject;
+});
+
+test("SDK preparation rejects conflicting open-union discriminators at the schema path", () => {
+  const source = renameUnionExtension(platformSource());
+  const user = ((source.components as JsonObject).schemas as JsonObject).User as JsonObject;
   (user["x-photon-union"] as JsonObject).discriminator = "kind";
   user.discriminator = { propertyName: "platform" };
-  const prepared = ((prepareSdk(content, { lane: "public" }).sdk.components as JsonObject).schemas as JsonObject).User as JsonObject;
-  assert.deepEqual(prepared.anyOf, [ref("SmsUser"), ref("EmailUser"), ref("UnknownUser")]);
+  for (const lane of ["internal", "public"] as const) {
+    assert.throws(() => prepareSdk(source, { lane }), {
+      message: '$.components.schemas.User: x-photon-union.discriminator "kind" does not match discriminator.propertyName "platform"',
+    });
+  }
 });

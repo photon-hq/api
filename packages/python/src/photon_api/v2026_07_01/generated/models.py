@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal, Optional, Union
 from pydantic import ConfigDict, Field, model_validator
 from pydantic.experimental.missing_sentinel import MISSING
 
-from photon_api._model_base import BaseModel, PrefixItems, RootModel, validate_all_of
+from photon_api._model_base import BaseModel, RootModel, validate_all_of
 
 
 class AcceptOrganizationInvitationRequest(BaseModel):
@@ -106,8 +106,19 @@ class AllOAuthGrantProjectScope(BaseModel):
     """
 
 
-class AllWebhookEvents(RootModel[PrefixItems[Literal["*"]]]):
-    root: PrefixItems[Literal["*"]]
+class AnsweredWebhookPing(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    eventId: str
+    """
+    ID of the webhook.ping event that was sent, also sent as its webhook-id header.
+    """
+    outcome: Literal["answered"]
+    statusCode: int
+    """
+    HTTP status the endpoint answered with. Redirects are not followed, so any 3xx, 4xx or 5xx status also counts as an answer.
+    """
 
 
 class ApiKey(BaseModel):
@@ -136,6 +147,7 @@ class ApiKeyPermission(
             "insights:read",
             "insights:write",
             "messages:read",
+            "models:use",
             "platforms:read",
             "platforms:write",
             "project:read",
@@ -152,6 +164,7 @@ class ApiKeyPermission(
             "insights:read",
             "insights:write",
             "messages:read",
+            "models:use",
             "platforms:read",
             "platforms:write",
             "project:read",
@@ -1430,6 +1443,20 @@ class CreateAgentProfileAvatarUploadRequest(BaseModel):
     """
 
 
+class CreateEmailInboxRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    domain: str
+    """
+    The hosted domain the address is on: one of inboxDomains from GET /v1/projects/{projectId}/platforms/email, such as bots.love. A domain this environment does not offer returns 422.
+    """
+    localPart: str | MISSING = MISSING
+    """
+    The part of the address before the @: 1 to 64 letters and digits, with single dots, hyphens or underscores between them. Stored lowercase, so `Concierge` and `concierge` are the same address. Omit it and Photon picks a random, unused one of 10 lowercase letters and digits. A retry with the same Idempotency-Key must repeat it exactly, case included, or omit it again.
+    """
+
+
 class CreateOrganizationAvatarUploadRequestContentType(
     RootModel[Literal["image/jpeg", "image/png", "image/webp"] | str]
 ):
@@ -1493,6 +1520,7 @@ class CreateProjectApiKeyRequest(BaseModel):
             "insights:read",
             "insights:write",
             "messages:read",
+            "models:use",
             "platforms:read",
             "platforms:write",
             "project:read",
@@ -1675,6 +1703,36 @@ class DeliveryConfirmationUnavailableAcceptance(BaseModel):
     )
     code: Literal["delivery_confirmation_unavailable"]
     message: str
+
+
+class DeveloperOtelExportContentMode(RootModel[Literal["metadata_only", "content"] | str]):
+    root: Literal["metadata_only", "content"] | str
+
+
+class DeveloperOtelExportDestinationTestResult(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    durationMs: int
+    """
+    Milliseconds spent loading the destination, opening its headers, and attempting delivery.
+    """
+    failure: str | None
+    """
+    Why delivery could not be confirmed, or null on success. Known codes: timeout (the send timed out), connection_failed (no HTTP response), address_blocked (the endpoint URL failed safety checks), rejected (a non-2xx response, or a protobuf OTLP response that rejected the span), unconfirmed (the response did not confirm acceptance). Clients must tolerate additional codes.
+    """
+    statusCode: int | None
+    """
+    The destination's HTTP status code, or null without one.
+    """
+    success: bool
+    """
+    Whether the destination confirmed acceptance of the span.
+    """
+
+
+class DeveloperOtelExportHealthStatus(RootModel[str]):
+    root: str
 
 
 class DeviceAuthorizeResponse(BaseModel):
@@ -1896,6 +1954,21 @@ class EmailDsnAction(
     """
 
 
+class EmailInboxOperationPendingStatus(RootModel[Literal["pending", "running"] | str]):
+    root: Literal["pending", "running"] | str
+
+
+class EmailInboxOperationResult(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    resourceId: str
+
+
+class EmailInboxOperationType(RootModel[Literal["resource.provision", "resource.release"] | str]):
+    root: Literal["resource.provision", "resource.release"] | str
+
+
 class EmailMailboxAddress(RootModel[str]):
     root: str
     """
@@ -1919,6 +1992,16 @@ class EmailObservationStatus(
     RootModel[Literal["current", "partial", "stale", "unavailable"] | str]
 ):
     root: Literal["current", "partial", "stale", "unavailable"] | str
+
+
+class EmailPlatform(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    inboxDomains: list[str]
+    """
+    The hosted domains this project can create Inboxes on: the values POST .../platforms/email/inboxes accepts as domain. Empty when Inboxes are not offered here.
+    """
 
 
 class EmailRecipientRole(RootModel[Literal["to", "cc", "bcc"] | str]):
@@ -2024,6 +2107,77 @@ class EmailRecommendationScope(
 
 class EmailRecommendationSeverity(RootModel[Literal["info", "warning"] | str]):
     root: Literal["info", "warning"] | str
+
+
+class EmailReputationAction(RootModel[Literal["warn", "pause"] | str]):
+    root: Literal["warn", "pause"] | str
+    """
+    `warn` warns about sending reputation; `pause` pauses sending.
+    """
+
+
+class EmailReputationAvailability(RootModel[Literal["available", "no_data"] | str]):
+    root: Literal["available", "no_data"] | str
+    """
+    `no_data` when the Project has no Email sending set up yet; then `windows`, `thresholds` and `findings` are empty, `evaluation` is `none` and `pause` is null.
+    """
+
+
+class EmailReputationEvaluation(RootModel[Literal["none", "warn", "pause"] | str]):
+    root: Literal["none", "warn", "pause"] | str
+    """
+    The reputation rules' verdict on the current windows. A verdict is not an action: whether sending is paused is `pause`.
+    """
+
+
+class EmailReputationFindingRule(
+    RootModel[
+        Literal["hard_bounce_rate", "complaint_rate", "new_sender_complaint", "complaint_reported"]
+        | str
+    ]
+):
+    root: (
+        Literal["hard_bounce_rate", "complaint_rate", "new_sender_complaint", "complaint_reported"]
+        | str
+    )
+    """
+    `hard_bounce_rate` and `complaint_rate`: a window's rate reached its threshold. `new_sender_complaint`: a recipient reported spam before the Project completed sending review. `complaint_reported`: a recipient reported spam.
+    """
+
+
+class EmailReputationInterval(BaseModel):
+    """
+    Deliveries the provider accepted after `start` and up to `end`, which is `readAt`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    end: str
+    start: str
+
+
+class EmailReputationPeriod(RootModel[Literal["day", "week"] | str]):
+    root: Literal["day", "week"] | str
+    """
+    `day` for the last 24 hours, `week` for the last 7 days.
+    """
+
+
+class EmailReputationThresholdRule(RootModel[Literal["hard_bounce_rate", "complaint_rate"] | str]):
+    root: Literal["hard_bounce_rate", "complaint_rate"] | str
+    """
+    `hard_bounce_rate`: hard bounces per accepted delivery. `complaint_rate`: spam complaint reports per accepted delivery.
+    """
+
+
+class EmailReputationWindowStatus(
+    RootModel[Literal["sufficient", "insufficient", "no_deliveries"] | str]
+):
+    root: Literal["sufficient", "insufficient", "no_deliveries"] | str
+    """
+    `sufficient`: the window's data is complete. `insufficient`: the window's data may be incomplete, so the counts and rates may change. `no_deliveries`: nothing was accepted, so there is no rate.
+    """
 
 
 class EmailSendingPolicyReviewStatus(RootModel[Literal["new", "reviewed"] | str]):
@@ -2435,11 +2589,27 @@ class ListResourcesAbility(
 
 class ListResourcesType(
     RootModel[
-        Literal["cosmos_line", "email_domain", "telegram_bot", "voip_line", "whatsapp_sender"] | str
+        Literal[
+            "cosmos_line",
+            "email_domain",
+            "email_inbox",
+            "telegram_bot",
+            "voip_line",
+            "whatsapp_sender",
+        ]
+        | str
     ]
 ):
     root: (
-        Literal["cosmos_line", "email_domain", "telegram_bot", "voip_line", "whatsapp_sender"] | str
+        Literal[
+            "cosmos_line",
+            "email_domain",
+            "email_inbox",
+            "telegram_bot",
+            "voip_line",
+            "whatsapp_sender",
+        ]
+        | str
     )
 
 
@@ -2512,6 +2682,40 @@ class ListVoiceProfilesDefaultInput(RootModel[Literal["true", "false"] | str]):
     root: Literal["true", "false"] | str
 
 
+class LocationCoordinates(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    accuracyMeters: float
+    """
+    Horizontal accuracy radius in meters.
+    """
+    latitude: float
+    """
+    WGS 84 latitude in decimal degrees.
+    """
+    longitude: float
+    """
+    WGS 84 longitude in decimal degrees.
+    """
+
+
+class LocationNotSharedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["LOCATION_NOT_SHARED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["Location Not Shared"]
+    type: Literal["https://photon.codes/docs/problems/location-not-shared"]
+
+
 class ManagerId(RootModel[str]):
     root: str
 
@@ -2550,6 +2754,22 @@ class MessageContentInvalidFailure(BaseModel):
     status: Literal[422]
     title: Literal["Message Content Invalid"]
     type: Literal["https://photon.codes/docs/problems/message-content-invalid"]
+
+
+class MessageDeletionPendingProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["MESSAGE_DELETION_PENDING"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Message Deletion Pending"]
+    type: Literal["https://photon.codes/docs/problems/message-deletion-pending"]
 
 
 class MessageDeliveryFailedFailure(BaseModel):
@@ -2616,6 +2836,22 @@ class MessageNotDeletableProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/message-not-deletable"]
 
 
+class MessageNotEditableProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["MESSAGE_NOT_EDITABLE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Message Not Editable"]
+    type: Literal["https://photon.codes/docs/problems/message-not-editable"]
+
+
 class MessageNotFoundProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -2630,6 +2866,22 @@ class MessageNotFoundProblem(BaseModel):
     status: Literal[404]
     title: Literal["Message Not Found"]
     type: Literal["https://photon.codes/docs/problems/message-not-found"]
+
+
+class MessageNotNotifiableProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["MESSAGE_NOT_NOTIFIABLE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Message Not Notifiable"]
+    type: Literal["https://photon.codes/docs/problems/message-not-notifiable"]
 
 
 class MessageRateLimitedFailure(BaseModel):
@@ -3058,6 +3310,10 @@ class OrganizationBillingPaymentMethod(BaseModel):
     paymentMethod: BillingPaymentMethod | None
     """
     Metadata for that card, or null.
+    """
+    sharedPaymentTokenOnFile: bool
+    """
+    True when the payer has no card and pays with a shared payment token granted by a connected platform.
     """
 
 
@@ -3698,6 +3954,22 @@ class PollSelectionMode(RootModel[Literal["single", "multiple"] | str]):
     root: Literal["single", "multiple"] | str
 
 
+class PreconditionFailedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["PRECONDITION_FAILED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[412]
+    title: Literal["Precondition Failed"]
+    type: Literal["https://photon.codes/docs/problems/precondition-failed"]
+
+
 class PreviewOrganizationInvitationRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -3849,6 +4121,22 @@ class ProjectInitializingProblem(BaseModel):
     status: Literal[409]
     title: Literal["Project Initializing"]
     type: Literal["https://photon.codes/docs/problems/project-initializing"]
+
+
+class ProjectManagedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["PROJECT_MANAGED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Project Managed"]
+    type: Literal["https://photon.codes/docs/problems/project-managed"]
 
 
 class ProjectNotFoundProblem(BaseModel):
@@ -4402,7 +4690,7 @@ class RotateWebhookSigningSecretResponse(BaseModel):
 class SelectableWebhookApiVersionStatus(RootModel[Literal["preview", "latest", "maintain"] | str]):
     root: Literal["preview", "latest", "maintain"] | str
     """
-    Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
+    Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; it changes only in backward-compatible, additive ways. `maintain`: still selectable and frozen, superseded by `successor`.
     """
 
 
@@ -4480,6 +4768,13 @@ class SendMessageReadContent(BaseModel):
         extra="allow",
     )
     type: Literal["message.read"]
+
+
+class SendPollOption(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    text: str
 
 
 class SendPollVoteContent(BaseModel):
@@ -5416,6 +5711,38 @@ class SpaceId(RootModel[str]):
     root: str
 
 
+class SpaceLocation(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    address: str | None
+    """
+    Formatted street address when available from the platform, otherwise null.
+    """
+    coordinates: LocationCoordinates | None
+    """
+    Latest known coordinates, or null when the User shares location but has no current fix.
+    """
+    locatedAt: str | None
+    """
+    When the coordinates were recorded (UTC ISO 8601), or null when coordinates is null.
+    """
+    userId: str
+    """
+    ID of the Space participant sharing this location.
+    """
+
+
+class SpaceLocations(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    items: list[SpaceLocation]
+    """
+    Space participants currently sharing their location with the querying line.
+    """
+
+
 class SpaceNotFoundProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -6194,6 +6521,32 @@ class UpdateAgentProfileRequest(BaseModel):
     """
 
 
+class UpdateDeveloperOtelExportDestinationRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    contentMode: Literal["metadata_only", "content"] | str | MISSING = MISSING
+    """
+    Controls which span attributes are forwarded. metadata_only removes http.request.body.content, http.response.body.content, messaging.message.body.content, http.request.header.*, http.response.header.*, url.full, url.path, url.query, url.fragment, http.url, http.target, exception.message, exception.stacktrace, sender, and linePhoneNumber from spans, span events, and span links, and clears the span status message. All other attributes, including custom, resource, and scope attributes and exception.type, pass through unchanged. content forwards spans unchanged when available. Omit to keep the current mode.
+    """
+    enabled: bool | MISSING = MISSING
+    """
+    Whether trace export is enabled for this destination. Defaults to true on create; setting enabled to true on a paused or exporter-disabled destination resets health to active.
+    """
+    endpoint: str | MISSING = MISSING
+    """
+    Absolute HTTPS OTLP base URL on port 443 or 4318 without userinfo, query, fragment, or blocked IP address. A write accepts an IP address host only if it is a public IPv4 address.
+    """
+    headers: dict[str, str] | MISSING = MISSING
+    """
+    Write-only HTTP headers sent with OTLP export requests. Header names are lowercased, unique, non-reserved tokens, at most 16 headers and 8 KiB total. Values are never returned. Replaces the entire header set; {} removes every header. Omit to keep the stored headers. Required when the endpoint moves to another origin while headers are stored.
+    """
+    name: str | MISSING = MISSING
+    """
+    Display name of the export destination, 1 to 64 Unicode code points without control characters, unique within the project.
+    """
+
+
 class UpdateOAuthGrantNotFoundProblem(
     RootModel[OauthConsentNotFoundProblem | OauthGrantNotFoundProblem]
 ):
@@ -6384,6 +6737,16 @@ class UpdateOrganizationSsoPolicyRequest(BaseModel):
     """
 
 
+class UpdatePollContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    options: list[PollOption]
+    question: str | MISSING = MISSING
+    selectionMode: Literal["single", "multiple"] | str | MISSING = MISSING
+    type: Literal["poll"]
+
+
 class UpdateProjectApiKeyGoneProblem(RootModel[ProjectDeletedProblem | RetiredApiVersionProblem]):
     root: ProjectDeletedProblem | RetiredApiVersionProblem
 
@@ -6403,6 +6766,7 @@ class UpdateProjectApiKeyRequest(BaseModel):
                 "insights:read",
                 "insights:write",
                 "messages:read",
+                "models:use",
                 "platforms:read",
                 "platforms:write",
                 "project:read",
@@ -6762,6 +7126,13 @@ class UpdateVoiceProfileOutboundAuthenticationRequest(BaseModel):
     """
 
 
+class UploadAttachmentRequest(RootModel[bytes]):
+    root: bytes
+    """
+    Exactly two parts: JSON with contentType, sizeBytes, and optional filename and metadata, followed by the file bytes. sizeBytes must match the file length.
+    """
+
+
 class UpstreamFailureProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -6842,6 +7213,24 @@ class UserLineType(RootModel[Literal["shared", "dedicated"] | str]):
     root: Literal["shared", "dedicated"] | str
 
 
+class UserLocation(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    address: str | None
+    """
+    Formatted street address when available from the platform, otherwise null.
+    """
+    coordinates: LocationCoordinates | None
+    """
+    Latest known coordinates, or null when the User shares location but has no current fix.
+    """
+    locatedAt: str | None
+    """
+    When the coordinates were recorded (UTC ISO 8601), or null when coordinates is null.
+    """
+
+
 class UserNotFoundProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -6856,6 +7245,16 @@ class UserNotFoundProblem(BaseModel):
     status: Literal[404]
     title: Literal["User Not Found"]
     type: Literal["https://photon.codes/docs/problems/user-not-found"]
+
+
+class UserNotificationStatus(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    silenced: bool
+    """
+    Whether notifications from the querying line are currently silenced for this User, such as when Focus or Do Not Disturb is active.
+    """
 
 
 class ValidationLocation(
@@ -7155,12 +7554,76 @@ class VoiceUserDetails(BaseModel):
     resourceId: str | MISSING = MISSING
 
 
+class WebhookApiVersionRetiredProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["WEBHOOK_API_VERSION_RETIRED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Webhook API Version Retired"]
+    type: Literal["https://photon.codes/docs/problems/webhook-api-version-retired"]
+
+
+class WebhookApiVersionRetiredStop(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    apiVersionsUrl: str
+    """
+    GET this catalog to see the selectable webhook API dates.
+    """
+    code: Literal["api_version_retired"]
+    """
+    The destination's `apiVersion` is the retired date. Change it to a supported date before or while enabling the destination.
+    """
+    migrationGuide: str | MISSING = MISSING
+    """
+    Migration guide for the retired date, when available in the versions catalog.
+    """
+    supportedVersions: list[str]
+    """
+    Selectable dates from the webhook API versions catalog.
+    """
+
+
 class WebhookApiVersionRetirement(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
     migrationGuide: str
     reason: str
+
+
+class WebhookApiVersionUnsupportedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["WEBHOOK_API_VERSION_UNSUPPORTED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[400]
+    supportedVersions: list[str]
+    title: Literal["Unsupported Webhook API Version"]
+    type: Literal["https://photon.codes/docs/problems/webhook-api-version-unsupported"]
+
+
+class WebhookDeliveryStopCode(
+    RootModel[Literal["turned_off", "delivery_failures", "receiver_gone"] | str]
+):
+    root: Literal["turned_off", "delivery_failures", "receiver_gone"] | str
+    """
+    `turned_off`: disabled by the developer or before reasons were recorded. `delivery_failures`: deliveries kept failing. `receiver_gone`: the endpoint returned HTTP 410. Fix the endpoint if needed, then enable the destination.
+    """
 
 
 class WebhookDestinationDeletedProblem(BaseModel):
@@ -7177,6 +7640,38 @@ class WebhookDestinationDeletedProblem(BaseModel):
     status: Literal[410]
     title: Literal["Webhook Destination Deleted"]
     type: Literal["https://photon.codes/docs/problems/webhook-destination-deleted"]
+
+
+class WebhookDestinationDisabledProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["WEBHOOK_DESTINATION_DISABLED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Webhook Destination Disabled"]
+    type: Literal["https://photon.codes/docs/problems/webhook-destination-disabled"]
+
+
+class WebhookDestinationNotDisabledProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["WEBHOOK_DESTINATION_NOT_DISABLED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Webhook Destination Not Disabled"]
+    type: Literal["https://photon.codes/docs/problems/webhook-destination-not-disabled"]
 
 
 class WebhookDestinationNotFoundProblem(BaseModel):
@@ -7203,7 +7698,7 @@ class WebhookEgressAddress(RootModel[str]):
     root: str
 
 
-class WebhookEventSchema(RootModel[dict[str, JsonValue | None]]):
+class WebhookEventDefinition(RootModel[dict[str, JsonValue | None]]):
     root: dict[str, JsonValue | None]
 
 
@@ -7217,6 +7712,21 @@ class WebhookEventTypeName(RootModel[str]):
 
 class WebhookEventWildcard(RootModel[Literal["*"]]):
     root: Literal["*"]
+
+
+class WebhookPingReason(
+    RootModel[
+        Literal["blocked_destination", "dns_failed", "connection_failed", "timed_out", "tls_failed"]
+        | str
+    ]
+):
+    root: (
+        Literal["blocked_destination", "dns_failed", "connection_failed", "timed_out", "tls_failed"]
+        | str
+    )
+    """
+    Why no HTTP answer arrived. blocked_destination: the URL is not a valid https URL or resolves to an address that is not public. dns_failed: the hostname did not resolve, or resolved to no address. connection_failed: the connection was refused, or closed or reset before an answer, including a reset during the TLS handshake. timed_out: no answer arrived within 5 seconds. tls_failed: the TLS handshake failed with a TLS error: the port does not speak TLS, or the certificate expired, is not trusted or does not match the host.
+    """
 
 
 class WhatsappAccountDisconnectFailedProblem(BaseModel):
@@ -7986,6 +8496,10 @@ class AgentProfileAvatarUpload(BaseModel):
     formFields: dict[str, str]
     uploadId: str
     uploadUrl: str
+
+
+class AllWebhookEvents(RootModel[tuple[Literal["*"]]]):
+    root: tuple[Literal["*"]]
 
 
 class ApiKeyLimitReachedProblem(BaseModel):
@@ -9348,12 +9862,6 @@ class CreateAgentProfileAvatarUploadGoneProblem(
     root: ProjectDeletedProblem | RetiredApiVersionProblem
 
 
-class CreateDefaultVoiceProfileConflictProblem(
-    RootModel[ProjectClosingProblem | VoiceDefaultProfileExistsProblem]
-):
-    root: ProjectClosingProblem | VoiceDefaultProfileExistsProblem
-
-
 class CreateDefaultVoiceProfileGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
@@ -9374,6 +9882,38 @@ class CreateDefaultVoiceProfileRequest(BaseModel):
     """
 
 
+class CreateDeveloperOtelExportDestinationRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    contentMode: Literal["metadata_only", "content"] | str | MISSING = MISSING
+    """
+    Controls which span attributes are forwarded. metadata_only removes http.request.body.content, http.response.body.content, messaging.message.body.content, http.request.header.*, http.response.header.*, url.full, url.path, url.query, url.fragment, http.url, http.target, exception.message, exception.stacktrace, sender, and linePhoneNumber from spans, span events, and span links, and clears the span status message. All other attributes, including custom, resource, and scope attributes and exception.type, pass through unchanged. content forwards spans unchanged when available. Defaults to metadata_only when omitted.
+    """
+    enabled: bool | MISSING = MISSING
+    """
+    Whether trace export is enabled for this destination. Defaults to true on create; setting enabled to true on a paused or exporter-disabled destination resets health to active.
+    """
+    endpoint: str
+    """
+    Absolute HTTPS OTLP base URL on port 443 or 4318 without userinfo, query, fragment, or blocked IP address. A write accepts an IP address host only if it is a public IPv4 address.
+    """
+    headers: dict[str, str] | MISSING = MISSING
+    """
+    Write-only HTTP headers sent with OTLP export requests. Header names are lowercased, unique, non-reserved tokens, at most 16 headers and 8 KiB total. Values are never returned. Omit to store no headers.
+    """
+    name: str
+    """
+    Display name of the export destination, 1 to 64 Unicode code points without control characters, unique within the project.
+    """
+
+
+class CreateEmailInboxGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
 class CreateOrGetSpaceGatewayTimeoutProblem(
     RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
 ):
@@ -9390,9 +9930,13 @@ class CreateOrGetSpaceRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    name: str | MISSING = MISSING
+    """
+    Optional initial display name for a newly created group Space. Applied only when creating a new group on platforms that support creation-time naming; rejected on direct Spaces and platforms without creation-time naming.
+    """
     participantIds: list[str]
     """
-    Canonical Photon User IDs from this project and platform, in any order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent. Use the optional actorId query parameter to select which project-owned Agent creates the Space when multiple lines participate.
+    User IDs from this project and platform. Counts including the acting agent: sms 2–9; email 1–51; whatsapp 2; whatsapp_business 2; imessage 2–32; telegram 2. Use actorId to select which project-owned agent creates the Space when multiple lines participate.
     """
     platform: Platform
     """
@@ -10008,6 +10552,12 @@ class DeleteAccountGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | Requ
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
+class DeleteEmailInboxGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
 class DeleteMessageConflictProblem(
     RootModel[SenderNotSendableProblem | MessageNotDeletableProblem]
 ):
@@ -10122,15 +10672,42 @@ class DeliveryPartiallyConfirmedAcceptance(BaseModel):
     message: str
 
 
-class DeprecatedWebhookApiVersion(BaseModel):
+class DeveloperOtelExportDestinationHealth(BaseModel):
+    """
+    Delivery health state recorded by the trace exporter.
+    """
+
     model_config = ConfigDict(
         extra="allow",
     )
-    retirement: WebhookApiVersionRetirement
-    selectable: Literal[False]
-    status: Literal["deprecated"]
-    successor: str | None = Field(..., examples=[None])
-    version: str
+    disabledAt: str | None
+    """
+    Timestamp when the exporter automatically disabled this destination, or null.
+    """
+    disabledReason: str | None
+    """
+    Reason the exporter automatically disabled this destination, or null. Treat an unknown value as disabled for another reason.
+    """
+    failedBatches: int
+    """
+    Number of consecutive failed export batches since the last success or config reset.
+    """
+    failingSince: str | None
+    """
+    Timestamp when the current consecutive failure streak started, or null.
+    """
+    lastStatus: int | None
+    """
+    HTTP status of the latest persisted health event, or null when that event had no HTTP response.
+    """
+    lastSuccessAt: str | None
+    """
+    Timestamp of the most recent successful trace batch delivery, or null.
+    """
+    status: str
+    """
+    Current delivery health state: active, failing, or disabled. Clients must tolerate additional states.
+    """
 
 
 class DeveloperTraceNotFoundProblem(BaseModel):
@@ -10384,6 +10961,146 @@ class EmailDomainVerificationTimedOutProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/email-domain-verification-timed-out"]
 
 
+class EmailInboxAddressTakenProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EMAIL_INBOX_ADDRESS_TAKEN"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Email Inbox Address Taken"]
+    type: Literal["https://photon.codes/docs/problems/email-inbox-address-taken"]
+
+
+class EmailInboxEntitlementRequiredProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EMAIL_INBOX_ENTITLEMENT_REQUIRED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[402]
+    title: Literal["Email Inbox Entitlement Required"]
+    type: Literal["https://photon.codes/docs/problems/email-inbox-entitlement-required"]
+
+
+class EmailInboxLimitReachedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EMAIL_INBOX_LIMIT_REACHED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Email Inbox Limit Reached"]
+    type: Literal["https://photon.codes/docs/problems/email-inbox-limit-reached"]
+
+
+class EmailInboxOperationCancelled(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    completedAt: str
+    createdAt: str
+    error: None
+    id: str
+    response: None
+    status: Literal["cancelled"]
+    type: Literal["resource.provision", "resource.release"] | str
+    updatedAt: str
+
+
+class EmailInboxOperationPending(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    completedAt: None
+    createdAt: str
+    error: None
+    id: str
+    response: None
+    status: Literal["pending", "running"] | str
+    type: Literal["resource.provision", "resource.release"] | str
+    updatedAt: str
+
+
+class EmailInboxOperationSucceeded(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    completedAt: str
+    createdAt: str
+    error: None
+    id: str
+    response: EmailInboxOperationResult | None
+    status: Literal["succeeded"]
+    type: Literal["resource.provision", "resource.release"] | str
+    updatedAt: str
+
+
+class EmailInboxProvisionFailedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EMAIL_INBOX_PROVISION_FAILED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    remediation: ProblemRemediation
+    requestId: str | MISSING = MISSING
+    status: Literal[502]
+    title: Literal["Email Inbox Provisioning Failed"]
+    type: Literal["https://photon.codes/docs/problems/email-inbox-provision-failed"]
+
+
+class EmailInboxReleaseFailedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EMAIL_INBOX_RELEASE_FAILED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    remediation: ProblemRemediation
+    requestId: str | MISSING = MISSING
+    status: Literal[502]
+    title: Literal["Email Inbox Release Failed"]
+    type: Literal["https://photon.codes/docs/problems/email-inbox-release-failed"]
+
+
+class EmailInboxRouteRequiredProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EMAIL_INBOX_ROUTE_REQUIRED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Email Inbox Route Required"]
+    type: Literal["https://photon.codes/docs/problems/email-inbox-route-required"]
+
+
 class EmailMailbox(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -10499,6 +11216,128 @@ class EmailRecommendationsCoverage(BaseModel):
     reputation: Literal["unavailable"]
     sendingPolicies: Literal["available"]
     sendingSetup: EmailSendingSetupCoverage
+
+
+class EmailReputationFinding(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    action: Literal["warn", "pause"] | str
+    """
+    `warn` warns about sending reputation; `pause` pauses sending.
+    """
+    period: Literal["day", "week"] | str | None
+    """
+    The window the rule was evaluated on, or null for a rule without a window.
+    """
+    rule: (
+        Literal["hard_bounce_rate", "complaint_rate", "new_sender_complaint", "complaint_reported"]
+        | str
+    )
+    """
+    `hard_bounce_rate` and `complaint_rate`: a window's rate reached its threshold. `new_sender_complaint`: a recipient reported spam before the Project completed sending review. `complaint_reported`: a recipient reported spam.
+    """
+
+
+class EmailReputationPause(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    findings: list[EmailReputationFinding]
+    """
+    The rules that paused sending. Empty when the pause predates recorded causes.
+    """
+    pausedAt: str | None
+    """
+    When the reputation policy paused sending, or null when the pause predates recorded causes.
+    """
+
+
+class EmailReputationRuleEvaluation(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    action: Literal["warn", "pause"] | str
+    """
+    `warn` warns about sending reputation; `pause` pauses sending.
+    """
+    evaluatedRateDecimal: str | None
+    """
+    The rate Photon compares with this threshold's `rateDecimal`, as a percentage decimal string. It can differ from the observed rate at low volumes. Null when the policy has no rate to evaluate, for example when there are no accepted deliveries.
+    """
+    minimumDistinctHardBouncedRecipientsMet: bool
+    """
+    Whether the window has at least `minimumDistinctHardBouncedRecipients` distinct hard-bounced recipients, so the rule can act.
+    """
+    rule: Literal["hard_bounce_rate", "complaint_rate"] | str
+    """
+    `hard_bounce_rate`: hard bounces per accepted delivery. `complaint_rate`: spam complaint reports per accepted delivery.
+    """
+
+
+class EmailReputationThreshold(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    action: Literal["warn", "pause"] | str
+    """
+    `warn` warns about sending reputation; `pause` pauses sending.
+    """
+    minimumDistinctHardBouncedRecipients: int
+    """
+    The fewest distinct hard-bounced recipients the window needs before the rule acts. 0 when there is no minimum.
+    """
+    rateDecimal: str
+    """
+    The threshold as a percentage decimal string, for example `4` for 4%.
+    """
+    rule: Literal["hard_bounce_rate", "complaint_rate"] | str
+    """
+    `hard_bounce_rate`: hard bounces per accepted delivery. `complaint_rate`: spam complaint reports per accepted delivery.
+    """
+
+
+class EmailReputationWindow(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    acceptedDeliveries: int
+    """
+    Recipient deliveries the provider accepted in the window: the denominator of both rates.
+    """
+    complaintRateDecimal: str | None
+    """
+    `complaintReports` divided by `acceptedDeliveries`, as a percentage decimal string rounded down to 0.0001%. Null when `acceptedDeliveries` is 0.
+    """
+    complaintReports: int
+    """
+    Spam complaint reports.
+    """
+    distinctHardBouncedRecipients: int
+    """
+    Distinct recipients among the hard bounces.
+    """
+    hardBounceRateDecimal: str | None
+    """
+    `hardBouncedDeliveries` divided by `acceptedDeliveries`, as a percentage decimal string rounded down to 0.0001%. Null when `acceptedDeliveries` is 0.
+    """
+    hardBouncedDeliveries: int
+    """
+    Accepted deliveries that hard-bounced.
+    """
+    interval: EmailReputationInterval
+    period: Literal["day", "week"] | str
+    """
+    `day` for the last 24 hours, `week` for the last 7 days.
+    """
+    ruleEvaluations: list[EmailReputationRuleEvaluation]
+    """
+    Each entry of `thresholds`, in the same order, as the policy evaluated it on this window.
+    """
+    status: Literal["sufficient", "insufficient", "no_deliveries"] | str
+    """
+    `sufficient`: the window's data is complete. `insufficient`: the window's data may be incomplete, so the counts and rates may change. `no_deliveries`: nothing was accepted, so there is no rate.
+    """
 
 
 class EmailSendingPolicy(BaseModel):
@@ -10662,6 +11501,94 @@ class ExecutionFailedProblem(BaseModel):
     status: Literal[502]
     title: Literal["Developer OTel Query Execution Failed"]
     type: Literal["https://photon.codes/docs/problems/developer-otel-query-execution-failed"]
+
+
+class ExportDestinationContentModeUnavailableProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EXPORT_DESTINATION_CONTENT_MODE_UNAVAILABLE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Export Destination Content Mode Unavailable"]
+    type: Literal[
+        "https://photon.codes/docs/problems/developer-otel-export-destination-content-mode-unavailable"
+    ]
+
+
+class ExportDestinationHeadersRequiredProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EXPORT_DESTINATION_HEADERS_REQUIRED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["Export Destination Headers Required"]
+    type: Literal[
+        "https://photon.codes/docs/problems/developer-otel-export-destination-headers-required"
+    ]
+
+
+class ExportDestinationLimitExceededProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EXPORT_DESTINATION_LIMIT_EXCEEDED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Export Destination Limit Exceeded"]
+    type: Literal[
+        "https://photon.codes/docs/problems/developer-otel-export-destination-limit-exceeded"
+    ]
+
+
+class ExportDestinationNameConflictProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EXPORT_DESTINATION_NAME_CONFLICT"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Export Destination Name Conflict"]
+    type: Literal[
+        "https://photon.codes/docs/problems/developer-otel-export-destination-name-conflict"
+    ]
+
+
+class ExportDestinationNotFoundProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["EXPORT_DESTINATION_NOT_FOUND"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[404]
+    title: Literal["Export Destination Not Found"]
+    type: Literal["https://photon.codes/docs/problems/export-destination-not-found"]
 
 
 class FailedBillingOperation(BaseModel):
@@ -10854,6 +11781,22 @@ class GetDeveloperTraceGatewayTimeoutProblem(
 
 
 class GetEmailDeliveryMetricsGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class GetEmailInboxGatewayTimeoutProblem(RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class GetEmailInboxOperationGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class GetEmailReputationGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
@@ -11490,6 +12433,30 @@ class GetTenDlcCampaignServiceUnavailableProblem(
 
 class GetUserGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class GetUserLocationGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class GetUserLocationNotFoundProblem(
+    RootModel[UserNotFoundProblem | SenderNotFoundProblem | LocationNotSharedProblem]
+):
+    root: UserNotFoundProblem | SenderNotFoundProblem | LocationNotSharedProblem
+
+
+class GetUserNotificationStatusGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class GetUserNotificationStatusNotFoundProblem(
+    RootModel[UserNotFoundProblem | SenderNotFoundProblem]
+):
+    root: UserNotFoundProblem | SenderNotFoundProblem
 
 
 class GetVoiceLineProfileAssignmentGatewayTimeoutProblem(
@@ -12243,6 +13210,28 @@ class ListBillingPlansGatewayTimeoutProblem(
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
+class ListDeveloperOtelExportDestinationsForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListDeveloperOtelExportDestinationsInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class ListDeveloperOtelLogsBadGatewayProblem(
     RootModel[UpstreamFailureProblem | ExecutionFailedProblem]
 ):
@@ -12385,8 +13374,10 @@ class ListEmailRecommendationsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
-class ListEventTypesBadRequestProblem(RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+class ListEventTypesBadRequestProblem(
+    RootModel[WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem]
+):
+    root: WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem
 
 
 class ListEventTypesResponse(BaseModel):
@@ -13368,6 +14359,44 @@ class ListSharedLineAssignmentsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class ListSpaceLocationsBadRequestProblem(
+    RootModel[InvalidRequestProblem | InvalidApiVersionProblem]
+):
+    root: InvalidRequestProblem | InvalidApiVersionProblem
+
+
+class ListSpaceLocationsForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class ListSpaceLocationsGatewayTimeoutProblem(
+    RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]
+):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class ListSpaceLocationsInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class ListSpaceLocationsNotFoundProblem(RootModel[SpaceNotFoundProblem | SenderNotFoundProblem]):
+    root: SpaceNotFoundProblem | SenderNotFoundProblem
+
+
 class ListSpacesBadRequestProblem(RootModel[InvalidPageTokenProblem | InvalidApiVersionProblem]):
     root: InvalidPageTokenProblem | InvalidApiVersionProblem
 
@@ -13773,9 +14802,9 @@ class ListWebhookEgressAddressesResponse(BaseModel):
 
 
 class ListWebhookEventTypesBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+    RootModel[WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem]
 ):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+    root: WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem
 
 
 class ListWebhookEventTypesForbiddenProblem(
@@ -14029,6 +15058,60 @@ class MessageReadContent(BaseModel):
     )
     metadata: ContentMetadata | MISSING = MISSING
     type: Literal["message.read"]
+
+
+class NotifyMessageBadRequestProblem(
+    RootModel[InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class NotifyMessageConflictProblem(
+    RootModel[
+        SenderNotSendableProblem
+        | MessageNotNotifiableProblem
+        | MessageDeletionPendingProblem
+        | IdempotencyRequestInProgressProblem
+    ]
+):
+    root: (
+        SenderNotSendableProblem
+        | MessageNotNotifiableProblem
+        | MessageDeletionPendingProblem
+        | IdempotencyRequestInProgressProblem
+    )
+
+
+class NotifyMessageForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class NotifyMessageGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class NotifyMessageInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class NotifyMessageServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class NumberInventoryUnavailableProblem(BaseModel):
@@ -14361,6 +15444,28 @@ class PendingBillingOperation(BaseModel):
     """
     RFC 3339 date-time timestamp.
     """
+
+
+class PingWebhookDestinationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class PingWebhookDestinationGoneProblem(
+    RootModel[WebhookDestinationDeletedProblem | RetiredApiVersionProblem]
+):
+    root: WebhookDestinationDeletedProblem | RetiredApiVersionProblem
 
 
 class PollVoteContent(BaseModel):
@@ -14731,6 +15836,7 @@ class ProvisionWhatsappDedicatedLineForbiddenProblem(
         | InsufficientScopeProblem
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
+        | WhatsappPersonalNotAvailableProblem
     ]
 ):
     root: (
@@ -14738,6 +15844,7 @@ class ProvisionWhatsappDedicatedLineForbiddenProblem(
         | InsufficientScopeProblem
         | OrganizationSsoRequiredProblem
         | ResourceMismatchProblem
+        | WhatsappPersonalNotAvailableProblem
     )
 
 
@@ -14984,9 +16091,17 @@ class ReleaseImessageDedicatedLineInternalServerErrorProblem(
 
 
 class ReleaseResourceConflictProblem(
-    RootModel[WhatsappSenderConnectedProblem | WhatsappSenderProvisioningProblem]
+    RootModel[
+        EmailInboxRouteRequiredProblem
+        | WhatsappSenderConnectedProblem
+        | WhatsappSenderProvisioningProblem
+    ]
 ):
-    root: WhatsappSenderConnectedProblem | WhatsappSenderProvisioningProblem
+    root: (
+        EmailInboxRouteRequiredProblem
+        | WhatsappSenderConnectedProblem
+        | WhatsappSenderProvisioningProblem
+    )
 
 
 class ReleaseResourceForbiddenProblem(
@@ -15227,66 +16342,6 @@ class RemoveSpaceParticipantNotFoundProblem(
     root: SpaceNotFoundProblem | UserNotFoundProblem | SenderNotFoundProblem
 
 
-class ReplaceVoiceProfileInboundConflictProblem(
-    RootModel[
-        ProjectClosingProblem
-        | VoiceProfileVersionConflictProblem
-        | VoiceOutboundOperationPendingProblem
-    ]
-):
-    root: (
-        ProjectClosingProblem
-        | VoiceProfileVersionConflictProblem
-        | VoiceOutboundOperationPendingProblem
-    )
-
-
-class ReplaceVoiceProfileInboundForbiddenProblem(
-    RootModel[
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    ]
-):
-    root: (
-        ForbiddenProblem
-        | InsufficientScopeProblem
-        | OrganizationSsoRequiredProblem
-        | ResourceMismatchProblem
-    )
-
-
-class ReplaceVoiceProfileInboundGatewayTimeoutProblem(
-    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
-):
-    root: RequestTimeoutProblem | UpstreamTimeoutProblem
-
-
-class ReplaceVoiceProfileInboundInternalServerErrorProblem(
-    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
-):
-    root: InternalErrorProblem | InvalidAuthContextProblem
-
-
-class ReplaceVoiceProfileInboundRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    credentials: SipInboundCredentialsWithPassword | None
-    """
-    The username and password Photon uses to authenticate to your destination, or `null` for none. The password is never returned.
-    """
-    destinationUri: str
-    """
-    The SIP URI Photon delivers inbound calls to, such as `sips:agent@sip.example.com:5061`. `sips:` means TLS. `sip:` means UDP unless it adds `;transport=tcp` or `;transport=tls`. The host must be a public DNS name or IPv4 address.
-    """
-    expectedVersion: int
-    """
-    The profile's current `version`. Refused if the profile has changed since.
-    """
-
-
 class RequiresActionBillingOperation(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -15464,7 +16519,7 @@ class Resource(BaseModel):
     createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
     detail: dict[str, Any]
     """
-    Per-type public detail. Only voip_line includes activationState: activating or active. Every voip_line includes it; without an owner-matched saved record it defaults to active. This includes imported, legacy and unallocated numbers. This is not provider-confirmed readiness; elapsed time alone never changes saved activation. A retired number retains its saved activation state.
+    Per-type public detail. email_inbox contains address (string). To send from the Inbox, create or get the email User for its address and use that User ID as senderId. Only voip_line includes activationState: activating or active. Every voip_line includes it; without an owner-matched saved record it defaults to active. This includes imported, legacy and unallocated numbers. This is not provider-confirmed readiness; elapsed time alone never changes saved activation. A retired number retains its saved activation state.
     """
     id: str
     projectId: str
@@ -15573,6 +16628,17 @@ class ResubmitTenDlcCampaignServiceUnavailableProblem(
     ]
 ):
     root: IdempotencyUnavailableProblem | ServiceUnavailableProblem | UpstreamUnavailableProblem
+
+
+class RetiredWebhookApiVersion(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    apiVersion: str
+    retirement: WebhookApiVersionRetirement
+    selectable: Literal[False]
+    status: Literal["retired"]
+    successor: str | None = Field(..., examples=[None])
 
 
 class RetryOrganizationConnectionSyncBadRequestProblem(
@@ -16095,14 +17161,14 @@ class SelectableWebhookApiVersion(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    apiVersion: str = Field(..., examples=["2026-07-01"])
     retirement: WebhookApiVersionRetirement | None
     selectable: Literal[True]
     status: Literal["preview", "latest", "maintain"] | str
     """
-    Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
+    Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; it changes only in backward-compatible, additive ways. `maintain`: still selectable and frozen, superseded by `successor`.
     """
     successor: str | None = Field(..., examples=[None])
-    version: str = Field(..., examples=["2026-07-01"])
 
 
 class SendAppContent(BaseModel):
@@ -16206,11 +17272,10 @@ class SendPollContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    options: list[PollOption]
+    options: list[SendPollOption]
     question: str | MISSING = MISSING
     selectionMode: Literal["single", "multiple"] | str | MISSING = MISSING
     type: Literal["poll"]
-    votes: list[PollVotes] | MISSING = MISSING
 
 
 class SendTelegramOptions(BaseModel):
@@ -16919,6 +17984,28 @@ class TenDlcCampaign(BaseModel):
     ]
 
 
+class TestDeveloperOtelExportDestinationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class TestDeveloperOtelExportDestinationInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class TextContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -17061,6 +18148,24 @@ class TypingContent(BaseModel):
     """
     metadata: ContentMetadata | MISSING = MISSING
     type: Literal["typing"]
+
+
+class UnansweredWebhookPing(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    eventId: str
+    """
+    ID of the webhook.ping event that was sent, also sent as its webhook-id header.
+    """
+    outcome: Literal["unanswered"]
+    reason: (
+        Literal["blocked_destination", "dns_failed", "connection_failed", "timed_out", "tls_failed"]
+        | str
+    )
+    """
+    Why no HTTP answer arrived. blocked_destination: the URL is not a valid https URL or resolves to an address that is not public. dns_failed: the hostname did not resolve, or resolved to no address. connection_failed: the connection was refused, or closed or reset before an answer, including a reset during the TLS handshake. timed_out: no answer arrived within 5 seconds. tls_failed: the TLS handshake failed with a TLS error: the port does not speak TLS, or the certificate expired, is not trusted or does not match the host.
+    """
 
 
 class UnassignSmsLineCampaignBadRequestProblem(
@@ -17281,6 +18386,12 @@ class UpdateAgentProfileGatewayTimeoutProblem(
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
+class UpdateContent(
+    RootModel[SendTextContent | SendAppContent | UpdatePollContent | SendPollVoteContent]
+):
+    root: SendTextContent | SendAppContent | UpdatePollContent | SendPollVoteContent
+
+
 class UpdateDefaultVoiceProfileConflictProblem(
     RootModel[
         ProjectClosingProblem
@@ -17341,6 +18452,126 @@ class UpdateDefaultVoiceProfileRequest(BaseModel):
     """
     The signaling protocol. Only `sip` is supported. Omit it to keep the current value.
     """
+
+
+class UpdateDeveloperOtelExportDestinationBadRequestProblem(
+    RootModel[HttpErrorProblem | InvalidApiVersionProblem]
+):
+    root: HttpErrorProblem | InvalidApiVersionProblem
+
+
+class UpdateDeveloperOtelExportDestinationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class UpdateDeveloperOtelExportDestinationInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class UpdateMessageBadRequestProblem(
+    RootModel[InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class UpdateMessageConflictProblem(
+    RootModel[
+        AttachmentNotReadyProblem
+        | SenderNotSendableProblem
+        | SpaceNotSendableProblem
+        | MessageNotEditableProblem
+        | MessageDeletionPendingProblem
+        | IdempotencyRequestInProgressProblem
+    ]
+):
+    root: (
+        AttachmentNotReadyProblem
+        | SenderNotSendableProblem
+        | SpaceNotSendableProblem
+        | MessageNotEditableProblem
+        | MessageDeletionPendingProblem
+        | IdempotencyRequestInProgressProblem
+    )
+
+
+class UpdateMessageForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+        | SharedLineInboundRequiredProblem
+        | SharedLineNotAssignedProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+        | SharedLineInboundRequiredProblem
+        | SharedLineNotAssignedProblem
+    )
+
+
+class UpdateMessageGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | RequestTimeoutProblem]):
+    root: UpstreamTimeoutProblem | RequestTimeoutProblem
+
+
+class UpdateMessageInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class UpdateMessageNotFoundProblem(
+    RootModel[
+        SpaceNotFoundProblem
+        | MessageNotFoundProblem
+        | UserNotFoundProblem
+        | AttachmentNotFoundProblem
+        | SenderNotFoundProblem
+    ]
+):
+    root: (
+        SpaceNotFoundProblem
+        | MessageNotFoundProblem
+        | UserNotFoundProblem
+        | AttachmentNotFoundProblem
+        | SenderNotFoundProblem
+    )
+
+
+class UpdateMessageRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    content: (
+        SendTextContent | SendAppContent | UpdatePollContent | SendPollVoteContent | MISSING
+    ) = MISSING
+    """
+    Updated content for an eligible outbound Message, or for a received collaborative Message (such as a poll) on platforms that support it. Required at runtime.
+    """
+
+
+class UpdateMessageServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class UpdateOAuthGrantBadRequestProblem(
@@ -18070,6 +19301,12 @@ class UpdateWebhookDestinationBadRequestProblem(
     root: InvalidArgumentProblem | InvalidApiVersionProblem
 
 
+class UpdateWebhookDestinationConflictProblem(
+    RootModel[WebhookDestinationNotDisabledProblem | WebhookApiVersionRetiredProblem]
+):
+    root: WebhookDestinationNotDisabledProblem | WebhookApiVersionRetiredProblem
+
+
 class UpdateWebhookDestinationForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -18099,9 +19336,19 @@ class UpdateWebhookDestinationGoneProblem(
 
 
 class UploadAttachmentBadRequestProblem(
-    RootModel[HttpErrorProblem | InvalidAttachmentRequestProblem | IdempotencyKeyInvalidProblem]
+    RootModel[
+        HttpErrorProblem
+        | InvalidAttachmentRequestProblem
+        | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
+    ]
 ):
-    root: HttpErrorProblem | InvalidAttachmentRequestProblem | IdempotencyKeyInvalidProblem
+    root: (
+        HttpErrorProblem
+        | InvalidAttachmentRequestProblem
+        | InvalidApiVersionProblem
+        | IdempotencyKeyInvalidProblem
+    )
 
 
 class UploadAttachmentConflictProblem(
@@ -18298,8 +19545,24 @@ class VoiceUserSnapshot(BaseModel):
     projectId: str
 
 
-class WebhookApiVersion(RootModel[SelectableWebhookApiVersion | DeprecatedWebhookApiVersion]):
-    root: SelectableWebhookApiVersion | DeprecatedWebhookApiVersion
+class WebhookApiVersion(RootModel[SelectableWebhookApiVersion | RetiredWebhookApiVersion]):
+    root: SelectableWebhookApiVersion | RetiredWebhookApiVersion
+
+
+class WebhookDeliveryStop(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    code: Literal["turned_off", "delivery_failures", "receiver_gone"] | str
+    """
+    `turned_off`: disabled by the developer or before reasons were recorded. `delivery_failures`: deliveries kept failing. `receiver_gone`: the endpoint returned HTTP 410. Fix the endpoint if needed, then enable the destination.
+    """
+
+
+class WebhookDestinationDisabledReason(
+    RootModel[WebhookDeliveryStop | WebhookApiVersionRetiredStop]
+):
+    root: WebhookDeliveryStop | WebhookApiVersionRetiredStop
 
 
 class WebhookEventType(BaseModel):
@@ -18887,6 +20150,7 @@ class ChangeProjectSubscriptionPlanConflictProblem(
         FailedPreconditionProblem
         | OrganizationInitializingProblem
         | ProjectInitializingProblem
+        | ProjectManagedProblem
         | IdempotencyRequestInProgressProblem
     ]
 ):
@@ -18894,6 +20158,7 @@ class ChangeProjectSubscriptionPlanConflictProblem(
         FailedPreconditionProblem
         | OrganizationInitializingProblem
         | ProjectInitializingProblem
+        | ProjectManagedProblem
         | IdempotencyRequestInProgressProblem
     )
 
@@ -19506,6 +20771,26 @@ class CreateAgentProfileAvatarUploadForbiddenProblem(
     )
 
 
+class CreateDefaultVoiceProfileBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateDefaultVoiceProfileConflictProblem(
+    RootModel[
+        ProjectClosingProblem
+        | VoiceDefaultProfileExistsProblem
+        | IdempotencyRequestInProgressProblem
+    ]
+):
+    root: (
+        ProjectClosingProblem
+        | VoiceDefaultProfileExistsProblem
+        | IdempotencyRequestInProgressProblem
+    )
+
+
 class CreateDefaultVoiceProfileForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -19526,6 +20811,130 @@ class CreateDefaultVoiceProfileInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class CreateDefaultVoiceProfileServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class CreateDeveloperOtelExportDestinationBadRequestProblem(
+    RootModel[HttpErrorProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: HttpErrorProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateDeveloperOtelExportDestinationConflictProblem(
+    RootModel[
+        ExportDestinationLimitExceededProblem
+        | ExportDestinationNameConflictProblem
+        | IdempotencyRequestInProgressProblem
+    ]
+):
+    root: (
+        ExportDestinationLimitExceededProblem
+        | ExportDestinationNameConflictProblem
+        | IdempotencyRequestInProgressProblem
+    )
+
+
+class CreateDeveloperOtelExportDestinationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class CreateDeveloperOtelExportDestinationInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class CreateDeveloperOtelExportDestinationServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class CreateEmailInboxBadRequestProblem(
+    RootModel[IdempotencyKeyInvalidProblem | InvalidApiVersionProblem]
+):
+    root: IdempotencyKeyInvalidProblem | InvalidApiVersionProblem
+
+
+class CreateEmailInboxConflictProblem(
+    RootModel[
+        EmailInboxAddressTakenProblem
+        | EmailInboxLimitReachedProblem
+        | EmailOwnershipHandoffRequiredProblem
+        | ProjectClosingProblem
+        | ProjectInitializingProblem
+        | IdempotencyRequestInProgressProblem
+    ]
+):
+    root: (
+        EmailInboxAddressTakenProblem
+        | EmailInboxLimitReachedProblem
+        | EmailOwnershipHandoffRequiredProblem
+        | ProjectClosingProblem
+        | ProjectInitializingProblem
+        | IdempotencyRequestInProgressProblem
+    )
+
+
+class CreateEmailInboxForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class CreateEmailInboxInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class CreateEmailInboxPaymentRequiredProblem(
+    RootModel[EmailInboxEntitlementRequiredProblem | EntitlementRequiredProblem]
+):
+    root: EmailInboxEntitlementRequiredProblem | EntitlementRequiredProblem
+
+
+class CreateEmailInboxServiceUnavailableProblem(
+    RootModel[
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
+        | UpstreamUnavailableProblem
+    ]
+):
+    root: (
+        BillingEntitlementsPendingProblem
+        | BillingNotProvisionedProblem
+        | IdempotencyUnavailableProblem
+        | UpstreamUnavailableProblem
+    )
 
 
 class CreateOrGetSpaceBadRequestProblem(
@@ -20319,9 +21728,9 @@ class CreateWebhookDestinationBadRequestProblem(
 
 
 class CreateWebhookDestinationConflictProblem(
-    RootModel[FailedPreconditionProblem | IdempotencyRequestInProgressProblem]
+    RootModel[WebhookApiVersionRetiredProblem | IdempotencyRequestInProgressProblem]
 ):
-    root: FailedPreconditionProblem | IdempotencyRequestInProgressProblem
+    root: WebhookApiVersionRetiredProblem | IdempotencyRequestInProgressProblem
 
 
 class CreateWebhookDestinationForbiddenProblem(
@@ -20512,6 +21921,50 @@ class DeleteAccountForbiddenProblem(
 
 
 class DeleteAccountInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class DeleteDeveloperOtelExportDestinationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class DeleteDeveloperOtelExportDestinationInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class DeleteEmailInboxForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class DeleteEmailInboxInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
@@ -20719,18 +22172,61 @@ class DeleteWebhookDestinationForbiddenProblem(
     )
 
 
-class DeprecatedWebhookEventCatalog(BaseModel):
+class DeveloperOtelExportDestination(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    apiVersion: str
-    contractNamespace: Literal["@photon-hq/contracts"]
-    events: list[WebhookEventType]
-    packageVersion: str
-    retirement: WebhookApiVersionRetirement
-    selectable: Literal[False]
-    status: Literal["deprecated"]
-    successor: str | None = Field(..., examples=[None])
+    contentMode: str
+    """
+    Configured redaction mode. Known values are metadata_only and content; clients must tolerate additional modes.
+    """
+    createdAt: str
+    """
+    Timestamp when the export destination was created.
+    """
+    enabled: bool
+    """
+    Whether trace export is enabled for this destination. Defaults to true on create; setting enabled to true on a paused or exporter-disabled destination resets health to active.
+    """
+    endpoint: str
+    """
+    Absolute HTTPS OTLP base URL on port 443 or 4318 without userinfo, query, fragment, or blocked IP address. A write accepts an IP address host only if it is a public IPv4 address.
+    """
+    etag: str
+    """
+    Opaque strong entity-tag, identical to the item response's ETag header.
+    """
+    headerNames: list[str]
+    """
+    Sorted lowercase names of configured export request headers. Header values are never returned.
+    """
+    health: DeveloperOtelExportDestinationHealth
+    id: str
+    """
+    Unique identifier of the export destination.
+    """
+    name: str
+    """
+    Display name of the export destination, 1 to 64 Unicode code points without control characters, unique within the project.
+    """
+    projectId: str
+    """
+    Project that owns the export destination.
+    """
+    updatedAt: str
+    """
+    Timestamp when the export destination was last updated.
+    """
+
+
+class DeveloperOtelExportDestinationList(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    destinations: list[DeveloperOtelExportDestination]
+    """
+    Export destinations configured for the project.
+    """
 
 
 class DisableOrganizationSsoBadRequestProblem(
@@ -20885,6 +22381,26 @@ class EmailFeedback(BaseModel):
     """
 
 
+class EmailInboxOperationError(
+    RootModel[EmailInboxProvisionFailedProblem | EmailInboxReleaseFailedProblem | ProblemDetails]
+):
+    root: EmailInboxProvisionFailedProblem | EmailInboxReleaseFailedProblem | ProblemDetails
+
+
+class EmailInboxOperationFailed(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    completedAt: str
+    createdAt: str
+    error: EmailInboxProvisionFailedProblem | EmailInboxReleaseFailedProblem | ProblemDetails
+    id: str
+    response: None
+    status: Literal["failed"]
+    type: Literal["resource.provision", "resource.release"] | str
+    updatedAt: str
+
+
 class EmailRecommendation(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -20937,6 +22453,38 @@ class EmailRecommendations(BaseModel):
     """
     readAt: str
     recommendations: list[EmailRecommendation]
+
+
+class EmailReputation(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    availability: Literal["available", "no_data"] | str
+    """
+    `no_data` when the Project has no Email sending set up yet; then `windows`, `thresholds` and `findings` are empty, `evaluation` is `none` and `pause` is null.
+    """
+    evaluation: Literal["none", "warn", "pause"] | str
+    """
+    The reputation rules' verdict on the current windows. A verdict is not an action: whether sending is paused is `pause`.
+    """
+    findings: list[EmailReputationFinding]
+    """
+    The rules behind `evaluation`. Empty for `none`.
+    """
+    pause: EmailReputationPause | None
+    """
+    The Project's reputation pause, or null when the reputation policy has not paused it. Other pauses (an operator, the Organization, billing) are in the sending policies.
+    """
+    projectId: str
+    readAt: str
+    thresholds: list[EmailReputationThreshold]
+    """
+    The window thresholds that apply to this Project. The `complaint_rate` pause applies only after the Project completes sending review.
+    """
+    windows: list[EmailReputationWindow]
+    """
+    The `day` window, then the `week` window. Empty for `no_data`.
+    """
 
 
 class EmailSendingPolicies(BaseModel):
@@ -21141,6 +22689,28 @@ class GetDefaultVoiceProfileInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class GetDeveloperOtelExportDestinationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetDeveloperOtelExportDestinationInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class GetDeveloperOtelQuerySchemaBadRequestProblem(
     RootModel[
         InvalidArgumentProblem
@@ -21253,6 +22823,72 @@ class GetEmailDeliveryMetricsInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class GetEmailInboxForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetEmailInboxInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetEmailInboxOperationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetEmailInboxOperationInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetEmailReputationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetEmailReputationInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class GetEmailSendingPoliciesForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -21309,9 +22945,9 @@ class GetEventQuerySchemaResponse(BaseModel):
 
 
 class GetEventTypeSchemaBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+    RootModel[WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem]
 ):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+    root: WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem
 
 
 class GetImessageProfileSharingForbiddenProblem(
@@ -21878,6 +23514,28 @@ class GetProjectClosureStatusForbiddenProblem(
     )
 
 
+class GetProjectEmailPlatformForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetProjectEmailPlatformInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class GetProjectForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -22258,6 +23916,60 @@ class GetUserInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class GetUserLocationBadRequestProblem(RootModel[InvalidRequestProblem | InvalidApiVersionProblem]):
+    root: InvalidRequestProblem | InvalidApiVersionProblem
+
+
+class GetUserLocationForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetUserLocationInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetUserNotificationStatusBadRequestProblem(
+    RootModel[InvalidRequestProblem | InvalidApiVersionProblem]
+):
+    root: InvalidRequestProblem | InvalidApiVersionProblem
+
+
+class GetUserNotificationStatusForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetUserNotificationStatusInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class GetVoiceLineProfileAssignmentForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -22319,9 +24031,9 @@ class GetWebhookDestinationForbiddenProblem(
 
 
 class GetWebhookEventSchemaBadRequestProblem(
-    RootModel[InvalidArgumentProblem | InvalidApiVersionProblem]
+    RootModel[WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem]
 ):
-    root: InvalidArgumentProblem | InvalidApiVersionProblem
+    root: WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem
 
 
 class GetWebhookEventSchemaForbiddenProblem(
@@ -22648,9 +24360,8 @@ class ListWebhookApiVersionsResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    apiVersions: list[SelectableWebhookApiVersion | DeprecatedWebhookApiVersion]
+    apiVersions: list[SelectableWebhookApiVersion | RetiredWebhookApiVersion]
     contractNamespace: Literal["@photon-hq/contracts"]
-    packageVersion: str
 
 
 class ListWhatsappAccountPhoneNumbersResponse(BaseModel):
@@ -22839,6 +24550,10 @@ class OutboundEmailMetadata(BaseModel):
     subject: str | MISSING = MISSING
 
 
+class PingWebhookDestinationResponse(RootModel[AnsweredWebhookPing | UnansweredWebhookPing]):
+    root: AnsweredWebhookPing | UnansweredWebhookPing = Field(..., discriminator="outcome")
+
+
 class PollContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -22855,6 +24570,19 @@ class ResubmitTenDlcCampaignResponse(RootModel[TenDlcCampaignPending | TenDlcCam
     root: TenDlcCampaignPending | TenDlcCampaign
 
 
+class RetiredWebhookEventCatalog(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    apiVersion: str
+    contractNamespace: Literal["@photon-hq/contracts"]
+    events: list[WebhookEventType]
+    retirement: WebhookApiVersionRetirement
+    selectable: Literal[False]
+    status: Literal["retired"]
+    successor: str | None = Field(..., examples=[None])
+
+
 class SelectableWebhookEventCatalog(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -22862,12 +24590,11 @@ class SelectableWebhookEventCatalog(BaseModel):
     apiVersion: str = Field(..., examples=["2026-07-01"])
     contractNamespace: Literal["@photon-hq/contracts"]
     events: list[WebhookEventType]
-    packageVersion: str
     retirement: WebhookApiVersionRetirement | None
     selectable: Literal[True]
     status: Literal["preview", "latest", "maintain"] | str
     """
-    Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
+    Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; it changes only in backward-compatible, additive ways. `maintain`: still selectable and frozen, superseded by `successor`.
     """
     successor: str | None = Field(..., examples=[None])
 
@@ -23236,8 +24963,8 @@ class VoiceProfileConfiguration(BaseModel):
     outbound: SipOutboundConfiguration | None
 
 
-class WebhookEventSelection(RootModel[PrefixItems[Literal["*"]] | list[str]]):
-    root: PrefixItems[Literal["*"]] | list[str]
+class WebhookEventSelection(RootModel[tuple[Literal["*"]] | list[str]]):
+    root: tuple[Literal["*"]] | list[str]
 
 
 class WhatsappBusinessAccount(BaseModel):
@@ -23441,6 +25168,32 @@ class CreateAccountServiceKeyUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
+class CreateDefaultVoiceProfileUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
+):
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
+class CreateDeveloperOtelExportDestinationUnprocessableEntityProblem(
+    RootModel[
+        ValidationFailedProblem
+        | ExportDestinationContentModeUnavailableProblem
+        | IdempotencyKeyReusedProblem
+    ]
+):
+    root: (
+        ValidationFailedProblem
+        | ExportDestinationContentModeUnavailableProblem
+        | IdempotencyKeyReusedProblem
+    )
+
+
+class CreateEmailInboxUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
+):
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
 class CreateOrGetSpaceUnprocessableEntityProblem(
     RootModel[
         SpaceRequiresOwnedAgentProblem
@@ -23555,13 +25308,13 @@ class CreateWebhookDestinationRequest(BaseModel):
     )
     apiVersion: str = Field(..., examples=["2026-07-01"])
     """
-    Webhook API version the deliveries follow, as a date such as `2026-07-01`. It must be selectable, and it can't be changed later: a new version needs a new destination.
+    Webhook API version the deliveries follow, as a date such as `2026-07-01`. It must be selectable. To move the destination to another version later, disable it and update `apiVersion`.
     """
     description: str | MISSING = MISSING
     """
     Note about the destination, up to 1000 characters.
     """
-    enabledEvents: PrefixItems[Literal["*"]] | list[str]
+    enabledEvents: tuple[Literal["*"]] | list[str]
     """
     Event types to deliver, from the API version's event types: up to 256 distinct types, or `["*"]` alone for every event in the version, including events added later.
     """
@@ -23571,7 +25324,7 @@ class CreateWebhookDestinationRequest(BaseModel):
     """
     status: Literal["enabled", "disabled"] | str = "enabled"
     """
-    `enabled` delivers events from the start, and `disabled` creates the destination paused. Defaults to `enabled`.
+    `enabled` delivers events from the start. `disabled` creates the destination with deliveries stopped; events produced while disabled are not delivered later. Defaults to `enabled`.
     """
     url: str
     """
@@ -23623,6 +25376,43 @@ class DisableOrganizationSsoUnprocessableEntityProblem(
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
+class DisabledWebhookDestination(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    apiVersion: str = Field(..., examples=["2026-07-01"])
+    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    deletedAt: str | None
+    description: str | None
+    disabledReason: WebhookDeliveryStop | WebhookApiVersionRetiredStop
+    enabledEvents: tuple[Literal["*"]] | list[str]
+    id: str
+    name: str
+    projectId: str
+    status: Literal["disabled"]
+    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    url: str
+
+
+class DisabledWebhookDestinationWithSecret(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    apiVersion: str = Field(..., examples=["2026-07-01"])
+    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    deletedAt: str | None
+    description: str | None
+    disabledReason: WebhookDeliveryStop | WebhookApiVersionRetiredStop
+    enabledEvents: tuple[Literal["*"]] | list[str]
+    id: str
+    name: str
+    projectId: str
+    signingSecret: str | None
+    status: Literal["disabled"]
+    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    url: str
+
+
 class EmailGroupContentPart(
     RootModel[
         TextContent
@@ -23663,6 +25453,22 @@ class EmailGroupContentPart(
     )
 
 
+class EmailInboxOperation(
+    RootModel[
+        EmailInboxOperationPending
+        | EmailInboxOperationSucceeded
+        | EmailInboxOperationFailed
+        | EmailInboxOperationCancelled
+    ]
+):
+    root: (
+        EmailInboxOperationPending
+        | EmailInboxOperationSucceeded
+        | EmailInboxOperationFailed
+        | EmailInboxOperationCancelled
+    )
+
+
 class EmailSpace(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -23688,6 +25494,41 @@ class EmailSpace(BaseModel):
     """
 
 
+class EnabledWebhookDestination(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    apiVersion: str = Field(..., examples=["2026-07-01"])
+    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    deletedAt: str | None
+    description: str | None
+    enabledEvents: tuple[Literal["*"]] | list[str]
+    id: str
+    name: str
+    projectId: str
+    status: Literal["enabled"]
+    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    url: str
+
+
+class EnabledWebhookDestinationWithSecret(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    apiVersion: str = Field(..., examples=["2026-07-01"])
+    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    deletedAt: str | None
+    description: str | None
+    enabledEvents: tuple[Literal["*"]] | list[str]
+    id: str
+    name: str
+    projectId: str
+    signingSecret: str | None
+    status: Literal["enabled"]
+    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    url: str
+
+
 class GetDeveloperOtelQuerySchemaUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | ResourceLimitProblem]
 ):
@@ -23710,6 +25551,18 @@ class GetSpaceUnprocessableEntityProblem(
     RootModel[OperationUnavailableProblem | ValidationFailedProblem]
 ):
     root: OperationUnavailableProblem | ValidationFailedProblem
+
+
+class GetUserLocationUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | OperationUnavailableProblem]
+):
+    root: ValidationFailedProblem | OperationUnavailableProblem
+
+
+class GetUserNotificationStatusUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | OperationUnavailableProblem]
+):
+    root: ValidationFailedProblem | OperationUnavailableProblem
 
 
 class GetUserUnprocessableEntityProblem(
@@ -23857,6 +25710,14 @@ class ListOAuthGrantsResponse(BaseModel):
     """
 
 
+class ListSpaceLocationsUnprocessableEntityProblem(
+    RootModel[
+        SharedLineGroupUnsupportedProblem | ValidationFailedProblem | OperationUnavailableProblem
+    ]
+):
+    root: SharedLineGroupUnsupportedProblem | ValidationFailedProblem | OperationUnavailableProblem
+
+
 class ListTenDlcBrandsResponse(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -23869,9 +25730,9 @@ class ListTenDlcBrandsResponse(BaseModel):
 
 
 class ListWebhookEventTypesResponse(
-    RootModel[SelectableWebhookEventCatalog | DeprecatedWebhookEventCatalog]
+    RootModel[SelectableWebhookEventCatalog | RetiredWebhookEventCatalog]
 ):
-    root: SelectableWebhookEventCatalog | DeprecatedWebhookEventCatalog
+    root: SelectableWebhookEventCatalog | RetiredWebhookEventCatalog
 
 
 class MarkSpaceReadUnprocessableEntityProblem(
@@ -23903,6 +25764,12 @@ class MessageUpdateValue(
     RootModel[MessageUpdateGroupContent | TextContent | AttachmentContent | VoiceContent]
 ):
     root: MessageUpdateGroupContent | TextContent | AttachmentContent | VoiceContent
+
+
+class NotifyMessageUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | OperationUnavailableProblem | IdempotencyKeyReusedProblem]
+):
+    root: ValidationFailedProblem | OperationUnavailableProblem | IdempotencyKeyReusedProblem
 
 
 class Operation(BaseModel):
@@ -24174,7 +26041,7 @@ class SendMessageRequest(BaseModel):
         | SendGroupContent
     )
     """
-    What to send, selected by type: text, an attachment, voice, a poll, a reaction, typing, profile share, or a group of parts. Each platform accepts a different set of types.
+    What to send. The Space's platform determines which types and combinations it accepts.
     """
     email: SendEmailOptions | MISSING = MISSING
     """
@@ -24182,7 +26049,7 @@ class SendMessageRequest(BaseModel):
     """
     parentMessageId: str | MISSING = MISSING
     """
-    An earlier Message in the same Space that this one replies to or reacts to. For email, it selects the Message to reply to.
+    An earlier Message in this Space. Required for a reaction or an individual read receipt. Only supported platforms accept a parent for an ordinary reply.
     """
     senderId: str
     """
@@ -24358,6 +26225,42 @@ class TriggerTenDlcBrandOtpUnprocessableEntityProblem(
     )
 
 
+class UpdateDeveloperOtelExportDestinationUnprocessableEntityProblem(
+    RootModel[
+        ValidationFailedProblem
+        | ExportDestinationContentModeUnavailableProblem
+        | ExportDestinationHeadersRequiredProblem
+    ]
+):
+    root: (
+        ValidationFailedProblem
+        | ExportDestinationContentModeUnavailableProblem
+        | ExportDestinationHeadersRequiredProblem
+    )
+
+
+class UpdateMessageUnprocessableEntityProblem(
+    RootModel[
+        SharedLineGroupUnsupportedProblem
+        | ValidationFailedProblem
+        | InvalidContentProblem
+        | UnsupportedContentProblem
+        | MessageTooLongProblem
+        | OperationUnavailableProblem
+        | IdempotencyKeyReusedProblem
+    ]
+):
+    root: (
+        SharedLineGroupUnsupportedProblem
+        | ValidationFailedProblem
+        | InvalidContentProblem
+        | UnsupportedContentProblem
+        | MessageTooLongProblem
+        | OperationUnavailableProblem
+        | IdempotencyKeyReusedProblem
+    )
+
+
 class UpdateSpaceUnprocessableEntityProblem(
     RootModel[
         SharedLineGroupUnsupportedProblem
@@ -24406,13 +26309,17 @@ class UpdateWebhookDestinationRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
+    apiVersion: str | MISSING = Field(MISSING, examples=["2026-07-01"])
+    """
+    New webhook API version, as a date such as `2026-07-01`. Accepted only when the destination is `disabled` before or after the request, otherwise refused with `409 WEBHOOK_DESTINATION_NOT_DISABLED`. Send it with `status: disabled` to stop deliveries and change the version in one request, or, on a disabled destination, with `status: enabled` to move it to a selectable version in place. The destination keeps its ID, URL and signing secret. The event selection must exist in the new version.
+    """
     description: str | None | MISSING = MISSING
     """
     New note about the destination, up to 1000 characters. `null` clears it.
     """
-    enabledEvents: PrefixItems[Literal["*"]] | list[str] | MISSING = MISSING
+    enabledEvents: tuple[Literal["*"]] | list[str] | MISSING = MISSING
     """
-    New event selection, replacing the current one: up to 256 distinct types from the destination's API version, or `["*"]` alone for every event. Changing the selection is refused with `409 FAILED_PRECONDITION` while the API version is deprecated.
+    New event selection, replacing the current one: up to 256 distinct types from the API version the destination has after the request, or `["*"]` alone for every event. Changing the selection is refused with `409 WEBHOOK_API_VERSION_RETIRED` while the destination's API version is retired, unless the request also moves it to a selectable `apiVersion`.
     """
     name: str | MISSING = MISSING
     """
@@ -24420,7 +26327,7 @@ class UpdateWebhookDestinationRequest(BaseModel):
     """
     status: Literal["enabled", "disabled"] | str | MISSING = MISSING
     """
-    `enabled` resumes deliveries and `disabled` pauses them.
+    `disabled` stops deliveries; events produced while disabled are not delivered later. `enabled` delivers the events produced from then on. Enabling a destination whose API version is retired is refused with `409 WEBHOOK_API_VERSION_RETIRED` unless the request also moves it to a selectable `apiVersion`.
     """
     url: str | MISSING = MISSING
     """
@@ -24476,21 +26383,10 @@ class VoiceProfilePage(BaseModel):
     profiles: list[VoiceProfile]
 
 
-class WebhookDestination(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
+class WebhookDestination(RootModel[EnabledWebhookDestination | DisabledWebhookDestination]):
+    root: EnabledWebhookDestination | DisabledWebhookDestination = Field(
+        ..., discriminator="status"
     )
-    apiVersion: str = Field(..., examples=["2026-07-01"])
-    createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
-    deletedAt: str | None
-    description: str | None
-    destinationId: str
-    enabledEvents: PrefixItems[Literal["*"]] | list[str]
-    name: str
-    projectId: str
-    status: Literal["enabled", "disabled"] | str
-    updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
-    url: str
 
 
 class WebhookDestinationPage(BaseModel):
@@ -24683,12 +26579,12 @@ class BillingSubscription(BaseModel):
     """
 
 
-class CreateWebhookDestinationResponse(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
+class CreateWebhookDestinationResponse(
+    RootModel[EnabledWebhookDestinationWithSecret | DisabledWebhookDestinationWithSecret]
+):
+    root: EnabledWebhookDestinationWithSecret | DisabledWebhookDestinationWithSecret = Field(
+        ..., discriminator="status"
     )
-    destination: WebhookDestination
-    signingSecret: str | None
 
 
 class EmailGroupContent(BaseModel):
@@ -26226,6 +28122,9 @@ class ReceivedImessageMessage(BaseModel):
         | ProfileContent
         | ImessageGroupContent
     )
+    """
+    Inbound stickers are discarded, not delivered as sticker Messages.
+    """
     createdAt: str
     """
     When Photon first persisted this resource.

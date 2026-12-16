@@ -16,12 +16,12 @@ photon.organizations.deleteOrganizationOauthClient(input: DeleteOrganizationOaut
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.delete_organization_oauth_client(input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> None
+photon.organizations.delete_organization_oauth_client(input: DeleteOrganizationOauthClientInput | DeleteOrganizationOauthClientInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.delete_organization_oauth_client(organization_id: String, client_id: String, params: Option<DeleteOrganizationOauthClientParams>).await -> Result<ResponseValue<()>, Error<DeleteOrganizationOauthClientError>>
+client.delete_organization_oauth_client(path: DeleteOrganizationOauthClientPath, params: Option<DeleteOrganizationOauthClientParams>).await -> Result<ResponseValue<()>, Error<DeleteOrganizationOauthClientError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,14 +65,20 @@ photon.organizations.delete_organization_oauth_client(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{DeleteOrganizationOauthClientPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 client
-    .delete_organization_oauth_client("organizationId".to_owned(), "client_0".to_owned(), None)
+    .delete_organization_oauth_client(
+        DeleteOrganizationOauthClientPath {
+            organization_id: "organizationId".to_owned(),
+            client_id: "client_0".to_owned(),
+        },
+        None,
+    )
     .await
     .map_err(|error| format!("{error:?}"))?;
 ```

@@ -98,7 +98,10 @@ test("all convenience methods retain summaries and descriptions safely", () => {
 test("legacy manifests without documentation still generate valid method bodies", () => {
   const fixture = { operations: [operation("undocumented", { "204": {} })] };
   assert.doesNotMatch(renderTypeScript(fixture), /\/\*\*/);
-  assert.match(renderPython(fixture), /def undocumented\([^\n]+\n        payload =/);
+  const rawMethods = renderPython(fixture).match(
+    /def undocumented\([^\n]+\n        input = operation_input\(UndocumentedInput, input, optional=True\)\n        payload = input\.model_dump/g,
+  );
+  assert.equal(rawMethods?.length, 2);
 });
 
 test("facades select JSON request/response models and wire headers for mixed media", () => {

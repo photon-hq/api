@@ -16,12 +16,12 @@ photon.projects.platforms.unassignSmsLineCampaign(input: UnassignSmsLineCampaign
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.unassign_sms_line_campaign(input: UnassignSmsLineCampaignInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.unassign_sms_line_campaign(input: UnassignSmsLineCampaignInput | UnassignSmsLineCampaignInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.unassign_sms_line_campaign(project_id: String, resource_id: String, expected_version: f64).await -> Result<ResponseValue<UnassignSmsLineCampaignResponse>, Error<UnassignSmsLineCampaignError>>
+client.unassign_sms_line_campaign(path: UnassignSmsLineCampaignPath, expected_version: f64).await -> Result<ResponseValue<UnassignSmsLineCampaignResponse>, Error<UnassignSmsLineCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -71,14 +71,20 @@ result = photon.projects.platforms.unassign_sms_line_campaign(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UnassignSmsLineCampaignPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .unassign_sms_line_campaign("projectId".to_owned(), "resourceId".to_owned(), 1.0)
+    .unassign_sms_line_campaign(
+        UnassignSmsLineCampaignPath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
+        1.0,
+    )
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();

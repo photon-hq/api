@@ -16,12 +16,12 @@ photon.projects.platforms.releaseImessageDedicatedLine(input: ReleaseImessageDed
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.release_imessage_dedicated_line(input: ReleaseImessageDedicatedLineInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.release_imessage_dedicated_line(input: ReleaseImessageDedicatedLineInput | ReleaseImessageDedicatedLineInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.release_imessage_dedicated_line(project_id: String, resource_id: String).await -> Result<ResponseValue<ReleaseImessageDedicatedLineResponse>, Error<ReleaseImessageDedicatedLineError>>
+client.release_imessage_dedicated_line(path: ReleaseImessageDedicatedLinePath).await -> Result<ResponseValue<ReleaseImessageDedicatedLineResponse>, Error<ReleaseImessageDedicatedLineError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,14 +65,19 @@ result = photon.projects.platforms.release_imessage_dedicated_line(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, ReleaseImessageDedicatedLinePath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .release_imessage_dedicated_line("projectId".to_owned(), "resourceId".to_owned())
+    .release_imessage_dedicated_line(
+        ReleaseImessageDedicatedLinePath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
+    )
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();

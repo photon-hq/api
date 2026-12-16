@@ -59,7 +59,7 @@ export function pythonMethods(source: string): Map<string, PythonMethod> {
     const body = block.split(/^(?=\S)/m).slice(0, 2).join("");
     classes.set(declared[1]!, {
       children: [...body.matchAll(/^ {8}self\.([a-z]\w*) = (\w+)\(transport\)/gm)].map((match) => [match[1]!, match[2]!]),
-      methods: [...body.matchAll(/^ {4}(?:async )?def (\w+)\(\s*self,\s*(input: (\w+)Input\b[^)]*?)\s*\)\s*->\s*([^:]+?):\s*$/gm)]
+      methods: [...body.matchAll(/^ {4}(?:async )?def (\w+)\(\s*self,\s*(input: (\w+)Input\b[^)]*?),?\s*\)\s*->\s*([^:]+?):\s*$/gm)]
         .map((match) => [match[1]!, match[3]!, match[2]!.replace(/\s+/g, " "), match[4]!.replace(/\s+/g, " ")]),
     });
   }
@@ -106,6 +106,21 @@ export function rustMethods(source: string): Map<string, RustMethod> {
     methods.set(match[1]!, { arguments: argumentsList, returns });
   }
   return methods;
+}
+
+/**
+ * Fields of each struct the generated Rust client module declares beside `Client`
+ * (`…Params`, `…Path`), by struct name. A method with two or more path parameters
+ * takes them in its `…Path` struct.
+ */
+export function rustStructs(source: string): Map<string, RustArgument[]> {
+  const structs = new Map<string, RustArgument[]>();
+  for (const match of source.matchAll(/^pub struct (\w+) \{\n([\s\S]*?)^\}/gm)) {
+    const fields = [...match[2]!.matchAll(/^\s+pub ((?:r#)?\w+): ([^\n]+),$/gm)]
+      .map((field) => ({ name: field[1]!, type: field[2]!.trim().replace(/\bcrate::/g, "") }));
+    structs.set(match[1]!, fields);
+  }
+  return structs;
 }
 
 /** Arguments of each generated Rust client method (photonhq-api src/generated.rs), by method name. */
@@ -501,7 +516,37 @@ export function pythonSample(document: JsonObject, operation: ManifestOperation,
   return lines.join("\n");
 }
 
-function rustArgument(document: JsonObject, operation: ManifestOperation, inputs: Inputs, argument: RustArgument): string {
+function rustValue(document: JsonObject, operation: ManifestOperation, inputs: Inputs, parameter: ManifestParameter, type: string): string {
+  const groups = { path: inputs.groups.path, query: inputs.groups.query, header: inputs.groups.headers } as Record<string, JsonObject>;
+  const value = groups[parameter.location]?.[parameter.wireName] ?? inputValue(document, operation, parameter);
+  if (type === "String") return `${JSON.stringify(typeof value === "string" ? value : JSON.stringify(value))}.to_owned()`;
+  if (/^f(32|64)$/.test(type) && typeof value === "number") return Number.isInteger(value) ? `${value}.0` : String(value);
+  if (/^(i|u)(8|16|32|64)$|^bool$/.test(type)) return JSON.stringify(value);
+  return `serde_json::from_value(serde_json::json!(${JSON.stringify(value)}))?`;
+}
+
+/** The contract parameter, among `candidates`, that a Rust argument or `…Path` field names. */
+function rustParameter(operation: ManifestOperation, name: string, candidates: ManifestParameter[]): ManifestParameter {
+  const bare = name.replace(/^r#/, "");
+  const parameter = candidates.find((candidate) => snakeCase(candidate.name) === bare || snakeCase(candidate.wireName) === bare);
+  assert(parameter, `${operation.operationId}: no contract parameter for Rust argument ${name}`);
+  return parameter;
+}
+
+function rustArgument(
+  document: JsonObject,
+  operation: ManifestOperation,
+  inputs: Inputs,
+  argument: RustArgument,
+  structs: Map<string, RustArgument[]>,
+): string {
+  const fields = structs.get(argument.type);
+  if (fields) {
+    // A `…Path` struct carries only path parameters, so its fields never resolve to a query parameter or the body.
+    const path = operation.parameters.filter((candidate) => candidate.location === "path");
+    const values = fields.map((field) => `            ${field.name}: ${rustValue(document, operation, inputs, rustParameter(operation, field.name, path), field.type)},`);
+    return `${argument.type} {\n${values.join("\n")}\n        }`;
+  }
   if (/\bUploadFile\b/.test(argument.type)) {
     assert(inputs.body?.upload, `${operation.operationId}: Rust takes a file the contract does not upload`);
     return `&UploadFile::new(${JSON.stringify(inputs.body.value)}, ${JSON.stringify(inputs.body.mediaType)}).filename(${JSON.stringify(FILE_NAME)})`;
@@ -514,24 +559,26 @@ function rustArgument(document: JsonObject, operation: ManifestOperation, inputs
     return `&serde_json::from_value(serde_json::json!(${rustJson(inputs.body.value, "        ")}))?`;
   }
   if (/^Option</.test(argument.type)) return "None";
-  const parameter = operation.parameters.find((candidate) => snakeCase(candidate.name) === argument.name || snakeCase(candidate.wireName) === argument.name);
-  assert(parameter, `${operation.operationId}: no contract parameter for Rust argument ${argument.name}`);
-  const groups = { path: inputs.groups.path, query: inputs.groups.query, header: inputs.groups.headers } as Record<string, JsonObject>;
-  const value = groups[parameter.location]?.[parameter.wireName] ?? inputValue(document, operation, parameter);
-  if (argument.type === "String") return `${JSON.stringify(typeof value === "string" ? value : JSON.stringify(value))}.to_owned()`;
-  if (/^f(32|64)$/.test(argument.type) && typeof value === "number") return Number.isInteger(value) ? `${value}.0` : String(value);
-  if (/^(i|u)(8|16|32|64)$|^bool$/.test(argument.type)) return JSON.stringify(value);
-  return `serde_json::from_value(serde_json::json!(${JSON.stringify(value)}))?`;
+  // A positional argument is a required parameter: an optional one of the same name rides in `…Params`.
+  const required = operation.parameters.filter((candidate) => candidate.required);
+  return rustValue(document, operation, inputs, rustParameter(operation, argument.name, required), argument.type);
 }
 
-export function rustSample(document: JsonObject, operation: ManifestOperation, signature: RustArgument[]): string {
+export function rustSample(
+  document: JsonObject,
+  operation: ManifestOperation,
+  signature: RustArgument[],
+  structs: Map<string, RustArgument[]> = new Map(),
+): string {
   const inputs = operationInputs(document, operation);
   const scheme = credentialScheme(document, operation.operationId);
-  const argumentsText = signature.map((argument) => rustArgument(document, operation, inputs, argument));
+  const argumentsText = signature.map((argument) => rustArgument(document, operation, inputs, argument, structs));
+  const imported = [...signature.filter((argument) => structs.has(argument.type)).map((argument) => argument.type), "PhotonClientBuilder"].sort();
   const call = argumentsText.some((text) => text.includes("\n")) || argumentsText.join(", ").length > 60
     ? `(\n        ${argumentsText.join(",\n        ")},\n    )`
     : `(${argumentsText.join(", ")})`;
-  const sdk = `use photon_ai_api::${sdkModule("rust", documentApiDate(document))}::PhotonClientBuilder;`;
+  const items = imported.length === 1 ? imported[0]! : `{${imported.join(", ")}}`;
+  const sdk = `use photon_ai_api::${sdkModule("rust", documentApiDate(document))}::${items};`;
   const upload = inputs.body?.upload ? ", UploadFile" : "";
   const lines = scheme
     ? [
@@ -630,6 +677,7 @@ export function withCodeSamples(document: JsonObject, manifest: RpcManifest, sou
   const result = structuredClone(document);
   const python = pythonCallPaths(sources.pythonClient);
   const rust = rustSignatures(sources.rustClient);
+  const rustStructsByName = rustStructs(sources.rustClient);
   const go = goMethods(sources.goClient);
   const operations = new Map(manifest.operations.map((operation) => [operation.operationId, operation]));
   const failures: string[] = [];
@@ -650,7 +698,7 @@ export function withCodeSamples(document: JsonObject, manifest: RpcManifest, sou
         samples = [
           { lang: "typescript", label: "TypeScript", source: typescriptSample(document, manifestOperation) },
           { lang: "python", label: "Python", source: pythonSample(document, manifestOperation, pythonPath) },
-          { lang: "rust", label: "Rust", source: rustSample(document, manifestOperation, rustSignature) },
+          { lang: "rust", label: "Rust", source: rustSample(document, manifestOperation, rustSignature, rustStructsByName) },
           { lang: "go", label: "Go", source: goSample(document, manifestOperation, goMethod) },
         ];
       } catch (error) {

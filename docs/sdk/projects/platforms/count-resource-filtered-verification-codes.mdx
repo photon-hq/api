@@ -16,12 +16,12 @@ photon.projects.platforms.countResourceFilteredVerificationCodes(input: CountRes
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.count_resource_filtered_verification_codes(input: CountResourceFilteredVerificationCodesInput, *, options: RequestOptions | None = None,) -> models.FilteredVerificationCodeCount
+photon.projects.platforms.count_resource_filtered_verification_codes(input: CountResourceFilteredVerificationCodesInput | CountResourceFilteredVerificationCodesInputTypedDict, *, options: RequestOptions | None = None) -> models.FilteredVerificationCodeCount
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.count_resource_filtered_verification_codes(project_id: String, resource_id: String, params: Option<CountResourceFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodeCount>, Error<CountResourceFilteredVerificationCodesError>>
+client.count_resource_filtered_verification_codes(path: CountResourceFilteredVerificationCodesPath, params: Option<CountResourceFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodeCount>, Error<CountResourceFilteredVerificationCodesError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,14 +65,20 @@ result = photon.projects.platforms.count_resource_filtered_verification_codes(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{CountResourceFilteredVerificationCodesPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .count_resource_filtered_verification_codes("projectId".to_owned(), "resourceId".to_owned(), None)
+    .count_resource_filtered_verification_codes(
+        CountResourceFilteredVerificationCodesPath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
+        None,
+    )
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();

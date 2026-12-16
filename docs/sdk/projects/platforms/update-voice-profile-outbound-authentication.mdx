@@ -16,12 +16,12 @@ photon.projects.platforms.updateVoiceProfileOutboundAuthentication(input: Update
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.update_voice_profile_outbound_authentication(input: UpdateVoiceProfileOutboundAuthenticationInput, *, options: RequestOptions | None = None,) -> models.UpdateVoiceProfileOutboundAuthenticationResponse
+photon.projects.platforms.update_voice_profile_outbound_authentication(input: UpdateVoiceProfileOutboundAuthenticationInput | UpdateVoiceProfileOutboundAuthenticationInputTypedDict, *, options: RequestOptions | None = None) -> models.UpdateVoiceProfileOutboundAuthenticationResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_voice_profile_outbound_authentication(profile_id: String, project_id: String, body: &types::UpdateVoiceProfileOutboundAuthenticationRequest).await -> Result<ResponseValue<types::UpdateVoiceProfileOutboundAuthenticationResponse>, Error<UpdateVoiceProfileOutboundAuthenticationError>>
+client.update_voice_profile_outbound_authentication(path: UpdateVoiceProfileOutboundAuthenticationPath, body: &types::UpdateVoiceProfileOutboundAuthenticationRequest).await -> Result<ResponseValue<types::UpdateVoiceProfileOutboundAuthenticationResponse>, Error<UpdateVoiceProfileOutboundAuthenticationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -77,7 +77,7 @@ result = photon.projects.platforms.update_voice_profile_outbound_authentication(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateVoiceProfileOutboundAuthenticationPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -85,8 +85,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_voice_profile_outbound_authentication(
-        "profileId".to_owned(),
-        "projectId".to_owned(),
+        UpdateVoiceProfileOutboundAuthenticationPath {
+            project_id: "projectId".to_owned(),
+            profile_id: "profileId".to_owned(),
+        },
         &serde_json::from_value(serde_json::json!({
             "authentication": {
                 "algorithm": "sha-256",

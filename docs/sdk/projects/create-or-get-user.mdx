@@ -4,7 +4,7 @@ icon: arrow-up-right
 description: "Create or get a User: createOrGetUser in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/projects/{id}/users`
+`POST /v1/projects/{projectId}/users`
 
 Creates or reconciles a User by normalized handle. WhatsApp and iMessage phone classification uses line allocation and project ownership; New iMessage email handles start as Human without lookup; existing email identities retain their producer-observed classification and ownership. WhatsApp Business uses project ownership. These three platforms perform no provider profile or enrichment fetch. Shared Agents expose type=shared without ownership IDs; dedicated Agents expose resourceId for this project or pairwise managedBy for another project. Dedicated lines without an active owner are unavailable. SMS retains its existing ownership and phone number enrichment behavior. Email retains domain ownership resolution, lowercase ASCII domains and case-preserved local parts. Dependency failures fail before classification writes. The natural identity is the project path ID, platform, and handle. Retrying after a committed creation whose response was lost returns the same User with 200 rather than replaying 201.
 
@@ -16,12 +16,12 @@ photon.projects.createOrGetUser(input: CreateOrGetUserInput, options?: RequestOp
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.create_or_get_user(input: CreateOrGetUserInput, *, options: RequestOptions | None = None) -> models.PlatformUser
+photon.projects.create_or_get_user(input: CreateOrGetUserInput | CreateOrGetUserInputTypedDict, *, options: RequestOptions | None = None) -> models.PlatformUser
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_or_get_user(id: String, body: &types::CreateOrGetUserRequest).await -> Result<ResponseValue<CreateOrGetUserResponse>, Error<CreateOrGetUserError>>
+client.create_or_get_user(project_id: String, body: &types::CreateOrGetUserRequest).await -> Result<ResponseValue<CreateOrGetUserResponse>, Error<CreateOrGetUserError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.createOrGetUser({
   path: {
-    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
   body: {
     handle: "handle",
@@ -59,7 +59,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.create_or_get_user(
     CreateOrGetUserInput.model_validate({
         "path": {
-            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
         "body": {
             "handle": "handle",
@@ -110,7 +110,7 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.CreateOrGetUser(ctx, &photonapi.CreateOrGetUserParams{
-	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 	Body: body,
 })
 if err != nil {
@@ -164,7 +164,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
+<ParamField path="projectId" type={"string"} required>
 ID of the Project that owns the Users.
 </ParamField>
 

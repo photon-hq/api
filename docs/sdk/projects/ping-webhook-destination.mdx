@@ -1,0 +1,168 @@
+---
+title: "Ping webhook destination"
+icon: arrow-up-right
+description: "Ping webhook destination: pingWebhookDestination in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/pings`
+
+Sends one signed webhook.ping event, built for the destination's API version, to an enabled destination that the project created, and waits up to 5 seconds for the endpoint's answer. The response says which HTTP status the endpoint answered with, or why no answer arrived. Redirects are not followed, so any 3xx, 4xx or 5xx status counts as an answer. A ping is sent once and never retried, and no answer, such as 410, changes the destination. A disabled destination answers 409 WEBHOOK_DESTINATION_DISABLED until it is enabled, and a deleted one answers 410 WEBHOOK_DESTINATION_DELETED. A 429 means too many pings are in progress; wait for the Retry-After interval before sending another.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.pingWebhookDestination(input: PingWebhookDestinationInput, options?: RequestOptions): Promise<PingWebhookDestinationOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.ping_webhook_destination(input: PingWebhookDestinationInput | PingWebhookDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.PingWebhookDestinationResponse
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.ping_webhook_destination(path: PingWebhookDestinationPath).await -> Result<ResponseValue<types::PingWebhookDestinationResponse>, Error<PingWebhookDestinationError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.PingWebhookDestination(ctx context.Context, params *PingWebhookDestinationParams, opts ...RequestOption) (*PingWebhookDestinationResponse, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.pingWebhookDestination({
+  path: {
+    destinationId: "pho_whd_7tmjkkt0tzkzpakk9vh80kmmjb",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import PingWebhookDestinationInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.ping_webhook_destination(
+    PingWebhookDestinationInput.model_validate({
+        "path": {
+            "destinationId": "pho_whd_7tmjkkt0tzkzpakk9vh80kmmjb",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, PingWebhookDestinationPath};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .ping_webhook_destination(
+        PingWebhookDestinationPath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            destination_id: "pho_whd_7tmjkkt0tzkzpakk9vh80kmmjb".to_owned(),
+        },
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.PingWebhookDestination(ctx, &photonapi.PingWebhookDestinationParams{
+	DestinationID: "pho_whd_7tmjkkt0tzkzpakk9vh80kmmjb",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "eventId": "string",
+  "outcome": "answered",
+  "statusCode": 100
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="destinationId" type={"string"} required>
+The `id` returned on the webhook destination.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+ID of the project the request acts on.
+</ParamField>
+
+
+## Returns
+
+**`200`** The ping was sent. outcome says whether the endpoint answered. PingWebhookDestinationResponse
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**One of: AnsweredWebhookPing**
+
+<ResponseField name="eventId" type={"string"} required>
+ID of the webhook.ping event that was sent, also sent as its webhook-id header.
+</ResponseField>
+
+<ResponseField name="outcome" type={"\"answered\""} required>
+
+</ResponseField>
+
+<ResponseField name="statusCode" type={"integer"} required>
+HTTP status the endpoint answered with. Redirects are not followed, so any 3xx, 4xx or 5xx status also counts as an answer.
+</ResponseField>
+
+**One of: UnansweredWebhookPing**
+
+<ResponseField name="eventId" type={"string"} required>
+ID of the webhook.ping event that was sent, also sent as its webhook-id header.
+</ResponseField>
+
+<ResponseField name="outcome" type={"\"unanswered\""} required>
+
+</ResponseField>
+
+<ResponseField name="reason" type={"WebhookPingReason"} required>
+Why no HTTP answer arrived. blocked_destination: the URL is not a valid https URL or resolves to an address that is not public. dns_failed: the hostname did not resolve, or resolved to no address. connection_failed: the connection was refused, or closed or reset before an answer, including a reset during the TLS handshake. timed_out: no answer arrived within 5 seconds. tls_failed: the TLS handshake failed with a TLS error: the port does not speak TLS, or the certificate expired, is not trusted or does not match the host.
+</ResponseField>
+

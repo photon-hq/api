@@ -1,0 +1,136 @@
+---
+title: "Get project Email platform"
+icon: arrow-down-left
+description: "Get project Email platform: getProjectEmailPlatform in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/projects/{projectId}/platforms/email`
+
+Lists the hosted domains this project can create Inboxes on, the values POST /v1/projects/&#123;projectId&#125;/platforms/email/inboxes accepts as domain. The list differs between Photon environments, so read it instead of hardcoding one. Answered in-process, so it survives an outage of the private service. Requires the platforms:read permission bound to the project resource in the path.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.platforms.getProjectEmailPlatform(input: GetProjectEmailPlatformInput, options?: RequestOptions): Promise<GetProjectEmailPlatformOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.platforms.get_project_email_platform(input: GetProjectEmailPlatformInput | GetProjectEmailPlatformInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailPlatform
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_project_email_platform(project_id: String).await -> Result<ResponseValue<types::EmailPlatform>, Error<GetProjectEmailPlatformError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Platforms.GetProjectEmailPlatform(ctx context.Context, params *GetProjectEmailPlatformParams, opts ...RequestOption) (*EmailPlatform, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.platforms.getProjectEmailPlatform({
+  path: {
+    projectId: "projectId",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import GetProjectEmailPlatformInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.platforms.get_project_email_platform(
+    GetProjectEmailPlatformInput.model_validate({
+        "path": {
+            "projectId": "projectId",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_project_email_platform("projectId".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.Platforms.GetProjectEmailPlatform(ctx, &photonapi.GetProjectEmailPlatformParams{
+	ProjectID: "projectId",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "inboxDomains": [
+    "string"
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
+</ParamField>
+
+
+## Returns
+
+**`200`** The project's Email platform settings. EmailPlatform
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="inboxDomains" type={"array of string"} required>
+The hosted domains this project can create Inboxes on: the values POST .../platforms/email/inboxes accepts as domain. Empty when Inboxes are not offered here.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

@@ -14,6 +14,7 @@ export type * from "./generated/types.gen.js";
 export * from "./schemas.js";
 
 import { API_VERSION } from "./config.generated.js";
+export { API_VERSION };
 
 /**
  * Preview API date: this entry point may have breaking changes in a minor release.

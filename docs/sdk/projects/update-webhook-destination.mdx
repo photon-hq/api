@@ -6,7 +6,7 @@ description: "Update webhook destination: updateWebhookDestination in the TypeSc
 
 `PATCH /v1/projects/{projectId}/webhooks/destinations/{destinationId}`
 
-Updates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation.
+Updates the supplied URL, name, description, status, enabledEvents or apiVersion fields on a project's webhook destination and returns its updated configuration. apiVersion changes only when the destination is disabled before or after the request. Event selections are checked against the versioned catalog of the resulting API version; signing-secret rotation is a separate operation.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,12 +16,12 @@ photon.projects.updateWebhookDestination(input: UpdateWebhookDestinationInput, o
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.update_webhook_destination(input: UpdateWebhookDestinationInput, *, options: RequestOptions | None = None) -> models.WebhookDestination
+photon.projects.update_webhook_destination(input: UpdateWebhookDestinationInput | UpdateWebhookDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.WebhookDestination
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_webhook_destination(destination_id: String, project_id: String, body: &types::UpdateWebhookDestinationRequest).await -> Result<ResponseValue<types::WebhookDestination>, Error<UpdateWebhookDestinationError>>
+client.update_webhook_destination(path: UpdateWebhookDestinationPath, body: &types::UpdateWebhookDestinationRequest).await -> Result<ResponseValue<types::WebhookDestination>, Error<UpdateWebhookDestinationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -44,7 +44,7 @@ const result = await photon.projects.updateWebhookDestination({
     projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
   body: {
-    description: "description",
+    apiVersion: "2026-07-01",
   },
 });
 ```
@@ -63,7 +63,7 @@ result = photon.projects.update_webhook_destination(
             "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
         "body": {
-            "description": "description",
+            "apiVersion": "2026-07-01",
         },
     })
 )
@@ -71,7 +71,7 @@ result = photon.projects.update_webhook_destination(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateWebhookDestinationPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -79,10 +79,12 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_webhook_destination(
-        "pho_whd_7tmjkkt0tzkzpakk9vh80kmmjb".to_owned(),
-        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+        UpdateWebhookDestinationPath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            destination_id: "pho_whd_7tmjkkt0tzkzpakk9vh80kmmjb".to_owned(),
+        },
         &serde_json::from_value(serde_json::json!({
-            "description": "description",
+            "apiVersion": "2026-07-01",
         }))?,
     )
     .await
@@ -104,7 +106,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.UpdateWebhookDestinationRequest
 if err := json.Unmarshal([]byte(`{
-	"description": "description"
+	"apiVersion": "2026-07-01"
 }`), &body); err != nil {
 	return err
 }
@@ -128,10 +130,10 @@ _ = result
   "createdAt": "2026-01-01T00:00:00.000Z",
   "deletedAt": null,
   "description": null,
-  "destinationId": "string",
   "enabledEvents": [
     null
   ],
+  "id": "string",
   "name": "string",
   "projectId": "string",
   "status": "enabled",
@@ -149,7 +151,7 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
 <ParamField path="destinationId" type={"string"} required>
-ID of the webhook destination.
+The `id` returned on the webhook destination.
 </ParamField>
 
 <ParamField path="projectId" type={"string"} required>
@@ -159,12 +161,16 @@ ID of the project the request acts on.
 
 ## Body
 
+<ParamField body="apiVersion" type={"string (date)"}>
+New webhook API version, as a date such as `2026-07-01`. Accepted only when the destination is `disabled` before or after the request, otherwise refused with `409 WEBHOOK_DESTINATION_NOT_DISABLED`. Send it with `status: disabled` to stop deliveries and change the version in one request, or, on a disabled destination, with `status: enabled` to move it to a selectable version in place. The destination keeps its ID, URL and signing secret. The event selection must exist in the new version.
+</ParamField>
+
 <ParamField body="description" type={"string | null"}>
 New note about the destination, up to 1000 characters. `null` clears it.
 </ParamField>
 
 <ParamField body="enabledEvents" type={"WebhookEventSelection"}>
-New event selection, replacing the current one: up to 256 distinct types from the destination's API version, or `["*"]` alone for every event. Changing the selection is refused with `409 FAILED_PRECONDITION` while the API version is deprecated.
+New event selection, replacing the current one: up to 256 distinct types from the API version the destination has after the request, or `["*"]` alone for every event. Changing the selection is refused with `409 WEBHOOK_API_VERSION_RETIRED` while the destination's API version is retired, unless the request also moves it to a selectable `apiVersion`.
 </ParamField>
 
 <ParamField body="name" type={"string"}>
@@ -172,7 +178,7 @@ New display name, up to 256 characters.
 </ParamField>
 
 <ParamField body="status" type={"WebhookDestinationStatus"}>
-`enabled` resumes deliveries and `disabled` pauses them.
+`disabled` stops deliveries; events produced while disabled are not delivered later. `enabled` delivers the events produced from then on. Enabling a destination whose API version is retired is refused with `409 WEBHOOK_API_VERSION_RETIRED` unless the request also moves it to a selectable `apiVersion`.
 </ParamField>
 
 <ParamField body="url" type={"string (uri)"}>
@@ -185,6 +191,8 @@ New HTTPS URL that receives the deliveries, without credentials or a fragment.
 **`200`** The updated webhook destination. WebhookDestination
 
 Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**One of: EnabledWebhookDestination**
 
 <ResponseField name="apiVersion" type={"string (date)"} required>
 
@@ -202,11 +210,11 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 
 </ResponseField>
 
-<ResponseField name="destinationId" type={"string"} required>
+<ResponseField name="enabledEvents" type={"WebhookEventSelection"} required>
 
 </ResponseField>
 
-<ResponseField name="enabledEvents" type={"WebhookEventSelection"} required>
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 
@@ -218,7 +226,57 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 
 </ResponseField>
 
-<ResponseField name="status" type={"WebhookDestinationStatus"} required>
+<ResponseField name="status" type={"\"enabled\""} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="url" type={"string (uri)"} required>
+
+</ResponseField>
+
+**One of: DisabledWebhookDestination**
+
+<ResponseField name="apiVersion" type={"string (date)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="disabledReason" type={"WebhookDestinationDisabledReason"} required>
+
+</ResponseField>
+
+<ResponseField name="enabledEvents" type={"WebhookEventSelection"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"disabled\""} required>
 
 </ResponseField>
 

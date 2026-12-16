@@ -510,5 +510,5 @@ func decodeEvent[T eventmodels.Event](raw string) (eventmodels.Event, error) {
 func (c *Client) SubscribeEvents(
 	ctx context.Context, options photonapi.SubscribeOptions,
 ) iter.Seq2[photonapi.EventStreamItem[eventmodels.Event], error] {
-	return eventwire.Subscribe(ctx, c.c, options, APIVersion, ParseWebhookEnvelope)
+	return eventwire.Subscribe(ctx, c.c, options, APIVersion, photonapi.ReadEventEnvelope, ParseWebhookEnvelope)
 }

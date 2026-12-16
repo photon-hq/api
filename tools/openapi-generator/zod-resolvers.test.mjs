@@ -29,7 +29,14 @@ const schemas = {
   EmptyClosed: { type: 'object', additionalProperties: false },
   EmptyOpen: { type: 'object', additionalProperties: true },
   EmptyImplicit: { type: 'object' },
+  // A record that declares no members yet; the event contracts relax its additionalProperties to true.
+  EmptyRecord: { type: 'object', additionalProperties: true, properties: {} },
   Dictionary: { type: 'object', additionalProperties: ref('Closed') },
+  // An open union as the event contracts write it: the fallback excludes the known values with `not`.
+  KindA: { type: 'object', additionalProperties: true, properties: { kind: { const: 'a', type: 'string' }, text: name }, required: ['kind', 'text'] },
+  UnknownKind: { type: 'object', additionalProperties: true, properties: { kind: name }, required: ['kind'] },
+  OpenKind: { anyOf: [{ anyOf: [ref('KindA')] },
+    { allOf: [ref('UnknownKind'), { type: 'object', properties: { kind: { not: { enum: ['a'] } } }, required: ['kind'] }] }] },
   Defaults: { type: 'object', additionalProperties: false, properties: {
     label: { type: 'string', default: 'ready' },
     required: { type: 'string' },
@@ -375,6 +382,82 @@ export const bareUnion: UnionMember = { platform: 'fax', id: 'u1' };`;
     loader: 'ts', resolveDir: directory }, bundle: true, write: false, platform: 'browser', format: 'esm' });
   assert.equal(browser.outputFiles.length, 1);
 });
+test('an object that declares properties is typed with only those; a map keeps its keys', async () => {
+  const consumer = `import type { z } from 'zod';
+import type { Closed, Composed, Dictionary, EmptyImplicit, EmptyOpen, ImplicitOpen, Open, PlatformMember, Typed } from './entry/generated/types.gen.js';
+import { zClosed, zComposed, zDictionary, zEmptyOpen, zImplicitOpen, zOpen, zPlatformConstraint, zTyped } from './entry/generated/zod.gen.js';
+declare const closed: Closed; declare const open: Open; declare const implicit: ImplicitOpen; declare const composed: Composed;
+declare const closedOutput: z.output<typeof zClosed>; declare const openOutput: z.output<typeof zOpen>;
+declare const implicitOutput: z.output<typeof zImplicitOpen>; declare const composedOutput: z.output<typeof zComposed>;
+declare const constraintOutput: z.output<typeof zPlatformConstraint>; declare const member: PlatformMember;
+// @ts-expect-error additionalProperties: false
+closed.renamed;
+// @ts-expect-error additionalProperties: true beside declared properties
+open.renamed;
+// @ts-expect-error no additionalProperties
+implicit.renamed;
+// @ts-expect-error an allOf of such objects
+composed.renamed;
+// @ts-expect-error the parsed value's type, additionalProperties: false
+closedOutput.renamed;
+// @ts-expect-error the parsed value's type, additionalProperties: true
+openOutput.renamed;
+// @ts-expect-error the parsed value's type, no additionalProperties
+implicitOutput.renamed;
+// @ts-expect-error the parsed value's type, an allOf
+composedOutput.renamed;
+// @ts-expect-error a constraint (additionalProperties: true) that narrows a union
+constraintOutput.renamed;
+// @ts-expect-error a union narrowed by that constraint
+member.renamed;
+// A map's keys and a typed catchall's members are the contract's.
+declare const emptyOpen: EmptyOpen; declare const emptyImplicit: EmptyImplicit; declare const dictionary: Dictionary; declare const typed: Typed;
+declare const emptyOpenOutput: z.output<typeof zEmptyOpen>; declare const dictionaryOutput: z.output<typeof zDictionary>;
+declare const typedOutput: z.output<typeof zTyped>;
+export const maps: unknown[] = [emptyOpen.key, emptyImplicit.key, emptyOpenOutput.key];
+export const names: (string | undefined)[] = [dictionary.key?.name, dictionaryOutput.key?.name, typed.extension, typedOutput.extension];
+// A parsed value keeps the members it does not declare, and is still its type.
+export const kept: Open = zOpen.parse({ name: 'x', extra: 1 });`;
+  await writeFile(join(directory, 'closed-consumer.ts'), consumer);
+  execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'),
+    '--ignoreConfig', '--strict', '--skipLibCheck', '--noEmit', '--target', 'ES2022',
+    '--module', 'NodeNext', '--moduleResolution', 'NodeNext', join(directory, 'closed-consumer.ts')], { stdio: 'pipe' });
+  const types = await readFile(join(directory, 'entry/generated/types.gen.ts'), 'utf8');
+  assert.doesNotMatch(types, /export type Open = \{[^}]*\[key: string\]/);
+  assert.match(types, /export type EmptyOpen = \{\s*\[key: string\]: unknown;/);
+  check('Open', { name: 'x', extra: 1 }, true);
+});
+
+test('a record without members is closed; an open union keeps its known members readable', async () => {
+  const consumer = `import type { z } from 'zod';
+import type { EmptyClosed, EmptyRecord, OpenKind } from './entry/generated/types.gen.js';
+import { zEmptyClosed, zEmptyRecord, zOpenKind } from './entry/generated/zod.gen.js';
+declare const record: EmptyRecord; declare const closed: EmptyClosed; declare const kind: OpenKind;
+declare const recordOutput: z.output<typeof zEmptyRecord>; declare const closedOutput: z.output<typeof zEmptyClosed>;
+declare const kindOutput: z.output<typeof zOpenKind>;
+// @ts-expect-error a record that declares no members, such as one whose last member a newer date removed
+record.removed;
+// @ts-expect-error additionalProperties: false without properties
+closed.removed;
+// @ts-expect-error the parsed value's type
+recordOutput.removed;
+// @ts-expect-error the parsed value's type, additionalProperties: false
+closedOutput.removed;
+// @ts-expect-error a member that no variant declares
+kind.renamed;
+// The fallback is not narrowed away, so a known variant's member is \`unknown\` after the check.
+export const read: unknown[] = [kind.kind === 'a' ? kind.text : undefined, kindOutput.kind === 'a' ? kindOutput.text : undefined];`;
+  await writeFile(join(directory, 'record-consumer.ts'), consumer);
+  execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'),
+    '--ignoreConfig', '--strict', '--skipLibCheck', '--noEmit', '--target', 'ES2022',
+    '--module', 'NodeNext', '--moduleResolution', 'NodeNext', join(directory, 'record-consumer.ts')], { stdio: 'pipe' });
+  const types = await readFile(join(directory, 'entry/generated/types.gen.ts'), 'utf8');
+  assert.match(types, /export type EmptyRecord = object;/);
+  check('EmptyRecord', { extra: 1 }, true);
+  check('OpenKind', { kind: 'a', text: 'x' }, true);
+  check('OpenKind', { kind: 'later', other: 1 }, true);
+});
+
 test('a default stays documented on the generated type', async () => {
   const { readFile } = await import('node:fs/promises');
   const types = await readFile(join(directory, 'entry/generated/types.gen.ts'), 'utf8');

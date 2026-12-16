@@ -103,91 +103,91 @@ photon.account.revokeOAuthGrant(input: RevokeOAuthGrantInput, options?: RequestO
 **[List Account Service Keys](/api-client/sdk/account/list-account-service-keys)**
 
 ```python Python
-photon.account.list_account_service_keys(input: ListAccountServiceKeysInput | None = None, *, options: RequestOptions | None = None,) -> models.ListAccountServiceKeysResponse
+photon.account.list_account_service_keys(input: ListAccountServiceKeysInput | ListAccountServiceKeysInputTypedDict | None = None, *, options: RequestOptions | None = None) -> models.ListAccountServiceKeysResponse
 ```
 `GET /v1/account/service-keys`
 
 **[List OAuth grants](/api-client/sdk/account/list-oauth-grants)**
 
 ```python Python
-photon.account.list_oauth_grants(input: ListOAuthGrantsInput | None = None, *, options: RequestOptions | None = None) -> models.ListOAuthGrantsResponse
+photon.account.list_oauth_grants(input: ListOAuthGrantsInput | ListOAuthGrantsInputTypedDict | None = None, *, options: RequestOptions | None = None) -> models.ListOAuthGrantsResponse
 ```
 `GET /v1/account/oauth/grants`
 
 **[Get account](/api-client/sdk/account/get)**
 
 ```python Python
-photon.account.get(input: GetAccountInput | None = None, *, options: RequestOptions | None = None) -> models.Account
+photon.account.get(input: GetAccountInput | GetAccountInputTypedDict | None = None, *, options: RequestOptions | None = None) -> models.Account
 ```
 `GET /v1/account`
 
 **[Get OAuth grant](/api-client/sdk/account/get-oauth-grant)**
 
 ```python Python
-photon.account.get_oauth_grant(input: GetOAuthGrantInput, *, options: RequestOptions | None = None) -> models.OAuthGrant
+photon.account.get_oauth_grant(input: GetOAuthGrantInput | GetOAuthGrantInputTypedDict, *, options: RequestOptions | None = None) -> models.OAuthGrant
 ```
 `GET /v1/account/oauth/grants/{grantId}`
 
 **[Create Account Service Key](/api-client/sdk/account/create-account-service-key)**
 
 ```python Python
-photon.account.create_account_service_key(input: CreateAccountServiceKeyInput, *, options: RequestOptions | None = None) -> models.CreateAccountServiceKeyResponse
+photon.account.create_account_service_key(input: CreateAccountServiceKeyInput | CreateAccountServiceKeyInputTypedDict, *, options: RequestOptions | None = None) -> models.CreateAccountServiceKeyResponse
 ```
 `POST /v1/account/service-keys`
 
 **[Create profile picture upload](/api-client/sdk/account/create-profile-picture-upload)**
 
 ```python Python
-photon.account.create_profile_picture_upload(input: CreateAccountProfilePictureUploadInput, *, options: RequestOptions | None = None,) -> models.ProfilePictureUpload
+photon.account.create_profile_picture_upload(input: CreateAccountProfilePictureUploadInput | CreateAccountProfilePictureUploadInputTypedDict, *, options: RequestOptions | None = None) -> models.ProfilePictureUpload
 ```
 `POST /v1/account/profile-picture/uploads`
 
 **[Commit profile picture](/api-client/sdk/account/commit-profile-picture)**
 
 ```python Python
-photon.account.commit_profile_picture(input: CommitAccountProfilePictureInput, *, options: RequestOptions | None = None) -> models.Account
+photon.account.commit_profile_picture(input: CommitAccountProfilePictureInput | CommitAccountProfilePictureInputTypedDict, *, options: RequestOptions | None = None) -> models.Account
 ```
 `PUT /v1/account/profile-picture`
 
 **[Update account](/api-client/sdk/account/update)**
 
 ```python Python
-photon.account.update(input: UpdateAccountInput, *, options: RequestOptions | None = None) -> models.Account
+photon.account.update(input: UpdateAccountInput | UpdateAccountInputTypedDict, *, options: RequestOptions | None = None) -> models.Account
 ```
 `PATCH /v1/account`
 
 **[Update OAuth grant projects](/api-client/sdk/account/update-oauth-grant)**
 
 ```python Python
-photon.account.update_oauth_grant(input: UpdateOAuthGrantInput, *, options: RequestOptions | None = None) -> models.OAuthGrant
+photon.account.update_oauth_grant(input: UpdateOAuthGrantInput | UpdateOAuthGrantInputTypedDict, *, options: RequestOptions | None = None) -> models.OAuthGrant
 ```
 `PATCH /v1/account/oauth/grants/{grantId}`
 
 **[Delete account](/api-client/sdk/account/delete)**
 
 ```python Python
-photon.account.delete(input: DeleteAccountInput | None = None, *, options: RequestOptions | None = None) -> models.Account
+photon.account.delete(input: DeleteAccountInput | DeleteAccountInputTypedDict | None = None, *, options: RequestOptions | None = None) -> models.Account
 ```
 `DELETE /v1/account`
 
 **[Remove profile picture](/api-client/sdk/account/reset-profile-picture)**
 
 ```python Python
-photon.account.reset_profile_picture(input: ResetAccountProfilePictureInput | None = None, *, options: RequestOptions | None = None,) -> models.Account
+photon.account.reset_profile_picture(input: ResetAccountProfilePictureInput | ResetAccountProfilePictureInputTypedDict | None = None, *, options: RequestOptions | None = None) -> models.Account
 ```
 `DELETE /v1/account/profile-picture`
 
 **[Revoke Account Service Key](/api-client/sdk/account/revoke-account-service-key)**
 
 ```python Python
-photon.account.revoke_account_service_key(input: RevokeAccountServiceKeyInput, *, options: RequestOptions | None = None) -> models.RevokeAccountServiceKeyResponse
+photon.account.revoke_account_service_key(input: RevokeAccountServiceKeyInput | RevokeAccountServiceKeyInputTypedDict, *, options: RequestOptions | None = None) -> models.RevokeAccountServiceKeyResponse
 ```
 `DELETE /v1/account/service-keys/{serviceKeyId}`
 
 **[Revoke OAuth grant](/api-client/sdk/account/revoke-oauth-grant)**
 
 ```python Python
-photon.account.revoke_oauth_grant(input: RevokeOAuthGrantInput, *, options: RequestOptions | None = None) -> None
+photon.account.revoke_oauth_grant(input: RevokeOAuthGrantInput | RevokeOAuthGrantInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/account/oauth/grants/{grantId}`
 

@@ -12,7 +12,14 @@ description: "The Projects resource in the TypeScript, Python, Rust and Go clien
 ```typescript TypeScript
 photon.projects.listAttachments(input: ListAttachmentsInput, options?: RequestOptions): Promise<ListAttachmentsOutput>
 ```
-`GET /v1/projects/{id}/attachments`
+`GET /v1/projects/{projectId}/attachments`
+
+**[List trace export destinations](/api-client/sdk/projects/list-developer-otel-export-destinations)**
+
+```typescript TypeScript
+photon.projects.listDeveloperOtelExportDestinations(input: ListDeveloperOtelExportDestinationsInput, options?: RequestOptions): Promise<ListDeveloperOtelExportDestinationsOutput>
+```
+`GET /v1/projects/{projectId}/developer/otel/export-destinations`
 
 **[List Developer OTel log records](/api-client/sdk/projects/list-developer-otel-logs)**
 
@@ -33,7 +40,7 @@ photon.projects.listDeveloperTraces(input: ListDeveloperTracesInput, options?: R
 ```typescript TypeScript
 photon.projects.listMessages(input: ListMessagesInput, options?: RequestOptions): Promise<ListMessagesOutput>
 ```
-`GET /v1/projects/{id}/messages`
+`GET /v1/projects/{projectId}/messages`
 
 **[List project API keys](/api-client/sdk/projects/list-project-api-keys)**
 
@@ -42,19 +49,26 @@ photon.projects.listProjectApiKeys(input: ListProjectApiKeysInput, options?: Req
 ```
 `GET /v1/projects/{projectId}/api-keys`
 
+**[List shared locations in a Space](/api-client/sdk/projects/list-space-locations)**
+
+```typescript TypeScript
+photon.projects.listSpaceLocations(input: ListSpaceLocationsInput, options?: RequestOptions): Promise<ListSpaceLocationsOutput>
+```
+`GET /v1/projects/{projectId}/spaces/{spaceId}/locations`
+
 **[List Spaces](/api-client/sdk/projects/list-spaces)**
 
 ```typescript TypeScript
 photon.projects.listSpaces(input: ListSpacesInput, options?: RequestOptions): Promise<ListSpacesOutput>
 ```
-`GET /v1/projects/{id}/spaces`
+`GET /v1/projects/{projectId}/spaces`
 
 **[List Users](/api-client/sdk/projects/list-users)**
 
 ```typescript TypeScript
 photon.projects.listUsers(input: ListUsersInput, options?: RequestOptions): Promise<ListUsersOutput>
 ```
-`GET /v1/projects/{id}/users`
+`GET /v1/projects/{projectId}/users`
 
 **[List webhook API versions](/api-client/sdk/projects/list-webhook-api-versions)**
 
@@ -89,28 +103,28 @@ photon.projects.listWebhookEventTypes(input: ListWebhookEventTypesInput, options
 ```typescript TypeScript
 photon.projects.countMessages(input: CountMessagesInput, options?: RequestOptions): Promise<CountMessagesOutput>
 ```
-`GET /v1/projects/{id}/messages/count`
+`GET /v1/projects/{projectId}/messages/count`
 
 **[Count Spaces](/api-client/sdk/projects/count-spaces)**
 
 ```typescript TypeScript
 photon.projects.countSpaces(input: CountSpacesInput, options?: RequestOptions): Promise<CountSpacesOutput>
 ```
-`GET /v1/projects/{id}/spaces/count`
+`GET /v1/projects/{projectId}/spaces/count`
 
 **[Count Users](/api-client/sdk/projects/count-users)**
 
 ```typescript TypeScript
 photon.projects.countUsers(input: CountUsersInput, options?: RequestOptions): Promise<CountUsersOutput>
 ```
-`GET /v1/projects/{id}/users/count`
+`GET /v1/projects/{projectId}/users/count`
 
 **[Download attachment](/api-client/sdk/projects/download-attachment)**
 
 ```typescript TypeScript
 photon.projects.downloadAttachment(input: DownloadAttachmentInput, options?: RequestOptions): Promise<DownloadAttachmentOutput>
 ```
-`GET /v1/projects/{id}/attachments/{attachmentId}/content`
+`GET /v1/projects/{projectId}/attachments/{attachmentId}/content`
 
 **[Get project](/api-client/sdk/projects/get)**
 
@@ -124,7 +138,14 @@ photon.projects.get(input: GetProjectInput, options?: RequestOptions): Promise<G
 ```typescript TypeScript
 photon.projects.getAttachment(input: GetAttachmentInput, options?: RequestOptions): Promise<GetAttachmentOutput>
 ```
-`GET /v1/projects/{id}/attachments/{attachmentId}`
+`GET /v1/projects/{projectId}/attachments/{attachmentId}`
+
+**[Get trace export destination](/api-client/sdk/projects/get-developer-otel-export-destination)**
+
+```typescript TypeScript
+photon.projects.getDeveloperOtelExportDestination(input: GetDeveloperOtelExportDestinationInput, options?: RequestOptions): Promise<GetDeveloperOtelExportDestinationOutput>
+```
+`GET /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
 
 **[Get the Developer OTel query schema](/api-client/sdk/projects/get-developer-otel-query-schema)**
 
@@ -152,7 +173,7 @@ photon.projects.getEventQuerySchema(input: GetEventQuerySchemaInput, options?: R
 ```typescript TypeScript
 photon.projects.getMessage(input: GetMessageInput, options?: RequestOptions): Promise<GetMessageOutput>
 ```
-`GET /v1/projects/{id}/messages/{messageId}`
+`GET /v1/projects/{projectId}/messages/{messageId}`
 
 **[Get project API key](/api-client/sdk/projects/get-project-api-key)**
 
@@ -166,21 +187,35 @@ photon.projects.getProjectApiKey(input: GetProjectApiKeyInput, options?: Request
 ```typescript TypeScript
 photon.projects.getSpace(input: GetSpaceInput, options?: RequestOptions): Promise<GetSpaceOutput>
 ```
-`GET /v1/projects/{id}/spaces/{spaceId}`
+`GET /v1/projects/{projectId}/spaces/{spaceId}`
 
 **[Get a Space participant](/api-client/sdk/projects/get-space-participant)**
 
 ```typescript TypeScript
 photon.projects.getSpaceParticipant(input: GetSpaceParticipantInput, options?: RequestOptions): Promise<GetSpaceParticipantOutput>
 ```
-`GET /v1/projects/{id}/spaces/{spaceId}/participants/{userId}`
+`GET /v1/projects/{projectId}/spaces/{spaceId}/participants/{userId}`
 
 **[Get an User](/api-client/sdk/projects/get-user)**
 
 ```typescript TypeScript
 photon.projects.getUser(input: GetUserInput, options?: RequestOptions): Promise<GetUserOutput>
 ```
-`GET /v1/projects/{id}/users/{userId}`
+`GET /v1/projects/{projectId}/users/{userId}`
+
+**[Get a User's shared location](/api-client/sdk/projects/get-user-location)**
+
+```typescript TypeScript
+photon.projects.getUserLocation(input: GetUserLocationInput, options?: RequestOptions): Promise<GetUserLocationOutput>
+```
+`GET /v1/projects/{projectId}/users/{userId}/location`
+
+**[Get a User's notification status](/api-client/sdk/projects/get-user-notification-status)**
+
+```typescript TypeScript
+photon.projects.getUserNotificationStatus(input: GetUserNotificationStatusInput, options?: RequestOptions): Promise<GetUserNotificationStatusOutput>
+```
+`GET /v1/projects/{projectId}/users/{userId}/notification-status`
 
 **[Get webhook destination](/api-client/sdk/projects/get-webhook-destination)**
 
@@ -201,21 +236,28 @@ photon.projects.getWebhookEventSchema(input: GetWebhookEventSchemaInput, options
 ```typescript TypeScript
 photon.projects.addSpaceParticipant(input: AddSpaceParticipantInput, options?: RequestOptions): Promise<AddSpaceParticipantOutput>
 ```
-`POST /v1/projects/{id}/spaces/{spaceId}/participants`
+`POST /v1/projects/{projectId}/spaces/{spaceId}/participants`
+
+**[Create trace export destination](/api-client/sdk/projects/create-developer-otel-export-destination)**
+
+```typescript TypeScript
+photon.projects.createDeveloperOtelExportDestination(input: CreateDeveloperOtelExportDestinationInput, options?: RequestOptions): Promise<CreateDeveloperOtelExportDestinationOutput>
+```
+`POST /v1/projects/{projectId}/developer/otel/export-destinations`
 
 **[Create or get a Space](/api-client/sdk/projects/create-or-get-space)**
 
 ```typescript TypeScript
 photon.projects.createOrGetSpace(input: CreateOrGetSpaceInput, options?: RequestOptions): Promise<CreateOrGetSpaceOutput>
 ```
-`POST /v1/projects/{id}/spaces`
+`POST /v1/projects/{projectId}/spaces`
 
 **[Create or get a User](/api-client/sdk/projects/create-or-get-user)**
 
 ```typescript TypeScript
 photon.projects.createOrGetUser(input: CreateOrGetUserInput, options?: RequestOptions): Promise<CreateOrGetUserOutput>
 ```
-`POST /v1/projects/{id}/users`
+`POST /v1/projects/{projectId}/users`
 
 **[Create project API key](/api-client/sdk/projects/create-project-api-key)**
 
@@ -236,7 +278,21 @@ photon.projects.createWebhookDestination(input: CreateWebhookDestinationInput, o
 ```typescript TypeScript
 photon.projects.markSpaceRead(input: MarkSpaceReadInput, options?: RequestOptions): Promise<MarkSpaceReadOutput>
 ```
-`POST /v1/projects/{id}/spaces/{spaceId}/read`
+`POST /v1/projects/{projectId}/spaces/{spaceId}/read`
+
+**[Notify recipient of a Message](/api-client/sdk/projects/notify-message)**
+
+```typescript TypeScript
+photon.projects.notifyMessage(input: NotifyMessageInput, options?: RequestOptions): Promise<NotifyMessageOutput>
+```
+`POST /v1/projects/{projectId}/messages/{messageId}/notify`
+
+**[Ping webhook destination](/api-client/sdk/projects/ping-webhook-destination)**
+
+```typescript TypeScript
+photon.projects.pingWebhookDestination(input: PingWebhookDestinationInput, options?: RequestOptions): Promise<PingWebhookDestinationOutput>
+```
+`POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/pings`
 
 **[Query Developer OTel data](/api-client/sdk/projects/query-developer-otel)**
 
@@ -271,14 +327,21 @@ photon.projects.rotateWebhookSigningSecret(input: RotateWebhookSigningSecretInpu
 ```typescript TypeScript
 photon.projects.sendMessage(input: SendMessageInput, options?: RequestOptions): Promise<SendMessageOutput>
 ```
-`POST /v1/projects/{id}/messages`
+`POST /v1/projects/{projectId}/messages`
+
+**[Test trace export destination](/api-client/sdk/projects/test-developer-otel-export-destination)**
+
+```typescript TypeScript
+photon.projects.testDeveloperOtelExportDestination(input: TestDeveloperOtelExportDestinationInput, options?: RequestOptions): Promise<TestDeveloperOtelExportDestinationOutput>
+```
+`POST /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}/test`
 
 **[Upload attachment](/api-client/sdk/projects/upload-attachment)**
 
 ```typescript TypeScript
 photon.projects.uploadAttachment(input: UploadAttachmentInput, options?: RequestOptions): Promise<UploadAttachmentOutput>
 ```
-`POST /v1/projects/{id}/attachments`
+`POST /v1/projects/{projectId}/attachments`
 
 **[Update project](/api-client/sdk/projects/update)**
 
@@ -286,6 +349,20 @@ photon.projects.uploadAttachment(input: UploadAttachmentInput, options?: Request
 photon.projects.update(input: UpdateProjectInput, options?: RequestOptions): Promise<UpdateProjectOutput>
 ```
 `PATCH /v1/projects/{projectId}`
+
+**[Update trace export destination](/api-client/sdk/projects/update-developer-otel-export-destination)**
+
+```typescript TypeScript
+photon.projects.updateDeveloperOtelExportDestination(input: UpdateDeveloperOtelExportDestinationInput, options?: RequestOptions): Promise<UpdateDeveloperOtelExportDestinationOutput>
+```
+`PATCH /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
+
+**[Update a Message](/api-client/sdk/projects/update-message)**
+
+```typescript TypeScript
+photon.projects.updateMessage(input: UpdateMessageInput, options?: RequestOptions): Promise<UpdateMessageOutput>
+```
+`PATCH /v1/projects/{projectId}/messages/{messageId}`
 
 **[Update project API key](/api-client/sdk/projects/update-project-api-key)**
 
@@ -299,7 +376,7 @@ photon.projects.updateProjectApiKey(input: UpdateProjectApiKeyInput, options?: R
 ```typescript TypeScript
 photon.projects.updateSpace(input: UpdateSpaceInput, options?: RequestOptions): Promise<UpdateSpaceOutput>
 ```
-`PATCH /v1/projects/{id}/spaces/{spaceId}`
+`PATCH /v1/projects/{projectId}/spaces/{spaceId}`
 
 **[Update webhook destination](/api-client/sdk/projects/update-webhook-destination)**
 
@@ -315,12 +392,19 @@ photon.projects.delete(input: DeleteProjectInput, options?: RequestOptions): Pro
 ```
 `DELETE /v1/projects/{projectId}`
 
+**[Delete trace export destination](/api-client/sdk/projects/delete-developer-otel-export-destination)**
+
+```typescript TypeScript
+photon.projects.deleteDeveloperOtelExportDestination(input: DeleteDeveloperOtelExportDestinationInput, options?: RequestOptions): Promise<DeleteDeveloperOtelExportDestinationOutput>
+```
+`DELETE /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
+
 **[Delete a Message](/api-client/sdk/projects/delete-message)**
 
 ```typescript TypeScript
 photon.projects.deleteMessage(input: DeleteMessageInput, options?: RequestOptions): Promise<DeleteMessageOutput>
 ```
-`DELETE /v1/projects/{id}/messages/{messageId}`
+`DELETE /v1/projects/{projectId}/messages/{messageId}`
 
 **[Delete webhook destination](/api-client/sdk/projects/delete-webhook-destination)**
 
@@ -334,7 +418,7 @@ photon.projects.deleteWebhookDestination(input: DeleteWebhookDestinationInput, o
 ```typescript TypeScript
 photon.projects.removeSpaceParticipant(input: RemoveSpaceParticipantInput, options?: RequestOptions): Promise<RemoveSpaceParticipantOutput>
 ```
-`DELETE /v1/projects/{id}/spaces/{spaceId}/participants/{userId}`
+`DELETE /v1/projects/{projectId}/spaces/{spaceId}/participants/{userId}`
 
 **[Revoke project API key](/api-client/sdk/projects/revoke-project-api-key)**
 
@@ -348,336 +432,420 @@ photon.projects.revokeProjectApiKey(input: RevokeProjectApiKeyInput, options?: R
 **[List attachments](/api-client/sdk/projects/list-attachments)**
 
 ```python Python
-photon.projects.list_attachments(input: ListAttachmentsInput, *, options: RequestOptions | None = None) -> models.AttachmentPage
+photon.projects.list_attachments(input: ListAttachmentsInput | ListAttachmentsInputTypedDict, *, options: RequestOptions | None = None) -> models.AttachmentPage
 ```
-`GET /v1/projects/{id}/attachments`
+`GET /v1/projects/{projectId}/attachments`
+
+**[List trace export destinations](/api-client/sdk/projects/list-developer-otel-export-destinations)**
+
+```python Python
+photon.projects.list_developer_otel_export_destinations(input: ListDeveloperOtelExportDestinationsInput | ListDeveloperOtelExportDestinationsInputTypedDict, *, options: RequestOptions | None = None) -> models.DeveloperOtelExportDestinationList
+```
+`GET /v1/projects/{projectId}/developer/otel/export-destinations`
 
 **[List Developer OTel log records](/api-client/sdk/projects/list-developer-otel-logs)**
 
 ```python Python
-photon.projects.list_developer_otel_logs(input: ListDeveloperOtelLogsInput, *, options: RequestOptions | None = None) -> models.ListDeveloperOtelLogsResponse
+photon.projects.list_developer_otel_logs(input: ListDeveloperOtelLogsInput | ListDeveloperOtelLogsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListDeveloperOtelLogsResponse
 ```
 `GET /v1/projects/{projectId}/developer/otel/logs`
 
 **[List Developer traces](/api-client/sdk/projects/list-developer-traces)**
 
 ```python Python
-photon.projects.list_developer_traces(input: ListDeveloperTracesInput, *, options: RequestOptions | None = None) -> models.ListDeveloperTracesResponse
+photon.projects.list_developer_traces(input: ListDeveloperTracesInput | ListDeveloperTracesInputTypedDict, *, options: RequestOptions | None = None) -> models.ListDeveloperTracesResponse
 ```
 `GET /v1/projects/{projectId}/developer/otel/traces`
 
 **[List Messages](/api-client/sdk/projects/list-messages)**
 
 ```python Python
-photon.projects.list_messages(input: ListMessagesInput, *, options: RequestOptions | None = None) -> models.MessagePage
+photon.projects.list_messages(input: ListMessagesInput | ListMessagesInputTypedDict, *, options: RequestOptions | None = None) -> models.MessagePage
 ```
-`GET /v1/projects/{id}/messages`
+`GET /v1/projects/{projectId}/messages`
 
 **[List project API keys](/api-client/sdk/projects/list-project-api-keys)**
 
 ```python Python
-photon.projects.list_project_api_keys(input: ListProjectApiKeysInput, *, options: RequestOptions | None = None) -> models.ListProjectApiKeysResponse
+photon.projects.list_project_api_keys(input: ListProjectApiKeysInput | ListProjectApiKeysInputTypedDict, *, options: RequestOptions | None = None) -> models.ListProjectApiKeysResponse
 ```
 `GET /v1/projects/{projectId}/api-keys`
+
+**[List shared locations in a Space](/api-client/sdk/projects/list-space-locations)**
+
+```python Python
+photon.projects.list_space_locations(input: ListSpaceLocationsInput | ListSpaceLocationsInputTypedDict, *, options: RequestOptions | None = None) -> models.SpaceLocations
+```
+`GET /v1/projects/{projectId}/spaces/{spaceId}/locations`
 
 **[List Spaces](/api-client/sdk/projects/list-spaces)**
 
 ```python Python
-photon.projects.list_spaces(input: ListSpacesInput, *, options: RequestOptions | None = None) -> models.SpacePage
+photon.projects.list_spaces(input: ListSpacesInput | ListSpacesInputTypedDict, *, options: RequestOptions | None = None) -> models.SpacePage
 ```
-`GET /v1/projects/{id}/spaces`
+`GET /v1/projects/{projectId}/spaces`
 
 **[List Users](/api-client/sdk/projects/list-users)**
 
 ```python Python
-photon.projects.list_users(input: ListUsersInput, *, options: RequestOptions | None = None) -> models.UserPage
+photon.projects.list_users(input: ListUsersInput | ListUsersInputTypedDict, *, options: RequestOptions | None = None) -> models.UserPage
 ```
-`GET /v1/projects/{id}/users`
+`GET /v1/projects/{projectId}/users`
 
 **[List webhook API versions](/api-client/sdk/projects/list-webhook-api-versions)**
 
 ```python Python
-photon.projects.list_webhook_api_versions(input: ListWebhookApiVersionsInput, *, options: RequestOptions | None = None) -> models.ListWebhookApiVersionsResponse
+photon.projects.list_webhook_api_versions(input: ListWebhookApiVersionsInput | ListWebhookApiVersionsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListWebhookApiVersionsResponse
 ```
 `GET /v1/projects/{projectId}/webhooks/api-versions`
 
 **[List webhook destinations](/api-client/sdk/projects/list-webhook-destinations)**
 
 ```python Python
-photon.projects.list_webhook_destinations(input: ListWebhookDestinationsInput, *, options: RequestOptions | None = None) -> models.WebhookDestinationPage
+photon.projects.list_webhook_destinations(input: ListWebhookDestinationsInput | ListWebhookDestinationsInputTypedDict, *, options: RequestOptions | None = None) -> models.WebhookDestinationPage
 ```
 `GET /v1/projects/{projectId}/webhooks/destinations`
 
 **[List webhook egress addresses](/api-client/sdk/projects/list-webhook-egress-addresses)**
 
 ```python Python
-photon.projects.list_webhook_egress_addresses(input: ListWebhookEgressAddressesInput, *, options: RequestOptions | None = None) -> models.ListWebhookEgressAddressesResponse
+photon.projects.list_webhook_egress_addresses(input: ListWebhookEgressAddressesInput | ListWebhookEgressAddressesInputTypedDict, *, options: RequestOptions | None = None) -> models.ListWebhookEgressAddressesResponse
 ```
 `GET /v1/projects/{projectId}/webhooks/egress-addresses`
 
 **[List webhook event types](/api-client/sdk/projects/list-webhook-event-types)**
 
 ```python Python
-photon.projects.list_webhook_event_types(input: ListWebhookEventTypesInput, *, options: RequestOptions | None = None) -> models.ListWebhookEventTypesResponse
+photon.projects.list_webhook_event_types(input: ListWebhookEventTypesInput | ListWebhookEventTypesInputTypedDict, *, options: RequestOptions | None = None) -> models.ListWebhookEventTypesResponse
 ```
 `GET /v1/projects/{projectId}/webhooks/event-types`
 
 **[Count Messages](/api-client/sdk/projects/count-messages)**
 
 ```python Python
-photon.projects.count_messages(input: CountMessagesInput, *, options: RequestOptions | None = None) -> models.CountMessagesResponse
+photon.projects.count_messages(input: CountMessagesInput | CountMessagesInputTypedDict, *, options: RequestOptions | None = None) -> models.CountMessagesResponse
 ```
-`GET /v1/projects/{id}/messages/count`
+`GET /v1/projects/{projectId}/messages/count`
 
 **[Count Spaces](/api-client/sdk/projects/count-spaces)**
 
 ```python Python
-photon.projects.count_spaces(input: CountSpacesInput, *, options: RequestOptions | None = None) -> models.SpaceCount
+photon.projects.count_spaces(input: CountSpacesInput | CountSpacesInputTypedDict, *, options: RequestOptions | None = None) -> models.SpaceCount
 ```
-`GET /v1/projects/{id}/spaces/count`
+`GET /v1/projects/{projectId}/spaces/count`
 
 **[Count Users](/api-client/sdk/projects/count-users)**
 
 ```python Python
-photon.projects.count_users(input: CountUsersInput, *, options: RequestOptions | None = None) -> models.UserCount
+photon.projects.count_users(input: CountUsersInput | CountUsersInputTypedDict, *, options: RequestOptions | None = None) -> models.UserCount
 ```
-`GET /v1/projects/{id}/users/count`
+`GET /v1/projects/{projectId}/users/count`
 
 **[Download attachment](/api-client/sdk/projects/download-attachment)**
 
 ```python Python
-photon.projects.download_attachment(input: DownloadAttachmentInput, *, options: RequestOptions | None = None) -> bytes
+photon.projects.download_attachment(input: DownloadAttachmentInput | DownloadAttachmentInputTypedDict, *, options: RequestOptions | None = None) -> bytes
 ```
-`GET /v1/projects/{id}/attachments/{attachmentId}/content`
+`GET /v1/projects/{projectId}/attachments/{attachmentId}/content`
 
 **[Get project](/api-client/sdk/projects/get)**
 
 ```python Python
-photon.projects.get(input: GetProjectInput, *, options: RequestOptions | None = None) -> models.Project
+photon.projects.get(input: GetProjectInput | GetProjectInputTypedDict, *, options: RequestOptions | None = None) -> models.Project
 ```
 `GET /v1/projects/{projectId}`
 
 **[Get attachment](/api-client/sdk/projects/get-attachment)**
 
 ```python Python
-photon.projects.get_attachment(input: GetAttachmentInput, *, options: RequestOptions | None = None) -> models.Attachment
+photon.projects.get_attachment(input: GetAttachmentInput | GetAttachmentInputTypedDict, *, options: RequestOptions | None = None) -> models.Attachment
 ```
-`GET /v1/projects/{id}/attachments/{attachmentId}`
+`GET /v1/projects/{projectId}/attachments/{attachmentId}`
+
+**[Get trace export destination](/api-client/sdk/projects/get-developer-otel-export-destination)**
+
+```python Python
+photon.projects.get_developer_otel_export_destination(input: GetDeveloperOtelExportDestinationInput | GetDeveloperOtelExportDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.DeveloperOtelExportDestination
+```
+`GET /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
 
 **[Get the Developer OTel query schema](/api-client/sdk/projects/get-developer-otel-query-schema)**
 
 ```python Python
-photon.projects.get_developer_otel_query_schema(input: GetDeveloperOtelQuerySchemaInput, *, options: RequestOptions | None = None) -> models.GetDeveloperOtelQuerySchemaResponse
+photon.projects.get_developer_otel_query_schema(input: GetDeveloperOtelQuerySchemaInput | GetDeveloperOtelQuerySchemaInputTypedDict, *, options: RequestOptions | None = None) -> models.GetDeveloperOtelQuerySchemaResponse
 ```
 `GET /v1/projects/{projectId}/developer/otel/query`
 
 **[Get a Developer trace](/api-client/sdk/projects/get-developer-trace)**
 
 ```python Python
-photon.projects.get_developer_trace(input: GetDeveloperTraceInput, *, options: RequestOptions | None = None) -> models.GetDeveloperTraceResponse
+photon.projects.get_developer_trace(input: GetDeveloperTraceInput | GetDeveloperTraceInputTypedDict, *, options: RequestOptions | None = None) -> models.GetDeveloperTraceResponse
 ```
 `GET /v1/projects/{projectId}/developer/otel/traces/{traceId}`
 
 **[Get the Events SQL schema](/api-client/sdk/projects/get-event-query-schema)**
 
 ```python Python
-photon.projects.get_event_query_schema(input: GetEventQuerySchemaInput, *, options: RequestOptions | None = None) -> models.GetEventQuerySchemaResponse
+photon.projects.get_event_query_schema(input: GetEventQuerySchemaInput | GetEventQuerySchemaInputTypedDict, *, options: RequestOptions | None = None) -> models.GetEventQuerySchemaResponse
 ```
 `GET /v1/projects/{projectId}/events/query`
 
 **[Get a Message](/api-client/sdk/projects/get-message)**
 
 ```python Python
-photon.projects.get_message(input: GetMessageInput, *, options: RequestOptions | None = None) -> models.PlatformMessage | None
+photon.projects.get_message(input: GetMessageInput | GetMessageInputTypedDict, *, options: RequestOptions | None = None) -> models.PlatformMessage | None
 ```
-`GET /v1/projects/{id}/messages/{messageId}`
+`GET /v1/projects/{projectId}/messages/{messageId}`
 
 **[Get project API key](/api-client/sdk/projects/get-project-api-key)**
 
 ```python Python
-photon.projects.get_project_api_key(input: GetProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ApiKey
+photon.projects.get_project_api_key(input: GetProjectApiKeyInput | GetProjectApiKeyInputTypedDict, *, options: RequestOptions | None = None) -> models.ApiKey
 ```
 `GET /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
 **[Get a Space](/api-client/sdk/projects/get-space)**
 
 ```python Python
-photon.projects.get_space(input: GetSpaceInput, *, options: RequestOptions | None = None) -> models.PlatformSpace | None
+photon.projects.get_space(input: GetSpaceInput | GetSpaceInputTypedDict, *, options: RequestOptions | None = None) -> models.PlatformSpace | None
 ```
-`GET /v1/projects/{id}/spaces/{spaceId}`
+`GET /v1/projects/{projectId}/spaces/{spaceId}`
 
 **[Get a Space participant](/api-client/sdk/projects/get-space-participant)**
 
 ```python Python
-photon.projects.get_space_participant(input: GetSpaceParticipantInput, *, options: RequestOptions | None = None) -> models.PlatformUser | None
+photon.projects.get_space_participant(input: GetSpaceParticipantInput | GetSpaceParticipantInputTypedDict, *, options: RequestOptions | None = None) -> models.PlatformUser | None
 ```
-`GET /v1/projects/{id}/spaces/{spaceId}/participants/{userId}`
+`GET /v1/projects/{projectId}/spaces/{spaceId}/participants/{userId}`
 
 **[Get an User](/api-client/sdk/projects/get-user)**
 
 ```python Python
-photon.projects.get_user(input: GetUserInput, *, options: RequestOptions | None = None) -> models.PlatformUser | None
+photon.projects.get_user(input: GetUserInput | GetUserInputTypedDict, *, options: RequestOptions | None = None) -> models.PlatformUser | None
 ```
-`GET /v1/projects/{id}/users/{userId}`
+`GET /v1/projects/{projectId}/users/{userId}`
+
+**[Get a User's shared location](/api-client/sdk/projects/get-user-location)**
+
+```python Python
+photon.projects.get_user_location(input: GetUserLocationInput | GetUserLocationInputTypedDict, *, options: RequestOptions | None = None) -> models.UserLocation
+```
+`GET /v1/projects/{projectId}/users/{userId}/location`
+
+**[Get a User's notification status](/api-client/sdk/projects/get-user-notification-status)**
+
+```python Python
+photon.projects.get_user_notification_status(input: GetUserNotificationStatusInput | GetUserNotificationStatusInputTypedDict, *, options: RequestOptions | None = None) -> models.UserNotificationStatus
+```
+`GET /v1/projects/{projectId}/users/{userId}/notification-status`
 
 **[Get webhook destination](/api-client/sdk/projects/get-webhook-destination)**
 
 ```python Python
-photon.projects.get_webhook_destination(input: GetWebhookDestinationInput, *, options: RequestOptions | None = None) -> models.WebhookDestination
+photon.projects.get_webhook_destination(input: GetWebhookDestinationInput | GetWebhookDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.WebhookDestination
 ```
 `GET /v1/projects/{projectId}/webhooks/destinations/{destinationId}`
 
 **[Get webhook event schema](/api-client/sdk/projects/get-webhook-event-schema)**
 
 ```python Python
-photon.projects.get_webhook_event_schema(input: GetWebhookEventSchemaInput, *, options: RequestOptions | None = None) -> models.WebhookEventSchema
+photon.projects.get_webhook_event_schema(input: GetWebhookEventSchemaInput | GetWebhookEventSchemaInputTypedDict, *, options: RequestOptions | None = None) -> models.WebhookEventDefinition
 ```
 `GET /v1/projects/{projectId}/webhooks/event-types/{eventType}/schema`
 
 **[Add a Space participant](/api-client/sdk/projects/add-space-participant)**
 
 ```python Python
-photon.projects.add_space_participant(input: AddSpaceParticipantInput, *, options: RequestOptions | None = None) -> None
+photon.projects.add_space_participant(input: AddSpaceParticipantInput | AddSpaceParticipantInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
-`POST /v1/projects/{id}/spaces/{spaceId}/participants`
+`POST /v1/projects/{projectId}/spaces/{spaceId}/participants`
+
+**[Create trace export destination](/api-client/sdk/projects/create-developer-otel-export-destination)**
+
+```python Python
+photon.projects.create_developer_otel_export_destination(input: CreateDeveloperOtelExportDestinationInput | CreateDeveloperOtelExportDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.DeveloperOtelExportDestination
+```
+`POST /v1/projects/{projectId}/developer/otel/export-destinations`
 
 **[Create or get a Space](/api-client/sdk/projects/create-or-get-space)**
 
 ```python Python
-photon.projects.create_or_get_space(input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None) -> models.PlatformSpace | None
+photon.projects.create_or_get_space(input: CreateOrGetSpaceInput | CreateOrGetSpaceInputTypedDict, *, options: RequestOptions | None = None) -> models.PlatformSpace | None
 ```
-`POST /v1/projects/{id}/spaces`
+`POST /v1/projects/{projectId}/spaces`
 
 **[Create or get a User](/api-client/sdk/projects/create-or-get-user)**
 
 ```python Python
-photon.projects.create_or_get_user(input: CreateOrGetUserInput, *, options: RequestOptions | None = None) -> models.PlatformUser
+photon.projects.create_or_get_user(input: CreateOrGetUserInput | CreateOrGetUserInputTypedDict, *, options: RequestOptions | None = None) -> models.PlatformUser
 ```
-`POST /v1/projects/{id}/users`
+`POST /v1/projects/{projectId}/users`
 
 **[Create project API key](/api-client/sdk/projects/create-project-api-key)**
 
 ```python Python
-photon.projects.create_project_api_key(input: CreateProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.CreateProjectApiKeyResponse
+photon.projects.create_project_api_key(input: CreateProjectApiKeyInput | CreateProjectApiKeyInputTypedDict, *, options: RequestOptions | None = None) -> models.CreateProjectApiKeyResponse
 ```
 `POST /v1/projects/{projectId}/api-keys`
 
 **[Create webhook destination](/api-client/sdk/projects/create-webhook-destination)**
 
 ```python Python
-photon.projects.create_webhook_destination(input: CreateWebhookDestinationInput, *, options: RequestOptions | None = None) -> models.CreateWebhookDestinationResponse
+photon.projects.create_webhook_destination(input: CreateWebhookDestinationInput | CreateWebhookDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.CreateWebhookDestinationResponse
 ```
 `POST /v1/projects/{projectId}/webhooks/destinations`
 
 **[Mark a Space as read](/api-client/sdk/projects/mark-space-read)**
 
 ```python Python
-photon.projects.mark_space_read(input: MarkSpaceReadInput, *, options: RequestOptions | None = None) -> None
+photon.projects.mark_space_read(input: MarkSpaceReadInput | MarkSpaceReadInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
-`POST /v1/projects/{id}/spaces/{spaceId}/read`
+`POST /v1/projects/{projectId}/spaces/{spaceId}/read`
+
+**[Notify recipient of a Message](/api-client/sdk/projects/notify-message)**
+
+```python Python
+photon.projects.notify_message(input: NotifyMessageInput | NotifyMessageInputTypedDict, *, options: RequestOptions | None = None) -> None
+```
+`POST /v1/projects/{projectId}/messages/{messageId}/notify`
+
+**[Ping webhook destination](/api-client/sdk/projects/ping-webhook-destination)**
+
+```python Python
+photon.projects.ping_webhook_destination(input: PingWebhookDestinationInput | PingWebhookDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.PingWebhookDestinationResponse
+```
+`POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/pings`
 
 **[Query Developer OTel data](/api-client/sdk/projects/query-developer-otel)**
 
 ```python Python
-photon.projects.query_developer_otel(input: QueryDeveloperOtelInput, *, options: RequestOptions | None = None) -> models.QueryDeveloperOtelResponse
+photon.projects.query_developer_otel(input: QueryDeveloperOtelInput | QueryDeveloperOtelInputTypedDict, *, options: RequestOptions | None = None) -> models.QueryDeveloperOtelResponse
 ```
 `POST /v1/projects/{projectId}/developer/otel/query`
 
 **[Query events](/api-client/sdk/projects/query-events)**
 
 ```python Python
-photon.projects.query_events(input: QueryEventsInput, *, options: RequestOptions | None = None) -> models.QueryEventsResponse
+photon.projects.query_events(input: QueryEventsInput | QueryEventsInputTypedDict, *, options: RequestOptions | None = None) -> models.QueryEventsResponse
 ```
 `POST /v1/projects/{projectId}/events/query`
 
 **[Retry webhook delivery](/api-client/sdk/projects/retry-webhook-delivery)**
 
 ```python Python
-photon.projects.retry_webhook_delivery(input: RetryWebhookDeliveryInput, *, options: RequestOptions | None = None) -> models.RetryWebhookDeliveryResponse
+photon.projects.retry_webhook_delivery(input: RetryWebhookDeliveryInput | RetryWebhookDeliveryInputTypedDict, *, options: RequestOptions | None = None) -> models.RetryWebhookDeliveryResponse
 ```
 `POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/retries`
 
 **[Rotate webhook signing secret](/api-client/sdk/projects/rotate-webhook-signing-secret)**
 
 ```python Python
-photon.projects.rotate_webhook_signing_secret(input: RotateWebhookSigningSecretInput, *, options: RequestOptions | None = None) -> models.RotateWebhookSigningSecretResponse
+photon.projects.rotate_webhook_signing_secret(input: RotateWebhookSigningSecretInput | RotateWebhookSigningSecretInputTypedDict, *, options: RequestOptions | None = None) -> models.RotateWebhookSigningSecretResponse
 ```
 `POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/secret-rotations`
 
 **[Send a Message](/api-client/sdk/projects/send-message)**
 
 ```python Python
-photon.projects.send_message(input: SendMessageInput, *, options: RequestOptions | None = None) -> models.SentMessage
+photon.projects.send_message(input: SendMessageInput | SendMessageInputTypedDict, *, options: RequestOptions | None = None) -> models.SentMessage
 ```
-`POST /v1/projects/{id}/messages`
+`POST /v1/projects/{projectId}/messages`
+
+**[Test trace export destination](/api-client/sdk/projects/test-developer-otel-export-destination)**
+
+```python Python
+photon.projects.test_developer_otel_export_destination(input: TestDeveloperOtelExportDestinationInput | TestDeveloperOtelExportDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.DeveloperOtelExportDestinationTestResult
+```
+`POST /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}/test`
 
 **[Upload attachment](/api-client/sdk/projects/upload-attachment)**
 
 ```python Python
-photon.projects.upload_attachment(input: UploadAttachmentInput, *, options: RequestOptions | None = None) -> models.Attachment
+photon.projects.upload_attachment(input: UploadAttachmentInput | UploadAttachmentInputTypedDict, *, options: RequestOptions | None = None) -> models.Attachment
 ```
-`POST /v1/projects/{id}/attachments`
+`POST /v1/projects/{projectId}/attachments`
 
 **[Update project](/api-client/sdk/projects/update)**
 
 ```python Python
-photon.projects.update(input: UpdateProjectInput, *, options: RequestOptions | None = None) -> models.Project
+photon.projects.update(input: UpdateProjectInput | UpdateProjectInputTypedDict, *, options: RequestOptions | None = None) -> models.Project
 ```
 `PATCH /v1/projects/{projectId}`
+
+**[Update trace export destination](/api-client/sdk/projects/update-developer-otel-export-destination)**
+
+```python Python
+photon.projects.update_developer_otel_export_destination(input: UpdateDeveloperOtelExportDestinationInput | UpdateDeveloperOtelExportDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.DeveloperOtelExportDestination
+```
+`PATCH /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
+
+**[Update a Message](/api-client/sdk/projects/update-message)**
+
+```python Python
+photon.projects.update_message(input: UpdateMessageInput | UpdateMessageInputTypedDict, *, options: RequestOptions | None = None) -> None
+```
+`PATCH /v1/projects/{projectId}/messages/{messageId}`
 
 **[Update project API key](/api-client/sdk/projects/update-project-api-key)**
 
 ```python Python
-photon.projects.update_project_api_key(input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ApiKey
+photon.projects.update_project_api_key(input: UpdateProjectApiKeyInput | UpdateProjectApiKeyInputTypedDict, *, options: RequestOptions | None = None) -> models.ApiKey
 ```
 `PATCH /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
 **[Update a Space](/api-client/sdk/projects/update-space)**
 
 ```python Python
-photon.projects.update_space(input: UpdateSpaceInput, *, options: RequestOptions | None = None) -> None
+photon.projects.update_space(input: UpdateSpaceInput | UpdateSpaceInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
-`PATCH /v1/projects/{id}/spaces/{spaceId}`
+`PATCH /v1/projects/{projectId}/spaces/{spaceId}`
 
 **[Update webhook destination](/api-client/sdk/projects/update-webhook-destination)**
 
 ```python Python
-photon.projects.update_webhook_destination(input: UpdateWebhookDestinationInput, *, options: RequestOptions | None = None) -> models.WebhookDestination
+photon.projects.update_webhook_destination(input: UpdateWebhookDestinationInput | UpdateWebhookDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.WebhookDestination
 ```
 `PATCH /v1/projects/{projectId}/webhooks/destinations/{destinationId}`
 
 **[Delete project](/api-client/sdk/projects/delete)**
 
 ```python Python
-photon.projects.delete(input: DeleteProjectInput, *, options: RequestOptions | None = None) -> models.Project
+photon.projects.delete(input: DeleteProjectInput | DeleteProjectInputTypedDict, *, options: RequestOptions | None = None) -> models.Project
 ```
 `DELETE /v1/projects/{projectId}`
+
+**[Delete trace export destination](/api-client/sdk/projects/delete-developer-otel-export-destination)**
+
+```python Python
+photon.projects.delete_developer_otel_export_destination(input: DeleteDeveloperOtelExportDestinationInput | DeleteDeveloperOtelExportDestinationInputTypedDict, *, options: RequestOptions | None = None) -> None
+```
+`DELETE /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
 
 **[Delete a Message](/api-client/sdk/projects/delete-message)**
 
 ```python Python
-photon.projects.delete_message(input: DeleteMessageInput, *, options: RequestOptions | None = None) -> None
+photon.projects.delete_message(input: DeleteMessageInput | DeleteMessageInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
-`DELETE /v1/projects/{id}/messages/{messageId}`
+`DELETE /v1/projects/{projectId}/messages/{messageId}`
 
 **[Delete webhook destination](/api-client/sdk/projects/delete-webhook-destination)**
 
 ```python Python
-photon.projects.delete_webhook_destination(input: DeleteWebhookDestinationInput, *, options: RequestOptions | None = None) -> models.WebhookDestination
+photon.projects.delete_webhook_destination(input: DeleteWebhookDestinationInput | DeleteWebhookDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.WebhookDestination
 ```
 `DELETE /v1/projects/{projectId}/webhooks/destinations/{destinationId}`
 
 **[Remove a Space participant](/api-client/sdk/projects/remove-space-participant)**
 
 ```python Python
-photon.projects.remove_space_participant(input: RemoveSpaceParticipantInput, *, options: RequestOptions | None = None) -> None
+photon.projects.remove_space_participant(input: RemoveSpaceParticipantInput | RemoveSpaceParticipantInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
-`DELETE /v1/projects/{id}/spaces/{spaceId}/participants/{userId}`
+`DELETE /v1/projects/{projectId}/spaces/{spaceId}/participants/{userId}`
 
 **[Revoke project API key](/api-client/sdk/projects/revoke-project-api-key)**
 
 ```python Python
-photon.projects.revoke_project_api_key(input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ApiKey
+photon.projects.revoke_project_api_key(input: RevokeProjectApiKeyInput | RevokeProjectApiKeyInputTypedDict, *, options: RequestOptions | None = None) -> models.ApiKey
 ```
 `DELETE /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
@@ -686,9 +854,16 @@ photon.projects.revoke_project_api_key(input: RevokeProjectApiKeyInput, *, optio
 **[List attachments](/api-client/sdk/projects/list-attachments)**
 
 ```rust Rust
-client.list_attachments(id: String, params: Option<ListAttachmentsParams>).await -> Result<ResponseValue<types::AttachmentPage>, Error<ListAttachmentsError>>
+client.list_attachments(project_id: String, params: Option<ListAttachmentsParams>).await -> Result<ResponseValue<types::AttachmentPage>, Error<ListAttachmentsError>>
 ```
-`GET /v1/projects/{id}/attachments`
+`GET /v1/projects/{projectId}/attachments`
+
+**[List trace export destinations](/api-client/sdk/projects/list-developer-otel-export-destinations)**
+
+```rust Rust
+client.list_developer_otel_export_destinations(project_id: String).await -> Result<ResponseValue<types::DeveloperOtelExportDestinationList>, Error<ListDeveloperOtelExportDestinationsError>>
+```
+`GET /v1/projects/{projectId}/developer/otel/export-destinations`
 
 **[List Developer OTel log records](/api-client/sdk/projects/list-developer-otel-logs)**
 
@@ -707,9 +882,9 @@ client.list_developer_traces(project_id: String, from: DateTime, to: DateTime, p
 **[List Messages](/api-client/sdk/projects/list-messages)**
 
 ```rust Rust
-client.list_messages(id: String, params: Option<ListMessagesParams>).await -> Result<ResponseValue<types::MessagePage>, Error<ListMessagesError>>
+client.list_messages(project_id: String, params: Option<ListMessagesParams>).await -> Result<ResponseValue<types::MessagePage>, Error<ListMessagesError>>
 ```
-`GET /v1/projects/{id}/messages`
+`GET /v1/projects/{projectId}/messages`
 
 **[List project API keys](/api-client/sdk/projects/list-project-api-keys)**
 
@@ -718,19 +893,26 @@ client.list_project_api_keys(project_id: String).await -> Result<ResponseValue<t
 ```
 `GET /v1/projects/{projectId}/api-keys`
 
+**[List shared locations in a Space](/api-client/sdk/projects/list-space-locations)**
+
+```rust Rust
+client.list_space_locations(path: ListSpaceLocationsPath, params: Option<ListSpaceLocationsParams>).await -> Result<ResponseValue<types::SpaceLocations>, Error<ListSpaceLocationsError>>
+```
+`GET /v1/projects/{projectId}/spaces/{spaceId}/locations`
+
 **[List Spaces](/api-client/sdk/projects/list-spaces)**
 
 ```rust Rust
-client.list_spaces(id: String, params: Option<ListSpacesParams>).await -> Result<ResponseValue<types::SpacePage>, Error<ListSpacesError>>
+client.list_spaces(project_id: String, params: Option<ListSpacesParams>).await -> Result<ResponseValue<types::SpacePage>, Error<ListSpacesError>>
 ```
-`GET /v1/projects/{id}/spaces`
+`GET /v1/projects/{projectId}/spaces`
 
 **[List Users](/api-client/sdk/projects/list-users)**
 
 ```rust Rust
-client.list_users(id: String, params: Option<ListUsersParams>).await -> Result<ResponseValue<types::UserPage>, Error<ListUsersError>>
+client.list_users(project_id: String, params: Option<ListUsersParams>).await -> Result<ResponseValue<types::UserPage>, Error<ListUsersError>>
 ```
-`GET /v1/projects/{id}/users`
+`GET /v1/projects/{projectId}/users`
 
 **[List webhook API versions](/api-client/sdk/projects/list-webhook-api-versions)**
 
@@ -763,30 +945,30 @@ client.list_webhook_event_types(project_id: String, api_version: Date).await -> 
 **[Count Messages](/api-client/sdk/projects/count-messages)**
 
 ```rust Rust
-client.count_messages(id: String, params: Option<CountMessagesParams>).await -> Result<ResponseValue<types::CountMessagesResponse>, Error<CountMessagesError>>
+client.count_messages(project_id: String, params: Option<CountMessagesParams>).await -> Result<ResponseValue<types::CountMessagesResponse>, Error<CountMessagesError>>
 ```
-`GET /v1/projects/{id}/messages/count`
+`GET /v1/projects/{projectId}/messages/count`
 
 **[Count Spaces](/api-client/sdk/projects/count-spaces)**
 
 ```rust Rust
-client.count_spaces(id: String, params: Option<CountSpacesParams>).await -> Result<ResponseValue<types::SpaceCount>, Error<CountSpacesError>>
+client.count_spaces(project_id: String, params: Option<CountSpacesParams>).await -> Result<ResponseValue<types::SpaceCount>, Error<CountSpacesError>>
 ```
-`GET /v1/projects/{id}/spaces/count`
+`GET /v1/projects/{projectId}/spaces/count`
 
 **[Count Users](/api-client/sdk/projects/count-users)**
 
 ```rust Rust
-client.count_users(id: String, params: Option<CountUsersParams>).await -> Result<ResponseValue<types::UserCount>, Error<CountUsersError>>
+client.count_users(project_id: String, params: Option<CountUsersParams>).await -> Result<ResponseValue<types::UserCount>, Error<CountUsersError>>
 ```
-`GET /v1/projects/{id}/users/count`
+`GET /v1/projects/{projectId}/users/count`
 
 **[Download attachment](/api-client/sdk/projects/download-attachment)**
 
 ```rust Rust
-client.download_attachment(attachment_id: String, id: String).await -> Result<ResponseValue<bytes::Bytes>, Error<DownloadAttachmentError>>
+client.download_attachment(path: DownloadAttachmentPath).await -> Result<ResponseValue<bytes::Bytes>, Error<DownloadAttachmentError>>
 ```
-`GET /v1/projects/{id}/attachments/{attachmentId}/content`
+`GET /v1/projects/{projectId}/attachments/{attachmentId}/content`
 
 **[Get project](/api-client/sdk/projects/get)**
 
@@ -798,9 +980,16 @@ client.get_project(project_id: String).await -> Result<ResponseValue<types::Proj
 **[Get attachment](/api-client/sdk/projects/get-attachment)**
 
 ```rust Rust
-client.get_attachment(attachment_id: String, id: String).await -> Result<ResponseValue<types::Attachment>, Error<GetAttachmentError>>
+client.get_attachment(path: GetAttachmentPath).await -> Result<ResponseValue<types::Attachment>, Error<GetAttachmentError>>
 ```
-`GET /v1/projects/{id}/attachments/{attachmentId}`
+`GET /v1/projects/{projectId}/attachments/{attachmentId}`
+
+**[Get trace export destination](/api-client/sdk/projects/get-developer-otel-export-destination)**
+
+```rust Rust
+client.get_developer_otel_export_destination(path: GetDeveloperOtelExportDestinationPath).await -> Result<ResponseValue<types::DeveloperOtelExportDestination>, Error<GetDeveloperOtelExportDestinationError>>
+```
+`GET /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
 
 **[Get the Developer OTel query schema](/api-client/sdk/projects/get-developer-otel-query-schema)**
 
@@ -812,7 +1001,7 @@ client.get_developer_otel_query_schema(project_id: String).await -> Result<Respo
 **[Get a Developer trace](/api-client/sdk/projects/get-developer-trace)**
 
 ```rust Rust
-client.get_developer_trace(project_id: String, trace_id: String).await -> Result<ResponseValue<types::GetDeveloperTraceResponse>, Error<GetDeveloperTraceError>>
+client.get_developer_trace(path: GetDeveloperTracePath).await -> Result<ResponseValue<types::GetDeveloperTraceResponse>, Error<GetDeveloperTraceError>>
 ```
 `GET /v1/projects/{projectId}/developer/otel/traces/{traceId}`
 
@@ -826,72 +1015,93 @@ client.get_event_query_schema(project_id: String).await -> Result<ResponseValue<
 **[Get a Message](/api-client/sdk/projects/get-message)**
 
 ```rust Rust
-client.get_message(id: String, message_id: String, params: Option<GetMessageParams>).await -> Result<ResponseValue<GetMessageResponse>, Error<GetMessageError>>
+client.get_message(path: GetMessagePath, params: Option<GetMessageParams>).await -> Result<ResponseValue<GetMessageResponse>, Error<GetMessageError>>
 ```
-`GET /v1/projects/{id}/messages/{messageId}`
+`GET /v1/projects/{projectId}/messages/{messageId}`
 
 **[Get project API key](/api-client/sdk/projects/get-project-api-key)**
 
 ```rust Rust
-client.get_project_api_key(api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ApiKey>, Error<GetProjectApiKeyError>>
+client.get_project_api_key(path: GetProjectApiKeyPath).await -> Result<ResponseValue<types::ApiKey>, Error<GetProjectApiKeyError>>
 ```
 `GET /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
 **[Get a Space](/api-client/sdk/projects/get-space)**
 
 ```rust Rust
-client.get_space(id: String, space_id: String, params: Option<GetSpaceParams>).await -> Result<ResponseValue<GetSpaceResponse>, Error<GetSpaceError>>
+client.get_space(path: GetSpacePath, params: Option<GetSpaceParams>).await -> Result<ResponseValue<GetSpaceResponse>, Error<GetSpaceError>>
 ```
-`GET /v1/projects/{id}/spaces/{spaceId}`
+`GET /v1/projects/{projectId}/spaces/{spaceId}`
 
 **[Get a Space participant](/api-client/sdk/projects/get-space-participant)**
 
 ```rust Rust
-client.get_space_participant(id: String, space_id: String, user_id: String, params: Option<GetSpaceParticipantParams>).await -> Result<ResponseValue<GetSpaceParticipantResponse>, Error<GetSpaceParticipantError>>
+client.get_space_participant(path: GetSpaceParticipantPath, params: Option<GetSpaceParticipantParams>).await -> Result<ResponseValue<GetSpaceParticipantResponse>, Error<GetSpaceParticipantError>>
 ```
-`GET /v1/projects/{id}/spaces/{spaceId}/participants/{userId}`
+`GET /v1/projects/{projectId}/spaces/{spaceId}/participants/{userId}`
 
 **[Get an User](/api-client/sdk/projects/get-user)**
 
 ```rust Rust
-client.get_user(id: String, user_id: String, params: Option<GetUserParams>).await -> Result<ResponseValue<GetUserResponse>, Error<GetUserError>>
+client.get_user(path: GetUserPath, params: Option<GetUserParams>).await -> Result<ResponseValue<GetUserResponse>, Error<GetUserError>>
 ```
-`GET /v1/projects/{id}/users/{userId}`
+`GET /v1/projects/{projectId}/users/{userId}`
+
+**[Get a User's shared location](/api-client/sdk/projects/get-user-location)**
+
+```rust Rust
+client.get_user_location(path: GetUserLocationPath, actor_id: String).await -> Result<ResponseValue<types::UserLocation>, Error<GetUserLocationError>>
+```
+`GET /v1/projects/{projectId}/users/{userId}/location`
+
+**[Get a User's notification status](/api-client/sdk/projects/get-user-notification-status)**
+
+```rust Rust
+client.get_user_notification_status(path: GetUserNotificationStatusPath, actor_id: String).await -> Result<ResponseValue<types::UserNotificationStatus>, Error<GetUserNotificationStatusError>>
+```
+`GET /v1/projects/{projectId}/users/{userId}/notification-status`
 
 **[Get webhook destination](/api-client/sdk/projects/get-webhook-destination)**
 
 ```rust Rust
-client.get_webhook_destination(destination_id: String, project_id: String).await -> Result<ResponseValue<types::WebhookDestination>, Error<GetWebhookDestinationError>>
+client.get_webhook_destination(path: GetWebhookDestinationPath).await -> Result<ResponseValue<types::WebhookDestination>, Error<GetWebhookDestinationError>>
 ```
 `GET /v1/projects/{projectId}/webhooks/destinations/{destinationId}`
 
 **[Get webhook event schema](/api-client/sdk/projects/get-webhook-event-schema)**
 
 ```rust Rust
-client.get_webhook_event_schema(project_id: String, event_type: String, api_version: Date).await -> Result<ResponseValue<types::WebhookEventSchema>, Error<GetWebhookEventSchemaError>>
+client.get_webhook_event_schema(path: GetWebhookEventSchemaPath, api_version: Date).await -> Result<ResponseValue<types::WebhookEventDefinition>, Error<GetWebhookEventSchemaError>>
 ```
 `GET /v1/projects/{projectId}/webhooks/event-types/{eventType}/schema`
 
 **[Add a Space participant](/api-client/sdk/projects/add-space-participant)**
 
 ```rust Rust
-client.add_space_participant(id: String, space_id: String, params: Option<AddSpaceParticipantParams>, body: &types::AddSpaceParticipantRequest).await -> Result<ResponseValue<AddSpaceParticipantResponse>, Error<AddSpaceParticipantError>>
+client.add_space_participant(path: AddSpaceParticipantPath, params: Option<AddSpaceParticipantParams>, body: &types::AddSpaceParticipantRequest).await -> Result<ResponseValue<AddSpaceParticipantResponse>, Error<AddSpaceParticipantError>>
 ```
-`POST /v1/projects/{id}/spaces/{spaceId}/participants`
+`POST /v1/projects/{projectId}/spaces/{spaceId}/participants`
+
+**[Create trace export destination](/api-client/sdk/projects/create-developer-otel-export-destination)**
+
+```rust Rust
+client.create_developer_otel_export_destination(project_id: String, params: Option<CreateDeveloperOtelExportDestinationParams>, body: &types::CreateDeveloperOtelExportDestinationRequest).await -> Result<ResponseValue<types::DeveloperOtelExportDestination>, Error<CreateDeveloperOtelExportDestinationError>>
+```
+`POST /v1/projects/{projectId}/developer/otel/export-destinations`
 
 **[Create or get a Space](/api-client/sdk/projects/create-or-get-space)**
 
 ```rust Rust
-client.create_or_get_space(id: String, params: Option<CreateOrGetSpaceParams>, body: &types::CreateOrGetSpaceRequest).await -> Result<ResponseValue<CreateOrGetSpaceResponse>, Error<CreateOrGetSpaceError>>
+client.create_or_get_space(project_id: String, params: Option<CreateOrGetSpaceParams>, body: &types::CreateOrGetSpaceRequest).await -> Result<ResponseValue<CreateOrGetSpaceResponse>, Error<CreateOrGetSpaceError>>
 ```
-`POST /v1/projects/{id}/spaces`
+`POST /v1/projects/{projectId}/spaces`
 
 **[Create or get a User](/api-client/sdk/projects/create-or-get-user)**
 
 ```rust Rust
-client.create_or_get_user(id: String, body: &types::CreateOrGetUserRequest).await -> Result<ResponseValue<CreateOrGetUserResponse>, Error<CreateOrGetUserError>>
+client.create_or_get_user(project_id: String, body: &types::CreateOrGetUserRequest).await -> Result<ResponseValue<CreateOrGetUserResponse>, Error<CreateOrGetUserError>>
 ```
-`POST /v1/projects/{id}/users`
+`POST /v1/projects/{projectId}/users`
 
 **[Create project API key](/api-client/sdk/projects/create-project-api-key)**
 
@@ -910,9 +1120,23 @@ client.create_webhook_destination(project_id: String, params: Option<CreateWebho
 **[Mark a Space as read](/api-client/sdk/projects/mark-space-read)**
 
 ```rust Rust
-client.mark_space_read(id: String, space_id: String, params: Option<MarkSpaceReadParams>).await -> Result<ResponseValue<MarkSpaceReadResponse>, Error<MarkSpaceReadError>>
+client.mark_space_read(path: MarkSpaceReadPath, params: Option<MarkSpaceReadParams>).await -> Result<ResponseValue<MarkSpaceReadResponse>, Error<MarkSpaceReadError>>
 ```
-`POST /v1/projects/{id}/spaces/{spaceId}/read`
+`POST /v1/projects/{projectId}/spaces/{spaceId}/read`
+
+**[Notify recipient of a Message](/api-client/sdk/projects/notify-message)**
+
+```rust Rust
+client.notify_message(path: NotifyMessagePath, params: Option<NotifyMessageParams>).await -> Result<ResponseValue<()>, Error<NotifyMessageError>>
+```
+`POST /v1/projects/{projectId}/messages/{messageId}/notify`
+
+**[Ping webhook destination](/api-client/sdk/projects/ping-webhook-destination)**
+
+```rust Rust
+client.ping_webhook_destination(path: PingWebhookDestinationPath).await -> Result<ResponseValue<types::PingWebhookDestinationResponse>, Error<PingWebhookDestinationError>>
+```
+`POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/pings`
 
 **[Query Developer OTel data](/api-client/sdk/projects/query-developer-otel)**
 
@@ -931,30 +1155,37 @@ client.query_events(project_id: String, body: &types::ClickHouseSqlQueryRequest)
 **[Retry webhook delivery](/api-client/sdk/projects/retry-webhook-delivery)**
 
 ```rust Rust
-client.retry_webhook_delivery(destination_id: String, project_id: String, body: &types::RetryWebhookDeliveryRequest).await -> Result<ResponseValue<types::RetryWebhookDeliveryResponse>, Error<RetryWebhookDeliveryError>>
+client.retry_webhook_delivery(path: RetryWebhookDeliveryPath, body: &types::RetryWebhookDeliveryRequest).await -> Result<ResponseValue<types::RetryWebhookDeliveryResponse>, Error<RetryWebhookDeliveryError>>
 ```
 `POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/retries`
 
 **[Rotate webhook signing secret](/api-client/sdk/projects/rotate-webhook-signing-secret)**
 
 ```rust Rust
-client.rotate_webhook_signing_secret(destination_id: String, project_id: String, params: Option<RotateWebhookSigningSecretParams>, body: &types::RotateWebhookSigningSecretRequest).await -> Result<ResponseValue<types::RotateWebhookSigningSecretResponse>, Error<RotateWebhookSigningSecretError>>
+client.rotate_webhook_signing_secret(path: RotateWebhookSigningSecretPath, params: Option<RotateWebhookSigningSecretParams>, body: &types::RotateWebhookSigningSecretRequest).await -> Result<ResponseValue<types::RotateWebhookSigningSecretResponse>, Error<RotateWebhookSigningSecretError>>
 ```
 `POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/secret-rotations`
 
 **[Send a Message](/api-client/sdk/projects/send-message)**
 
 ```rust Rust
-client.send_message(id: String, params: Option<SendMessageParams>, body: &types::SendMessageRequest).await -> Result<ResponseValue<types::SentMessage>, Error<SendMessageError>>
+client.send_message(project_id: String, params: Option<SendMessageParams>, body: &types::SendMessageRequest).await -> Result<ResponseValue<types::SentMessage>, Error<SendMessageError>>
 ```
-`POST /v1/projects/{id}/messages`
+`POST /v1/projects/{projectId}/messages`
+
+**[Test trace export destination](/api-client/sdk/projects/test-developer-otel-export-destination)**
+
+```rust Rust
+client.test_developer_otel_export_destination(path: TestDeveloperOtelExportDestinationPath).await -> Result<ResponseValue<types::DeveloperOtelExportDestinationTestResult>, Error<TestDeveloperOtelExportDestinationError>>
+```
+`POST /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}/test`
 
 **[Upload attachment](/api-client/sdk/projects/upload-attachment)**
 
 ```rust Rust
-client.upload_attachment(id: String, params: Option<UploadAttachmentParams>, file: &photon_sdk_core::UploadFile).await -> Result<ResponseValue<UploadAttachmentResponse>, Error<UploadAttachmentError>>
+client.upload_attachment(project_id: String, params: Option<UploadAttachmentParams>, file: &photon_sdk_core::UploadFile).await -> Result<ResponseValue<UploadAttachmentResponse>, Error<UploadAttachmentError>>
 ```
-`POST /v1/projects/{id}/attachments`
+`POST /v1/projects/{projectId}/attachments`
 
 **[Update project](/api-client/sdk/projects/update)**
 
@@ -963,24 +1194,38 @@ client.update_project(project_id: String, body: &types::UpdateProjectRequest).aw
 ```
 `PATCH /v1/projects/{projectId}`
 
+**[Update trace export destination](/api-client/sdk/projects/update-developer-otel-export-destination)**
+
+```rust Rust
+client.update_developer_otel_export_destination(path: UpdateDeveloperOtelExportDestinationPath, params: Option<UpdateDeveloperOtelExportDestinationParams>, body: &types::UpdateDeveloperOtelExportDestinationRequest).await -> Result<ResponseValue<types::DeveloperOtelExportDestination>, Error<UpdateDeveloperOtelExportDestinationError>>
+```
+`PATCH /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
+
+**[Update a Message](/api-client/sdk/projects/update-message)**
+
+```rust Rust
+client.update_message(path: UpdateMessagePath, params: Option<UpdateMessageParams>, body: &types::UpdateMessageRequest).await -> Result<ResponseValue<()>, Error<UpdateMessageError>>
+```
+`PATCH /v1/projects/{projectId}/messages/{messageId}`
+
 **[Update project API key](/api-client/sdk/projects/update-project-api-key)**
 
 ```rust Rust
-client.update_project_api_key(api_key_id: String, project_id: String, body: &types::UpdateProjectApiKeyRequest).await -> Result<ResponseValue<types::ApiKey>, Error<UpdateProjectApiKeyError>>
+client.update_project_api_key(path: UpdateProjectApiKeyPath, body: &types::UpdateProjectApiKeyRequest).await -> Result<ResponseValue<types::ApiKey>, Error<UpdateProjectApiKeyError>>
 ```
 `PATCH /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
 **[Update a Space](/api-client/sdk/projects/update-space)**
 
 ```rust Rust
-client.update_space(id: String, space_id: String, params: Option<UpdateSpaceParams>, body: &types::UpdateSpaceRequest).await -> Result<ResponseValue<()>, Error<UpdateSpaceError>>
+client.update_space(path: UpdateSpacePath, params: Option<UpdateSpaceParams>, body: &types::UpdateSpaceRequest).await -> Result<ResponseValue<()>, Error<UpdateSpaceError>>
 ```
-`PATCH /v1/projects/{id}/spaces/{spaceId}`
+`PATCH /v1/projects/{projectId}/spaces/{spaceId}`
 
 **[Update webhook destination](/api-client/sdk/projects/update-webhook-destination)**
 
 ```rust Rust
-client.update_webhook_destination(destination_id: String, project_id: String, body: &types::UpdateWebhookDestinationRequest).await -> Result<ResponseValue<types::WebhookDestination>, Error<UpdateWebhookDestinationError>>
+client.update_webhook_destination(path: UpdateWebhookDestinationPath, body: &types::UpdateWebhookDestinationRequest).await -> Result<ResponseValue<types::WebhookDestination>, Error<UpdateWebhookDestinationError>>
 ```
 `PATCH /v1/projects/{projectId}/webhooks/destinations/{destinationId}`
 
@@ -991,31 +1236,38 @@ client.delete_project(project_id: String).await -> Result<ResponseValue<types::P
 ```
 `DELETE /v1/projects/{projectId}`
 
+**[Delete trace export destination](/api-client/sdk/projects/delete-developer-otel-export-destination)**
+
+```rust Rust
+client.delete_developer_otel_export_destination(path: DeleteDeveloperOtelExportDestinationPath).await -> Result<ResponseValue<()>, Error<DeleteDeveloperOtelExportDestinationError>>
+```
+`DELETE /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
+
 **[Delete a Message](/api-client/sdk/projects/delete-message)**
 
 ```rust Rust
-client.delete_message(id: String, message_id: String).await -> Result<ResponseValue<DeleteMessageResponse>, Error<DeleteMessageError>>
+client.delete_message(path: DeleteMessagePath).await -> Result<ResponseValue<DeleteMessageResponse>, Error<DeleteMessageError>>
 ```
-`DELETE /v1/projects/{id}/messages/{messageId}`
+`DELETE /v1/projects/{projectId}/messages/{messageId}`
 
 **[Delete webhook destination](/api-client/sdk/projects/delete-webhook-destination)**
 
 ```rust Rust
-client.delete_webhook_destination(destination_id: String, project_id: String).await -> Result<ResponseValue<types::WebhookDestination>, Error<DeleteWebhookDestinationError>>
+client.delete_webhook_destination(path: DeleteWebhookDestinationPath).await -> Result<ResponseValue<types::WebhookDestination>, Error<DeleteWebhookDestinationError>>
 ```
 `DELETE /v1/projects/{projectId}/webhooks/destinations/{destinationId}`
 
 **[Remove a Space participant](/api-client/sdk/projects/remove-space-participant)**
 
 ```rust Rust
-client.remove_space_participant(id: String, space_id: String, user_id: String, params: Option<RemoveSpaceParticipantParams>).await -> Result<ResponseValue<RemoveSpaceParticipantResponse>, Error<RemoveSpaceParticipantError>>
+client.remove_space_participant(path: RemoveSpaceParticipantPath, params: Option<RemoveSpaceParticipantParams>).await -> Result<ResponseValue<RemoveSpaceParticipantResponse>, Error<RemoveSpaceParticipantError>>
 ```
-`DELETE /v1/projects/{id}/spaces/{spaceId}/participants/{userId}`
+`DELETE /v1/projects/{projectId}/spaces/{spaceId}/participants/{userId}`
 
 **[Revoke project API key](/api-client/sdk/projects/revoke-project-api-key)**
 
 ```rust Rust
-client.revoke_project_api_key(api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ApiKey>, Error<RevokeProjectApiKeyError>>
+client.revoke_project_api_key(path: RevokeProjectApiKeyPath).await -> Result<ResponseValue<types::ApiKey>, Error<RevokeProjectApiKeyError>>
 ```
 `DELETE /v1/projects/{projectId}/api-keys/{apiKeyId}`
 
@@ -1026,7 +1278,14 @@ client.revoke_project_api_key(api_key_id: String, project_id: String).await -> R
 ```go Go
 client.Projects.ListAttachments(ctx context.Context, params *ListAttachmentsParams, opts ...RequestOption) (*AttachmentPage, error)
 ```
-`GET /v1/projects/{id}/attachments`
+`GET /v1/projects/{projectId}/attachments`
+
+**[List trace export destinations](/api-client/sdk/projects/list-developer-otel-export-destinations)**
+
+```go Go
+client.Projects.ListDeveloperOtelExportDestinations(ctx context.Context, params *ListDeveloperOtelExportDestinationsParams, opts ...RequestOption) (*DeveloperOtelExportDestinationList, error)
+```
+`GET /v1/projects/{projectId}/developer/otel/export-destinations`
 
 **[List Developer OTel log records](/api-client/sdk/projects/list-developer-otel-logs)**
 
@@ -1047,7 +1306,7 @@ client.Projects.ListDeveloperTraces(ctx context.Context, params *ListDeveloperTr
 ```go Go
 client.Projects.ListMessages(ctx context.Context, params *ListMessagesParams, opts ...RequestOption) (*MessagePage, error)
 ```
-`GET /v1/projects/{id}/messages`
+`GET /v1/projects/{projectId}/messages`
 
 **[List project API keys](/api-client/sdk/projects/list-project-api-keys)**
 
@@ -1056,19 +1315,26 @@ client.Projects.ListProjectApiKeys(ctx context.Context, params *ListProjectApiKe
 ```
 `GET /v1/projects/{projectId}/api-keys`
 
+**[List shared locations in a Space](/api-client/sdk/projects/list-space-locations)**
+
+```go Go
+client.Projects.ListSpaceLocations(ctx context.Context, params *ListSpaceLocationsParams, opts ...RequestOption) (*SpaceLocations, error)
+```
+`GET /v1/projects/{projectId}/spaces/{spaceId}/locations`
+
 **[List Spaces](/api-client/sdk/projects/list-spaces)**
 
 ```go Go
 client.Projects.ListSpaces(ctx context.Context, params *ListSpacesParams, opts ...RequestOption) (*SpacePage, error)
 ```
-`GET /v1/projects/{id}/spaces`
+`GET /v1/projects/{projectId}/spaces`
 
 **[List Users](/api-client/sdk/projects/list-users)**
 
 ```go Go
 client.Projects.ListUsers(ctx context.Context, params *ListUsersParams, opts ...RequestOption) (*UserPage, error)
 ```
-`GET /v1/projects/{id}/users`
+`GET /v1/projects/{projectId}/users`
 
 **[List webhook API versions](/api-client/sdk/projects/list-webhook-api-versions)**
 
@@ -1103,28 +1369,28 @@ client.Projects.ListWebhookEventTypes(ctx context.Context, params *ListWebhookEv
 ```go Go
 client.Projects.CountMessages(ctx context.Context, params *CountMessagesParams, opts ...RequestOption) (*CountMessagesResponse, error)
 ```
-`GET /v1/projects/{id}/messages/count`
+`GET /v1/projects/{projectId}/messages/count`
 
 **[Count Spaces](/api-client/sdk/projects/count-spaces)**
 
 ```go Go
 client.Projects.CountSpaces(ctx context.Context, params *CountSpacesParams, opts ...RequestOption) (*SpaceCount, error)
 ```
-`GET /v1/projects/{id}/spaces/count`
+`GET /v1/projects/{projectId}/spaces/count`
 
 **[Count Users](/api-client/sdk/projects/count-users)**
 
 ```go Go
 client.Projects.CountUsers(ctx context.Context, params *CountUsersParams, opts ...RequestOption) (*UserCount, error)
 ```
-`GET /v1/projects/{id}/users/count`
+`GET /v1/projects/{projectId}/users/count`
 
 **[Download attachment](/api-client/sdk/projects/download-attachment)**
 
 ```go Go
 client.Projects.DownloadAttachment(ctx context.Context, params *DownloadAttachmentParams, opts ...RequestOption) (*photonapi.BinaryResponse, error)
 ```
-`GET /v1/projects/{id}/attachments/{attachmentId}/content`
+`GET /v1/projects/{projectId}/attachments/{attachmentId}/content`
 
 **[Get project](/api-client/sdk/projects/get)**
 
@@ -1138,7 +1404,14 @@ client.Projects.Get(ctx context.Context, params *GetProjectParams, opts ...Reque
 ```go Go
 client.Projects.GetAttachment(ctx context.Context, params *GetAttachmentParams, opts ...RequestOption) (*Attachment, error)
 ```
-`GET /v1/projects/{id}/attachments/{attachmentId}`
+`GET /v1/projects/{projectId}/attachments/{attachmentId}`
+
+**[Get trace export destination](/api-client/sdk/projects/get-developer-otel-export-destination)**
+
+```go Go
+client.Projects.GetDeveloperOtelExportDestination(ctx context.Context, params *GetDeveloperOtelExportDestinationParams, opts ...RequestOption) (*DeveloperOtelExportDestination, error)
+```
+`GET /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
 
 **[Get the Developer OTel query schema](/api-client/sdk/projects/get-developer-otel-query-schema)**
 
@@ -1166,7 +1439,7 @@ client.Projects.GetEventQuerySchema(ctx context.Context, params *GetEventQuerySc
 ```go Go
 client.Projects.GetMessage(ctx context.Context, params *GetMessageParams, opts ...RequestOption) (*PlatformMessage, error)
 ```
-`GET /v1/projects/{id}/messages/{messageId}`
+`GET /v1/projects/{projectId}/messages/{messageId}`
 
 **[Get project API key](/api-client/sdk/projects/get-project-api-key)**
 
@@ -1180,21 +1453,35 @@ client.Projects.GetProjectApiKey(ctx context.Context, params *GetProjectApiKeyPa
 ```go Go
 client.Projects.GetSpace(ctx context.Context, params *GetSpaceParams, opts ...RequestOption) (*PlatformSpace, error)
 ```
-`GET /v1/projects/{id}/spaces/{spaceId}`
+`GET /v1/projects/{projectId}/spaces/{spaceId}`
 
 **[Get a Space participant](/api-client/sdk/projects/get-space-participant)**
 
 ```go Go
 client.Projects.GetSpaceParticipant(ctx context.Context, params *GetSpaceParticipantParams, opts ...RequestOption) (*PlatformUser, error)
 ```
-`GET /v1/projects/{id}/spaces/{spaceId}/participants/{userId}`
+`GET /v1/projects/{projectId}/spaces/{spaceId}/participants/{userId}`
 
 **[Get an User](/api-client/sdk/projects/get-user)**
 
 ```go Go
 client.Projects.GetUser(ctx context.Context, params *GetUserParams, opts ...RequestOption) (*PlatformUser, error)
 ```
-`GET /v1/projects/{id}/users/{userId}`
+`GET /v1/projects/{projectId}/users/{userId}`
+
+**[Get a User's shared location](/api-client/sdk/projects/get-user-location)**
+
+```go Go
+client.Projects.GetUserLocation(ctx context.Context, params *GetUserLocationParams, opts ...RequestOption) (*UserLocation, error)
+```
+`GET /v1/projects/{projectId}/users/{userId}/location`
+
+**[Get a User's notification status](/api-client/sdk/projects/get-user-notification-status)**
+
+```go Go
+client.Projects.GetUserNotificationStatus(ctx context.Context, params *GetUserNotificationStatusParams, opts ...RequestOption) (*UserNotificationStatus, error)
+```
+`GET /v1/projects/{projectId}/users/{userId}/notification-status`
 
 **[Get webhook destination](/api-client/sdk/projects/get-webhook-destination)**
 
@@ -1206,7 +1493,7 @@ client.Projects.GetWebhookDestination(ctx context.Context, params *GetWebhookDes
 **[Get webhook event schema](/api-client/sdk/projects/get-webhook-event-schema)**
 
 ```go Go
-client.Projects.GetWebhookEventSchema(ctx context.Context, params *GetWebhookEventSchemaParams, opts ...RequestOption) (*WebhookEventSchema, error)
+client.Projects.GetWebhookEventSchema(ctx context.Context, params *GetWebhookEventSchemaParams, opts ...RequestOption) (*WebhookEventDefinition, error)
 ```
 `GET /v1/projects/{projectId}/webhooks/event-types/{eventType}/schema`
 
@@ -1215,21 +1502,28 @@ client.Projects.GetWebhookEventSchema(ctx context.Context, params *GetWebhookEve
 ```go Go
 client.Projects.AddSpaceParticipant(ctx context.Context, params *AddSpaceParticipantParams, opts ...RequestOption) error
 ```
-`POST /v1/projects/{id}/spaces/{spaceId}/participants`
+`POST /v1/projects/{projectId}/spaces/{spaceId}/participants`
+
+**[Create trace export destination](/api-client/sdk/projects/create-developer-otel-export-destination)**
+
+```go Go
+client.Projects.CreateDeveloperOtelExportDestination(ctx context.Context, params *CreateDeveloperOtelExportDestinationParams, opts ...RequestOption) (*DeveloperOtelExportDestination, error)
+```
+`POST /v1/projects/{projectId}/developer/otel/export-destinations`
 
 **[Create or get a Space](/api-client/sdk/projects/create-or-get-space)**
 
 ```go Go
 client.Projects.CreateOrGetSpace(ctx context.Context, params *CreateOrGetSpaceParams, opts ...RequestOption) (*photonapi.Union, error)
 ```
-`POST /v1/projects/{id}/spaces`
+`POST /v1/projects/{projectId}/spaces`
 
 **[Create or get a User](/api-client/sdk/projects/create-or-get-user)**
 
 ```go Go
 client.Projects.CreateOrGetUser(ctx context.Context, params *CreateOrGetUserParams, opts ...RequestOption) (*PlatformUser, error)
 ```
-`POST /v1/projects/{id}/users`
+`POST /v1/projects/{projectId}/users`
 
 **[Create project API key](/api-client/sdk/projects/create-project-api-key)**
 
@@ -1250,7 +1544,21 @@ client.Projects.CreateWebhookDestination(ctx context.Context, params *CreateWebh
 ```go Go
 client.Projects.MarkSpaceRead(ctx context.Context, params *MarkSpaceReadParams, opts ...RequestOption) error
 ```
-`POST /v1/projects/{id}/spaces/{spaceId}/read`
+`POST /v1/projects/{projectId}/spaces/{spaceId}/read`
+
+**[Notify recipient of a Message](/api-client/sdk/projects/notify-message)**
+
+```go Go
+client.Projects.NotifyMessage(ctx context.Context, params *NotifyMessageParams, opts ...RequestOption) error
+```
+`POST /v1/projects/{projectId}/messages/{messageId}/notify`
+
+**[Ping webhook destination](/api-client/sdk/projects/ping-webhook-destination)**
+
+```go Go
+client.Projects.PingWebhookDestination(ctx context.Context, params *PingWebhookDestinationParams, opts ...RequestOption) (*PingWebhookDestinationResponse, error)
+```
+`POST /v1/projects/{projectId}/webhooks/destinations/{destinationId}/pings`
 
 **[Query Developer OTel data](/api-client/sdk/projects/query-developer-otel)**
 
@@ -1285,14 +1593,21 @@ client.Projects.RotateWebhookSigningSecret(ctx context.Context, params *RotateWe
 ```go Go
 client.Projects.SendMessage(ctx context.Context, params *SendMessageParams, opts ...RequestOption) (*SentMessage, error)
 ```
-`POST /v1/projects/{id}/messages`
+`POST /v1/projects/{projectId}/messages`
+
+**[Test trace export destination](/api-client/sdk/projects/test-developer-otel-export-destination)**
+
+```go Go
+client.Projects.TestDeveloperOtelExportDestination(ctx context.Context, params *TestDeveloperOtelExportDestinationParams, opts ...RequestOption) (*DeveloperOtelExportDestinationTestResult, error)
+```
+`POST /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}/test`
 
 **[Upload attachment](/api-client/sdk/projects/upload-attachment)**
 
 ```go Go
 client.Projects.UploadAttachment(ctx context.Context, params *UploadAttachmentParams, opts ...RequestOption) (*Attachment, error)
 ```
-`POST /v1/projects/{id}/attachments`
+`POST /v1/projects/{projectId}/attachments`
 
 **[Update project](/api-client/sdk/projects/update)**
 
@@ -1300,6 +1615,20 @@ client.Projects.UploadAttachment(ctx context.Context, params *UploadAttachmentPa
 client.Projects.Update(ctx context.Context, params *UpdateProjectParams, opts ...RequestOption) (*Project, error)
 ```
 `PATCH /v1/projects/{projectId}`
+
+**[Update trace export destination](/api-client/sdk/projects/update-developer-otel-export-destination)**
+
+```go Go
+client.Projects.UpdateDeveloperOtelExportDestination(ctx context.Context, params *UpdateDeveloperOtelExportDestinationParams, opts ...RequestOption) (*DeveloperOtelExportDestination, error)
+```
+`PATCH /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
+
+**[Update a Message](/api-client/sdk/projects/update-message)**
+
+```go Go
+client.Projects.UpdateMessage(ctx context.Context, params *UpdateMessageParams, opts ...RequestOption) error
+```
+`PATCH /v1/projects/{projectId}/messages/{messageId}`
 
 **[Update project API key](/api-client/sdk/projects/update-project-api-key)**
 
@@ -1313,7 +1642,7 @@ client.Projects.UpdateProjectApiKey(ctx context.Context, params *UpdateProjectAp
 ```go Go
 client.Projects.UpdateSpace(ctx context.Context, params *UpdateSpaceParams, opts ...RequestOption) error
 ```
-`PATCH /v1/projects/{id}/spaces/{spaceId}`
+`PATCH /v1/projects/{projectId}/spaces/{spaceId}`
 
 **[Update webhook destination](/api-client/sdk/projects/update-webhook-destination)**
 
@@ -1329,12 +1658,19 @@ client.Projects.Delete(ctx context.Context, params *DeleteProjectParams, opts ..
 ```
 `DELETE /v1/projects/{projectId}`
 
+**[Delete trace export destination](/api-client/sdk/projects/delete-developer-otel-export-destination)**
+
+```go Go
+client.Projects.DeleteDeveloperOtelExportDestination(ctx context.Context, params *DeleteDeveloperOtelExportDestinationParams, opts ...RequestOption) error
+```
+`DELETE /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
+
 **[Delete a Message](/api-client/sdk/projects/delete-message)**
 
 ```go Go
 client.Projects.DeleteMessage(ctx context.Context, params *DeleteMessageParams, opts ...RequestOption) error
 ```
-`DELETE /v1/projects/{id}/messages/{messageId}`
+`DELETE /v1/projects/{projectId}/messages/{messageId}`
 
 **[Delete webhook destination](/api-client/sdk/projects/delete-webhook-destination)**
 
@@ -1348,7 +1684,7 @@ client.Projects.DeleteWebhookDestination(ctx context.Context, params *DeleteWebh
 ```go Go
 client.Projects.RemoveSpaceParticipant(ctx context.Context, params *RemoveSpaceParticipantParams, opts ...RequestOption) error
 ```
-`DELETE /v1/projects/{id}/spaces/{spaceId}/participants/{userId}`
+`DELETE /v1/projects/{projectId}/spaces/{spaceId}/participants/{userId}`
 
 **[Revoke project API key](/api-client/sdk/projects/revoke-project-api-key)**
 
@@ -1378,6 +1714,15 @@ client.Projects.RevokeProjectApiKey(ctx context.Context, params *RevokeProjectAp
 
 <ResponseField name="nextPageToken" type={"string"}>
 Continue with this token, even if items is empty. Omitted when no more pages remain.
+</ResponseField>
+
+
+### DeveloperOtelExportDestinationList
+
+
+
+<ResponseField name="destinations" type={"array of DeveloperOtelExportDestination"} required>
+Export destinations configured for the project.
 </ResponseField>
 
 
@@ -1429,6 +1774,15 @@ Continue with this token, even if items is empty. Omitted when no more pages rem
 </ResponseField>
 
 
+### SpaceLocations
+
+
+
+<ResponseField name="items" type={"array of SpaceLocation"} required>
+Space participants currently sharing their location with the querying line.
+</ResponseField>
+
+
 ### SpacePage
 
 
@@ -1464,10 +1818,6 @@ Continue with this token, even if items is empty. Omitted when no more pages rem
 </ResponseField>
 
 <ResponseField name="contractNamespace" type={"\"@photon-hq/contracts\""} required>
-
-</ResponseField>
-
-<ResponseField name="packageVersion" type={"string"} required>
 
 </ResponseField>
 
@@ -1512,10 +1862,6 @@ Every public IPv4 address webhook deliveries can originate from. Allow-list all 
 
 </ResponseField>
 
-<ResponseField name="packageVersion" type={"string"} required>
-
-</ResponseField>
-
 <ResponseField name="retirement" type={"WebhookApiVersionRetirement | null"} required>
 
 </ResponseField>
@@ -1525,14 +1871,14 @@ Every public IPv4 address webhook deliveries can originate from. Allow-list all 
 </ResponseField>
 
 <ResponseField name="status" type={"SelectableWebhookApiVersionStatus"} required>
-Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
+Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; it changes only in backward-compatible, additive ways. `maintain`: still selectable and frozen, superseded by `successor`.
 </ResponseField>
 
 <ResponseField name="successor" type={"string (date) | null"} required>
 
 </ResponseField>
 
-**One of: DeprecatedWebhookEventCatalog**
+**One of: RetiredWebhookEventCatalog**
 
 <ResponseField name="apiVersion" type={"string (date)"} required>
 
@@ -1546,10 +1892,6 @@ Lifecycle of this date's webhook payload contract. `preview`: selectable, but th
 
 </ResponseField>
 
-<ResponseField name="packageVersion" type={"string"} required>
-
-</ResponseField>
-
 <ResponseField name="retirement" type={"WebhookApiVersionRetirement"} required>
 
 </ResponseField>
@@ -1558,7 +1900,7 @@ Lifecycle of this date's webhook payload contract. `preview`: selectable, but th
 
 </ResponseField>
 
-<ResponseField name="status" type={"\"deprecated\""} required>
+<ResponseField name="status" type={"\"retired\""} required>
 
 </ResponseField>
 
@@ -1701,6 +2043,55 @@ Label of the trusted service that manages this project, or null. While it is set
 
 <ResponseField name="updatedAt" type={"string (date-time)"} required>
 
+</ResponseField>
+
+
+### DeveloperOtelExportDestination
+
+
+
+<ResponseField name="contentMode" type={"string"} required>
+Configured redaction mode. Known values are metadata_only and content; clients must tolerate additional modes.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+Timestamp when the export destination was created.
+</ResponseField>
+
+<ResponseField name="enabled" type={"boolean"} required>
+Whether trace export is enabled for this destination. Defaults to true on create; setting enabled to true on a paused or exporter-disabled destination resets health to active.
+</ResponseField>
+
+<ResponseField name="endpoint" type={"string (uri)"} required>
+Absolute HTTPS OTLP base URL on port 443 or 4318 without userinfo, query, fragment, or blocked IP address. A write accepts an IP address host only if it is a public IPv4 address.
+</ResponseField>
+
+<ResponseField name="etag" type={"string"} required>
+Opaque strong entity-tag, identical to the item response's ETag header.
+</ResponseField>
+
+<ResponseField name="headerNames" type={"array of string"} required>
+Sorted lowercase names of configured export request headers. Header values are never returned.
+</ResponseField>
+
+<ResponseField name="health" type={"DeveloperOtelExportDestinationHealth"} required>
+Delivery health state recorded by the trace exporter.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Unique identifier of the export destination.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+Display name of the export destination, 1 to 64 Unicode code points without control characters, unique within the project.
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+Project that owns the export destination.
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+Timestamp when the export destination was last updated.
 </ResponseField>
 
 
@@ -2322,7 +2713,7 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="ReceivedImessageMessage">
 
 <ResponseField name="content" type={"ImessageMessageContent"} required>
-
+Inbound stickers are discarded, not delivered as sticker Messages.
 </ResponseField>
 
 <ResponseField name="metadata" type={"ResourceMetadata"} required>
@@ -2861,9 +3252,37 @@ When Photon last persisted a change to this resource's public state.
 </AccordionGroup>
 
 
+### UserLocation
+
+
+
+<ResponseField name="address" type={"string | null"} required>
+Formatted street address when available from the platform, otherwise null.
+</ResponseField>
+
+<ResponseField name="coordinates" type={"LocationCoordinates | null"} required>
+Latest known coordinates, or null when the User shares location but has no current fix.
+</ResponseField>
+
+<ResponseField name="locatedAt" type={"string (date-time) | null"} required>
+When the coordinates were recorded (UTC ISO 8601), or null when coordinates is null.
+</ResponseField>
+
+
+### UserNotificationStatus
+
+
+
+<ResponseField name="silenced" type={"boolean"} required>
+Whether notifications from the querying line are currently silenced for this User, such as when Focus or Do Not Disturb is active.
+</ResponseField>
+
+
 ### WebhookDestination
 
 
+
+**One of: EnabledWebhookDestination**
 
 <ResponseField name="apiVersion" type={"string (date)"} required>
 
@@ -2881,11 +3300,11 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
-<ResponseField name="destinationId" type={"string"} required>
+<ResponseField name="enabledEvents" type={"WebhookEventSelection"} required>
 
 </ResponseField>
 
-<ResponseField name="enabledEvents" type={"WebhookEventSelection"} required>
+<ResponseField name="id" type={"string"} required>
 
 </ResponseField>
 
@@ -2897,7 +3316,57 @@ When Photon last persisted a change to this resource's public state.
 
 </ResponseField>
 
-<ResponseField name="status" type={"WebhookDestinationStatus"} required>
+<ResponseField name="status" type={"\"enabled\""} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="url" type={"string (uri)"} required>
+
+</ResponseField>
+
+**One of: DisabledWebhookDestination**
+
+<ResponseField name="apiVersion" type={"string (date)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="disabledReason" type={"WebhookDestinationDisabledReason"} required>
+
+</ResponseField>
+
+<ResponseField name="enabledEvents" type={"WebhookEventSelection"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"disabled\""} required>
 
 </ResponseField>
 
@@ -2963,12 +3432,141 @@ Label of the trusted service that manages this key, or null. A managed key can't
 
 
 
-<ResponseField name="destination" type={"WebhookDestination"} required>
+**One of: EnabledWebhookDestinationWithSecret**
+
+<ResponseField name="apiVersion" type={"string (date)"} required>
 
 </ResponseField>
 
-<ResponseField name="signingSecret" type={"string | null"} required>
+<ResponseField name="createdAt" type={"string (date-time)"} required>
 
+</ResponseField>
+
+<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="enabledEvents" type={"WebhookEventSelection"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="signingSecret" type={"string (starts_with) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"enabled\""} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="url" type={"string (uri)"} required>
+
+</ResponseField>
+
+**One of: DisabledWebhookDestinationWithSecret**
+
+<ResponseField name="apiVersion" type={"string (date)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="disabledReason" type={"WebhookDestinationDisabledReason"} required>
+
+</ResponseField>
+
+<ResponseField name="enabledEvents" type={"WebhookEventSelection"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="signingSecret" type={"string (starts_with) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"disabled\""} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="url" type={"string (uri)"} required>
+
+</ResponseField>
+
+
+### PingWebhookDestinationResponse
+
+
+
+**One of: AnsweredWebhookPing**
+
+<ResponseField name="eventId" type={"string"} required>
+ID of the webhook.ping event that was sent, also sent as its webhook-id header.
+</ResponseField>
+
+<ResponseField name="outcome" type={"\"answered\""} required>
+
+</ResponseField>
+
+<ResponseField name="statusCode" type={"integer"} required>
+HTTP status the endpoint answered with. Redirects are not followed, so any 3xx, 4xx or 5xx status also counts as an answer.
+</ResponseField>
+
+**One of: UnansweredWebhookPing**
+
+<ResponseField name="eventId" type={"string"} required>
+ID of the webhook.ping event that was sent, also sent as its webhook-id header.
+</ResponseField>
+
+<ResponseField name="outcome" type={"\"unanswered\""} required>
+
+</ResponseField>
+
+<ResponseField name="reason" type={"WebhookPingReason"} required>
+Why no HTTP answer arrived. blocked_destination: the URL is not a valid https URL or resolves to an address that is not public. dns_failed: the hostname did not resolve, or resolved to no address. connection_failed: the connection was refused, or closed or reset before an answer, including a reset during the TLS handshake. timed_out: no answer arrived within 5 seconds. tls_failed: the TLS handshake failed with a TLS error: the port does not speak TLS, or the certificate expired, is not trusted or does not match the host.
 </ResponseField>
 
 
@@ -3027,7 +3625,7 @@ Label of the trusted service that manages this key, or null. A managed key can't
 
 </ResponseField>
 
-<ResponseField name="signingSecret" type={"string | null"} required>
+<ResponseField name="signingSecret" type={"string (starts_with) | null"} required>
 
 </ResponseField>
 
@@ -3705,5 +4303,26 @@ When Photon last persisted a change to this resource's public state.
 </Accordion>
 
 </AccordionGroup>
+
+
+### DeveloperOtelExportDestinationTestResult
+
+
+
+<ResponseField name="durationMs" type={"integer"} required>
+Milliseconds spent loading the destination, opening its headers, and attempting delivery.
+</ResponseField>
+
+<ResponseField name="failure" type={"string | null"} required>
+Why delivery could not be confirmed, or null on success. Known codes: timeout (the send timed out), connection_failed (no HTTP response), address_blocked (the endpoint URL failed safety checks), rejected (a non-2xx response, or a protobuf OTLP response that rejected the span), unconfirmed (the response did not confirm acceptance). Clients must tolerate additional codes.
+</ResponseField>
+
+<ResponseField name="statusCode" type={"integer | null"} required>
+The destination's HTTP status code, or null without one.
+</ResponseField>
+
+<ResponseField name="success" type={"boolean"} required>
+Whether the destination confirmed acceptance of the span.
+</ResponseField>
 
 

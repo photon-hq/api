@@ -10,7 +10,7 @@ description: "The System resource in the TypeScript, Python, Rust and Go clients
 **[List event types](/api-client/sdk/system/list-event-types)**
 
 ```typescript TypeScript
-photon.system.listEventTypes(input?: ListEventTypesInput, options?: RequestOptions): Promise<ListEventTypesOutput>
+photon.system.listEventTypes(input: ListEventTypesInput, options?: RequestOptions): Promise<ListEventTypesOutput>
 ```
 `GET /v1/event-types`
 
@@ -26,14 +26,14 @@ photon.system.getEventTypeSchema(input: GetEventTypeSchemaInput, options?: Reque
 **[List event types](/api-client/sdk/system/list-event-types)**
 
 ```python Python
-photon.system.list_event_types(input: ListEventTypesInput | None = None, *, options: RequestOptions | None = None) -> models.ListEventTypesResponse
+photon.system.list_event_types(input: ListEventTypesInput | ListEventTypesInputTypedDict, *, options: RequestOptions | None = None) -> models.ListEventTypesResponse
 ```
 `GET /v1/event-types`
 
 **[Get an event type's reader schema](/api-client/sdk/system/get-event-type-schema)**
 
 ```python Python
-photon.system.get_event_type_schema(input: GetEventTypeSchemaInput, *, options: RequestOptions | None = None) -> models.WebhookEventSchema
+photon.system.get_event_type_schema(input: GetEventTypeSchemaInput | GetEventTypeSchemaInputTypedDict, *, options: RequestOptions | None = None) -> models.WebhookEventDefinition
 ```
 `GET /v1/event-types/{eventType}/schema`
 
@@ -42,14 +42,14 @@ photon.system.get_event_type_schema(input: GetEventTypeSchemaInput, *, options: 
 **[List event types](/api-client/sdk/system/list-event-types)**
 
 ```rust Rust
-client.list_event_types(params: Option<ListEventTypesParams>).await -> Result<ResponseValue<types::ListEventTypesResponse>, Error<ListEventTypesError>>
+client.list_event_types(api_version: Date).await -> Result<ResponseValue<types::ListEventTypesResponse>, Error<ListEventTypesError>>
 ```
 `GET /v1/event-types`
 
 **[Get an event type's reader schema](/api-client/sdk/system/get-event-type-schema)**
 
 ```rust Rust
-client.get_event_type_schema(event_type: String, params: Option<GetEventTypeSchemaParams>).await -> Result<ResponseValue<types::WebhookEventSchema>, Error<GetEventTypeSchemaError>>
+client.get_event_type_schema(event_type: String, api_version: Date).await -> Result<ResponseValue<types::WebhookEventDefinition>, Error<GetEventTypeSchemaError>>
 ```
 `GET /v1/event-types/{eventType}/schema`
 
@@ -65,7 +65,7 @@ client.System.ListEventTypes(ctx context.Context, params *ListEventTypesParams, 
 **[Get an event type's reader schema](/api-client/sdk/system/get-event-type-schema)**
 
 ```go Go
-client.System.GetEventTypeSchema(ctx context.Context, params *GetEventTypeSchemaParams, opts ...RequestOption) (*WebhookEventSchema, error)
+client.System.GetEventTypeSchema(ctx context.Context, params *GetEventTypeSchemaParams, opts ...RequestOption) (*WebhookEventDefinition, error)
 ```
 `GET /v1/event-types/{eventType}/schema`
 

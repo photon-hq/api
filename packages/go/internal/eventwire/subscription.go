@@ -120,7 +120,8 @@ func (e wireError) rejection(version string) error {
 }
 
 func Subscribe[T any](
-	ctx context.Context, client *transport.Client, options SubscribeOptions, version string, parse func(EventEnvelope) (T, error),
+	ctx context.Context, client *transport.Client, options SubscribeOptions, version string,
+	read func([]byte) (EventEnvelope, error), parse func(EventEnvelope) (T, error),
 ) iter.Seq2[EventStreamItem[T], error] {
 	return func(yield func(EventStreamItem[T], error) bool) {
 		ctx, cancel := context.WithCancel(ctx)
@@ -131,7 +132,7 @@ func Subscribe[T any](
 		go func() {
 			onStart := func(seq uint64) { started <- EventStreamStarted[T]{StartSeq: seq} }
 			deliver := func(raw json.RawMessage, seq uint64) error {
-				envelope, err := Read(raw)
+				envelope, err := read(raw)
 				var event T
 				if err == nil {
 					event, err = parse(envelope)

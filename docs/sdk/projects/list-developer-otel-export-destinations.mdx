@@ -1,0 +1,154 @@
+---
+title: "List trace export destinations"
+icon: arrow-down-left
+description: "List trace export destinations: listDeveloperOtelExportDestinations in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/projects/{projectId}/developer/otel/export-destinations`
+
+Lists trace export destinations configured for the project. Header values are never returned; only sorted lowercase header names are included.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.listDeveloperOtelExportDestinations(input: ListDeveloperOtelExportDestinationsInput, options?: RequestOptions): Promise<ListDeveloperOtelExportDestinationsOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.list_developer_otel_export_destinations(input: ListDeveloperOtelExportDestinationsInput | ListDeveloperOtelExportDestinationsInputTypedDict, *, options: RequestOptions | None = None) -> models.DeveloperOtelExportDestinationList
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.list_developer_otel_export_destinations(project_id: String).await -> Result<ResponseValue<types::DeveloperOtelExportDestinationList>, Error<ListDeveloperOtelExportDestinationsError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.ListDeveloperOtelExportDestinations(ctx context.Context, params *ListDeveloperOtelExportDestinationsParams, opts ...RequestOption) (*DeveloperOtelExportDestinationList, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.listDeveloperOtelExportDestinations({
+  path: {
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import ListDeveloperOtelExportDestinationsInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.list_developer_otel_export_destinations(
+    ListDeveloperOtelExportDestinationsInput.model_validate({
+        "path": {
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .list_developer_otel_export_destinations("pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.ListDeveloperOtelExportDestinations(ctx, &photonapi.ListDeveloperOtelExportDestinationsParams{
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "destinations": [
+    {
+      "contentMode": "string",
+      "createdAt": "2026-01-01T00:00:00Z",
+      "enabled": true,
+      "endpoint": "https://example.com",
+      "etag": "string",
+      "headerNames": [
+        "string"
+      ],
+      "health": {
+        "disabledAt": null,
+        "disabledReason": null,
+        "failedBatches": 0,
+        "failingSince": null,
+        "lastStatus": null,
+        "lastSuccessAt": null,
+        "status": "string"
+      },
+      "id": "string",
+      "name": "string",
+      "projectId": "string",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project whose trace export destinations to manage.
+</ParamField>
+
+
+## Returns
+
+**`200`** The project's configured trace export destinations. DeveloperOtelExportDestinationList
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="destinations" type={"array of DeveloperOtelExportDestination"} required>
+Export destinations configured for the project.
+</ResponseField>
+

@@ -6,7 +6,7 @@ description: "List webhook event types: listWebhookEventTypes in the TypeScript,
 
 `GET /v1/projects/{projectId}/webhooks/event-types`
 
-Lists the webhook event types available in the requested apiVersion, including their descriptions, audiences and reader-schema URLs. Use this versioned catalog when selecting a destination's enabledEvents. The response may include version-retirement information; an authorized conditional request can return 304 without a body.
+Lists webhook event types with descriptions, audiences and reader-schema URLs. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. Use this versioned catalog when selecting a destination's enabledEvents. The response may include version-retirement information; an authorized conditional request can return 304 without a body. [Event types](https://photon.codes/docs/beta/message-delivery/event-types) describes the event types of each apiVersion and the fields every event has.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,7 +16,7 @@ photon.projects.listWebhookEventTypes(input: ListWebhookEventTypesInput, options
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.list_webhook_event_types(input: ListWebhookEventTypesInput, *, options: RequestOptions | None = None) -> models.ListWebhookEventTypesResponse
+photon.projects.list_webhook_event_types(input: ListWebhookEventTypesInput | ListWebhookEventTypesInputTypedDict, *, options: RequestOptions | None = None) -> models.ListWebhookEventTypesResponse
 ```
 </Tab>
 <Tab title="Rust">
@@ -122,7 +122,6 @@ _ = result
       "type": "string"
     }
   ],
-  "packageVersion": "string",
   "retirement": null,
   "selectable": true,
   "status": "preview",
@@ -167,10 +166,6 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 
 </ResponseField>
 
-<ResponseField name="packageVersion" type={"string"} required>
-
-</ResponseField>
-
 <ResponseField name="retirement" type={"WebhookApiVersionRetirement | null"} required>
 
 </ResponseField>
@@ -180,14 +175,14 @@ Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [
 </ResponseField>
 
 <ResponseField name="status" type={"SelectableWebhookApiVersionStatus"} required>
-Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; its contract is frozen. `maintain`: still selectable and frozen, superseded by `successor`.
+Lifecycle of this date's webhook payload contract. `preview`: selectable, but the contract is not frozen yet and may still change. `latest`: the recommended date; it changes only in backward-compatible, additive ways. `maintain`: still selectable and frozen, superseded by `successor`.
 </ResponseField>
 
 <ResponseField name="successor" type={"string (date) | null"} required>
 
 </ResponseField>
 
-**One of: DeprecatedWebhookEventCatalog**
+**One of: RetiredWebhookEventCatalog**
 
 <ResponseField name="apiVersion" type={"string (date)"} required>
 
@@ -201,10 +196,6 @@ Lifecycle of this date's webhook payload contract. `preview`: selectable, but th
 
 </ResponseField>
 
-<ResponseField name="packageVersion" type={"string"} required>
-
-</ResponseField>
-
 <ResponseField name="retirement" type={"WebhookApiVersionRetirement"} required>
 
 </ResponseField>
@@ -213,7 +204,7 @@ Lifecycle of this date's webhook payload contract. `preview`: selectable, but th
 
 </ResponseField>
 
-<ResponseField name="status" type={"\"deprecated\""} required>
+<ResponseField name="status" type={"\"retired\""} required>
 
 </ResponseField>
 

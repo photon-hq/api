@@ -16,12 +16,12 @@ photon.projects.platforms.cancelOperation(input: CancelOperationInput, options?:
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.cancel_operation(input: CancelOperationInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.cancel_operation(input: CancelOperationInput | CancelOperationInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.cancel_operation(operation_id: String, project_id: String).await -> Result<ResponseValue<types::Operation>, Error<CancelOperationError>>
+client.cancel_operation(path: CancelOperationPath).await -> Result<ResponseValue<types::Operation>, Error<CancelOperationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,14 +65,19 @@ result = photon.projects.platforms.cancel_operation(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{CancelOperationPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .cancel_operation("operationId".to_owned(), "projectId".to_owned())
+    .cancel_operation(
+        CancelOperationPath {
+            project_id: "projectId".to_owned(),
+            operation_id: "operationId".to_owned(),
+        },
+    )
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();

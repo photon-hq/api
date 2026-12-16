@@ -131,119 +131,119 @@ photon.organizations.billing.updateOrganizationBillingDetails(input: UpdateOrgan
 **[List organization credit transactions](/api-client/sdk/organizations/billing/list-organization-credit-transactions)**
 
 ```python Python
-photon.organizations.billing.list_organization_credit_transactions(input: ListOrganizationCreditTransactionsInput, *, options: RequestOptions | None = None,) -> models.ListOrganizationCreditTransactionsResponse
+photon.organizations.billing.list_organization_credit_transactions(input: ListOrganizationCreditTransactionsInput | ListOrganizationCreditTransactionsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListOrganizationCreditTransactionsResponse
 ```
 `GET /v1/organizations/{organizationId}/billing/credit-transactions`
 
 **[List organization invoices](/api-client/sdk/organizations/billing/list-organization-invoices)**
 
 ```python Python
-photon.organizations.billing.list_organization_invoices(input: ListOrganizationInvoicesInput, *, options: RequestOptions | None = None) -> models.ListOrganizationInvoicesResponse
+photon.organizations.billing.list_organization_invoices(input: ListOrganizationInvoicesInput | ListOrganizationInvoicesInputTypedDict, *, options: RequestOptions | None = None) -> models.ListOrganizationInvoicesResponse
 ```
 `GET /v1/organizations/{organizationId}/billing/invoices`
 
 **[List organization payment actions](/api-client/sdk/organizations/billing/list-organization-payment-actions)**
 
 ```python Python
-photon.organizations.billing.list_organization_payment_actions(input: ListOrganizationPaymentActionsInput, *, options: RequestOptions | None = None) -> models.ListOrganizationPaymentActionsResponse
+photon.organizations.billing.list_organization_payment_actions(input: ListOrganizationPaymentActionsInput | ListOrganizationPaymentActionsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListOrganizationPaymentActionsResponse
 ```
 `GET /v1/organizations/{organizationId}/billing/payment-actions`
 
 **[Get organization billing account](/api-client/sdk/organizations/billing/get-organization-billing-account)**
 
 ```python Python
-photon.organizations.billing.get_organization_billing_account(input: GetOrganizationBillingAccountInput, *, options: RequestOptions | None = None) -> models.OrganizationBillingAccount
+photon.organizations.billing.get_organization_billing_account(input: GetOrganizationBillingAccountInput | GetOrganizationBillingAccountInputTypedDict, *, options: RequestOptions | None = None) -> models.OrganizationBillingAccount
 ```
 `GET /v1/organizations/{organizationId}/billing/account`
 
 **[Get organization billing email recipients](/api-client/sdk/organizations/billing/get-organization-billing-contact)**
 
 ```python Python
-photon.organizations.billing.get_organization_billing_contact(input: GetOrganizationBillingContactInput, *, options: RequestOptions | None = None) -> models.BillingContact
+photon.organizations.billing.get_organization_billing_contact(input: GetOrganizationBillingContactInput | GetOrganizationBillingContactInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingContact
 ```
 `GET /v1/organizations/{organizationId}/billing/contact`
 
 **[Get organization current billing period](/api-client/sdk/organizations/billing/get-organization-billing-current-period)**
 
 ```python Python
-photon.organizations.billing.get_organization_billing_current_period(input: GetOrganizationBillingCurrentPeriodInput, *, options: RequestOptions | None = None,) -> models.OrganizationBillingPeriod
+photon.organizations.billing.get_organization_billing_current_period(input: GetOrganizationBillingCurrentPeriodInput | GetOrganizationBillingCurrentPeriodInputTypedDict, *, options: RequestOptions | None = None) -> models.OrganizationBillingPeriod
 ```
 `GET /v1/organizations/{organizationId}/billing/current-period`
 
 **[Get organization billing details](/api-client/sdk/organizations/billing/get-organization-billing-details)**
 
 ```python Python
-photon.organizations.billing.get_organization_billing_details(input: GetOrganizationBillingDetailsInput, *, options: RequestOptions | None = None) -> models.BillingDetails
+photon.organizations.billing.get_organization_billing_details(input: GetOrganizationBillingDetailsInput | GetOrganizationBillingDetailsInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingDetails
 ```
 `GET /v1/organizations/{organizationId}/billing/details`
 
 **[Get organization billing operation](/api-client/sdk/organizations/billing/get-organization-billing-operation)**
 
 ```python Python
-photon.organizations.billing.get_organization_billing_operation(input: GetOrganizationBillingOperationInput, *, options: RequestOptions | None = None) -> models.BillingOperation
+photon.organizations.billing.get_organization_billing_operation(input: GetOrganizationBillingOperationInput | GetOrganizationBillingOperationInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingOperation
 ```
 `GET /v1/organizations/{organizationId}/billing/operations/{operationId}`
 
 **[Get organization credit](/api-client/sdk/organizations/billing/get-organization-credit)**
 
 ```python Python
-photon.organizations.billing.get_organization_credit(input: GetOrganizationCreditInput, *, options: RequestOptions | None = None) -> models.OrganizationBillingCredit
+photon.organizations.billing.get_organization_credit(input: GetOrganizationCreditInput | GetOrganizationCreditInputTypedDict, *, options: RequestOptions | None = None) -> models.OrganizationBillingCredit
 ```
 `GET /v1/organizations/{organizationId}/billing/credit`
 
 **[Get an organization invoice](/api-client/sdk/organizations/billing/get-organization-invoice)**
 
 ```python Python
-photon.organizations.billing.get_organization_invoice(input: GetOrganizationInvoiceInput, *, options: RequestOptions | None = None) -> models.BillingInvoice
+photon.organizations.billing.get_organization_invoice(input: GetOrganizationInvoiceInput | GetOrganizationInvoiceInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingInvoice
 ```
 `GET /v1/organizations/{organizationId}/billing/invoices/{invoiceId}`
 
 **[Get organization payment method](/api-client/sdk/organizations/billing/get-organization-payment-method)**
 
 ```python Python
-photon.organizations.billing.get_organization_payment_method(input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None) -> models.OrganizationBillingPaymentMethod
+photon.organizations.billing.get_organization_payment_method(input: GetOrganizationPaymentMethodInput | GetOrganizationPaymentMethodInputTypedDict, *, options: RequestOptions | None = None) -> models.OrganizationBillingPaymentMethod
 ```
 `GET /v1/organizations/{organizationId}/billing/payment-method`
 
 **[Get organization subscription](/api-client/sdk/organizations/billing/get-organization-subscription)**
 
 ```python Python
-photon.organizations.billing.get_organization_subscription(input: GetOrganizationSubscriptionInput, *, options: RequestOptions | None = None) -> models.BillingSubscription
+photon.organizations.billing.get_organization_subscription(input: GetOrganizationSubscriptionInput | GetOrganizationSubscriptionInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingSubscription
 ```
 `GET /v1/organizations/{organizationId}/billing/subscription`
 
 **[Create an invoice payment session](/api-client/sdk/organizations/billing/create-organization-invoice-payment-session)**
 
 ```python Python
-photon.organizations.billing.create_organization_invoice_payment_session(input: CreateOrganizationInvoicePaymentSessionInput, *, options: RequestOptions | None = None,) -> models.BillingHostedSession
+photon.organizations.billing.create_organization_invoice_payment_session(input: CreateOrganizationInvoicePaymentSessionInput | CreateOrganizationInvoicePaymentSessionInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingHostedSession
 ```
 `POST /v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions`
 
 **[Create payment method setup session](/api-client/sdk/organizations/billing/create-organization-payment-method-session)**
 
 ```python Python
-photon.organizations.billing.create_organization_payment_method_session(input: CreateOrganizationPaymentMethodSessionInput, *, options: RequestOptions | None = None,) -> models.BillingHostedSession
+photon.organizations.billing.create_organization_payment_method_session(input: CreateOrganizationPaymentMethodSessionInput | CreateOrganizationPaymentMethodSessionInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingHostedSession
 ```
 `POST /v1/organizations/{organizationId}/billing/payment-method/sessions`
 
 **[Preview an organization billing change](/api-client/sdk/organizations/billing/preview-organization-billing-change)**
 
 ```python Python
-photon.organizations.billing.preview_organization_billing_change(input: PreviewOrganizationBillingChangeInput, *, options: RequestOptions | None = None) -> models.BillingChangePreview
+photon.organizations.billing.preview_organization_billing_change(input: PreviewOrganizationBillingChangeInput | PreviewOrganizationBillingChangeInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingChangePreview
 ```
 `POST /v1/organizations/{organizationId}/billing/preview`
 
 **[Set organization billing email recipients](/api-client/sdk/organizations/billing/set-organization-billing-contact)**
 
 ```python Python
-photon.organizations.billing.set_organization_billing_contact(input: SetOrganizationBillingContactInput, *, options: RequestOptions | None = None) -> models.BillingContact
+photon.organizations.billing.set_organization_billing_contact(input: SetOrganizationBillingContactInput | SetOrganizationBillingContactInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingContact
 ```
 `PUT /v1/organizations/{organizationId}/billing/contact`
 
 **[Update organization billing details](/api-client/sdk/organizations/billing/update-organization-billing-details)**
 
 ```python Python
-photon.organizations.billing.update_organization_billing_details(input: UpdateOrganizationBillingDetailsInput, *, options: RequestOptions | None = None) -> models.BillingDetails
+photon.organizations.billing.update_organization_billing_details(input: UpdateOrganizationBillingDetailsInput | UpdateOrganizationBillingDetailsInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingDetails
 ```
 `PATCH /v1/organizations/{organizationId}/billing/details`
 
@@ -301,7 +301,7 @@ client.get_organization_billing_details(organization_id: String).await -> Result
 **[Get organization billing operation](/api-client/sdk/organizations/billing/get-organization-billing-operation)**
 
 ```rust Rust
-client.get_organization_billing_operation(organization_id: String, operation_id: String).await -> Result<ResponseValue<types::BillingOperation>, Error<GetOrganizationBillingOperationError>>
+client.get_organization_billing_operation(path: GetOrganizationBillingOperationPath).await -> Result<ResponseValue<types::BillingOperation>, Error<GetOrganizationBillingOperationError>>
 ```
 `GET /v1/organizations/{organizationId}/billing/operations/{operationId}`
 
@@ -315,7 +315,7 @@ client.get_organization_credit(organization_id: String).await -> Result<Response
 **[Get an organization invoice](/api-client/sdk/organizations/billing/get-organization-invoice)**
 
 ```rust Rust
-client.get_organization_invoice(organization_id: String, invoice_id: String).await -> Result<ResponseValue<types::BillingInvoice>, Error<GetOrganizationInvoiceError>>
+client.get_organization_invoice(path: GetOrganizationInvoicePath).await -> Result<ResponseValue<types::BillingInvoice>, Error<GetOrganizationInvoiceError>>
 ```
 `GET /v1/organizations/{organizationId}/billing/invoices/{invoiceId}`
 
@@ -336,7 +336,7 @@ client.get_organization_subscription(organization_id: String).await -> Result<Re
 **[Create an invoice payment session](/api-client/sdk/organizations/billing/create-organization-invoice-payment-session)**
 
 ```rust Rust
-client.create_organization_invoice_payment_session(organization_id: String, invoice_id: String, body: Option<&types::BillingInvoicePaymentSessionRequest>).await -> Result<ResponseValue<types::BillingHostedSession>, Error<CreateOrganizationInvoicePaymentSessionError>>
+client.create_organization_invoice_payment_session(path: CreateOrganizationInvoicePaymentSessionPath, body: Option<&types::BillingInvoicePaymentSessionRequest>).await -> Result<ResponseValue<types::BillingHostedSession>, Error<CreateOrganizationInvoicePaymentSessionError>>
 ```
 `POST /v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions`
 
@@ -922,6 +922,10 @@ True when a card is saved for the organization: its default payment method, or e
 
 <ResponseField name="paymentMethod" type={"BillingPaymentMethod | null"} required>
 Metadata for that card, or null.
+</ResponseField>
+
+<ResponseField name="sharedPaymentTokenOnFile" type={"boolean"} required>
+True when the payer has no card and pays with a shared payment token granted by a connected platform.
 </ResponseField>
 
 

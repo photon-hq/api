@@ -38,8 +38,9 @@ multipart framing and byte size; request Content-Length is calculated by Postman
 `npm run check:postman:source` in the public source tree validates requests and saved responses directly
 against the contract (`openapi/openapi.json`), before building any SDK. JSON bodies, string-valued
 URL-encoded form bodies, inline raw payloads and header examples are checked at
-their original schema locations, including references, formats, enums, nulls,
-unions, tuples and typed maps. Required headers must be enabled; an omitted
+their original schema locations, including references, known formats, enums, nulls,
+unions, tuples and typed maps. Unknown formats are annotations; constraints
+such as `pattern` still apply. Required headers must be enabled; an omitted
 Content-Length is checked using the inline payload's UTF-8 byte count because
 Postman calculates it. Optional query examples must remain disabled. A
 `{{$guid}}` header is validated as a fixed valid UUID, which is never saved.
@@ -134,7 +135,7 @@ exposure assessment, not proof that every possible input is safe. Tests
 exercise conversion with the Faker evaluator disabled.
 
 The other reported transitive issues are addressed with pinned patched
-`js-yaml`, `yaml`, `uuid` and `fast-uri`. `node tools/postman/check-audit.mjs`
+`js-yaml`, `yaml`, `uuid`, `fast-uri` and `semver`. `node tools/postman/check-audit.mjs`
 permits only this advisory for the inspected converter/Faker versions and fails
 on other advisories or audit errors. CI runs it on every pull request and push
 to main, after installing this directory's locked dependencies, and Dependabot

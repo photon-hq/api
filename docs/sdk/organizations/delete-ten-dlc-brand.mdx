@@ -16,12 +16,12 @@ photon.organizations.deleteTenDlcBrand(input: DeleteTenDlcBrandInput, options?: 
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.delete_ten_dlc_brand(input: DeleteTenDlcBrandInput, *, options: RequestOptions | None = None) -> None
+photon.organizations.delete_ten_dlc_brand(input: DeleteTenDlcBrandInput | DeleteTenDlcBrandInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.delete_ten_dlc_brand(brand_id: String, organization_id: String).await -> Result<ResponseValue<()>, Error<DeleteTenDlcBrandError>>
+client.delete_ten_dlc_brand(path: DeleteTenDlcBrandPath).await -> Result<ResponseValue<()>, Error<DeleteTenDlcBrandError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,7 +65,7 @@ photon.organizations.delete_ten_dlc_brand(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{DeleteTenDlcBrandPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -73,8 +73,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 client
     .delete_ten_dlc_brand(
-        "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
-        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        DeleteTenDlcBrandPath {
+            organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+            brand_id: "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
+        },
     )
     .await
     .map_err(|error| format!("{error:?}"))?;

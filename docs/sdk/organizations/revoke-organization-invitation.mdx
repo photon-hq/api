@@ -16,12 +16,12 @@ photon.organizations.revokeOrganizationInvitation(input: RevokeOrganizationInvit
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.revoke_organization_invitation(input: RevokeOrganizationInvitationInput, *, options: RequestOptions | None = None) -> models.RevokeOrganizationInvitationResponse
+photon.organizations.revoke_organization_invitation(input: RevokeOrganizationInvitationInput | RevokeOrganizationInvitationInputTypedDict, *, options: RequestOptions | None = None) -> models.RevokeOrganizationInvitationResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.revoke_organization_invitation(organization_id: String, invitation_id: String, params: Option<RevokeOrganizationInvitationParams>).await -> Result<ResponseValue<types::RevokeOrganizationInvitationResponse>, Error<RevokeOrganizationInvitationError>>
+client.revoke_organization_invitation(path: RevokeOrganizationInvitationPath, params: Option<RevokeOrganizationInvitationParams>).await -> Result<ResponseValue<types::RevokeOrganizationInvitationResponse>, Error<RevokeOrganizationInvitationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,14 +65,20 @@ result = photon.organizations.revoke_organization_invitation(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, RevokeOrganizationInvitationPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .revoke_organization_invitation("organizationId".to_owned(), "invitationId".to_owned(), None)
+    .revoke_organization_invitation(
+        RevokeOrganizationInvitationPath {
+            organization_id: "organizationId".to_owned(),
+            invitation_id: "invitationId".to_owned(),
+        },
+        None,
+    )
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();

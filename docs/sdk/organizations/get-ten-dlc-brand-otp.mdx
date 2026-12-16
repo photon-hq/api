@@ -16,12 +16,12 @@ photon.organizations.getTenDlcBrandOtp(input: GetTenDlcBrandOtpInput, options?: 
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.get_ten_dlc_brand_otp(input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
+photon.organizations.get_ten_dlc_brand_otp(input: GetTenDlcBrandOtpInput | GetTenDlcBrandOtpInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_ten_dlc_brand_otp(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<GetTenDlcBrandOtpError>>
+client.get_ten_dlc_brand_otp(path: GetTenDlcBrandOtpPath).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<GetTenDlcBrandOtpError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,7 +65,7 @@ result = photon.organizations.get_ten_dlc_brand_otp(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{GetTenDlcBrandOtpPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -73,8 +73,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .get_ten_dlc_brand_otp(
-        "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
-        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        GetTenDlcBrandOtpPath {
+            organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+            brand_id: "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
+        },
     )
     .await
     .map_err(|error| format!("{error:?}"))?

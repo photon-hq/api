@@ -17,7 +17,7 @@ include!("modules.generated.rs");
 
 pub use client::{DEFAULT_MAXIMUM_RETRY_AFTER, RequestOptions};
 pub use config_generated::DEFAULT_BASE_URL;
-pub use event_envelope::EventEnvelope;
+pub use event_envelope::{EventEnvelope, read_event_envelope};
 pub use event_errors::{EventDecodeError, EventStreamError, WebhookError};
 #[cfg(feature = "events")]
 pub use event_subscription::{EventDelivery, EventStreamItem};

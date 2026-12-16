@@ -40,28 +40,28 @@ photon.projects.platforms.imessage.assignments.release(input: ReleaseSharedLineA
 **[List shared line assignments](/api-client/sdk/projects/platforms/imessage/assignments/list)**
 
 ```python Python
-photon.projects.platforms.imessage.assignments.list(input: ListSharedLineAssignmentsInput, *, options: RequestOptions | None = None) -> models.SharedLineAssignmentPage
+photon.projects.platforms.imessage.assignments.list(input: ListSharedLineAssignmentsInput | ListSharedLineAssignmentsInputTypedDict, *, options: RequestOptions | None = None) -> models.SharedLineAssignmentPage
 ```
 `GET /v1/projects/{projectId}/platforms/imessage/assignments`
 
 **[Get shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/get)**
 
 ```python Python
-photon.projects.platforms.imessage.assignments.get(input: GetSharedLineAssignmentInput, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
+photon.projects.platforms.imessage.assignments.get(input: GetSharedLineAssignmentInput | GetSharedLineAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
 `GET /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
 **[Create shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/create)**
 
 ```python Python
-photon.projects.platforms.imessage.assignments.create(input: CreateSharedLineAssignmentInput, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
+photon.projects.platforms.imessage.assignments.create(input: CreateSharedLineAssignmentInput | CreateSharedLineAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
 `POST /v1/projects/{projectId}/platforms/imessage/assignments`
 
 **[Release shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/release)**
 
 ```python Python
-photon.projects.platforms.imessage.assignments.release(input: ReleaseSharedLineAssignmentInput, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
+photon.projects.platforms.imessage.assignments.release(input: ReleaseSharedLineAssignmentInput | ReleaseSharedLineAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
 `DELETE /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
@@ -77,7 +77,7 @@ client.list_shared_line_assignments(project_id: String, params: Option<ListShare
 **[Get shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/get)**
 
 ```rust Rust
-client.get_shared_line_assignment(assignment_id: String, project_id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<GetSharedLineAssignmentError>>
+client.get_shared_line_assignment(path: GetSharedLineAssignmentPath).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<GetSharedLineAssignmentError>>
 ```
 `GET /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 
@@ -91,7 +91,7 @@ client.create_shared_line_assignment(project_id: String, params: Option<CreateSh
 **[Release shared line assignment](/api-client/sdk/projects/platforms/imessage/assignments/release)**
 
 ```rust Rust
-client.release_shared_line_assignment(assignment_id: String, project_id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<ReleaseSharedLineAssignmentError>>
+client.release_shared_line_assignment(path: ReleaseSharedLineAssignmentPath).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<ReleaseSharedLineAssignmentError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/imessage/assignments/{assignmentId}`
 

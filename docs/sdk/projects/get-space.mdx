@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Get a Space: getSpace in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/spaces/{spaceId}`
+`GET /v1/projects/{projectId}/spaces/{spaceId}`
 
 Returns one stored Space by canonical Photon Space ID. A Space of a kind its platform does not support returns OPERATION_UNAVAILABLE.
 
@@ -16,12 +16,12 @@ photon.projects.getSpace(input: GetSpaceInput, options?: RequestOptions): Promis
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.get_space(input: GetSpaceInput, *, options: RequestOptions | None = None) -> models.PlatformSpace | None
+photon.projects.get_space(input: GetSpaceInput | GetSpaceInputTypedDict, *, options: RequestOptions | None = None) -> models.PlatformSpace | None
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_space(id: String, space_id: String, params: Option<GetSpaceParams>).await -> Result<ResponseValue<GetSpaceResponse>, Error<GetSpaceError>>
+client.get_space(path: GetSpacePath, params: Option<GetSpaceParams>).await -> Result<ResponseValue<GetSpaceResponse>, Error<GetSpaceError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.getSpace({
   path: {
-    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
     spaceId: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
   },
 });
@@ -56,7 +56,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.get_space(
     GetSpaceInput.model_validate({
         "path": {
-            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
             "spaceId": "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
         },
     })
@@ -65,7 +65,7 @@ result = photon.projects.get_space(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{GetSpacePath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -73,8 +73,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .get_space(
-        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
-        "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m".to_owned(),
+        GetSpacePath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            space_id: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m".to_owned(),
+        },
         None,
     )
     .await
@@ -94,7 +96,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.GetSpace(ctx, &photonapi.GetSpaceParams{
-	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 	SpaceID: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
 })
 if err != nil {
@@ -135,7 +137,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
+<ParamField path="projectId" type={"string"} required>
 ID of the Project that owns the Spaces.
 </ParamField>
 

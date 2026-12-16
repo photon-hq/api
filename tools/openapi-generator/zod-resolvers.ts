@@ -59,6 +59,19 @@ function isNever(schema: Json | undefined): boolean {
   return Object.keys(schema.not).length === 0 && Object.keys(schema).every((key) => key === "not" || ANNOTATIONS.has(key));
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** `{ properties: { <discriminator>: { not: { enum: [...] } } } }` and nothing else that shapes a value. */
+function isFallbackExclusion(node: Record<string, unknown>): boolean {
+  if (!isRecord(node.properties)) return false;
+  const members = Object.values(node.properties);
+  const shaping = Object.keys(node).filter((key) => !ANNOTATIONS.has(key) && !["type", "properties", "required"].includes(key));
+  return members.length === 1 && shaping.length === 0
+    && isRecord(members[0]) && isRecord(members[0].not) && Array.isArray(members[0].not.enum);
+}
+
 /** Keywords that only restrict values; the SDK leaves them to the service. */
 const VALIDATION_KEYWORDS = [
   "pattern", "minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
@@ -88,6 +101,29 @@ function prepareSchema(schema: unknown): void {
   }
   // `format` is an annotation, except `binary`, which types a body as a Blob.
   if (node.format !== "binary") delete node.format;
+  // An object that declares no members (`properties: {}`), such as a
+  // platform's details that carry nothing yet, is a record, not a map: it is
+  // closed, so reading a member that a newer date removed fails to compile.
+  // The event contracts relax `additionalProperties` to true, so only the
+  // empty `properties` tells it apart from a map.
+  const extra = node.additionalProperties;
+  const untyped = extra === undefined || extra === true || extra === false
+    || (typeof extra === "object" && extra !== null && Object.keys(extra).length === 0);
+  if (isRecord(node.properties) && Object.keys(node.properties).length === 0 && untyped && !node.patternProperties) {
+    node.additionalProperties = false;
+  }
+  // The part of an open union's fallback member that excludes the known
+  // discriminator values (`allOf: [<fallback>, { properties: { type: { not:
+  // { enum: [...] } } } }]`, as the event contracts write it). 0.99.0 drops
+  // `not`, so the part would only add a closed object. It is an open one
+  // instead: the fallback's discriminator is any other string, so checking a
+  // known value does not narrow the fallback away, and the known variant's
+  // members must stay readable after the check (`unknown` through the
+  // fallback). A member that none of the variants declares still fails.
+  if (isFallbackExclusion(node)) {
+    for (const key of Object.keys(node)) if (!ANNOTATIONS.has(key)) delete node[key];
+    Object.assign(node, { type: "object", additionalProperties: true });
+  }
   for (const key of SCHEMA_MAPS) {
     const map = node[key];
     if (typeof map === "object" && map !== null) Object.values(map).forEach(prepareSchema);
@@ -224,23 +260,37 @@ export const typeResolvers: Plugins.HeyApiTypeScript.Resolvers = {
     if (!isOpenPrefix(ctx.schema as never)) return undefined;
     return ctx.$.type("Array").generic(ctx.$.type("unknown"));
   },
-  // A closed object without properties: 0.99.0 types it `{ [key: string]: never }`,
-  // which a response that gained members could not satisfy.
   object(ctx) {
-    const schema = ctx.schema as { properties?: Record<string, object>; additionalProperties?: { type?: string } | false };
+    const schema = ctx.schema as {
+      properties?: Record<string, object>; patternProperties?: object; additionalProperties?: { type?: string } | false;
+    };
     const extra = schema.additionalProperties;
+    const declared = Object.keys(schema.properties ?? {}).length > 0;
+    // A closed object without properties (a record that declares no members
+    // yet) is `object`: 0.99.0 types it `{ [key: string]: never }`, which a
+    // response that gained members could not satisfy and where reading a
+    // removed member would still compile.
     const closed = extra === false || (typeof extra === "object" && extra?.type === "never");
-    if (closed && !Object.keys(schema.properties ?? {}).length) {
-      return ctx.$.type("Record").generic(ctx.$.type("string")).generic(ctx.$.type("unknown"));
+    if (closed && !declared) {
+      if (schema.patternProperties) return ctx.$.type("Record").generic(ctx.$.type("string")).generic(ctx.$.type("unknown"));
+      return ctx.$.type("object");
     }
+    // An object that declares properties lists only those: `additionalProperties`
+    // true or `{}` beside them says that the object may gain members, which a
+    // client ignores (ADS-0013), not what they are. 0.99.0 types it
+    // `[key: string]: unknown`, so reading a renamed or removed member would
+    // still compile. The Zod schema keeps such members at runtime. A map (no
+    // declared properties) and a typed catchall keep their index signature.
+    const open = declared && !schema.patternProperties && typeof extra === "object" && extra?.type === "unknown";
     // A member that must be absent (`{ not: {} }`) is `never`; 0.99.0's parser
     // drops `not` and types it `unknown`. Zod does not check it (`absent`).
     const source = sourceSchema(ctx as never)?.properties as Record<string, Json> | undefined;
     const absent = Object.keys(schema.properties ?? {}).filter((key) => isNever(source?.[key]));
-    if (!absent.length) return undefined;
+    if (!absent.length && !open) return undefined;
     const properties = { ...schema.properties };
     for (const key of absent) properties[key] = { ...properties[key], type: "never" };
-    return ctx.nodes.base({ ...ctx, schema: { ...ctx.schema, properties } as never });
+    const { additionalProperties: _extra, ...rest } = ctx.schema as Record<string, unknown>;
+    return ctx.nodes.base({ ...ctx, schema: { ...(open ? rest : ctx.schema), properties } as never });
   },
 };
 
@@ -273,13 +323,20 @@ export const zodResolvers: Plugins.Zod.Resolvers = {
     return $(helper).call(members[index], ...members.filter((_, position) => position !== index));
   },
   // Objects keep members the SDK does not know, whatever additionalProperties
-  // says (a response may gain fields). A typed catchall keeps its type.
+  // says (a response may gain fields). An object that declares properties is
+  // `knownObject` (packages/typescript/src/validation.ts): its type lists
+  // only those, as in the types. A record without members is `emptyObject()`,
+  // typed `object`. A map is `z.looseObject`, and a typed catchall keeps its
+  // type.
   object(ctx) {
     const { $, schema, symbols } = ctx;
     const shape = ctx.nodes.shape(ctx);
     const extra = schema.additionalProperties;
-    if (!extra || extra.type === "never" || (extra.type === "unknown" && Object.keys(extra).length === 1)) {
-      return $(symbols.z).attr("looseObject").call(shape);
+    if (!extra || extra.type === "never" || extra.type === "unknown") {
+      const declared = Object.keys(schema.properties ?? {}).length > 0 && !schema.patternProperties;
+      if (!declared && !schema.patternProperties && (extra === false || (extra && extra.type === "never"))) return $(ctx.plugin.symbolOnce("emptyObject", { external: validationModule })).call();
+      if (!declared) return $(symbols.z).attr("looseObject").call(shape);
+      return $(ctx.plugin.symbolOnce("knownObject", { external: validationModule })).call(shape);
     }
     // 0.99.0's additionalProperties node only visits catchalls on dictionaries.
     const { properties: _properties, ...dictionary } = schema;

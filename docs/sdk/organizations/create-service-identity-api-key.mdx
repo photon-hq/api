@@ -16,12 +16,12 @@ photon.organizations.createServiceIdentityApiKey(input: CreateServiceIdentityApi
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.create_service_identity_api_key(input: CreateServiceIdentityApiKeyInput, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityApiKeyResponse | models.CreateServiceIdentityApiKeyCreatedResponse )
+photon.organizations.create_service_identity_api_key(input: CreateServiceIdentityApiKeyInput | CreateServiceIdentityApiKeyInputTypedDict, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityApiKeyResponse | models.CreateServiceIdentityApiKeyCreatedResponse )
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_service_identity_api_key(organization_id: String, service_identity_id: String, params: Option<CreateServiceIdentityApiKeyParams>, body: &types::CreateServiceIdentityApiKeyRequest).await -> Result<ResponseValue<CreateServiceIdentityApiKeyResponse>, Error<CreateServiceIdentityApiKeyError>>
+client.create_service_identity_api_key(path: CreateServiceIdentityApiKeyPath, params: Option<CreateServiceIdentityApiKeyParams>, body: &types::CreateServiceIdentityApiKeyRequest).await -> Result<ResponseValue<CreateServiceIdentityApiKeyResponse>, Error<CreateServiceIdentityApiKeyError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -73,7 +73,7 @@ result = photon.organizations.create_service_identity_api_key(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{CreateServiceIdentityApiKeyPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -81,8 +81,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_service_identity_api_key(
-        "organizationId".to_owned(),
-        "serviceIdentityId".to_owned(),
+        CreateServiceIdentityApiKeyPath {
+            organization_id: "organizationId".to_owned(),
+            service_identity_id: "serviceIdentityId".to_owned(),
+        },
         None,
         &serde_json::from_value(serde_json::json!({
             "expectedIdentityVersion": "9",

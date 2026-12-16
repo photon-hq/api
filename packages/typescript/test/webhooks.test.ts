@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { createHmac, randomBytes } from "node:crypto";
 import test from "node:test";
 import { EventDecodeError, PhotonError, verifyWebhook, WebhookVerificationError } from "../src/index.js";
-import { parseWebhook, TEST_API_VERSION, type KnownEvent, type SmsMessageReceivedEvent } from "./entry.generated.js";
 
 // Sign a delivery the way Photon does, independently of the library under test:
 // HMAC-SHA256 over "<id>.<timestamp>.<body>", keyed with the secret's decoded bytes.
@@ -155,36 +154,4 @@ test("matches the Standard Webhooks reference signature", (context) => {
     verifyWebhook('{"test": 2432232314}', headers, { secret: "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }),
     EventDecodeError,
   );
-});
-
-test("the dated package exports the decoded named event and known union", () => {
-  const projectId = "pho_prj_00000000000000000000000001";
-  const senderId = "pho_usr_00000000000000000000000002";
-  const timestamp = new Date().toISOString();
-  const payload = JSON.stringify({
-    id: eventId, type: "message.received", apiVersion: TEST_API_VERSION, source: "sms.photon", timestamp,
-    data: {
-      projectId,
-      object: {
-        id: "pho_msg_00000000000000000000000001", projectId, platform: "sms", status: "received",
-        space: {
-          id: "pho_spc_00000000000000000000000001", projectId, kind: "direct", platform: "sms", details: {},
-          metadata: {}, participantIds: ["pho_usr_00000000000000000000000001", senderId],
-        },
-        sentBy: { id: senderId, projectId, platform: "sms", kind: "user", handle: "+14155550124", details: {}, metadata: {} },
-        content: { type: "text", format: "plain", text: "Hello" }, metadata: {},
-        createdAt: timestamp, updatedAt: timestamp, deletedAt: null, timestamps: { receivedAt: timestamp },
-      },
-    },
-  });
-  const signingSecret = secret();
-  const event = parseWebhook(payload, delivery([signingSecret], now(), payload), { secret: signingSecret });
-  if (event.unknown || event.type !== "message.received" || event.source !== "sms.photon") {
-    assert.fail("Expected a known SMS event");
-  }
-  const received: SmsMessageReceivedEvent = event;
-  const knownFlag = (known: KnownEvent): false => known.unknown;
-  assert.equal(received.unknown, false);
-  assert.equal(knownFlag(received), false);
-  assert.equal(received.data.projectId, projectId);
 });

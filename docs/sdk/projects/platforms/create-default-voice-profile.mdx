@@ -1,12 +1,12 @@
 ---
 title: "Create default Voice profile"
-icon: pencil
+icon: arrow-up-right
 description: "Create default Voice profile: createDefaultVoiceProfile in the TypeScript, Python, Rust and Go clients."
 ---
 
-`PUT /v1/projects/{projectId}/platforms/voice/profiles/default`
+`POST /v1/projects/{projectId}/platforms/voice/profiles/default`
 
-Creates the project default Voice profile when absent. An identical replay returns the existing default without changing its version; a different existing default conflicts. Direction configuration is managed separately. Requires platforms:write bound to the path project.
+Creates the project default Voice profile when absent. Repeating the request without a key returns the existing default with 200 when its protocol and mediaEncryption match, without changing its version; a different existing default answers 409 VOICE_DEFAULT_PROFILE_EXISTS. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the default with 200, and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Direction configuration is managed separately. Requires platforms:write bound to the path project.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,12 +16,12 @@ photon.projects.platforms.createDefaultVoiceProfile(input: CreateDefaultVoicePro
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.create_default_voice_profile(input: CreateDefaultVoiceProfileInput, *, options: RequestOptions | None = None) -> models.VoiceProfile
+photon.projects.platforms.create_default_voice_profile(input: CreateDefaultVoiceProfileInput | CreateDefaultVoiceProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfile
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_default_voice_profile(project_id: String, body: &types::CreateDefaultVoiceProfileRequest).await -> Result<ResponseValue<CreateDefaultVoiceProfileResponse>, Error<CreateDefaultVoiceProfileError>>
+client.create_default_voice_profile(project_id: String, params: Option<CreateDefaultVoiceProfileParams>, body: &types::CreateDefaultVoiceProfileRequest).await -> Result<ResponseValue<CreateDefaultVoiceProfileResponse>, Error<CreateDefaultVoiceProfileError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -78,6 +78,7 @@ let client = PhotonClientBuilder::new()
 let result = client
     .create_default_voice_profile(
         "projectId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "protocol": "sip",
         }))?,
@@ -164,6 +165,10 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
 <ParamField path="projectId" type={"string"} required>
 The project's ID, `pho_prj_…`.
 </ParamField>
@@ -182,9 +187,9 @@ The signaling protocol. Only `sip` is supported.
 
 ## Returns
 
-**`200`** The identically replayed default Voice profile. VoiceProfile
+**`200`** The existing default Voice profile, for a repeated request or a retry with the same Idempotency-Key. VoiceProfile
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="configuration" type={"VoiceProfileConfiguration"} required>
 
@@ -232,7 +237,7 @@ Headers: `Photon-Version`. The raw response carries these headers; see [Raw resp
 
 **`201`** The created default Voice profile. VoiceProfile
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="configuration" type={"VoiceProfileConfiguration"} required>
 

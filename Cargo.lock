@@ -1068,7 +1068,7 @@ dependencies = [
 
 [[package]]
 name = "photonhq-api"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "bytes",
  "futures-util",
@@ -1649,7 +1649,7 @@ dependencies = [
 [[package]]
 name = "spargen"
 version = "0.2.2"
-source = "git+https://github.com/photon-hq/spargen.git?rev=01bb8c5a5d773806929443b8a11269a5ba13975e#01bb8c5a5d773806929443b8a11269a5ba13975e"
+source = "git+https://github.com/photon-hq/spargen.git?rev=2d2ca1a8b243d70aed3bb8a13527cd7907d0086b#2d2ca1a8b243d70aed3bb8a13527cd7907d0086b"
 dependencies = [
  "camino",
  "indexmap",

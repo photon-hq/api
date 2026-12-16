@@ -20,7 +20,7 @@ export type {
   RetryContext,
   RetryOptions,
 } from "./transport.js";
-export type { EventEnvelope } from "./event-envelope.js";
+export { readEventEnvelope, type EventEnvelope } from "./event-envelope.js";
 export { EventDecodeError, EventStreamError } from "./event-errors.js";
 export type { EventDelivery, EventStreamItem } from "./event-subscription.js";
 export {

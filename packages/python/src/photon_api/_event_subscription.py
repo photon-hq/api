@@ -1,13 +1,13 @@
 import asyncio
 from collections import deque
-from collections.abc import AsyncGenerator, Callable
+from collections.abc import AsyncGenerator, Callable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass
 from enum import Enum, auto
 from typing import TYPE_CHECKING, Generic, TypeAlias, TypeGuard, TypeVar
 from urllib.parse import quote, urlsplit, urlunsplit
 
-from ._event_envelope import EventEnvelope, read_envelope
+from ._event_envelope import EventEnvelope, read_event_envelope
 from ._event_errors import (
     ConnectFailed,
     Disconnected,
@@ -196,7 +196,7 @@ async def _run(
             fail(_rejection(raw, version))
 
     @client.on("delivery")
-    def delivery(*args: object) -> None:
+    def delivery(*args: Mapping[str, object] | str | bytes) -> None:
         if isinstance(state, _Failed):
             return
         if state is not _Phase.STREAMING:
@@ -205,13 +205,15 @@ async def _run(
         if len(events) >= options.queue_limit:
             fail(EventStreamError(QueueFull(), "Event receive queue is full"))
             return
-        metadata = args[1] if len(args) >= 2 else None
-        seq = metadata.get("seq") if isinstance(metadata, dict) else None
-        if not _is_safe_int(seq, minimum=1):
+        if (
+            len(args) < 2
+            or not isinstance(args[1], dict)
+            or not _is_safe_int(seq := args[1].get("seq"), minimum=1)
+        ):
             fail(EventStreamError(Protocol(), "Expected a positive delivery sequence"))
             return
         try:
-            events.append(Delivery(parse(read_envelope(args[0])), seq))
+            events.append(Delivery(parse(read_event_envelope(args[0])), seq))
         except EventDecodeError as error:
             events.append(Undecodable(seq, error))
         except Exception:

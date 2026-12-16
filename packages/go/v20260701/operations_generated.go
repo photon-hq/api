@@ -848,8 +848,8 @@ type UpdateOrganizationBillingDetailsParams struct {
 type AddSpaceParticipantParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// SpaceID is the path parameter spaceId.
 	SpaceID string
 	// ActorID is the query parameter actorId.
@@ -860,8 +860,8 @@ type AddSpaceParticipantParams struct {
 
 // CountMessagesParams holds the parameters of CountMessages.
 type CountMessagesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// CreatedBefore is the query parameter createdBefore.
 	CreatedBefore *string
 	// CreatedSince is the query parameter createdSince.
@@ -892,8 +892,8 @@ type CountMessagesParams struct {
 
 // CountSpacesParams holds the parameters of CountSpaces.
 type CountSpacesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// MessageCreatedBefore is the query parameter messageCreatedBefore.
 	MessageCreatedBefore *string
 	// MessageCreatedSince is the query parameter messageCreatedSince.
@@ -922,8 +922,8 @@ type CountSpacesParams struct {
 
 // CountUsersParams holds the parameters of CountUsers.
 type CountUsersParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// MessageCreatedBefore is the query parameter messageCreatedBefore.
 	MessageCreatedBefore *string
 	// MessageCreatedSince is the query parameter messageCreatedSince.
@@ -946,12 +946,22 @@ type CountUsersParams struct {
 	UpdatedSince *string
 }
 
+// CreateDeveloperOtelExportDestinationParams holds the parameters of CreateDeveloperOtelExportDestination.
+type CreateDeveloperOtelExportDestinationParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// Body is the request body.
+	Body CreateDeveloperOtelExportDestinationRequest
+}
+
 // CreateOrGetSpaceParams holds the parameters of CreateOrGetSpace.
 type CreateOrGetSpaceParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// ActorID is the query parameter actorId.
 	ActorID *string
 	// Body is the request body.
@@ -960,8 +970,8 @@ type CreateOrGetSpaceParams struct {
 
 // CreateOrGetUserParams holds the parameters of CreateOrGetUser.
 type CreateOrGetUserParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body CreateOrGetUserRequest
 }
@@ -986,12 +996,20 @@ type CreateWebhookDestinationParams struct {
 	Body CreateWebhookDestinationRequest
 }
 
+// DeleteDeveloperOtelExportDestinationParams holds the parameters of DeleteDeveloperOtelExportDestination.
+type DeleteDeveloperOtelExportDestinationParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// ExportDestinationID is the path parameter exportDestinationId.
+	ExportDestinationID string
+}
+
 // DeleteMessageParams holds the parameters of DeleteMessage.
 type DeleteMessageParams struct {
-	// ID is the path parameter id.
-	ID string
 	// MessageID is the path parameter messageId.
 	MessageID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // DeleteProjectParams holds the parameters of Delete.
@@ -1012,16 +1030,24 @@ type DeleteWebhookDestinationParams struct {
 type DownloadAttachmentParams struct {
 	// AttachmentID is the path parameter attachmentId.
 	AttachmentID string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // GetAttachmentParams holds the parameters of GetAttachment.
 type GetAttachmentParams struct {
 	// AttachmentID is the path parameter attachmentId.
 	AttachmentID string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
+// GetDeveloperOtelExportDestinationParams holds the parameters of GetDeveloperOtelExportDestination.
+type GetDeveloperOtelExportDestinationParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// ExportDestinationID is the path parameter exportDestinationId.
+	ExportDestinationID string
 }
 
 // GetDeveloperOtelQuerySchemaParams holds the parameters of GetDeveloperOtelQuerySchema.
@@ -1046,10 +1072,10 @@ type GetEventQuerySchemaParams struct {
 
 // GetMessageParams holds the parameters of GetMessage.
 type GetMessageParams struct {
-	// ID is the path parameter id.
-	ID string
 	// MessageID is the path parameter messageId.
 	MessageID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// IfNoneMatch is the header parameter if-none-match.
 	IfNoneMatch *string
 }
@@ -1070,8 +1096,8 @@ type GetProjectApiKeyParams struct {
 
 // GetSpaceParams holds the parameters of GetSpace.
 type GetSpaceParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// SpaceID is the path parameter spaceId.
 	SpaceID string
 	// IfNoneMatch is the header parameter if-none-match.
@@ -1080,8 +1106,8 @@ type GetSpaceParams struct {
 
 // GetSpaceParticipantParams holds the parameters of GetSpaceParticipant.
 type GetSpaceParticipantParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// SpaceID is the path parameter spaceId.
 	SpaceID string
 	// UserID is the path parameter userId.
@@ -1092,12 +1118,32 @@ type GetSpaceParticipantParams struct {
 
 // GetUserParams holds the parameters of GetUser.
 type GetUserParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// UserID is the path parameter userId.
 	UserID string
 	// IfNoneMatch is the header parameter if-none-match.
 	IfNoneMatch *string
+}
+
+// GetUserLocationParams holds the parameters of GetUserLocation.
+type GetUserLocationParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// UserID is the path parameter userId.
+	UserID string
+	// ActorID is the query parameter actorId.
+	ActorID string
+}
+
+// GetUserNotificationStatusParams holds the parameters of GetUserNotificationStatus.
+type GetUserNotificationStatusParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// UserID is the path parameter userId.
+	UserID string
+	// ActorID is the query parameter actorId.
+	ActorID string
 }
 
 // GetWebhookDestinationParams holds the parameters of GetWebhookDestination.
@@ -1120,8 +1166,8 @@ type GetWebhookEventSchemaParams struct {
 
 // ListAttachmentsParams holds the parameters of ListAttachments.
 type ListAttachmentsParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// CreatedBefore is the query parameter createdBefore.
 	CreatedBefore *string
 	// CreatedSince is the query parameter createdSince.
@@ -1138,6 +1184,12 @@ type ListAttachmentsParams struct {
 	UpdatedBefore *string
 	// UpdatedSince is the query parameter updatedSince.
 	UpdatedSince *string
+}
+
+// ListDeveloperOtelExportDestinationsParams holds the parameters of ListDeveloperOtelExportDestinations.
+type ListDeveloperOtelExportDestinationsParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // ListDeveloperOtelLogsParams holds the parameters of ListDeveloperOtelLogs.
@@ -1198,8 +1250,8 @@ type ListDeveloperTracesParams struct {
 
 // ListMessagesParams holds the parameters of ListMessages.
 type ListMessagesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// CreatedBefore is the query parameter createdBefore.
 	CreatedBefore *string
 	// CreatedSince is the query parameter createdSince.
@@ -1238,10 +1290,20 @@ type ListProjectApiKeysParams struct {
 	ProjectID string
 }
 
+// ListSpaceLocationsParams holds the parameters of ListSpaceLocations.
+type ListSpaceLocationsParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// SpaceID is the path parameter spaceId.
+	SpaceID string
+	// ActorID is the query parameter actorId.
+	ActorID *string
+}
+
 // ListSpacesParams holds the parameters of ListSpaces.
 type ListSpacesParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// MessageCreatedBefore is the query parameter messageCreatedBefore.
 	MessageCreatedBefore *string
 	// MessageCreatedSince is the query parameter messageCreatedSince.
@@ -1278,8 +1340,8 @@ type ListSpacesParams struct {
 
 // ListUsersParams holds the parameters of ListUsers.
 type ListUsersParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// MessageCreatedBefore is the query parameter messageCreatedBefore.
 	MessageCreatedBefore *string
 	// MessageCreatedSince is the query parameter messageCreatedSince.
@@ -1344,12 +1406,30 @@ type ListWebhookEventTypesParams struct {
 type MarkSpaceReadParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// SpaceID is the path parameter spaceId.
 	SpaceID string
 	// ActorID is the query parameter actorId.
 	ActorID *string
+}
+
+// NotifyMessageParams holds the parameters of NotifyMessage.
+type NotifyMessageParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// MessageID is the path parameter messageId.
+	MessageID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
+// PingWebhookDestinationParams holds the parameters of PingWebhookDestination.
+type PingWebhookDestinationParams struct {
+	// DestinationID is the path parameter destinationId.
+	DestinationID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // QueryDeveloperOtelParams holds the parameters of QueryDeveloperOtel.
@@ -1370,8 +1450,8 @@ type QueryEventsParams struct {
 
 // RemoveSpaceParticipantParams holds the parameters of RemoveSpaceParticipant.
 type RemoveSpaceParticipantParams struct {
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// SpaceID is the path parameter spaceId.
 	SpaceID string
 	// UserID is the path parameter userId.
@@ -1414,10 +1494,42 @@ type RotateWebhookSigningSecretParams struct {
 type SendMessageParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body SendMessageRequest
+}
+
+// TestDeveloperOtelExportDestinationParams holds the parameters of TestDeveloperOtelExportDestination.
+type TestDeveloperOtelExportDestinationParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// ExportDestinationID is the path parameter exportDestinationId.
+	ExportDestinationID string
+}
+
+// UpdateDeveloperOtelExportDestinationParams holds the parameters of UpdateDeveloperOtelExportDestination.
+type UpdateDeveloperOtelExportDestinationParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// ExportDestinationID is the path parameter exportDestinationId.
+	ExportDestinationID string
+	// IfMatch is the header parameter If-Match.
+	IfMatch *string
+	// Body is the request body.
+	Body UpdateDeveloperOtelExportDestinationRequest
+}
+
+// UpdateMessageParams holds the parameters of UpdateMessage.
+type UpdateMessageParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// MessageID is the path parameter messageId.
+	MessageID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// Body is the request body.
+	Body UpdateMessageRequest
 }
 
 // UpdateProjectParams holds the parameters of Update.
@@ -1442,8 +1554,8 @@ type UpdateProjectApiKeyParams struct {
 type UpdateSpaceParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// SpaceID is the path parameter spaceId.
 	SpaceID string
 	// ActorID is the query parameter actorId.
@@ -1466,8 +1578,8 @@ type UpdateWebhookDestinationParams struct {
 type UploadAttachmentParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
 	IdempotencyKey string
-	// ID is the path parameter id.
-	ID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 	// Body is the request body.
 	Body *photonapi.UploadFile
 	// Metadata is JSON the API stores with the file. Nil or empty sends none.
@@ -1570,10 +1682,22 @@ type CountResourceFilteredVerificationCodesParams struct {
 
 // CreateDefaultVoiceProfileParams holds the parameters of CreateDefaultVoiceProfile.
 type CreateDefaultVoiceProfileParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 	// Body is the request body.
 	Body CreateDefaultVoiceProfileRequest
+}
+
+// CreateEmailInboxParams holds the parameters of CreateEmailInbox.
+type CreateEmailInboxParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// Body is the request body.
+	Body CreateEmailInboxRequest
 }
 
 // CreateVoiceProfileParams holds the parameters of CreateVoiceProfile.
@@ -1602,6 +1726,14 @@ type CreateWhatsappVoipSenderParams struct {
 	ProjectID string
 	// Body is the request body.
 	Body CreateWhatsappVoipSenderRequest
+}
+
+// DeleteEmailInboxParams holds the parameters of DeleteEmailInbox.
+type DeleteEmailInboxParams struct {
+	// InboxID is the path parameter inboxId.
+	InboxID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
 }
 
 // DeleteVoiceProfileParams holds the parameters of DeleteVoiceProfile.
@@ -1656,6 +1788,28 @@ type GetEmailDeliveryMetricsParams struct {
 	Period *EmailDeliveryMetricsPeriodParameter
 }
 
+// GetEmailInboxParams holds the parameters of GetEmailInbox.
+type GetEmailInboxParams struct {
+	// InboxID is the path parameter inboxId.
+	InboxID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
+// GetEmailInboxOperationParams holds the parameters of GetEmailInboxOperation.
+type GetEmailInboxOperationParams struct {
+	// OperationID is the path parameter operationId.
+	OperationID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
+// GetEmailReputationParams holds the parameters of GetEmailReputation.
+type GetEmailReputationParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
 // GetEmailSendingPoliciesParams holds the parameters of GetEmailSendingPolicies.
 type GetEmailSendingPoliciesParams struct {
 	// ProjectID is the path parameter projectId.
@@ -1672,6 +1826,12 @@ type GetImessageProfileSharingParams struct {
 type GetOperationParams struct {
 	// OperationID is the path parameter operationId.
 	OperationID string
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
+// GetProjectEmailPlatformParams holds the parameters of GetProjectEmailPlatform.
+type GetProjectEmailPlatformParams struct {
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 }
@@ -1936,16 +2096,6 @@ type ReleaseWhatsappSharedLineAssignmentParams struct {
 	AssignmentID string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
-}
-
-// ReplaceVoiceProfileInboundParams holds the parameters of ReplaceVoiceProfileInbound.
-type ReplaceVoiceProfileInboundParams struct {
-	// ProfileID is the path parameter profileId.
-	ProfileID string
-	// ProjectID is the path parameter projectId.
-	ProjectID string
-	// Body is the request body.
-	Body ReplaceVoiceProfileInboundRequest
 }
 
 // RotateVoiceProfileOutboundCredentialParams holds the parameters of RotateVoiceProfileOutboundCredential.
@@ -2283,13 +2433,13 @@ type GetEventTypeSchemaParams struct {
 	// EventType is the path parameter eventType.
 	EventType string
 	// APIVersion is the query parameter apiVersion.
-	APIVersion *string
+	APIVersion string
 }
 
 // ListEventTypesParams holds the parameters of ListEventTypes.
 type ListEventTypesParams struct {
 	// APIVersion is the query parameter apiVersion.
-	APIVersion *string
+	APIVersion string
 }
 
 // Client calls the Photon API at APIVersion. Build one with NewClient.
@@ -3852,10 +4002,10 @@ func (s *ProjectsService) AddSpaceParticipant(ctx context.Context, params *AddSp
 	if params == nil {
 		params = &AddSpaceParticipantParams{}
 	}
-	spec := transport.NewRequestSpec("addSpaceParticipant", "POST", "/v1/projects/{id}/spaces/{spaceId}/participants")
+	spec := transport.NewRequestSpec("addSpaceParticipant", "POST", "/v1/projects/{projectId}/spaces/{spaceId}/participants")
 	spec.Idempotent = true
 	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetPath("spaceId", params.SpaceID)
 	spec.AddQuery("actorId", params.ActorID)
 	spec.SetJSON(params.Body)
@@ -3869,9 +4019,9 @@ func (s *ProjectsService) CountMessages(ctx context.Context, params *CountMessag
 	if params == nil {
 		params = &CountMessagesParams{}
 	}
-	spec := transport.NewRequestSpec("countMessages", "GET", "/v1/projects/{id}/messages/count")
+	spec := transport.NewRequestSpec("countMessages", "GET", "/v1/projects/{projectId}/messages/count")
 	spec.Safe = true
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.AddQuery("createdBefore", params.CreatedBefore)
 	spec.AddQuery("createdSince", params.CreatedSince)
 	spec.AddQuery("direction", params.Direction)
@@ -3899,9 +4049,9 @@ func (s *ProjectsService) CountSpaces(ctx context.Context, params *CountSpacesPa
 	if params == nil {
 		params = &CountSpacesParams{}
 	}
-	spec := transport.NewRequestSpec("countSpaces", "GET", "/v1/projects/{id}/spaces/count")
+	spec := transport.NewRequestSpec("countSpaces", "GET", "/v1/projects/{projectId}/spaces/count")
 	spec.Safe = true
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.AddQuery("messageCreatedBefore", params.MessageCreatedBefore)
 	spec.AddQuery("messageCreatedSince", params.MessageCreatedSince)
 	spec.AddQuery("messageDirection", params.MessageDirection)
@@ -3928,9 +4078,9 @@ func (s *ProjectsService) CountUsers(ctx context.Context, params *CountUsersPara
 	if params == nil {
 		params = &CountUsersParams{}
 	}
-	spec := transport.NewRequestSpec("countUsers", "GET", "/v1/projects/{id}/users/count")
+	spec := transport.NewRequestSpec("countUsers", "GET", "/v1/projects/{projectId}/users/count")
 	spec.Safe = true
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.AddQuery("messageCreatedBefore", params.MessageCreatedBefore)
 	spec.AddQuery("messageCreatedSince", params.MessageCreatedSince)
 	spec.AddQuery("messageDirection", params.MessageDirection)
@@ -3948,17 +4098,36 @@ func (s *ProjectsService) CountUsers(ctx context.Context, params *CountUsersPara
 	return &out, nil
 }
 
+// Create trace export destination
+//
+// Creates a trace export destination for the project, up to 5 destinations per project with unique names. Supplied headers are write-only and encrypted at rest; responses return only sorted lowercase header names. Supply an optional Idempotency-Key to retry the same request in this project. The original result is retained for 24 hours from completion, without extending the window on replay.
+func (s *ProjectsService) CreateDeveloperOtelExportDestination(ctx context.Context, params *CreateDeveloperOtelExportDestinationParams, opts ...photonapi.RequestOption) (*DeveloperOtelExportDestination, error) {
+	if params == nil {
+		params = &CreateDeveloperOtelExportDestinationParams{}
+	}
+	spec := transport.NewRequestSpec("createDeveloperOtelExportDestination", "POST", "/v1/projects/{projectId}/developer/otel/export-destinations")
+	spec.Idempotent = true
+	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetJSON(params.Body)
+	var out DeveloperOtelExportDestination
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Create or get a Space
 //
-// Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
+// Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, explicit actorId (when provided), and initial group name (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. Optional name applies only when creating a new group Space on platforms that declare creation-time naming; direct Spaces and platforms without creation-time naming reject name with OPERATION_UNAVAILABLE. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
 func (s *ProjectsService) CreateOrGetSpace(ctx context.Context, params *CreateOrGetSpaceParams, opts ...photonapi.RequestOption) (*photonapi.Union, error) {
 	if params == nil {
 		params = &CreateOrGetSpaceParams{}
 	}
-	spec := transport.NewRequestSpec("createOrGetSpace", "POST", "/v1/projects/{id}/spaces")
+	spec := transport.NewRequestSpec("createOrGetSpace", "POST", "/v1/projects/{projectId}/spaces")
 	spec.Idempotent = true
 	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.AddQuery("actorId", params.ActorID)
 	spec.SetJSON(params.Body)
 	var out photonapi.Union
@@ -3975,8 +4144,8 @@ func (s *ProjectsService) CreateOrGetUser(ctx context.Context, params *CreateOrG
 	if params == nil {
 		params = &CreateOrGetUserParams{}
 	}
-	spec := transport.NewRequestSpec("createOrGetUser", "POST", "/v1/projects/{id}/users")
-	spec.SetPath("id", params.ID)
+	spec := transport.NewRequestSpec("createOrGetUser", "POST", "/v1/projects/{projectId}/users")
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetJSON(params.Body)
 	var out PlatformUser
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
@@ -4023,16 +4192,29 @@ func (s *ProjectsService) CreateWebhookDestination(ctx context.Context, params *
 	return &out, nil
 }
 
+// Delete trace export destination
+//
+// Permanently deletes a trace export destination owned by the project.
+func (s *ProjectsService) DeleteDeveloperOtelExportDestination(ctx context.Context, params *DeleteDeveloperOtelExportDestinationParams, opts ...photonapi.RequestOption) error {
+	if params == nil {
+		params = &DeleteDeveloperOtelExportDestinationParams{}
+	}
+	spec := transport.NewRequestSpec("deleteDeveloperOtelExportDestination", "DELETE", "/v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}")
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("exportDestinationId", params.ExportDestinationID)
+	return s.c.Do(ctx, spec, nil, opts)
+}
+
 // Delete a Message
 //
-// Deletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
+// Deletes an outbound Message or withdraws an outbound reaction or poll vote sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
 func (s *ProjectsService) DeleteMessage(ctx context.Context, params *DeleteMessageParams, opts ...photonapi.RequestOption) error {
 	if params == nil {
 		params = &DeleteMessageParams{}
 	}
-	spec := transport.NewRequestSpec("deleteMessage", "DELETE", "/v1/projects/{id}/messages/{messageId}")
-	spec.SetPath("id", params.ID)
+	spec := transport.NewRequestSpec("deleteMessage", "DELETE", "/v1/projects/{projectId}/messages/{messageId}")
 	spec.SetPath("messageId", params.MessageID)
+	spec.SetPath("projectId", params.ProjectID)
 	return s.c.Do(ctx, spec, nil, opts)
 }
 
@@ -4076,11 +4258,11 @@ func (s *ProjectsService) DownloadAttachment(ctx context.Context, params *Downlo
 	if params == nil {
 		params = &DownloadAttachmentParams{}
 	}
-	spec := transport.NewRequestSpec("downloadAttachment", "GET", "/v1/projects/{id}/attachments/{attachmentId}/content")
+	spec := transport.NewRequestSpec("downloadAttachment", "GET", "/v1/projects/{projectId}/attachments/{attachmentId}/content")
 	spec.Safe = true
 	spec.Accept = "*/*"
 	spec.SetPath("attachmentId", params.AttachmentID)
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	var out photonapi.BinaryResponse
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
@@ -4095,11 +4277,29 @@ func (s *ProjectsService) GetAttachment(ctx context.Context, params *GetAttachme
 	if params == nil {
 		params = &GetAttachmentParams{}
 	}
-	spec := transport.NewRequestSpec("getAttachment", "GET", "/v1/projects/{id}/attachments/{attachmentId}")
+	spec := transport.NewRequestSpec("getAttachment", "GET", "/v1/projects/{projectId}/attachments/{attachmentId}")
 	spec.Safe = true
 	spec.SetPath("attachmentId", params.AttachmentID)
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	var out Attachment
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get trace export destination
+//
+// Returns one trace export destination owned by the project. Header values are never returned.
+func (s *ProjectsService) GetDeveloperOtelExportDestination(ctx context.Context, params *GetDeveloperOtelExportDestinationParams, opts ...photonapi.RequestOption) (*DeveloperOtelExportDestination, error) {
+	if params == nil {
+		params = &GetDeveloperOtelExportDestinationParams{}
+	}
+	spec := transport.NewRequestSpec("getDeveloperOtelExportDestination", "GET", "/v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}")
+	spec.Safe = true
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("exportDestinationId", params.ExportDestinationID)
+	var out DeveloperOtelExportDestination
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -4165,11 +4365,11 @@ func (s *ProjectsService) GetMessage(ctx context.Context, params *GetMessagePara
 	if params == nil {
 		params = &GetMessageParams{}
 	}
-	spec := transport.NewRequestSpec("getMessage", "GET", "/v1/projects/{id}/messages/{messageId}")
+	spec := transport.NewRequestSpec("getMessage", "GET", "/v1/projects/{projectId}/messages/{messageId}")
 	spec.Safe = true
 	spec.NotModified = true
-	spec.SetPath("id", params.ID)
 	spec.SetPath("messageId", params.MessageID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetHeader("if-none-match", params.IfNoneMatch)
 	var out PlatformMessage
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
@@ -4220,10 +4420,10 @@ func (s *ProjectsService) GetSpace(ctx context.Context, params *GetSpaceParams, 
 	if params == nil {
 		params = &GetSpaceParams{}
 	}
-	spec := transport.NewRequestSpec("getSpace", "GET", "/v1/projects/{id}/spaces/{spaceId}")
+	spec := transport.NewRequestSpec("getSpace", "GET", "/v1/projects/{projectId}/spaces/{spaceId}")
 	spec.Safe = true
 	spec.NotModified = true
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetPath("spaceId", params.SpaceID)
 	spec.SetHeader("if-none-match", params.IfNoneMatch)
 	var out PlatformSpace
@@ -4240,10 +4440,10 @@ func (s *ProjectsService) GetSpaceParticipant(ctx context.Context, params *GetSp
 	if params == nil {
 		params = &GetSpaceParticipantParams{}
 	}
-	spec := transport.NewRequestSpec("getSpaceParticipant", "GET", "/v1/projects/{id}/spaces/{spaceId}/participants/{userId}")
+	spec := transport.NewRequestSpec("getSpaceParticipant", "GET", "/v1/projects/{projectId}/spaces/{spaceId}/participants/{userId}")
 	spec.Safe = true
 	spec.NotModified = true
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetPath("spaceId", params.SpaceID)
 	spec.SetPath("userId", params.UserID)
 	spec.SetHeader("if-none-match", params.IfNoneMatch)
@@ -4261,10 +4461,10 @@ func (s *ProjectsService) GetUser(ctx context.Context, params *GetUserParams, op
 	if params == nil {
 		params = &GetUserParams{}
 	}
-	spec := transport.NewRequestSpec("getUser", "GET", "/v1/projects/{id}/users/{userId}")
+	spec := transport.NewRequestSpec("getUser", "GET", "/v1/projects/{projectId}/users/{userId}")
 	spec.Safe = true
 	spec.NotModified = true
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetPath("userId", params.UserID)
 	spec.SetHeader("if-none-match", params.IfNoneMatch)
 	var out PlatformUser
@@ -4274,9 +4474,47 @@ func (s *ProjectsService) GetUser(ctx context.Context, params *GetUserParams, op
 	return &out, nil
 }
 
+// Get a User's shared location
+//
+// Queries the messaging platform in real time for the location this User is currently sharing with the querying Agent line. Returns null coordinates, address, and locatedAt when the User shares location but has no current fix.
+func (s *ProjectsService) GetUserLocation(ctx context.Context, params *GetUserLocationParams, opts ...photonapi.RequestOption) (*UserLocation, error) {
+	if params == nil {
+		params = &GetUserLocationParams{}
+	}
+	spec := transport.NewRequestSpec("getUserLocation", "GET", "/v1/projects/{projectId}/users/{userId}/location")
+	spec.Safe = true
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("userId", params.UserID)
+	spec.AddQuery("actorId", params.ActorID)
+	var out UserLocation
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get a User's notification status
+//
+// Queries the messaging platform in real time to check whether notifications from the querying Agent line are currently silenced for this User, such as when Focus or Do Not Disturb is active.
+func (s *ProjectsService) GetUserNotificationStatus(ctx context.Context, params *GetUserNotificationStatusParams, opts ...photonapi.RequestOption) (*UserNotificationStatus, error) {
+	if params == nil {
+		params = &GetUserNotificationStatusParams{}
+	}
+	spec := transport.NewRequestSpec("getUserNotificationStatus", "GET", "/v1/projects/{projectId}/users/{userId}/notification-status")
+	spec.Safe = true
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("userId", params.UserID)
+	spec.AddQuery("actorId", params.ActorID)
+	var out UserNotificationStatus
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Get webhook destination
 //
-// Returns the configuration of one webhook destination belonging to the selected project. Missing or deleted destinations are reported as errors. This read does not disclose the signing secret returned when the destination or a secret rotation was created.
+// Returns the configuration of one webhook destination belonging to the selected project. Only disabled destinations include `disabledReason`. Missing or deleted destinations are reported as errors. This read never returns the signing secret.
 func (s *ProjectsService) GetWebhookDestination(ctx context.Context, params *GetWebhookDestinationParams, opts ...photonapi.RequestOption) (*WebhookDestination, error) {
 	if params == nil {
 		params = &GetWebhookDestinationParams{}
@@ -4294,8 +4532,8 @@ func (s *ProjectsService) GetWebhookDestination(ctx context.Context, params *Get
 
 // Get webhook event schema
 //
-// Returns the published reader JSON Schema for eventType in the requested webhook apiVersion. Use it to interpret events for that exact payload version. The response media type is application/schema+json; an authorized conditional request may return 304 without a body. Unsupported event/version combinations are rejected.
-func (s *ProjectsService) GetWebhookEventSchema(ctx context.Context, params *GetWebhookEventSchemaParams, opts ...photonapi.RequestOption) (*WebhookEventSchema, error) {
+// Returns the published reader JSON Schema for eventType. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. The response media type is application/schema+json; an authorized conditional request may return 304 without a body. Unsupported event/version combinations are rejected. [Event types](https://photon.codes/docs/beta/message-delivery/event-types) describes the event types of each apiVersion and the fields every event has.
+func (s *ProjectsService) GetWebhookEventSchema(ctx context.Context, params *GetWebhookEventSchemaParams, opts ...photonapi.RequestOption) (*WebhookEventDefinition, error) {
 	if params == nil {
 		params = &GetWebhookEventSchemaParams{}
 	}
@@ -4304,7 +4542,7 @@ func (s *ProjectsService) GetWebhookEventSchema(ctx context.Context, params *Get
 	spec.SetPath("projectId", params.ProjectID)
 	spec.SetPath("eventType", params.EventType)
 	spec.AddQuery("apiVersion", params.APIVersion)
-	var out WebhookEventSchema
+	var out WebhookEventDefinition
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -4318,9 +4556,9 @@ func (s *ProjectsService) ListAttachments(ctx context.Context, params *ListAttac
 	if params == nil {
 		params = &ListAttachmentsParams{}
 	}
-	spec := transport.NewRequestSpec("listAttachments", "GET", "/v1/projects/{id}/attachments")
+	spec := transport.NewRequestSpec("listAttachments", "GET", "/v1/projects/{projectId}/attachments")
 	spec.Safe = true
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.AddQuery("createdBefore", params.CreatedBefore)
 	spec.AddQuery("createdSince", params.CreatedSince)
 	spec.AddQuery("order", params.Order)
@@ -4330,6 +4568,23 @@ func (s *ProjectsService) ListAttachments(ctx context.Context, params *ListAttac
 	spec.AddQuery("updatedBefore", params.UpdatedBefore)
 	spec.AddQuery("updatedSince", params.UpdatedSince)
 	var out AttachmentPage
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List trace export destinations
+//
+// Lists trace export destinations configured for the project. Header values are never returned; only sorted lowercase header names are included.
+func (s *ProjectsService) ListDeveloperOtelExportDestinations(ctx context.Context, params *ListDeveloperOtelExportDestinationsParams, opts ...photonapi.RequestOption) (*DeveloperOtelExportDestinationList, error) {
+	if params == nil {
+		params = &ListDeveloperOtelExportDestinationsParams{}
+	}
+	spec := transport.NewRequestSpec("listDeveloperOtelExportDestinations", "GET", "/v1/projects/{projectId}/developer/otel/export-destinations")
+	spec.Safe = true
+	spec.SetPath("projectId", params.ProjectID)
+	var out DeveloperOtelExportDestinationList
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -4399,9 +4654,9 @@ func (s *ProjectsService) ListMessages(ctx context.Context, params *ListMessages
 	if params == nil {
 		params = &ListMessagesParams{}
 	}
-	spec := transport.NewRequestSpec("listMessages", "GET", "/v1/projects/{id}/messages")
+	spec := transport.NewRequestSpec("listMessages", "GET", "/v1/projects/{projectId}/messages")
 	spec.Safe = true
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.AddQuery("createdBefore", params.CreatedBefore)
 	spec.AddQuery("createdSince", params.CreatedSince)
 	spec.AddQuery("direction", params.Direction)
@@ -4441,6 +4696,25 @@ func (s *ProjectsService) ListProjectApiKeys(ctx context.Context, params *ListPr
 	return &out, nil
 }
 
+// List shared locations in a Space
+//
+// Lists Space participants who currently share their live location with the querying Agent line. Queries the platform in real time rather than stored Photon state. When actorId is omitted, Photon infers the executing Agent line from the Space participants.
+func (s *ProjectsService) ListSpaceLocations(ctx context.Context, params *ListSpaceLocationsParams, opts ...photonapi.RequestOption) (*SpaceLocations, error) {
+	if params == nil {
+		params = &ListSpaceLocationsParams{}
+	}
+	spec := transport.NewRequestSpec("listSpaceLocations", "GET", "/v1/projects/{projectId}/spaces/{spaceId}/locations")
+	spec.Safe = true
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("spaceId", params.SpaceID)
+	spec.AddQuery("actorId", params.ActorID)
+	var out SpaceLocations
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // List Spaces
 //
 // Lists the Project's stored Spaces, with optional participant and Message filters. Results are eventually consistent.
@@ -4448,9 +4722,9 @@ func (s *ProjectsService) ListSpaces(ctx context.Context, params *ListSpacesPara
 	if params == nil {
 		params = &ListSpacesParams{}
 	}
-	spec := transport.NewRequestSpec("listSpaces", "GET", "/v1/projects/{id}/spaces")
+	spec := transport.NewRequestSpec("listSpaces", "GET", "/v1/projects/{projectId}/spaces")
 	spec.Safe = true
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.AddQuery("messageCreatedBefore", params.MessageCreatedBefore)
 	spec.AddQuery("messageCreatedSince", params.MessageCreatedSince)
 	spec.AddQuery("messageDirection", params.MessageDirection)
@@ -4481,9 +4755,9 @@ func (s *ProjectsService) ListUsers(ctx context.Context, params *ListUsersParams
 	if params == nil {
 		params = &ListUsersParams{}
 	}
-	spec := transport.NewRequestSpec("listUsers", "GET", "/v1/projects/{id}/users")
+	spec := transport.NewRequestSpec("listUsers", "GET", "/v1/projects/{projectId}/users")
 	spec.Safe = true
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.AddQuery("messageCreatedBefore", params.MessageCreatedBefore)
 	spec.AddQuery("messageCreatedSince", params.MessageCreatedSince)
 	spec.AddQuery("messageDirection", params.MessageDirection)
@@ -4524,7 +4798,7 @@ func (s *ProjectsService) ListWebhookApiVersions(ctx context.Context, params *Li
 
 // List webhook destinations
 //
-// Returns a cursor-paginated page of active webhook destinations configured for the selected project. Use pageSize and pageToken to navigate it. The listing returns destination configuration, never signing secrets.
+// Returns a cursor-paginated page of the project's non-deleted webhook destinations. Disabled destinations include `disabledReason`. Use pageSize and pageToken to navigate the results. The listing never returns signing secrets.
 func (s *ProjectsService) ListWebhookDestinations(ctx context.Context, params *ListWebhookDestinationsParams, opts ...photonapi.RequestOption) (*WebhookDestinationPage, error) {
 	if params == nil {
 		params = &ListWebhookDestinationsParams{}
@@ -4560,7 +4834,7 @@ func (s *ProjectsService) ListWebhookEgressAddresses(ctx context.Context, params
 
 // List webhook event types
 //
-// Lists the webhook event types available in the requested apiVersion, including their descriptions, audiences and reader-schema URLs. Use this versioned catalog when selecting a destination's enabledEvents. The response may include version-retirement information; an authorized conditional request can return 304 without a body.
+// Lists webhook event types with descriptions, audiences and reader-schema URLs. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. Use this versioned catalog when selecting a destination's enabledEvents. The response may include version-retirement information; an authorized conditional request can return 304 without a body. [Event types](https://photon.codes/docs/beta/message-delivery/event-types) describes the event types of each apiVersion and the fields every event has.
 func (s *ProjectsService) ListWebhookEventTypes(ctx context.Context, params *ListWebhookEventTypesParams, opts ...photonapi.RequestOption) (*ListWebhookEventTypesResponse, error) {
 	if params == nil {
 		params = &ListWebhookEventTypesParams{}
@@ -4583,13 +4857,45 @@ func (s *ProjectsService) MarkSpaceRead(ctx context.Context, params *MarkSpaceRe
 	if params == nil {
 		params = &MarkSpaceReadParams{}
 	}
-	spec := transport.NewRequestSpec("markSpaceRead", "POST", "/v1/projects/{id}/spaces/{spaceId}/read")
+	spec := transport.NewRequestSpec("markSpaceRead", "POST", "/v1/projects/{projectId}/spaces/{spaceId}/read")
 	spec.Idempotent = true
 	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetPath("spaceId", params.SpaceID)
 	spec.AddQuery("actorId", params.ActorID)
 	return s.c.Do(ctx, spec, nil, opts)
+}
+
+// Notify recipient of a Message
+//
+// Requests a notify-anyway alert for an outbound Message sent by a Project Agent line when the recipient has silenced notifications. Does not modify the Message or advance updatedAt. Returns an empty 202 when accepted; subscribe to message.notified and message.notify.failed for the asynchronous outcome.
+func (s *ProjectsService) NotifyMessage(ctx context.Context, params *NotifyMessageParams, opts ...photonapi.RequestOption) error {
+	if params == nil {
+		params = &NotifyMessageParams{}
+	}
+	spec := transport.NewRequestSpec("notifyMessage", "POST", "/v1/projects/{projectId}/messages/{messageId}/notify")
+	spec.Idempotent = true
+	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.SetPath("messageId", params.MessageID)
+	spec.SetPath("projectId", params.ProjectID)
+	return s.c.Do(ctx, spec, nil, opts)
+}
+
+// Ping webhook destination
+//
+// Sends one signed webhook.ping event, built for the destination's API version, to an enabled destination that the project created, and waits up to 5 seconds for the endpoint's answer. The response says which HTTP status the endpoint answered with, or why no answer arrived. Redirects are not followed, so any 3xx, 4xx or 5xx status counts as an answer. A ping is sent once and never retried, and no answer, such as 410, changes the destination. A disabled destination answers 409 WEBHOOK_DESTINATION_DISABLED until it is enabled, and a deleted one answers 410 WEBHOOK_DESTINATION_DELETED. A 429 means too many pings are in progress; wait for the Retry-After interval before sending another.
+func (s *ProjectsService) PingWebhookDestination(ctx context.Context, params *PingWebhookDestinationParams, opts ...photonapi.RequestOption) (*PingWebhookDestinationResponse, error) {
+	if params == nil {
+		params = &PingWebhookDestinationParams{}
+	}
+	spec := transport.NewRequestSpec("pingWebhookDestination", "POST", "/v1/projects/{projectId}/webhooks/destinations/{destinationId}/pings")
+	spec.SetPath("destinationId", params.DestinationID)
+	spec.SetPath("projectId", params.ProjectID)
+	var out PingWebhookDestinationResponse
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // Query Developer OTel data
@@ -4635,8 +4941,8 @@ func (s *ProjectsService) RemoveSpaceParticipant(ctx context.Context, params *Re
 	if params == nil {
 		params = &RemoveSpaceParticipantParams{}
 	}
-	spec := transport.NewRequestSpec("removeSpaceParticipant", "DELETE", "/v1/projects/{id}/spaces/{spaceId}/participants/{userId}")
-	spec.SetPath("id", params.ID)
+	spec := transport.NewRequestSpec("removeSpaceParticipant", "DELETE", "/v1/projects/{projectId}/spaces/{spaceId}/participants/{userId}")
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetPath("spaceId", params.SpaceID)
 	spec.SetPath("userId", params.UserID)
 	spec.AddQuery("actorId", params.ActorID)
@@ -4705,16 +5011,68 @@ func (s *ProjectsService) SendMessage(ctx context.Context, params *SendMessagePa
 	if params == nil {
 		params = &SendMessageParams{}
 	}
-	spec := transport.NewRequestSpec("sendMessage", "POST", "/v1/projects/{id}/messages")
+	spec := transport.NewRequestSpec("sendMessage", "POST", "/v1/projects/{projectId}/messages")
 	spec.Idempotent = true
 	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetJSON(params.Body)
 	var out SentMessage
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
+}
+
+// Test trace export destination
+//
+// Sends one synthetic OTLP span to the project's export destination without changing its delivery health or configuration.
+func (s *ProjectsService) TestDeveloperOtelExportDestination(ctx context.Context, params *TestDeveloperOtelExportDestinationParams, opts ...photonapi.RequestOption) (*DeveloperOtelExportDestinationTestResult, error) {
+	if params == nil {
+		params = &TestDeveloperOtelExportDestinationParams{}
+	}
+	spec := transport.NewRequestSpec("testDeveloperOtelExportDestination", "POST", "/v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}/test")
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("exportDestinationId", params.ExportDestinationID)
+	var out DeveloperOtelExportDestinationTestResult
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update trace export destination
+//
+// Updates a trace export destination. Include replacement headers or an empty headers object when moving a destination with stored headers to a different origin. Header values are never returned. Changing the canonical endpoint, replacing headers, or enabling a paused or exporter-disabled destination resets health to active.
+func (s *ProjectsService) UpdateDeveloperOtelExportDestination(ctx context.Context, params *UpdateDeveloperOtelExportDestinationParams, opts ...photonapi.RequestOption) (*DeveloperOtelExportDestination, error) {
+	if params == nil {
+		params = &UpdateDeveloperOtelExportDestinationParams{}
+	}
+	spec := transport.NewRequestSpec("updateDeveloperOtelExportDestination", "PATCH", "/v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}")
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("exportDestinationId", params.ExportDestinationID)
+	spec.SetHeader("If-Match", params.IfMatch)
+	spec.SetJSON(params.Body)
+	var out DeveloperOtelExportDestination
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update a Message
+//
+// Requests an update to an outbound Message sent by a Project Agent line, or to a received collaborative Message (such as a poll) on platforms that support it. Returns an empty 202 when accepted; subscribe to message.updated and message.update.failed for the asynchronous outcome.
+func (s *ProjectsService) UpdateMessage(ctx context.Context, params *UpdateMessageParams, opts ...photonapi.RequestOption) error {
+	if params == nil {
+		params = &UpdateMessageParams{}
+	}
+	spec := transport.NewRequestSpec("updateMessage", "PATCH", "/v1/projects/{projectId}/messages/{messageId}")
+	spec.Idempotent = true
+	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.SetPath("messageId", params.MessageID)
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetJSON(params.Body)
+	return s.c.Do(ctx, spec, nil, opts)
 }
 
 // Update project
@@ -4759,10 +5117,10 @@ func (s *ProjectsService) UpdateSpace(ctx context.Context, params *UpdateSpacePa
 	if params == nil {
 		params = &UpdateSpaceParams{}
 	}
-	spec := transport.NewRequestSpec("updateSpace", "PATCH", "/v1/projects/{id}/spaces/{spaceId}")
+	spec := transport.NewRequestSpec("updateSpace", "PATCH", "/v1/projects/{projectId}/spaces/{spaceId}")
 	spec.Idempotent = true
 	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetPath("spaceId", params.SpaceID)
 	spec.AddQuery("actorId", params.ActorID)
 	spec.SetJSON(params.Body)
@@ -4771,7 +5129,7 @@ func (s *ProjectsService) UpdateSpace(ctx context.Context, params *UpdateSpacePa
 
 // Update webhook destination
 //
-// Updates the supplied URL, name, description, status or enabledEvents fields on a project's webhook destination and returns its updated configuration. The payload API version is not a mutable field in this request. Event selections are checked against the destination's versioned catalog; signing-secret rotation is a separate operation.
+// Updates the supplied URL, name, description, status, enabledEvents or apiVersion fields on a project's webhook destination and returns its updated configuration. apiVersion changes only when the destination is disabled before or after the request. Event selections are checked against the versioned catalog of the resulting API version; signing-secret rotation is a separate operation.
 func (s *ProjectsService) UpdateWebhookDestination(ctx context.Context, params *UpdateWebhookDestinationParams, opts ...photonapi.RequestOption) (*WebhookDestination, error) {
 	if params == nil {
 		params = &UpdateWebhookDestinationParams{}
@@ -4794,10 +5152,10 @@ func (s *ProjectsService) UploadAttachment(ctx context.Context, params *UploadAt
 	if params == nil {
 		params = &UploadAttachmentParams{}
 	}
-	spec := transport.NewRequestSpec("uploadAttachment", "POST", "/v1/projects/{id}/attachments")
+	spec := transport.NewRequestSpec("uploadAttachment", "POST", "/v1/projects/{projectId}/attachments")
 	spec.Idempotent = true
 	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
-	spec.SetPath("id", params.ID)
+	spec.SetPath("projectId", params.ProjectID)
 	spec.SetFile(params.Body, params.Metadata)
 	var out Attachment
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
@@ -4989,15 +5347,36 @@ func (s *ProjectsPlatformsService) CountResourceFilteredVerificationCodes(ctx co
 
 // Create default Voice profile
 //
-// Creates the project default Voice profile when absent. An identical replay returns the existing default without changing its version; a different existing default conflicts. Direction configuration is managed separately. Requires platforms:write bound to the path project.
+// Creates the project default Voice profile when absent. Repeating the request without a key returns the existing default with 200 when its protocol and mediaEncryption match, without changing its version; a different existing default answers 409 VOICE_DEFAULT_PROFILE_EXISTS. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the default with 200, and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Direction configuration is managed separately. Requires platforms:write bound to the path project.
 func (s *ProjectsPlatformsService) CreateDefaultVoiceProfile(ctx context.Context, params *CreateDefaultVoiceProfileParams, opts ...photonapi.RequestOption) (*VoiceProfile, error) {
 	if params == nil {
 		params = &CreateDefaultVoiceProfileParams{}
 	}
-	spec := transport.NewRequestSpec("createDefaultVoiceProfile", "PUT", "/v1/projects/{projectId}/platforms/voice/profiles/default")
+	spec := transport.NewRequestSpec("createDefaultVoiceProfile", "POST", "/v1/projects/{projectId}/platforms/voice/profiles/default")
+	spec.Idempotent = true
+	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.SetPath("projectId", params.ProjectID)
 	spec.SetJSON(params.Body)
 	var out VoiceProfile
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create email Inbox
+//
+// Claims the address localPart@domain on a hosted domain, or a random unused address on domain when localPart is omitted. An address in use, reserved by Photon or released earlier returns 409 EMAIL_INBOX_ADDRESS_TAKEN; released addresses are never assigned again. The plan's email.max_email_inboxes value sets the project's Inbox limit, which is separate from its custom-domain limit; creates in progress count toward it. Poll the operation in Location until the Inbox is ready. Read response.resourceId on success, then get the resource to find detail.address. To send from it, create or get the email User for that address and use its id as senderId. An optional Idempotency-Key is scoped to this project and endpoint: a retry with the same key and body returns the operation the first request started, and the same key with a different body returns 422 IDEMPOTENCY_KEY_REUSED. A refused request starts no operation, so a retry with its key is checked again. Requires platforms:write. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_INBOX_PROVISION_FAILED`.
+func (s *ProjectsPlatformsService) CreateEmailInbox(ctx context.Context, params *CreateEmailInboxParams, opts ...photonapi.RequestOption) (*EmailInboxOperation, error) {
+	if params == nil {
+		params = &CreateEmailInboxParams{}
+	}
+	spec := transport.NewRequestSpec("createEmailInbox", "POST", "/v1/projects/{projectId}/platforms/email/inboxes")
+	spec.Idempotent = true
+	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetJSON(params.Body)
+	var out EmailInboxOperation
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -5053,6 +5432,23 @@ func (s *ProjectsPlatformsService) CreateWhatsappVoipSender(ctx context.Context,
 	spec.SetPath("projectId", params.ProjectID)
 	spec.SetJSON(params.Body)
 	var out Operation
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Delete email Inbox
+//
+// Releases one hosted email Inbox. The address is tombstoned and never assigned again. Answers 202 with Location at the Inbox operation; poll it until the Release finishes. A successful Release means Photon has applied the tombstone; a send that passed its final check may still finish. If the Release fails, delete the Inbox again to start a new Release; the address stays released throughout. Takes no Idempotency-Key: releasing the same Inbox twice is the same request. An Inbox that is already released, or an ID that is not an Inbox of this project, returns 404. Requires platforms:write. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_INBOX_RELEASE_FAILED`.
+func (s *ProjectsPlatformsService) DeleteEmailInbox(ctx context.Context, params *DeleteEmailInboxParams, opts ...photonapi.RequestOption) (*EmailInboxOperation, error) {
+	if params == nil {
+		params = &DeleteEmailInboxParams{}
+	}
+	spec := transport.NewRequestSpec("deleteEmailInbox", "DELETE", "/v1/projects/{projectId}/platforms/email/inboxes/{inboxId}")
+	spec.SetPath("inboxId", params.InboxID)
+	spec.SetPath("projectId", params.ProjectID)
+	var out EmailInboxOperation
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -5161,6 +5557,59 @@ func (s *ProjectsPlatformsService) GetEmailDeliveryMetrics(ctx context.Context, 
 	return &out, nil
 }
 
+// Get email Inbox
+//
+// Reads one hosted email Inbox. This is the same resource GET /v1/projects/{projectId}/platforms/resources/{resourceId} returns, with detail.address. A released Inbox stays readable and reads `retired`. An ID that is not an Inbox of this project returns 404. Requires platforms:read.
+func (s *ProjectsPlatformsService) GetEmailInbox(ctx context.Context, params *GetEmailInboxParams, opts ...photonapi.RequestOption) (*Resource, error) {
+	if params == nil {
+		params = &GetEmailInboxParams{}
+	}
+	spec := transport.NewRequestSpec("getEmailInbox", "GET", "/v1/projects/{projectId}/platforms/email/inboxes/{inboxId}")
+	spec.Safe = true
+	spec.SetPath("inboxId", params.InboxID)
+	spec.SetPath("projectId", params.ProjectID)
+	var out Resource
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get email Inbox operation
+//
+// Reads a hosted Inbox creation or release operation. Poll at the Retry-After interval while it is pending or running. A successful release means Photon has applied the tombstone; a send that passed its final check may still finish.
+func (s *ProjectsPlatformsService) GetEmailInboxOperation(ctx context.Context, params *GetEmailInboxOperationParams, opts ...photonapi.RequestOption) (*EmailInboxOperation, error) {
+	if params == nil {
+		params = &GetEmailInboxOperationParams{}
+	}
+	spec := transport.NewRequestSpec("getEmailInboxOperation", "GET", "/v1/projects/{projectId}/platforms/email/operations/{operationId}")
+	spec.Safe = true
+	spec.SetPath("operationId", params.OperationID)
+	spec.SetPath("projectId", params.ProjectID)
+	var out EmailInboxOperation
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get email reputation
+//
+// Reads the Project's email sending reputation as Photon's reputation policy evaluates it: hard bounce and spam complaint counts and rates over the last 24 hours and 7 days, the thresholds that apply to the Project, the current verdict, and whether the policy has paused the Project's sending, with when and why. Rates count recipient deliveries the provider accepted; feedback Photon support reviewed and set aside is excluded. Operator, Organization and billing pauses are returned by the email sending policies. Requires platforms:read for the path Project.
+func (s *ProjectsPlatformsService) GetEmailReputation(ctx context.Context, params *GetEmailReputationParams, opts ...photonapi.RequestOption) (*EmailReputation, error) {
+	if params == nil {
+		params = &GetEmailReputationParams{}
+	}
+	spec := transport.NewRequestSpec("getEmailReputation", "GET", "/v1/projects/{projectId}/platforms/email/reputation")
+	spec.Safe = true
+	spec.SetPath("projectId", params.ProjectID)
+	var out EmailReputation
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Get email sending policies
 //
 // Reads Organization email recipient allowances shared across all its Projects, with rolling 60-second and 24-hour windows. Also returns Project and Organization review status and Photon policy pauses. Projects have no separate recipient quota. These limits are independent of subscription allowances. A policy pause blocks sending; an unpaused policy does not guarantee that every domain, suppression or account check permits a send. Requires platforms:read for the path Project.
@@ -5197,7 +5646,7 @@ func (s *ProjectsPlatformsService) GetImessageProfileSharing(ctx context.Context
 
 // Get operation
 //
-// Reads one operation using the same operation representation as creation and list. The API includes detail.setupUrl only with platforms:write for this project. This is the polling endpoint every asynchronous request here points its Location at, and it resolves from the moment that request is accepted — an operation is committed before its work is dispatched, so there is no window in which the URL 404s. Poll until `state` is one of `succeeded`, `failed` or `cancelled`, pacing from the Retry-After the accepting response returned. While an email domain waits for DNS, `detail` always contains the manual records and may additionally contain `automaticSetup` with a signed provider URL to open separately. Once the operation has produced a resource, the response carries that resource too, so the poll that finishes is also the one that tells you what you got. `succeeded` means the work is done; billing runs behind it and is not something the caller waits on. Operations are never purged, so a 404 means the id was never this project's. Requires the platforms:read permission bound to the project resource in the path.
+// Reads one operation using the same operation representation as creation and list. The API includes detail.setupUrl only with platforms:write for this project. This is the polling endpoint every asynchronous request here points its Location at, and it resolves from the moment that request is accepted — an operation is committed before its work is dispatched, so there is no window in which the URL 404s. Poll until `state` is one of `succeeded`, `failed` or `cancelled`, pacing from the Retry-After the accepting response returned. While an email domain waits for DNS, `detail` always contains the manual records and may additionally contain `automaticSetup` with a signed provider URL to open separately. Once the operation has produced a resource, the response carries that resource too, so the poll that finishes is also the one that tells you what you got. `succeeded` means the work is done; billing runs behind it and is not something the caller waits on. Operations are never purged, so a 404 means the id was never this project's. A hosted email Inbox creation or release is read from GET /v1/projects/{projectId}/platforms/email/operations/{operationId} instead, so its id answers 404 here. Requires the platforms:read permission bound to the project resource in the path.
 func (s *ProjectsPlatformsService) GetOperation(ctx context.Context, params *GetOperationParams, opts ...photonapi.RequestOption) (*GetOperationResponse, error) {
 	if params == nil {
 		params = &GetOperationParams{}
@@ -5207,6 +5656,23 @@ func (s *ProjectsPlatformsService) GetOperation(ctx context.Context, params *Get
 	spec.SetPath("operationId", params.OperationID)
 	spec.SetPath("projectId", params.ProjectID)
 	var out GetOperationResponse
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get project Email platform
+//
+// Lists the hosted domains this project can create Inboxes on, the values POST /v1/projects/{projectId}/platforms/email/inboxes accepts as domain. The list differs between Photon environments, so read it instead of hardcoding one. Answered in-process, so it survives an outage of the private service. Requires the platforms:read permission bound to the project resource in the path.
+func (s *ProjectsPlatformsService) GetProjectEmailPlatform(ctx context.Context, params *GetProjectEmailPlatformParams, opts ...photonapi.RequestOption) (*EmailPlatform, error) {
+	if params == nil {
+		params = &GetProjectEmailPlatformParams{}
+	}
+	spec := transport.NewRequestSpec("getProjectEmailPlatform", "GET", "/v1/projects/{projectId}/platforms/email")
+	spec.Safe = true
+	spec.SetPath("projectId", params.ProjectID)
+	var out EmailPlatform
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -5451,7 +5917,7 @@ func (s *ProjectsPlatformsService) ListNumberCountries(ctx context.Context, para
 
 // List operations
 //
-// Lists the project's operations using the same operation representation as creation and GET. The API includes detail.setupUrl only with platforms:write for this project. Results are oldest first — every provision and release it has ever asked for, including the ones still running. This is the entire in-flight view: a resource only appears once it is real, so nothing half-built shows up in the resource list and nothing in flight is missing from this one. Filter by `resourceId` to get one resource's whole history, which for a pooled line is every tenure this project has had on it. `state` is comma-separated; `type` accepts one operation type and an absent filter means everything, including failed and cancelled operations. `endedAfter` keeps only operations that finished after that instant, so what failed or was withdrawn recently is one short page. Requires the platforms:read permission bound to the project resource in the path.
+// Lists the project's operations using the same operation representation as creation and GET. The API includes detail.setupUrl only with platforms:write for this project. Results are oldest first — every provision and release it has ever asked for, including the ones still running. A resource only appears once it is real, so nothing half-built shows up in the resource list. Hosted email Inbox creations and releases are not listed here: poll each one at the Location its request returned. Filter by `resourceId` to get one resource's whole history, which for a pooled line is every tenure this project has had on it. `state` is comma-separated; `type` accepts one operation type and an absent filter means everything, including failed and cancelled operations. `endedAfter` keeps only operations that finished after that instant, so what failed or was withdrawn recently is one short page. Requires the platforms:read permission bound to the project resource in the path.
 func (s *ProjectsPlatformsService) ListOperations(ctx context.Context, params *ListOperationsParams, opts ...photonapi.RequestOption) (*OperationPage, error) {
 	if params == nil {
 		params = &ListOperationsParams{}
@@ -5614,7 +6080,7 @@ func (s *ProjectsPlatformsService) ProvisionImessageDedicatedLine(ctx context.Co
 
 // Provision dedicated WhatsApp line
 //
-// Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
+// Provisions one dedicated WhatsApp line with WhatsApp and shared Voice enabled. Dedicated WhatsApp lines are offered only to organizations Photon has enabled for them; for any other organization this answers 403 WHATSAPP_PERSONAL_NOT_AVAILABLE before the plan is checked, and starts nothing. It attaches to an eligible iMessage line the project already owns when possible so both products keep the same number; otherwise it claims healthy, available WhatsApp-capable dedicated-line inventory. Always answers 202, because waiting when no inventory is available is not a failure. The product opens its own charge period after the abilities are enabled; Voice has no separate charge. Waiting requests are served first come, first served, and are cancelled with a `reason` exactly as for a dedicated iMessage line. Cancel the returned operation to stop waiting. An optional promotionCode is checked and claimed here, before the request waits for a line: a code that can't be used answers 409 PROMOTION_CODE_REJECTED and starts nothing. Idempotency-Key is optional and permanent when supplied (retained permanently, exceeding the 24-hour non-sliding minimum): repeating it returns the same operation forever. If the operation fails, its `error` is the problem of one of these codes: `CHARGE_REFUSED`, `ENTERPRISE_PLAN_REQUIRED`.
 func (s *ProjectsPlatformsService) ProvisionWhatsappDedicatedLine(ctx context.Context, params *ProvisionWhatsappDedicatedLineParams, opts ...photonapi.RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &ProvisionWhatsappDedicatedLineParams{}
@@ -5669,7 +6135,7 @@ func (s *ProjectsPlatformsService) ReleaseImessageDedicatedLine(ctx context.Cont
 
 // Release resource
 //
-// Gives one resource back, whatever it is. What that means is the resource's own business: an SMS number goes back to the provider and is retired, a dedicated iMessage line goes back to the shared pool and stays in existence for someone else to claim. Either way the provider is contacted first where there is one, then a single transaction disables every ability, ends the project's hold and closes the charge period — so a provider that refuses leaves the resource exactly as it was, still owned and still billed. A WhatsApp Business sender is the exception: Meta never holds its release. A number on a Photon VoIP line is deregistered as a best effort, tried up to three times, a second or two apart, only while the failure is temporary; a number the customer brought is not sent to Meta at all; the sender is retired either way, and the number stays in the customer's WhatsApp Business Account. Usually finishes inside this request and answers 200; if the provider is slow it answers 202 and the Location points at the operation to poll. The decrement runs behind the answer either way, so the resource is gone when you are told it is. Takes no Idempotency-Key — releasing the same resource twice is the same request. Releasing one that is already gone answers 404. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_RELEASE_FAILED`, `NUMBER_RELEASE_FAILED`, `RESOURCE_NOT_FOUND`, `TELEGRAM_RELEASE_FAILED`, `WHATSAPP_SENDER_RELEASE_FAILED`.
+// Gives one resource back, whatever it is. What that means is the resource's own business: an SMS number goes back to the provider and is retired, a dedicated iMessage line goes back to the shared pool and stays in existence for someone else to claim. Either way the provider is contacted first where there is one, then a single transaction disables every ability, ends the project's hold and closes the charge period — so a provider that refuses leaves the resource exactly as it was, still owned and still billed. A WhatsApp Business sender is the exception: Meta never holds its release. A number on a Photon VoIP line is deregistered as a best effort, tried up to three times, a second or two apart, only while the failure is temporary; a number the customer brought is not sent to Meta at all; the sender is retired either way, and the number stays in the customer's WhatsApp Business Account. Usually finishes inside this request and answers 200; if the provider is slow it answers 202 and the Location points at the operation to poll. The decrement runs behind the answer either way, so the resource is gone when you are told it is. Takes no Idempotency-Key — releasing the same resource twice is the same request. Releasing one that is already gone answers 404. A hosted email Inbox answers 409 EMAIL_INBOX_ROUTE_REQUIRED: delete it with DELETE /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}. Requires the platforms:write permission bound to the project resource in the path. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_DOMAIN_RELEASE_FAILED`, `NUMBER_RELEASE_FAILED`, `RESOURCE_NOT_FOUND`, `TELEGRAM_RELEASE_FAILED`, `WHATSAPP_SENDER_RELEASE_FAILED`.
 func (s *ProjectsPlatformsService) ReleaseResource(ctx context.Context, params *ReleaseResourceParams, opts ...photonapi.RequestOption) (*Operation, error) {
 	if params == nil {
 		params = &ReleaseResourceParams{}
@@ -5712,24 +6178,6 @@ func (s *ProjectsPlatformsService) ReleaseWhatsappSharedLineAssignment(ctx conte
 	spec.SetPath("assignmentId", params.AssignmentID)
 	spec.SetPath("projectId", params.ProjectID)
 	var out SharedLineAssignment
-	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Replace Voice inbound configuration
-//
-// Creates or fully replaces a profile's inbound destination when the shared profile version matches. The profileId may identify the default or an additional profile. Credentials are required and nullable; null removes destination authentication. A body that matches the stored destination and credentials changes nothing and keeps the profile version. Requires platforms:write bound to the path project.
-func (s *ProjectsPlatformsService) ReplaceVoiceProfileInbound(ctx context.Context, params *ReplaceVoiceProfileInboundParams, opts ...photonapi.RequestOption) (*VoiceProfileInboundConfiguration, error) {
-	if params == nil {
-		params = &ReplaceVoiceProfileInboundParams{}
-	}
-	spec := transport.NewRequestSpec("replaceVoiceProfileInbound", "PUT", "/v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound")
-	spec.SetPath("profileId", params.ProfileID)
-	spec.SetPath("projectId", params.ProjectID)
-	spec.SetJSON(params.Body)
-	var out VoiceProfileInboundConfiguration
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -5984,7 +6432,7 @@ func newProjectsBillingService(c *transport.Client) *ProjectsBillingService {
 
 // Change a project subscription's plan
 //
-// Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry.
+// Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. A project another service manages answers 409 PROJECT_MANAGED: change its plan through that service.
 func (s *ProjectsBillingService) ChangeProjectSubscriptionPlan(ctx context.Context, params *ChangeProjectSubscriptionPlanParams, opts ...photonapi.RequestOption) (*BillingOperation, error) {
 	if params == nil {
 		params = &ChangeProjectSubscriptionPlanParams{}
@@ -6618,8 +7066,8 @@ func newSystemService(c *transport.Client) *SystemService {
 
 // Get an event type's reader schema
 //
-// Returns the reader JSON Schema for an event and payload date. When apiVersion is omitted, the catalog selects its default document date. A matching If-None-Match returns 304 without a body.
-func (s *SystemService) GetEventTypeSchema(ctx context.Context, params *GetEventTypeSchemaParams, opts ...photonapi.RequestOption) (*WebhookEventSchema, error) {
+// Returns the reader JSON Schema for an event in the selected webhook API version. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. A matching If-None-Match returns 304 without a body.
+func (s *SystemService) GetEventTypeSchema(ctx context.Context, params *GetEventTypeSchemaParams, opts ...photonapi.RequestOption) (*WebhookEventDefinition, error) {
 	if params == nil {
 		params = &GetEventTypeSchemaParams{}
 	}
@@ -6627,7 +7075,7 @@ func (s *SystemService) GetEventTypeSchema(ctx context.Context, params *GetEvent
 	spec.Safe = true
 	spec.SetPath("eventType", params.EventType)
 	spec.AddQuery("apiVersion", params.APIVersion)
-	var out WebhookEventSchema
+	var out WebhookEventDefinition
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -6636,7 +7084,7 @@ func (s *SystemService) GetEventTypeSchema(ctx context.Context, params *GetEvent
 
 // List event types
 //
-// Lists the events for the selected payload date; GET /v1/event-types/{eventType}/schema returns each one's reader schema. When apiVersion is omitted, the catalog selects its default document date. Photon-Version selects the HTTP response contract independently. A matching If-None-Match returns 304 without a body.
+// Lists the events for the selected webhook API version; GET /v1/event-types/{eventType}/schema returns each one's reader schema. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. A matching If-None-Match returns 304 without a body.
 func (s *SystemService) ListEventTypes(ctx context.Context, params *ListEventTypesParams, opts ...photonapi.RequestOption) (*ListEventTypesResponse, error) {
 	if params == nil {
 		params = &ListEventTypesParams{}

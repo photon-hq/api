@@ -25,15 +25,12 @@ pip install photonhq-api
 import os
 
 from photon_api.v2026_07_01 import Photon
-from photon_api.v2026_07_01.rpc_generated import CountProjectsInput
 
 token = os.environ["PHOTON_API_TOKEN"]
-request = CountProjectsInput.model_validate(
-    {"path": {"organizationId": os.environ["PHOTON_ORGANIZATION_ID"]}}
-)
+organization_id = os.environ["PHOTON_ORGANIZATION_ID"]
 
 with Photon(headers={"Authorization": f"Bearer {token}"}) as photon:
-    result = photon.organizations.projects.count(request)
+    result = photon.organizations.projects.count({"path": {"organizationId": organization_id}})
     print(result.count)
 ```
 
@@ -41,6 +38,21 @@ with Photon(headers={"Authorization": f"Bearer {token}"}) as photon:
 Set `PHOTON_API_TOKEN` to one of those credentials and `PHOTON_ORGANIZATION_ID`
 to the ID of an organization it can access. See the Photon dashboard and
 documentation to create credentials and find IDs.
+
+Sync and async methods accept a dict or the operation's input model. The SDK
+validates mappings before sending a request. A missing or mistyped field
+raises `pydantic.ValidationError` with the field's location.
+
+If you store the dict in a variable, use `CountProjectsInputTypedDict` to
+check the keys and values statically. You can also validate it ahead of time
+and pass the resulting `CountProjectsInput` instead:
+
+```python
+from photon_api.v2026_07_01.rpc_generated import CountProjectsInput, CountProjectsInputTypedDict
+
+request: CountProjectsInputTypedDict = {"path": {"organizationId": organization_id}}
+typed_request = CountProjectsInput.model_validate(request)
+```
 
 ## Authentication
 
@@ -69,13 +81,18 @@ For `AsyncPhoton` the callable may be async; for `Photon` it must be synchronous
 
 ```python
 import asyncio
+import os
 
 from photon_api.v2026_07_01 import AsyncPhoton
 
 
 async def main() -> None:
+    token = os.environ["PHOTON_API_TOKEN"]
+    organization_id = os.environ["PHOTON_ORGANIZATION_ID"]
     async with AsyncPhoton(headers={"Authorization": f"Bearer {token}"}) as photon:
-        result = await photon.organizations.projects.count(request)
+        result = await photon.organizations.projects.count(
+            {"path": {"organizationId": organization_id}}
+        )
         print(result.count)
 
 
@@ -85,9 +102,9 @@ asyncio.run(main())
 - `Photon` is synchronous; `AsyncPhoton` has the same methods as coroutines.
 - Operations are grouped into namespaces that follow the API paths, for example
   `photon.organizations.projects.count`. Namespaces and methods are snake_case,
-  as in `photon.projects.agent_profile.get`. Each method takes one input model from
-  `photon_api.v2026_07_01.rpc_generated` (for example `CountProjectsInput`) with
-  `path`, `query`, `body` and header members as the operation declares.
+  as in `photon.projects.agent_profile.get`. Pass a dict or the corresponding
+  input model from `photon_api.v2026_07_01.rpc_generated` with `path`, `query`,
+  `body` and `headers` as the operation declares.
 - A file upload, such as `photon.projects.upload_attachment`, takes an
   `UploadFile(data=..., content_type=..., filename=...)` from `photon_api`
   as its `body` (`filename` is optional). The client sends the
@@ -261,6 +278,18 @@ raises `EventDecodeError` with `kind == "versionMismatch"` and the expected and
 actual dates in `failure`. During an upgrade, use root `verify_webhook`
 and route its envelope by `api_version` to the dated `parse_webhook_envelope`.
 The SDK does not convert events between dates.
+
+If you run your own authenticated Photon connection, pass the event mapping,
+JSON string, or UTF-8 bytes to `read_event_envelope`, then use the dated parser.
+The reader doesn't verify signatures. For webhooks, use `verify_webhook` instead.
+
+```python
+from photon_api import read_event_envelope
+from photon_api.v2026_07_01 import parse_webhook_envelope
+
+envelope = read_event_envelope(payload)
+event = parse_webhook_envelope(envelope)
+```
 
 Known `data` is decoded by generated Pydantic models or raises `EventDecodeError`.
 Additional fields don't prevent decoding. The SDK does not run a second schema

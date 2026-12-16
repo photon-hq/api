@@ -1,3 +1,6 @@
+import json
+from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Self
 
@@ -17,7 +20,22 @@ class EventEnvelope:
         raise TypeError("Use the SDK to authenticate an event envelope")
 
 
-def read_envelope(value: object) -> EventEnvelope:
+def read_event_envelope(value: Mapping[str, object] | str | bytes) -> EventEnvelope:
+    """Read an event that arrived over your own authenticated connection to Photon.
+
+    For example, pass an event from a Socket.IO subscription as a decoded mapping,
+    a JSON string, or UTF-8 bytes. This function does not verify signatures;
+    for webhooks, use ``verify_webhook`` instead.
+    """
+    try:
+        if isinstance(value, bytes):
+            value = value.decode("utf-8")
+        if isinstance(value, str):
+            value = json.loads(value)
+        elif isinstance(value, Mapping):
+            value = deepcopy(dict(value))
+    except (TypeError, ValueError, RecursionError):
+        raise EventDecodeError(Malformed(), "Expected a JSON event body") from None
     if not isinstance(value, dict):
         raise EventDecodeError(Malformed(), "Expected a JSON event object")
     event_id, kind, version = value.get("id"), value.get("type"), value.get("apiVersion")

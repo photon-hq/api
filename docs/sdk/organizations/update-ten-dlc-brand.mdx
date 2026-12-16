@@ -16,12 +16,12 @@ photon.organizations.updateTenDlcBrand(input: UpdateTenDlcBrandInput, options?: 
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.update_ten_dlc_brand(input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.TenDlcBrand
+photon.organizations.update_ten_dlc_brand(input: UpdateTenDlcBrandInput | UpdateTenDlcBrandInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcBrand
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_ten_dlc_brand(brand_id: String, organization_id: String, params: Option<UpdateTenDlcBrandParams>, body: &types::UpdateTenDlcBrandRequest).await -> Result<ResponseValue<UpdateTenDlcBrandResponse>, Error<UpdateTenDlcBrandError>>
+client.update_ten_dlc_brand(path: UpdateTenDlcBrandPath, params: Option<UpdateTenDlcBrandParams>, body: &types::UpdateTenDlcBrandRequest).await -> Result<ResponseValue<UpdateTenDlcBrandResponse>, Error<UpdateTenDlcBrandError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -81,7 +81,7 @@ result = photon.organizations.update_ten_dlc_brand(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateTenDlcBrandPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -89,8 +89,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_ten_dlc_brand(
-        "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
-        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        UpdateTenDlcBrandPath {
+            organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+            brand_id: "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
+        },
         None,
         &serde_json::from_value(serde_json::json!({
             "profile": {

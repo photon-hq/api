@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ._event_envelope import EventEnvelope
+from ._event_envelope import EventEnvelope, read_event_envelope
 from ._event_errors import EventDecodeError, EventStreamError
 from ._event_subscription import Delivery, EventDelivery, EventStreamItem, Started, Undecodable
 from .errors import (
@@ -56,5 +56,6 @@ __all__ = [
     "UploadFile",
     "WebSocketApiVersionErrorOrigin",
     "WebhookVerificationError",
+    "read_event_envelope",
     "verify_webhook",
 ]

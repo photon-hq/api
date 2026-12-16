@@ -1,0 +1,205 @@
+---
+title: "Get email reputation"
+icon: arrow-down-left
+description: "Get email reputation: getEmailReputation in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/projects/{projectId}/platforms/email/reputation`
+
+Reads the Project's email sending reputation as Photon's reputation policy evaluates it: hard bounce and spam complaint counts and rates over the last 24 hours and 7 days, the thresholds that apply to the Project, the current verdict, and whether the policy has paused the Project's sending, with when and why. Rates count recipient deliveries the provider accepted; feedback Photon support reviewed and set aside is excluded. Operator, Organization and billing pauses are returned by the email sending policies. Requires platforms:read for the path Project.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.platforms.getEmailReputation(input: GetEmailReputationInput, options?: RequestOptions): Promise<GetEmailReputationOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.platforms.get_email_reputation(input: GetEmailReputationInput | GetEmailReputationInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailReputation
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_email_reputation(project_id: String).await -> Result<ResponseValue<types::EmailReputation>, Error<GetEmailReputationError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Platforms.GetEmailReputation(ctx context.Context, params *GetEmailReputationParams, opts ...RequestOption) (*EmailReputation, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.platforms.getEmailReputation({
+  path: {
+    projectId: "projectId",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import GetEmailReputationInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.platforms.get_email_reputation(
+    GetEmailReputationInput.model_validate({
+        "path": {
+            "projectId": "projectId",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_email_reputation("projectId".to_owned())
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.Platforms.GetEmailReputation(ctx, &photonapi.GetEmailReputationParams{
+	ProjectID: "projectId",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "availability": "available",
+  "evaluation": "none",
+  "findings": [
+    {
+      "action": "warn",
+      "period": null,
+      "rule": "hard_bounce_rate"
+    }
+  ],
+  "pause": null,
+  "projectId": "string",
+  "readAt": "2026-01-01T00:00:00Z",
+  "thresholds": [
+    {
+      "action": "warn",
+      "minimumDistinctHardBouncedRecipients": 0,
+      "rateDecimal": "string",
+      "rule": "hard_bounce_rate"
+    }
+  ],
+  "windows": [
+    {
+      "acceptedDeliveries": 0,
+      "complaintRateDecimal": null,
+      "complaintReports": 0,
+      "distinctHardBouncedRecipients": 0,
+      "hardBounceRateDecimal": null,
+      "hardBouncedDeliveries": 0,
+      "interval": {
+        "end": "2026-01-01T00:00:00Z",
+        "start": "2026-01-01T00:00:00Z"
+      },
+      "period": "day",
+      "ruleEvaluations": [
+        {
+          "action": "warn",
+          "evaluatedRateDecimal": null,
+          "minimumDistinctHardBouncedRecipientsMet": true,
+          "rule": "hard_bounce_rate"
+        }
+      ],
+      "status": "sufficient"
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
+</ParamField>
+
+
+## Returns
+
+**`200`** The Project's email reputation. EmailReputation
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="availability" type={"EmailReputationAvailability"} required>
+`no_data` when the Project has no Email sending set up yet; then `windows`, `thresholds` and `findings` are empty, `evaluation` is `none` and `pause` is null.
+</ResponseField>
+
+<ResponseField name="evaluation" type={"EmailReputationEvaluation"} required>
+The reputation rules' verdict on the current windows. A verdict is not an action: whether sending is paused is `pause`.
+</ResponseField>
+
+<ResponseField name="findings" type={"array of EmailReputationFinding"} required>
+The rules behind `evaluation`. Empty for `none`.
+</ResponseField>
+
+<ResponseField name="pause" type={"EmailReputationPause | null"} required>
+The Project's reputation pause, or null when the reputation policy has not paused it. Other pauses (an operator, the Organization, billing) are in the sending policies.
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="readAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="thresholds" type={"array of EmailReputationThreshold"} required>
+The window thresholds that apply to this Project. The `complaint_rate` pause applies only after the Project completes sending review.
+</ResponseField>
+
+<ResponseField name="windows" type={"array of EmailReputationWindow"} required>
+The `day` window, then the `week` window. Empty for `no_data`.
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

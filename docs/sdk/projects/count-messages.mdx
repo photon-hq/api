@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Count Messages: countMessages in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/messages/count`
+`GET /v1/projects/{projectId}/messages/count`
 
 Counts matching Messages before pagination. Delivery updates do not add Messages; results are eventually consistent.
 
@@ -16,12 +16,12 @@ photon.projects.countMessages(input: CountMessagesInput, options?: RequestOption
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.count_messages(input: CountMessagesInput, *, options: RequestOptions | None = None) -> models.CountMessagesResponse
+photon.projects.count_messages(input: CountMessagesInput | CountMessagesInputTypedDict, *, options: RequestOptions | None = None) -> models.CountMessagesResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.count_messages(id: String, params: Option<CountMessagesParams>).await -> Result<ResponseValue<types::CountMessagesResponse>, Error<CountMessagesError>>
+client.count_messages(project_id: String, params: Option<CountMessagesParams>).await -> Result<ResponseValue<types::CountMessagesResponse>, Error<CountMessagesError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.countMessages({
   path: {
-    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.count_messages(
     CountMessagesInput.model_validate({
         "path": {
-            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
     })
 )
@@ -88,7 +88,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.CountMessages(ctx, &photonapi.CountMessagesParams{
-	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 })
 if err != nil {
 	return err
@@ -119,7 +119,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
+<ParamField path="projectId" type={"string"} required>
 ID of the Project that owns the Messages.
 </ParamField>
 
