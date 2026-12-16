@@ -10,7 +10,7 @@ import {
 } from "./generate-event-bindings.js";
 import { writeRustLayout, writeRustRuntime } from "./generate-rust-layout.js";
 import { generateRuntime } from "./generate-runtime.js";
-import { prepareOptionsFor, prepareSdk } from "./prepare-sdk.js";
+import { HELD_BACK_RECORD, prepareOptionsFor, prepareSdk, readHeldBack } from "./prepare-sdk.js";
 import { loadSdkConfig, validateSchemaTarget } from "./sdk-config.js";
 import { noticeText, publicSdkInventory, readSdkInventory, sdkInventory } from "./sdk-inventory.js";
 import { sdkDirectory, sdkLayout, type Language } from "./sdk-paths.js";
@@ -73,7 +73,9 @@ async function generateDate(date: string, rustRuntime: string, notice: SdkNotice
   }
   if (!values.check) {
     const { source, metadata } = await loadSource(config, { date });
-    const { sdk, manifest } = prepareSdk(source, prepareOptionsFor(config));
+    const options = prepareOptionsFor(config);
+    if (options.lane === "internal") options.heldBack = await readHeldBack(input);
+    const { sdk, manifest } = prepareSdk(source, options);
     manifest.sourceMetadataSha256 = sourceMetadataSha256(metadata);
     validateSchemaTarget(sdk, config);
     const schemaJson = stableJson(sdk);
@@ -149,7 +151,8 @@ if (!values.check && languages.includes("rust")) {
 if (!values.check && !publicTree && !values.only) {
   for (const entry of await readdir(resolve(repositoryRoot, versionsDirectory), { withFileTypes: true })) {
     if (!entry.isDirectory() || dates.includes(entry.name) || !sdkLayout.typescript.match.test(entry.name)) continue;
-    await rm(resolve(repositoryRoot, versionsDirectory, entry.name, "sdk.json"), { force: true });
-    await rm(resolve(repositoryRoot, versionsDirectory, entry.name, "rpc-manifest.json"), { force: true });
+    for (const name of ["sdk.json", "rpc-manifest.json", HELD_BACK_RECORD]) {
+      await rm(resolve(repositoryRoot, versionsDirectory, entry.name, name), { force: true });
+    }
   }
 }

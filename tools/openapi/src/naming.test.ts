@@ -424,6 +424,8 @@ test("Rust names must be components or operation-derived; positional items fail"
     "pub use self::ListWidgetsStatus200Headers as GetWidgetStatus200Headers;",
     // A `default` response's headers.
     "pub use self::ListWidgetsStatus200Headers as GetWidgetDefaultHeaders;",
+    // The path parameters of a method that takes two or more, by name.
+    "pub struct GetWidgetPath {}",
     "pub enum GetWidgetError {}",
     "pub type CountWidgetsError = ();",
     "pub struct Client {}",

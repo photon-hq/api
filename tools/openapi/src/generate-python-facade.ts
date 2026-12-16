@@ -317,9 +317,7 @@ function pythonMethod(
   const required =
     operation.requestBody?.required === true ||
     operation.parameters.some((parameter) => parameter.required);
-  const input = required
-    ? `input: ${typeName}Input`
-    : `input: ${typeName}Input | None = None`;
+  const input = `input: ${typeName}Input | ${typeName}InputTypedDict${required ? "" : " | None = None"}`;
   const outputType = pythonSuccessType(responses);
   const awaitPrefix = asynchronous ? "await " : "";
   const asyncPrefix = asynchronous ? "async " : "";
@@ -330,13 +328,13 @@ function pythonMethod(
       pythonDocumentation(documentation) +
       `        return (${awaitPrefix}self._raw_resource.${methodName}(input, options=options)).data\n`;
   }
-  const parsedInput = required ? "input" : `(input or ${typeName}Input())`;
   const { rawRequest, fileUpload } = media;
   return `    ${asyncPrefix}def ${methodName}(self, ${input}, *, options: RequestOptions | None = None) -> RawResponse[${outputType}]:\n` +
     pythonDocumentation(documentation) +
-    `        payload = ${parsedInput}.model_dump(mode="json", by_alias=True, exclude_unset=True${rawRequest || fileUpload ? ', exclude={"body"}' : ""})\n` +
-    (rawRequest ? `        payload["body"] = ${parsedInput}.body.root if ${parsedInput}.body is not None else None\n` : "") +
-    (fileUpload ? `        payload["body"] = ${parsedInput}.body\n` : "") +
+    `        input = operation_input(${typeName}Input, input${required ? "" : ", optional=True"})\n` +
+    `        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True${rawRequest || fileUpload ? ', exclude={"body"}' : ""})\n` +
+    (rawRequest ? `        payload["body"] = input.body.root if input.body is not None else None\n` : "") +
+    (fileUpload ? `        payload["body"] = input.body\n` : "") +
     `        return ${awaitPrefix}self._transport.request(\n` +
     `            _OP_${snakeCase(operation.operationId).toUpperCase()}, payload, options\n` +
     `        )\n`;
@@ -422,6 +420,7 @@ function pythonRoot(root: ResourceTree, asynchronous: boolean, raw: boolean): st
 export function renderPythonFacade(tree: ResourceTree, operations: PythonOperation[]): string {
   const nodes = allNodes(tree);
   const operationSpecs = new Map(operations.map((spec) => [spec.operation, spec]));
+  const inputTypes = operations.map(({ operation }) => `${pascalCase(operation.operationId)}InputTypedDict`);
   const imports = `from __future__ import annotations
 
 from typing import Any, Literal
@@ -429,10 +428,11 @@ from typing import Any, Literal
 from pydantic import ConfigDict, Field, TypeAdapter
 from pydantic.experimental.missing_sentinel import MISSING
 from photon_api import RawResponse, RequestOptions${operations.some(({ media }) => media.fileUpload) ? ", UploadFile" : ""}
-from photon_api._model_base import BaseModel
+from photon_api._model_base import BaseModel, operation_input
 from photon_api.transport import AsyncTransport, OperationSpec, SyncTransport
 
 from .generated import models
+${inputTypes.length ? `from .generated.inputs import (\n${inputTypes.map((name) => `    ${name} as ${name},`).join("\n")}\n)` : ""}
 `;
   const inputClasses = operations.map(pythonInputClasses).join("\n");
   const constants = operations.map(pythonOperationConstant).join("\n\n");

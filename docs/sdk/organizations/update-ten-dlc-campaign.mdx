@@ -16,12 +16,12 @@ photon.organizations.updateTenDlcCampaign(input: UpdateTenDlcCampaignInput, opti
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.update_ten_dlc_campaign(input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
+photon.organizations.update_ten_dlc_campaign(input: UpdateTenDlcCampaignInput | UpdateTenDlcCampaignInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_ten_dlc_campaign(campaign_id: String, organization_id: String, if_match: String, params: Option<UpdateTenDlcCampaignParams>, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
+client.update_ten_dlc_campaign(path: UpdateTenDlcCampaignPath, if_match: String, params: Option<UpdateTenDlcCampaignParams>, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -77,7 +77,7 @@ result = photon.organizations.update_ten_dlc_campaign(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateTenDlcCampaignPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -85,8 +85,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_ten_dlc_campaign(
-        "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
-        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        UpdateTenDlcCampaignPath {
+            organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+            campaign_id: "pho_cmp_e500008ao9za0300zzeatz7qaz".to_owned(),
+        },
         "\"!\"".to_owned(),
         None,
         &serde_json::from_value(serde_json::json!({

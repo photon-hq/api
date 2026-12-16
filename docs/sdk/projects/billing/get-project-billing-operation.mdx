@@ -16,12 +16,12 @@ photon.projects.billing.getProjectBillingOperation(input: GetProjectBillingOpera
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.billing.get_project_billing_operation(input: GetProjectBillingOperationInput, *, options: RequestOptions | None = None) -> models.BillingOperation
+photon.projects.billing.get_project_billing_operation(input: GetProjectBillingOperationInput | GetProjectBillingOperationInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingOperation
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_project_billing_operation(project_id: String, operation_id: String).await -> Result<ResponseValue<types::BillingOperation>, Error<GetProjectBillingOperationError>>
+client.get_project_billing_operation(path: GetProjectBillingOperationPath).await -> Result<ResponseValue<types::BillingOperation>, Error<GetProjectBillingOperationError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,7 +65,7 @@ result = photon.projects.billing.get_project_billing_operation(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{GetProjectBillingOperationPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -73,8 +73,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .get_project_billing_operation(
-        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
-        "pho_bop_9aa09daeb020a0a0f9bf0df98a9af4ea0afa5dcff6aa20d9da200a2af0eba98c".to_owned(),
+        GetProjectBillingOperationPath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            operation_id: "pho_bop_9aa09daeb020a0a0f9bf0df98a9af4ea0afa5dcff6aa20d9da200a2af0eba98c".to_owned(),
+        },
     )
     .await
     .map_err(|error| format!("{error:?}"))?

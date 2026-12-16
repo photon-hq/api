@@ -1,0 +1,247 @@
+---
+title: "Update trace export destination"
+icon: pencil
+description: "Update trace export destination: updateDeveloperOtelExportDestination in the TypeScript, Python, Rust and Go clients."
+---
+
+`PATCH /v1/projects/{projectId}/developer/otel/export-destinations/{exportDestinationId}`
+
+Updates a trace export destination. Include replacement headers or an empty headers object when moving a destination with stored headers to a different origin. Header values are never returned. Changing the canonical endpoint, replacing headers, or enabling a paused or exporter-disabled destination resets health to active.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.updateDeveloperOtelExportDestination(input: UpdateDeveloperOtelExportDestinationInput, options?: RequestOptions): Promise<UpdateDeveloperOtelExportDestinationOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.update_developer_otel_export_destination(input: UpdateDeveloperOtelExportDestinationInput | UpdateDeveloperOtelExportDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.DeveloperOtelExportDestination
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.update_developer_otel_export_destination(path: UpdateDeveloperOtelExportDestinationPath, params: Option<UpdateDeveloperOtelExportDestinationParams>, body: &types::UpdateDeveloperOtelExportDestinationRequest).await -> Result<ResponseValue<types::DeveloperOtelExportDestination>, Error<UpdateDeveloperOtelExportDestinationError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.UpdateDeveloperOtelExportDestination(ctx context.Context, params *UpdateDeveloperOtelExportDestinationParams, opts ...RequestOption) (*DeveloperOtelExportDestination, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.updateDeveloperOtelExportDestination({
+  path: {
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    exportDestinationId: "pho_oed_7hmhhjnknmtkc9hppnp34nh9jz",
+  },
+  body: {
+    contentMode: "metadata_only",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import UpdateDeveloperOtelExportDestinationInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.update_developer_otel_export_destination(
+    UpdateDeveloperOtelExportDestinationInput.model_validate({
+        "path": {
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "exportDestinationId": "pho_oed_7hmhhjnknmtkc9hppnp34nh9jz",
+        },
+        "body": {
+            "contentMode": "metadata_only",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateDeveloperOtelExportDestinationPath};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .update_developer_otel_export_destination(
+        UpdateDeveloperOtelExportDestinationPath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            export_destination_id: "pho_oed_7hmhhjnknmtkc9hppnp34nh9jz".to_owned(),
+        },
+        None,
+        &serde_json::from_value(serde_json::json!({
+            "contentMode": "metadata_only",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.UpdateDeveloperOtelExportDestinationRequest
+if err := json.Unmarshal([]byte(`{
+	"contentMode": "metadata_only"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Projects.UpdateDeveloperOtelExportDestination(ctx, &photonapi.UpdateDeveloperOtelExportDestinationParams{
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	ExportDestinationID: "pho_oed_7hmhhjnknmtkc9hppnp34nh9jz",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "contentMode": "string",
+  "createdAt": "2026-01-01T00:00:00Z",
+  "enabled": true,
+  "endpoint": "https://example.com",
+  "etag": "string",
+  "headerNames": [
+    "string"
+  ],
+  "health": {
+    "disabledAt": null,
+    "disabledReason": null,
+    "failedBatches": 0,
+    "failingSince": null,
+    "lastStatus": null,
+    "lastSuccessAt": null,
+    "status": "string"
+  },
+  "id": "string",
+  "name": "string",
+  "projectId": "string",
+  "updatedAt": "2026-01-01T00:00:00Z"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project whose trace export destinations to manage.
+</ParamField>
+
+<ParamField path="exportDestinationId" type={"string"} required>
+The export destination ID, prefixed with pho_oed_.
+</ParamField>
+
+<ParamField header="If-Match" type={"string"}>
+Apply only if a listed strong entity-tag matches the destination, or use * for any existing destination. Omit to apply the update unconditionally.
+</ParamField>
+
+
+## Body
+
+<ParamField body="contentMode" type={"DeveloperOtelExportContentMode"}>
+Controls which span attributes are forwarded. metadata_only removes http.request.body.content, http.response.body.content, messaging.message.body.content, http.request.header.*, http.response.header.*, url.full, url.path, url.query, url.fragment, http.url, http.target, exception.message, exception.stacktrace, sender, and linePhoneNumber from spans, span events, and span links, and clears the span status message. All other attributes, including custom, resource, and scope attributes and exception.type, pass through unchanged. content forwards spans unchanged when available. Omit to keep the current mode.
+</ParamField>
+
+<ParamField body="enabled" type={"boolean"}>
+Whether trace export is enabled for this destination. Defaults to true on create; setting enabled to true on a paused or exporter-disabled destination resets health to active.
+</ParamField>
+
+<ParamField body="endpoint" type={"string (uri)"}>
+Absolute HTTPS OTLP base URL on port 443 or 4318 without userinfo, query, fragment, or blocked IP address. A write accepts an IP address host only if it is a public IPv4 address.
+</ParamField>
+
+<ParamField body="headers" type={"object"}>
+Write-only HTTP headers sent with OTLP export requests. Header names are lowercased, unique, non-reserved tokens, at most 16 headers and 8 KiB total. Values are never returned. Replaces the entire header set; &#123;&#125; removes every header. Omit to keep the stored headers. Required when the endpoint moves to another origin while headers are stored.
+</ParamField>
+
+<ParamField body="name" type={"string"}>
+Display name of the export destination, 1 to 64 Unicode code points without control characters, unique within the project.
+</ParamField>
+
+
+## Returns
+
+**`200`** The updated trace export destination. DeveloperOtelExportDestination
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="contentMode" type={"string"} required>
+Configured redaction mode. Known values are metadata_only and content; clients must tolerate additional modes.
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+Timestamp when the export destination was created.
+</ResponseField>
+
+<ResponseField name="enabled" type={"boolean"} required>
+Whether trace export is enabled for this destination. Defaults to true on create; setting enabled to true on a paused or exporter-disabled destination resets health to active.
+</ResponseField>
+
+<ResponseField name="endpoint" type={"string (uri)"} required>
+Absolute HTTPS OTLP base URL on port 443 or 4318 without userinfo, query, fragment, or blocked IP address. A write accepts an IP address host only if it is a public IPv4 address.
+</ResponseField>
+
+<ResponseField name="etag" type={"string"} required>
+Opaque strong entity-tag, identical to the item response's ETag header.
+</ResponseField>
+
+<ResponseField name="headerNames" type={"array of string"} required>
+Sorted lowercase names of configured export request headers. Header values are never returned.
+</ResponseField>
+
+<ResponseField name="health" type={"DeveloperOtelExportDestinationHealth"} required>
+Delivery health state recorded by the trace exporter.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+Unique identifier of the export destination.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+Display name of the export destination, 1 to 64 Unicode code points without control characters, unique within the project.
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+Project that owns the export destination.
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+Timestamp when the export destination was last updated.
+</ResponseField>
+

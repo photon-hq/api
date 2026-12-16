@@ -425,413 +425,413 @@ photon.organizations.removeOrganizationMember(input: RemoveOrganizationMemberInp
 **[List pending organization invitations](/api-client/sdk/organizations/list-organization-invitations)**
 
 ```python Python
-photon.organizations.list_organization_invitations(input: ListOrganizationInvitationsInput, *, options: RequestOptions | None = None) -> models.ListOrganizationInvitationsResponse
+photon.organizations.list_organization_invitations(input: ListOrganizationInvitationsInput | ListOrganizationInvitationsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListOrganizationInvitationsResponse
 ```
 `GET /v1/organizations/{organizationId}/invitations`
 
 **[List current organization members](/api-client/sdk/organizations/list-organization-members)**
 
 ```python Python
-photon.organizations.list_organization_members(input: ListOrganizationMembersInput, *, options: RequestOptions | None = None) -> models.ListOrganizationMembersResponse
+photon.organizations.list_organization_members(input: ListOrganizationMembersInput | ListOrganizationMembersInputTypedDict, *, options: RequestOptions | None = None) -> models.ListOrganizationMembersResponse
 ```
 `GET /v1/organizations/{organizationId}/members`
 
 **[List organization OAuth clients](/api-client/sdk/organizations/list-organization-oauth-clients)**
 
 ```python Python
-photon.organizations.list_organization_oauth_clients(input: ListOrganizationOauthClientsInput, *, options: RequestOptions | None = None) -> models.ListOrganizationOauthClientsResponse
+photon.organizations.list_organization_oauth_clients(input: ListOrganizationOauthClientsInput | ListOrganizationOauthClientsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListOrganizationOauthClientsResponse
 ```
 `GET /v1/organizations/{organizationId}/oauth/clients`
 
 **[List organizations](/api-client/sdk/organizations/list-organizations)**
 
 ```python Python
-photon.organizations.list_organizations(input: ListOrganizationsInput | None = None, *, options: RequestOptions | None = None) -> models.ListOrganizationsResponse
+photon.organizations.list_organizations(input: ListOrganizationsInput | ListOrganizationsInputTypedDict | None = None, *, options: RequestOptions | None = None) -> models.ListOrganizationsResponse
 ```
 `GET /v1/organizations`
 
 **[List organization Service Identities](/api-client/sdk/organizations/list-service-identities)**
 
 ```python Python
-photon.organizations.list_service_identities(input: ListServiceIdentitiesInput, *, options: RequestOptions | None = None) -> models.ListServiceIdentitiesResponse
+photon.organizations.list_service_identities(input: ListServiceIdentitiesInput | ListServiceIdentitiesInputTypedDict, *, options: RequestOptions | None = None) -> models.ListServiceIdentitiesResponse
 ```
 `GET /v1/organizations/{organizationId}/service-identities`
 
 **[List Service Identity credentials](/api-client/sdk/organizations/list-service-identity-credentials)**
 
 ```python Python
-photon.organizations.list_service_identity_credentials(input: ListServiceIdentityCredentialsInput, *, options: RequestOptions | None = None) -> models.ListServiceIdentityCredentialsResponse
+photon.organizations.list_service_identity_credentials(input: ListServiceIdentityCredentialsInput | ListServiceIdentityCredentialsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListServiceIdentityCredentialsResponse
 ```
 `GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials`
 
 **[List grantable Service Identity permissions](/api-client/sdk/organizations/list-service-identity-permissions)**
 
 ```python Python
-photon.organizations.list_service_identity_permissions(input: ListServiceIdentityPermissionsInput, *, options: RequestOptions | None = None) -> models.ListServiceIdentityPermissionsResponse
+photon.organizations.list_service_identity_permissions(input: ListServiceIdentityPermissionsInput | ListServiceIdentityPermissionsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListServiceIdentityPermissionsResponse
 ```
 `GET /v1/organizations/{organizationId}/service-identities/permissions`
 
 **[List brands](/api-client/sdk/organizations/list-ten-dlc-brands)**
 
 ```python Python
-photon.organizations.list_ten_dlc_brands(input: ListTenDlcBrandsInput, *, options: RequestOptions | None = None) -> models.ListTenDlcBrandsResponse
+photon.organizations.list_ten_dlc_brands(input: ListTenDlcBrandsInput | ListTenDlcBrandsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListTenDlcBrandsResponse
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/brands`
 
 **[List campaign review history](/api-client/sdk/organizations/list-ten-dlc-campaign-review-history)**
 
 ```python Python
-photon.organizations.list_ten_dlc_campaign_review_history(input: ListTenDlcCampaignReviewHistoryInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignReviewHistoryResponse
+photon.organizations.list_ten_dlc_campaign_review_history(input: ListTenDlcCampaignReviewHistoryInput | ListTenDlcCampaignReviewHistoryInputTypedDict, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignReviewHistoryResponse
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/review-history`
 
 **[List campaigns](/api-client/sdk/organizations/list-ten-dlc-campaigns)**
 
 ```python Python
-photon.organizations.list_ten_dlc_campaigns(input: ListTenDlcCampaignsInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignsResponse
+photon.organizations.list_ten_dlc_campaigns(input: ListTenDlcCampaignsInput | ListTenDlcCampaignsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignsResponse
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/campaigns`
 
 **[List campaign use cases](/api-client/sdk/organizations/list-ten-dlc-campaign-use-cases)**
 
 ```python Python
-photon.organizations.list_ten_dlc_campaign_use_cases(input: ListTenDlcCampaignUseCasesInput, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignUseCasesResponse
+photon.organizations.list_ten_dlc_campaign_use_cases(input: ListTenDlcCampaignUseCasesInput | ListTenDlcCampaignUseCasesInputTypedDict, *, options: RequestOptions | None = None) -> models.ListTenDlcCampaignUseCasesResponse
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/campaign-use-cases`
 
 **[Check organization deletion prerequisites](/api-client/sdk/organizations/check-organization-deletion)**
 
 ```python Python
-photon.organizations.check_organization_deletion(input: CheckOrganizationDeletionInput, *, options: RequestOptions | None = None) -> models.CheckOrganizationDeletionResponse
+photon.organizations.check_organization_deletion(input: CheckOrganizationDeletionInput | CheckOrganizationDeletionInputTypedDict, *, options: RequestOptions | None = None) -> models.CheckOrganizationDeletionResponse
 ```
 `GET /v1/organizations/{organizationId}/deletion-check`
 
 **[Read the credential's organization](/api-client/sdk/organizations/get-current-organization)**
 
 ```python Python
-photon.organizations.get_current_organization(input: GetCurrentOrganizationInput | None = None, *, options: RequestOptions | None = None,) -> models.GetCurrentOrganizationResponse
+photon.organizations.get_current_organization(input: GetCurrentOrganizationInput | GetCurrentOrganizationInputTypedDict | None = None, *, options: RequestOptions | None = None) -> models.GetCurrentOrganizationResponse
 ```
 `GET /v1/organizations/current`
 
 **[Read organization name and avatar](/api-client/sdk/organizations/get-organization)**
 
 ```python Python
-photon.organizations.get_organization(input: GetOrganizationInput, *, options: RequestOptions | None = None) -> models.GetOrganizationResponse
+photon.organizations.get_organization(input: GetOrganizationInput | GetOrganizationInputTypedDict, *, options: RequestOptions | None = None) -> models.GetOrganizationResponse
 ```
 `GET /v1/organizations/{organizationId}`
 
 **[Read an organization OAuth client](/api-client/sdk/organizations/get-organization-oauth-client)**
 
 ```python Python
-photon.organizations.get_organization_oauth_client(input: GetOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> models.GetOrganizationOauthClientResponse
+photon.organizations.get_organization_oauth_client(input: GetOrganizationOauthClientInput | GetOrganizationOauthClientInputTypedDict, *, options: RequestOptions | None = None) -> models.GetOrganizationOauthClientResponse
 ```
 `GET /v1/organizations/{organizationId}/oauth/clients/{clientId}`
 
 **[Read a Service Identity](/api-client/sdk/organizations/get-service-identity)**
 
 ```python Python
-photon.organizations.get_service_identity(input: GetServiceIdentityInput, *, options: RequestOptions | None = None) -> models.GetServiceIdentityResponse
+photon.organizations.get_service_identity(input: GetServiceIdentityInput | GetServiceIdentityInputTypedDict, *, options: RequestOptions | None = None) -> models.GetServiceIdentityResponse
 ```
 `GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
 **[Read a Service Identity credential](/api-client/sdk/organizations/get-service-identity-credential)**
 
 ```python Python
-photon.organizations.get_service_identity_credential(input: GetServiceIdentityCredentialInput, *, options: RequestOptions | None = None) -> models.GetServiceIdentityCredentialResponse
+photon.organizations.get_service_identity_credential(input: GetServiceIdentityCredentialInput | GetServiceIdentityCredentialInputTypedDict, *, options: RequestOptions | None = None) -> models.GetServiceIdentityCredentialResponse
 ```
 `GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
 
 **[Read SSO subscription](/api-client/sdk/organizations/get-sso-subscription)**
 
 ```python Python
-photon.organizations.get_sso_subscription(input: GetSsoSubscriptionInput, *, options: RequestOptions | None = None) -> models.GetSsoSubscriptionResponse
+photon.organizations.get_sso_subscription(input: GetSsoSubscriptionInput | GetSsoSubscriptionInputTypedDict, *, options: RequestOptions | None = None) -> models.GetSsoSubscriptionResponse
 ```
 `GET /v1/organizations/{organizationId}/sso/subscription`
 
 **[Get a redacted brand](/api-client/sdk/organizations/get-ten-dlc-brand)**
 
 ```python Python
-photon.organizations.get_ten_dlc_brand(input: GetTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.TenDlcBrand
+photon.organizations.get_ten_dlc_brand(input: GetTenDlcBrandInput | GetTenDlcBrandInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcBrand
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```python Python
-photon.organizations.get_ten_dlc_brand_otp(input: GetTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
+photon.organizations.get_ten_dlc_brand_otp(input: GetTenDlcBrandOtpInput | GetTenDlcBrandOtpInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
 
 **[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
 
 ```python Python
-photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
+photon.organizations.get_ten_dlc_campaign(input: GetTenDlcCampaignInput | GetTenDlcCampaignInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
 
 **[Get campaign fees](/api-client/sdk/organizations/get-ten-dlc-campaign-fees)**
 
 ```python Python
-photon.organizations.get_ten_dlc_campaign_fees(input: GetTenDlcCampaignFeesInput, *, options: RequestOptions | None = None) -> models.GetTenDlcCampaignFeesResponse
+photon.organizations.get_ten_dlc_campaign_fees(input: GetTenDlcCampaignFeesInput | GetTenDlcCampaignFeesInputTypedDict, *, options: RequestOptions | None = None) -> models.GetTenDlcCampaignFeesResponse
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/fees`
 
 **[Accept an invitation to all organization projects](/api-client/sdk/organizations/accept-organization-invitation)**
 
 ```python Python
-photon.organizations.accept_organization_invitation(input: AcceptOrganizationInvitationInput, *, options: RequestOptions | None = None) -> models.AcceptOrganizationInvitationResponse
+photon.organizations.accept_organization_invitation(input: AcceptOrganizationInvitationInput | AcceptOrganizationInvitationInputTypedDict, *, options: RequestOptions | None = None) -> models.AcceptOrganizationInvitationResponse
 ```
 `POST /v1/organizations/invitations/accept`
 
 **[Cancel the SSO subscription](/api-client/sdk/organizations/cancel-sso-subscription)**
 
 ```python Python
-photon.organizations.cancel_sso_subscription(input: CancelSsoSubscriptionInput, *, options: RequestOptions | None = None) -> models.CancelSsoSubscriptionResponse
+photon.organizations.cancel_sso_subscription(input: CancelSsoSubscriptionInput | CancelSsoSubscriptionInputTypedDict, *, options: RequestOptions | None = None) -> models.CancelSsoSubscriptionResponse
 ```
 `POST /v1/organizations/{organizationId}/sso/subscription/cancel`
 
 **[Commit an organization avatar](/api-client/sdk/organizations/commit-organization-avatar)**
 
 ```python Python
-photon.organizations.commit_organization_avatar(input: CommitOrganizationAvatarInput, *, options: RequestOptions | None = None) -> models.CommitOrganizationAvatarResponse
+photon.organizations.commit_organization_avatar(input: CommitOrganizationAvatarInput | CommitOrganizationAvatarInputTypedDict, *, options: RequestOptions | None = None) -> models.CommitOrganizationAvatarResponse
 ```
 `POST /v1/organizations/{organizationId}/avatar/commit`
 
 **[Create an organization](/api-client/sdk/organizations/create-organization)**
 
 ```python Python
-photon.organizations.create_organization(input: CreateOrganizationInput, *, options: RequestOptions | None = None) -> models.CreateOrganizationResponse
+photon.organizations.create_organization(input: CreateOrganizationInput | CreateOrganizationInputTypedDict, *, options: RequestOptions | None = None) -> models.CreateOrganizationResponse
 ```
 `POST /v1/organizations`
 
 **[Create an organization avatar upload](/api-client/sdk/organizations/create-organization-avatar-upload)**
 
 ```python Python
-photon.organizations.create_organization_avatar_upload(input: CreateOrganizationAvatarUploadInput, *, options: RequestOptions | None = None) -> models.CreateOrganizationAvatarUploadResponse
+photon.organizations.create_organization_avatar_upload(input: CreateOrganizationAvatarUploadInput | CreateOrganizationAvatarUploadInputTypedDict, *, options: RequestOptions | None = None) -> models.CreateOrganizationAvatarUploadResponse
 ```
 `POST /v1/organizations/{organizationId}/avatar/uploads`
 
 **[Invite a Member or Viewer to all organization projects](/api-client/sdk/organizations/create-organization-invitation)**
 
 ```python Python
-photon.organizations.create_organization_invitation(input: CreateOrganizationInvitationInput, *, options: RequestOptions | None = None) -> models.CreateOrganizationInvitationResponse
+photon.organizations.create_organization_invitation(input: CreateOrganizationInvitationInput | CreateOrganizationInvitationInputTypedDict, *, options: RequestOptions | None = None) -> models.CreateOrganizationInvitationResponse
 ```
 `POST /v1/organizations/{organizationId}/invitations`
 
 **[Create an organization OAuth client](/api-client/sdk/organizations/create-organization-oauth-client)**
 
 ```python Python
-photon.organizations.create_organization_oauth_client(input: CreateOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> ( models.CreateOrganizationOauthClientResponse | models.CreateOrganizationOauthClientCreatedResponse )
+photon.organizations.create_organization_oauth_client(input: CreateOrganizationOauthClientInput | CreateOrganizationOauthClientInputTypedDict, *, options: RequestOptions | None = None) -> ( models.CreateOrganizationOauthClientResponse | models.CreateOrganizationOauthClientCreatedResponse )
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients`
 
 **[Create an organization Service Identity](/api-client/sdk/organizations/create-service-identity)**
 
 ```python Python
-photon.organizations.create_service_identity(input: CreateServiceIdentityInput, *, options: RequestOptions | None = None) -> models.CreateServiceIdentityResponse
+photon.organizations.create_service_identity(input: CreateServiceIdentityInput | CreateServiceIdentityInputTypedDict, *, options: RequestOptions | None = None) -> models.CreateServiceIdentityResponse
 ```
 `POST /v1/organizations/{organizationId}/service-identities`
 
 **[Create a Service Identity API key](/api-client/sdk/organizations/create-service-identity-api-key)**
 
 ```python Python
-photon.organizations.create_service_identity_api_key(input: CreateServiceIdentityApiKeyInput, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityApiKeyResponse | models.CreateServiceIdentityApiKeyCreatedResponse )
+photon.organizations.create_service_identity_api_key(input: CreateServiceIdentityApiKeyInput | CreateServiceIdentityApiKeyInputTypedDict, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityApiKeyResponse | models.CreateServiceIdentityApiKeyCreatedResponse )
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
 
 **[Create a Service Identity M2M client](/api-client/sdk/organizations/create-service-identity-m2m-client)**
 
 ```python Python
-photon.organizations.create_service_identity_m2m_client(input: CreateServiceIdentityM2MClientInput, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityM2MClientResponse | models.CreateServiceIdentityM2MClientCreatedResponse )
+photon.organizations.create_service_identity_m2m_client(input: CreateServiceIdentityM2MClientInput | CreateServiceIdentityM2MClientInputTypedDict, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityM2MClientResponse | models.CreateServiceIdentityM2MClientCreatedResponse )
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/m2m-clients`
 
 **[Register a brand](/api-client/sdk/organizations/create-ten-dlc-brand)**
 
 ```python Python
-photon.organizations.create_ten_dlc_brand(input: CreateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.TenDlcBrand
+photon.organizations.create_ten_dlc_brand(input: CreateTenDlcBrandInput | CreateTenDlcBrandInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcBrand
 ```
 `POST /v1/organizations/{organizationId}/ten-dlc/brands`
 
 **[Register a campaign](/api-client/sdk/organizations/create-ten-dlc-campaign)**
 
 ```python Python
-photon.organizations.create_ten_dlc_campaign(input: CreateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.CreateTenDlcCampaignResponse
+photon.organizations.create_ten_dlc_campaign(input: CreateTenDlcCampaignInput | CreateTenDlcCampaignInputTypedDict, *, options: RequestOptions | None = None) -> models.CreateTenDlcCampaignResponse
 ```
 `POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/campaigns`
 
 **[Leave an organization; Owners must transfer or close first](/api-client/sdk/organizations/leave-organization)**
 
 ```python Python
-photon.organizations.leave_organization(input: LeaveOrganizationInput, *, options: RequestOptions | None = None) -> models.LeaveOrganizationResponse
+photon.organizations.leave_organization(input: LeaveOrganizationInput | LeaveOrganizationInputTypedDict, *, options: RequestOptions | None = None) -> models.LeaveOrganizationResponse
 ```
 `POST /v1/organizations/{organizationId}/leave`
 
 **[Preview an organization invitation after sign-in](/api-client/sdk/organizations/preview-organization-invitation)**
 
 ```python Python
-photon.organizations.preview_organization_invitation(input: PreviewOrganizationInvitationInput, *, options: RequestOptions | None = None) -> models.PreviewOrganizationInvitationResponse
+photon.organizations.preview_organization_invitation(input: PreviewOrganizationInvitationInput | PreviewOrganizationInvitationInputTypedDict, *, options: RequestOptions | None = None) -> models.PreviewOrganizationInvitationResponse
 ```
 `POST /v1/organizations/invitations/preview`
 
 **[Resend an organization invitation](/api-client/sdk/organizations/resend-organization-invitation)**
 
 ```python Python
-photon.organizations.resend_organization_invitation(input: ResendOrganizationInvitationInput, *, options: RequestOptions | None = None) -> models.ResendOrganizationInvitationResponse
+photon.organizations.resend_organization_invitation(input: ResendOrganizationInvitationInput | ResendOrganizationInvitationInputTypedDict, *, options: RequestOptions | None = None) -> models.ResendOrganizationInvitationResponse
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/resend`
 
 **[Resubmit a rejected campaign](/api-client/sdk/organizations/resubmit-ten-dlc-campaign)**
 
 ```python Python
-photon.organizations.resubmit_ten_dlc_campaign(input: ResubmitTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.ResubmitTenDlcCampaignResponse
+photon.organizations.resubmit_ten_dlc_campaign(input: ResubmitTenDlcCampaignInput | ResubmitTenDlcCampaignInputTypedDict, *, options: RequestOptions | None = None) -> models.ResubmitTenDlcCampaignResponse
 ```
 `POST /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/resubmit`
 
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
 ```python Python
-photon.organizations.revoke_organization_invitation(input: RevokeOrganizationInvitationInput, *, options: RequestOptions | None = None) -> models.RevokeOrganizationInvitationResponse
+photon.organizations.revoke_organization_invitation(input: RevokeOrganizationInvitationInput | RevokeOrganizationInvitationInputTypedDict, *, options: RequestOptions | None = None) -> models.RevokeOrganizationInvitationResponse
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
 **[End an organization OAuth client's previous secret](/api-client/sdk/organizations/revoke-organization-oauth-client-previous-secret)**
 
 ```python Python
-photon.organizations.revoke_organization_oauth_client_previous_secret(input: RevokeOrganizationOauthClientPreviousSecretInput, *, options: RequestOptions | None = None,) -> models.RevokeOrganizationOauthClientPreviousSecretResponse
+photon.organizations.revoke_organization_oauth_client_previous_secret(input: RevokeOrganizationOauthClientPreviousSecretInput | RevokeOrganizationOauthClientPreviousSecretInputTypedDict, *, options: RequestOptions | None = None) -> models.RevokeOrganizationOauthClientPreviousSecretResponse
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/revoke-previous-secret`
 
 **[End a Service Identity M2M client's previous secret](/api-client/sdk/organizations/revoke-service-identity-credential-previous-secret)**
 
 ```python Python
-photon.organizations.revoke_service_identity_credential_previous_secret(input: RevokeServiceIdentityCredentialPreviousSecretInput, *, options: RequestOptions | None = None,) -> models.RevokeServiceIdentityCredentialPreviousSecretResponse
+photon.organizations.revoke_service_identity_credential_previous_secret(input: RevokeServiceIdentityCredentialPreviousSecretInput | RevokeServiceIdentityCredentialPreviousSecretInputTypedDict, *, options: RequestOptions | None = None) -> models.RevokeServiceIdentityCredentialPreviousSecretResponse
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke-previous-secret`
 
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```python Python
-photon.organizations.rotate_organization_oauth_client_secret(input: RotateOrganizationOauthClientSecretInput, *, options: RequestOptions | None = None,) -> models.RotateOrganizationOauthClientSecretResponse
+photon.organizations.rotate_organization_oauth_client_secret(input: RotateOrganizationOauthClientSecretInput | RotateOrganizationOauthClientSecretInputTypedDict, *, options: RequestOptions | None = None) -> models.RotateOrganizationOauthClientSecretResponse
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
 
 **[Rotate a Service Identity M2M client's secret](/api-client/sdk/organizations/rotate-service-identity-credential-secret)**
 
 ```python Python
-photon.organizations.rotate_service_identity_credential_secret(input: RotateServiceIdentityCredentialSecretInput, *, options: RequestOptions | None = None,) -> models.RotateServiceIdentityCredentialSecretResponse
+photon.organizations.rotate_service_identity_credential_secret(input: RotateServiceIdentityCredentialSecretInput | RotateServiceIdentityCredentialSecretInputTypedDict, *, options: RequestOptions | None = None) -> models.RotateServiceIdentityCredentialSecretResponse
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret`
 
 **[Subscribe to organization SSO](/api-client/sdk/organizations/subscribe-sso)**
 
 ```python Python
-photon.organizations.subscribe_sso(input: SubscribeSsoInput, *, options: RequestOptions | None = None) -> models.SubscribeSsoResponse
+photon.organizations.subscribe_sso(input: SubscribeSsoInput | SubscribeSsoInputTypedDict, *, options: RequestOptions | None = None) -> models.SubscribeSsoResponse
 ```
 `POST /v1/organizations/{organizationId}/sso/subscription`
 
 **[Transfer organization ownership to an existing member](/api-client/sdk/organizations/transfer-organization-ownership)**
 
 ```python Python
-photon.organizations.transfer_organization_ownership(input: TransferOrganizationOwnershipInput, *, options: RequestOptions | None = None) -> models.TransferOrganizationOwnershipResponse
+photon.organizations.transfer_organization_ownership(input: TransferOrganizationOwnershipInput | TransferOrganizationOwnershipInputTypedDict, *, options: RequestOptions | None = None) -> models.TransferOrganizationOwnershipResponse
 ```
 `POST /v1/organizations/{organizationId}/transfer-ownership`
 
 **[Trigger sole-proprietor OTP](/api-client/sdk/organizations/trigger-ten-dlc-brand-otp)**
 
 ```python Python
-photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
+photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput | TriggerTenDlcBrandOtpInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 `POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
 
 **[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
 
 ```python Python
-photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
+photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput | VerifyTenDlcBrandOtpInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 `POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp/verify`
 
 **[Change organization name](/api-client/sdk/organizations/update-organization)**
 
 ```python Python
-photon.organizations.update_organization(input: UpdateOrganizationInput, *, options: RequestOptions | None = None) -> models.UpdateOrganizationResponse
+photon.organizations.update_organization(input: UpdateOrganizationInput | UpdateOrganizationInputTypedDict, *, options: RequestOptions | None = None) -> models.UpdateOrganizationResponse
 ```
 `PATCH /v1/organizations/{organizationId}`
 
 **[Change an organization member's role across all projects](/api-client/sdk/organizations/update-organization-member-role)**
 
 ```python Python
-photon.organizations.update_organization_member_role(input: UpdateOrganizationMemberRoleInput, *, options: RequestOptions | None = None) -> models.UpdateOrganizationMemberRoleResponse
+photon.organizations.update_organization_member_role(input: UpdateOrganizationMemberRoleInput | UpdateOrganizationMemberRoleInputTypedDict, *, options: RequestOptions | None = None) -> models.UpdateOrganizationMemberRoleResponse
 ```
 `PATCH /v1/organizations/{organizationId}/members/{memberAccountId}`
 
 **[Update an organization OAuth client](/api-client/sdk/organizations/update-organization-oauth-client)**
 
 ```python Python
-photon.organizations.update_organization_oauth_client(input: UpdateOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> models.UpdateOrganizationOauthClientResponse
+photon.organizations.update_organization_oauth_client(input: UpdateOrganizationOauthClientInput | UpdateOrganizationOauthClientInputTypedDict, *, options: RequestOptions | None = None) -> models.UpdateOrganizationOauthClientResponse
 ```
 `PATCH /v1/organizations/{organizationId}/oauth/clients/{clientId}`
 
 **[Update a Service Identity](/api-client/sdk/organizations/update-service-identity)**
 
 ```python Python
-photon.organizations.update_service_identity(input: UpdateServiceIdentityInput, *, options: RequestOptions | None = None) -> models.UpdateServiceIdentityResponse
+photon.organizations.update_service_identity(input: UpdateServiceIdentityInput | UpdateServiceIdentityInputTypedDict, *, options: RequestOptions | None = None) -> models.UpdateServiceIdentityResponse
 ```
 `PATCH /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
 **[Correct a brand](/api-client/sdk/organizations/update-ten-dlc-brand)**
 
 ```python Python
-photon.organizations.update_ten_dlc_brand(input: UpdateTenDlcBrandInput, *, options: RequestOptions | None = None) -> models.TenDlcBrand
+photon.organizations.update_ten_dlc_brand(input: UpdateTenDlcBrandInput | UpdateTenDlcBrandInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcBrand
 ```
 `PATCH /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
 
 ```python Python
-photon.organizations.update_ten_dlc_campaign(input: UpdateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
+photon.organizations.update_ten_dlc_campaign(input: UpdateTenDlcCampaignInput | UpdateTenDlcCampaignInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcCampaign
 ```
 `PATCH /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
 
 **[Delete organization](/api-client/sdk/organizations/close-organization)**
 
 ```python Python
-photon.organizations.close_organization(input: CloseOrganizationInput, *, options: RequestOptions | None = None) -> None
+photon.organizations.close_organization(input: CloseOrganizationInput | CloseOrganizationInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/organizations/{organizationId}`
 
 **[Delete an organization OAuth client](/api-client/sdk/organizations/delete-organization-oauth-client)**
 
 ```python Python
-photon.organizations.delete_organization_oauth_client(input: DeleteOrganizationOauthClientInput, *, options: RequestOptions | None = None) -> None
+photon.organizations.delete_organization_oauth_client(input: DeleteOrganizationOauthClientInput | DeleteOrganizationOauthClientInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}`
 
 **[Delete a Service Identity credential](/api-client/sdk/organizations/delete-service-identity-credential)**
 
 ```python Python
-photon.organizations.delete_service_identity_credential(input: DeleteServiceIdentityCredentialInput, *, options: RequestOptions | None = None) -> None
+photon.organizations.delete_service_identity_credential(input: DeleteServiceIdentityCredentialInput | DeleteServiceIdentityCredentialInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
 
 **[Delete an unverified brand registration](/api-client/sdk/organizations/delete-ten-dlc-brand)**
 
 ```python Python
-photon.organizations.delete_ten_dlc_brand(input: DeleteTenDlcBrandInput, *, options: RequestOptions | None = None) -> None
+photon.organizations.delete_ten_dlc_brand(input: DeleteTenDlcBrandInput | DeleteTenDlcBrandInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Remove an organization avatar](/api-client/sdk/organizations/remove-organization-avatar)**
 
 ```python Python
-photon.organizations.remove_organization_avatar(input: RemoveOrganizationAvatarInput, *, options: RequestOptions | None = None) -> models.RemoveOrganizationAvatarResponse
+photon.organizations.remove_organization_avatar(input: RemoveOrganizationAvatarInput | RemoveOrganizationAvatarInputTypedDict, *, options: RequestOptions | None = None) -> models.RemoveOrganizationAvatarResponse
 ```
 `DELETE /v1/organizations/{organizationId}/avatar`
 
 **[Remove a member from the organization](/api-client/sdk/organizations/remove-organization-member)**
 
 ```python Python
-photon.organizations.remove_organization_member(input: RemoveOrganizationMemberInput, *, options: RequestOptions | None = None) -> models.RemoveOrganizationMemberResponse
+photon.organizations.remove_organization_member(input: RemoveOrganizationMemberInput | RemoveOrganizationMemberInputTypedDict, *, options: RequestOptions | None = None) -> models.RemoveOrganizationMemberResponse
 ```
 `DELETE /v1/organizations/{organizationId}/members/{memberAccountId}`
 
@@ -875,7 +875,7 @@ client.list_service_identities(organization_id: String, params: Option<ListServi
 **[List Service Identity credentials](/api-client/sdk/organizations/list-service-identity-credentials)**
 
 ```rust Rust
-client.list_service_identity_credentials(organization_id: String, service_identity_id: String).await -> Result<ResponseValue<types::ListServiceIdentityCredentialsResponse>, Error<ListServiceIdentityCredentialsError>>
+client.list_service_identity_credentials(path: ListServiceIdentityCredentialsPath).await -> Result<ResponseValue<types::ListServiceIdentityCredentialsResponse>, Error<ListServiceIdentityCredentialsError>>
 ```
 `GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials`
 
@@ -896,7 +896,7 @@ client.list_ten_dlc_brands(organization_id: String, params: Option<ListTenDlcBra
 **[List campaign review history](/api-client/sdk/organizations/list-ten-dlc-campaign-review-history)**
 
 ```rust Rust
-client.list_ten_dlc_campaign_review_history(campaign_id: String, organization_id: String, params: Option<ListTenDlcCampaignReviewHistoryParams>).await -> Result<ResponseValue<types::ListTenDlcCampaignReviewHistoryResponse>, Error<ListTenDlcCampaignReviewHistoryError>>
+client.list_ten_dlc_campaign_review_history(path: ListTenDlcCampaignReviewHistoryPath, params: Option<ListTenDlcCampaignReviewHistoryParams>).await -> Result<ResponseValue<types::ListTenDlcCampaignReviewHistoryResponse>, Error<ListTenDlcCampaignReviewHistoryError>>
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/review-history`
 
@@ -938,21 +938,21 @@ client.get_organization(organization_id: String).await -> Result<ResponseValue<t
 **[Read an organization OAuth client](/api-client/sdk/organizations/get-organization-oauth-client)**
 
 ```rust Rust
-client.get_organization_oauth_client(organization_id: String, client_id: String).await -> Result<ResponseValue<types::GetOrganizationOauthClientResponse>, Error<GetOrganizationOauthClientError>>
+client.get_organization_oauth_client(path: GetOrganizationOauthClientPath).await -> Result<ResponseValue<types::GetOrganizationOauthClientResponse>, Error<GetOrganizationOauthClientError>>
 ```
 `GET /v1/organizations/{organizationId}/oauth/clients/{clientId}`
 
 **[Read a Service Identity](/api-client/sdk/organizations/get-service-identity)**
 
 ```rust Rust
-client.get_service_identity(organization_id: String, service_identity_id: String).await -> Result<ResponseValue<types::GetServiceIdentityResponse>, Error<GetServiceIdentityError>>
+client.get_service_identity(path: GetServiceIdentityPath).await -> Result<ResponseValue<types::GetServiceIdentityResponse>, Error<GetServiceIdentityError>>
 ```
 `GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
 **[Read a Service Identity credential](/api-client/sdk/organizations/get-service-identity-credential)**
 
 ```rust Rust
-client.get_service_identity_credential(organization_id: String, service_identity_id: String, credential_id: String).await -> Result<ResponseValue<types::GetServiceIdentityCredentialResponse>, Error<GetServiceIdentityCredentialError>>
+client.get_service_identity_credential(path: GetServiceIdentityCredentialPath).await -> Result<ResponseValue<types::GetServiceIdentityCredentialResponse>, Error<GetServiceIdentityCredentialError>>
 ```
 `GET /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
 
@@ -966,21 +966,21 @@ client.get_sso_subscription(organization_id: String).await -> Result<ResponseVal
 **[Get a redacted brand](/api-client/sdk/organizations/get-ten-dlc-brand)**
 
 ```rust Rust
-client.get_ten_dlc_brand(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrand>, Error<GetTenDlcBrandError>>
+client.get_ten_dlc_brand(path: GetTenDlcBrandPath).await -> Result<ResponseValue<types::TenDlcBrand>, Error<GetTenDlcBrandError>>
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Get sole-proprietor OTP status](/api-client/sdk/organizations/get-ten-dlc-brand-otp)**
 
 ```rust Rust
-client.get_ten_dlc_brand_otp(brand_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<GetTenDlcBrandOtpError>>
+client.get_ten_dlc_brand_otp(path: GetTenDlcBrandOtpPath).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<GetTenDlcBrandOtpError>>
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
 
 **[Get a campaign](/api-client/sdk/organizations/get-ten-dlc-campaign)**
 
 ```rust Rust
-client.get_ten_dlc_campaign(campaign_id: String, organization_id: String).await -> Result<ResponseValue<types::TenDlcCampaign>, Error<GetTenDlcCampaignError>>
+client.get_ten_dlc_campaign(path: GetTenDlcCampaignPath).await -> Result<ResponseValue<types::TenDlcCampaign>, Error<GetTenDlcCampaignError>>
 ```
 `GET /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
 
@@ -1050,14 +1050,14 @@ client.create_service_identity(organization_id: String, params: Option<CreateSer
 **[Create a Service Identity API key](/api-client/sdk/organizations/create-service-identity-api-key)**
 
 ```rust Rust
-client.create_service_identity_api_key(organization_id: String, service_identity_id: String, params: Option<CreateServiceIdentityApiKeyParams>, body: &types::CreateServiceIdentityApiKeyRequest).await -> Result<ResponseValue<CreateServiceIdentityApiKeyResponse>, Error<CreateServiceIdentityApiKeyError>>
+client.create_service_identity_api_key(path: CreateServiceIdentityApiKeyPath, params: Option<CreateServiceIdentityApiKeyParams>, body: &types::CreateServiceIdentityApiKeyRequest).await -> Result<ResponseValue<CreateServiceIdentityApiKeyResponse>, Error<CreateServiceIdentityApiKeyError>>
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/api-keys`
 
 **[Create a Service Identity M2M client](/api-client/sdk/organizations/create-service-identity-m2m-client)**
 
 ```rust Rust
-client.create_service_identity_m2m_client(organization_id: String, service_identity_id: String, params: Option<CreateServiceIdentityM2mClientParams>, body: &types::CreateServiceIdentityM2MClientRequest).await -> Result<ResponseValue<CreateServiceIdentityM2mClientResponse>, Error<CreateServiceIdentityM2mClientError>>
+client.create_service_identity_m2m_client(path: CreateServiceIdentityM2mClientPath, params: Option<CreateServiceIdentityM2mClientParams>, body: &types::CreateServiceIdentityM2MClientRequest).await -> Result<ResponseValue<CreateServiceIdentityM2mClientResponse>, Error<CreateServiceIdentityM2mClientError>>
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/m2m-clients`
 
@@ -1071,7 +1071,7 @@ client.create_ten_dlc_brand(organization_id: String, params: Option<CreateTenDlc
 **[Register a campaign](/api-client/sdk/organizations/create-ten-dlc-campaign)**
 
 ```rust Rust
-client.create_ten_dlc_campaign(brand_id: String, organization_id: String, params: Option<CreateTenDlcCampaignParams>, body: &types::CreateTenDlcCampaignRequest).await -> Result<ResponseValue<types::CreateTenDlcCampaignResponse>, Error<CreateTenDlcCampaignError>>
+client.create_ten_dlc_campaign(path: CreateTenDlcCampaignPath, params: Option<CreateTenDlcCampaignParams>, body: &types::CreateTenDlcCampaignRequest).await -> Result<ResponseValue<types::CreateTenDlcCampaignResponse>, Error<CreateTenDlcCampaignError>>
 ```
 `POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/campaigns`
 
@@ -1092,49 +1092,49 @@ client.preview_organization_invitation(body: &types::PreviewOrganizationInvitati
 **[Resend an organization invitation](/api-client/sdk/organizations/resend-organization-invitation)**
 
 ```rust Rust
-client.resend_organization_invitation(organization_id: String, invitation_id: String, params: Option<ResendOrganizationInvitationParams>).await -> Result<ResponseValue<types::ResendOrganizationInvitationResponse>, Error<ResendOrganizationInvitationError>>
+client.resend_organization_invitation(path: ResendOrganizationInvitationPath, params: Option<ResendOrganizationInvitationParams>).await -> Result<ResponseValue<types::ResendOrganizationInvitationResponse>, Error<ResendOrganizationInvitationError>>
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/resend`
 
 **[Resubmit a rejected campaign](/api-client/sdk/organizations/resubmit-ten-dlc-campaign)**
 
 ```rust Rust
-client.resubmit_ten_dlc_campaign(campaign_id: String, organization_id: String, if_match: String, params: Option<ResubmitTenDlcCampaignParams>, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
+client.resubmit_ten_dlc_campaign(path: ResubmitTenDlcCampaignPath, if_match: String, params: Option<ResubmitTenDlcCampaignParams>, body: &types::ResubmitTenDlcCampaignRequest).await -> Result<ResponseValue<types::ResubmitTenDlcCampaignResponse>, Error<ResubmitTenDlcCampaignError>>
 ```
 `POST /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/resubmit`
 
 **[Revoke an organization invitation](/api-client/sdk/organizations/revoke-organization-invitation)**
 
 ```rust Rust
-client.revoke_organization_invitation(organization_id: String, invitation_id: String, params: Option<RevokeOrganizationInvitationParams>).await -> Result<ResponseValue<types::RevokeOrganizationInvitationResponse>, Error<RevokeOrganizationInvitationError>>
+client.revoke_organization_invitation(path: RevokeOrganizationInvitationPath, params: Option<RevokeOrganizationInvitationParams>).await -> Result<ResponseValue<types::RevokeOrganizationInvitationResponse>, Error<RevokeOrganizationInvitationError>>
 ```
 `POST /v1/organizations/{organizationId}/invitations/{invitationId}/revoke`
 
 **[End an organization OAuth client's previous secret](/api-client/sdk/organizations/revoke-organization-oauth-client-previous-secret)**
 
 ```rust Rust
-client.revoke_organization_oauth_client_previous_secret(organization_id: String, client_id: String, params: Option<RevokeOrganizationOauthClientPreviousSecretParams>).await -> Result<ResponseValue<types::RevokeOrganizationOauthClientPreviousSecretResponse>, Error<RevokeOrganizationOauthClientPreviousSecretError>>
+client.revoke_organization_oauth_client_previous_secret(path: RevokeOrganizationOauthClientPreviousSecretPath, params: Option<RevokeOrganizationOauthClientPreviousSecretParams>).await -> Result<ResponseValue<types::RevokeOrganizationOauthClientPreviousSecretResponse>, Error<RevokeOrganizationOauthClientPreviousSecretError>>
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/revoke-previous-secret`
 
 **[End a Service Identity M2M client's previous secret](/api-client/sdk/organizations/revoke-service-identity-credential-previous-secret)**
 
 ```rust Rust
-client.revoke_service_identity_credential_previous_secret(organization_id: String, service_identity_id: String, credential_id: String, params: Option<RevokeServiceIdentityCredentialPreviousSecretParams>).await -> Result<ResponseValue<types::RevokeServiceIdentityCredentialPreviousSecretResponse>, Error<RevokeServiceIdentityCredentialPreviousSecretError>>
+client.revoke_service_identity_credential_previous_secret(path: RevokeServiceIdentityCredentialPreviousSecretPath, params: Option<RevokeServiceIdentityCredentialPreviousSecretParams>).await -> Result<ResponseValue<types::RevokeServiceIdentityCredentialPreviousSecretResponse>, Error<RevokeServiceIdentityCredentialPreviousSecretError>>
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/revoke-previous-secret`
 
 **[Rotate an organization OAuth client's secret](/api-client/sdk/organizations/rotate-organization-oauth-client-secret)**
 
 ```rust Rust
-client.rotate_organization_oauth_client_secret(organization_id: String, client_id: String, params: Option<RotateOrganizationOauthClientSecretParams>, body: &types::RotateOrganizationOauthClientSecretRequest).await -> Result<ResponseValue<types::RotateOrganizationOauthClientSecretResponse>, Error<RotateOrganizationOauthClientSecretError>>
+client.rotate_organization_oauth_client_secret(path: RotateOrganizationOauthClientSecretPath, params: Option<RotateOrganizationOauthClientSecretParams>, body: &types::RotateOrganizationOauthClientSecretRequest).await -> Result<ResponseValue<types::RotateOrganizationOauthClientSecretResponse>, Error<RotateOrganizationOauthClientSecretError>>
 ```
 `POST /v1/organizations/{organizationId}/oauth/clients/{clientId}/rotate-secret`
 
 **[Rotate a Service Identity M2M client's secret](/api-client/sdk/organizations/rotate-service-identity-credential-secret)**
 
 ```rust Rust
-client.rotate_service_identity_credential_secret(organization_id: String, service_identity_id: String, credential_id: String, params: Option<RotateServiceIdentityCredentialSecretParams>, body: &types::RotateServiceIdentityCredentialSecretRequest).await -> Result<ResponseValue<types::RotateServiceIdentityCredentialSecretResponse>, Error<RotateServiceIdentityCredentialSecretError>>
+client.rotate_service_identity_credential_secret(path: RotateServiceIdentityCredentialSecretPath, params: Option<RotateServiceIdentityCredentialSecretParams>, body: &types::RotateServiceIdentityCredentialSecretRequest).await -> Result<ResponseValue<types::RotateServiceIdentityCredentialSecretResponse>, Error<RotateServiceIdentityCredentialSecretError>>
 ```
 `POST /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}/rotate-secret`
 
@@ -1155,14 +1155,14 @@ client.transfer_organization_ownership(organization_id: String, params: Option<T
 **[Trigger sole-proprietor OTP](/api-client/sdk/organizations/trigger-ten-dlc-brand-otp)**
 
 ```rust Rust
-client.trigger_ten_dlc_brand_otp(brand_id: String, organization_id: String, params: Option<TriggerTenDlcBrandOtpParams>).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<TriggerTenDlcBrandOtpError>>
+client.trigger_ten_dlc_brand_otp(path: TriggerTenDlcBrandOtpPath, params: Option<TriggerTenDlcBrandOtpParams>).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<TriggerTenDlcBrandOtpError>>
 ```
 `POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp`
 
 **[Verify sole-proprietor OTP](/api-client/sdk/organizations/verify-ten-dlc-brand-otp)**
 
 ```rust Rust
-client.verify_ten_dlc_brand_otp(brand_id: String, organization_id: String, params: Option<VerifyTenDlcBrandOtpParams>, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<VerifyTenDlcBrandOtpError>>
+client.verify_ten_dlc_brand_otp(path: VerifyTenDlcBrandOtpPath, params: Option<VerifyTenDlcBrandOtpParams>, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<VerifyTenDlcBrandOtpError>>
 ```
 `POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/otp/verify`
 
@@ -1176,35 +1176,35 @@ client.update_organization(organization_id: String, body: &types::UpdateOrganiza
 **[Change an organization member's role across all projects](/api-client/sdk/organizations/update-organization-member-role)**
 
 ```rust Rust
-client.update_organization_member_role(organization_id: String, member_account_id: String, body: &types::UpdateOrganizationMemberRoleRequest).await -> Result<ResponseValue<types::UpdateOrganizationMemberRoleResponse>, Error<UpdateOrganizationMemberRoleError>>
+client.update_organization_member_role(path: UpdateOrganizationMemberRolePath, body: &types::UpdateOrganizationMemberRoleRequest).await -> Result<ResponseValue<types::UpdateOrganizationMemberRoleResponse>, Error<UpdateOrganizationMemberRoleError>>
 ```
 `PATCH /v1/organizations/{organizationId}/members/{memberAccountId}`
 
 **[Update an organization OAuth client](/api-client/sdk/organizations/update-organization-oauth-client)**
 
 ```rust Rust
-client.update_organization_oauth_client(organization_id: String, client_id: String, if_match: String, body: &types::UpdateOrganizationOauthClientRequest).await -> Result<ResponseValue<types::UpdateOrganizationOauthClientResponse>, Error<UpdateOrganizationOauthClientError>>
+client.update_organization_oauth_client(path: UpdateOrganizationOauthClientPath, if_match: String, body: &types::UpdateOrganizationOauthClientRequest).await -> Result<ResponseValue<types::UpdateOrganizationOauthClientResponse>, Error<UpdateOrganizationOauthClientError>>
 ```
 `PATCH /v1/organizations/{organizationId}/oauth/clients/{clientId}`
 
 **[Update a Service Identity](/api-client/sdk/organizations/update-service-identity)**
 
 ```rust Rust
-client.update_service_identity(organization_id: String, service_identity_id: String, body: &types::UpdateServiceIdentityRequest).await -> Result<ResponseValue<types::UpdateServiceIdentityResponse>, Error<UpdateServiceIdentityError>>
+client.update_service_identity(path: UpdateServiceIdentityPath, body: &types::UpdateServiceIdentityRequest).await -> Result<ResponseValue<types::UpdateServiceIdentityResponse>, Error<UpdateServiceIdentityError>>
 ```
 `PATCH /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}`
 
 **[Correct a brand](/api-client/sdk/organizations/update-ten-dlc-brand)**
 
 ```rust Rust
-client.update_ten_dlc_brand(brand_id: String, organization_id: String, params: Option<UpdateTenDlcBrandParams>, body: &types::UpdateTenDlcBrandRequest).await -> Result<ResponseValue<UpdateTenDlcBrandResponse>, Error<UpdateTenDlcBrandError>>
+client.update_ten_dlc_brand(path: UpdateTenDlcBrandPath, params: Option<UpdateTenDlcBrandParams>, body: &types::UpdateTenDlcBrandRequest).await -> Result<ResponseValue<UpdateTenDlcBrandResponse>, Error<UpdateTenDlcBrandError>>
 ```
 `PATCH /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
 **[Update a campaign](/api-client/sdk/organizations/update-ten-dlc-campaign)**
 
 ```rust Rust
-client.update_ten_dlc_campaign(campaign_id: String, organization_id: String, if_match: String, params: Option<UpdateTenDlcCampaignParams>, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
+client.update_ten_dlc_campaign(path: UpdateTenDlcCampaignPath, if_match: String, params: Option<UpdateTenDlcCampaignParams>, body: &types::UpdateTenDlcCampaignRequest).await -> Result<ResponseValue<UpdateTenDlcCampaignResponse>, Error<UpdateTenDlcCampaignError>>
 ```
 `PATCH /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}`
 
@@ -1218,21 +1218,21 @@ client.close_organization(organization_id: String, body: &types::CloseOrganizati
 **[Delete an organization OAuth client](/api-client/sdk/organizations/delete-organization-oauth-client)**
 
 ```rust Rust
-client.delete_organization_oauth_client(organization_id: String, client_id: String, params: Option<DeleteOrganizationOauthClientParams>).await -> Result<ResponseValue<()>, Error<DeleteOrganizationOauthClientError>>
+client.delete_organization_oauth_client(path: DeleteOrganizationOauthClientPath, params: Option<DeleteOrganizationOauthClientParams>).await -> Result<ResponseValue<()>, Error<DeleteOrganizationOauthClientError>>
 ```
 `DELETE /v1/organizations/{organizationId}/oauth/clients/{clientId}`
 
 **[Delete a Service Identity credential](/api-client/sdk/organizations/delete-service-identity-credential)**
 
 ```rust Rust
-client.delete_service_identity_credential(organization_id: String, service_identity_id: String, credential_id: String, params: Option<DeleteServiceIdentityCredentialParams>).await -> Result<ResponseValue<()>, Error<DeleteServiceIdentityCredentialError>>
+client.delete_service_identity_credential(path: DeleteServiceIdentityCredentialPath, params: Option<DeleteServiceIdentityCredentialParams>).await -> Result<ResponseValue<()>, Error<DeleteServiceIdentityCredentialError>>
 ```
 `DELETE /v1/organizations/{organizationId}/service-identities/{serviceIdentityId}/credentials/{credentialId}`
 
 **[Delete an unverified brand registration](/api-client/sdk/organizations/delete-ten-dlc-brand)**
 
 ```rust Rust
-client.delete_ten_dlc_brand(brand_id: String, organization_id: String).await -> Result<ResponseValue<()>, Error<DeleteTenDlcBrandError>>
+client.delete_ten_dlc_brand(path: DeleteTenDlcBrandPath).await -> Result<ResponseValue<()>, Error<DeleteTenDlcBrandError>>
 ```
 `DELETE /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}`
 
@@ -1246,7 +1246,7 @@ client.remove_organization_avatar(organization_id: String, body: &types::RemoveO
 **[Remove a member from the organization](/api-client/sdk/organizations/remove-organization-member)**
 
 ```rust Rust
-client.remove_organization_member(organization_id: String, member_account_id: String, body: &types::RemoveOrganizationMemberRequest).await -> Result<ResponseValue<types::RemoveOrganizationMemberResponse>, Error<RemoveOrganizationMemberError>>
+client.remove_organization_member(path: RemoveOrganizationMemberPath, body: &types::RemoveOrganizationMemberRequest).await -> Result<ResponseValue<types::RemoveOrganizationMemberResponse>, Error<RemoveOrganizationMemberError>>
 ```
 `DELETE /v1/organizations/{organizationId}/members/{memberAccountId}`
 

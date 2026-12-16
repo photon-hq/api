@@ -19,7 +19,6 @@ export type SmsMessageReceivedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.received';
-    [key: string]: unknown;
 };
 
 export type AppInstallationId = string;
@@ -28,18 +27,16 @@ export type SmsMessageReceivedEventData = {
     object: Message & {
         platform: 'sms';
         status: 'received';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type Message = SmsMessage | WhatsappMessage | WhatsappBusinessMessage | EmailMessage | ImessageMessage | TelegramMessage | (UnknownMessage & {
-    platform: unknown;
+    [key: string]: unknown;
 });
 
 export type SmsMessage = ReceivedSmsMessage | DispatchedSmsMessage | AcceptedSmsMessage | DeliveredSmsMessage | FailedSmsMessage;
@@ -69,11 +66,10 @@ export type ReceivedSmsMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type UserSnapshot = SmsUserSnapshot | WhatsappUserSnapshot | WhatsappBusinessUserSnapshot | EmailUserSnapshot | VoiceUserSnapshot | ImessageUserSnapshot | TelegramUserSnapshot | (UnknownUserSnapshot & {
-    platform: unknown;
+    [key: string]: unknown;
 });
 
 export type SmsUserSnapshot = {
@@ -86,7 +82,6 @@ export type SmsUserSnapshot = {
     platform: 'sms';
     projectId: ProjectId;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type SmsUserDetails = {
@@ -95,7 +90,6 @@ export type SmsUserDetails = {
     managedBy?: ManagerId;
     nationalFormat?: string;
     resourceId?: ResourceId;
-    [key: string]: unknown;
 };
 
 export type PhoneCarrier = {
@@ -104,7 +98,6 @@ export type PhoneCarrier = {
     mobileNetworkCode?: string;
     name?: string;
     normalizedName?: string;
-    [key: string]: unknown;
 };
 
 export type ManagerId = string;
@@ -131,7 +124,6 @@ export type EmailMetadata = {
     related?: boolean;
     sourceMediaType?: string;
     subject?: string;
-    [key: string]: unknown;
 };
 
 export type EmailContentDisposition = 'inline' | 'attachment' | (string & {});
@@ -141,7 +133,6 @@ export type SpamClassification = {
     confidence?: number;
     source: string;
     status: string;
-    [key: string]: unknown;
 };
 
 export type ProjectId = string;
@@ -156,7 +147,6 @@ export type WhatsappUserSnapshot = {
     platform: 'whatsapp';
     projectId: ProjectId;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type WhatsappUserDetails = {
@@ -164,7 +154,6 @@ export type WhatsappUserDetails = {
     phoneNumber?: string;
     resourceId?: ResourceId;
     type?: UserLineType;
-    [key: string]: unknown;
 };
 
 export type UserLineType = 'shared' | 'dedicated' | (string & {});
@@ -179,14 +168,12 @@ export type WhatsappBusinessUserSnapshot = {
     platform: 'whatsapp_business';
     projectId: ProjectId;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessUserDetails = {
     managedBy?: ManagerId;
     phoneNumber?: string;
     resourceId?: ResourceId;
-    [key: string]: unknown;
 };
 
 export type EmailUserSnapshot = {
@@ -199,13 +186,11 @@ export type EmailUserSnapshot = {
     platform: 'email';
     projectId: ProjectId;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type EmailUserDetails = {
     managedBy?: ManagerId;
     resourceId?: ResourceId;
-    [key: string]: unknown;
 };
 
 export type VoiceUserSnapshot = {
@@ -218,13 +203,11 @@ export type VoiceUserSnapshot = {
     platform: 'voice';
     projectId: ProjectId;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type VoiceUserDetails = {
     managedBy?: ManagerId;
     resourceId?: ResourceId;
-    [key: string]: unknown;
 };
 
 export type ImessageUserSnapshot = {
@@ -237,14 +220,12 @@ export type ImessageUserSnapshot = {
     platform: 'imessage';
     projectId: ProjectId;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type ImessageUserDetails = {
     managedBy?: ManagerId;
     resourceId?: ResourceId;
     type?: UserLineType;
-    [key: string]: unknown;
 };
 
 export type TelegramUserSnapshot = {
@@ -257,12 +238,10 @@ export type TelegramUserSnapshot = {
     platform: 'telegram';
     projectId: ProjectId;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type TelegramUserDetails = {
     resourceId?: ResourceId;
-    [key: string]: unknown;
 };
 
 export type UnknownUserSnapshot = {
@@ -276,13 +255,12 @@ export type UnknownUserSnapshot = {
     platform: PlatformIdentifier;
     projectId: ProjectId;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type PlatformIdentifier = string;
 
 export type SmsMessageContent = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | SmsGroupContent | MessageUpdateContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type TextContent = {
@@ -290,7 +268,6 @@ export type TextContent = {
     metadata?: ContentMetadata;
     text: string;
     type: 'text';
-    [key: string]: unknown;
 };
 
 export type ContentMetadata = {
@@ -315,14 +292,12 @@ export type VoiceMetadata = {
      * Server-provided normalized waveform samples for optional display.
      */
     waveform?: Array<number>;
-    [key: string]: unknown;
 };
 
 export type AttachmentContent = {
     attachmentId: AttachmentId;
     metadata?: ContentMetadata;
     type: 'attachment';
-    [key: string]: unknown;
 };
 
 export type AttachmentId = string;
@@ -331,14 +306,12 @@ export type VoiceContent = {
     attachmentId: AttachmentId;
     metadata?: ContentMetadata;
     type: 'voice';
-    [key: string]: unknown;
 };
 
 export type StickerContent = {
     attachmentId: AttachmentId;
     metadata?: ContentMetadata;
     type: 'sticker';
-    [key: string]: unknown;
 };
 
 export type AppContent = {
@@ -347,7 +320,6 @@ export type AppContent = {
     metadata?: ContentMetadata;
     type: 'app';
     url?: string;
-    [key: string]: unknown;
 };
 
 export type AppContentLayout = {
@@ -358,14 +330,12 @@ export type AppContentLayout = {
     title?: string;
     trailingSubtitle?: string;
     trailingTitle?: string;
-    [key: string]: unknown;
 };
 
 export type LocationRequestContent = {
     metadata?: ContentMetadata;
     text?: string;
     type: 'location.request';
-    [key: string]: unknown;
 };
 
 export type ReactionContent = {
@@ -377,7 +347,6 @@ export type ReactionContent = {
      */
     reaction: string;
     type: 'reaction';
-    [key: string]: unknown;
 };
 
 /**
@@ -388,7 +357,6 @@ export type ReactionKind = 'emoji' | 'native' | (string & {});
 export type MessageReadContent = {
     metadata?: ContentMetadata;
     type: 'message.read';
-    [key: string]: unknown;
 };
 
 export type MessageDeleteContent = {
@@ -396,7 +364,6 @@ export type MessageDeleteContent = {
     reason?: string;
     scope?: string;
     type: 'message.delete';
-    [key: string]: unknown;
 };
 
 export type SpaceTypingUpdateContent = {
@@ -406,14 +373,12 @@ export type SpaceTypingUpdateContent = {
      * True starts or refreshes typing; false stops it or reports a stop.
      */
     typing: boolean;
-    [key: string]: unknown;
 };
 
 export type SpaceBackgroundUpdateContent = {
     background: SpaceBackgroundUpdateValue;
     metadata?: ContentMetadata;
     type: 'space.background.update';
-    [key: string]: unknown;
 };
 
 /**
@@ -427,13 +392,11 @@ export type SpaceBackgroundUpdateImage = {
      */
     attachmentId: AttachmentId;
     type: 'image';
-    [key: string]: unknown;
 };
 
 export type SpaceBackgroundUpdatePreset = {
     preset: SpaceBackgroundPresetName;
     type: 'preset';
-    [key: string]: unknown;
 };
 
 /**
@@ -443,13 +406,11 @@ export type SpaceBackgroundPresetName = 'skyDusk' | 'skyHaze' | 'skySunset' | 's
 
 export type SpaceBackgroundUpdateNone = {
     type: 'none';
-    [key: string]: unknown;
 };
 
 export type SpaceProfileShareContent = {
     metadata?: ContentMetadata;
     type: 'space.profile.share';
-    [key: string]: unknown;
 };
 
 export type PollContent = {
@@ -459,13 +420,11 @@ export type PollContent = {
     selectionMode?: PollSelectionMode;
     type: 'poll';
     votes?: Array<PollVotes>;
-    [key: string]: unknown;
 };
 
 export type PollOption = {
     id?: string;
     text: string;
-    [key: string]: unknown;
 };
 
 export type PollSelectionMode = 'single' | 'multiple' | (string & {});
@@ -473,14 +432,12 @@ export type PollSelectionMode = 'single' | 'multiple' | (string & {});
 export type PollVotes = {
     optionIds: Array<string>;
     userId: UserId;
-    [key: string]: unknown;
 };
 
 export type PollVoteContent = {
     metadata?: ContentMetadata;
     optionIds: Array<string>;
     type: 'poll.vote';
-    [key: string]: unknown;
 };
 
 export type TypingContent = {
@@ -490,37 +447,32 @@ export type TypingContent = {
     active: boolean;
     metadata?: ContentMetadata;
     type: 'typing';
-    [key: string]: unknown;
 };
 
 export type ProfileContent = {
     metadata?: ContentMetadata;
     type: 'profile';
-    [key: string]: unknown;
 };
 
 export type SmsGroupContent = {
     metadata?: ContentMetadata;
     parts: Array<SmsGroupContentPart>;
     type: 'group';
-    [key: string]: unknown;
 };
 
 export type SmsGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type UnknownContent = {
     metadata?: ContentMetadata;
     type: string;
-    [key: string]: unknown;
 };
 
 export type MessageUpdateContent = {
     content: MessageUpdateValue;
     metadata?: ContentMetadata;
     type: 'message.update';
-    [key: string]: unknown;
 };
 
 export type MessageUpdateValue = MessageUpdateGroupContentPart | MessageUpdateGroupContent;
@@ -531,13 +483,12 @@ export type MessageUpdateGroupContent = {
     metadata?: ContentMetadata;
     parts: Array<MessageUpdateGroupContentPart>;
     type: 'group';
-    [key: string]: unknown;
 };
 
 export type MessageId = string;
 
 export type SpaceSnapshot = SmsSpaceSnapshot | WhatsappSpaceSnapshot | WhatsappBusinessSpaceSnapshot | EmailSpaceSnapshot | VoiceSpaceSnapshot | ImessageSpaceSnapshot | TelegramSpaceSnapshot | (UnknownSpaceSnapshot & {
-    platform: unknown;
+    [key: string]: unknown;
 });
 
 export type SmsSpaceSnapshot = {
@@ -554,7 +505,6 @@ export type SmsSpaceSnapshot = {
     projectId: ProjectId;
     reads?: never;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type SpaceAvatar = {
@@ -563,7 +513,6 @@ export type SpaceAvatar = {
      * Read-only download address.
      */
     url?: string;
-    [key: string]: unknown;
 };
 
 export type SpaceBackground = SpaceBackgroundPreset | SpaceBackgroundImage;
@@ -571,7 +520,6 @@ export type SpaceBackground = SpaceBackgroundPreset | SpaceBackgroundImage;
 export type SpaceBackgroundPreset = {
     preset: string;
     type: 'preset';
-    [key: string]: unknown;
 };
 
 export type SpaceBackgroundImage = {
@@ -581,12 +529,9 @@ export type SpaceBackgroundImage = {
      * Read-only download address.
      */
     url?: string;
-    [key: string]: unknown;
 };
 
-export type SmsSpaceDetails = {
-    [key: string]: unknown;
-};
+export type SmsSpaceDetails = object;
 
 export type SpaceId = string;
 
@@ -604,12 +549,9 @@ export type WhatsappSpaceSnapshot = {
     projectId: ProjectId;
     reads?: never;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
-export type WhatsappSpaceDetails = {
-    [key: string]: unknown;
-};
+export type WhatsappSpaceDetails = object;
 
 export type WhatsappBusinessSpaceSnapshot = {
     avatar?: SpaceAvatar | null;
@@ -625,12 +567,9 @@ export type WhatsappBusinessSpaceSnapshot = {
     projectId: ProjectId;
     reads?: never;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
-export type WhatsappBusinessSpaceDetails = {
-    [key: string]: unknown;
-};
+export type WhatsappBusinessSpaceDetails = object;
 
 export type EmailSpaceSnapshot = {
     avatar?: SpaceAvatar | null;
@@ -646,7 +585,6 @@ export type EmailSpaceSnapshot = {
     projectId: ProjectId;
     reads?: never;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type EmailSpaceDetails = {
@@ -654,7 +592,6 @@ export type EmailSpaceDetails = {
      * The latest eligible whole observation on a canonical Space, or this Message's immutable capture in an embedded Space. Absent when no observation is available.
      */
     latestAddressing?: EmailAddressing;
-    [key: string]: unknown;
 };
 
 export type EmailAddressing = {
@@ -682,7 +619,6 @@ export type EmailAddressing = {
      * Omitted means unavailable or undisclosed; an empty array means known empty. Never infer hidden recipients from another observation.
      */
     to?: Array<EmailMailbox>;
-    [key: string]: unknown;
 };
 
 export type EmailMailbox = {
@@ -695,7 +631,6 @@ export type EmailMailbox = {
      * The resolved Photon User ID, when available. Outbound admission must resolve every mailbox before capture.
      */
     userId?: UserId;
-    [key: string]: unknown;
 };
 
 /**
@@ -717,12 +652,9 @@ export type VoiceSpaceSnapshot = {
     projectId: ProjectId;
     reads?: never;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
-export type VoiceSpaceDetails = {
-    [key: string]: unknown;
-};
+export type VoiceSpaceDetails = object;
 
 export type ImessageSpaceSnapshot = {
     avatar?: SpaceAvatar | null;
@@ -738,12 +670,9 @@ export type ImessageSpaceSnapshot = {
     projectId: ProjectId;
     reads?: never;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
-export type ImessageSpaceDetails = {
-    [key: string]: unknown;
-};
+export type ImessageSpaceDetails = object;
 
 export type TelegramSpaceSnapshot = {
     avatar?: SpaceAvatar | null;
@@ -759,12 +688,9 @@ export type TelegramSpaceSnapshot = {
     projectId: ProjectId;
     reads?: never;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
-export type TelegramSpaceDetails = {
-    [key: string]: unknown;
-};
+export type TelegramSpaceDetails = object;
 
 export type UnknownSpaceSnapshot = {
     avatar?: SpaceAvatar | null;
@@ -782,7 +708,6 @@ export type UnknownSpaceSnapshot = {
     projectId: ProjectId;
     reads?: never;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type ReceivedMessageTimestamps = {
@@ -794,7 +719,6 @@ export type ReceivedMessageTimestamps = {
      * Authoritative source receipt or observation time, preserved across replay.
      */
     receivedAt: string;
-    [key: string]: unknown;
 };
 
 export type DispatchedSmsMessage = {
@@ -822,7 +746,6 @@ export type DispatchedSmsMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type DispatchedMessageTimestamps = {
@@ -834,7 +757,6 @@ export type DispatchedMessageTimestamps = {
     dispatchedAt: string;
     failedAt?: never;
     receivedAt?: never;
-    [key: string]: unknown;
 };
 
 export type AcceptedSmsMessage = {
@@ -862,7 +784,6 @@ export type AcceptedSmsMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type MessageAcceptance = DeliveryConfirmationUnavailableAcceptance | DeliveryConfirmationNotApplicableAcceptance | DeliveryConfirmationTimedOutAcceptance | DeliveryPartiallyConfirmedAcceptance;
@@ -874,7 +795,6 @@ export type DeliveryConfirmationUnavailableAcceptance = {
     confirmedRecipients?: never;
     failedAt?: never;
     message: string;
-    [key: string]: unknown;
 };
 
 export type DeliveryConfirmationNotApplicableAcceptance = {
@@ -884,7 +804,6 @@ export type DeliveryConfirmationNotApplicableAcceptance = {
     confirmedRecipients?: never;
     failedAt?: never;
     message: string;
-    [key: string]: unknown;
 };
 
 export type DeliveryConfirmationTimedOutAcceptance = {
@@ -894,7 +813,6 @@ export type DeliveryConfirmationTimedOutAcceptance = {
     confirmedRecipients?: never;
     failedAt?: never;
     message: string;
-    [key: string]: unknown;
 };
 
 export type DeliveryPartiallyConfirmedAcceptance = {
@@ -910,7 +828,6 @@ export type DeliveryPartiallyConfirmedAcceptance = {
     confirmedRecipients?: Array<ConfirmedRecipient>;
     failedAt?: never;
     message: string;
-    [key: string]: unknown;
 };
 
 export type ConfirmedRecipient = {
@@ -922,7 +839,6 @@ export type ConfirmedRecipient = {
      * Photon User ID of the recipient.
      */
     userId: UserId;
-    [key: string]: unknown;
 };
 
 export type AcceptedMessageTimestamps = {
@@ -937,7 +853,6 @@ export type AcceptedMessageTimestamps = {
     dispatchedAt: string;
     failedAt?: never;
     receivedAt?: never;
-    [key: string]: unknown;
 };
 
 export type DeliveredSmsMessage = {
@@ -965,7 +880,6 @@ export type DeliveredSmsMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type DeliveredMessageTimestamps = {
@@ -980,7 +894,6 @@ export type DeliveredMessageTimestamps = {
     dispatchedAt: string;
     failedAt?: never;
     receivedAt?: never;
-    [key: string]: unknown;
 };
 
 export type FailedSmsMessage = {
@@ -1008,7 +921,6 @@ export type FailedSmsMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type MessageFailure = SenderNotAuthorizedFailure | SenderUnavailableFailure | SenderRegistrationRequiredFailure | RecipientInvalidFailure | RecipientUnreachableFailure | RecipientOptedOutFailure | MessageTypeUnsupportedFailure | MessageContentInvalidFailure | MessageTooLargeFailure | MessageBlockedFailure | MessageBlockedByCarrierFailure | MessageRateLimitedFailure | MessageRejectedFailure | MessageExpiredFailure | MessageDeliveryFailedFailure | MessageSubmissionUnknownFailure | MessagingUnavailableFailure | MessageFailedFailure;
@@ -1024,13 +936,11 @@ export type SenderNotAuthorizedFailure = {
     status: 403;
     title: 'Sender Not Authorized';
     type: 'https://photon.codes/docs/problems/sender-not-authorized';
-    [key: string]: unknown;
 };
 
 export type ProblemRemediation = {
     action: string;
     documentation?: string;
-    [key: string]: unknown;
 };
 
 export type SenderUnavailableFailure = {
@@ -1044,7 +954,6 @@ export type SenderUnavailableFailure = {
     status: 503;
     title: 'Sender Unavailable';
     type: 'https://photon.codes/docs/problems/sender-unavailable';
-    [key: string]: unknown;
 };
 
 export type SenderRegistrationRequiredFailure = {
@@ -1058,7 +967,6 @@ export type SenderRegistrationRequiredFailure = {
     status: 409;
     title: 'Sender Registration Required';
     type: 'https://photon.codes/docs/problems/sender-registration-required';
-    [key: string]: unknown;
 };
 
 export type RecipientInvalidFailure = {
@@ -1072,7 +980,6 @@ export type RecipientInvalidFailure = {
     status: 422;
     title: 'Recipient Invalid';
     type: 'https://photon.codes/docs/problems/recipient-invalid';
-    [key: string]: unknown;
 };
 
 export type RecipientUnreachableFailure = {
@@ -1086,7 +993,6 @@ export type RecipientUnreachableFailure = {
     status: 422;
     title: 'Recipient Unreachable';
     type: 'https://photon.codes/docs/problems/recipient-unreachable';
-    [key: string]: unknown;
 };
 
 export type RecipientOptedOutFailure = {
@@ -1100,7 +1006,6 @@ export type RecipientOptedOutFailure = {
     status: 422;
     title: 'Recipient Opted Out';
     type: 'https://photon.codes/docs/problems/recipient-opted-out';
-    [key: string]: unknown;
 };
 
 export type MessageTypeUnsupportedFailure = {
@@ -1114,7 +1019,6 @@ export type MessageTypeUnsupportedFailure = {
     status: 422;
     title: 'Message Type Unsupported';
     type: 'https://photon.codes/docs/problems/message-type-unsupported';
-    [key: string]: unknown;
 };
 
 export type MessageContentInvalidFailure = {
@@ -1128,7 +1032,6 @@ export type MessageContentInvalidFailure = {
     status: 422;
     title: 'Message Content Invalid';
     type: 'https://photon.codes/docs/problems/message-content-invalid';
-    [key: string]: unknown;
 };
 
 export type MessageTooLargeFailure = {
@@ -1142,7 +1045,6 @@ export type MessageTooLargeFailure = {
     status: 413;
     title: 'Message Too Large';
     type: 'https://photon.codes/docs/problems/message-too-large';
-    [key: string]: unknown;
 };
 
 export type MessageBlockedFailure = {
@@ -1156,7 +1058,6 @@ export type MessageBlockedFailure = {
     status: 422;
     title: 'Message Blocked';
     type: 'https://photon.codes/docs/problems/message-blocked';
-    [key: string]: unknown;
 };
 
 export type MessageBlockedByCarrierFailure = {
@@ -1170,7 +1071,6 @@ export type MessageBlockedByCarrierFailure = {
     status: 422;
     title: 'Message Blocked By Carrier';
     type: 'https://photon.codes/docs/problems/message-blocked-by-carrier';
-    [key: string]: unknown;
 };
 
 export type MessageRateLimitedFailure = {
@@ -1184,7 +1084,6 @@ export type MessageRateLimitedFailure = {
     status: 429;
     title: 'Message Rate Limited';
     type: 'https://photon.codes/docs/problems/message-rate-limited';
-    [key: string]: unknown;
 };
 
 export type MessageRejectedFailure = {
@@ -1198,7 +1097,6 @@ export type MessageRejectedFailure = {
     status: 422;
     title: 'Message Rejected';
     type: 'https://photon.codes/docs/problems/message-rejected';
-    [key: string]: unknown;
 };
 
 export type MessageExpiredFailure = {
@@ -1212,7 +1110,6 @@ export type MessageExpiredFailure = {
     status: 503;
     title: 'Message Expired';
     type: 'https://photon.codes/docs/problems/message-expired';
-    [key: string]: unknown;
 };
 
 export type MessageDeliveryFailedFailure = {
@@ -1229,7 +1126,6 @@ export type MessageDeliveryFailedFailure = {
     status: 502;
     title: 'Message Delivery Failed';
     type: 'https://photon.codes/docs/problems/message-delivery-failed';
-    [key: string]: unknown;
 };
 
 export type MessageSubmissionUnknownFailure = {
@@ -1243,7 +1139,6 @@ export type MessageSubmissionUnknownFailure = {
     status: 504;
     title: 'Message Submission Unknown';
     type: 'https://photon.codes/docs/problems/message-submission-unknown';
-    [key: string]: unknown;
 };
 
 export type MessagingUnavailableFailure = {
@@ -1257,7 +1152,6 @@ export type MessagingUnavailableFailure = {
     status: 503;
     title: 'Messaging Unavailable';
     type: 'https://photon.codes/docs/problems/messaging-unavailable';
-    [key: string]: unknown;
 };
 
 export type MessageFailedFailure = {
@@ -1271,7 +1165,6 @@ export type MessageFailedFailure = {
     status: 502;
     title: 'Message Failed';
     type: 'https://photon.codes/docs/problems/message-failed';
-    [key: string]: unknown;
 };
 
 export type FailedMessageTimestamps = {
@@ -1286,7 +1179,6 @@ export type FailedMessageTimestamps = {
      */
     failedAt: string;
     receivedAt?: never;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessage = ReceivedWhatsappMessage | DispatchedWhatsappMessage | AcceptedWhatsappMessage | DeliveredWhatsappMessage | FailedWhatsappMessage;
@@ -1316,22 +1208,20 @@ export type ReceivedWhatsappMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageContent = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | WhatsappGroupContent | MessageUpdateContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type WhatsappGroupContent = {
     metadata?: ContentMetadata;
     parts: Array<WhatsappGroupContentPart>;
     type: 'group';
-    [key: string]: unknown;
 };
 
 export type WhatsappGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type DispatchedWhatsappMessage = {
@@ -1359,7 +1249,6 @@ export type DispatchedWhatsappMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type AcceptedWhatsappMessage = {
@@ -1387,7 +1276,6 @@ export type AcceptedWhatsappMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type DeliveredWhatsappMessage = {
@@ -1415,7 +1303,6 @@ export type DeliveredWhatsappMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type FailedWhatsappMessage = {
@@ -1443,7 +1330,6 @@ export type FailedWhatsappMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessage = ReceivedWhatsappBusinessMessage | DispatchedWhatsappBusinessMessage | AcceptedWhatsappBusinessMessage | DeliveredWhatsappBusinessMessage | FailedWhatsappBusinessMessage;
@@ -1473,22 +1359,20 @@ export type ReceivedWhatsappBusinessMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageContent = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | WhatsappBusinessGroupContent | MessageUpdateContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type WhatsappBusinessGroupContent = {
     metadata?: ContentMetadata;
     parts: Array<WhatsappBusinessGroupContentPart>;
     type: 'group';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type DispatchedWhatsappBusinessMessage = {
@@ -1516,7 +1400,6 @@ export type DispatchedWhatsappBusinessMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type AcceptedWhatsappBusinessMessage = {
@@ -1544,7 +1427,6 @@ export type AcceptedWhatsappBusinessMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type DeliveredWhatsappBusinessMessage = {
@@ -1572,7 +1454,6 @@ export type DeliveredWhatsappBusinessMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type FailedWhatsappBusinessMessage = {
@@ -1600,7 +1481,6 @@ export type FailedWhatsappBusinessMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type EmailMessage = ReceivedEmailMessage | DispatchedEmailMessage | AcceptedEmailMessage | DeliveredEmailMessage | FailedEmailMessage;
@@ -1630,22 +1510,20 @@ export type ReceivedEmailMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type EmailMessageContent = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | EmailGroupContent | MessageUpdateContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type EmailGroupContent = {
     metadata?: ContentMetadata;
     parts: Array<EmailGroupContentPart>;
     type: 'group';
-    [key: string]: unknown;
 };
 
 export type EmailGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type DispatchedEmailMessage = {
@@ -1673,7 +1551,6 @@ export type DispatchedEmailMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type OutboundEmailMessageMetadata = {
@@ -1691,7 +1568,6 @@ export type OutboundEmailMetadata = {
     related?: boolean;
     sourceMediaType?: string;
     subject?: string;
-    [key: string]: unknown;
 };
 
 /**
@@ -1710,7 +1586,6 @@ export type EmailFeedback = {
      * Complaint reports that identify no visible recipient. Omitted when zero.
      */
     unattributedComplaintCount?: number;
-    [key: string]: unknown;
 };
 
 export type EmailRecipientComplaints = {
@@ -1724,7 +1599,6 @@ export type EmailRecipientComplaints = {
      */
     lastOccurredAt: string;
     recipient: ConfirmedRecipient;
-    [key: string]: unknown;
 };
 
 /**
@@ -1749,7 +1623,6 @@ export type EmailDeliveryDiagnostic = {
      * Three-digit SMTP reply code from the receiving mail system (RFC 5321), such as 550.
      */
     smtpReplyCode?: string;
-    [key: string]: unknown;
 };
 
 /**
@@ -1792,7 +1665,6 @@ export type AcceptedEmailMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type DeliveredEmailMessage = {
@@ -1820,7 +1692,6 @@ export type DeliveredEmailMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type FailedEmailMessage = {
@@ -1848,7 +1719,6 @@ export type FailedEmailMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type ImessageMessage = ReceivedImessageMessage | DispatchedImessageMessage | AcceptedImessageMessage | DeliveredImessageMessage | FailedImessageMessage;
@@ -1878,11 +1748,10 @@ export type ReceivedImessageMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageContent = ImessageTextContent | ImessageAttachmentContent | VoiceContent | ImessageStickerContent | ImessageAppContent | LocationRequestContent | ReactionContent | MessageReadContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | ImessageGroupContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type ImessageTextContent = {
@@ -1890,7 +1759,6 @@ export type ImessageTextContent = {
     metadata?: ImessageTextContentMetadata;
     text: string;
     type: 'text';
-    [key: string]: unknown;
 };
 
 export type ImessageTextContentMetadata = {
@@ -1904,14 +1772,12 @@ export type ImessageTextContentMetadata = {
 
 export type ImessageSendEffectMetadata = {
     sendEffect?: string;
-    [key: string]: unknown;
 };
 
 export type ImessageAttachmentContent = {
     attachmentId: AttachmentId;
     metadata?: ImessageAttachmentContentMetadata;
     type: 'attachment';
-    [key: string]: unknown;
 };
 
 export type ImessageAttachmentContentMetadata = {
@@ -1927,7 +1793,6 @@ export type ImessageStickerContent = {
     attachmentId: AttachmentId;
     metadata?: ImessageStickerContentMetadata;
     type: 'sticker';
-    [key: string]: unknown;
 };
 
 export type ImessageStickerContentMetadata = {
@@ -1941,12 +1806,10 @@ export type ImessageStickerContentMetadata = {
 
 export type ImessageStickerMetadata = {
     sticker?: ImessageStickerOptions;
-    [key: string]: unknown;
 };
 
 export type ImessageStickerOptions = {
     placement?: ImessageStickerPlacement;
-    [key: string]: unknown;
 };
 
 export type ImessageStickerPlacement = {
@@ -1963,7 +1826,6 @@ export type ImessageStickerPlacement = {
      * Vertical position relative to the target bubble: 0 is its top edge and 1 its bottom edge; values outside 0..1 place the sticker beyond the bubble.
      */
     y?: number;
-    [key: string]: unknown;
 };
 
 export type ImessageAppContent = {
@@ -1972,7 +1834,6 @@ export type ImessageAppContent = {
     metadata?: ImessageAppContentMetadata;
     type: 'app';
     url?: string;
-    [key: string]: unknown;
 };
 
 export type ImessageAppContentMetadata = {
@@ -1986,7 +1847,6 @@ export type ImessageAppContentMetadata = {
 
 export type ImessageAppMetadata = {
     app?: ImessageAppOptions;
-    [key: string]: unknown;
 };
 
 export type ImessageAppOptions = {
@@ -1994,14 +1854,12 @@ export type ImessageAppOptions = {
     bundleId: string;
     name?: string;
     teamId?: string;
-    [key: string]: unknown;
 };
 
 export type ImessageGroupContent = {
     metadata?: ImessageGroupContentMetadata;
     parts: Array<ImessageGroupContentPart>;
     type: 'group';
-    [key: string]: unknown;
 };
 
 export type ImessageGroupContentMetadata = {
@@ -2014,7 +1872,7 @@ export type ImessageGroupContentMetadata = {
 };
 
 export type ImessageGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type DispatchedImessageMessage = {
@@ -2042,7 +1900,6 @@ export type DispatchedImessageMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type AcceptedImessageMessage = {
@@ -2070,7 +1927,6 @@ export type AcceptedImessageMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type DeliveredImessageMessage = {
@@ -2098,7 +1954,6 @@ export type DeliveredImessageMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type FailedImessageMessage = {
@@ -2126,7 +1981,6 @@ export type FailedImessageMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type TelegramMessage = ReceivedTelegramMessage | DispatchedTelegramMessage | AcceptedTelegramMessage | DeliveredTelegramMessage | FailedTelegramMessage;
@@ -2156,22 +2010,20 @@ export type ReceivedTelegramMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageContent = TextContent | AttachmentContent | VoiceContent | MessageDeleteContent | SpaceTypingUpdateContent | TypingContent | TelegramGroupContent | MessageUpdateContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type TelegramGroupContent = {
     metadata?: ContentMetadata;
     parts: Array<TelegramGroupContentPart>;
     type: 'group';
-    [key: string]: unknown;
 };
 
 export type TelegramGroupContentPart = TextContent | AttachmentContent | VoiceContent | MessageDeleteContent | SpaceTypingUpdateContent | TypingContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type DispatchedTelegramMessage = {
@@ -2199,7 +2051,6 @@ export type DispatchedTelegramMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type AcceptedTelegramMessage = {
@@ -2227,7 +2078,6 @@ export type AcceptedTelegramMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type DeliveredTelegramMessage = {
@@ -2255,7 +2105,6 @@ export type DeliveredTelegramMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type FailedTelegramMessage = {
@@ -2283,7 +2132,6 @@ export type FailedTelegramMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type UnknownMessage = ReceivedUnknownMessage | DispatchedUnknownMessage | AcceptedUnknownMessage | DeliveredUnknownMessage | FailedUnknownMessage;
@@ -2313,22 +2161,20 @@ export type ReceivedUnknownMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type Content = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | GroupContent | MessageUpdateContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type GroupContent = {
     metadata?: ContentMetadata;
     parts: Array<GroupContentPart>;
     type: 'group';
-    [key: string]: unknown;
 };
 
 export type GroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent | (UnknownContent & {
-    type: unknown;
+    [key: string]: unknown;
 });
 
 export type DispatchedUnknownMessage = {
@@ -2356,7 +2202,6 @@ export type DispatchedUnknownMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type AcceptedUnknownMessage = {
@@ -2384,7 +2229,6 @@ export type AcceptedUnknownMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type DeliveredUnknownMessage = {
@@ -2412,7 +2256,6 @@ export type DeliveredUnknownMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type FailedUnknownMessage = {
@@ -2440,7 +2283,6 @@ export type FailedUnknownMessage = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type OrganizationId = string;
@@ -2450,7 +2292,6 @@ export type EventId = string;
 export type EventRequest = {
     id: RequestId;
     idempotencyKey?: string;
-    [key: string]: unknown;
 };
 
 export type RequestId = string;
@@ -2470,21 +2311,18 @@ export type WhatsappMessageReceivedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.received';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageReceivedEventData = {
     object: Message & {
         platform: 'whatsapp';
         status: 'received';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageReceivedEvent = {
@@ -2502,21 +2340,18 @@ export type WhatsappBusinessMessageReceivedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.received';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageReceivedEventData = {
     object: Message & {
         platform: 'whatsapp_business';
         status: 'received';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailMessageReceivedEvent = {
@@ -2534,21 +2369,18 @@ export type EmailMessageReceivedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.received';
-    [key: string]: unknown;
 };
 
 export type EmailMessageReceivedEventData = {
     object: Message & {
         platform: 'email';
         status: 'received';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageReceivedEvent = {
@@ -2566,21 +2398,18 @@ export type ImessageMessageReceivedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.received';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageReceivedEventData = {
     object: Message & {
         platform: 'imessage';
         status: 'received';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageReceivedEvent = {
@@ -2598,21 +2427,18 @@ export type TelegramMessageReceivedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.received';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageReceivedEventData = {
     object: Message & {
         platform: 'telegram';
         status: 'received';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsMessageDispatchedEvent = {
@@ -2630,21 +2456,18 @@ export type SmsMessageDispatchedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.dispatched';
-    [key: string]: unknown;
 };
 
 export type SmsMessageDispatchedEventData = {
     object: Message & {
         platform: 'sms';
         status: 'dispatched';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageDispatchedEvent = {
@@ -2662,21 +2485,18 @@ export type WhatsappMessageDispatchedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.dispatched';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageDispatchedEventData = {
     object: Message & {
         platform: 'whatsapp';
         status: 'dispatched';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageDispatchedEvent = {
@@ -2694,21 +2514,18 @@ export type WhatsappBusinessMessageDispatchedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.dispatched';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageDispatchedEventData = {
     object: Message & {
         platform: 'whatsapp_business';
         status: 'dispatched';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailMessageDispatchedEvent = {
@@ -2726,21 +2543,18 @@ export type EmailMessageDispatchedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.dispatched';
-    [key: string]: unknown;
 };
 
 export type EmailMessageDispatchedEventData = {
     object: Message & {
         platform: 'email';
         status: 'dispatched';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageDispatchedEvent = {
@@ -2758,21 +2572,18 @@ export type ImessageMessageDispatchedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.dispatched';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageDispatchedEventData = {
     object: Message & {
         platform: 'imessage';
         status: 'dispatched';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageDispatchedEvent = {
@@ -2790,21 +2601,18 @@ export type TelegramMessageDispatchedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.dispatched';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageDispatchedEventData = {
     object: Message & {
         platform: 'telegram';
         status: 'dispatched';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsMessageAcceptedEvent = {
@@ -2822,21 +2630,18 @@ export type SmsMessageAcceptedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.accepted';
-    [key: string]: unknown;
 };
 
 export type SmsMessageAcceptedEventData = {
     object: Message & {
         platform: 'sms';
         status: 'accepted';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageAcceptedEvent = {
@@ -2854,21 +2659,18 @@ export type WhatsappMessageAcceptedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.accepted';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageAcceptedEventData = {
     object: Message & {
         platform: 'whatsapp';
         status: 'accepted';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageAcceptedEvent = {
@@ -2886,21 +2688,18 @@ export type WhatsappBusinessMessageAcceptedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.accepted';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageAcceptedEventData = {
     object: Message & {
         platform: 'whatsapp_business';
         status: 'accepted';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailMessageAcceptedEvent = {
@@ -2918,21 +2717,18 @@ export type EmailMessageAcceptedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.accepted';
-    [key: string]: unknown;
 };
 
 export type EmailMessageAcceptedEventData = {
     object: Message & {
         platform: 'email';
         status: 'accepted';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageAcceptedEvent = {
@@ -2950,21 +2746,18 @@ export type ImessageMessageAcceptedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.accepted';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageAcceptedEventData = {
     object: Message & {
         platform: 'imessage';
         status: 'accepted';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageAcceptedEvent = {
@@ -2982,21 +2775,18 @@ export type TelegramMessageAcceptedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.accepted';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageAcceptedEventData = {
     object: Message & {
         platform: 'telegram';
         status: 'accepted';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsMessageDeliveredEvent = {
@@ -3014,21 +2804,18 @@ export type SmsMessageDeliveredEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.delivered';
-    [key: string]: unknown;
 };
 
 export type SmsMessageDeliveredEventData = {
     object: Message & {
         platform: 'sms';
         status: 'delivered';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageDeliveredEvent = {
@@ -3046,21 +2833,18 @@ export type WhatsappMessageDeliveredEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.delivered';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageDeliveredEventData = {
     object: Message & {
         platform: 'whatsapp';
         status: 'delivered';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageDeliveredEvent = {
@@ -3078,21 +2862,18 @@ export type WhatsappBusinessMessageDeliveredEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.delivered';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageDeliveredEventData = {
     object: Message & {
         platform: 'whatsapp_business';
         status: 'delivered';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailMessageDeliveredEvent = {
@@ -3110,21 +2891,18 @@ export type EmailMessageDeliveredEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.delivered';
-    [key: string]: unknown;
 };
 
 export type EmailMessageDeliveredEventData = {
     object: Message & {
         platform: 'email';
         status: 'delivered';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageDeliveredEvent = {
@@ -3142,21 +2920,18 @@ export type ImessageMessageDeliveredEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.delivered';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageDeliveredEventData = {
     object: Message & {
         platform: 'imessage';
         status: 'delivered';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageDeliveredEvent = {
@@ -3174,21 +2949,18 @@ export type TelegramMessageDeliveredEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.delivered';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageDeliveredEventData = {
     object: Message & {
         platform: 'telegram';
         status: 'delivered';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsMessageFailedEvent = {
@@ -3206,21 +2978,18 @@ export type SmsMessageFailedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.failed';
-    [key: string]: unknown;
 };
 
 export type SmsMessageFailedEventData = {
     object: Message & {
         platform: 'sms';
         status: 'failed';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageFailedEvent = {
@@ -3238,21 +3007,18 @@ export type WhatsappMessageFailedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageFailedEventData = {
     object: Message & {
         platform: 'whatsapp';
         status: 'failed';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageFailedEvent = {
@@ -3270,21 +3036,18 @@ export type WhatsappBusinessMessageFailedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageFailedEventData = {
     object: Message & {
         platform: 'whatsapp_business';
         status: 'failed';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailMessageFailedEvent = {
@@ -3302,21 +3065,18 @@ export type EmailMessageFailedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.failed';
-    [key: string]: unknown;
 };
 
 export type EmailMessageFailedEventData = {
     object: Message & {
         platform: 'email';
         status: 'failed';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageFailedEvent = {
@@ -3334,21 +3094,18 @@ export type ImessageMessageFailedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.failed';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageFailedEventData = {
     object: Message & {
         platform: 'imessage';
         status: 'failed';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageFailedEvent = {
@@ -3366,21 +3123,18 @@ export type TelegramMessageFailedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.failed';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageFailedEventData = {
     object: Message & {
         platform: 'telegram';
         status: 'failed';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsMessageUpdatedEvent = {
@@ -3398,7 +3152,6 @@ export type SmsMessageUpdatedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.updated';
-    [key: string]: unknown;
 };
 
 export type SmsMessageUpdatedEventData = {
@@ -3408,14 +3161,12 @@ export type SmsMessageUpdatedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'sms';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageUpdatedEvent = {
@@ -3433,7 +3184,6 @@ export type WhatsappMessageUpdatedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.updated';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageUpdatedEventData = {
@@ -3443,14 +3193,12 @@ export type WhatsappMessageUpdatedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'whatsapp';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageUpdatedEvent = {
@@ -3468,7 +3216,6 @@ export type WhatsappBusinessMessageUpdatedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.updated';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageUpdatedEventData = {
@@ -3478,14 +3225,12 @@ export type WhatsappBusinessMessageUpdatedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'whatsapp_business';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailMessageUpdatedEvent = {
@@ -3503,7 +3248,6 @@ export type EmailMessageUpdatedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.updated';
-    [key: string]: unknown;
 };
 
 export type EmailMessageUpdatedEventData = {
@@ -3513,14 +3257,12 @@ export type EmailMessageUpdatedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'email';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageUpdatedEvent = {
@@ -3538,7 +3280,6 @@ export type ImessageMessageUpdatedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.updated';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageUpdatedEventData = {
@@ -3548,14 +3289,12 @@ export type ImessageMessageUpdatedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'imessage';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageUpdatedEvent = {
@@ -3573,7 +3312,6 @@ export type TelegramMessageUpdatedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.updated';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageUpdatedEventData = {
@@ -3583,14 +3321,12 @@ export type TelegramMessageUpdatedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'telegram';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsMessageDeletedEvent = {
@@ -3608,7 +3344,6 @@ export type SmsMessageDeletedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.deleted';
-    [key: string]: unknown;
 };
 
 export type SmsMessageDeletedEventData = {
@@ -3619,14 +3354,12 @@ export type SmsMessageDeletedEventData = {
     object: Message & {
         deletedAt: string;
         platform: 'sms';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageDeletedEvent = {
@@ -3644,7 +3377,6 @@ export type WhatsappMessageDeletedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.deleted';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageDeletedEventData = {
@@ -3655,14 +3387,12 @@ export type WhatsappMessageDeletedEventData = {
     object: Message & {
         deletedAt: string;
         platform: 'whatsapp';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageDeletedEvent = {
@@ -3680,7 +3410,6 @@ export type WhatsappBusinessMessageDeletedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.deleted';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageDeletedEventData = {
@@ -3691,14 +3420,12 @@ export type WhatsappBusinessMessageDeletedEventData = {
     object: Message & {
         deletedAt: string;
         platform: 'whatsapp_business';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailMessageDeletedEvent = {
@@ -3716,7 +3443,6 @@ export type EmailMessageDeletedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.deleted';
-    [key: string]: unknown;
 };
 
 export type EmailMessageDeletedEventData = {
@@ -3727,14 +3453,12 @@ export type EmailMessageDeletedEventData = {
     object: Message & {
         deletedAt: string;
         platform: 'email';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageDeletedEvent = {
@@ -3752,7 +3476,6 @@ export type ImessageMessageDeletedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.deleted';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageDeletedEventData = {
@@ -3763,14 +3486,12 @@ export type ImessageMessageDeletedEventData = {
     object: Message & {
         deletedAt: string;
         platform: 'imessage';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageDeletedEvent = {
@@ -3788,7 +3509,6 @@ export type TelegramMessageDeletedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.deleted';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageDeletedEventData = {
@@ -3799,14 +3519,12 @@ export type TelegramMessageDeletedEventData = {
     object: Message & {
         deletedAt: string;
         platform: 'telegram';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsMessageNotifiedEvent = {
@@ -3824,7 +3542,6 @@ export type SmsMessageNotifiedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.notified';
-    [key: string]: unknown;
 };
 
 export type SmsMessageNotifiedEventData = {
@@ -3834,14 +3551,12 @@ export type SmsMessageNotifiedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'sms';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageNotifiedEvent = {
@@ -3859,7 +3574,6 @@ export type WhatsappMessageNotifiedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.notified';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageNotifiedEventData = {
@@ -3869,14 +3583,12 @@ export type WhatsappMessageNotifiedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'whatsapp';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageNotifiedEvent = {
@@ -3894,7 +3606,6 @@ export type WhatsappBusinessMessageNotifiedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.notified';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageNotifiedEventData = {
@@ -3904,14 +3615,12 @@ export type WhatsappBusinessMessageNotifiedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'whatsapp_business';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailMessageNotifiedEvent = {
@@ -3929,7 +3638,6 @@ export type EmailMessageNotifiedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.notified';
-    [key: string]: unknown;
 };
 
 export type EmailMessageNotifiedEventData = {
@@ -3939,14 +3647,12 @@ export type EmailMessageNotifiedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'email';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageNotifiedEvent = {
@@ -3964,7 +3670,6 @@ export type ImessageMessageNotifiedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.notified';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageNotifiedEventData = {
@@ -3974,14 +3679,12 @@ export type ImessageMessageNotifiedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'imessage';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageNotifiedEvent = {
@@ -3999,7 +3702,6 @@ export type TelegramMessageNotifiedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.notified';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageNotifiedEventData = {
@@ -4009,14 +3711,12 @@ export type TelegramMessageNotifiedEventData = {
     actorId?: UserId;
     object: Message & {
         platform: 'telegram';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailEmailComplaintReceivedEvent = {
@@ -4034,7 +3734,6 @@ export type EmailEmailComplaintReceivedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'email.complaint.received';
-    [key: string]: unknown;
 };
 
 export type EmailEmailComplaintReceivedEventData = {
@@ -4044,7 +3743,6 @@ export type EmailEmailComplaintReceivedEventData = {
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 /**
@@ -4056,7 +3754,6 @@ export type EmailComplaint = {
     platform: 'email';
     recipient?: ConfirmedRecipient;
     spaceId: SpaceId;
-    [key: string]: unknown;
 };
 
 export type EmailPlatformSendingPausedEvent = {
@@ -4074,7 +3771,6 @@ export type EmailPlatformSendingPausedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'platform.sending.paused';
-    [key: string]: unknown;
 };
 
 export type EmailPlatformSendingPausedEventData = {
@@ -4082,14 +3778,12 @@ export type EmailPlatformSendingPausedEventData = {
         platform: 'email';
         reason: 'reputation_policy' | 'operator_action' | (string & {});
         scope: 'project' | 'organization' | (string & {});
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailPlatformSendingResumedEvent = {
@@ -4107,7 +3801,6 @@ export type EmailPlatformSendingResumedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'platform.sending.resumed';
-    [key: string]: unknown;
 };
 
 export type EmailPlatformSendingResumedEventData = {
@@ -4115,14 +3808,12 @@ export type EmailPlatformSendingResumedEventData = {
         platform: 'email';
         reason: 'reputation_policy' | 'operator_action' | (string & {});
         scope: 'project' | 'organization' | (string & {});
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsPlatformConnectionStatusChangedEvent = {
@@ -4140,7 +3831,6 @@ export type SmsPlatformConnectionStatusChangedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'platform.connection.status.changed';
-    [key: string]: unknown;
 };
 
 export type SmsPlatformConnectionStatusChangedEventData = {
@@ -4149,32 +3839,27 @@ export type SmsPlatformConnectionStatusChangedEventData = {
         previousStatus: 'connected' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connecting';
-        [key: string]: unknown;
     } | {
         platform: 'sms';
         previousStatus: 'connecting' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connected';
-        [key: string]: unknown;
     } | {
         platform: 'sms';
         previousStatus: 'connecting' | 'connected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'disconnected';
-        [key: string]: unknown;
     } | {
         platform: 'sms';
         previousStatus: 'connecting' | 'connected' | 'disconnected' | (string & {});
         resourceId: ResourceId;
         status: 'action_required';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappPlatformConnectionStatusChangedEvent = {
@@ -4192,7 +3877,6 @@ export type WhatsappPlatformConnectionStatusChangedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'platform.connection.status.changed';
-    [key: string]: unknown;
 };
 
 export type WhatsappPlatformConnectionStatusChangedEventData = {
@@ -4201,32 +3885,27 @@ export type WhatsappPlatformConnectionStatusChangedEventData = {
         previousStatus: 'connected' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connecting';
-        [key: string]: unknown;
     } | {
         platform: 'whatsapp';
         previousStatus: 'connecting' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connected';
-        [key: string]: unknown;
     } | {
         platform: 'whatsapp';
         previousStatus: 'connecting' | 'connected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'disconnected';
-        [key: string]: unknown;
     } | {
         platform: 'whatsapp';
         previousStatus: 'connecting' | 'connected' | 'disconnected' | (string & {});
         resourceId: ResourceId;
         status: 'action_required';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessPlatformConnectionStatusChangedEvent = {
@@ -4244,7 +3923,6 @@ export type WhatsappBusinessPlatformConnectionStatusChangedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'platform.connection.status.changed';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessPlatformConnectionStatusChangedEventData = {
@@ -4253,32 +3931,27 @@ export type WhatsappBusinessPlatformConnectionStatusChangedEventData = {
         previousStatus: 'connected' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connecting';
-        [key: string]: unknown;
     } | {
         platform: 'whatsapp_business';
         previousStatus: 'connecting' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connected';
-        [key: string]: unknown;
     } | {
         platform: 'whatsapp_business';
         previousStatus: 'connecting' | 'connected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'disconnected';
-        [key: string]: unknown;
     } | {
         platform: 'whatsapp_business';
         previousStatus: 'connecting' | 'connected' | 'disconnected' | (string & {});
         resourceId: ResourceId;
         status: 'action_required';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailPlatformConnectionStatusChangedEvent = {
@@ -4296,7 +3969,6 @@ export type EmailPlatformConnectionStatusChangedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'platform.connection.status.changed';
-    [key: string]: unknown;
 };
 
 export type EmailPlatformConnectionStatusChangedEventData = {
@@ -4305,32 +3977,27 @@ export type EmailPlatformConnectionStatusChangedEventData = {
         previousStatus: 'connected' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connecting';
-        [key: string]: unknown;
     } | {
         platform: 'email';
         previousStatus: 'connecting' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connected';
-        [key: string]: unknown;
     } | {
         platform: 'email';
         previousStatus: 'connecting' | 'connected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'disconnected';
-        [key: string]: unknown;
     } | {
         platform: 'email';
         previousStatus: 'connecting' | 'connected' | 'disconnected' | (string & {});
         resourceId: ResourceId;
         status: 'action_required';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type VoicePlatformConnectionStatusChangedEvent = {
@@ -4348,7 +4015,6 @@ export type VoicePlatformConnectionStatusChangedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'platform.connection.status.changed';
-    [key: string]: unknown;
 };
 
 export type VoicePlatformConnectionStatusChangedEventData = {
@@ -4357,32 +4023,27 @@ export type VoicePlatformConnectionStatusChangedEventData = {
         previousStatus: 'connected' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connecting';
-        [key: string]: unknown;
     } | {
         platform: 'voice';
         previousStatus: 'connecting' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connected';
-        [key: string]: unknown;
     } | {
         platform: 'voice';
         previousStatus: 'connecting' | 'connected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'disconnected';
-        [key: string]: unknown;
     } | {
         platform: 'voice';
         previousStatus: 'connecting' | 'connected' | 'disconnected' | (string & {});
         resourceId: ResourceId;
         status: 'action_required';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessagePlatformConnectionStatusChangedEvent = {
@@ -4400,7 +4061,6 @@ export type ImessagePlatformConnectionStatusChangedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'platform.connection.status.changed';
-    [key: string]: unknown;
 };
 
 export type ImessagePlatformConnectionStatusChangedEventData = {
@@ -4409,32 +4069,27 @@ export type ImessagePlatformConnectionStatusChangedEventData = {
         previousStatus: 'connected' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connecting';
-        [key: string]: unknown;
     } | {
         platform: 'imessage';
         previousStatus: 'connecting' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connected';
-        [key: string]: unknown;
     } | {
         platform: 'imessage';
         previousStatus: 'connecting' | 'connected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'disconnected';
-        [key: string]: unknown;
     } | {
         platform: 'imessage';
         previousStatus: 'connecting' | 'connected' | 'disconnected' | (string & {});
         resourceId: ResourceId;
         status: 'action_required';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramPlatformConnectionStatusChangedEvent = {
@@ -4452,7 +4107,6 @@ export type TelegramPlatformConnectionStatusChangedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'platform.connection.status.changed';
-    [key: string]: unknown;
 };
 
 export type TelegramPlatformConnectionStatusChangedEventData = {
@@ -4461,32 +4115,27 @@ export type TelegramPlatformConnectionStatusChangedEventData = {
         previousStatus: 'connected' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connecting';
-        [key: string]: unknown;
     } | {
         platform: 'telegram';
         previousStatus: 'connecting' | 'disconnected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'connected';
-        [key: string]: unknown;
     } | {
         platform: 'telegram';
         previousStatus: 'connecting' | 'connected' | 'action_required' | (string & {});
         resourceId: ResourceId;
         status: 'disconnected';
-        [key: string]: unknown;
     } | {
         platform: 'telegram';
         previousStatus: 'connecting' | 'connected' | 'disconnected' | (string & {});
         resourceId: ResourceId;
         status: 'action_required';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsSpaceCreatedEvent = {
@@ -4504,7 +4153,6 @@ export type SmsSpaceCreatedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'space.created';
-    [key: string]: unknown;
 };
 
 export type SmsSpaceCreatedEventData = {
@@ -4514,18 +4162,16 @@ export type SmsSpaceCreatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'sms';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type Space = SmsSpace | WhatsappSpace | WhatsappBusinessSpace | EmailSpace | VoiceSpace | ImessageSpace | TelegramSpace | (UnknownSpace & {
-    platform: unknown;
+    [key: string]: unknown;
 });
 
 export type SmsSpace = {
@@ -4548,14 +4194,12 @@ export type SmsSpace = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type SpaceRead = {
     lastReadMessageId: MessageId;
     readAt: string;
     userId: UserId;
-    [key: string]: unknown;
 };
 
 export type WhatsappSpace = {
@@ -4578,7 +4222,6 @@ export type WhatsappSpace = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpace = {
@@ -4601,7 +4244,6 @@ export type WhatsappBusinessSpace = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type EmailSpace = {
@@ -4624,7 +4266,6 @@ export type EmailSpace = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type VoiceSpace = {
@@ -4647,7 +4288,6 @@ export type VoiceSpace = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type ImessageSpace = {
@@ -4670,7 +4310,6 @@ export type ImessageSpace = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type TelegramSpace = {
@@ -4693,7 +4332,6 @@ export type TelegramSpace = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type UnknownSpace = {
@@ -4718,7 +4356,6 @@ export type UnknownSpace = {
      * When Photon last persisted a change to this resource's public state.
      */
     updatedAt: string;
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceCreatedEvent = {
@@ -4736,7 +4373,6 @@ export type WhatsappSpaceCreatedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'space.created';
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceCreatedEventData = {
@@ -4746,14 +4382,12 @@ export type WhatsappSpaceCreatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'whatsapp';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceCreatedEvent = {
@@ -4771,7 +4405,6 @@ export type WhatsappBusinessSpaceCreatedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'space.created';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceCreatedEventData = {
@@ -4781,14 +4414,12 @@ export type WhatsappBusinessSpaceCreatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'whatsapp_business';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailSpaceCreatedEvent = {
@@ -4806,7 +4437,6 @@ export type EmailSpaceCreatedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'space.created';
-    [key: string]: unknown;
 };
 
 export type EmailSpaceCreatedEventData = {
@@ -4816,14 +4446,12 @@ export type EmailSpaceCreatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'email';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceCreatedEvent = {
@@ -4841,7 +4469,6 @@ export type VoiceSpaceCreatedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'space.created';
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceCreatedEventData = {
@@ -4851,14 +4478,12 @@ export type VoiceSpaceCreatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'voice';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceCreatedEvent = {
@@ -4876,7 +4501,6 @@ export type ImessageSpaceCreatedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'space.created';
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceCreatedEventData = {
@@ -4886,14 +4510,12 @@ export type ImessageSpaceCreatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'imessage';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceCreatedEvent = {
@@ -4911,7 +4533,6 @@ export type TelegramSpaceCreatedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'space.created';
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceCreatedEventData = {
@@ -4921,14 +4542,12 @@ export type TelegramSpaceCreatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'telegram';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsSpaceUpdatedEvent = {
@@ -4946,7 +4565,6 @@ export type SmsSpaceUpdatedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'space.updated';
-    [key: string]: unknown;
 };
 
 export type SmsSpaceUpdatedEventData = {
@@ -4956,14 +4574,12 @@ export type SmsSpaceUpdatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'sms';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceUpdatedEvent = {
@@ -4981,7 +4597,6 @@ export type WhatsappSpaceUpdatedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'space.updated';
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceUpdatedEventData = {
@@ -4991,14 +4606,12 @@ export type WhatsappSpaceUpdatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'whatsapp';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceUpdatedEvent = {
@@ -5016,7 +4629,6 @@ export type WhatsappBusinessSpaceUpdatedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'space.updated';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceUpdatedEventData = {
@@ -5026,14 +4638,12 @@ export type WhatsappBusinessSpaceUpdatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'whatsapp_business';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EmailSpaceUpdatedEvent = {
@@ -5051,7 +4661,6 @@ export type EmailSpaceUpdatedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'space.updated';
-    [key: string]: unknown;
 };
 
 export type EmailSpaceUpdatedEventData = {
@@ -5061,14 +4670,12 @@ export type EmailSpaceUpdatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'email';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceUpdatedEvent = {
@@ -5086,7 +4693,6 @@ export type VoiceSpaceUpdatedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'space.updated';
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceUpdatedEventData = {
@@ -5096,14 +4702,12 @@ export type VoiceSpaceUpdatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'voice';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceUpdatedEvent = {
@@ -5121,7 +4725,6 @@ export type ImessageSpaceUpdatedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'space.updated';
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceUpdatedEventData = {
@@ -5131,14 +4734,12 @@ export type ImessageSpaceUpdatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'imessage';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceUpdatedEvent = {
@@ -5156,7 +4757,6 @@ export type TelegramSpaceUpdatedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'space.updated';
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceUpdatedEventData = {
@@ -5166,14 +4766,12 @@ export type TelegramSpaceUpdatedEventData = {
     actorId?: UserId;
     object: Space & {
         platform: 'telegram';
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type SmsSpaceReadsUpdatedEvent = {
@@ -5191,7 +4789,6 @@ export type SmsSpaceReadsUpdatedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'space.reads.updated';
-    [key: string]: unknown;
 };
 
 export type SmsSpaceReadsUpdatedEventData = {
@@ -5209,7 +4806,6 @@ export type SmsSpaceReadsUpdatedEventData = {
      */
     read: SpaceRead;
     spaceId: SpaceId;
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceReadsUpdatedEvent = {
@@ -5227,7 +4823,6 @@ export type WhatsappSpaceReadsUpdatedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'space.reads.updated';
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceReadsUpdatedEventData = {
@@ -5245,7 +4840,6 @@ export type WhatsappSpaceReadsUpdatedEventData = {
      */
     read: SpaceRead;
     spaceId: SpaceId;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceReadsUpdatedEvent = {
@@ -5263,7 +4857,6 @@ export type WhatsappBusinessSpaceReadsUpdatedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'space.reads.updated';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceReadsUpdatedEventData = {
@@ -5281,7 +4874,6 @@ export type WhatsappBusinessSpaceReadsUpdatedEventData = {
      */
     read: SpaceRead;
     spaceId: SpaceId;
-    [key: string]: unknown;
 };
 
 export type EmailSpaceReadsUpdatedEvent = {
@@ -5299,7 +4891,6 @@ export type EmailSpaceReadsUpdatedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'space.reads.updated';
-    [key: string]: unknown;
 };
 
 export type EmailSpaceReadsUpdatedEventData = {
@@ -5317,7 +4908,6 @@ export type EmailSpaceReadsUpdatedEventData = {
      */
     read: SpaceRead;
     spaceId: SpaceId;
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceReadsUpdatedEvent = {
@@ -5335,7 +4925,6 @@ export type ImessageSpaceReadsUpdatedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'space.reads.updated';
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceReadsUpdatedEventData = {
@@ -5353,7 +4942,6 @@ export type ImessageSpaceReadsUpdatedEventData = {
      */
     read: SpaceRead;
     spaceId: SpaceId;
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceReadsUpdatedEvent = {
@@ -5371,7 +4959,6 @@ export type TelegramSpaceReadsUpdatedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'space.reads.updated';
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceReadsUpdatedEventData = {
@@ -5389,7 +4976,6 @@ export type TelegramSpaceReadsUpdatedEventData = {
      */
     read: SpaceRead;
     spaceId: SpaceId;
-    [key: string]: unknown;
 };
 
 export type SmsMessageUpdateFailedEvent = {
@@ -5407,7 +4993,6 @@ export type SmsMessageUpdateFailedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.update.failed';
-    [key: string]: unknown;
 };
 
 export type SmsMessageUpdateFailedEventData = {
@@ -5422,7 +5007,6 @@ export type SmsMessageUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type OperationError = RecipientUnreachableOperationError | PlatformRejectedOperationError | RateLimitedOperationError | OperationExpiredOperationError | OperationOutcomeUnknownOperationError | UpstreamUnavailableOperationError | OperationFailedOperationError;
@@ -5437,7 +5021,6 @@ export type RecipientUnreachableOperationError = {
     status: 422;
     title: 'Recipient Unreachable';
     type: 'https://photon.codes/docs/problems/recipient-unreachable';
-    [key: string]: unknown;
 };
 
 export type PlatformRejectedOperationError = {
@@ -5450,7 +5033,6 @@ export type PlatformRejectedOperationError = {
     status: 422;
     title: 'Platform Rejected';
     type: 'https://photon.codes/docs/problems/platform-rejected';
-    [key: string]: unknown;
 };
 
 export type RateLimitedOperationError = {
@@ -5463,7 +5045,6 @@ export type RateLimitedOperationError = {
     status: 429;
     title: 'Too Many Requests';
     type: 'https://photon.codes/docs/problems/rate-limited';
-    [key: string]: unknown;
 };
 
 export type OperationExpiredOperationError = {
@@ -5476,7 +5057,6 @@ export type OperationExpiredOperationError = {
     status: 503;
     title: 'Operation Expired';
     type: 'https://photon.codes/docs/problems/operation-expired';
-    [key: string]: unknown;
 };
 
 export type OperationOutcomeUnknownOperationError = {
@@ -5489,7 +5069,6 @@ export type OperationOutcomeUnknownOperationError = {
     status: 504;
     title: 'Operation Outcome Unknown';
     type: 'https://photon.codes/docs/problems/operation-outcome-unknown';
-    [key: string]: unknown;
 };
 
 export type UpstreamUnavailableOperationError = {
@@ -5502,7 +5081,6 @@ export type UpstreamUnavailableOperationError = {
     status: 503;
     title: 'Upstream Service Unavailable';
     type: 'https://photon.codes/docs/problems/upstream-unavailable';
-    [key: string]: unknown;
 };
 
 export type OperationFailedOperationError = {
@@ -5515,12 +5093,10 @@ export type OperationFailedOperationError = {
     status: 502;
     title: 'Operation Failed';
     type: 'https://photon.codes/docs/problems/operation-failed';
-    [key: string]: unknown;
 };
 
 export type MessageOperationTarget = {
     messageId: MessageId;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageUpdateFailedEvent = {
@@ -5538,7 +5114,6 @@ export type WhatsappMessageUpdateFailedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.update.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageUpdateFailedEventData = {
@@ -5553,7 +5128,6 @@ export type WhatsappMessageUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageUpdateFailedEvent = {
@@ -5571,7 +5145,6 @@ export type WhatsappBusinessMessageUpdateFailedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.update.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageUpdateFailedEventData = {
@@ -5586,7 +5159,6 @@ export type WhatsappBusinessMessageUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type EmailMessageUpdateFailedEvent = {
@@ -5604,7 +5176,6 @@ export type EmailMessageUpdateFailedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.update.failed';
-    [key: string]: unknown;
 };
 
 export type EmailMessageUpdateFailedEventData = {
@@ -5619,7 +5190,6 @@ export type EmailMessageUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageUpdateFailedEvent = {
@@ -5637,7 +5207,6 @@ export type ImessageMessageUpdateFailedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.update.failed';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageUpdateFailedEventData = {
@@ -5652,7 +5221,6 @@ export type ImessageMessageUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageUpdateFailedEvent = {
@@ -5670,7 +5238,6 @@ export type TelegramMessageUpdateFailedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.update.failed';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageUpdateFailedEventData = {
@@ -5685,7 +5252,6 @@ export type TelegramMessageUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type SmsMessageDeleteFailedEvent = {
@@ -5703,7 +5269,6 @@ export type SmsMessageDeleteFailedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.delete.failed';
-    [key: string]: unknown;
 };
 
 export type SmsMessageDeleteFailedEventData = {
@@ -5718,7 +5283,6 @@ export type SmsMessageDeleteFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageDeleteFailedEvent = {
@@ -5736,7 +5300,6 @@ export type WhatsappMessageDeleteFailedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.delete.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageDeleteFailedEventData = {
@@ -5751,7 +5314,6 @@ export type WhatsappMessageDeleteFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageDeleteFailedEvent = {
@@ -5769,7 +5331,6 @@ export type WhatsappBusinessMessageDeleteFailedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.delete.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageDeleteFailedEventData = {
@@ -5784,7 +5345,6 @@ export type WhatsappBusinessMessageDeleteFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type EmailMessageDeleteFailedEvent = {
@@ -5802,7 +5362,6 @@ export type EmailMessageDeleteFailedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.delete.failed';
-    [key: string]: unknown;
 };
 
 export type EmailMessageDeleteFailedEventData = {
@@ -5817,7 +5376,6 @@ export type EmailMessageDeleteFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageDeleteFailedEvent = {
@@ -5835,7 +5393,6 @@ export type ImessageMessageDeleteFailedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.delete.failed';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageDeleteFailedEventData = {
@@ -5850,7 +5407,6 @@ export type ImessageMessageDeleteFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageDeleteFailedEvent = {
@@ -5868,7 +5424,6 @@ export type TelegramMessageDeleteFailedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.delete.failed';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageDeleteFailedEventData = {
@@ -5883,7 +5438,6 @@ export type TelegramMessageDeleteFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type SmsMessageNotifyFailedEvent = {
@@ -5901,7 +5455,6 @@ export type SmsMessageNotifyFailedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'message.notify.failed';
-    [key: string]: unknown;
 };
 
 export type SmsMessageNotifyFailedEventData = {
@@ -5916,7 +5469,6 @@ export type SmsMessageNotifyFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageNotifyFailedEvent = {
@@ -5934,7 +5486,6 @@ export type WhatsappMessageNotifyFailedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'message.notify.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappMessageNotifyFailedEventData = {
@@ -5949,7 +5500,6 @@ export type WhatsappMessageNotifyFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageNotifyFailedEvent = {
@@ -5967,7 +5517,6 @@ export type WhatsappBusinessMessageNotifyFailedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'message.notify.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessMessageNotifyFailedEventData = {
@@ -5982,7 +5531,6 @@ export type WhatsappBusinessMessageNotifyFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type EmailMessageNotifyFailedEvent = {
@@ -6000,7 +5548,6 @@ export type EmailMessageNotifyFailedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'message.notify.failed';
-    [key: string]: unknown;
 };
 
 export type EmailMessageNotifyFailedEventData = {
@@ -6015,7 +5562,6 @@ export type EmailMessageNotifyFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type ImessageMessageNotifyFailedEvent = {
@@ -6033,7 +5579,6 @@ export type ImessageMessageNotifyFailedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'message.notify.failed';
-    [key: string]: unknown;
 };
 
 export type ImessageMessageNotifyFailedEventData = {
@@ -6048,7 +5593,6 @@ export type ImessageMessageNotifyFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type TelegramMessageNotifyFailedEvent = {
@@ -6066,7 +5610,6 @@ export type TelegramMessageNotifyFailedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'message.notify.failed';
-    [key: string]: unknown;
 };
 
 export type TelegramMessageNotifyFailedEventData = {
@@ -6081,7 +5624,6 @@ export type TelegramMessageNotifyFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: MessageOperationTarget;
-    [key: string]: unknown;
 };
 
 export type SmsSpaceCreateFailedEvent = {
@@ -6099,7 +5641,6 @@ export type SmsSpaceCreateFailedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'space.create.failed';
-    [key: string]: unknown;
 };
 
 export type SmsSpaceCreateFailedEventData = {
@@ -6114,12 +5655,10 @@ export type SmsSpaceCreateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceCreateOperationTarget;
-    [key: string]: unknown;
 };
 
 export type SpaceCreateOperationTarget = {
     participantIds: Array<UserId>;
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceCreateFailedEvent = {
@@ -6137,7 +5676,6 @@ export type WhatsappSpaceCreateFailedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'space.create.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceCreateFailedEventData = {
@@ -6152,7 +5690,6 @@ export type WhatsappSpaceCreateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceCreateOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceCreateFailedEvent = {
@@ -6170,7 +5707,6 @@ export type WhatsappBusinessSpaceCreateFailedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'space.create.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceCreateFailedEventData = {
@@ -6185,7 +5721,6 @@ export type WhatsappBusinessSpaceCreateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceCreateOperationTarget;
-    [key: string]: unknown;
 };
 
 export type EmailSpaceCreateFailedEvent = {
@@ -6203,7 +5738,6 @@ export type EmailSpaceCreateFailedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'space.create.failed';
-    [key: string]: unknown;
 };
 
 export type EmailSpaceCreateFailedEventData = {
@@ -6218,7 +5752,6 @@ export type EmailSpaceCreateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceCreateOperationTarget;
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceCreateFailedEvent = {
@@ -6236,7 +5769,6 @@ export type VoiceSpaceCreateFailedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'space.create.failed';
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceCreateFailedEventData = {
@@ -6251,7 +5783,6 @@ export type VoiceSpaceCreateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceCreateOperationTarget;
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceCreateFailedEvent = {
@@ -6269,7 +5800,6 @@ export type ImessageSpaceCreateFailedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'space.create.failed';
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceCreateFailedEventData = {
@@ -6284,7 +5814,6 @@ export type ImessageSpaceCreateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceCreateOperationTarget;
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceCreateFailedEvent = {
@@ -6302,7 +5831,6 @@ export type TelegramSpaceCreateFailedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'space.create.failed';
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceCreateFailedEventData = {
@@ -6317,7 +5845,6 @@ export type TelegramSpaceCreateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceCreateOperationTarget;
-    [key: string]: unknown;
 };
 
 export type SmsSpaceUpdateFailedEvent = {
@@ -6335,7 +5862,6 @@ export type SmsSpaceUpdateFailedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'space.update.failed';
-    [key: string]: unknown;
 };
 
 export type SmsSpaceUpdateFailedEventData = {
@@ -6350,12 +5876,10 @@ export type SmsSpaceUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type SpaceOperationTarget = {
     spaceId: SpaceId;
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceUpdateFailedEvent = {
@@ -6373,7 +5897,6 @@ export type WhatsappSpaceUpdateFailedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'space.update.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceUpdateFailedEventData = {
@@ -6388,7 +5911,6 @@ export type WhatsappSpaceUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceUpdateFailedEvent = {
@@ -6406,7 +5928,6 @@ export type WhatsappBusinessSpaceUpdateFailedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'space.update.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceUpdateFailedEventData = {
@@ -6421,7 +5942,6 @@ export type WhatsappBusinessSpaceUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type EmailSpaceUpdateFailedEvent = {
@@ -6439,7 +5959,6 @@ export type EmailSpaceUpdateFailedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'space.update.failed';
-    [key: string]: unknown;
 };
 
 export type EmailSpaceUpdateFailedEventData = {
@@ -6454,7 +5973,6 @@ export type EmailSpaceUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceUpdateFailedEvent = {
@@ -6472,7 +5990,6 @@ export type VoiceSpaceUpdateFailedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'space.update.failed';
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceUpdateFailedEventData = {
@@ -6487,7 +6004,6 @@ export type VoiceSpaceUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceUpdateFailedEvent = {
@@ -6505,7 +6021,6 @@ export type ImessageSpaceUpdateFailedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'space.update.failed';
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceUpdateFailedEventData = {
@@ -6520,7 +6035,6 @@ export type ImessageSpaceUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceUpdateFailedEvent = {
@@ -6538,7 +6052,6 @@ export type TelegramSpaceUpdateFailedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'space.update.failed';
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceUpdateFailedEventData = {
@@ -6553,7 +6066,6 @@ export type TelegramSpaceUpdateFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type SmsSpaceParticipantsAddFailedEvent = {
@@ -6571,7 +6083,6 @@ export type SmsSpaceParticipantsAddFailedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'space.participants.add.failed';
-    [key: string]: unknown;
 };
 
 export type SmsSpaceParticipantsAddFailedEventData = {
@@ -6586,13 +6097,11 @@ export type SmsSpaceParticipantsAddFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type SpaceParticipantOperationTarget = {
     spaceId: SpaceId;
     userId: UserId;
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceParticipantsAddFailedEvent = {
@@ -6610,7 +6119,6 @@ export type WhatsappSpaceParticipantsAddFailedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'space.participants.add.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceParticipantsAddFailedEventData = {
@@ -6625,7 +6133,6 @@ export type WhatsappSpaceParticipantsAddFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceParticipantsAddFailedEvent = {
@@ -6643,7 +6150,6 @@ export type WhatsappBusinessSpaceParticipantsAddFailedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'space.participants.add.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceParticipantsAddFailedEventData = {
@@ -6658,7 +6164,6 @@ export type WhatsappBusinessSpaceParticipantsAddFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type EmailSpaceParticipantsAddFailedEvent = {
@@ -6676,7 +6181,6 @@ export type EmailSpaceParticipantsAddFailedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'space.participants.add.failed';
-    [key: string]: unknown;
 };
 
 export type EmailSpaceParticipantsAddFailedEventData = {
@@ -6691,7 +6195,6 @@ export type EmailSpaceParticipantsAddFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceParticipantsAddFailedEvent = {
@@ -6709,7 +6212,6 @@ export type VoiceSpaceParticipantsAddFailedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'space.participants.add.failed';
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceParticipantsAddFailedEventData = {
@@ -6724,7 +6226,6 @@ export type VoiceSpaceParticipantsAddFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceParticipantsAddFailedEvent = {
@@ -6742,7 +6243,6 @@ export type ImessageSpaceParticipantsAddFailedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'space.participants.add.failed';
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceParticipantsAddFailedEventData = {
@@ -6757,7 +6257,6 @@ export type ImessageSpaceParticipantsAddFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceParticipantsAddFailedEvent = {
@@ -6775,7 +6274,6 @@ export type TelegramSpaceParticipantsAddFailedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'space.participants.add.failed';
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceParticipantsAddFailedEventData = {
@@ -6790,7 +6288,6 @@ export type TelegramSpaceParticipantsAddFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type SmsSpaceParticipantsRemoveFailedEvent = {
@@ -6808,7 +6305,6 @@ export type SmsSpaceParticipantsRemoveFailedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'space.participants.remove.failed';
-    [key: string]: unknown;
 };
 
 export type SmsSpaceParticipantsRemoveFailedEventData = {
@@ -6823,7 +6319,6 @@ export type SmsSpaceParticipantsRemoveFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceParticipantsRemoveFailedEvent = {
@@ -6841,7 +6336,6 @@ export type WhatsappSpaceParticipantsRemoveFailedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'space.participants.remove.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceParticipantsRemoveFailedEventData = {
@@ -6856,7 +6350,6 @@ export type WhatsappSpaceParticipantsRemoveFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceParticipantsRemoveFailedEvent = {
@@ -6874,7 +6367,6 @@ export type WhatsappBusinessSpaceParticipantsRemoveFailedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'space.participants.remove.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceParticipantsRemoveFailedEventData = {
@@ -6889,7 +6381,6 @@ export type WhatsappBusinessSpaceParticipantsRemoveFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type EmailSpaceParticipantsRemoveFailedEvent = {
@@ -6907,7 +6398,6 @@ export type EmailSpaceParticipantsRemoveFailedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'space.participants.remove.failed';
-    [key: string]: unknown;
 };
 
 export type EmailSpaceParticipantsRemoveFailedEventData = {
@@ -6922,7 +6412,6 @@ export type EmailSpaceParticipantsRemoveFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceParticipantsRemoveFailedEvent = {
@@ -6940,7 +6429,6 @@ export type VoiceSpaceParticipantsRemoveFailedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'space.participants.remove.failed';
-    [key: string]: unknown;
 };
 
 export type VoiceSpaceParticipantsRemoveFailedEventData = {
@@ -6955,7 +6443,6 @@ export type VoiceSpaceParticipantsRemoveFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceParticipantsRemoveFailedEvent = {
@@ -6973,7 +6460,6 @@ export type ImessageSpaceParticipantsRemoveFailedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'space.participants.remove.failed';
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceParticipantsRemoveFailedEventData = {
@@ -6988,7 +6474,6 @@ export type ImessageSpaceParticipantsRemoveFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceParticipantsRemoveFailedEvent = {
@@ -7006,7 +6491,6 @@ export type TelegramSpaceParticipantsRemoveFailedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'space.participants.remove.failed';
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceParticipantsRemoveFailedEventData = {
@@ -7021,7 +6505,6 @@ export type TelegramSpaceParticipantsRemoveFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceParticipantOperationTarget;
-    [key: string]: unknown;
 };
 
 export type SmsSpaceReadFailedEvent = {
@@ -7039,7 +6522,6 @@ export type SmsSpaceReadFailedEvent = {
     source: 'sms.photon';
     timestamp: string;
     type: 'space.read.failed';
-    [key: string]: unknown;
 };
 
 export type SmsSpaceReadFailedEventData = {
@@ -7054,7 +6536,6 @@ export type SmsSpaceReadFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceReadFailedEvent = {
@@ -7072,7 +6553,6 @@ export type WhatsappSpaceReadFailedEvent = {
     source: 'whatsapp.photon';
     timestamp: string;
     type: 'space.read.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappSpaceReadFailedEventData = {
@@ -7087,7 +6567,6 @@ export type WhatsappSpaceReadFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceReadFailedEvent = {
@@ -7105,7 +6584,6 @@ export type WhatsappBusinessSpaceReadFailedEvent = {
     source: 'whatsapp_business.photon';
     timestamp: string;
     type: 'space.read.failed';
-    [key: string]: unknown;
 };
 
 export type WhatsappBusinessSpaceReadFailedEventData = {
@@ -7120,7 +6598,6 @@ export type WhatsappBusinessSpaceReadFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type EmailSpaceReadFailedEvent = {
@@ -7138,7 +6615,6 @@ export type EmailSpaceReadFailedEvent = {
     source: 'email.photon';
     timestamp: string;
     type: 'space.read.failed';
-    [key: string]: unknown;
 };
 
 export type EmailSpaceReadFailedEventData = {
@@ -7153,7 +6629,6 @@ export type EmailSpaceReadFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceReadFailedEvent = {
@@ -7171,7 +6646,6 @@ export type ImessageSpaceReadFailedEvent = {
     source: 'imessage.photon';
     timestamp: string;
     type: 'space.read.failed';
-    [key: string]: unknown;
 };
 
 export type ImessageSpaceReadFailedEventData = {
@@ -7186,7 +6660,6 @@ export type ImessageSpaceReadFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceReadFailedEvent = {
@@ -7204,7 +6677,6 @@ export type TelegramSpaceReadFailedEvent = {
     source: 'telegram.photon';
     timestamp: string;
     type: 'space.read.failed';
-    [key: string]: unknown;
 };
 
 export type TelegramSpaceReadFailedEventData = {
@@ -7219,7 +6691,6 @@ export type TelegramSpaceReadFailedEventData = {
     organizationId?: OrganizationId;
     projectId: ProjectId;
     target: SpaceOperationTarget;
-    [key: string]: unknown;
 };
 
 export type VoiceCallStartedEvent = {
@@ -7237,7 +6708,6 @@ export type VoiceCallStartedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'call.started';
-    [key: string]: unknown;
 };
 
 export type VoiceCallStartedEventData = {
@@ -7247,7 +6717,6 @@ export type VoiceCallStartedEventData = {
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type Call = StartedCall | RingingCall | AnsweredCall | ConnectedCall | CompletedCall | BusyCall | NoAnswerCall | RejectedCall | CanceledCall | FailedCall;
@@ -7280,7 +6749,6 @@ export type StartedCall = {
      */
     updatedAt: string;
     voiceProfile: CallVoiceProfile;
-    [key: string]: unknown;
 };
 
 /**
@@ -7295,7 +6763,6 @@ export type CallDtmfInput = {
      * Authoritative key-press time; equals the outer timestamp of that press's call.dtmf.received Event.
      */
     timestamp: string;
-    [key: string]: unknown;
 };
 
 export type CallDtmfDigit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '*' | '#' | (string & {});
@@ -7316,7 +6783,6 @@ export type VoiceDirectSpaceSnapshot = {
     projectId: ProjectId;
     reads?: never;
     updatedAt?: never;
-    [key: string]: unknown;
 };
 
 export type StartedCallTimestamps = {
@@ -7328,18 +6794,15 @@ export type StartedCallTimestamps = {
      * When Voice admitted the attempt.
      */
     startedAt: string;
-    [key: string]: unknown;
 };
 
 export type CallVoiceProfile = {
     endpoint: CallEndpoint;
     id: VoiceProfileId;
-    [key: string]: unknown;
 };
 
 export type CallEndpoint = {
     type: 'sip';
-    [key: string]: unknown;
 };
 
 export type VoiceProfileId = string;
@@ -7372,7 +6835,6 @@ export type RingingCall = {
      */
     updatedAt: string;
     voiceProfile: CallVoiceProfile;
-    [key: string]: unknown;
 };
 
 export type RingingCallTimestamps = {
@@ -7387,7 +6849,6 @@ export type RingingCallTimestamps = {
      * When Voice admitted the attempt.
      */
     startedAt: string;
-    [key: string]: unknown;
 };
 
 export type AnsweredCall = {
@@ -7418,7 +6879,6 @@ export type AnsweredCall = {
      */
     updatedAt: string;
     voiceProfile: CallVoiceProfile;
-    [key: string]: unknown;
 };
 
 export type AnsweredCallTimestamps = {
@@ -7436,7 +6896,6 @@ export type AnsweredCallTimestamps = {
      * When Voice admitted the attempt.
      */
     startedAt: string;
-    [key: string]: unknown;
 };
 
 export type ConnectedCall = {
@@ -7467,7 +6926,6 @@ export type ConnectedCall = {
      */
     updatedAt: string;
     voiceProfile: CallVoiceProfile;
-    [key: string]: unknown;
 };
 
 export type ConnectedCallTimestamps = {
@@ -7488,7 +6946,6 @@ export type ConnectedCallTimestamps = {
      * When Voice admitted the attempt.
      */
     startedAt: string;
-    [key: string]: unknown;
 };
 
 export type CompletedCall = {
@@ -7519,7 +6976,6 @@ export type CompletedCall = {
      */
     updatedAt: string;
     voiceProfile: CallVoiceProfile;
-    [key: string]: unknown;
 };
 
 export type EndedAfterConnectCallTimestamps = {
@@ -7543,7 +6999,6 @@ export type EndedAfterConnectCallTimestamps = {
      * When Voice admitted the attempt.
      */
     startedAt: string;
-    [key: string]: unknown;
 };
 
 export type BusyCall = {
@@ -7574,7 +7029,6 @@ export type BusyCall = {
      */
     updatedAt: string;
     voiceProfile: CallVoiceProfile;
-    [key: string]: unknown;
 };
 
 export type EndedCallTimestamps = EndedBeforeAnswerCallTimestamps | EndedAfterAnswerCallTimestamps | EndedAfterConnectCallTimestamps;
@@ -7594,7 +7048,6 @@ export type EndedBeforeAnswerCallTimestamps = {
      * When Voice admitted the attempt.
      */
     startedAt: string;
-    [key: string]: unknown;
 };
 
 export type EndedAfterAnswerCallTimestamps = {
@@ -7615,7 +7068,6 @@ export type EndedAfterAnswerCallTimestamps = {
      * When Voice admitted the attempt.
      */
     startedAt: string;
-    [key: string]: unknown;
 };
 
 export type NoAnswerCall = {
@@ -7646,7 +7098,6 @@ export type NoAnswerCall = {
      */
     updatedAt: string;
     voiceProfile: CallVoiceProfile;
-    [key: string]: unknown;
 };
 
 export type RejectedCall = {
@@ -7677,7 +7128,6 @@ export type RejectedCall = {
      */
     updatedAt: string;
     voiceProfile: CallVoiceProfile;
-    [key: string]: unknown;
 };
 
 export type CanceledCall = {
@@ -7708,7 +7158,6 @@ export type CanceledCall = {
      */
     updatedAt: string;
     voiceProfile: CallVoiceProfile;
-    [key: string]: unknown;
 };
 
 export type FailedCall = {
@@ -7739,7 +7188,6 @@ export type FailedCall = {
      */
     updatedAt: string;
     voiceProfile: CallVoiceProfile;
-    [key: string]: unknown;
 };
 
 export type VoiceCallRingingEvent = {
@@ -7757,7 +7205,6 @@ export type VoiceCallRingingEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'call.ringing';
-    [key: string]: unknown;
 };
 
 export type VoiceCallRingingEventData = {
@@ -7767,7 +7214,6 @@ export type VoiceCallRingingEventData = {
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type VoiceCallAnsweredEvent = {
@@ -7785,7 +7231,6 @@ export type VoiceCallAnsweredEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'call.answered';
-    [key: string]: unknown;
 };
 
 export type VoiceCallAnsweredEventData = {
@@ -7795,7 +7240,6 @@ export type VoiceCallAnsweredEventData = {
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type VoiceCallConnectedEvent = {
@@ -7813,7 +7257,6 @@ export type VoiceCallConnectedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'call.connected';
-    [key: string]: unknown;
 };
 
 export type VoiceCallConnectedEventData = {
@@ -7823,7 +7266,6 @@ export type VoiceCallConnectedEventData = {
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type VoiceCallEndedEvent = {
@@ -7841,7 +7283,6 @@ export type VoiceCallEndedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'call.ended';
-    [key: string]: unknown;
 };
 
 export type VoiceCallEndedEventData = {
@@ -7851,7 +7292,6 @@ export type VoiceCallEndedEventData = {
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type EndedCall = CompletedCall | BusyCall | NoAnswerCall | RejectedCall | CanceledCall | FailedCall;
@@ -7871,7 +7311,6 @@ export type VoiceCallDtmfReceivedEvent = {
     source: 'voice.photon';
     timestamp: string;
     type: 'call.dtmf.received';
-    [key: string]: unknown;
 };
 
 export type VoiceCallDtmfReceivedEventData = {
@@ -7903,7 +7342,6 @@ export type VoiceCallDtmfReceivedEventData = {
          */
         updatedAt: string;
         voiceProfile: CallVoiceProfile;
-        [key: string]: unknown;
     } | {
         callee: VoiceUserSnapshot;
         caller: VoiceUserSnapshot;
@@ -7932,7 +7370,6 @@ export type VoiceCallDtmfReceivedEventData = {
          */
         updatedAt: string;
         voiceProfile: CallVoiceProfile;
-        [key: string]: unknown;
     } | {
         callee: VoiceUserSnapshot;
         caller: VoiceUserSnapshot;
@@ -7961,7 +7398,6 @@ export type VoiceCallDtmfReceivedEventData = {
          */
         updatedAt: string;
         voiceProfile: CallVoiceProfile;
-        [key: string]: unknown;
     } | {
         callee: VoiceUserSnapshot;
         caller: VoiceUserSnapshot;
@@ -7990,7 +7426,6 @@ export type VoiceCallDtmfReceivedEventData = {
          */
         updatedAt: string;
         voiceProfile: CallVoiceProfile;
-        [key: string]: unknown;
     } | {
         callee: VoiceUserSnapshot;
         caller: VoiceUserSnapshot;
@@ -8019,7 +7454,6 @@ export type VoiceCallDtmfReceivedEventData = {
          */
         updatedAt: string;
         voiceProfile: CallVoiceProfile;
-        [key: string]: unknown;
     } | {
         callee: VoiceUserSnapshot;
         caller: VoiceUserSnapshot;
@@ -8048,7 +7482,6 @@ export type VoiceCallDtmfReceivedEventData = {
          */
         updatedAt: string;
         voiceProfile: CallVoiceProfile;
-        [key: string]: unknown;
     } | {
         callee: VoiceUserSnapshot;
         caller: VoiceUserSnapshot;
@@ -8077,7 +7510,6 @@ export type VoiceCallDtmfReceivedEventData = {
          */
         updatedAt: string;
         voiceProfile: CallVoiceProfile;
-        [key: string]: unknown;
     } | {
         callee: VoiceUserSnapshot;
         caller: VoiceUserSnapshot;
@@ -8106,7 +7538,6 @@ export type VoiceCallDtmfReceivedEventData = {
          */
         updatedAt: string;
         voiceProfile: CallVoiceProfile;
-        [key: string]: unknown;
     } | {
         callee: VoiceUserSnapshot;
         caller: VoiceUserSnapshot;
@@ -8135,7 +7566,6 @@ export type VoiceCallDtmfReceivedEventData = {
          */
         updatedAt: string;
         voiceProfile: CallVoiceProfile;
-        [key: string]: unknown;
     } | {
         callee: VoiceUserSnapshot;
         caller: VoiceUserSnapshot;
@@ -8164,14 +7594,12 @@ export type VoiceCallDtmfReceivedEventData = {
          */
         updatedAt: string;
         voiceProfile: CallVoiceProfile;
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type AnyExternalWebhookReceivedEvent = {
@@ -8189,7 +7617,6 @@ export type AnyExternalWebhookReceivedEvent = {
     source: AnyExternalWebhookReceivedEventSource;
     timestamp: string;
     type: 'external-webhook.received';
-    [key: string]: unknown;
 };
 
 export type AnyExternalWebhookReceivedEventData = {
@@ -8198,7 +7625,6 @@ export type AnyExternalWebhookReceivedEventData = {
      */
     organizationId?: OrganizationId;
     rawRequestBase64: string;
-    [key: string]: unknown;
 };
 
 export type AnyExternalWebhookReceivedEventSource = string;
@@ -8218,20 +7644,17 @@ export type WebhooksWebhookPingEvent = {
     source: 'webhooks.photon';
     timestamp: string;
     type: 'webhook.ping';
-    [key: string]: unknown;
 };
 
 export type WebhooksWebhookPingEventData = {
     object: {
         destinationId: WebhookDestinationId;
-        [key: string]: unknown;
     };
     /**
      * Public organization owning the event's project. May be absent on older events.
      */
     organizationId?: OrganizationId;
     projectId: ProjectId;
-    [key: string]: unknown;
 };
 
 export type WebhookDestinationId = string;

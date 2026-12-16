@@ -16,12 +16,12 @@ photon.organizations.createServiceIdentityM2MClient(input: CreateServiceIdentity
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.create_service_identity_m2m_client(input: CreateServiceIdentityM2MClientInput, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityM2MClientResponse | models.CreateServiceIdentityM2MClientCreatedResponse )
+photon.organizations.create_service_identity_m2m_client(input: CreateServiceIdentityM2MClientInput | CreateServiceIdentityM2MClientInputTypedDict, *, options: RequestOptions | None = None) -> ( models.CreateServiceIdentityM2MClientResponse | models.CreateServiceIdentityM2MClientCreatedResponse )
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_service_identity_m2m_client(organization_id: String, service_identity_id: String, params: Option<CreateServiceIdentityM2mClientParams>, body: &types::CreateServiceIdentityM2MClientRequest).await -> Result<ResponseValue<CreateServiceIdentityM2mClientResponse>, Error<CreateServiceIdentityM2mClientError>>
+client.create_service_identity_m2m_client(path: CreateServiceIdentityM2mClientPath, params: Option<CreateServiceIdentityM2mClientParams>, body: &types::CreateServiceIdentityM2MClientRequest).await -> Result<ResponseValue<CreateServiceIdentityM2mClientResponse>, Error<CreateServiceIdentityM2mClientError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -73,7 +73,7 @@ result = photon.organizations.create_service_identity_m2m_client(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{CreateServiceIdentityM2mClientPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -81,8 +81,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_service_identity_m2m_client(
-        "organizationId".to_owned(),
-        "serviceIdentityId".to_owned(),
+        CreateServiceIdentityM2mClientPath {
+            organization_id: "organizationId".to_owned(),
+            service_identity_id: "serviceIdentityId".to_owned(),
+        },
         None,
         &serde_json::from_value(serde_json::json!({
             "expectedIdentityVersion": "9909049302499092990",

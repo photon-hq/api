@@ -20,7 +20,7 @@ const schemaMethods = new Set([
 
 // Audited SDK helpers (packages/typescript/src/validation.ts) that only build a
 // schema from their arguments. They count only when imported from that module.
-const schemaHelpers = new Set(['absent', 'narrowed', 'openEnum', 'openNumberEnum', 'unknownMember']);
+const schemaHelpers = new Set(['absent', 'emptyObject', 'knownObject', 'narrowed', 'openEnum', 'openNumberEnum', 'unknownMember']);
 
 /** Let bundlers discard whole unused schema initializers, including their children. */
 export function markPureSchemas(source) {

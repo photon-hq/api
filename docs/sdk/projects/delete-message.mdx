@@ -4,9 +4,9 @@ icon: x
 description: "Delete a Message: deleteMessage in the TypeScript, Python, Rust and Go clients."
 ---
 
-`DELETE /v1/projects/{id}/messages/{messageId}`
+`DELETE /v1/projects/{projectId}/messages/{messageId}`
 
-Deletes an outbound Message or withdraws an outbound reaction sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
+Deletes an outbound Message or withdraws an outbound reaction or poll vote sent by a Project Agent line. Returns 204 when already deleted, or an empty 202 when accepted for asynchronous execution.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,12 +16,12 @@ photon.projects.deleteMessage(input: DeleteMessageInput, options?: RequestOption
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.delete_message(input: DeleteMessageInput, *, options: RequestOptions | None = None) -> None
+photon.projects.delete_message(input: DeleteMessageInput | DeleteMessageInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.delete_message(id: String, message_id: String).await -> Result<ResponseValue<DeleteMessageResponse>, Error<DeleteMessageError>>
+client.delete_message(path: DeleteMessagePath).await -> Result<ResponseValue<DeleteMessageResponse>, Error<DeleteMessageError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,8 +40,8 @@ const photon = new Photon({
 });
 await photon.projects.deleteMessage({
   path: {
-    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
     messageId: "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
 });
 ```
@@ -56,8 +56,8 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 photon.projects.delete_message(
     DeleteMessageInput.model_validate({
         "path": {
-            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
             "messageId": "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
     })
 )
@@ -65,7 +65,7 @@ photon.projects.delete_message(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{DeleteMessagePath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -73,8 +73,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 client
     .delete_message(
-        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
-        "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn".to_owned(),
+        DeleteMessagePath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            message_id: "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn".to_owned(),
+        },
     )
     .await
     .map_err(|error| format!("{error:?}"))?;
@@ -92,8 +94,8 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 err := client.Projects.DeleteMessage(ctx, &photonapi.DeleteMessageParams{
-	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 	MessageID: "pho_msg_7jntj8vnktjnvmmaxj9zhxknsn",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 })
 if err != nil {
 	return err
@@ -108,12 +110,12 @@ if err != nil {
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
-ID of the Project that owns the Messages.
-</ParamField>
-
 <ParamField path="messageId" type={"string"} required>
 ID of a Message in this Project.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+ID of the Project that owns the Messages.
 </ParamField>
 
 

@@ -16,12 +16,12 @@ photon.organizations.createTenDlcCampaign(input: CreateTenDlcCampaignInput, opti
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.create_ten_dlc_campaign(input: CreateTenDlcCampaignInput, *, options: RequestOptions | None = None) -> models.CreateTenDlcCampaignResponse
+photon.organizations.create_ten_dlc_campaign(input: CreateTenDlcCampaignInput | CreateTenDlcCampaignInputTypedDict, *, options: RequestOptions | None = None) -> models.CreateTenDlcCampaignResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_ten_dlc_campaign(brand_id: String, organization_id: String, params: Option<CreateTenDlcCampaignParams>, body: &types::CreateTenDlcCampaignRequest).await -> Result<ResponseValue<types::CreateTenDlcCampaignResponse>, Error<CreateTenDlcCampaignError>>
+client.create_ten_dlc_campaign(path: CreateTenDlcCampaignPath, params: Option<CreateTenDlcCampaignParams>, body: &types::CreateTenDlcCampaignRequest).await -> Result<ResponseValue<types::CreateTenDlcCampaignResponse>, Error<CreateTenDlcCampaignError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -105,7 +105,7 @@ result = photon.organizations.create_ten_dlc_campaign(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{CreateTenDlcCampaignPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -113,8 +113,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_ten_dlc_campaign(
-        "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
-        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        CreateTenDlcCampaignPath {
+            organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+            brand_id: "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
+        },
         None,
         &serde_json::from_value(serde_json::json!({
             "description": "descriptiondescriptiondescriptiondescription",

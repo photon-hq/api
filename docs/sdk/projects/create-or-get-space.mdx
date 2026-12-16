@@ -4,9 +4,9 @@ icon: arrow-up-right
 description: "Create or get a Space: createOrGetSpace in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/projects/{id}/spaces`
+`POST /v1/projects/{projectId}/spaces`
 
-Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, and explicit actorId (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
+Creates or returns a project Space. When supplied, Idempotency-Key binds the project, platform, unordered initial User IDs, explicit actorId (when provided), and initial group name (when provided) for at least 24 hours after workflow completion; omitting it starts an independent request. Concurrent matching requests join the same operation; conflicting reuse returns 422 immediately, including while in flight. A new email key creates a new thread; direct Spaces and SMS groups converge by participants. Every creation and successful replay requires at least one currently project-owned Agent, or for iMessage a shared-line Agent in a direct Space whose peer has an active Assignment of this project on that line. When actorId is omitted, Photon infers the executing Agent line from the Space participants, selecting the earliest-created project line when multiple lines participate. Optional name applies only when creating a new group Space on platforms that declare creation-time naming; direct Spaces and platforms without creation-time naming reject name with OPERATION_UNAVAILABLE. For iMessage, an existing exact match is reused; otherwise the selected dedicated phone Agent creates the native direct chat or group. Multiple matching native groups return SPACE_AMBIGUOUS; incomplete group membership cannot establish an exact match. Replays return 200 and the current stored Space, with Idempotent-Replayed: true. A timeout does not cancel accepted work: retry the same key and input when Idempotency-Key was supplied; retrying without one starts a new request.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,12 +16,12 @@ photon.projects.createOrGetSpace(input: CreateOrGetSpaceInput, options?: Request
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.create_or_get_space(input: CreateOrGetSpaceInput, *, options: RequestOptions | None = None) -> models.PlatformSpace | None
+photon.projects.create_or_get_space(input: CreateOrGetSpaceInput | CreateOrGetSpaceInputTypedDict, *, options: RequestOptions | None = None) -> models.PlatformSpace | None
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_or_get_space(id: String, params: Option<CreateOrGetSpaceParams>, body: &types::CreateOrGetSpaceRequest).await -> Result<ResponseValue<CreateOrGetSpaceResponse>, Error<CreateOrGetSpaceError>>
+client.create_or_get_space(project_id: String, params: Option<CreateOrGetSpaceParams>, body: &types::CreateOrGetSpaceRequest).await -> Result<ResponseValue<CreateOrGetSpaceResponse>, Error<CreateOrGetSpaceError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.createOrGetSpace({
   path: {
-    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
   body: {
     participantIds: [
@@ -61,7 +61,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.create_or_get_space(
     CreateOrGetSpaceInput.model_validate({
         "path": {
-            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
         "body": {
             "participantIds": [
@@ -119,7 +119,7 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 result, err := client.Projects.CreateOrGetSpace(ctx, &photonapi.CreateOrGetSpaceParams{
-	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 	Body: body,
 })
 if err != nil {
@@ -185,7 +185,7 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
+<ParamField path="projectId" type={"string"} required>
 ID of the Project that owns the Spaces.
 </ParamField>
 
@@ -196,8 +196,12 @@ Project-owned Agent User ID that performs the operation. When omitted, Photon in
 
 ## Body
 
+<ParamField body="name" type={"string"}>
+Optional initial display name for a newly created group Space. Applied only when creating a new group on platforms that support creation-time naming; rejected on direct Spaces and platforms without creation-time naming.
+</ParamField>
+
 <ParamField body="participantIds" type={"array of string"} required>
-Canonical Photon User IDs from this project and platform, in any order. Counts: iMessage 2-1000; both WhatsApp platforms and Telegram exactly 2; email 1-51; SMS 2-9. Every Space requires a currently project-owned Agent. Use the optional actorId query parameter to select which project-owned Agent creates the Space when multiple lines participate.
+User IDs from this project and platform. Counts including the acting agent: sms 2–9; email 1–51; whatsapp 2; whatsapp_business 2; imessage 2–32; telegram 2. Use actorId to select which project-owned agent creates the Space when multiple lines participate.
 </ParamField>
 
 <ParamField body="platform" type={"Platform"} required>

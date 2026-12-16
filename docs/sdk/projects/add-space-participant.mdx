@@ -4,7 +4,7 @@ icon: arrow-up-right
 description: "Add a Space participant: addSpaceParticipant in the TypeScript, Python, Rust and Go clients."
 ---
 
-`POST /v1/projects/{id}/spaces/{spaceId}/participants`
+`POST /v1/projects/{projectId}/spaces/{spaceId}/participants`
 
 Adds a Project User to a Space that supports participant management. Returns 204 when the User already participates, or an empty 202 when accepted.
 
@@ -16,12 +16,12 @@ photon.projects.addSpaceParticipant(input: AddSpaceParticipantInput, options?: R
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.add_space_participant(input: AddSpaceParticipantInput, *, options: RequestOptions | None = None) -> None
+photon.projects.add_space_participant(input: AddSpaceParticipantInput | AddSpaceParticipantInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.add_space_participant(id: String, space_id: String, params: Option<AddSpaceParticipantParams>, body: &types::AddSpaceParticipantRequest).await -> Result<ResponseValue<AddSpaceParticipantResponse>, Error<AddSpaceParticipantError>>
+client.add_space_participant(path: AddSpaceParticipantPath, params: Option<AddSpaceParticipantParams>, body: &types::AddSpaceParticipantRequest).await -> Result<ResponseValue<AddSpaceParticipantResponse>, Error<AddSpaceParticipantError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 await photon.projects.addSpaceParticipant({
   path: {
-    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
     spaceId: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
   },
   body: {
@@ -59,7 +59,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 photon.projects.add_space_participant(
     AddSpaceParticipantInput.model_validate({
         "path": {
-            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
             "spaceId": "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
         },
         "body": {
@@ -71,7 +71,7 @@ photon.projects.add_space_participant(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{AddSpaceParticipantPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -79,8 +79,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 client
     .add_space_participant(
-        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
-        "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m".to_owned(),
+        AddSpaceParticipantPath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            space_id: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m".to_owned(),
+        },
         None,
         &serde_json::from_value(serde_json::json!({
             "userId": "pho_usr_10tanajmn3mkpmvjwhczj0j0km",
@@ -109,7 +111,7 @@ if err := json.Unmarshal([]byte(`{
 	return err
 }
 err := client.Projects.AddSpaceParticipant(ctx, &photonapi.AddSpaceParticipantParams{
-	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 	SpaceID: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
 	Body: body,
 })
@@ -130,7 +132,7 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 Identifies one logical mutation across retries.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
+<ParamField path="projectId" type={"string"} required>
 ID of the Project that owns the Spaces.
 </ParamField>
 

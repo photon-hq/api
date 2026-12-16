@@ -444,10 +444,16 @@ export const CreateAgentProfileAvatarUploadOutputSchemas: OutputSchemas<CreateAg
 export const CreateDefaultVoiceProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zCreateDefaultVoiceProfileBody,
     path: GeneratedZod.zCreateDefaultVoiceProfilePath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zCreateDefaultVoiceProfileHeaders.shape["Idempotency-Key"],
+    }).optional(),
 }))();
 export type CreateDefaultVoiceProfileInput = {
     body: WireTypes.CreateDefaultVoiceProfileData["body"];
     path: NonNullable<WireTypes.CreateDefaultVoiceProfileData["path"]>;
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateDefaultVoiceProfileData["headers"]>["Idempotency-Key"];
+    };
 };
 
 export const CreateDefaultVoiceProfileOutputSchema = GeneratedZod.zVoiceProfile;
@@ -455,6 +461,49 @@ export type CreateDefaultVoiceProfileOutput = z.output<typeof CreateDefaultVoice
 export const CreateDefaultVoiceProfileOutputSchemas: OutputSchemas<CreateDefaultVoiceProfileOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zVoiceProfile,
     "201": GeneratedZod.zVoiceProfile,
+}))();
+
+export const CreateDeveloperOtelExportDestinationInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zCreateDeveloperOtelExportDestinationBody,
+    path: GeneratedZod.zCreateDeveloperOtelExportDestinationPath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zCreateDeveloperOtelExportDestinationHeaders.shape["Idempotency-Key"],
+    }).optional(),
+}))();
+export type CreateDeveloperOtelExportDestinationInput = {
+    body: WireTypes.CreateDeveloperOtelExportDestinationData["body"];
+    path: NonNullable<WireTypes.CreateDeveloperOtelExportDestinationData["path"]>;
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateDeveloperOtelExportDestinationData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const CreateDeveloperOtelExportDestinationOutputSchema = GeneratedZod.zDeveloperOtelExportDestination;
+export type CreateDeveloperOtelExportDestinationOutput = z.output<typeof CreateDeveloperOtelExportDestinationOutputSchema>;
+export const CreateDeveloperOtelExportDestinationOutputSchemas: OutputSchemas<CreateDeveloperOtelExportDestinationOutput> = /* @__PURE__ */ (() => ({
+    "201": GeneratedZod.zDeveloperOtelExportDestination,
+}))();
+
+export const CreateEmailInboxInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zCreateEmailInboxBody,
+    path: GeneratedZod.zCreateEmailInboxPath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zCreateEmailInboxHeaders.shape["Idempotency-Key"],
+    }).optional(),
+}))();
+export type CreateEmailInboxInput = {
+    body: WireTypes.CreateEmailInboxData["body"];
+    path: NonNullable<WireTypes.CreateEmailInboxData["path"]>;
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateEmailInboxData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const CreateEmailInboxOutputSchema = GeneratedZod.zEmailInboxOperation;
+export type CreateEmailInboxOutput = z.output<typeof CreateEmailInboxOutputSchema>;
+export const CreateEmailInboxOutputSchemas: OutputSchemas<CreateEmailInboxOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zEmailInboxOperation,
+    "202": GeneratedZod.zEmailInboxOperation,
 }))();
 
 export const CreateOrganizationInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -884,6 +933,32 @@ export const DeleteAccountOutputSchemas: OutputSchemas<DeleteAccountOutput> = /*
     "200": GeneratedZod.zAccount,
 }))();
 
+export const DeleteDeveloperOtelExportDestinationInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zDeleteDeveloperOtelExportDestinationPath.strict(),
+}))();
+export type DeleteDeveloperOtelExportDestinationInput = {
+    path: NonNullable<WireTypes.DeleteDeveloperOtelExportDestinationData["path"]>;
+};
+
+export const DeleteDeveloperOtelExportDestinationOutputSchema = z.undefined();
+export type DeleteDeveloperOtelExportDestinationOutput = z.output<typeof DeleteDeveloperOtelExportDestinationOutputSchema>;
+export const DeleteDeveloperOtelExportDestinationOutputSchemas: OutputSchemas<DeleteDeveloperOtelExportDestinationOutput> = /* @__PURE__ */ (() => ({
+    "204": z.undefined(),
+}))();
+
+export const DeleteEmailInboxInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zDeleteEmailInboxPath.strict(),
+}))();
+export type DeleteEmailInboxInput = {
+    path: NonNullable<WireTypes.DeleteEmailInboxData["path"]>;
+};
+
+export const DeleteEmailInboxOutputSchema = GeneratedZod.zEmailInboxOperation;
+export type DeleteEmailInboxOutput = z.output<typeof DeleteEmailInboxOutputSchema>;
+export const DeleteEmailInboxOutputSchemas: OutputSchemas<DeleteEmailInboxOutput> = /* @__PURE__ */ (() => ({
+    "202": GeneratedZod.zEmailInboxOperation,
+}))();
+
 export const DeleteMessageInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zDeleteMessagePath.strict(),
 }))();
@@ -1166,6 +1241,19 @@ export const GetDefaultVoiceProfileOutputSchemas: OutputSchemas<GetDefaultVoiceP
     "200": GeneratedZod.zVoiceProfile,
 }))();
 
+export const GetDeveloperOtelExportDestinationInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetDeveloperOtelExportDestinationPath.strict(),
+}))();
+export type GetDeveloperOtelExportDestinationInput = {
+    path: NonNullable<WireTypes.GetDeveloperOtelExportDestinationData["path"]>;
+};
+
+export const GetDeveloperOtelExportDestinationOutputSchema = GeneratedZod.zDeveloperOtelExportDestination;
+export type GetDeveloperOtelExportDestinationOutput = z.output<typeof GetDeveloperOtelExportDestinationOutputSchema>;
+export const GetDeveloperOtelExportDestinationOutputSchemas: OutputSchemas<GetDeveloperOtelExportDestinationOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zDeveloperOtelExportDestination,
+}))();
+
 export const GetDeveloperOtelQuerySchemaInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zGetDeveloperOtelQuerySchemaPath.strict(),
 }))();
@@ -1207,6 +1295,45 @@ export const GetEmailDeliveryMetricsOutputSchemas: OutputSchemas<GetEmailDeliver
     "200": GeneratedZod.zEmailDeliveryMetrics,
 }))();
 
+export const GetEmailInboxInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetEmailInboxPath.strict(),
+}))();
+export type GetEmailInboxInput = {
+    path: NonNullable<WireTypes.GetEmailInboxData["path"]>;
+};
+
+export const GetEmailInboxOutputSchema = GeneratedZod.zResource;
+export type GetEmailInboxOutput = z.output<typeof GetEmailInboxOutputSchema>;
+export const GetEmailInboxOutputSchemas: OutputSchemas<GetEmailInboxOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zResource,
+}))();
+
+export const GetEmailInboxOperationInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetEmailInboxOperationPath.strict(),
+}))();
+export type GetEmailInboxOperationInput = {
+    path: NonNullable<WireTypes.GetEmailInboxOperationData["path"]>;
+};
+
+export const GetEmailInboxOperationOutputSchema = GeneratedZod.zEmailInboxOperation;
+export type GetEmailInboxOperationOutput = z.output<typeof GetEmailInboxOperationOutputSchema>;
+export const GetEmailInboxOperationOutputSchemas: OutputSchemas<GetEmailInboxOperationOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zEmailInboxOperation,
+}))();
+
+export const GetEmailReputationInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetEmailReputationPath.strict(),
+}))();
+export type GetEmailReputationInput = {
+    path: NonNullable<WireTypes.GetEmailReputationData["path"]>;
+};
+
+export const GetEmailReputationOutputSchema = GeneratedZod.zEmailReputation;
+export type GetEmailReputationOutput = z.output<typeof GetEmailReputationOutputSchema>;
+export const GetEmailReputationOutputSchemas: OutputSchemas<GetEmailReputationOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zEmailReputation,
+}))();
+
 export const GetEmailSendingPoliciesInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zGetEmailSendingPoliciesPath.strict(),
 }))();
@@ -1235,17 +1362,17 @@ export const GetEventQuerySchemaOutputSchemas: OutputSchemas<GetEventQuerySchema
 
 export const GetEventTypeSchemaInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zGetEventTypeSchemaPath.strict(),
-    query: GeneratedZod.zGetEventTypeSchemaQuery.strict().optional(),
+    query: GeneratedZod.zGetEventTypeSchemaQuery.strict(),
 }))();
 export type GetEventTypeSchemaInput = {
     path: NonNullable<WireTypes.GetEventTypeSchemaData["path"]>;
-    query?: NonNullable<WireTypes.GetEventTypeSchemaData["query"]>;
+    query: NonNullable<WireTypes.GetEventTypeSchemaData["query"]>;
 };
 
-export const GetEventTypeSchemaOutputSchema = GeneratedZod.zWebhookEventSchema;
+export const GetEventTypeSchemaOutputSchema = GeneratedZod.zWebhookEventDefinition;
 export type GetEventTypeSchemaOutput = z.output<typeof GetEventTypeSchemaOutputSchema>;
 export const GetEventTypeSchemaOutputSchemas: OutputSchemas<GetEventTypeSchemaOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zWebhookEventSchema,
+    "200": GeneratedZod.zWebhookEventDefinition,
 }))();
 
 export const GetImessageProfileSharingInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -1545,6 +1672,19 @@ export const GetProjectClosureStatusOutputSchemas: OutputSchemas<GetProjectClosu
     "200": GeneratedZod.zGetProjectClosureStatusResponse,
 }))();
 
+export const GetProjectEmailPlatformInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetProjectEmailPlatformPath.strict(),
+}))();
+export type GetProjectEmailPlatformInput = {
+    path: NonNullable<WireTypes.GetProjectEmailPlatformData["path"]>;
+};
+
+export const GetProjectEmailPlatformOutputSchema = GeneratedZod.zEmailPlatform;
+export type GetProjectEmailPlatformOutput = z.output<typeof GetProjectEmailPlatformOutputSchema>;
+export const GetProjectEmailPlatformOutputSchemas: OutputSchemas<GetProjectEmailPlatformOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zEmailPlatform,
+}))();
+
 export const GetProjectImessagePlatformInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zGetProjectImessagePlatformPath.strict(),
 }))();
@@ -1774,6 +1914,36 @@ export const GetUserOutputSchemas: OutputSchemas<GetUserOutput> = /* @__PURE__ *
     "304": z.undefined(),
 }))();
 
+export const GetUserLocationInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetUserLocationPath.strict(),
+    query: GeneratedZod.zGetUserLocationQuery.strict(),
+}))();
+export type GetUserLocationInput = {
+    path: NonNullable<WireTypes.GetUserLocationData["path"]>;
+    query: NonNullable<WireTypes.GetUserLocationData["query"]>;
+};
+
+export const GetUserLocationOutputSchema = GeneratedZod.zUserLocation;
+export type GetUserLocationOutput = z.output<typeof GetUserLocationOutputSchema>;
+export const GetUserLocationOutputSchemas: OutputSchemas<GetUserLocationOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zUserLocation,
+}))();
+
+export const GetUserNotificationStatusInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetUserNotificationStatusPath.strict(),
+    query: GeneratedZod.zGetUserNotificationStatusQuery.strict(),
+}))();
+export type GetUserNotificationStatusInput = {
+    path: NonNullable<WireTypes.GetUserNotificationStatusData["path"]>;
+    query: NonNullable<WireTypes.GetUserNotificationStatusData["query"]>;
+};
+
+export const GetUserNotificationStatusOutputSchema = GeneratedZod.zUserNotificationStatus;
+export type GetUserNotificationStatusOutput = z.output<typeof GetUserNotificationStatusOutputSchema>;
+export const GetUserNotificationStatusOutputSchemas: OutputSchemas<GetUserNotificationStatusOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zUserNotificationStatus,
+}))();
+
 export const GetVoiceLineProfileAssignmentInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zGetVoiceLineProfileAssignmentPath.strict(),
 }))();
@@ -1822,10 +1992,10 @@ export type GetWebhookEventSchemaInput = {
     query: NonNullable<WireTypes.GetWebhookEventSchemaData["query"]>;
 };
 
-export const GetWebhookEventSchemaOutputSchema = GeneratedZod.zWebhookEventSchema;
+export const GetWebhookEventSchemaOutputSchema = GeneratedZod.zWebhookEventDefinition;
 export type GetWebhookEventSchemaOutput = z.output<typeof GetWebhookEventSchemaOutputSchema>;
 export const GetWebhookEventSchemaOutputSchemas: OutputSchemas<GetWebhookEventSchemaOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zWebhookEventSchema,
+    "200": GeneratedZod.zWebhookEventDefinition,
 }))();
 
 export const GetWhatsappBusinessAccountInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -1929,6 +2099,19 @@ export const ListBillingPlansOutputSchemas: OutputSchemas<ListBillingPlansOutput
     "200": GeneratedZod.zListBillingPlansResponse,
 }))();
 
+export const ListDeveloperOtelExportDestinationsInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zListDeveloperOtelExportDestinationsPath.strict(),
+}))();
+export type ListDeveloperOtelExportDestinationsInput = {
+    path: NonNullable<WireTypes.ListDeveloperOtelExportDestinationsData["path"]>;
+};
+
+export const ListDeveloperOtelExportDestinationsOutputSchema = GeneratedZod.zDeveloperOtelExportDestinationList;
+export type ListDeveloperOtelExportDestinationsOutput = z.output<typeof ListDeveloperOtelExportDestinationsOutputSchema>;
+export const ListDeveloperOtelExportDestinationsOutputSchemas: OutputSchemas<ListDeveloperOtelExportDestinationsOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zDeveloperOtelExportDestinationList,
+}))();
+
 export const ListDeveloperOtelLogsInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zListDeveloperOtelLogsPath.strict(),
     query: GeneratedZod.zListDeveloperOtelLogsQuery.strict(),
@@ -1975,10 +2158,10 @@ export const ListEmailRecommendationsOutputSchemas: OutputSchemas<ListEmailRecom
 }))();
 
 export const ListEventTypesInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    query: GeneratedZod.zListEventTypesQuery.strict().optional(),
+    query: GeneratedZod.zListEventTypesQuery.strict(),
 }))();
 export type ListEventTypesInput = {
-    query?: NonNullable<WireTypes.ListEventTypesData["query"]>;
+    query: NonNullable<WireTypes.ListEventTypesData["query"]>;
 };
 
 export const ListEventTypesOutputSchema = GeneratedZod.zListEventTypesResponse;
@@ -2325,6 +2508,21 @@ export const ListSharedLineAssignmentsOutputSchemas: OutputSchemas<ListSharedLin
     "200": GeneratedZod.zSharedLineAssignmentPage,
 }))();
 
+export const ListSpaceLocationsInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zListSpaceLocationsPath.strict(),
+    query: GeneratedZod.zListSpaceLocationsQuery.strict().optional(),
+}))();
+export type ListSpaceLocationsInput = {
+    path: NonNullable<WireTypes.ListSpaceLocationsData["path"]>;
+    query?: NonNullable<WireTypes.ListSpaceLocationsData["query"]>;
+};
+
+export const ListSpaceLocationsOutputSchema = GeneratedZod.zSpaceLocations;
+export type ListSpaceLocationsOutput = z.output<typeof ListSpaceLocationsOutputSchema>;
+export const ListSpaceLocationsOutputSchemas: OutputSchemas<ListSpaceLocationsOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zSpaceLocations,
+}))();
+
 export const ListSpacesInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zListSpacesPath.strict(),
     query: GeneratedZod.zListSpacesQuery.strict().optional(),
@@ -2534,6 +2732,38 @@ export type MarkSpaceReadOutput = z.output<typeof MarkSpaceReadOutputSchema>;
 export const MarkSpaceReadOutputSchemas: OutputSchemas<MarkSpaceReadOutput> = /* @__PURE__ */ (() => ({
     "202": z.undefined(),
     "204": z.undefined(),
+}))();
+
+export const NotifyMessageInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zNotifyMessagePath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zNotifyMessageHeaders.shape["Idempotency-Key"],
+    }).optional(),
+}))();
+export type NotifyMessageInput = {
+    path: NonNullable<WireTypes.NotifyMessageData["path"]>;
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.NotifyMessageData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const NotifyMessageOutputSchema = z.undefined();
+export type NotifyMessageOutput = z.output<typeof NotifyMessageOutputSchema>;
+export const NotifyMessageOutputSchemas: OutputSchemas<NotifyMessageOutput> = /* @__PURE__ */ (() => ({
+    "202": z.undefined(),
+}))();
+
+export const PingWebhookDestinationInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zPingWebhookDestinationPath.strict(),
+}))();
+export type PingWebhookDestinationInput = {
+    path: NonNullable<WireTypes.PingWebhookDestinationData["path"]>;
+};
+
+export const PingWebhookDestinationOutputSchema = GeneratedZod.zPingWebhookDestinationResponse;
+export type PingWebhookDestinationOutput = z.output<typeof PingWebhookDestinationOutputSchema>;
+export const PingWebhookDestinationOutputSchemas: OutputSchemas<PingWebhookDestinationOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zPingWebhookDestinationResponse,
 }))();
 
 export const PreviewOrganizationBillingChangeInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -2797,22 +3027,6 @@ export type RemoveSpaceParticipantOutput = z.output<typeof RemoveSpaceParticipan
 export const RemoveSpaceParticipantOutputSchemas: OutputSchemas<RemoveSpaceParticipantOutput> = /* @__PURE__ */ (() => ({
     "202": z.undefined(),
     "204": z.undefined(),
-}))();
-
-export const ReplaceVoiceProfileInboundInputSchema = /* @__PURE__ */ (() => z.strictObject({
-    body: GeneratedZod.zReplaceVoiceProfileInboundBody,
-    path: GeneratedZod.zReplaceVoiceProfileInboundPath.strict(),
-}))();
-export type ReplaceVoiceProfileInboundInput = {
-    body: WireTypes.ReplaceVoiceProfileInboundData["body"];
-    path: NonNullable<WireTypes.ReplaceVoiceProfileInboundData["path"]>;
-};
-
-export const ReplaceVoiceProfileInboundOutputSchema = GeneratedZod.zVoiceProfileInboundConfiguration;
-export type ReplaceVoiceProfileInboundOutput = z.output<typeof ReplaceVoiceProfileInboundOutputSchema>;
-export const ReplaceVoiceProfileInboundOutputSchemas: OutputSchemas<ReplaceVoiceProfileInboundOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zVoiceProfileInboundConfiguration,
-    "201": GeneratedZod.zVoiceProfileInboundConfiguration,
 }))();
 
 export const ResendOrganizationInvitationInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -3165,6 +3379,19 @@ export const SubscribeSsoOutputSchemas: OutputSchemas<SubscribeSsoOutput> = /* @
     "202": GeneratedZod.zSubscribeSsoResponse,
 }))();
 
+export const TestDeveloperOtelExportDestinationInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zTestDeveloperOtelExportDestinationPath.strict(),
+}))();
+export type TestDeveloperOtelExportDestinationInput = {
+    path: NonNullable<WireTypes.TestDeveloperOtelExportDestinationData["path"]>;
+};
+
+export const TestDeveloperOtelExportDestinationOutputSchema = GeneratedZod.zDeveloperOtelExportDestinationTestResult;
+export type TestDeveloperOtelExportDestinationOutput = z.output<typeof TestDeveloperOtelExportDestinationOutputSchema>;
+export const TestDeveloperOtelExportDestinationOutputSchemas: OutputSchemas<TestDeveloperOtelExportDestinationOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zDeveloperOtelExportDestinationTestResult,
+}))();
+
 export const TransferOrganizationOwnershipInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zTransferOrganizationOwnershipBody,
     path: GeneratedZod.zTransferOrganizationOwnershipPath.strict(),
@@ -3277,6 +3504,48 @@ export const UpdateDefaultVoiceProfileOutputSchema = GeneratedZod.zVoiceProfile;
 export type UpdateDefaultVoiceProfileOutput = z.output<typeof UpdateDefaultVoiceProfileOutputSchema>;
 export const UpdateDefaultVoiceProfileOutputSchemas: OutputSchemas<UpdateDefaultVoiceProfileOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zVoiceProfile,
+}))();
+
+export const UpdateDeveloperOtelExportDestinationInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zUpdateDeveloperOtelExportDestinationBody,
+    path: GeneratedZod.zUpdateDeveloperOtelExportDestinationPath.strict(),
+    headers: z.strictObject({
+        "If-Match": GeneratedZod.zUpdateDeveloperOtelExportDestinationHeaders.shape["If-Match"],
+    }).optional(),
+}))();
+export type UpdateDeveloperOtelExportDestinationInput = {
+    body: WireTypes.UpdateDeveloperOtelExportDestinationData["body"];
+    path: NonNullable<WireTypes.UpdateDeveloperOtelExportDestinationData["path"]>;
+    headers?: {
+        "If-Match"?: NonNullable<WireTypes.UpdateDeveloperOtelExportDestinationData["headers"]>["If-Match"];
+    };
+};
+
+export const UpdateDeveloperOtelExportDestinationOutputSchema = GeneratedZod.zDeveloperOtelExportDestination;
+export type UpdateDeveloperOtelExportDestinationOutput = z.output<typeof UpdateDeveloperOtelExportDestinationOutputSchema>;
+export const UpdateDeveloperOtelExportDestinationOutputSchemas: OutputSchemas<UpdateDeveloperOtelExportDestinationOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zDeveloperOtelExportDestination,
+}))();
+
+export const UpdateMessageInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zUpdateMessageBody,
+    path: GeneratedZod.zUpdateMessagePath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zUpdateMessageHeaders.shape["Idempotency-Key"],
+    }).optional(),
+}))();
+export type UpdateMessageInput = {
+    body: WireTypes.UpdateMessageData["body"];
+    path: NonNullable<WireTypes.UpdateMessageData["path"]>;
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.UpdateMessageData["headers"]>["Idempotency-Key"];
+    };
+};
+
+export const UpdateMessageOutputSchema = z.undefined();
+export type UpdateMessageOutput = z.output<typeof UpdateMessageOutputSchema>;
+export const UpdateMessageOutputSchemas: OutputSchemas<UpdateMessageOutput> = /* @__PURE__ */ (() => ({
+    "202": z.undefined(),
 }))();
 
 export const UpdateOAuthGrantInputSchema = /* @__PURE__ */ (() => z.strictObject({

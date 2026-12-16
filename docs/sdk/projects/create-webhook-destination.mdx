@@ -16,7 +16,7 @@ photon.projects.createWebhookDestination(input: CreateWebhookDestinationInput, o
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.create_webhook_destination(input: CreateWebhookDestinationInput, *, options: RequestOptions | None = None) -> models.CreateWebhookDestinationResponse
+photon.projects.create_webhook_destination(input: CreateWebhookDestinationInput | CreateWebhookDestinationInputTypedDict, *, options: RequestOptions | None = None) -> models.CreateWebhookDestinationResponse
 ```
 </Tab>
 <Tab title="Rust">
@@ -44,7 +44,9 @@ const result = await photon.projects.createWebhookDestination({
   },
   body: {
     apiVersion: "2026-07-01",
-    enabledEvents: [],
+    enabledEvents: [
+      "*",
+    ],
     name: "name",
     url: "https://example.com",
   },
@@ -65,7 +67,9 @@ result = photon.projects.create_webhook_destination(
         },
         "body": {
             "apiVersion": "2026-07-01",
-            "enabledEvents": [],
+            "enabledEvents": [
+                "*",
+            ],
             "name": "name",
             "url": "https://example.com",
         },
@@ -87,7 +91,9 @@ let result = client
         None,
         &serde_json::from_value(serde_json::json!({
             "apiVersion": "2026-07-01",
-            "enabledEvents": [],
+            "enabledEvents": [
+                "*",
+            ],
             "name": "name",
             "url": "https://example.com",
         }))?,
@@ -112,7 +118,9 @@ client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 var body photonapi.CreateWebhookDestinationRequest
 if err := json.Unmarshal([]byte(`{
 	"apiVersion": "2026-07-01",
-	"enabledEvents": [],
+	"enabledEvents": [
+		"*"
+	],
 	"name": "name",
 	"url": "https://example.com"
 }`), &body); err != nil {
@@ -133,22 +141,20 @@ _ = result
 <ResponseExample>
 ```json 201
 {
-  "destination": {
-    "apiVersion": "2026-07-01",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "deletedAt": null,
-    "description": null,
-    "destinationId": "string",
-    "enabledEvents": [
-      null
-    ],
-    "name": "string",
-    "projectId": "string",
-    "status": "enabled",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "url": "https://example.com"
-  },
-  "signingSecret": null
+  "apiVersion": "2026-07-01",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "deletedAt": null,
+  "description": null,
+  "enabledEvents": [
+    null
+  ],
+  "id": "string",
+  "name": "string",
+  "projectId": "string",
+  "signingSecret": null,
+  "status": "enabled",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "url": "https://example.com"
 }
 ```
 
@@ -172,7 +178,7 @@ ID of the project the request acts on.
 ## Body
 
 <ParamField body="apiVersion" type={"string (date)"} required>
-Webhook API version the deliveries follow, as a date such as `2026-07-01`. It must be selectable, and it can't be changed later: a new version needs a new destination.
+Webhook API version the deliveries follow, as a date such as `2026-07-01`. It must be selectable. To move the destination to another version later, disable it and update `apiVersion`.
 </ParamField>
 
 <ParamField body="description" type={"string"}>
@@ -188,7 +194,7 @@ Display name of the destination, up to 256 characters.
 </ParamField>
 
 <ParamField body="status" type={"WebhookDestinationStatus"}>
-`enabled` delivers events from the start, and `disabled` creates the destination paused. Defaults to `enabled`.
+`enabled` delivers events from the start. `disabled` creates the destination with deliveries stopped; events produced while disabled are not delivered later. Defaults to `enabled`.
 </ParamField>
 
 <ParamField body="url" type={"string (uri)"} required>
@@ -198,15 +204,111 @@ HTTPS URL that receives the deliveries, without credentials or a fragment.
 
 ## Returns
 
-**`201`** The created destination and its one-time signing secret, or a null signing secret on an idempotent replay. CreateWebhookDestinationResponse
+**`201`** The created destination with a top-level signingSecret, shown once and set to null on an idempotent replay. CreateWebhookDestinationResponse
 
 Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
-<ResponseField name="destination" type={"WebhookDestination"} required>
+**One of: EnabledWebhookDestinationWithSecret**
+
+<ResponseField name="apiVersion" type={"string (date)"} required>
 
 </ResponseField>
 
-<ResponseField name="signingSecret" type={"string | null"} required>
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="enabledEvents" type={"WebhookEventSelection"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="signingSecret" type={"string (starts_with) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"enabled\""} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="url" type={"string (uri)"} required>
+
+</ResponseField>
+
+**One of: DisabledWebhookDestinationWithSecret**
+
+<ResponseField name="apiVersion" type={"string (date)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="description" type={"string | null"} required>
+
+</ResponseField>
+
+<ResponseField name="disabledReason" type={"WebhookDestinationDisabledReason"} required>
+
+</ResponseField>
+
+<ResponseField name="enabledEvents" type={"WebhookEventSelection"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="signingSecret" type={"string (starts_with) | null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"disabled\""} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="url" type={"string (uri)"} required>
 
 </ResponseField>
 

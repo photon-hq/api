@@ -37,13 +37,14 @@ console.log(used.safeParse({ count: 3 }).success, used.safeParse({ count: -1 }).
 });
 
 test('schemas built with the SDK schema helpers stay removable', () => {
-  const source = `import { narrowed, openEnum, unknownMember } from '../validation.js';
+  const source = `import { knownObject, narrowed, openEnum, unknownMember } from '../validation.js';
 import * as z from 'zod';
 export const zKind = openEnum(['sms', 'email']);
-export const zUser = z.union([z.object({ platform: zKind }), unknownMember('platform', z.object({ platform: z.string() }))]);
-export const zPlatformUser = narrowed(zUser, z.object({ platform: zKind }));`;
+export const zUser = z.union([knownObject({ platform: zKind }), unknownMember('platform', z.object({ platform: z.string() }))]);
+export const zPlatformUser = narrowed(zUser, z.object({ platform: zKind }));
+export const zSmsUser = knownObject({ platform: z.literal('sms') });`;
   const optimized = markPureSchemas(source);
-  assert.equal(optimized.match(/@__PURE__/g)?.length, 3);
+  assert.equal(optimized.match(/@__PURE__/g)?.length, 4);
   assert.equal(markPureSchemas(optimized), optimized);
   for (const original of [
     "import { openEnum } from './other.js'; export const zKind = openEnum(['sms']);",

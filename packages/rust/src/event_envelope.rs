@@ -23,24 +23,28 @@ impl EventEnvelope {
         self.field("apiVersion")
     }
 
-    pub(crate) fn read(json: Value) -> Result<Self, EventDecodeError> {
-        for field in ["id", "type", "apiVersion"] {
-            if json
-                .get(field)
-                .and_then(Value::as_str)
-                .is_none_or(str::is_empty)
-            {
-                return Err(EventDecodeError::Malformed(
-                    "expected non-empty event id, type, and apiVersion",
-                ));
-            }
-        }
-        Ok(Self { json })
-    }
-
     fn field(&self, name: &str) -> &str {
         self.json[name].as_str().expect("validated event metadata")
     }
+}
+
+/// Read an event that arrived over your own authenticated connection to Photon,
+/// such as a Socket.IO subscription, as a decoded [`serde_json::Value`].
+/// This function does not verify signatures; for webhooks, use
+/// [`crate::verify_webhook`] instead.
+pub fn read_event_envelope(json: Value) -> Result<EventEnvelope, EventDecodeError> {
+    for field in ["id", "type", "apiVersion"] {
+        if json
+            .get(field)
+            .and_then(Value::as_str)
+            .is_none_or(str::is_empty)
+        {
+            return Err(EventDecodeError::Malformed(
+                "expected non-empty event id, type, and apiVersion",
+            ));
+        }
+    }
+    Ok(EventEnvelope { json })
 }
 
 #[cfg(feature = "event-models")]

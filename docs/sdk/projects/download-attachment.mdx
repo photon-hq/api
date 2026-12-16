@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "Download attachment: downloadAttachment in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/attachments/{attachmentId}/content`
+`GET /v1/projects/{projectId}/attachments/{attachmentId}/content`
 
 Downloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
 
@@ -16,12 +16,12 @@ photon.projects.downloadAttachment(input: DownloadAttachmentInput, options?: Req
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.download_attachment(input: DownloadAttachmentInput, *, options: RequestOptions | None = None) -> bytes
+photon.projects.download_attachment(input: DownloadAttachmentInput | DownloadAttachmentInputTypedDict, *, options: RequestOptions | None = None) -> bytes
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.download_attachment(attachment_id: String, id: String).await -> Result<ResponseValue<bytes::Bytes>, Error<DownloadAttachmentError>>
+client.download_attachment(path: DownloadAttachmentPath).await -> Result<ResponseValue<bytes::Bytes>, Error<DownloadAttachmentError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -41,7 +41,7 @@ const photon = new Photon({
 const result = await photon.projects.downloadAttachment({
   path: {
     attachmentId: "pho_att_2kjzvmmhanzm9knmja0npk9pjm",
-    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
 });
 ```
@@ -57,7 +57,7 @@ result = photon.projects.download_attachment(
     DownloadAttachmentInput.model_validate({
         "path": {
             "attachmentId": "pho_att_2kjzvmmhanzm9knmja0npk9pjm",
-            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
     })
 )
@@ -65,7 +65,7 @@ result = photon.projects.download_attachment(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{DownloadAttachmentPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -73,8 +73,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .download_attachment(
-        "pho_att_2kjzvmmhanzm9knmja0npk9pjm".to_owned(),
-        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+        DownloadAttachmentPath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            attachment_id: "pho_att_2kjzvmmhanzm9knmja0npk9pjm".to_owned(),
+        },
     )
     .await
     .map_err(|error| format!("{error:?}"))?
@@ -94,7 +96,7 @@ ctx := context.Background()
 client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.DownloadAttachment(ctx, &photonapi.DownloadAttachmentParams{
 	AttachmentID: "pho_att_2kjzvmmhanzm9knmja0npk9pjm",
-	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 })
 if err != nil {
 	return err
@@ -110,7 +112,7 @@ _ = result
 ID of an Attachment in this Project.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
+<ParamField path="projectId" type={"string"} required>
 ID of the Project that owns the Attachments.
 </ParamField>
 

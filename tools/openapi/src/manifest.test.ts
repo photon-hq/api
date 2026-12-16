@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { resolve } from "node:path";
-import { addUnknownPlatformMembers, namesFromContract, prepareOptionsFor, prepareSdk, type PrepareOptions } from "./prepare-sdk.js";
+import { dirname, resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
+import {
+  addUnknownPlatformMembers, holdBackOperations, namesFromContract, prepareOptionsFor, prepareSdk, readHeldBack, type PrepareOptions,
+} from "./prepare-sdk.js";
 import { jsonSdkDocument } from "./media-types.js";
 import { documentApiDate, sdkDirectory } from "./sdk-paths.js";
 import { prepareMethodSurface } from "./method-surface.js";
@@ -48,9 +51,21 @@ const HTTP_METHODS = new Set([
   "trace",
 ]);
 
-/** The committed SDK input's preparation options (config/sdk.json), as `npm run prepare:sdk` selects them. */
+/**
+ * The committed SDK input's preparation options (config/sdk.json), as `npm run
+ * prepare:sdk` selects them: the internal lane holds back the operations of
+ * the held-back record beside the source.
+ */
 async function repositoryOptions(): Promise<PrepareOptions> {
-  return prepareOptionsFor(await loadSdkConfig());
+  const options = prepareOptionsFor(await loadSdkConfig());
+  if (options.lane === "internal") options.heldBack = await readHeldBack(resolve(repositoryRoot, dirname(contractPath())));
+  return options;
+}
+
+/** The source's operation IDs the committed SDKs generate: all but the held-back ones. */
+async function sdkOperationIds(source: JsonObject): Promise<string[]> {
+  const heldBack = new Set((await repositoryOptions()).heldBack);
+  return sourceOperationIds(source).filter((operationId) => !heldBack.has(operationId));
 }
 
 /**
@@ -66,6 +81,67 @@ async function preparedFixture(): Promise<Array<{
     const { sdk, manifest } = prepareSdk(source, options);
     return { lane: options.lane ?? "internal", source, sdk, manifest: manifest as unknown as Manifest, options };
   });
+}
+
+const REGENERATE = "Regenerate after a contract change: npm run prepare:sdk && npm run generate.";
+
+/** A JSON value shortened for a message; `absent` where there is none. */
+function shown(value: JsonValue | undefined): string {
+  if (value === undefined) return "absent";
+  const text = JSON.stringify(value);
+  return text.length > 160 ? `${text.slice(0, 160)}…` : text;
+}
+
+/**
+ * The JSON pointers (RFC 6901) at which two JSON values differ, each with both
+ * values. Objects compare member by member and arrays of equal length item by
+ * item; anything else that differs is one difference at its own pointer.
+ */
+function jsonDifferences(
+  actual: JsonValue | undefined, expected: JsonValue | undefined, labels: [string, string], pointer = "",
+): string[] {
+  if (isObject(actual) && isObject(expected)) {
+    return [...new Set([...Object.keys(actual), ...Object.keys(expected)])].sort().flatMap((key) =>
+      jsonDifferences(
+        Object.hasOwn(actual, key) ? actual[key] : undefined,
+        Object.hasOwn(expected, key) ? expected[key] : undefined,
+        labels,
+        `${pointer}/${key.replaceAll("~", "~0").replaceAll("/", "~1")}`,
+      ));
+  }
+  if (Array.isArray(actual) && Array.isArray(expected) && actual.length === expected.length) {
+    return actual.flatMap((item, index) => jsonDifferences(item, expected[index], labels, `${pointer}/${index}`));
+  }
+  if (isDeepStrictEqual(actual, expected)) return [];
+  return [`${pointer || "(the whole document)"}: ${labels[0]} ${shown(actual)}, ${labels[1]} ${shown(expected)}`];
+}
+
+/** Fail with the differences (at most 20 listed) unless there are none. */
+function assertNoDifferences(differences: string[], what: string): void {
+  const listed = differences.slice(0, 20).map((difference) => `- ${difference}`);
+  if (differences.length > 20) listed.push(`- … and ${differences.length - 20} more`);
+  const count = differences.length === 1 ? "1 JSON pointer differs" : `${differences.length} JSON pointers differ`;
+  assert.ok(differences.length === 0, `${what}: ${count}. ${REGENERATE}\n${listed.join("\n")}`);
+}
+
+/**
+ * Assert that two JSON values are equal; on a mismatch the message lists the
+ * JSON pointers that differ instead of a dump of both documents.
+ */
+function assertSameJson(
+  actual: JsonValue | undefined, expected: JsonValue | undefined, what: string, labels: [string, string], pointer = "",
+): void {
+  assertNoDifferences(jsonDifferences(actual, expected, labels, pointer), what);
+  assert.deepEqual(actual, expected, what);
+}
+
+/** The operation IDs only in `actual` and only in `expected`, for a message. */
+function operationIdDifference(actual: string[], expected: string[], labels: [string, string]): string {
+  const only = (label: string, from: string[], other: string[]) => {
+    const ids = from.filter((id) => !other.includes(id));
+    return `only in ${label}: ${ids.length ? ids.join(", ") : "none"}`;
+  };
+  return `${only(labels[0], actual, expected)}; ${only(labels[1], expected, actual)}`;
 }
 
 const COMPONENT_PREFIX = "#/components/schemas/";
@@ -140,7 +216,7 @@ function countKey(value: JsonValue, key: string): number {
   );
 }
 
-test("all generators share the JSON projection without losing operations", async () => {
+test("contract data: all generators share the JSON projection without losing operations", async () => {
   const config = await loadSdkConfig();
   const [{ source, metadata }, sdk, manifest] = await Promise.all([
     loadSource(config),
@@ -148,16 +224,25 @@ test("all generators share the JSON projection without losing operations", async
     readJson<Manifest>(resolve(repositoryRoot, "openapi/rpc-manifest.json")),
   ]);
   const original = structuredClone(source);
-  const prepared = prepareSdk(source, prepareOptionsFor(config));
+  const prepared = prepareSdk(source, await repositoryOptions());
   if (metadata) prepared.manifest.sourceMetadataSha256 = sourceMetadataSha256(metadata);
   assert.deepEqual(source, original, "SDK preparation must not mutate the source contract");
+  const labels: [string, string] = ["committed", "prepared"];
+  const committedManifest = manifest as unknown as JsonValue;
+  const preparedManifest = prepared.manifest as unknown as JsonValue;
+  assertNoDifferences([
+    ...jsonDifferences(sdk, prepared.sdk as JsonValue, labels).map((difference) => `openapi/sdk.json ${difference}`),
+    ...jsonDifferences(committedManifest, preparedManifest, labels).map((difference) => `openapi/rpc-manifest.json ${difference}`),
+  ], `openapi/sdk.json and openapi/rpc-manifest.json are not what SDK preparation builds from ${contractPath()}`);
   assert.deepEqual(sdk, prepared.sdk);
-  assert.deepEqual(manifest, prepared.manifest);
-  assert.equal(manifest.sourceSha256, sha256(stableJson(source)));
-  assert.deepEqual(sourceOperationIds(sdk), sourceOperationIds(source));
+  assert.deepEqual(committedManifest, preparedManifest);
+  assert.equal(manifest.sourceSha256, sha256(stableJson(source)), `openapi/rpc-manifest.json records another source than ${contractPath()}. ${REGENERATE}`);
+  const expected = await sdkOperationIds(source);
+  assert.deepEqual(sourceOperationIds(sdk), expected,
+    `openapi/sdk.json and ${contractPath()} name different operations (${operationIdDifference(sourceOperationIds(sdk), expected, ["openapi/sdk.json", "the contract"])}). ${REGENERATE}`);
 });
 
-test("manifest preserves source routes, response statuses and every declared media type", async () => {
+test("contract data: manifest preserves source routes, response statuses and every declared media type", async () => {
   const [contract, manifest] = await Promise.all([
     readJson<JsonObject>(resolve(repositoryRoot, contractPath())),
     readJson<Manifest>(resolve(repositoryRoot, "openapi/rpc-manifest.json")),
@@ -168,37 +253,40 @@ test("manifest preserves source routes, response statuses and every declared med
   prepareMethodSurface(source);
   assert(isObject(source.paths));
   for (const operation of manifest.operations) {
+    const route = `${operation.operationId} (${operation.httpMethod} ${operation.path} in openapi/rpc-manifest.json)`;
     const item: JsonValue | undefined = source.paths[operation.path];
-    assert(isObject(item));
+    assert(isObject(item), `${route}: ${contractPath()} has no path ${operation.path}. ${REGENERATE}`);
     const original: JsonValue | undefined = item[operation.httpMethod.toLowerCase()];
-    assert(isObject(original));
-    assert.equal(operation.operationId, original.operationId);
+    assert(isObject(original), `${route}: ${contractPath()} has no ${operation.httpMethod} operation on that path. ${REGENERATE}`);
+    assert.equal(operation.operationId, original.operationId, `${route}: ${contractPath()} names it ${String(original.operationId)}. ${REGENERATE}`);
     const body: JsonObject = isObject(original.requestBody) ? original.requestBody : {};
     assert.deepEqual(Object.keys(operation.requestBody?.content ?? {}).sort(),
-      Object.keys(isObject(body.content) ? body.content : {}).sort(), operation.operationId);
-    assert(isObject(original.responses));
-    assert.deepEqual(Object.keys(operation.responses).sort(), Object.keys(original.responses).sort());
+      Object.keys(isObject(body.content) ? body.content : {}).sort(), `${route}: request media types differ from ${contractPath()}. ${REGENERATE}`);
+    assert(isObject(original.responses), `${route}: ${contractPath()} declares no responses`);
+    assert.deepEqual(Object.keys(operation.responses).sort(), Object.keys(original.responses).sort(),
+      `${route}: response statuses differ from ${contractPath()}. ${REGENERATE}`);
     for (const [status, content] of Object.entries(operation.responses)) {
       const response: JsonValue | undefined = original.responses[status];
-      assert(isObject(response));
+      assert(isObject(response), `${route}: ${contractPath()} has no ${status} response object`);
       assert.deepEqual(Object.keys(content).sort(),
-        Object.keys(isObject(response.content) ? response.content : {}).sort(), `${operation.operationId} ${status}`);
+        Object.keys(isObject(response.content) ? response.content : {}).sort(), `${route} ${status}: response media types differ from ${contractPath()}. ${REGENERATE}`);
     }
   }
 });
 
-test("manifest and the TypeScript and Python facades expose every OpenAPI operation", async () => {
+test("contract data: manifest and the TypeScript and Python facades expose every OpenAPI operation", async () => {
   const [manifest, source] = await Promise.all([
     readJson<Manifest>(resolve(repositoryRoot, "openapi/rpc-manifest.json")),
     readJson<JsonObject>(resolve(repositoryRoot, contractPath())),
   ]);
-  const expectedOperationIds = sourceOperationIds(source);
+  const expectedOperationIds = await sdkOperationIds(source);
   const manifestOperationIds = manifest.operations
     .map(({ operationId }) => operationId)
     .sort();
-  assert.equal(manifest.operationCount, expectedOperationIds.length);
-  assert.deepEqual(manifestOperationIds, expectedOperationIds);
-  assert.equal(new Set(manifestOperationIds).size, expectedOperationIds.length);
+  const difference = `${operationIdDifference(manifestOperationIds, expectedOperationIds, ["openapi/rpc-manifest.json", contractPath()])}. ${REGENERATE}`;
+  assert.equal(manifest.operationCount, expectedOperationIds.length, `openapi/rpc-manifest.json counts ${manifest.operationCount} operations, ${contractPath()} has ${expectedOperationIds.length} the SDKs generate (${difference})`);
+  assert.deepEqual(manifestOperationIds, expectedOperationIds, `openapi/rpc-manifest.json and ${contractPath()} name different operations (${difference})`);
+  assert.equal(new Set(manifestOperationIds).size, expectedOperationIds.length, "openapi/rpc-manifest.json lists an operation twice");
 
   // Each public language repository carries only its own package.
   const present = sdkPackages();
@@ -208,7 +296,7 @@ test("manifest and the TypeScript and Python facades expose every OpenAPI operat
       "utf8",
     );
     for (const { operationId } of manifest.operations) {
-      assert.match(python, new RegExp(`operation_id="${operationId}"`));
+      assert.match(python, new RegExp(`operation_id="${operationId}"`), `${operationId} is missing from the Python facade (rpc_generated.py). ${REGENERATE}`);
     }
   }
   if (!present.typescript) return;
@@ -220,15 +308,17 @@ test("manifest and the TypeScript and Python facades expose every OpenAPI operat
     readFile(resolve(repositoryRoot, sdkDirectory("typescript", documentApiDate(source)), "schemas.ts"), "utf8"),
   ]);
   for (const { operationId } of manifest.operations) {
-    assert.match(typescript, new RegExp(`Sdk\\.${operationId}\\b`));
+    assert.match(typescript, new RegExp(`Sdk\\.${operationId}\\b`), `${operationId} is missing from the TypeScript facade (rpc.generated.ts). ${REGENERATE}`);
   }
   assert.equal(
     (schemas.match(/InputSchema =/g) ?? []).length,
     expectedOperationIds.length,
+    `The TypeScript schemas (schemas.ts) define another number of input schemas than ${contractPath()} has operations. ${REGENERATE}`,
   );
   assert.equal(
     (schemas.match(/OutputSchema =/g) ?? []).length,
     expectedOperationIds.length,
+    `The TypeScript schemas (schemas.ts) define another number of output schemas than ${contractPath()} has operations. ${REGENERATE}`,
   );
 });
 
@@ -266,7 +356,7 @@ test("request and response components preserve their source constraints", async 
   }
 });
 
-test("every hoisted operation schema preserves the selected source contract", async () => {
+test("contract data: every hoisted operation schema preserves the selected source contract", async () => {
   const [source, sdk, options] = await Promise.all([
     readJson<JsonObject>(resolve(repositoryRoot, contractPath())),
     readJson<JsonObject>(resolve(repositoryRoot, "openapi/sdk.json")),
@@ -276,6 +366,7 @@ test("every hoisted operation schema preserves the selected source contract", as
   // (method-surface.ts, prepare-sdk.ts), not hoisting: expect them as
   // preparation applies them.
   const withFallbacks = structuredClone(source);
+  holdBackOperations(withFallbacks, options.heldBack ?? []);
   prepareMethodSurface(withFallbacks);
   addUnknownPlatformMembers(withFallbacks, namesFromContract(options));
   const projected = jsonSdkDocument(withFallbacks);
@@ -305,9 +396,12 @@ test("every hoisted operation schema preserves the selected source contract", as
     return Object.fromEntries(Object.entries(value).map(([key, child]) =>
       [key, inlineHoisted(child, isObject(expected) ? expected[key] : undefined)]));
   }
-  assert.deepEqual(inlineHoisted(sdk.paths!, projected.paths), projected.paths);
+  const labels: [string, string] = ["openapi/sdk.json", "the contract"];
+  const what = `openapi/sdk.json, with its hoisted schemas inlined, differs from ${contractPath()}`;
+  assertSameJson(inlineHoisted(sdk.paths!, projected.paths), projected.paths, what, labels, "/paths");
   for (const [name, schema] of Object.entries(originalSchemas)) {
-    assert.deepEqual(inlineHoisted(schemas[name]!, schema), schema, name);
+    assertSameJson(inlineHoisted(schemas[name]!, schema), schema, `${what} in ${name}`, labels,
+      `/components/schemas/${name.replaceAll("~", "~0").replaceAll("/", "~1")}`);
   }
 });
 
@@ -385,7 +479,7 @@ function checkStableReferences(manifest: Manifest, source: JsonObject, sdk: Json
         assert(isObject(reference) && isScalarSchema(reference), `${operation.operationId} ${stableJson(reference)}`);
         continue;
       }
-      assert.equal(typeof reference, "string");
+      assert.equal(typeof reference, "string", `${operation.operationId}: a media schema in the manifest is not a component reference`);
       check(reference as string);
       if (Object.hasOwn(sourceSchemas, (reference as string).slice("#/components/schemas/".length))) {
         contractReferences += 1;
@@ -400,7 +494,7 @@ function checkStableReferences(manifest: Manifest, source: JsonObject, sdk: Json
   return { contractReferences, problemResponses };
 }
 
-test("successful and problem response schemas use stable component references", async () => {
+test("contract data: successful and problem response schemas use stable component references", async () => {
   const [manifest, source, sdk, options] = await Promise.all([
     readJson<Manifest>(resolve(repositoryRoot, "openapi/rpc-manifest.json")),
     readJson<JsonObject>(resolve(repositoryRoot, contractPath())),

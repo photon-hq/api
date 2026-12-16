@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "List Users: listUsers in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/users`
+`GET /v1/projects/{projectId}/users`
 
 Lists stored Users without refreshing their classification; use Get User for current details. Message filters select incoming senders or outgoing recipients, excluding the Message's own endpoint.
 
@@ -16,12 +16,12 @@ photon.projects.listUsers(input: ListUsersInput, options?: RequestOptions): Prom
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.list_users(input: ListUsersInput, *, options: RequestOptions | None = None) -> models.UserPage
+photon.projects.list_users(input: ListUsersInput | ListUsersInputTypedDict, *, options: RequestOptions | None = None) -> models.UserPage
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_users(id: String, params: Option<ListUsersParams>).await -> Result<ResponseValue<types::UserPage>, Error<ListUsersError>>
+client.list_users(project_id: String, params: Option<ListUsersParams>).await -> Result<ResponseValue<types::UserPage>, Error<ListUsersError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.listUsers({
   path: {
-    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.list_users(
     ListUsersInput.model_validate({
         "path": {
-            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
     })
 )
@@ -88,7 +88,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.ListUsers(ctx, &photonapi.ListUsersParams{
-	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 })
 if err != nil {
 	return err
@@ -128,7 +128,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
+<ParamField path="projectId" type={"string"} required>
 ID of the Project that owns the Users.
 </ParamField>
 

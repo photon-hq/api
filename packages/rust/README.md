@@ -284,6 +284,17 @@ Root `verify_webhook` works without a date or event feature. During destination
 upgrades, it returns an envelope for routing to the right `parse_webhook_envelope`;
 it does not convert it.
 
+If you run your own authenticated Photon connection, pass the event as a
+`serde_json::Value` to `read_event_envelope`, then use the dated parser.
+The reader doesn't verify signatures. For webhooks, use `verify_webhook` instead.
+
+```rust
+use photon_ai_api::{read_event_envelope, v2026_07_01::parse_webhook_envelope};
+
+let envelope = read_event_envelope(payload)?;
+let event = parse_webhook_envelope(&envelope)?;
+```
+
 Known event data is decoded by generated Serde models or produces `EventDecodeError`.
 Additional fields don't prevent decoding. Schema refinements not represented in
 those models (such as regexes on plain strings) are not rechecked.

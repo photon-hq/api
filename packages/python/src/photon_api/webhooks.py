@@ -2,14 +2,12 @@ from __future__ import annotations
 
 import base64
 import binascii
-import json
 from collections.abc import Mapping
 
 from standardwebhooks import Webhook
 from standardwebhooks import WebhookVerificationError as StandardWebhookError
 
-from ._event_envelope import EventEnvelope, read_envelope
-from ._event_errors import EventDecodeError, Malformed
+from ._event_envelope import EventEnvelope, read_event_envelope
 from .errors import PhotonError
 
 _SECRET_PREFIX = "whsec_"
@@ -56,11 +54,7 @@ def verify_webhook(
     except ValueError:
         # The library raises a bare ValueError for a malformed signature token.
         raise WebhookVerificationError("Invalid webhook-signature header") from None
-    try:
-        value: object = json.loads(payload)
-    except ValueError:
-        raise EventDecodeError(Malformed(), "Expected a JSON event body") from None
-    envelope = read_envelope(value)
+    envelope = read_event_envelope(payload)
     if envelope.id != delivered["webhook-id"]:
         raise WebhookVerificationError("Signed webhook ID does not match the event ID")
     return envelope

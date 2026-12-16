@@ -80,7 +80,7 @@ test("a pattern's sample matches it and depends only on its key", () => {
   }
 });
 
-test("every component schema, and every parameter, request and response schema of an operation, has a value", () => {
+test("contract data: every component schema, and every parameter, request and response schema of an operation, has a value", () => {
   const contract = JSON.parse(readFileSync(resolve(repositoryRoot, contractPath()), "utf8")) as JsonObject;
   const tree = contractValues(contract);
   const target = (pointer: string): string => {
@@ -114,7 +114,8 @@ test("every component schema, and every parameter, request and response schema o
     }
   }
   assert.ok(pointers.length > Object.keys((contract.components as JsonObject).schemas as JsonObject).length);
-  assert.deepEqual(failures, []);
+  assert.deepEqual(failures, [], `${failures.length} schemas in ${contractPath()} have no value for the guide examples' mock and the SDK code samples. ` +
+    "Teach tools/openapi/src/contract-values.ts the construct, or ask the service that owns the schema to change it:\n" + failures.join("\n"));
 });
 
 test("an enum value is one the whole schema accepts", () => {

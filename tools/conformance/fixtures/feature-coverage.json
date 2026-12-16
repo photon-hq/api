@@ -75,6 +75,114 @@
         }
       }
     },
+    "/v1/fixture/projects/{projectId}/widgets/{widgetId}": {
+      "get": {
+        "operationId": "getProjectWidget",
+        "summary": "Get a project's widget",
+        "description": "Two path parameters, listed child first as a document that sorts its keys lists them. The Rust SDK takes both by name, so their order in this list never decides an argument position.",
+        "tags": [
+          "Widgets"
+        ],
+        "security": [
+          {
+            "accountServiceKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "widgetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/WidgetId"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The widget.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Widget"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAuthenticatedProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WidgetNotFoundProblem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unexpected error.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/fixture/widgets": {
       "post": {
         "operationId": "createWidget",
@@ -3472,6 +3580,146 @@
           }
         }
       }
+    },
+    "/v1/fixture/projects/{projectId}/messages": {
+      "post": {
+        "operationId": "sendMessage",
+        "summary": "Send a message",
+        "description": "Content is a union of objects told apart by a `type` constant, and a group's parts are a second union without the group. The TypeScript SDK names its telemetry span after what the content does, from a table it generates from these unions.",
+        "tags": [
+          "Messages"
+        ],
+        "security": [
+          {
+            "accountServiceKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Makes the request safe to retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[\\x21-\\x7e]{1,255}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAuthenticatedProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is invalid.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unexpected error.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/X-Request-ID"
+              },
+              "X-Trace-ID": {
+                "$ref": "#/components/headers/X-Trace-ID"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3816,6 +4064,9 @@
           },
           "legacyCode": {
             "not": {}
+          },
+          "details": {
+            "$ref": "#/components/schemas/WidgetDetails"
           }
         },
         "required": [
@@ -3828,6 +4079,12 @@
           "schemaVersion",
           "createdAt"
         ]
+      },
+      "WidgetDetails": {
+        "type": "object",
+        "description": "Details of a widget. It declares no members yet.",
+        "additionalProperties": false,
+        "properties": {}
       },
       "WidgetPage": {
         "type": "object",
@@ -5717,6 +5974,264 @@
           "planId",
           "seats",
           "notifications"
+        ]
+      },
+      "SendMessageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "spaceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "senderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content": {
+            "$ref": "#/components/schemas/SendContent"
+          }
+        },
+        "required": [
+          "spaceId",
+          "senderId",
+          "content"
+        ]
+      },
+      "SendContent": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SendTextContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendStickerContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendReactionContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendPollVoteContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendMessageReadContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendMessageDeleteContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendTypingContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendProfileContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendGroupContent"
+          }
+        ]
+      },
+      "SendContentPart": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SendTextContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendStickerContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendReactionContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendPollVoteContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendMessageReadContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendMessageDeleteContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendTypingContent"
+          },
+          {
+            "$ref": "#/components/schemas/SendProfileContent"
+          }
+        ]
+      },
+      "SendTextContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "text",
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type",
+          "format",
+          "text"
+        ]
+      },
+      "SendStickerContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "sticker",
+            "type": "string"
+          },
+          "attachmentId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type",
+          "attachmentId"
+        ]
+      },
+      "SendReactionContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "reaction",
+            "type": "string"
+          },
+          "reaction": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type",
+          "reaction"
+        ]
+      },
+      "SendPollVoteContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "poll.vote",
+            "type": "string"
+          },
+          "optionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "type",
+          "optionIds"
+        ]
+      },
+      "SendMessageReadContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "message.read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "SendMessageDeleteContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "message.delete",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "SendTypingContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "typing",
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "active"
+        ]
+      },
+      "SendProfileContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "profile",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "SendGroupContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "group",
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SendContentPart"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "type",
+          "parts"
+        ]
+      },
+      "SentMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "spaceId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "spaceId"
         ]
       }
     },

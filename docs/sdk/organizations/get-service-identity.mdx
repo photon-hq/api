@@ -16,12 +16,12 @@ photon.organizations.getServiceIdentity(input: GetServiceIdentityInput, options?
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.get_service_identity(input: GetServiceIdentityInput, *, options: RequestOptions | None = None) -> models.GetServiceIdentityResponse
+photon.organizations.get_service_identity(input: GetServiceIdentityInput | GetServiceIdentityInputTypedDict, *, options: RequestOptions | None = None) -> models.GetServiceIdentityResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_service_identity(organization_id: String, service_identity_id: String).await -> Result<ResponseValue<types::GetServiceIdentityResponse>, Error<GetServiceIdentityError>>
+client.get_service_identity(path: GetServiceIdentityPath).await -> Result<ResponseValue<types::GetServiceIdentityResponse>, Error<GetServiceIdentityError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,14 +65,19 @@ result = photon.organizations.get_service_identity(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{GetServiceIdentityPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_service_identity("organizationId".to_owned(), "serviceIdentityId".to_owned())
+    .get_service_identity(
+        GetServiceIdentityPath {
+            organization_id: "organizationId".to_owned(),
+            service_identity_id: "serviceIdentityId".to_owned(),
+        },
+    )
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();

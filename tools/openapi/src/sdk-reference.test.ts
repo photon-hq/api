@@ -186,6 +186,12 @@ func (s *ProjectsPlatformsImessageAssignmentsService) List(ctx context.Context, 
 
 const sources = { typescriptClient, pythonClient, rustClient, goClient };
 
+test("a wrapped Python mapping input keeps its type but not the trailing parameter comma", () => {
+  const parameter = "input: GetProjectInput | GetProjectInputTypedDict";
+  const wrapped = pythonClient.replace("self, input: GetProjectInput", `self,\n        ${parameter},`);
+  assert.equal(pythonMethods(wrapped).get("GetProject")?.parameter, parameter);
+});
+
 test("signatures come from the generated clients", () => {
   assert.equal(
     typescriptSignatures(typescriptClient, manifest).get("listImessageAssignments"),

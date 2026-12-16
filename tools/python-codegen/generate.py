@@ -15,6 +15,7 @@ from pathlib import Path
 
 import absent_properties
 import fallback_unions
+import input_types
 import intersections
 import prefix_items
 import ref_defaults
@@ -200,7 +201,7 @@ def python_model_name(component: str) -> str:
 
 @contextmanager
 def parsed_models() -> Iterator[list]:
-    """Class name, kind and source reference of every model the parser produced.
+    """Class name, kind, source reference and schema closure before Pydantic overrides.
 
     Includes models that root collapse later inlines and removes.
     """
@@ -214,6 +215,7 @@ def parsed_models() -> Iterator[list]:
                 "name": model.class_name,
                 "kind": type(model).__name__,
                 "path": model.reference.path,
+                "closed": model.extra_template_data.get("additionalProperties") is False,
             }
             for model in self.results
         ]
@@ -246,7 +248,7 @@ def component_classes(models: list[dict]) -> dict[str, str]:
     return classes
 
 
-def run(values: list[str]) -> int:
+def run(values: list[str], *, rpc: Path | None = None) -> int:
     check_arguments(values)
     with prepared(values) as (values, preparation), parsed_models() as models:
         install(keep_components=keep_components(), preserve=preparation.preserve())
@@ -255,7 +257,13 @@ def run(values: list[str]) -> int:
         if status == 0 and index is not None:
             output = Path(values[index])
             component_classes(models)
-            output.write_text(preparation.finish(output.read_text()))
+            source = preparation.finish(output.read_text())
+            output.write_text(source)
+            if rpc is not None:
+                closed = {model["name"] for model in models if model["closed"]}
+                output.with_name("inputs.py").write_text(
+                    input_types.render(rpc.read_text(), source, closed)
+                )
     return status
 
 
@@ -270,7 +278,9 @@ def generate_package() -> int:
     package = Path("packages/python/src/photon_api") / f"v{date.replace('-', '_')}"
     models = package / "generated/models.py"
     models.parent.mkdir(parents=True, exist_ok=True)
-    status = run(arguments(str(input_dir / "sdk.json"), str(models)))
+    status = run(
+        arguments(str(input_dir / "sdk.json"), str(models)), rpc=package / "rpc_generated.py"
+    )
     if status:
         return status
 
@@ -353,7 +363,7 @@ def generate_package() -> int:
             )
         )
     subprocess.run(
-        [ruff, "check", *config, "--fix", "--select", "I,F401,UP006,UP035", *files],
+        [ruff, "check", *config, "--fix", "--select", "I,F401,UP006,UP013,UP035", *files],
         check=True,
     )
     subprocess.run([ruff, "format", *config, *files], check=True)

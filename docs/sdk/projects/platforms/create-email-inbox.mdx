@@ -1,0 +1,457 @@
+---
+title: "Create email Inbox"
+icon: arrow-up-right
+description: "Create email Inbox: createEmailInbox in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/projects/{projectId}/platforms/email/inboxes`
+
+Claims the address localPart@domain on a hosted domain, or a random unused address on domain when localPart is omitted. An address in use, reserved by Photon or released earlier returns 409 EMAIL_INBOX_ADDRESS_TAKEN; released addresses are never assigned again. The plan's email.max_email_inboxes value sets the project's Inbox limit, which is separate from its custom-domain limit; creates in progress count toward it. Poll the operation in Location until the Inbox is ready. Read response.resourceId on success, then get the resource to find detail.address. To send from it, create or get the email User for that address and use its id as senderId. An optional Idempotency-Key is scoped to this project and endpoint: a retry with the same key and body returns the operation the first request started, and the same key with a different body returns 422 IDEMPOTENCY_KEY_REUSED. A refused request starts no operation, so a retry with its key is checked again. Requires platforms:write. If the operation fails, its `error` is the problem of one of these codes: `EMAIL_INBOX_PROVISION_FAILED`.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.platforms.createEmailInbox(input: CreateEmailInboxInput, options?: RequestOptions): Promise<CreateEmailInboxOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.platforms.create_email_inbox(input: CreateEmailInboxInput | CreateEmailInboxInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailInboxOperation
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.create_email_inbox(project_id: String, params: Option<CreateEmailInboxParams>, body: &types::CreateEmailInboxRequest).await -> Result<ResponseValue<CreateEmailInboxResponse>, Error<CreateEmailInboxError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Platforms.CreateEmailInbox(ctx context.Context, params *CreateEmailInboxParams, opts ...RequestOption) (*EmailInboxOperation, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.platforms.createEmailInbox({
+  path: {
+    projectId: "projectId",
+  },
+  body: {
+    domain: "d3.a.9z-i.z09-09.bots.moe",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import CreateEmailInboxInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.platforms.create_email_inbox(
+    CreateEmailInboxInput.model_validate({
+        "path": {
+            "projectId": "projectId",
+        },
+        "body": {
+            "domain": "d3.a.9z-i.z09-09.bots.moe",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .create_email_inbox(
+        "projectId".to_owned(),
+        None,
+        &serde_json::from_value(serde_json::json!({
+            "domain": "d3.a.9z-i.z09-09.bots.moe",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.CreateEmailInboxRequest
+if err := json.Unmarshal([]byte(`{
+	"domain": "d3.a.9z-i.z09-09.bots.moe"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Projects.Platforms.CreateEmailInbox(ctx, &photonapi.CreateEmailInboxParams{
+	ProjectID: "projectId",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "completedAt": null,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "error": null,
+  "id": "string",
+  "response": null,
+  "status": "pending",
+  "type": "resource.provision",
+  "updatedAt": "2026-01-01T00:00:00Z"
+}
+```
+
+```json 202
+{
+  "completedAt": null,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "error": null,
+  "id": "string",
+  "response": null,
+  "status": "pending",
+  "type": "resource.provision",
+  "updatedAt": "2026-01-01T00:00:00Z"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
+</ParamField>
+
+
+## Body
+
+<ParamField body="domain" type={"string"} required>
+The hosted domain the address is on: one of inboxDomains from GET /v1/projects/&#123;projectId&#125;/platforms/email, such as bots.love. A domain this environment does not offer returns 422.
+</ParamField>
+
+<ParamField body="localPart" type={"string"}>
+The part of the address before the @: 1 to 64 letters and digits, with single dots, hyphens or underscores between them. Stored lowercase, so `Concierge` and `concierge` are the same address. Omit it and Photon picks a random, unused one of 10 lowercase letters and digits. A retry with the same Idempotency-Key must repeat it exactly, case included, or omit it again.
+</ParamField>
+
+
+## Returns
+
+**`200`** A replay of a completed Inbox operation. EmailInboxOperation
+
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**One of: EmailInboxOperationPending**
+
+<ResponseField name="completedAt" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"EmailInboxOperationPendingStatus"} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**One of: EmailInboxOperationSucceeded**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"EmailInboxOperationResult | null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"succeeded\""} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**One of: EmailInboxOperationFailed**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"EmailInboxOperationError"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**One of: EmailInboxOperationCancelled**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"cancelled\""} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**`202`** An Inbox operation is in progress. EmailInboxOperation
+
+Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**One of: EmailInboxOperationPending**
+
+<ResponseField name="completedAt" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"EmailInboxOperationPendingStatus"} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**One of: EmailInboxOperationSucceeded**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"EmailInboxOperationResult | null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"succeeded\""} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**One of: EmailInboxOperationFailed**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"EmailInboxOperationError"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**One of: EmailInboxOperationCancelled**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"cancelled\""} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+

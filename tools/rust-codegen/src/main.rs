@@ -29,6 +29,7 @@ fn generation_spec() -> Spec {
         .error_body_cap(64 * 1024)
         .batch_cap(10_000)
         .carve(false)
+        .named_path_params(true)
 }
 
 fn generation_build(output_path: &str) -> Build {
@@ -632,10 +633,18 @@ mod tests {
                 "schemaPath is only allowed for the public projection (openapi/openapi.json)"
             ),
         };
+        let contract = repository_root().join(contract);
         let document: Value =
-            serde_json::from_str(&fs::read_to_string(repository_root().join(contract)).unwrap())
-                .unwrap();
-        let expected = operation_count(&document);
+            serde_json::from_str(&fs::read_to_string(&contract).unwrap()).unwrap();
+        let held_back = contract.with_file_name("sdk-held-back.json");
+        let held = if held_back.exists() {
+            let record: Value =
+                serde_json::from_str(&fs::read_to_string(held_back).unwrap()).unwrap();
+            record["operations"].as_object().unwrap().len()
+        } else {
+            0
+        };
+        let expected = operation_count(&document) - held;
         let actual = generated_syntax()
             .items
             .iter()

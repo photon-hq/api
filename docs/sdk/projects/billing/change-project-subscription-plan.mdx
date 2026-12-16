@@ -6,7 +6,7 @@ description: "Change a project subscription's plan: changeProjectSubscriptionPla
 
 `POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan`
 
-Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry.
+Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. A project another service manages answers 409 PROJECT_MANAGED: change its plan through that service.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,12 +16,12 @@ photon.projects.billing.changeProjectSubscriptionPlan(input: ChangeProjectSubscr
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.billing.change_project_subscription_plan(input: ChangeProjectSubscriptionPlanInput, *, options: RequestOptions | None = None) -> models.BillingOperation
+photon.projects.billing.change_project_subscription_plan(input: ChangeProjectSubscriptionPlanInput | ChangeProjectSubscriptionPlanInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingOperation
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.change_project_subscription_plan(project_id: String, subscription_id: String, params: Option<ChangeProjectSubscriptionPlanParams>, body: &types::ChangeProjectSubscriptionPlanRequest).await -> Result<ResponseValue<types::BillingOperation>, Error<ChangeProjectSubscriptionPlanError>>
+client.change_project_subscription_plan(path: ChangeProjectSubscriptionPlanPath, params: Option<ChangeProjectSubscriptionPlanParams>, body: &types::ChangeProjectSubscriptionPlanRequest).await -> Result<ResponseValue<types::BillingOperation>, Error<ChangeProjectSubscriptionPlanError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -71,7 +71,7 @@ result = photon.projects.billing.change_project_subscription_plan(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{ChangeProjectSubscriptionPlanPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -79,8 +79,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .change_project_subscription_plan(
-        "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
-        "subscriptionId".to_owned(),
+        ChangeProjectSubscriptionPlanPath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            subscription_id: "subscriptionId".to_owned(),
+        },
         None,
         &serde_json::from_value(serde_json::json!({
             "planId": "planId",

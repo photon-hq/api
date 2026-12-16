@@ -1,0 +1,158 @@
+---
+title: "List shared locations in a Space"
+icon: arrow-down-left
+description: "List shared locations in a Space: listSpaceLocations in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/projects/{projectId}/spaces/{spaceId}/locations`
+
+Lists Space participants who currently share their live location with the querying Agent line. Queries the platform in real time rather than stored Photon state. When actorId is omitted, Photon infers the executing Agent line from the Space participants.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.listSpaceLocations(input: ListSpaceLocationsInput, options?: RequestOptions): Promise<ListSpaceLocationsOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.list_space_locations(input: ListSpaceLocationsInput | ListSpaceLocationsInputTypedDict, *, options: RequestOptions | None = None) -> models.SpaceLocations
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.list_space_locations(path: ListSpaceLocationsPath, params: Option<ListSpaceLocationsParams>).await -> Result<ResponseValue<types::SpaceLocations>, Error<ListSpaceLocationsError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.ListSpaceLocations(ctx context.Context, params *ListSpaceLocationsParams, opts ...RequestOption) (*SpaceLocations, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.listSpaceLocations({
+  path: {
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    spaceId: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import ListSpaceLocationsInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.list_space_locations(
+    ListSpaceLocationsInput.model_validate({
+        "path": {
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "spaceId": "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::{ListSpaceLocationsPath, PhotonClientBuilder};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .list_space_locations(
+        ListSpaceLocationsPath {
+            project_id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw".to_owned(),
+            space_id: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m".to_owned(),
+        },
+        None,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.ListSpaceLocations(ctx, &photonapi.ListSpaceLocationsParams{
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	SpaceID: "pho_spc_7zhamnzkrmvnnhkkpmajhkmn9m",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "items": [
+    {
+      "address": "1 Apple Park Way, Cupertino, CA 95014",
+      "coordinates": {
+        "accuracyMeters": 35,
+        "latitude": 37.3349,
+        "longitude": -122.009
+      },
+      "locatedAt": "2026-11-20T07:58:12.000Z",
+      "userId": "pho_usr_01h455vb4pex5vsknk084sn02q"
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+ID of the Project that owns the Spaces.
+</ParamField>
+
+<ParamField path="spaceId" type={"string"} required>
+ID of a Space in this Project.
+</ParamField>
+
+<ParamField query="actorId" type={"string"}>
+Project-owned Agent User ID that performs the operation. When omitted, Photon infers the executing line from the Space participants.
+</ParamField>
+
+
+## Returns
+
+**`200`** Space participants currently sharing their live location with the querying line. SpaceLocations
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="items" type={"array of SpaceLocation"} required>
+Space participants currently sharing their location with the querying line.
+</ResponseField>
+

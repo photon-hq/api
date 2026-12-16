@@ -2,13 +2,18 @@
 // (tools/conformance/fixtures/tests/typescript), so a schema sync cannot break it.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Photon, TEST_API_VERSION, type PhotonNamespaces } from "./entry.generated.js";
+import { API_VERSION, Photon, TEST_API_VERSION, type PhotonNamespaces } from "./entry.generated.js";
 
 import { createPhotonFetch as versionedFetch, IDEMPOTENT_OPERATION_HEADER, idempotencyKeySent } from "../src/transport.js";
 import { TransportError } from "../src/errors.js";
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const createPhotonFetch = versionedFetch.bind(undefined, TEST_API_VERSION);
+
+test("the dated entry point exports its API date as a string literal", () => {
+  const version: typeof TEST_API_VERSION = API_VERSION;
+  assert.equal(version, TEST_API_VERSION);
+});
 
 test("the public client exposes every generated namespace in data and raw modes", () => {
   const photon = new Photon();

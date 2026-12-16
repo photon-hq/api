@@ -76,9 +76,11 @@ credentials in browser bundles.
 
 ## Using the client
 
-The date in the client import determines the request and response types and the
-single `Photon-Version` sent. It replaces any value in client or call headers,
-regardless of casing. The package root has no client.
+Each dated entry point exports `Photon`, `parseWebhook` and `API_VERSION`.
+`API_VERSION` is the date in the import path, typed as a string literal. That
+date determines the request and response types. The client sends it as
+`Photon-Version`, replacing any value in client or call headers regardless of
+casing. The package root has no client.
 
 Operations are grouped into namespaces that follow the API paths, for example
 `photon.organizations.projects.count`. Each method takes one input object with
@@ -97,6 +99,14 @@ for their status (regardless of the response `Content-Type`) and checked for
 shape: types and required members, not patterns, lengths or bounds. Members the
 SDK does not know are kept, and enums are open (the known values plus any other
 string), so the client keeps working when the API adds fields or values.
+Response types list only the members the contract declares, so reading a member
+that a newer API version renamed or removed fails to compile. To read a member
+that is not in a type yet, check for it with `in`, for example
+`if ("newField" in account) console.log(account.newField)`, where it is
+`unknown`. Maps, such as `metadata`, keep any key in their type. The exported
+Zod schemas follow the same types: an object literal typed with `z.input` of
+one that declares members rejects a member the contract does not declare,
+although `.parse()` keeps it.
 When a successful JSON body does not match its schema, for example because a
 required member is missing, the client still returns it: members that match are
 decoded as usual, a member the response leaves out is `undefined`, and a member
@@ -309,6 +319,18 @@ Bad signatures raise `WebhookVerificationError`; the wrong API date raises
 `EventDecodeError` with `kind === "versionMismatch"`, even for an unknown event. For an upgrade, call root
 `verifyWebhook` once and pass its envelope to the matching date's
 `parseWebhookEnvelope`. No conversion is performed.
+
+If you run your own authenticated Photon connection, pass the event object,
+JSON string, or UTF-8 bytes to `readEventEnvelope`, then use the dated parser.
+The reader doesn't verify signatures. For webhooks, use `verifyWebhook` instead.
+
+```ts
+import { readEventEnvelope } from "@photon-ai/api";
+import { parseWebhookEnvelope } from "@photon-ai/api/2026-07-01";
+
+const envelope = readEventEnvelope(payload);
+const event = parseWebhookEnvelope(envelope);
+```
 
 Known `data` is decoded by the generated Zod model or raises `EventDecodeError`.
 Import `KnownEvent` or a named variant such as `SmsMessageReceivedEvent` from

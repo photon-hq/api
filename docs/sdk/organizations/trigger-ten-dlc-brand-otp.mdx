@@ -16,12 +16,12 @@ photon.organizations.triggerTenDlcBrandOtp(input: TriggerTenDlcBrandOtpInput, op
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
+photon.organizations.trigger_ten_dlc_brand_otp(input: TriggerTenDlcBrandOtpInput | TriggerTenDlcBrandOtpInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.trigger_ten_dlc_brand_otp(brand_id: String, organization_id: String, params: Option<TriggerTenDlcBrandOtpParams>).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<TriggerTenDlcBrandOtpError>>
+client.trigger_ten_dlc_brand_otp(path: TriggerTenDlcBrandOtpPath, params: Option<TriggerTenDlcBrandOtpParams>).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<TriggerTenDlcBrandOtpError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,7 +65,7 @@ result = photon.organizations.trigger_ten_dlc_brand_otp(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, TriggerTenDlcBrandOtpPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -73,8 +73,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .trigger_ten_dlc_brand_otp(
-        "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
-        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        TriggerTenDlcBrandOtpPath {
+            organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+            brand_id: "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
+        },
         None,
     )
     .await

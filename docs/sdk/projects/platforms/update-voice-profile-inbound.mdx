@@ -16,12 +16,12 @@ photon.projects.platforms.updateVoiceProfileInbound(input: UpdateVoiceProfileInb
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.update_voice_profile_inbound(input: UpdateVoiceProfileInboundInput, *, options: RequestOptions | None = None) -> models.VoiceProfileInboundConfiguration
+photon.projects.platforms.update_voice_profile_inbound(input: UpdateVoiceProfileInboundInput | UpdateVoiceProfileInboundInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfileInboundConfiguration
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_voice_profile_inbound(profile_id: String, project_id: String, body: &types::UpdateVoiceProfileInboundRequest).await -> Result<ResponseValue<types::VoiceProfileInboundConfiguration>, Error<UpdateVoiceProfileInboundError>>
+client.update_voice_profile_inbound(path: UpdateVoiceProfileInboundPath, body: &types::UpdateVoiceProfileInboundRequest).await -> Result<ResponseValue<types::VoiceProfileInboundConfiguration>, Error<UpdateVoiceProfileInboundError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -71,7 +71,7 @@ result = photon.projects.platforms.update_voice_profile_inbound(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateVoiceProfileInboundPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -79,8 +79,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_voice_profile_inbound(
-        "profileId".to_owned(),
-        "projectId".to_owned(),
+        UpdateVoiceProfileInboundPath {
+            project_id: "projectId".to_owned(),
+            profile_id: "profileId".to_owned(),
+        },
         &serde_json::from_value(serde_json::json!({
             "expectedVersion": 1,
         }))?,

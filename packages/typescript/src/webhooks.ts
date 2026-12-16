@@ -1,7 +1,6 @@
 import { Webhook, WebhookVerificationError as StandardWebhookError } from "standardwebhooks";
 import { PhotonError } from "./errors.js";
-import { readEnvelope, type EventEnvelope } from "./event-envelope.js";
-import { EventDecodeError } from "./event-errors.js";
+import { readEventEnvelope, type EventEnvelope } from "./event-envelope.js";
 
 /** A webhook request's headers: a Fetch API `Headers`, or a record such as Node's `IncomingHttpHeaders`. */
 export type WebhookHeaders =
@@ -56,13 +55,7 @@ export function verifyWebhook(
     if (error instanceof StandardWebhookError) throw new WebhookVerificationError(error.message);
     throw error;
   }
-  let json: unknown;
-  try {
-    json = JSON.parse(body);
-  } catch {
-    throw new EventDecodeError({ kind: "malformed" }, "Expected a JSON event body");
-  }
-  const envelope = readEnvelope(json);
+  const envelope = readEventEnvelope(body);
   if (envelope.id !== id) throw new WebhookVerificationError("Signed webhook ID does not match the event ID");
   return envelope;
 }

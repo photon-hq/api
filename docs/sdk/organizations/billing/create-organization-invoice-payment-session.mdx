@@ -16,12 +16,12 @@ photon.organizations.billing.createOrganizationInvoicePaymentSession(input: Crea
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.billing.create_organization_invoice_payment_session(input: CreateOrganizationInvoicePaymentSessionInput, *, options: RequestOptions | None = None,) -> models.BillingHostedSession
+photon.organizations.billing.create_organization_invoice_payment_session(input: CreateOrganizationInvoicePaymentSessionInput | CreateOrganizationInvoicePaymentSessionInputTypedDict, *, options: RequestOptions | None = None) -> models.BillingHostedSession
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_organization_invoice_payment_session(organization_id: String, invoice_id: String, body: Option<&types::BillingInvoicePaymentSessionRequest>).await -> Result<ResponseValue<types::BillingHostedSession>, Error<CreateOrganizationInvoicePaymentSessionError>>
+client.create_organization_invoice_payment_session(path: CreateOrganizationInvoicePaymentSessionPath, body: Option<&types::BillingInvoicePaymentSessionRequest>).await -> Result<ResponseValue<types::BillingHostedSession>, Error<CreateOrganizationInvoicePaymentSessionError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,7 +65,7 @@ result = photon.organizations.billing.create_organization_invoice_payment_sessio
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{CreateOrganizationInvoicePaymentSessionPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -73,8 +73,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .create_organization_invoice_payment_session(
-        "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(),
-        "pho_inv_7tn0tgten9ptznmjmzmkmnknnj".to_owned(),
+        CreateOrganizationInvoicePaymentSessionPath {
+            organization_id: "pho_org_0majnkkjmkjj0j9ym5hyk9kjhn".to_owned(),
+            invoice_id: "pho_inv_7tn0tgten9ptznmjmzmkmnknnj".to_owned(),
+        },
         None,
     )
     .await

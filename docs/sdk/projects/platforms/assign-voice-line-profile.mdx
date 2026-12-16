@@ -16,12 +16,12 @@ photon.projects.platforms.assignVoiceLineProfile(input: AssignVoiceLineProfileIn
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.assign_voice_line_profile(input: AssignVoiceLineProfileInput, *, options: RequestOptions | None = None) -> models.VoiceLineProfileAssignment
+photon.projects.platforms.assign_voice_line_profile(input: AssignVoiceLineProfileInput | AssignVoiceLineProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceLineProfileAssignment
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.assign_voice_line_profile(project_id: String, resource_id: String, body: &types::AssignVoiceLineProfileRequest).await -> Result<ResponseValue<types::VoiceLineProfileAssignment>, Error<AssignVoiceLineProfileError>>
+client.assign_voice_line_profile(path: AssignVoiceLineProfilePath, body: &types::AssignVoiceLineProfileRequest).await -> Result<ResponseValue<types::VoiceLineProfileAssignment>, Error<AssignVoiceLineProfileError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -73,7 +73,7 @@ result = photon.projects.platforms.assign_voice_line_profile(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{AssignVoiceLineProfilePath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -81,8 +81,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .assign_voice_line_profile(
-        "projectId".to_owned(),
-        "resourceId".to_owned(),
+        AssignVoiceLineProfilePath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
         &serde_json::from_value(serde_json::json!({
             "expectedVersion": 1,
             "profileId": "profileId",

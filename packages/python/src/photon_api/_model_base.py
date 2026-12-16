@@ -5,6 +5,7 @@ validation keywords (patterns, lengths, bounds, sizes) are left to the service.
 """
 
 import types
+from collections.abc import Mapping
 from functools import lru_cache
 from typing import Annotated, Any, Generic, Literal, TypeVar, Union, get_args, get_origin
 
@@ -23,6 +24,19 @@ class BaseModel(PydanticBaseModel):
 
 class RootModel(PydanticRootModel[T], Generic[T]):
     model_config = ConfigDict(defer_build=True)
+
+
+_InputT = TypeVar("_InputT", bound=BaseModel)
+
+
+def operation_input(model: type[_InputT], value: object, *, optional: bool = False) -> _InputT:
+    if isinstance(value, model):
+        return value
+    if isinstance(value, Mapping):
+        return model.model_validate(value)
+    if optional and value is None:
+        return model()
+    raise TypeError(f"Expected {model.__name__} or a mapping, got {type(value).__name__}")
 
 
 def validate_all_of(data: Any, *constraints: type[PydanticBaseModel]) -> Any:
@@ -195,7 +209,7 @@ def loosen(type_: Any, value: Any) -> Any:
     )
     for key, entry in reserved.items():
         if key in names:
-            result.__dict__[names[key]] = entry
+            vars(result)[names[key]] = entry
         elif result.__pydantic_extra__ is not None:
             result.__pydantic_extra__[key] = entry
     return result

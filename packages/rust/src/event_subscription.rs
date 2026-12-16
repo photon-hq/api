@@ -18,7 +18,7 @@ use tokio_tungstenite::{
 
 use crate::{
     ApiVersionError, ApiVersionErrorCode, ApiVersionErrorOrigin, EventDecodeError, EventEnvelope,
-    EventStreamError,
+    EventStreamError, read_event_envelope,
     support::{AuthKind, AuthScheme, ClientCore, attach_auth},
 };
 
@@ -243,7 +243,7 @@ fn decode_delivery<T>(
     seq: u64,
     parse: fn(&EventEnvelope) -> Result<T, EventDecodeError>,
 ) -> EventStreamItem<T> {
-    match EventEnvelope::read(body).and_then(|envelope| parse(&envelope)) {
+    match read_event_envelope(body).and_then(|envelope| parse(&envelope)) {
         Ok(event) => EventStreamItem::Delivery(EventDelivery { event, seq }),
         Err(error) => EventStreamItem::Undecodable { seq, error },
     }

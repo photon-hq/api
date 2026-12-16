@@ -16,12 +16,12 @@ photon.projects.updateProjectApiKey(input: UpdateProjectApiKeyInput, options?: R
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.update_project_api_key(input: UpdateProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ApiKey
+photon.projects.update_project_api_key(input: UpdateProjectApiKeyInput | UpdateProjectApiKeyInputTypedDict, *, options: RequestOptions | None = None) -> models.ApiKey
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_project_api_key(api_key_id: String, project_id: String, body: &types::UpdateProjectApiKeyRequest).await -> Result<ResponseValue<types::ApiKey>, Error<UpdateProjectApiKeyError>>
+client.update_project_api_key(path: UpdateProjectApiKeyPath, body: &types::UpdateProjectApiKeyRequest).await -> Result<ResponseValue<types::ApiKey>, Error<UpdateProjectApiKeyError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -71,7 +71,7 @@ result = photon.projects.update_project_api_key(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateProjectApiKeyPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -79,8 +79,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_project_api_key(
-        "apiKeyId".to_owned(),
-        "projectId".to_owned(),
+        UpdateProjectApiKeyPath {
+            project_id: "projectId".to_owned(),
+            api_key_id: "apiKeyId".to_owned(),
+        },
         &serde_json::from_value(serde_json::json!({
             "name": "name",
         }))?,

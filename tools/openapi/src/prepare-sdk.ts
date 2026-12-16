@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { datedContractPaths, versionCatalog } from "./contract-paths.js";
 import { manifestOperation, type ManifestOperation } from "./operation-manifest.js";
 import { pathToFileURL } from "node:url";
 import { isBinaryMediaType, isJsonMediaType, jsonSdkDocument } from "./media-types.js";
@@ -10,6 +11,7 @@ import {
   isObject,
   openUnion,
   pascalCase,
+  readJson,
   repositoryRoot,
   sha256,
   stableJson,
@@ -53,6 +55,8 @@ export interface PrepareOptions {
    * for unnamed operation schemas as the internal lane does instead of failing.
    */
   namingWaived?: boolean;
+  /** Operations the SDKs leave out (holdBackOperations), from the held-back record. */
+  heldBack?: readonly string[];
 }
 
 /** Preparation options for an SDK configuration: its lane and whether it records a naming waiver. */
@@ -289,6 +293,27 @@ function replaceReference(value: JsonValue, from: string, to: string): void {
   }
 }
 
+function stripOpenUnionDiscriminators(value: JsonValue, location = "$"): void {
+  if (Array.isArray(value)) {
+    for (const [index, child] of value.entries()) stripOpenUnionDiscriminators(child, `${location}[${index}]`);
+  } else if (isObject(value)) {
+    const union = value["x-photon-union"];
+    if (isObject(union) && isObject(value.discriminator) && typeof value.discriminator.propertyName === "string") {
+      const { propertyName } = value.discriminator;
+      if (union.discriminator === undefined) {
+        union.discriminator = propertyName;
+      } else if (union.discriminator !== propertyName) {
+        throw new Error(
+          `${location}: x-photon-union.discriminator ${JSON.stringify(union.discriminator)} ` +
+          `does not match discriminator.propertyName ${JSON.stringify(propertyName)}`,
+        );
+      }
+      delete value.discriminator;
+    }
+    for (const [key, child] of Object.entries(value)) stripOpenUnionDiscriminators(child, `${location}.${key}`);
+  }
+}
+
 /** A copy of `schema` that allows members it does not list (no `additionalProperties: false`). */
 function openObject(schema: JsonValue): JsonValue {
   if (!isObject(schema) || schema.additionalProperties !== false) return schema;
@@ -418,6 +443,170 @@ export function addUnknownPlatformMembers(document: JsonObject, required = false
 }
 
 
+/**
+ * The internal lane's held-back record, beside each dated snapshot. The
+ * supported-features check writes it: a new operation (one the SDKs generated
+ * from the snapshot don't have yet) that uses a construct the generators don't
+ * support is held back instead of failing the sync, the way the public lane
+ * holds back a public operation that is not ready.
+ */
+export const HELD_BACK_RECORD = "sdk-held-back.json";
+
+/** The operations the held-back record in `directory` lists; none without a record. */
+export async function readHeldBack(directory: string): Promise<string[]> {
+  const path = resolve(directory, HELD_BACK_RECORD);
+  let record: JsonValue;
+  try {
+    record = await readJson(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+  assert(isObject(record) && isObject(record.operations) && Object.keys(record).length === 1,
+    `${path} must be { "operations": { "<operationId>": { "reasons": [...] } } }`);
+  for (const [operationId, entry] of Object.entries(record.operations)) {
+    assert(isObject(entry) && Array.isArray(entry.reasons) && entry.reasons.length > 0 &&
+      entry.reasons.every((reason) => typeof reason === "string"), `${path}: ${operationId} needs its reasons`);
+  }
+  return Object.keys(record.operations).sort();
+}
+
+/** The component schemas `value` uses: `$ref`s, discriminator mappings and open-union fallbacks. */
+function schemaUses(value: JsonValue | undefined, found = new Set<string>()): Set<string> {
+  const use = (reference: JsonValue | undefined): void => {
+    if (typeof reference === "string" && reference.startsWith(COMPONENT_SCHEMAS)) {
+      found.add(decodeURIComponent(reference.slice(COMPONENT_SCHEMAS.length)));
+    }
+  };
+  if (Array.isArray(value)) {
+    for (const child of value) schemaUses(child, found);
+  } else if (isObject(value)) {
+    use(value.$ref);
+    if (isObject(value.discriminator) && isObject(value.discriminator.mapping)) {
+      for (const target of Object.values(value.discriminator.mapping)) use(target);
+    }
+    const fallback = openUnion(value)?.unknown;
+    if (typeof fallback === "string") found.add(fallback.slice(fallback.lastIndexOf("/") + 1));
+    for (const child of Object.values(value)) schemaUses(child, found);
+  }
+  return found;
+}
+
+const COMPONENTS = "#/components/";
+
+/** The reusable components other than schemas (headers, parameters, ...) that `value` refers to, as `<section>/<name>`. */
+function componentUses(value: JsonValue | undefined, found = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) {
+    for (const child of value) componentUses(child, found);
+  } else if (isObject(value)) {
+    const reference = value.$ref;
+    if (typeof reference === "string" && reference.startsWith(COMPONENTS) && !reference.startsWith(COMPONENT_SCHEMAS)) {
+      found.add(reference.slice(COMPONENTS.length));
+    }
+    for (const child of Object.values(value)) componentUses(child, found);
+  }
+  return found;
+}
+
+/** The reusable component `<section>/<name>` names, if the document has it. */
+function reusableComponent(components: JsonObject, key: string): JsonValue | undefined {
+  const separator = key.indexOf("/");
+  const section = components[key.slice(0, separator)];
+  const name = key.slice(separator + 1).replaceAll("~1", "/").replaceAll("~0", "~");
+  return isObject(section) && Object.hasOwn(section, name) ? section[name] : undefined;
+}
+
+/** The reusable components reachable from `roots` through componentUses. */
+function componentsInUse(components: JsonObject, roots: Iterable<string>): Set<string> {
+  const seen = new Set<string>();
+  const queue = [...roots];
+  while (queue.length) {
+    const key = queue.pop()!;
+    const value = reusableComponent(components, key);
+    if (seen.has(key) || value === undefined) continue;
+    seen.add(key);
+    queue.push(...componentUses(value));
+  }
+  return seen;
+}
+
+/** The component schemas reachable from `roots` through schemaUses. */
+function schemasInUse(components: JsonObject, roots: Set<string>): Set<string> {
+  const seen = new Set<string>();
+  const queue = [...roots];
+  while (queue.length) {
+    const name = queue.pop()!;
+    if (seen.has(name) || !Object.hasOwn(components, name)) continue;
+    seen.add(name);
+    queue.push(...schemaUses(components[name]));
+  }
+  return seen;
+}
+
+/**
+ * Leave held-back operations out of the SDK input, with the reusable components
+ * (headers, parameters, ...) and component schemas only they use, so no SDK
+ * generates a method or a type for them. Every other component stays, as it
+ * does for any contract; a tag only they carried goes too. Returns the
+ * component schemas left out.
+ */
+export function holdBackOperations(document: JsonObject, heldBack: readonly string[]): string[] {
+  assert(isObject(document.paths), "paths must be an object");
+  const pending = new Set(heldBack);
+  const removed: JsonValue[] = [];
+  const tags = new Set<string>();
+  for (const [path, item] of Object.entries(document.paths)) {
+    if (!isObject(item)) continue;
+    for (const [method, operation] of Object.entries(item)) {
+      if (!HTTP_METHODS.has(method) || !isObject(operation) || !pending.delete(String(operation.operationId))) continue;
+      removed.push(operation);
+      if (Array.isArray(operation.tags)) for (const tag of operation.tags) tags.add(String(tag));
+      delete item[method];
+    }
+    if (!Object.keys(item).some((key) => HTTP_METHODS.has(key))) {
+      removed.push(item);
+      delete document.paths[path];
+    }
+  }
+  assert(pending.size === 0, `Held-back operations the contract doesn't have: ${[...pending].sort().join(", ")}`);
+  const components = isObject(document.components) ? document.components : {};
+  const heldComponents = componentsInUse(components, componentUses(removed));
+  const componentRoots = componentUses({ ...document, components: {} });
+  for (const [section, entries] of Object.entries(components)) {
+    if (section === "schemas" || !isObject(entries)) continue;
+    for (const name of Object.keys(entries)) {
+      const key = `${section}/${name.replaceAll("~", "~0").replaceAll("/", "~1")}`;
+      if (!heldComponents.has(key)) componentRoots.add(key);
+    }
+  }
+  const keptComponents = componentsInUse(components, componentRoots);
+  for (const key of heldComponents) {
+    if (keptComponents.has(key)) continue;
+    removed.push(reusableComponent(components, key)!);
+    const separator = key.indexOf("/");
+    const section = key.slice(0, separator);
+    const entries = components[section] as JsonObject;
+    delete entries[key.slice(separator + 1).replaceAll("~1", "/").replaceAll("~0", "~")];
+    if (!Object.keys(entries).length) delete components[section];
+  }
+  const used = schemaUses(removed);
+  const schemas = isObject(components.schemas) ? components.schemas : {};
+  const held = schemasInUse(schemas, used);
+  const roots = schemaUses({ ...document, components: { ...(document.components as JsonObject), schemas: {} } });
+  for (const name of Object.keys(schemas)) if (!held.has(name)) roots.add(name);
+  const kept = schemasInUse(schemas, roots);
+  const dropped = [...held].filter((name) => !kept.has(name)).sort();
+  for (const name of dropped) delete schemas[name];
+  if (Array.isArray(document.tags)) {
+    const remaining = new Set(Object.values(document.paths).flatMap((item) => isObject(item)
+      ? Object.entries(item).flatMap(([method, operation]) =>
+        HTTP_METHODS.has(method) && isObject(operation) && Array.isArray(operation.tags) ? operation.tags.map(String) : [])
+      : []));
+    document.tags = document.tags.filter((tag) => !(isObject(tag) && tags.has(String(tag.name)) && !remaining.has(String(tag.name))));
+  }
+  return dropped;
+}
+
 /** Prepare generator input and the full-media RPC manifest from the saved source. */
 export function prepareSdk(
   source: JsonObject,
@@ -436,6 +625,7 @@ export function prepareSdk(
     assertPublicErrorRepresentations(source);
   }
   const hoisted = clone(source);
+  if (options.heldBack?.length) holdBackOperations(hoisted, options.heldBack);
   prepareMethodSurface(hoisted);
 
   if (!isObject(hoisted.components)) {
@@ -485,6 +675,7 @@ export function prepareSdk(
 
   assert(operations.length > 0, "No public operations were generated");
   addUnknownPlatformMembers(hoisted, contractNames);
+  stripOpenUnionDiscriminators(hoisted);
   const manifest: RpcManifest = {
     sourceSha256: sha256(stableJson(source)),
     operationCount: operations.length,
@@ -500,12 +691,17 @@ async function main(): Promise<void> {
   const { source, metadata } = await loadSource(config);
   const options = prepareOptionsFor(config);
   const { lane, namingWaived } = options;
+  if (lane === "internal") {
+    const { directory } = datedContractPaths(versionCatalog(repositoryRoot).documentVersion, config.environment);
+    options.heldBack = await readHeldBack(resolve(repositoryRoot, directory));
+  }
   const { sdk, manifest } = prepareSdk(source, options);
   manifest.sourceMetadataSha256 = sourceMetadataSha256(metadata);
   validateSchemaTarget(sdk, config);
   await writeAtomic(resolve(repositoryRoot, "openapi/sdk.json"), stableJson(sdk));
   await writeAtomic(resolve(repositoryRoot, "openapi/rpc-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(`Prepared ${lane} SDK input and RPC manifest for ${manifest.operationCount} source operations`);
+  if (options.heldBack?.length) console.log(`Held back from the SDKs (${HELD_BACK_RECORD}): ${options.heldBack.join(", ")}`);
   if (namingWaived) console.log(`Naming waiver (until ${config.namingWaiver!.until}): unnamed operation schemas got derived names.`);
 }
 

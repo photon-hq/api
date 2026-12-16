@@ -86,7 +86,8 @@ func subscribeToPackets(t *testing.T, packets ...string) iter.Seq2[photonapi.Eve
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	t.Cleanup(cancel)
 	client := transport.New(transport.Defaults{BaseURL: server.URL, APIVersion: fixtureVersion}, nil)
-	return eventwire.Subscribe(ctx, client, photonapi.SubscribeOptions{ProjectID: "fixture"}, fixtureVersion, parseFixtureEnvelope)
+	return eventwire.Subscribe(ctx, client, photonapi.SubscribeOptions{ProjectID: "fixture"}, fixtureVersion,
+		photonapi.ReadEventEnvelope, parseFixtureEnvelope)
 }
 
 func acknowledged(start uint64) string {

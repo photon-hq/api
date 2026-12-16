@@ -276,6 +276,9 @@ class Mapper:
                 # Three states: absent, explicit null (clears the field), value.
                 typ = f"photonapi.Nullable[{typ}]"
                 tag += ",omitzero"
+            elif optional and self._kind(p) == "map":
+                # omitzero drops only a nil map, so an empty map is sent as {} (clears it in a PATCH).
+                tag += ",omitzero"
             elif optional or nullable:
                 if not nilable:
                     typ = "*" + typ

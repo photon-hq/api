@@ -130,7 +130,7 @@ export function checkTypeScriptNaming(contract: JsonObject, files: { file: strin
 }
 
 // Spargen names the headers of a `default` response `<Op>DefaultHeaders`.
-const RUST_OPERATION_SUFFIXES = /^(params|error|response|(status(\d{3}|\dxx)|default)headers)$/;
+const RUST_OPERATION_SUFFIXES = /^(params|path|error|response|(status(\d{3}|\dxx)|default)headers)$/;
 const RUST_SCALAR = /^(String|bool|[iu](8|16|32|64|128)|f32|f64|DateTime|Date|serde_json::Value|bytes::Bytes|\(\)|uuid::Uuid)$/;
 const RUST_RUNTIME = new Set(["Client"]);
 
@@ -154,7 +154,8 @@ function rustRule(name: string, alias?: string): { rule: string; message: string
  * Rust: items Spargen emits in generated.rs. `types` items must be contract
  * components, spelled exactly (`OauthClient` for `OAuthClient` fails as
  * `component-case`); top-level items must be operation-derived (`<Op>Params`,
- * `<Op>Error`, `<Op>Response`, `<Op>Status<N>Headers`, `<Op>DefaultHeaders`) or the client.
+ * `<Op>Path`, `<Op>Error`, `<Op>Response`, `<Op>Status<N>Headers`,
+ * `<Op>DefaultHeaders`) or the client.
  * Spargen spells `<Op>` from the operationId with an acronym and its digit as
  * one word (`createServiceIdentityM2MClient` gives
  * `CreateServiceIdentityM2mClientResponse`), so a top-level item may differ in

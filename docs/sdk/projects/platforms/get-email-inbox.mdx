@@ -1,0 +1,188 @@
+---
+title: "Get email Inbox"
+icon: arrow-down-left
+description: "Get email Inbox: getEmailInbox in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}`
+
+Reads one hosted email Inbox. This is the same resource GET /v1/projects/&#123;projectId&#125;/platforms/resources/&#123;resourceId&#125; returns, with detail.address. A released Inbox stays readable and reads `retired`. An ID that is not an Inbox of this project returns 404. Requires platforms:read.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.platforms.getEmailInbox(input: GetEmailInboxInput, options?: RequestOptions): Promise<GetEmailInboxOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.platforms.get_email_inbox(input: GetEmailInboxInput | GetEmailInboxInputTypedDict, *, options: RequestOptions | None = None) -> models.Resource
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_email_inbox(path: GetEmailInboxPath).await -> Result<ResponseValue<types::Resource>, Error<GetEmailInboxError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Platforms.GetEmailInbox(ctx context.Context, params *GetEmailInboxParams, opts ...RequestOption) (*Resource, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.platforms.getEmailInbox({
+  path: {
+    inboxId: "inboxId",
+    projectId: "projectId",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import GetEmailInboxInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.platforms.get_email_inbox(
+    GetEmailInboxInput.model_validate({
+        "path": {
+            "inboxId": "inboxId",
+            "projectId": "projectId",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::{GetEmailInboxPath, PhotonClientBuilder};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_email_inbox(
+        GetEmailInboxPath {
+            project_id: "projectId".to_owned(),
+            inbox_id: "inboxId".to_owned(),
+        },
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.Platforms.GetEmailInbox(ctx, &photonapi.GetEmailInboxParams{
+	InboxID: "inboxId",
+	ProjectID: "projectId",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "abilities": [
+    "string"
+  ],
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "detail": {},
+  "id": "string",
+  "projectId": "string",
+  "retiredAt": "2026-01-01T00:00:00.000Z",
+  "state": "unallocated",
+  "type": "string",
+  "updatedAt": "2026-01-01T00:00:00.000Z"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="inboxId" type={"string"} required>
+The Inbox's resource ID, `pho_res_…`: response.resourceId of the operation that created it, or the id GET /v1/projects/&#123;projectId&#125;/platforms/resources?type=email_inbox lists.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
+</ParamField>
+
+
+## Returns
+
+**`200`** The Inbox. Resource
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="abilities" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="detail" type={"object"} required>
+Per-type public detail. email_inbox contains address (string). To send from the Inbox, create or get the email User for its address and use that User ID as senderId. Only voip_line includes activationState: activating or active. Every voip_line includes it; without an owner-matched saved record it defaults to active. This includes imported, legacy and unallocated numbers. This is not provider-confirmed readiness; elapsed time alone never changes saved activation. A retired number retains its saved activation state.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="retiredAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="state" type={"ResourceState"} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

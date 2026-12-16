@@ -1,14 +1,143 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { isDeepStrictEqual } from "node:util";
 import { Webhook } from "standardwebhooks";
 import {
-  answer, checkDelivery, checkResponse, collectExamples, createMock, ENVIRONMENT, extractBlocks, readContract, redirectBuilders, SKIP_MARKER,
-  strictClients,
+  checkDelivery, collectExamples, createMock, DOCS_CONTRACT, extractBlocks, redirectBuilders, SKIP_MARKER, strictClients,
 } from "./check-docs-examples.mjs";
 import { webhookDeliveries } from "./docs-webhook-fixture.mjs";
+
+/**
+ * The contract the mock is tested on: the operations the guide's examples call
+ * (GUIDE_OPERATIONS in check-docs-examples.mjs), with the credentials,
+ * parameters, bodies and problems the tests below exercise. The check itself
+ * answers from the public contract; these tests use this fixture instead, so a
+ * production change to those operations cannot fail them.
+ */
+function fixture() {
+  const schema = (name) => ({ $ref: `#/components/schemas/${name}` });
+  const content = (media, name) => ({ content: { [media]: { schema: schema(name) } } });
+  const returns = (name) => ({ description: name, ...content("application/json", name) });
+  const fails = (name) => ({ description: name, ...content("application/problem+json", name) });
+  const object = (properties, required = Object.keys(properties)) => ({ additionalProperties: false, properties, required, type: "object" });
+  const problem = (code, status) => ({
+    properties: { code: { const: code, type: "string" }, status: { const: status, type: "number" }, title: { type: "string" }, type: { type: "string" } },
+    required: ["code", "status", "title", "type"], type: "object",
+  });
+  const text = { type: "string" };
+  const timestamp = { format: "date-time", type: "string" };
+  const id = (prefix) => ({ pattern: `^${prefix}_[0-7][0-9a-hjkmnp-tv-z]{25}$`, type: "string" });
+  const path = (name, value = text) => ({ in: "path", name, required: true, schema: value });
+  const idempotencyKey = { in: "header", name: "Idempotency-Key", required: false, schema: { maxLength: 255, minLength: 1, type: "string" } };
+  const accountServiceKey = { accountServiceKey: [] };
+  const projectApiKey = { projectApiKey: [] };
+  const serviceIdentityBearer = { serviceIdentityBearer: [] };
+  const unauthenticated = { 401: fails("NotAuthenticatedProblem") };
+  const bearerScheme = { scheme: "bearer", type: "http" };
+  return {
+    openapi: "3.1.0",
+    info: { title: "Guide operations", version: "2026-07-01" },
+    paths: {
+      "/v1/account": {
+        get: { operationId: "getAccount", security: [accountServiceKey, { oauth2: ["account:read"] }], responses: { 200: returns("Account"), ...unauthenticated } },
+      },
+      "/v1/organizations/{organizationId}/projects": {
+        get: {
+          operationId: "listProjects", security: [accountServiceKey, serviceIdentityBearer],
+          parameters: [
+            path("organizationId"),
+            { in: "query", name: "pageSize", schema: { maximum: 100, minimum: 1, type: "integer" } },
+            { in: "query", name: "pageToken", schema: { minLength: 1, type: "string" } },
+          ],
+          responses: { 200: returns("ProjectPage"), 400: fails("ListProjectsBadRequestProblem"), ...unauthenticated },
+        },
+        post: {
+          operationId: "createProject", security: [accountServiceKey, serviceIdentityBearer], parameters: [idempotencyKey, path("organizationId")],
+          requestBody: { required: true, ...content("application/json", "CreateProjectRequest") },
+          responses: { 201: returns("Project"), ...unauthenticated },
+        },
+      },
+      "/v1/organizations/{organizationId}/projects/count": {
+        get: {
+          operationId: "countProjects", security: [accountServiceKey, serviceIdentityBearer], parameters: [path("organizationId")],
+          responses: { 200: returns("ProjectCount"), ...unauthenticated },
+        },
+      },
+      "/v1/projects/{projectId}": {
+        get: {
+          operationId: "getProject", security: [accountServiceKey, projectApiKey, serviceIdentityBearer], parameters: [path("projectId")],
+          responses: { 200: returns("Project"), 404: fails("ProjectNotFoundProblem"), ...unauthenticated },
+        },
+      },
+      "/v1/projects/{projectId}/webhooks/destinations": {
+        post: {
+          operationId: "createWebhookDestination", security: [accountServiceKey, projectApiKey, serviceIdentityBearer],
+          parameters: [idempotencyKey, path("projectId", id("pho_prj"))],
+          requestBody: { required: true, ...content("application/json", "CreateWebhookDestinationRequest") },
+          responses: { 201: returns("CreateWebhookDestinationResponse"), ...unauthenticated },
+        },
+      },
+      "/v1/projects/{projectId}/messages/{messageId}": {
+        get: {
+          operationId: "getMessage", security: [accountServiceKey, projectApiKey, serviceIdentityBearer],
+          parameters: [path("projectId", id("pho_prj")), path("messageId", id("pho_msg"))],
+          responses: { 200: returns("Message"), ...unauthenticated },
+        },
+      },
+      "/v1/projects/{projectId}/spaces/{spaceId}/read": {
+        post: {
+          operationId: "markSpaceRead", security: [accountServiceKey, projectApiKey, serviceIdentityBearer, { oauth2: ["project:write"] }],
+          parameters: [idempotencyKey, path("projectId", id("pho_prj")), path("spaceId", id("pho_spc"))],
+          responses: { 204: { description: "Already read" }, 422: fails("MarkSpaceReadUnprocessableEntityProblem"), ...unauthenticated },
+        },
+      },
+    },
+    components: {
+      schemas: {
+        Account: object({ accountId: text, email: text }),
+        CreateProjectRequest: object({
+          name: { maxLength: 256, minLength: 1, type: "string" },
+          slug: { maxLength: 63, minLength: 3, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", type: "string" },
+        }, ["name"]),
+        CreateWebhookDestinationRequest: object({
+          apiVersion: { format: "date", type: "string" }, enabledEvents: { items: text, minItems: 1, type: "array" }, name: text, url: { format: "uri", type: "string" },
+        }),
+        CreateWebhookDestinationResponse: object({
+          id: id("pho_whd"), name: text, signingSecret: text, url: { format: "uri", type: "string" },
+        }),
+        InvalidArgumentProblem: problem("INVALID_ARGUMENT", 400),
+        InvalidPageTokenProblem: problem("INVALID_PAGE_TOKEN", 400),
+        ListProjectsBadRequestProblem: { oneOf: [schema("InvalidArgumentProblem"), schema("InvalidPageTokenProblem")] },
+        MarkSpaceReadUnprocessableEntityProblem: { oneOf: [schema("ValidationFailedProblem"), schema("OperationUnavailableProblem")] },
+        Message: object({ id: id("pho_msg"), projectId: id("pho_prj") }),
+        NotAuthenticatedProblem: problem("NOT_AUTHENTICATED", 401),
+        OperationUnavailableProblem: problem("OPERATION_UNAVAILABLE", 422),
+        Project: object({ createdAt: timestamp, name: text, organizationId: text, projectId: text, slug: text, updatedAt: timestamp }),
+        ProjectCount: object({ count: { minimum: 0, type: "integer" } }),
+        ProjectNotFoundProblem: problem("PROJECT_NOT_FOUND", 404),
+        ProjectPage: object({ nextPageToken: { minLength: 1, type: "string" }, projects: { items: schema("Project"), type: "array" } }, ["projects"]),
+        ValidationFailedProblem: problem("VALIDATION_FAILED", 422),
+      },
+      securitySchemes: {
+        accountServiceKey: bearerScheme,
+        oauth2: {
+          flows: {
+            authorizationCode: {
+              authorizationUrl: "https://auth.example.test/authorize", scopes: { "account:read": "Read the account.", "project:write": "Change the project." },
+              tokenUrl: "https://auth.example.test/token",
+            },
+          },
+          type: "oauth2",
+        },
+        projectApiKey: bearerScheme,
+        serviceIdentityBearer: bearerScheme,
+      },
+    },
+  };
+}
+
+const { environment: ENVIRONMENT, answer, checkResponse } = createMock(fixture());
 
 const page = `---
 title: "Example"
@@ -47,9 +176,9 @@ const projects = `/v1/organizations/${ENVIRONMENT.PHOTON_ORGANIZATION_ID}/projec
 const json = { "content-type": "application/json" };
 const createProject = (headers, body) => answer({ method: "POST", url: projects, headers: { ...json, ...headers }, body });
 
-/** createProject without an Idempotency-Key, against the contract with that header's `required` set as given. */
+/** createProject without an Idempotency-Key, against the fixture with that header's `required` set as given. */
 const createProjectWithoutKey = (required) => {
-  const contract = readContract();
+  const contract = fixture();
   const operation = contract.paths["/v1/organizations/{organizationId}/projects"].post;
   operation.parameters.find((parameter) => parameter.name === "Idempotency-Key").required = required;
   const mock = createMock(contract);
@@ -59,9 +188,9 @@ const createProjectWithoutKey = (required) => {
   });
 };
 
-/** createProject without a slug, against the contract with `slug` in its request body's `required` as given. */
+/** createProject without a slug, against the fixture with `slug` in its request body's `required` as given. */
 const createProjectWithoutSlug = (required) => {
-  const contract = readContract();
+  const contract = fixture();
   const operation = contract.paths["/v1/organizations/{organizationId}/projects"].post;
   const schema = operation.requestBody.content["application/json"].schema;
   const body = schema.$ref ? contract.components.schemas[schema.$ref.split("/").at(-1)] : schema;
@@ -82,8 +211,8 @@ test("every block of the language is checked, except other languages and skipped
 
 test("the mock answers from the public contract, also in the internal repository, whose own contract is staging's", () => {
   const root = resolve(import.meta.dirname, "../..");
-  const path = ["public/openapi/openapi.json", "openapi/openapi.json"].find((candidate) => existsSync(join(root, candidate)));
-  assert.ok(isDeepStrictEqual(readContract(), JSON.parse(readFileSync(join(root, path), "utf8"))), `The mock does not answer from ${path}`);
+  const path = existsSync(join(root, "public")) ? "public/openapi/openapi.json" : "openapi/openapi.json";
+  assert.equal(DOCS_CONTRACT, join(root, path), `The mock does not answer from ${path}`);
 });
 
 test("the mock serves the guide's operations to the credentials their security requirements accept", () => {
@@ -139,16 +268,16 @@ test("the bodies follow a change to the contract with no change to the check", (
     const mock = createMock(contract);
     return mock.answer({ method: "GET", url: `/v1/projects/${mock.environment.PHOTON_PROJECT_ID}`, headers: bearer(mock.environment.PHOTON_PROJECT_API_KEY) }).body;
   };
-  const added = readContract();
+  const added = fixture();
   added.components.schemas.Project.properties.region = { enum: ["us"], type: "string" };
   added.components.schemas.Project.required.push("region");
   assert.equal(getProject(added).region, "us");
-  const removed = readContract();
+  const removed = fixture();
   delete removed.components.schemas.Project.properties.updatedAt;
   removed.components.schemas.Project.required = removed.components.schemas.Project.required.filter((member) => member !== "updatedAt");
   assert.equal(Object.hasOwn(getProject(removed), "updatedAt"), false);
   // A body the guide applies nothing to keeps its JSON type.
-  const listed = readContract();
+  const listed = fixture();
   listed.paths["/v1/account"].get.responses["200"].content["application/json"].schema = { type: "array", items: { $ref: "#/components/schemas/Account" }, minItems: 1 };
   const mock = createMock(listed);
   const account = mock.answer({ method: "GET", url: "/v1/account", headers: bearer(mock.environment.PHOTON_ACCESS_TOKEN) });
@@ -164,7 +293,7 @@ test("a body that does not match the contract fails with the operation, status a
   assert.throws(() => checkResponse("getProject", 200, withoutSlug),
     { message: "getProject 200: the mock's body does not match the contract: /slug must have required property 'slug'" });
   // A value the guide applies but the contract no longer declares fails the request.
-  const contract = readContract();
+  const contract = fixture();
   delete contract.components.schemas.Project.properties.slug;
   contract.components.schemas.Project.required = contract.components.schemas.Project.required.filter((member) => member !== "slug");
   const mock = createMock(contract);
@@ -175,7 +304,7 @@ test("a body that does not match the contract fails with the operation, status a
 });
 
 test("receiver examples get valid, tampered, and signed wrong-date deliveries, and the mock serves their message", () => {
-  const date = readContract().info.version;
+  const date = fixture().info.version;
   const [valid, tampered, wrongDate] = webhookDeliveries(date);
   const verifier = new Webhook(ENVIRONMENT.PHOTON_WEBHOOK_SECRET);
   const event = verifier.verify(valid.body, valid.headers);
@@ -195,7 +324,12 @@ test("receiver examples get valid, tampered, and signed wrong-date deliveries, a
     `getMessage: message pho_msg_00000000000000000000000009 in project ${event.data.projectId}`);
   const destinations = `/v1/projects/${ENVIRONMENT.PHOTON_PROJECT_ID}/webhooks/destinations`;
   const body = JSON.stringify({ name: "Inbox", url: "https://example.com/hook", apiVersion: "2026-07-01", enabledEvents: ["message.received"] });
-  assert.equal(answer({ method: "POST", url: destinations, headers: { ...json, ...projectKey, "idempotency-key": "k" }, body }).status, 201);
+  const created = answer({ method: "POST", url: destinations, headers: { ...json, ...projectKey, "idempotency-key": "k" }, body });
+  assert.equal(created.status, 201);
+  assert.match(created.body.id, /^pho_whd_/);
+  assert.equal(typeof created.body.signingSecret, "string");
+  assert.ok(!("destination" in created.body));
+  assert.ok(!("destinationId" in created.body));
 });
 
 test("the receiver examples' delivery is checked against the HTTP and event contracts' ImessageMessageReceivedEvent", () => {

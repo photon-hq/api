@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.14.0 (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sdk:** 2026-07-01 (preview): TypeScript object types for responses, events and the exported Zod schemas list only the fields the API declares, so reading any other field is a compile error; check for one with `in` to read it, as in `if ("newField" in account) console.log(account.newField)`.
+* **rust:** 2026-07-01 (preview): A method with two or more path parameters takes them by name in one `<Method>Path` struct, imported from `photon_ai_api::v2026_07_01`, instead of as positional `String` arguments, so a call can no longer pass its IDs in the wrong order. Before: `client.get_message(project_id, message_id, None)`. After: `client.get_message(GetMessagePath { project_id, message_id }, None)`. A method with one path parameter is unchanged.
+* GET /v1/event-types: 2026-07-01 (preview): the `query` request parameter `apiVersion` became required; GET /v1/event-types: 2026-07-01 (preview): added the pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$` to the `query` request parameter `apiVersion`; GET /v1/event-types: 2026-07-01 (preview): added `#/components/schemas/WebhookApiVersionUnsupportedProblem` to the response body `oneOf` list for the response status `400`; GET /v1/event-types/{eventType}/schema: 2026-07-01 (preview): the `query` request parameter `apiVersion` became required; GET /v1/event-types/{eventType}/schema: 2026-07-01 (preview): added the pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$` to the `query` request parameter `apiVersion`; GET /v1/event-types/{eventType}/schema: 2026-07-01 (preview): added `#/components/schemas/WebhookApiVersionUnsupportedProblem` to the response body `oneOf` list for the response status `400`; POST /v1/projects/{id}/attachments: 2026-07-01 (preview): added `#/components/schemas/InvalidApiVersionProblem` to the response body `oneOf` list for the response status `400`; POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan: 2026-07-01 (preview): added `#/components/schemas/ProjectManagedProblem` to the response body `oneOf` list for the response status `409`; GET /v1/projects/{projectId}/webhooks/api-versions: 2026-07-01 (preview): added `#/components/schemas/RetiredWebhookApiVersion` to the `apiVersions/items/` response property `oneOf` list for the response status `200`; GET /v1/projects/{projectId}/webhooks/api-versions: 2026-07-01 (preview): removed the required property `apiVersions/items/oneOf[#/components/schemas/SelectableWebhookApiVersion]/version` from the response with the `200` status; GET /v1/projects/{projectId}/webhooks/api-versions: 2026-07-01 (preview): removed the required property `packageVersion` from the response with the `200` status; GET /v1/projects/{projectId}/webhooks/destinations: 2026-07-01 (preview): added `#/components/schemas/EnabledWebhookDestination, #/components/schemas/DisabledWebhookDestination` to the `destinations/items/` response property `oneOf` list for the response status `200`; GET /v1/projects/{projectId}/webhooks/destinations: 2026-07-01 (preview): removed the required property `destinations/items/destinationId` from the response with the `200` status; POST /v1/projects/{projectId}/webhooks/destinations: 2026-07-01 (preview): the `enabledEvents/anyOf[#/components/schemas/AllWebhookEvents]/` request property's maxItems was set to `1`; POST /v1/projects/{projectId}/webhooks/destinations: 2026-07-01 (preview): the `enabledEvents/anyOf[#/components/schemas/AllWebhookEvents]/` request property's minItems was set to `1`; POST /v1/projects/{projectId}/webhooks/destinations: 2026-07-01 (preview): added the pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$` to the request property `apiVersion`; POST /v1/projects/{projectId}/webhooks/destinations: 2026-07-01 (preview): the schema of the request property `enabledEvents/anyOf[#/components/schemas/AllWebhookEvents]//items` became `false`: no value passes validation; POST /v1/projects/{projectId}/webhooks/destinations: 2026-07-01 (preview): added `#/components/schemas/WebhookApiVersionRetiredProblem` to the response body `oneOf` list for the response status `409`; POST /v1/projects/{projectId}/webhooks/destinations: 2026-07-01 (preview): the response body was restructured into a oneOf, so a field that was previously guaranteed may no longer be present; POST /v1/projects/{projectId}/webhooks/destinations: 2026-07-01 (preview): removed the required property `destination` from the response with the `201` status; DELETE /v1/projects/{projectId}/webhooks/destinations/{destinationId}: 2026-07-01 (preview): the response body was restructured into a oneOf, so a field that was previously guaranteed may no longer be present; DELETE /v1/projects/{projectId}/webhooks/destinations/{destinationId}: 2026-07-01 (preview): removed the required property `destinationId` from the response with the `200` status; GET /v1/projects/{projectId}/webhooks/destinations/{destinationId}: 2026-07-01 (preview): the response body was restructured into a oneOf, so a field that was previously guaranteed may no longer be present; GET /v1/projects/{projectId}/webhooks/destinations/{destinationId}: 2026-07-01 (preview): removed the required property `destinationId` from the response with the `200` status; PATCH /v1/projects/{projectId}/webhooks/destinations/{destinationId}: 2026-07-01 (preview): the `enabledEvents/anyOf[#/components/schemas/AllWebhookEvents]/` request property's maxItems was set to `1`; PATCH /v1/projects/{projectId}/webhooks/destinations/{destinationId}: 2026-07-01 (preview): the `enabledEvents/anyOf[#/components/schemas/AllWebhookEvents]/` request property's minItems was set to `1`; PATCH /v1/projects/{projectId}/webhooks/destinations/{destinationId}: 2026-07-01 (preview): the schema of the request property `enabledEvents/anyOf[#/components/schemas/AllWebhookEvents]//items` became `false`: no value passes validation; PATCH /v1/projects/{projectId}/webhooks/destinations/{destinationId}: 2026-07-01 (preview): the response body was restructured into a oneOf, so a field that was previously guaranteed may no longer be present; PATCH /v1/projects/{projectId}/webhooks/destinations/{destinationId}: 2026-07-01 (preview): removed the required property `destinationId` from the response with the `200` status; GET /v1/projects/{projectId}/webhooks/event-types: 2026-07-01 (preview): added the pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$` to the `query` request parameter `apiVersion`; GET /v1/projects/{projectId}/webhooks/event-types: 2026-07-01 (preview): added `#/components/schemas/RetiredWebhookEventCatalog` to the response body `oneOf` list for the response status `200`; GET /v1/projects/{projectId}/webhooks/event-types: 2026-07-01 (preview): added `#/components/schemas/WebhookApiVersionUnsupportedProblem` to the response body `oneOf` list for the response status `400`; GET /v1/projects/{projectId}/webhooks/event-types: 2026-07-01 (preview): removed the required property `oneOf[#/components/schemas/SelectableWebhookEventCatalog]/packageVersion` from the response with the `200` status; GET /v1/projects/{projectId}/webhooks/event-types/{eventType}/schema: 2026-07-01 (preview): added the pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$` to the `query` request parameter `apiVersion`; GET /v1/projects/{projectId}/webhooks/event-types/{eventType}/schema: 2026-07-01 (preview): added `#/components/schemas/WebhookApiVersionUnsupportedProblem` to the response body `oneOf` list for the response status `400`; POST /v1/projects/{id}/messages: 2026-07-01 (preview): removed the request property `content/anyOf[#/components/schemas/SendGroupContent]/parts/items/anyOf[#/components/schemas/SendPollContent]/options/items/id`; POST /v1/projects/{id}/messages: 2026-07-01 (preview): removed the request property `content/anyOf[#/components/schemas/SendGroupContent]/parts/items/anyOf[#/components/schemas/SendPollContent]/votes`; POST /v1/projects/{id}/messages: 2026-07-01 (preview): removed the request property `content/anyOf[#/components/schemas/SendPollContent]/options/items/id`; POST /v1/projects/{id}/messages: 2026-07-01 (preview): removed the request property `content/anyOf[#/components/schemas/SendPollContent]/votes`; GET /v1/projects/{id}/attachments: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; POST /v1/projects/{id}/attachments: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/attachments/{attachmentId}: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/attachments/{attachmentId}/content: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/messages: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; POST /v1/projects/{id}/messages: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/messages/count: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; DELETE /v1/projects/{id}/messages/{messageId}: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/messages/{messageId}: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/spaces: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; POST /v1/projects/{id}/spaces: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/spaces/count: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/spaces/{spaceId}: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; PATCH /v1/projects/{id}/spaces/{spaceId}: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; POST /v1/projects/{id}/spaces/{spaceId}/participants: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; DELETE /v1/projects/{id}/spaces/{spaceId}/participants/{userId}: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/spaces/{spaceId}/participants/{userId}: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; POST /v1/projects/{id}/spaces/{spaceId}/read: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/users: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; POST /v1/projects/{id}/users: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/users/count: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; GET /v1/projects/{id}/users/{userId}: 2026-07-01 (preview): renamed the path parameter `id` to `projectId`; PUT /v1/projects/{projectId}/platforms/voice/profiles/default: 2026-07-01 (preview): api removed without deprecation; PUT /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound: 2026-07-01 (preview): api removed without deprecation
+* DELETE /v1/projects/{projectId}/platforms/resources/{resourceId}: 2026-07-01 (preview): added `#/components/schemas/EmailInboxRouteRequiredProblem` to the response body `oneOf` list for the response status `409`; POST /v1/projects/{projectId}/platforms/whatsapp/dedicated: 2026-07-01 (preview): added `#/components/schemas/WhatsappPersonalNotAvailableProblem` to the response body `oneOf` list for the response status `403`
+
+### Features
+
+* **python:** accept a plain dict as operation input
+* **sdk:** public root reader for event envelopes from an authenticated transport
+* **typescript:** export API_VERSION from each dated entry point
+* update the public API from production
+* update the public API from production
+
+
+### Bug Fixes
+
+* **go:** send an empty map for an optional map field so a PATCH can clear it
+* **postman:** treat unknown OpenAPI formats as annotations
+* **rust:** pass path IDs by name when a method takes more than one
+* **sdk:** make TypeScript response types list only declared fields
+
 ## 0.13.0 (2026-12-13)
 
 
@@ -59,23 +85,23 @@
 
 ### ⚠ BREAKING CHANGES
 
-* update the public API from production and move its OAuth endpoints to oauth.photon.codes (ENG-7176)
+* update the public API from production and move its OAuth endpoints to oauth.photon.codes
 
 ### Features
 
-* **typescript:** record OpenTelemetry producer spans for sendMessage (ENG-7052)
-* update the public API from production and move its OAuth endpoints to oauth.photon.codes (ENG-7176)
+* **typescript:** record OpenTelemetry producer spans for sendMessage
+* update the public API from production and move its OAuth endpoints to oauth.photon.codes
 
 
 ### Bug Fixes
 
 * **deps:** update serde_json to 1.0.157 in Cargo.lock for RUSTSEC-2026-0649 and RUSTSEC-2026-0650
-* **rust:** serialize every union value the client can deserialize (ENG-7501)
+* **rust:** serialize every union value the client can deserialize
 
 
 ### Documentation
 
-* **release:** render README and guide credential text from the contract's security schemes (ENG-7394)
+* **release:** render README and guide credential text from the contract's security schemes
 
 ## 0.10.0 (2026-12-05)
 
@@ -85,22 +111,22 @@
 * update the public API from production (breaking)
 * update the public API from production (breaking)
 * **sdk:** in the Rust client, Error::Timeout wraps TimeoutError instead of TimeoutKind, and Error::UnexpectedStatus and Error::Decode gain an idempotency_key field.
-* **sdk:** auto-generate omitted Idempotency-Key and retry PUT/DELETE (ENG-6922)
+* **sdk:** auto-generate omitted Idempotency-Key and retry PUT/DELETE
 
 ### Features
 
-* **public:** publish the Service Identity credential and OAuth client previous-secret operations (ENG-3548)
-* **sdk:** auto-generate omitted Idempotency-Key and retry PUT/DELETE (ENG-6922)
-* **sdk:** retry 409 IDEMPOTENCY_REQUEST_IN_PROGRESS and expose sent key (ENG-7055)
-* **sdk:** send attachment metadata from uploadAttachment (ENG-7150)
+* **public:** publish the Service Identity credential and OAuth client previous-secret operations
+* **sdk:** auto-generate omitted Idempotency-Key and retry PUT/DELETE
+* **sdk:** retry 409 IDEMPOTENCY_REQUEST_IN_PROGRESS and expose sent key
+* **sdk:** send attachment metadata from uploadAttachment
 * update the public API from production (breaking)
 * update the public API from production (breaking)
 
 
 ### Bug Fixes
 
-* **naming:** accept Rust operation types that spell an acronym with a digit as one word (ENG-3984)
-* **release:** send the API date from Postman and name it in release notes (ENG-4931)
+* **naming:** accept Rust operation types that spell an acronym with a digit as one word
+* **release:** send the API date from Postman and name it in release notes
 
 ## 0.9.0 (2026-12-02)
 
@@ -109,16 +135,16 @@
 
 * update the public API from production (breaking)
 * update the public API from production (breaking)
-* **sdk:** return responses that fail their schema unless validation is strict (ENG-6502)
-* **sdk:** build the multipart/related upload body in every SDK (ENG-6349)
+* **sdk:** return responses that fail their schema unless validation is strict
+* **sdk:** build the multipart/related upload body in every SDK
 
 ### Features
 
-* **naming:** share the contract naming rules with service CI (ENG-3562)
-* **public:** publish shareSpaceProfile in the public SDKs (ENG-4920)
-* **sdk:** name each SDK and its version in the User-Agent (ENG-6437)
-* **sdk:** pin the staging SDKs to API date 2026-07-01 (ENG-4926)
-* **sdk:** return responses that fail their schema unless validation is strict (ENG-6502)
+* **naming:** share the contract naming rules with service CI
+* **public:** publish shareSpaceProfile in the public SDKs
+* **sdk:** name each SDK and its version in the User-Agent
+* **sdk:** pin the staging SDKs to API date 2026-07-01
+* **sdk:** return responses that fail their schema unless validation is strict
 * update the public API from production (breaking)
 * update the public API from production (breaking)
 
@@ -126,16 +152,16 @@
 ### Bug Fixes
 
 * **deps:** update cross-spawn in the TypeScript generator for GHSA-ghv9-86vm-4v8m
-* **docs:** document an empty schema as any in the SDK reference (ENG-6718)
-* **docs:** explain the SDK fallback branch and narrow composed fields in the SDK reference (ENG-6596)
-* **docs:** render union responses per branch in the SDK reference (ENG-6596)
-* **rust:** keep M2M as one word in the Rust client's names (ENG-3984)
-* **sdk:** build the multipart/related upload body in every SDK (ENG-6349)
+* **docs:** document an empty schema as any in the SDK reference
+* **docs:** explain the SDK fallback branch and narrow composed fields in the SDK reference
+* **docs:** render union responses per branch in the SDK reference
+* **rust:** keep M2M as one word in the Rust client's names
+* **sdk:** build the multipart/related upload body in every SDK
 
 
 ### Documentation
 
-* **openapi:** give the SDK code samples values the contract accepts (ENG-6424)
+* **openapi:** give the SDK code samples values the contract accepts
 
 ## 0.8.0 (2026-11-23)
 
@@ -143,7 +169,7 @@
 ### ⚠ BREAKING CHANGES
 
 * update the public API from production (breaking)
-* **sdk:** keep Photon-Version and unreachable 304s out of SDK method signatures (ENG-6436)
+* **sdk:** keep Photon-Version and unreachable 304s out of SDK method signatures
 
 ### Features
 
@@ -152,14 +178,14 @@
 
 ### Bug Fixes
 
-* **sdk:** keep Photon-Version and unreachable 304s out of SDK method signatures (ENG-6436)
+* **sdk:** keep Photon-Version and unreachable 304s out of SDK method signatures
 
 ## 0.7.1 (2026-11-17)
 
 
 ### Bug Fixes
 
-* **postman:** send a fresh Idempotency-Key with every request (ENG-5962)
+* **postman:** send a fresh Idempotency-Key with every request
 
 ## 0.7.0 (2026-11-16)
 
@@ -190,15 +216,15 @@
 * **messages:** send a Telegram attachment as a file card with sendAs, and return the voice transcript on voice attachments
 * **organizations:** verify a 10DLC brand with a one-time code
 * **platforms:** return optIn on shared line assignments
-* **typescript:** call onRetry before each automatic retry (ENG-5444)
+* **typescript:** call onRetry before each automatic retry
 * **typescript:** report attempts on PhotonError
-* verify webhook deliveries in every client and document receiving them (ENG-3978)
+* verify webhook deliveries in every client and document receiving them
 
 
 ### Bug Fixes
 
 * **billing:** subtract discounts in BillingPreviewDeferred.totalCents
-* **go:** build the Go code samples and guide examples with the client's go.sum (ENG-3978)
+* **go:** build the Go code samples and guide examples with the client's go.sum
 * **messages:** change the values excludeContentTypes accepts
 * **messages:** remove action from reactions
 * **messages:** replace text.update with message.update
@@ -207,7 +233,7 @@
 * **platforms:** remove sms from the verification-code platform filter
 * **platforms:** require a body to provision a dedicated line
 * **python:** type webhook event objects as the full Message union
-* **release:** exclude the remaining Dashboard-only operations from the public API (ENG-4219)
+* **release:** exclude the remaining Dashboard-only operations from the public API
 
 
 ### Documentation
@@ -229,7 +255,7 @@
 
 ### Bug Fixes
 
-* **release:** exclude browser-session operations from the public API (ENG-4375)
+* **release:** exclude browser-session operations from the public API
 
 
 ### Documentation

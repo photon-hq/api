@@ -12,6 +12,13 @@ import (
 // EventEnvelope is routing metadata authenticated by a webhook signature or an authenticated socket.
 type EventEnvelope = eventwire.EventEnvelope
 
+// ReadEventEnvelope reads the JSON bytes of an event that arrived over your own
+// authenticated connection to Photon, such as a Socket.IO subscription.
+// This function does not verify signatures; for webhooks, use [VerifyWebhook] instead.
+func ReadEventEnvelope(payload []byte) (EventEnvelope, error) {
+	return eventwire.Read(payload)
+}
+
 type EventDecodeError = eventwire.EventDecodeError
 type EventDecodeErrorKind = eventwire.EventDecodeErrorKind
 
@@ -94,7 +101,7 @@ func VerifyWebhook(payload []byte, header http.Header, secret string) (EventEnve
 	}
 	err = verifier.Verify(payload, header)
 	if err == nil {
-		envelope, decodeErr := eventwire.Read(payload)
+		envelope, decodeErr := ReadEventEnvelope(payload)
 		if decodeErr != nil {
 			return nil, decodeErr
 		}

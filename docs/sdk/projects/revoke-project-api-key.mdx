@@ -16,12 +16,12 @@ photon.projects.revokeProjectApiKey(input: RevokeProjectApiKeyInput, options?: R
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.revoke_project_api_key(input: RevokeProjectApiKeyInput, *, options: RequestOptions | None = None) -> models.ApiKey
+photon.projects.revoke_project_api_key(input: RevokeProjectApiKeyInput | RevokeProjectApiKeyInputTypedDict, *, options: RequestOptions | None = None) -> models.ApiKey
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.revoke_project_api_key(api_key_id: String, project_id: String).await -> Result<ResponseValue<types::ApiKey>, Error<RevokeProjectApiKeyError>>
+client.revoke_project_api_key(path: RevokeProjectApiKeyPath).await -> Result<ResponseValue<types::ApiKey>, Error<RevokeProjectApiKeyError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,14 +65,19 @@ result = photon.projects.revoke_project_api_key(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, RevokeProjectApiKeyPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .revoke_project_api_key("apiKeyId".to_owned(), "projectId".to_owned())
+    .revoke_project_api_key(
+        RevokeProjectApiKeyPath {
+            project_id: "projectId".to_owned(),
+            api_key_id: "apiKeyId".to_owned(),
+        },
+    )
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();

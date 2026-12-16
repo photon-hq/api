@@ -1,4 +1,4 @@
-import { readEnvelope, type EventEnvelope } from "./event-envelope.js";
+import { readEventEnvelope, type EventEnvelope } from "./event-envelope.js";
 import { EventDecodeError, EventStreamError } from "./event-errors.js";
 import { ApiVersionRetiredError, InvalidApiVersionError, PhotonError } from "./errors.js";
 import { resolveHeaders, type HeaderProvider } from "./transport.js";
@@ -227,7 +227,7 @@ function decodeDelivery<T>(
 ): EventStreamItem<T> {
   const { body, seq } = action;
   try {
-    return { kind: "delivery", event: parse(readEnvelope(body)), seq };
+    return { kind: "delivery", event: parse(readEventEnvelope(body)), seq };
   } catch (error) {
     return {
       kind: "undecodable", seq,

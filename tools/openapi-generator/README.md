@@ -22,6 +22,21 @@ Stripe, Speakeasy, the AWS and Azure SDK guidelines):
 - **The client never rejects a value the contract allows.** Requests are not
   validated at runtime (`validator.request: false`); the facade sends the input
   as given. Responses are parsed for shape.
+- **Types list what the contract declares**: an object that declares
+  properties has no index signature unless its `additionalProperties` is a
+  typed catchall, so reading a member that a newer date renamed or removed
+  fails to compile. Beside declared properties, `additionalProperties: true` or `{}`
+  says that the object may gain members, which a client ignores (ADS-0013 rule
+  7), not what they are. This is the type for the facade's results (the Zod
+  output of `knownObject`), for the component types and for event models. An
+  object without `properties` is a map and keeps `{ [key: string]: T }`, and a
+  typed catchall (`additionalProperties: {schema}`) keeps its index signature
+  of that type. An object with empty `properties` is a record that declares no
+  members yet (`object`, `emptyObject()` in Zod), not a map. The fallback
+  member of an open union (`allOf` with a `not: { enum }` part, in the event
+  models) keeps `[key: string]: unknown`: its discriminator is any other
+  string, so a check for a known value does not narrow it away, and the known
+  variant's members stay readable after the check, as `unknown`.
 - **Responses tolerate additions**: objects keep members the SDK does not know,
   even where the contract says `additionalProperties: false`, and enums with
   several values are open: the type is `"a" | "b" | (string & {})` and the Zod
@@ -32,9 +47,14 @@ Stripe, Speakeasy, the AWS and Azure SDK guidelines):
   fallback (`x-photon-union: {discriminator, unknown}`, or
   `x-photon-extension: {discriminator, fallback}`, which contracts that have
   not moved to `x-photon-union` write, today all of them; the platform
-  unions). The discriminating property is OpenAPI's
-  `discriminator.propertyName` when declared, else the extension's. The contract lists only the known members; SDK preparation appends
-  the fallback as the last member of a union that responses use (see
+  unions). SDK preparation first reads the discriminating property from OpenAPI's
+  `discriminator.propertyName` when declared, otherwise from the extension.
+  For open unions marked with `x-photon-union`, preparation removes OpenAPI's
+  `discriminator` only from the generator input because the generators read its
+  `mapping` as the complete set of members. The property stays in
+  `x-photon-union.discriminator`, and preparation fails if the two names differ.
+  The contract lists only the known members; SDK preparation appends the
+  fallback as the last member of a platform union that responses use (see
   `addUnknownPlatformMembers` in `tools/openapi/src/prepare-sdk.ts`). The known
   members are tried first, and a value only the fallback
   takes is `{ <discriminator>: "UNKNOWN"; raw: <Fallback> }`, as in
@@ -51,8 +71,8 @@ prerelease). They never change the contract.
 | Hook | What it does and why | Removal condition |
 | --- | --- | --- |
 | input patch (`prepareInput`, `parser.patch.input`) | Removes validation-only keywords and moves `default` into the description (`@default`) before Hey API parses the document. 0.99.0 has no option to omit either from the Zod schemas (it emits `.min()`, `.regex()`, `z.email()`, `.default()` and so on). A closed tuple keeps `minItems`/`maxItems`, which are its shape. | The zod plugin can generate shape-only schemas without `.default()`. |
-| `object` (Zod) | Every object is `z.looseObject` (unknown members kept); a typed catchall (`additionalProperties: {schema}`) stays `z.object(shape).catchall(type)`. 0.99.0's `z.object` strips unknown members (closing explicit `additionalProperties: false` is tracked in [#4307](https://github.com/hey-api/hey-api/issues/4307)), and it ignores typed catchalls on objects with known properties. | The plugin has a "keep unknown members" object mode and visits typed catchalls. |
-| `object` (TypeScript) | A closed object without properties is `Record<string, unknown>`; 0.99.0 types it `{ [key: string]: never }`, which a response that gained members could not satisfy. | Same as above. |
+| `object` (Zod) | An object that declares properties and has no typed catchall is `knownObject(shape)` (`packages/typescript/src/validation.ts`): `z.looseObject` at runtime (unknown members kept), typed with the declared members only. A record without members is `emptyObject()`, typed `object`. A map and an open union's fallback part are `z.looseObject`; a typed catchall (`additionalProperties: {schema}`) stays `z.object(shape).catchall(type)`. 0.99.0's `z.object` strips unknown members (closing explicit `additionalProperties: false` is tracked in [#4307](https://github.com/hey-api/hey-api/issues/4307)), and it ignores typed catchalls on objects with known properties. | The plugin has a "keep unknown members" object mode and visits typed catchalls. |
+| `object` (TypeScript) | A closed object without properties (the input patch closes one with empty `properties`) is `object`; 0.99.0 types it `{ [key: string]: never }`, which a response that gained members could not satisfy and where reading a removed member still compiles. The input patch also makes an open union's `not: { enum }` fallback part an open object, since 0.99.0 drops `not`. An object that declares properties and allows others (`additionalProperties: true` or `{}`) has no index signature; 0.99.0 adds `[key: string]: unknown`. | Same as above, and the plugin can type such objects without an index signature. |
 | `enum` (Zod and TypeScript), `enums: false` | Open enums as described above. With `enums: "javascript"` the named enum types derive from closed JavaScript objects, so the types plugin emits unions instead. | The plugins support open (forward-compatible) enums. |
 | `number` (Zod) | An integer is `z.number().refine(Number.isInteger)`: `z.int()` also rejects integers beyond ±(2^53 − 1), which the contract allows. | The plugin emits an unbounded integer check. |
 | `tuple` (Zod and TypeScript) | A `prefixItems` array whose length is not fixed becomes `z.array(z.unknown()).refine(prefixItems([...]))` and the type `unknown[]`: it may be shorter than the prefix and, without `items: false`, longer. 0.99.0 emits a fixed tuple ([#352](https://github.com/hey-api/hey-api/issues/352)). | The generator emits open tuples. |

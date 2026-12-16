@@ -194,6 +194,15 @@ function responseFixture(bodySchema, value) {
   return { schema, collection: { item: [{ name: "Items", item: [item] }] }, operation, item, response };
 }
 
+test("saved responses ignore unknown formats but still enforce the pattern", () => {
+  const { schema, collection, response } = responseFixture({ type: "object", properties: {
+    signingSecret: { anyOf: [{ type: "string", format: "starts_with", pattern: "^whsec_.*" }, { type: "null" }] },
+  } }, { signingSecret: "whsec_example" });
+  assert.equal(checkCollectionResponsesSource(schema, collection).jsonBodies, 1);
+  response.body = JSON.stringify({ signingSecret: "wrong-prefix" });
+  assert.throws(() => checkCollectionResponsesSource(schema, collection), /signingSecret must match pattern/);
+});
+
 test("saved response checks enforce forbidden properties and date-time formats", () => {
   const { schema, collection, response } = responseFixture({ type: "object", properties: {
     remediation: { not: {} },

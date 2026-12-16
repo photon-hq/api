@@ -6,7 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use reqwest::header::HeaderMap;
 use standardwebhooks::{Webhook, WebhookError as StandardWebhookError};
 
-use crate::{EventDecodeError, EventEnvelope, WebhookError};
+use crate::{EventDecodeError, EventEnvelope, WebhookError, read_event_envelope};
 
 const SECRET_PREFIX: &str = "whsec_";
 const TOLERANCE_SECONDS: u128 = 5 * 60;
@@ -119,7 +119,7 @@ pub fn verify_webhook(
     })?;
     let json = serde_json::from_slice(payload)
         .map_err(|_| EventDecodeError::Malformed("expected a JSON event body"))?;
-    let envelope = EventEnvelope::read(json)?;
+    let envelope = read_event_envelope(json)?;
     let signed_id = headers
         .get("webhook-id")
         .and_then(|header| header.to_str().ok());

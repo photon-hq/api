@@ -84,13 +84,13 @@ class InlineObjectTest(unittest.TestCase):
                 'Latest photonapi.Nullable[ParentLatest] `json:"latest,omitzero"`',
                 'Previous *ParentPrevious `json:"previous"`',
                 'Entries []ParentEntriesItem `json:"entries"`',
-                'ByKey map[string]ParentByKeyValue `json:"byKey,omitempty"`',
+                'ByKey map[string]ParentByKeyValue `json:"byKey,omitzero"`',
                 'NullableEntries []*ParentNullableEntriesItem `json:"nullableEntries,omitempty"`',
-                'NullableByKey map[string]*ParentNullableByKeyValue `json:"nullableByKey,omitempty"`',
+                'NullableByKey map[string]*ParentNullableByKeyValue `json:"nullableByKey,omitzero"`',
                 'Merged *ParentMerged `json:"merged,omitempty"`',
                 'Open *ParentOpen `json:"open,omitempty"`',
-                'Extras map[string]any `json:"extras,omitempty"`',
-                'Empty map[string]any `json:"empty,omitempty"`',
+                'Extras map[string]any `json:"extras,omitzero"`',
+                'Empty map[string]any `json:"empty,omitzero"`',
                 'Variant *photonapi.Union `json:"variant,omitempty"`',
             ],
         )
@@ -118,7 +118,7 @@ import (
 )
 
 func TestSyntheticRoundTrip(t *testing.T) {
-	const doc = `{"owner":{"name":"n"},"previous":null,"entries":[],"nullableEntries":[null,{"count":1}],"nullableByKey":{"a":null,"b":{"ok":true}}}`
+	const doc = `{"owner":{"name":"n"},"previous":null,"entries":[],"nullableEntries":[null,{"count":1}],"nullableByKey":{"a":null,"b":{"ok":true}},"extras":{}}`
 	var value Parent
 	if err := json.Unmarshal([]byte(doc), &value); err != nil {
 		t.Fatal(err)

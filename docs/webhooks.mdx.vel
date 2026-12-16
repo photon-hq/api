@@ -14,12 +14,13 @@ delivery: retries, ordering, duplicate deliveries, and the dashboard.
 ## Create a destination
 
 A destination is the URL Photon delivers to and the events it receives there.
-Create one with a project API key. The response holds the destination's signing
-secret, `whsec_...`. Photon returns it only in this response, in a repeat of
-the request with the same `Idempotency-Key`, and when you rotate it. Store it
-in your secret manager, for example as `PHOTON_WEBHOOK_SECRET`. It is not an
-API key: it only verifies deliveries.
+Create one with a project API key. The response includes `signingSecret`
+alongside `id` and the other destination fields. Store the `whsec_...` secret
+in your secret manager, for example as `PHOTON_WEBHOOK_SECRET`. It verifies
+deliveries, not API requests. If you repeat the request with the same
+`Idempotency-Key`, `signingSecret` is `null`. If you lost the secret, rotate it.
 
+These examples use the default `enabled` status.
 The Rust example uses the [`tokio`](https://crates.io/crates/tokio),
 [`serde_json`](https://crates.io/crates/serde_json), and
 [`rand`](https://crates.io/crates/rand) crates; add them with
@@ -50,7 +51,7 @@ const created = await photon.projects.createWebhookDestination({
     enabledEvents: ["message.received"],
   },
 });
-console.log(created.destination.destinationId);
+console.log(created.id);
 // created.signingSecret is the destination's whsec_ secret. Store it in your
 // secret manager now, for example as PHOTON_WEBHOOK_SECRET.
 ```
@@ -79,8 +80,8 @@ with Photon(headers={"Authorization": f"Bearer {api_key}"}) as photon:
                 },
             }
         )
-    )
-    print(created.destination.destinationId)
+    ).root
+    print(created.id)
     # created.signingSecret is the destination's whsec_ secret. Store it in your
     # secret manager now, for example as PHOTON_WEBHOOK_SECRET.
 ```
@@ -107,12 +108,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }))?;
     let idempotency_key = format!("{:032x}", rand::random::<u128>());
     let params = CreateWebhookDestinationParams::default().idempotency_key(idempotency_key);
-    let created = client
+    let response = client
         .create_webhook_destination(project_id, Some(params), &body)
         .await
         .map_err(|error| format!("{error:?}"))?
         .into_inner();
-    println!("{}", created.destination.destination_id);
+    let types::CreateWebhookDestinationResponse::EnabledWebhookDestinationWithSecret(created) =
+        response
+    else {
+        return Err("Expected an enabled destination".into());
+    };
+    println!("{}", created.id);
     // created.signing_secret is the destination's whsec_ secret. Store it in
     // your secret manager now, for example as PHOTON_WEBHOOK_SECRET.
     Ok(())
@@ -152,14 +158,21 @@ func main() {
 		log.Fatal(err)
 	}
 	// IdempotencyKey is left empty, so the client generates one.
-	created, err := client.Projects.CreateWebhookDestination(context.Background(), &photonapi.CreateWebhookDestinationParams{
+	response, err := client.Projects.CreateWebhookDestination(context.Background(), &photonapi.CreateWebhookDestinationParams{
 		ProjectID: projectID,
 		Body:      body,
 	})
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(created.Destination.DestinationID)
+	if response.Discriminator("status") != "enabled" {
+		log.Fatal("Expected an enabled destination")
+	}
+	created, err := response.AsEnabledWebhookDestinationWithSecret()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(created.ID)
 	// created.SigningSecret is the destination's whsec_ secret. Store it in your
 	// secret manager now, for example as PHOTON_WEBHOOK_SECRET.
 }
@@ -231,11 +244,11 @@ export const handleDelivery = async (request: Request): Promise<Response> => {
 
   if (!event.unknown && event.type === "message.received" && event.source === "imessage.photon") {
     const { projectId, object } = event.data;
-    const message = await photon.projects.getMessage({ path: { id: projectId, messageId: object.id } });
+    const message = await photon.projects.getMessage({ path: { projectId, messageId: object.id } });
     console.log(`Received a message on ${message?.platform}`);
     try {
       await photon.projects.markSpaceRead({
-        path: { id: projectId, spaceId: object.space.id },
+        path: { projectId, spaceId: object.space.id },
         // One key per event, so a retried delivery repeats this request.
         headers: { idempotencyKey: `read-${event.id}` },
       });
@@ -286,7 +299,9 @@ def handle_delivery(body: bytes, headers: Mapping[str, str]) -> int:
         if not isinstance(received, ReceivedImessageMessage):
             return 204
         message = photon.projects.get_message(
-            GetMessageInput.model_validate({"path": {"id": project_id, "messageId": received.id}})
+            GetMessageInput.model_validate(
+                {"path": {"projectId": project_id, "messageId": received.id}}
+            )
         )
         if message is not None:
             print("Received a message on", message.model_dump(mode="json")["platform"])
@@ -294,7 +309,7 @@ def handle_delivery(body: bytes, headers: Mapping[str, str]) -> int:
             photon.projects.mark_space_read(
                 MarkSpaceReadInput.model_validate(
                     {
-                        "path": {"id": project_id, "spaceId": received.space.id},
+                        "path": {"projectId": project_id, "spaceId": received.space.id},
                         # One key per event, so a retried delivery repeats this request.
                         "headers": {"Idempotency-Key": f"read-{event.id}"},
                     }
@@ -317,8 +332,8 @@ use photon_ai_api::v2026_07_01::event_models::{
 };
 use photon_ai_api::v2026_07_01::types::MarkSpaceReadUnprocessableEntityProblem;
 use photon_ai_api::v2026_07_01::{
-    Client, Event, GetMessageResponse, MarkSpaceReadError, MarkSpaceReadParams,
-    PhotonClientBuilder, parse_webhook,
+    Client, Event, GetMessagePath, GetMessageResponse, MarkSpaceReadError, MarkSpaceReadParams,
+    MarkSpaceReadPath, PhotonClientBuilder, parse_webhook,
 };
 use photon_ai_api::{
     Credential, Error as PhotonError, EventDecodeError, SecretString, WebhookError, WebhookSecret,
@@ -375,7 +390,13 @@ impl Receiver {
         let project_id = &received.data.project_id;
         let response = self
             .client
-            .get_message(project_id.to_owned(), message_id.to_owned(), None)
+            .get_message(
+                GetMessagePath {
+                    project_id: project_id.to_owned(),
+                    message_id: message_id.to_owned(),
+                },
+                None,
+            )
             .await
             .map_err(|error| format!("{error:?}"))?
             .into_inner();
@@ -395,7 +416,13 @@ impl Receiver {
             MarkSpaceReadParams::default().idempotency_key(format!("read-{}", received.id));
         let read = self
             .client
-            .mark_space_read(project_id.to_owned(), space_id.to_owned(), Some(params))
+            .mark_space_read(
+                MarkSpaceReadPath {
+                    project_id: project_id.to_owned(),
+                    space_id: space_id.to_owned(),
+                },
+                Some(params),
+            )
             .await;
         match read {
             Ok(_) => Ok(()),
@@ -481,7 +508,7 @@ func newReceiver() (http.Handler, error) {
 				return
 			}
 			message, err := client.Projects.GetMessage(r.Context(), &photonapi.GetMessageParams{
-				ID:        string(received.Data.ProjectID),
+				ProjectID: string(received.Data.ProjectID),
 				MessageID: string(object.ID),
 			})
 			if err != nil {
@@ -495,8 +522,8 @@ func newReceiver() (http.Handler, error) {
 				return
 			}
 			err = client.Projects.MarkSpaceRead(r.Context(), &photonapi.MarkSpaceReadParams{
-				ID:      string(received.Data.ProjectID),
-				SpaceID: string(space.ID),
+				ProjectID: string(received.Data.ProjectID),
+				SpaceID:   string(space.ID),
 				// One key per event, so a retried delivery repeats this request.
 				IdempotencyKey: "read-" + string(received.ID),
 			})

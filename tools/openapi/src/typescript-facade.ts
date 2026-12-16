@@ -2,7 +2,7 @@ import Handlebars from "handlebars";
 import { makeTree, operationDocumentation, operationMedia, operationSuccessResponses, type ManifestOperation, type RpcManifest, type TreeNode } from "./facade-manifest.js";
 import type { SdkNotice } from "./contract-paths.js";
 import { noticeText } from "./sdk-inventory.js";
-import { isObject, pascalCase } from "./shared.js";
+import { pascalCase } from "./shared.js";
 
 /**
  * The TypeScript facade names each success response's component schema
@@ -233,6 +233,7 @@ export type * from "./generated/types.gen.js";
 export * from "./schemas.js";
 
 ${events ? 'import { API_VERSION } from "./config.generated.js";' : `const API_VERSION = ${JSON.stringify(version)};`}
+export { API_VERSION };
 
 ${documentation}export interface Photon extends Readonly<PhotonNamespaces> {}
 

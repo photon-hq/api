@@ -16,12 +16,12 @@ photon.projects.platforms.listResourceFilteredVerificationCodes(input: ListResou
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.list_resource_filtered_verification_codes(input: ListResourceFilteredVerificationCodesInput, *, options: RequestOptions | None = None,) -> models.FilteredVerificationCodePage
+photon.projects.platforms.list_resource_filtered_verification_codes(input: ListResourceFilteredVerificationCodesInput | ListResourceFilteredVerificationCodesInputTypedDict, *, options: RequestOptions | None = None) -> models.FilteredVerificationCodePage
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_resource_filtered_verification_codes(project_id: String, resource_id: String, params: Option<ListResourceFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodePage>, Error<ListResourceFilteredVerificationCodesError>>
+client.list_resource_filtered_verification_codes(path: ListResourceFilteredVerificationCodesPath, params: Option<ListResourceFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodePage>, Error<ListResourceFilteredVerificationCodesError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,14 +65,20 @@ result = photon.projects.platforms.list_resource_filtered_verification_codes(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{ListResourceFilteredVerificationCodesPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .list_resource_filtered_verification_codes("projectId".to_owned(), "resourceId".to_owned(), None)
+    .list_resource_filtered_verification_codes(
+        ListResourceFilteredVerificationCodesPath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
+        None,
+    )
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();

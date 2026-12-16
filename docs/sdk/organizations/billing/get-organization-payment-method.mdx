@@ -16,7 +16,7 @@ photon.organizations.billing.getOrganizationPaymentMethod(input: GetOrganization
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.billing.get_organization_payment_method(input: GetOrganizationPaymentMethodInput, *, options: RequestOptions | None = None) -> models.OrganizationBillingPaymentMethod
+photon.organizations.billing.get_organization_payment_method(input: GetOrganizationPaymentMethodInput | GetOrganizationPaymentMethodInputTypedDict, *, options: RequestOptions | None = None) -> models.OrganizationBillingPaymentMethod
 ```
 </Tab>
 <Tab title="Rust">
@@ -102,7 +102,8 @@ _ = result
 ```json 200
 {
   "cardOnFile": true,
-  "paymentMethod": null
+  "paymentMethod": null,
+  "sharedPaymentTokenOnFile": true
 }
 ```
 
@@ -131,6 +132,10 @@ True when a card is saved for the organization: its default payment method, or e
 
 <ResponseField name="paymentMethod" type={"BillingPaymentMethod | null"} required>
 Metadata for that card, or null.
+</ResponseField>
+
+<ResponseField name="sharedPaymentTokenOnFile" type={"boolean"} required>
+True when the payer has no card and pays with a shared payment token granted by a connected platform.
 </ResponseField>
 
 **`304`** Not Modified. Sent only when If-None-Match matches the ETag of an earlier 200 response for the same representation; no body. No body.

@@ -16,12 +16,12 @@ photon.projects.platforms.getWhatsappSharedLineAssignment(input: GetWhatsappShar
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.get_whatsapp_shared_line_assignment(input: GetWhatsappSharedLineAssignmentInput, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
+photon.projects.platforms.get_whatsapp_shared_line_assignment(input: GetWhatsappSharedLineAssignmentInput | GetWhatsappSharedLineAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_whatsapp_shared_line_assignment(assignment_id: String, project_id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<GetWhatsappSharedLineAssignmentError>>
+client.get_whatsapp_shared_line_assignment(path: GetWhatsappSharedLineAssignmentPath).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<GetWhatsappSharedLineAssignmentError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -65,14 +65,19 @@ result = photon.projects.platforms.get_whatsapp_shared_line_assignment(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{GetWhatsappSharedLineAssignmentPath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
 let result = client
-    .get_whatsapp_shared_line_assignment("assignmentId".to_owned(), "projectId".to_owned())
+    .get_whatsapp_shared_line_assignment(
+        GetWhatsappSharedLineAssignmentPath {
+            project_id: "projectId".to_owned(),
+            assignment_id: "assignmentId".to_owned(),
+        },
+    )
     .await
     .map_err(|error| format!("{error:?}"))?
     .into_inner();

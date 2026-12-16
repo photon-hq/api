@@ -202,6 +202,21 @@ for a different date. When accepting two destination dates,
 call root `VerifyWebhook` and route its envelope by `APIVersion()` to the
 matching `ParseWebhookEnvelope`. The SDK does not convert the event.
 
+If you run your own authenticated Photon connection, pass the event's JSON
+bytes to `ReadEventEnvelope`, then use the dated parser. The reader doesn't
+verify signatures. For webhooks, use `VerifyWebhook` instead.
+
+```go
+envelope, err := photonapi.ReadEventEnvelope(payload)
+if err != nil {
+    return err
+}
+event, err := dated.ParseWebhookEnvelope(envelope)
+if err != nil {
+    return err
+}
+```
+
 The return interface and concrete event types are in
 `github.com/photon-hq/api/packages/go/v20260701/eventmodels`. Known `data` is decoded into
 generated Go models or returns `*photonapi.EventDecodeError`. `encoding/json`

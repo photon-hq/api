@@ -4,7 +4,7 @@ icon: arrow-down-left
 description: "List attachments: listAttachments in the TypeScript, Python, Rust and Go clients."
 ---
 
-`GET /v1/projects/{id}/attachments`
+`GET /v1/projects/{projectId}/attachments`
 
 Lists the Project's Attachment metadata, with optional time filters. An Attachment can be absent until its upload finishes, which advances its updatedAt; follow changes with updatedSince.
 
@@ -16,12 +16,12 @@ photon.projects.listAttachments(input: ListAttachmentsInput, options?: RequestOp
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.list_attachments(input: ListAttachmentsInput, *, options: RequestOptions | None = None) -> models.AttachmentPage
+photon.projects.list_attachments(input: ListAttachmentsInput | ListAttachmentsInputTypedDict, *, options: RequestOptions | None = None) -> models.AttachmentPage
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.list_attachments(id: String, params: Option<ListAttachmentsParams>).await -> Result<ResponseValue<types::AttachmentPage>, Error<ListAttachmentsError>>
+client.list_attachments(project_id: String, params: Option<ListAttachmentsParams>).await -> Result<ResponseValue<types::AttachmentPage>, Error<ListAttachmentsError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -40,7 +40,7 @@ const photon = new Photon({
 });
 const result = await photon.projects.listAttachments({
   path: {
-    id: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+    projectId: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
   },
 });
 ```
@@ -55,7 +55,7 @@ photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN
 result = photon.projects.list_attachments(
     ListAttachmentsInput.model_validate({
         "path": {
-            "id": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+            "projectId": "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
         },
     })
 )
@@ -88,7 +88,7 @@ import (
 ctx := context.Background()
 client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
 result, err := client.Projects.ListAttachments(ctx, &photonapi.ListAttachmentsParams{
-	ID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
+	ProjectID: "pho_prj_70jqmkvtz0mnhnjnn58nhmn8kw",
 })
 if err != nil {
 	return err
@@ -125,7 +125,7 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
-<ParamField path="id" type={"string"} required>
+<ParamField path="projectId" type={"string"} required>
 ID of the Project that owns the Attachments.
 </ParamField>
 

@@ -16,12 +16,12 @@ photon.projects.platforms.getWhatsappBusinessVerificationCode(input: GetWhatsapp
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.platforms.get_whatsapp_business_verification_code(input: GetWhatsappBusinessVerificationCodeInput, *, options: RequestOptions | None = None,) -> models.GetWhatsappBusinessVerificationCodeResponse
+photon.projects.platforms.get_whatsapp_business_verification_code(input: GetWhatsappBusinessVerificationCodeInput | GetWhatsappBusinessVerificationCodeInputTypedDict, *, options: RequestOptions | None = None) -> models.GetWhatsappBusinessVerificationCodeResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.get_whatsapp_business_verification_code(project_id: String, resource_id: String, received_after: DateTime).await -> Result<ResponseValue<types::GetWhatsappBusinessVerificationCodeResponse>, Error<GetWhatsappBusinessVerificationCodeError>>
+client.get_whatsapp_business_verification_code(path: GetWhatsappBusinessVerificationCodePath, received_after: DateTime).await -> Result<ResponseValue<types::GetWhatsappBusinessVerificationCodeResponse>, Error<GetWhatsappBusinessVerificationCodeError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -71,7 +71,7 @@ result = photon.projects.platforms.get_whatsapp_business_verification_code(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{GetWhatsappBusinessVerificationCodePath, PhotonClientBuilder};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -79,8 +79,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .get_whatsapp_business_verification_code(
-        "projectId".to_owned(),
-        "resourceId".to_owned(),
+        GetWhatsappBusinessVerificationCodePath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
         serde_json::from_value(serde_json::json!("2026-01-01T00:00:00Z"))?,
     )
     .await

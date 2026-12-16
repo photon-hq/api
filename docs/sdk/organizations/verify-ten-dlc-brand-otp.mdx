@@ -16,12 +16,12 @@ photon.organizations.verifyTenDlcBrandOtp(input: VerifyTenDlcBrandOtpInput, opti
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
+photon.organizations.verify_ten_dlc_brand_otp(input: VerifyTenDlcBrandOtpInput | VerifyTenDlcBrandOtpInputTypedDict, *, options: RequestOptions | None = None) -> models.TenDlcBrandOtp
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.verify_ten_dlc_brand_otp(brand_id: String, organization_id: String, params: Option<VerifyTenDlcBrandOtpParams>, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<VerifyTenDlcBrandOtpError>>
+client.verify_ten_dlc_brand_otp(path: VerifyTenDlcBrandOtpPath, params: Option<VerifyTenDlcBrandOtpParams>, body: &types::VerifyTenDlcBrandOtpRequest).await -> Result<ResponseValue<types::TenDlcBrandOtp>, Error<VerifyTenDlcBrandOtpError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -71,7 +71,7 @@ result = photon.organizations.verify_ten_dlc_brand_otp(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, VerifyTenDlcBrandOtpPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -79,8 +79,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .verify_ten_dlc_brand_otp(
-        "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
-        "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+        VerifyTenDlcBrandOtpPath {
+            organization_id: "pho_org_9agu0zz0aa009z030zm05f1a00".to_owned(),
+            brand_id: "pho_brd_2za900adtv99n9p9z9u9z00i1z".to_owned(),
+        },
         None,
         &serde_json::from_value(serde_json::json!({
             "otpPin": "otpPin",

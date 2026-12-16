@@ -16,12 +16,12 @@ photon.organizations.updateServiceIdentity(input: UpdateServiceIdentityInput, op
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.organizations.update_service_identity(input: UpdateServiceIdentityInput, *, options: RequestOptions | None = None) -> models.UpdateServiceIdentityResponse
+photon.organizations.update_service_identity(input: UpdateServiceIdentityInput | UpdateServiceIdentityInputTypedDict, *, options: RequestOptions | None = None) -> models.UpdateServiceIdentityResponse
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.update_service_identity(organization_id: String, service_identity_id: String, body: &types::UpdateServiceIdentityRequest).await -> Result<ResponseValue<types::UpdateServiceIdentityResponse>, Error<UpdateServiceIdentityError>>
+client.update_service_identity(path: UpdateServiceIdentityPath, body: &types::UpdateServiceIdentityRequest).await -> Result<ResponseValue<types::UpdateServiceIdentityResponse>, Error<UpdateServiceIdentityError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -71,7 +71,7 @@ result = photon.organizations.update_service_identity(
 
 ```rust Rust
 use photon_ai_api::{Credential, SecretString};
-use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, UpdateServiceIdentityPath};
 
 let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
@@ -79,8 +79,10 @@ let client = PhotonClientBuilder::new()
     .build()?;
 let result = client
     .update_service_identity(
-        "organizationId".to_owned(),
-        "serviceIdentityId".to_owned(),
+        UpdateServiceIdentityPath {
+            organization_id: "organizationId".to_owned(),
+            service_identity_id: "serviceIdentityId".to_owned(),
+        },
         &serde_json::from_value(serde_json::json!({
             "expectedVersion": "1499",
         }))?,

@@ -16,7 +16,7 @@ The generator has no option for either rule, so `install` wraps its collapse
 pass. With generator 0.76.2 this module also replaced the pass's reference
 index, which rebuilt itself after every replacement (the internal lane took
 41 s instead of 8 s). Generator 0.86.0 generates it in 5 s without the
-replacement, so the replacement is gone (ENG-2979).
+replacement, so the replacement is gone.
 """
 
 from importlib.metadata import version

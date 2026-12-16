@@ -112,6 +112,27 @@ photon.projects.platforms.getEmailDeliveryMetrics(input: GetEmailDeliveryMetrics
 ```
 `GET /v1/projects/{projectId}/platforms/email/metrics`
 
+**[Get email Inbox](/api-client/sdk/projects/platforms/get-email-inbox)**
+
+```typescript TypeScript
+photon.projects.platforms.getEmailInbox(input: GetEmailInboxInput, options?: RequestOptions): Promise<GetEmailInboxOutput>
+```
+`GET /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}`
+
+**[Get email Inbox operation](/api-client/sdk/projects/platforms/get-email-inbox-operation)**
+
+```typescript TypeScript
+photon.projects.platforms.getEmailInboxOperation(input: GetEmailInboxOperationInput, options?: RequestOptions): Promise<GetEmailInboxOperationOutput>
+```
+`GET /v1/projects/{projectId}/platforms/email/operations/{operationId}`
+
+**[Get email reputation](/api-client/sdk/projects/platforms/get-email-reputation)**
+
+```typescript TypeScript
+photon.projects.platforms.getEmailReputation(input: GetEmailReputationInput, options?: RequestOptions): Promise<GetEmailReputationOutput>
+```
+`GET /v1/projects/{projectId}/platforms/email/reputation`
+
 **[Get email sending policies](/api-client/sdk/projects/platforms/get-email-sending-policies)**
 
 ```typescript TypeScript
@@ -139,6 +160,13 @@ photon.projects.platforms.getImessageProfileSharing(input: GetImessageProfileSha
 photon.projects.platforms.getOperation(input: GetOperationInput, options?: RequestOptions): Promise<GetOperationOutput>
 ```
 `GET /v1/projects/{projectId}/platforms/operations/{operationId}`
+
+**[Get project Email platform](/api-client/sdk/projects/platforms/get-project-email-platform)**
+
+```typescript TypeScript
+photon.projects.platforms.getProjectEmailPlatform(input: GetProjectEmailPlatformInput, options?: RequestOptions): Promise<GetProjectEmailPlatformOutput>
+```
+`GET /v1/projects/{projectId}/platforms/email`
 
 **[Get project WhatsApp platform](/api-client/sdk/projects/platforms/get-project-whatsapp-platform)**
 
@@ -231,6 +259,20 @@ photon.projects.platforms.connectTelegramBot(input: ConnectTelegramBotInput, opt
 ```
 `POST /v1/projects/{projectId}/platforms/telegram/bots`
 
+**[Create default Voice profile](/api-client/sdk/projects/platforms/create-default-voice-profile)**
+
+```typescript TypeScript
+photon.projects.platforms.createDefaultVoiceProfile(input: CreateDefaultVoiceProfileInput, options?: RequestOptions): Promise<CreateDefaultVoiceProfileOutput>
+```
+`POST /v1/projects/{projectId}/platforms/voice/profiles/default`
+
+**[Create email Inbox](/api-client/sdk/projects/platforms/create-email-inbox)**
+
+```typescript TypeScript
+photon.projects.platforms.createEmailInbox(input: CreateEmailInboxInput, options?: RequestOptions): Promise<CreateEmailInboxOutput>
+```
+`POST /v1/projects/{projectId}/platforms/email/inboxes`
+
 **[Create Voice profile](/api-client/sdk/projects/platforms/create-voice-profile)**
 
 ```typescript TypeScript
@@ -294,20 +336,6 @@ photon.projects.platforms.assignVoiceLineProfile(input: AssignVoiceLineProfileIn
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
-**[Create default Voice profile](/api-client/sdk/projects/platforms/create-default-voice-profile)**
-
-```typescript TypeScript
-photon.projects.platforms.createDefaultVoiceProfile(input: CreateDefaultVoiceProfileInput, options?: RequestOptions): Promise<CreateDefaultVoiceProfileOutput>
-```
-`PUT /v1/projects/{projectId}/platforms/voice/profiles/default`
-
-**[Replace Voice inbound configuration](/api-client/sdk/projects/platforms/replace-voice-profile-inbound)**
-
-```typescript TypeScript
-photon.projects.platforms.replaceVoiceProfileInbound(input: ReplaceVoiceProfileInboundInput, options?: RequestOptions): Promise<ReplaceVoiceProfileInboundOutput>
-```
-`PUT /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
-
 **[Set iMessage profile sharing](/api-client/sdk/projects/platforms/set-imessage-profile-sharing)**
 
 ```typescript TypeScript
@@ -342,6 +370,13 @@ photon.projects.platforms.updateVoiceProfileInbound(input: UpdateVoiceProfileInb
 photon.projects.platforms.updateVoiceProfileOutboundAuthentication(input: UpdateVoiceProfileOutboundAuthenticationInput, options?: RequestOptions): Promise<UpdateVoiceProfileOutboundAuthenticationOutput>
 ```
 `PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
+
+**[Delete email Inbox](/api-client/sdk/projects/platforms/delete-email-inbox)**
+
+```typescript TypeScript
+photon.projects.platforms.deleteEmailInbox(input: DeleteEmailInboxInput, options?: RequestOptions): Promise<DeleteEmailInboxOutput>
+```
+`DELETE /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}`
 
 **[Delete Voice profile](/api-client/sdk/projects/platforms/delete-voice-profile)**
 
@@ -418,406 +453,441 @@ photon.projects.platforms.unassignVoiceLineProfile(input: UnassignVoiceLineProfi
 **[List email recommendations](/api-client/sdk/projects/platforms/list-email-recommendations)**
 
 ```python Python
-photon.projects.platforms.list_email_recommendations(input: ListEmailRecommendationsInput, *, options: RequestOptions | None = None) -> models.EmailRecommendations
+photon.projects.platforms.list_email_recommendations(input: ListEmailRecommendationsInput | ListEmailRecommendationsInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailRecommendations
 ```
 `GET /v1/projects/{projectId}/platforms/email/recommendations`
 
 **[List filtered verification codes](/api-client/sdk/projects/platforms/list-filtered-verification-codes)**
 
 ```python Python
-photon.projects.platforms.list_filtered_verification_codes(input: ListFilteredVerificationCodesInput, *, options: RequestOptions | None = None) -> models.FilteredVerificationCodePage
+photon.projects.platforms.list_filtered_verification_codes(input: ListFilteredVerificationCodesInput | ListFilteredVerificationCodesInputTypedDict, *, options: RequestOptions | None = None) -> models.FilteredVerificationCodePage
 ```
 `GET /v1/projects/{projectId}/platforms/filtered-otp`
 
 **[List number area codes](/api-client/sdk/projects/platforms/list-number-area-codes)**
 
 ```python Python
-photon.projects.platforms.list_number_area_codes(input: ListNumberAreaCodesInput, *, options: RequestOptions | None = None) -> models.ListNumberAreaCodesResponse
+photon.projects.platforms.list_number_area_codes(input: ListNumberAreaCodesInput | ListNumberAreaCodesInputTypedDict, *, options: RequestOptions | None = None) -> models.ListNumberAreaCodesResponse
 ```
 `GET /v1/projects/{projectId}/platforms/sms/numbers/area-codes`
 
 **[List number countries](/api-client/sdk/projects/platforms/list-number-countries)**
 
 ```python Python
-photon.projects.platforms.list_number_countries(input: ListNumberCountriesInput, *, options: RequestOptions | None = None) -> models.ListNumberCountriesResponse
+photon.projects.platforms.list_number_countries(input: ListNumberCountriesInput | ListNumberCountriesInputTypedDict, *, options: RequestOptions | None = None) -> models.ListNumberCountriesResponse
 ```
 `GET /v1/projects/{projectId}/platforms/sms/numbers/countries`
 
 **[List operations](/api-client/sdk/projects/platforms/list-operations)**
 
 ```python Python
-photon.projects.platforms.list_operations(input: ListOperationsInput, *, options: RequestOptions | None = None) -> models.OperationPage
+photon.projects.platforms.list_operations(input: ListOperationsInput | ListOperationsInputTypedDict, *, options: RequestOptions | None = None) -> models.OperationPage
 ```
 `GET /v1/projects/{projectId}/platforms/operations`
 
 **[List project platforms](/api-client/sdk/projects/platforms/list-project-platforms)**
 
 ```python Python
-photon.projects.platforms.list_project_platforms(input: ListProjectPlatformsInput, *, options: RequestOptions | None = None) -> models.ListProjectPlatformsResponse
+photon.projects.platforms.list_project_platforms(input: ListProjectPlatformsInput | ListProjectPlatformsInputTypedDict, *, options: RequestOptions | None = None) -> models.ListProjectPlatformsResponse
 ```
 `GET /v1/projects/{projectId}/platforms`
 
 **[List a line's filtered verification codes](/api-client/sdk/projects/platforms/list-resource-filtered-verification-codes)**
 
 ```python Python
-photon.projects.platforms.list_resource_filtered_verification_codes(input: ListResourceFilteredVerificationCodesInput, *, options: RequestOptions | None = None,) -> models.FilteredVerificationCodePage
+photon.projects.platforms.list_resource_filtered_verification_codes(input: ListResourceFilteredVerificationCodesInput | ListResourceFilteredVerificationCodesInputTypedDict, *, options: RequestOptions | None = None) -> models.FilteredVerificationCodePage
 ```
 `GET /v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp`
 
 **[List resources](/api-client/sdk/projects/platforms/list-resources)**
 
 ```python Python
-photon.projects.platforms.list_resources(input: ListResourcesInput, *, options: RequestOptions | None = None) -> models.ResourcePage
+photon.projects.platforms.list_resources(input: ListResourcesInput | ListResourcesInputTypedDict, *, options: RequestOptions | None = None) -> models.ResourcePage
 ```
 `GET /v1/projects/{projectId}/platforms/resources`
 
 **[List Voice profiles](/api-client/sdk/projects/platforms/list-voice-profiles)**
 
 ```python Python
-photon.projects.platforms.list_voice_profiles(input: ListVoiceProfilesInput, *, options: RequestOptions | None = None) -> models.VoiceProfilePage
+photon.projects.platforms.list_voice_profiles(input: ListVoiceProfilesInput | ListVoiceProfilesInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfilePage
 ```
 `GET /v1/projects/{projectId}/platforms/voice/profiles`
 
 **[List WhatsApp account phone numbers](/api-client/sdk/projects/platforms/list-whatsapp-account-phone-numbers)**
 
 ```python Python
-photon.projects.platforms.list_whatsapp_account_phone_numbers(input: ListWhatsappAccountPhoneNumbersInput, *, options: RequestOptions | None = None) -> models.ListWhatsappAccountPhoneNumbersResponse
+photon.projects.platforms.list_whatsapp_account_phone_numbers(input: ListWhatsappAccountPhoneNumbersInput | ListWhatsappAccountPhoneNumbersInputTypedDict, *, options: RequestOptions | None = None) -> models.ListWhatsappAccountPhoneNumbersResponse
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp-business/account/phone-numbers`
 
 **[List WhatsApp shared line assignments](/api-client/sdk/projects/platforms/list-whatsapp-shared-line-assignments)**
 
 ```python Python
-photon.projects.platforms.list_whatsapp_shared_line_assignments(input: ListWhatsappSharedLineAssignmentsInput, *, options: RequestOptions | None = None,) -> models.SharedLineAssignmentPage
+photon.projects.platforms.list_whatsapp_shared_line_assignments(input: ListWhatsappSharedLineAssignmentsInput | ListWhatsappSharedLineAssignmentsInputTypedDict, *, options: RequestOptions | None = None) -> models.SharedLineAssignmentPage
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp/assignments`
 
 **[Count filtered verification codes](/api-client/sdk/projects/platforms/count-filtered-verification-codes)**
 
 ```python Python
-photon.projects.platforms.count_filtered_verification_codes(input: CountFilteredVerificationCodesInput, *, options: RequestOptions | None = None) -> models.FilteredVerificationCodeCount
+photon.projects.platforms.count_filtered_verification_codes(input: CountFilteredVerificationCodesInput | CountFilteredVerificationCodesInputTypedDict, *, options: RequestOptions | None = None) -> models.FilteredVerificationCodeCount
 ```
 `GET /v1/projects/{projectId}/platforms/filtered-otp/count`
 
 **[Count a line's filtered verification codes](/api-client/sdk/projects/platforms/count-resource-filtered-verification-codes)**
 
 ```python Python
-photon.projects.platforms.count_resource_filtered_verification_codes(input: CountResourceFilteredVerificationCodesInput, *, options: RequestOptions | None = None,) -> models.FilteredVerificationCodeCount
+photon.projects.platforms.count_resource_filtered_verification_codes(input: CountResourceFilteredVerificationCodesInput | CountResourceFilteredVerificationCodesInputTypedDict, *, options: RequestOptions | None = None) -> models.FilteredVerificationCodeCount
 ```
 `GET /v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp/count`
 
 **[Get default Voice profile](/api-client/sdk/projects/platforms/get-default-voice-profile)**
 
 ```python Python
-photon.projects.platforms.get_default_voice_profile(input: GetDefaultVoiceProfileInput, *, options: RequestOptions | None = None) -> models.VoiceProfile
+photon.projects.platforms.get_default_voice_profile(input: GetDefaultVoiceProfileInput | GetDefaultVoiceProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfile
 ```
 `GET /v1/projects/{projectId}/platforms/voice/profiles/default`
 
 **[Get email delivery metrics](/api-client/sdk/projects/platforms/get-email-delivery-metrics)**
 
 ```python Python
-photon.projects.platforms.get_email_delivery_metrics(input: GetEmailDeliveryMetricsInput, *, options: RequestOptions | None = None) -> models.EmailDeliveryMetrics
+photon.projects.platforms.get_email_delivery_metrics(input: GetEmailDeliveryMetricsInput | GetEmailDeliveryMetricsInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailDeliveryMetrics
 ```
 `GET /v1/projects/{projectId}/platforms/email/metrics`
+
+**[Get email Inbox](/api-client/sdk/projects/platforms/get-email-inbox)**
+
+```python Python
+photon.projects.platforms.get_email_inbox(input: GetEmailInboxInput | GetEmailInboxInputTypedDict, *, options: RequestOptions | None = None) -> models.Resource
+```
+`GET /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}`
+
+**[Get email Inbox operation](/api-client/sdk/projects/platforms/get-email-inbox-operation)**
+
+```python Python
+photon.projects.platforms.get_email_inbox_operation(input: GetEmailInboxOperationInput | GetEmailInboxOperationInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailInboxOperation
+```
+`GET /v1/projects/{projectId}/platforms/email/operations/{operationId}`
+
+**[Get email reputation](/api-client/sdk/projects/platforms/get-email-reputation)**
+
+```python Python
+photon.projects.platforms.get_email_reputation(input: GetEmailReputationInput | GetEmailReputationInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailReputation
+```
+`GET /v1/projects/{projectId}/platforms/email/reputation`
 
 **[Get email sending policies](/api-client/sdk/projects/platforms/get-email-sending-policies)**
 
 ```python Python
-photon.projects.platforms.get_email_sending_policies(input: GetEmailSendingPoliciesInput, *, options: RequestOptions | None = None) -> models.EmailSendingPolicies
+photon.projects.platforms.get_email_sending_policies(input: GetEmailSendingPoliciesInput | GetEmailSendingPoliciesInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailSendingPolicies
 ```
 `GET /v1/projects/{projectId}/platforms/email/sending-policy`
 
 **[Get project iMessage platform](/api-client/sdk/projects/platforms/get-imessage)**
 
 ```python Python
-photon.projects.platforms.get_imessage(input: GetProjectImessagePlatformInput, *, options: RequestOptions | None = None) -> models.ProjectPlatformSettings
+photon.projects.platforms.get_imessage(input: GetProjectImessagePlatformInput | GetProjectImessagePlatformInputTypedDict, *, options: RequestOptions | None = None) -> models.ProjectPlatformSettings
 ```
 `GET /v1/projects/{projectId}/platforms/imessage`
 
 **[Get iMessage profile sharing](/api-client/sdk/projects/platforms/get-imessage-profile-sharing)**
 
 ```python Python
-photon.projects.platforms.get_imessage_profile_sharing(input: GetImessageProfileSharingInput, *, options: RequestOptions | None = None) -> models.ImessageProfileSharing
+photon.projects.platforms.get_imessage_profile_sharing(input: GetImessageProfileSharingInput | GetImessageProfileSharingInputTypedDict, *, options: RequestOptions | None = None) -> models.ImessageProfileSharing
 ```
 `GET /v1/projects/{projectId}/platforms/imessage/profile-sharing`
 
 **[Get operation](/api-client/sdk/projects/platforms/get-operation)**
 
 ```python Python
-photon.projects.platforms.get_operation(input: GetOperationInput, *, options: RequestOptions | None = None) -> models.GetOperationResponse
+photon.projects.platforms.get_operation(input: GetOperationInput | GetOperationInputTypedDict, *, options: RequestOptions | None = None) -> models.GetOperationResponse
 ```
 `GET /v1/projects/{projectId}/platforms/operations/{operationId}`
+
+**[Get project Email platform](/api-client/sdk/projects/platforms/get-project-email-platform)**
+
+```python Python
+photon.projects.platforms.get_project_email_platform(input: GetProjectEmailPlatformInput | GetProjectEmailPlatformInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailPlatform
+```
+`GET /v1/projects/{projectId}/platforms/email`
 
 **[Get project WhatsApp platform](/api-client/sdk/projects/platforms/get-project-whatsapp-platform)**
 
 ```python Python
-photon.projects.platforms.get_project_whatsapp_platform(input: GetProjectWhatsappPlatformInput, *, options: RequestOptions | None = None) -> models.ProjectPlatformSettings
+photon.projects.platforms.get_project_whatsapp_platform(input: GetProjectWhatsappPlatformInput | GetProjectWhatsappPlatformInputTypedDict, *, options: RequestOptions | None = None) -> models.ProjectPlatformSettings
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp`
 
 **[Get resource](/api-client/sdk/projects/platforms/get-resource)**
 
 ```python Python
-photon.projects.platforms.get_resource(input: GetResourceInput, *, options: RequestOptions | None = None) -> models.Resource
+photon.projects.platforms.get_resource(input: GetResourceInput | GetResourceInputTypedDict, *, options: RequestOptions | None = None) -> models.Resource
 ```
 `GET /v1/projects/{projectId}/platforms/resources/{resourceId}`
 
 **[Get SMS line campaign assignment](/api-client/sdk/projects/platforms/get-sms-line-campaign-assignment)**
 
 ```python Python
-photon.projects.platforms.get_sms_line_campaign_assignment(input: GetSmsLineCampaignAssignmentInput, *, options: RequestOptions | None = None) -> models.GetSmsLineCampaignAssignmentResponse
+photon.projects.platforms.get_sms_line_campaign_assignment(input: GetSmsLineCampaignAssignmentInput | GetSmsLineCampaignAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.GetSmsLineCampaignAssignmentResponse
 ```
 `GET /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
 **[Get Voice line profile assignment](/api-client/sdk/projects/platforms/get-voice-line-profile-assignment)**
 
 ```python Python
-photon.projects.platforms.get_voice_line_profile_assignment(input: GetVoiceLineProfileAssignmentInput, *, options: RequestOptions | None = None) -> models.VoiceLineProfileAssignment
+photon.projects.platforms.get_voice_line_profile_assignment(input: GetVoiceLineProfileAssignmentInput | GetVoiceLineProfileAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceLineProfileAssignment
 ```
 `GET /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
 **[Get Voice profile](/api-client/sdk/projects/platforms/get-voice-profile)**
 
 ```python Python
-photon.projects.platforms.get_voice_profile(input: GetVoiceProfileInput, *, options: RequestOptions | None = None) -> models.VoiceProfile
+photon.projects.platforms.get_voice_profile(input: GetVoiceProfileInput | GetVoiceProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfile
 ```
 `GET /v1/projects/{projectId}/platforms/voice/profiles/{profileId}`
 
 **[Get WhatsApp Business account](/api-client/sdk/projects/platforms/get-whatsapp-business-account)**
 
 ```python Python
-photon.projects.platforms.get_whatsapp_business_account(input: GetWhatsappBusinessAccountInput, *, options: RequestOptions | None = None) -> models.WhatsappBusinessAccount
+photon.projects.platforms.get_whatsapp_business_account(input: GetWhatsappBusinessAccountInput | GetWhatsappBusinessAccountInputTypedDict, *, options: RequestOptions | None = None) -> models.WhatsappBusinessAccount
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp-business/account`
 
 **[Get WhatsApp Business verification code](/api-client/sdk/projects/platforms/get-whatsapp-business-verification-code)**
 
 ```python Python
-photon.projects.platforms.get_whatsapp_business_verification_code(input: GetWhatsappBusinessVerificationCodeInput, *, options: RequestOptions | None = None,) -> models.GetWhatsappBusinessVerificationCodeResponse
+photon.projects.platforms.get_whatsapp_business_verification_code(input: GetWhatsappBusinessVerificationCodeInput | GetWhatsappBusinessVerificationCodeInputTypedDict, *, options: RequestOptions | None = None) -> models.GetWhatsappBusinessVerificationCodeResponse
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code`
 
 **[Get WhatsApp shared line assignment](/api-client/sdk/projects/platforms/get-whatsapp-shared-line-assignment)**
 
 ```python Python
-photon.projects.platforms.get_whatsapp_shared_line_assignment(input: GetWhatsappSharedLineAssignmentInput, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
+photon.projects.platforms.get_whatsapp_shared_line_assignment(input: GetWhatsappSharedLineAssignmentInput | GetWhatsappSharedLineAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}`
 
 **[Batch update Voice line assignments](/api-client/sdk/projects/platforms/batch-update-voice-line-profile-assignments)**
 
 ```python Python
-photon.projects.platforms.batch_update_voice_line_profile_assignments(input: BatchUpdateVoiceLineProfileAssignmentsInput, *, options: RequestOptions | None = None,) -> models.BatchUpdateVoiceLineProfileAssignmentsResponse
+photon.projects.platforms.batch_update_voice_line_profile_assignments(input: BatchUpdateVoiceLineProfileAssignmentsInput | BatchUpdateVoiceLineProfileAssignmentsInputTypedDict, *, options: RequestOptions | None = None) -> models.BatchUpdateVoiceLineProfileAssignmentsResponse
 ```
 `POST /v1/projects/{projectId}/platforms/voice/lines/profile-assignments/batch`
 
 **[Cancel operation](/api-client/sdk/projects/platforms/cancel-operation)**
 
 ```python Python
-photon.projects.platforms.cancel_operation(input: CancelOperationInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.cancel_operation(input: CancelOperationInput | CancelOperationInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `POST /v1/projects/{projectId}/platforms/operations/{operationId}/cancel`
 
 **[Configure Voice outbound credential](/api-client/sdk/projects/platforms/configure-voice-profile-outbound)**
 
 ```python Python
-photon.projects.platforms.configure_voice_profile_outbound(input: ConfigureVoiceProfileOutboundInput, *, options: RequestOptions | None = None) -> models.ConfigureVoiceProfileOutboundResponse
+photon.projects.platforms.configure_voice_profile_outbound(input: ConfigureVoiceProfileOutboundInput | ConfigureVoiceProfileOutboundInputTypedDict, *, options: RequestOptions | None = None) -> models.ConfigureVoiceProfileOutboundResponse
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
 
 **[Connect email domain](/api-client/sdk/projects/platforms/connect-email-domain)**
 
 ```python Python
-photon.projects.platforms.connect_email_domain(input: ConnectEmailDomainInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.connect_email_domain(input: ConnectEmailDomainInput | ConnectEmailDomainInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `POST /v1/projects/{projectId}/platforms/email/domains`
 
 **[Connect Telegram bot](/api-client/sdk/projects/platforms/connect-telegram-bot)**
 
 ```python Python
-photon.projects.platforms.connect_telegram_bot(input: ConnectTelegramBotInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.connect_telegram_bot(input: ConnectTelegramBotInput | ConnectTelegramBotInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `POST /v1/projects/{projectId}/platforms/telegram/bots`
+
+**[Create default Voice profile](/api-client/sdk/projects/platforms/create-default-voice-profile)**
+
+```python Python
+photon.projects.platforms.create_default_voice_profile(input: CreateDefaultVoiceProfileInput | CreateDefaultVoiceProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfile
+```
+`POST /v1/projects/{projectId}/platforms/voice/profiles/default`
+
+**[Create email Inbox](/api-client/sdk/projects/platforms/create-email-inbox)**
+
+```python Python
+photon.projects.platforms.create_email_inbox(input: CreateEmailInboxInput | CreateEmailInboxInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailInboxOperation
+```
+`POST /v1/projects/{projectId}/platforms/email/inboxes`
 
 **[Create Voice profile](/api-client/sdk/projects/platforms/create-voice-profile)**
 
 ```python Python
-photon.projects.platforms.create_voice_profile(input: CreateVoiceProfileInput, *, options: RequestOptions | None = None) -> models.VoiceProfile
+photon.projects.platforms.create_voice_profile(input: CreateVoiceProfileInput | CreateVoiceProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfile
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles`
 
 **[Create WhatsApp shared line assignment](/api-client/sdk/projects/platforms/create-whatsapp-shared-line-assignment)**
 
 ```python Python
-photon.projects.platforms.create_whatsapp_shared_line_assignment(input: CreateWhatsappSharedLineAssignmentInput, *, options: RequestOptions | None = None,) -> models.SharedLineAssignment
+photon.projects.platforms.create_whatsapp_shared_line_assignment(input: CreateWhatsappSharedLineAssignmentInput | CreateWhatsappSharedLineAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
 `POST /v1/projects/{projectId}/platforms/whatsapp/assignments`
 
 **[Create WhatsApp VoIP sender](/api-client/sdk/projects/platforms/create-whatsapp-voip-sender)**
 
 ```python Python
-photon.projects.platforms.create_whatsapp_voip_sender(input: CreateWhatsappVoipSenderInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.create_whatsapp_voip_sender(input: CreateWhatsappVoipSenderInput | CreateWhatsappVoipSenderInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `POST /v1/projects/{projectId}/platforms/whatsapp-business/account/senders`
 
 **[Provision dedicated iMessage line](/api-client/sdk/projects/platforms/provision-imessage-dedicated-line)**
 
 ```python Python
-photon.projects.platforms.provision_imessage_dedicated_line(input: ProvisionImessageDedicatedLineInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.provision_imessage_dedicated_line(input: ProvisionImessageDedicatedLineInput | ProvisionImessageDedicatedLineInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `POST /v1/projects/{projectId}/platforms/imessage/dedicated`
 
 **[Provision dedicated WhatsApp line](/api-client/sdk/projects/platforms/provision-whatsapp-dedicated-line)**
 
 ```python Python
-photon.projects.platforms.provision_whatsapp_dedicated_line(input: ProvisionWhatsappDedicatedLineInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.provision_whatsapp_dedicated_line(input: ProvisionWhatsappDedicatedLineInput | ProvisionWhatsappDedicatedLineInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `POST /v1/projects/{projectId}/platforms/whatsapp/dedicated`
 
 **[Purchase SMS number](/api-client/sdk/projects/platforms/purchase-sms-number)**
 
 ```python Python
-photon.projects.platforms.purchase_sms_number(input: PurchaseSmsNumberInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.purchase_sms_number(input: PurchaseSmsNumberInput | PurchaseSmsNumberInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `POST /v1/projects/{projectId}/platforms/sms/numbers`
 
 **[Rotate Voice outbound credential](/api-client/sdk/projects/platforms/rotate-voice-profile-outbound-credential)**
 
 ```python Python
-photon.projects.platforms.rotate_voice_profile_outbound_credential(input: RotateVoiceProfileOutboundCredentialInput, *, options: RequestOptions | None = None,) -> models.RotateVoiceProfileOutboundCredentialResponse
+photon.projects.platforms.rotate_voice_profile_outbound_credential(input: RotateVoiceProfileOutboundCredentialInput | RotateVoiceProfileOutboundCredentialInputTypedDict, *, options: RequestOptions | None = None) -> models.RotateVoiceProfileOutboundCredentialResponse
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate`
 
 **[Assign or replace SMS line campaign](/api-client/sdk/projects/platforms/assign-sms-line-campaign)**
 
 ```python Python
-photon.projects.platforms.assign_sms_line_campaign(input: AssignSmsLineCampaignInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.assign_sms_line_campaign(input: AssignSmsLineCampaignInput | AssignSmsLineCampaignInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `PUT /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
 **[Assign Voice line profile](/api-client/sdk/projects/platforms/assign-voice-line-profile)**
 
 ```python Python
-photon.projects.platforms.assign_voice_line_profile(input: AssignVoiceLineProfileInput, *, options: RequestOptions | None = None) -> models.VoiceLineProfileAssignment
+photon.projects.platforms.assign_voice_line_profile(input: AssignVoiceLineProfileInput | AssignVoiceLineProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceLineProfileAssignment
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
-
-**[Create default Voice profile](/api-client/sdk/projects/platforms/create-default-voice-profile)**
-
-```python Python
-photon.projects.platforms.create_default_voice_profile(input: CreateDefaultVoiceProfileInput, *, options: RequestOptions | None = None) -> models.VoiceProfile
-```
-`PUT /v1/projects/{projectId}/platforms/voice/profiles/default`
-
-**[Replace Voice inbound configuration](/api-client/sdk/projects/platforms/replace-voice-profile-inbound)**
-
-```python Python
-photon.projects.platforms.replace_voice_profile_inbound(input: ReplaceVoiceProfileInboundInput, *, options: RequestOptions | None = None) -> models.VoiceProfileInboundConfiguration
-```
-`PUT /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
 
 **[Set iMessage profile sharing](/api-client/sdk/projects/platforms/set-imessage-profile-sharing)**
 
 ```python Python
-photon.projects.platforms.set_imessage_profile_sharing(input: SetImessageProfileSharingInput, *, options: RequestOptions | None = None) -> models.ImessageProfileSharing
+photon.projects.platforms.set_imessage_profile_sharing(input: SetImessageProfileSharingInput | SetImessageProfileSharingInputTypedDict, *, options: RequestOptions | None = None) -> models.ImessageProfileSharing
 ```
 `PUT /v1/projects/{projectId}/platforms/imessage/profile-sharing`
 
 **[Update default Voice profile](/api-client/sdk/projects/platforms/update-default-voice-profile)**
 
 ```python Python
-photon.projects.platforms.update_default_voice_profile(input: UpdateDefaultVoiceProfileInput, *, options: RequestOptions | None = None) -> models.VoiceProfile
+photon.projects.platforms.update_default_voice_profile(input: UpdateDefaultVoiceProfileInput | UpdateDefaultVoiceProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfile
 ```
 `PATCH /v1/projects/{projectId}/platforms/voice/profiles/default`
 
 **[Update Voice profile](/api-client/sdk/projects/platforms/update-voice-profile)**
 
 ```python Python
-photon.projects.platforms.update_voice_profile(input: UpdateVoiceProfileInput, *, options: RequestOptions | None = None) -> models.VoiceProfile
+photon.projects.platforms.update_voice_profile(input: UpdateVoiceProfileInput | UpdateVoiceProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfile
 ```
 `PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}`
 
 **[Update Voice inbound configuration](/api-client/sdk/projects/platforms/update-voice-profile-inbound)**
 
 ```python Python
-photon.projects.platforms.update_voice_profile_inbound(input: UpdateVoiceProfileInboundInput, *, options: RequestOptions | None = None) -> models.VoiceProfileInboundConfiguration
+photon.projects.platforms.update_voice_profile_inbound(input: UpdateVoiceProfileInboundInput | UpdateVoiceProfileInboundInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfileInboundConfiguration
 ```
 `PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
 
 **[Update Voice outbound authentication](/api-client/sdk/projects/platforms/update-voice-profile-outbound-authentication)**
 
 ```python Python
-photon.projects.platforms.update_voice_profile_outbound_authentication(input: UpdateVoiceProfileOutboundAuthenticationInput, *, options: RequestOptions | None = None,) -> models.UpdateVoiceProfileOutboundAuthenticationResponse
+photon.projects.platforms.update_voice_profile_outbound_authentication(input: UpdateVoiceProfileOutboundAuthenticationInput | UpdateVoiceProfileOutboundAuthenticationInputTypedDict, *, options: RequestOptions | None = None) -> models.UpdateVoiceProfileOutboundAuthenticationResponse
 ```
 `PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
+
+**[Delete email Inbox](/api-client/sdk/projects/platforms/delete-email-inbox)**
+
+```python Python
+photon.projects.platforms.delete_email_inbox(input: DeleteEmailInboxInput | DeleteEmailInboxInputTypedDict, *, options: RequestOptions | None = None) -> models.EmailInboxOperation
+```
+`DELETE /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}`
 
 **[Delete Voice profile](/api-client/sdk/projects/platforms/delete-voice-profile)**
 
 ```python Python
-photon.projects.platforms.delete_voice_profile(input: DeleteVoiceProfileInput, *, options: RequestOptions | None = None) -> None
+photon.projects.platforms.delete_voice_profile(input: DeleteVoiceProfileInput | DeleteVoiceProfileInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/projects/{projectId}/platforms/voice/profiles/{profileId}`
 
 **[Delete Voice inbound configuration](/api-client/sdk/projects/platforms/delete-voice-profile-inbound)**
 
 ```python Python
-photon.projects.platforms.delete_voice_profile_inbound(input: DeleteVoiceProfileInboundInput, *, options: RequestOptions | None = None) -> models.VoiceProfileInboundConfiguration
+photon.projects.platforms.delete_voice_profile_inbound(input: DeleteVoiceProfileInboundInput | DeleteVoiceProfileInboundInputTypedDict, *, options: RequestOptions | None = None) -> models.VoiceProfileInboundConfiguration
 ```
 `DELETE /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
 
 **[Revoke Voice outbound credential](/api-client/sdk/projects/platforms/delete-voice-profile-outbound)**
 
 ```python Python
-photon.projects.platforms.delete_voice_profile_outbound(input: DeleteVoiceProfileOutboundInput, *, options: RequestOptions | None = None) -> models.DeleteVoiceProfileOutboundResponse
+photon.projects.platforms.delete_voice_profile_outbound(input: DeleteVoiceProfileOutboundInput | DeleteVoiceProfileOutboundInputTypedDict, *, options: RequestOptions | None = None) -> models.DeleteVoiceProfileOutboundResponse
 ```
 `DELETE /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
 
 **[Disconnect WhatsApp Business account](/api-client/sdk/projects/platforms/disconnect-whatsapp-business-account)**
 
 ```python Python
-photon.projects.platforms.disconnect_whatsapp_business_account(input: DisconnectWhatsappBusinessAccountInput, *, options: RequestOptions | None = None,) -> models.Operation
+photon.projects.platforms.disconnect_whatsapp_business_account(input: DisconnectWhatsappBusinessAccountInput | DisconnectWhatsappBusinessAccountInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `DELETE /v1/projects/{projectId}/platforms/whatsapp-business/account`
 
 **[Release dedicated iMessage line](/api-client/sdk/projects/platforms/release-imessage-dedicated-line)**
 
 ```python Python
-photon.projects.platforms.release_imessage_dedicated_line(input: ReleaseImessageDedicatedLineInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.release_imessage_dedicated_line(input: ReleaseImessageDedicatedLineInput | ReleaseImessageDedicatedLineInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `DELETE /v1/projects/{projectId}/platforms/imessage/dedicated/{resourceId}`
 
 **[Release resource](/api-client/sdk/projects/platforms/release-resource)**
 
 ```python Python
-photon.projects.platforms.release_resource(input: ReleaseResourceInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.release_resource(input: ReleaseResourceInput | ReleaseResourceInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `DELETE /v1/projects/{projectId}/platforms/resources/{resourceId}`
 
 **[Release dedicated WhatsApp line](/api-client/sdk/projects/platforms/release-whatsapp-dedicated-line)**
 
 ```python Python
-photon.projects.platforms.release_whatsapp_dedicated_line(input: ReleaseWhatsappDedicatedLineInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.release_whatsapp_dedicated_line(input: ReleaseWhatsappDedicatedLineInput | ReleaseWhatsappDedicatedLineInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `DELETE /v1/projects/{projectId}/platforms/whatsapp/dedicated/{resourceId}`
 
 **[Release WhatsApp shared line assignment](/api-client/sdk/projects/platforms/release-whatsapp-shared-line-assignment)**
 
 ```python Python
-photon.projects.platforms.release_whatsapp_shared_line_assignment(input: ReleaseWhatsappSharedLineAssignmentInput, *, options: RequestOptions | None = None,) -> models.SharedLineAssignment
+photon.projects.platforms.release_whatsapp_shared_line_assignment(input: ReleaseWhatsappSharedLineAssignmentInput | ReleaseWhatsappSharedLineAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
 `DELETE /v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}`
 
 **[Unassign SMS line campaign](/api-client/sdk/projects/platforms/unassign-sms-line-campaign)**
 
 ```python Python
-photon.projects.platforms.unassign_sms_line_campaign(input: UnassignSmsLineCampaignInput, *, options: RequestOptions | None = None) -> models.Operation
+photon.projects.platforms.unassign_sms_line_campaign(input: UnassignSmsLineCampaignInput | UnassignSmsLineCampaignInputTypedDict, *, options: RequestOptions | None = None) -> models.Operation
 ```
 `DELETE /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
 **[Unassign Voice line profile](/api-client/sdk/projects/platforms/unassign-voice-line-profile)**
 
 ```python Python
-photon.projects.platforms.unassign_voice_line_profile(input: UnassignVoiceLineProfileInput, *, options: RequestOptions | None = None) -> None
+photon.projects.platforms.unassign_voice_line_profile(input: UnassignVoiceLineProfileInput | UnassignVoiceLineProfileInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
@@ -868,7 +938,7 @@ client.list_project_platforms(project_id: String).await -> Result<ResponseValue<
 **[List a line's filtered verification codes](/api-client/sdk/projects/platforms/list-resource-filtered-verification-codes)**
 
 ```rust Rust
-client.list_resource_filtered_verification_codes(project_id: String, resource_id: String, params: Option<ListResourceFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodePage>, Error<ListResourceFilteredVerificationCodesError>>
+client.list_resource_filtered_verification_codes(path: ListResourceFilteredVerificationCodesPath, params: Option<ListResourceFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodePage>, Error<ListResourceFilteredVerificationCodesError>>
 ```
 `GET /v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp`
 
@@ -910,7 +980,7 @@ client.count_filtered_verification_codes(project_id: String, params: Option<Coun
 **[Count a line's filtered verification codes](/api-client/sdk/projects/platforms/count-resource-filtered-verification-codes)**
 
 ```rust Rust
-client.count_resource_filtered_verification_codes(project_id: String, resource_id: String, params: Option<CountResourceFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodeCount>, Error<CountResourceFilteredVerificationCodesError>>
+client.count_resource_filtered_verification_codes(path: CountResourceFilteredVerificationCodesPath, params: Option<CountResourceFilteredVerificationCodesParams>).await -> Result<ResponseValue<types::FilteredVerificationCodeCount>, Error<CountResourceFilteredVerificationCodesError>>
 ```
 `GET /v1/projects/{projectId}/platforms/resources/{resourceId}/filtered-otp/count`
 
@@ -927,6 +997,27 @@ client.get_default_voice_profile(project_id: String).await -> Result<ResponseVal
 client.get_email_delivery_metrics(project_id: String, params: Option<GetEmailDeliveryMetricsParams>).await -> Result<ResponseValue<types::EmailDeliveryMetrics>, Error<GetEmailDeliveryMetricsError>>
 ```
 `GET /v1/projects/{projectId}/platforms/email/metrics`
+
+**[Get email Inbox](/api-client/sdk/projects/platforms/get-email-inbox)**
+
+```rust Rust
+client.get_email_inbox(path: GetEmailInboxPath).await -> Result<ResponseValue<types::Resource>, Error<GetEmailInboxError>>
+```
+`GET /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}`
+
+**[Get email Inbox operation](/api-client/sdk/projects/platforms/get-email-inbox-operation)**
+
+```rust Rust
+client.get_email_inbox_operation(path: GetEmailInboxOperationPath).await -> Result<ResponseValue<types::EmailInboxOperation>, Error<GetEmailInboxOperationError>>
+```
+`GET /v1/projects/{projectId}/platforms/email/operations/{operationId}`
+
+**[Get email reputation](/api-client/sdk/projects/platforms/get-email-reputation)**
+
+```rust Rust
+client.get_email_reputation(project_id: String).await -> Result<ResponseValue<types::EmailReputation>, Error<GetEmailReputationError>>
+```
+`GET /v1/projects/{projectId}/platforms/email/reputation`
 
 **[Get email sending policies](/api-client/sdk/projects/platforms/get-email-sending-policies)**
 
@@ -952,9 +1043,16 @@ client.get_imessage_profile_sharing(project_id: String).await -> Result<Response
 **[Get operation](/api-client/sdk/projects/platforms/get-operation)**
 
 ```rust Rust
-client.get_operation(operation_id: String, project_id: String).await -> Result<ResponseValue<types::GetOperationResponse>, Error<GetOperationError>>
+client.get_operation(path: GetOperationPath).await -> Result<ResponseValue<types::GetOperationResponse>, Error<GetOperationError>>
 ```
 `GET /v1/projects/{projectId}/platforms/operations/{operationId}`
+
+**[Get project Email platform](/api-client/sdk/projects/platforms/get-project-email-platform)**
+
+```rust Rust
+client.get_project_email_platform(project_id: String).await -> Result<ResponseValue<types::EmailPlatform>, Error<GetProjectEmailPlatformError>>
+```
+`GET /v1/projects/{projectId}/platforms/email`
 
 **[Get project WhatsApp platform](/api-client/sdk/projects/platforms/get-project-whatsapp-platform)**
 
@@ -966,28 +1064,28 @@ client.get_project_whatsapp_platform(project_id: String).await -> Result<Respons
 **[Get resource](/api-client/sdk/projects/platforms/get-resource)**
 
 ```rust Rust
-client.get_resource(project_id: String, resource_id: String).await -> Result<ResponseValue<types::Resource>, Error<GetResourceError>>
+client.get_resource(path: GetResourcePath).await -> Result<ResponseValue<types::Resource>, Error<GetResourceError>>
 ```
 `GET /v1/projects/{projectId}/platforms/resources/{resourceId}`
 
 **[Get SMS line campaign assignment](/api-client/sdk/projects/platforms/get-sms-line-campaign-assignment)**
 
 ```rust Rust
-client.get_sms_line_campaign_assignment(project_id: String, resource_id: String).await -> Result<ResponseValue<types::GetSmsLineCampaignAssignmentResponse>, Error<GetSmsLineCampaignAssignmentError>>
+client.get_sms_line_campaign_assignment(path: GetSmsLineCampaignAssignmentPath).await -> Result<ResponseValue<types::GetSmsLineCampaignAssignmentResponse>, Error<GetSmsLineCampaignAssignmentError>>
 ```
 `GET /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
 **[Get Voice line profile assignment](/api-client/sdk/projects/platforms/get-voice-line-profile-assignment)**
 
 ```rust Rust
-client.get_voice_line_profile_assignment(project_id: String, resource_id: String).await -> Result<ResponseValue<types::VoiceLineProfileAssignment>, Error<GetVoiceLineProfileAssignmentError>>
+client.get_voice_line_profile_assignment(path: GetVoiceLineProfileAssignmentPath).await -> Result<ResponseValue<types::VoiceLineProfileAssignment>, Error<GetVoiceLineProfileAssignmentError>>
 ```
 `GET /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
 **[Get Voice profile](/api-client/sdk/projects/platforms/get-voice-profile)**
 
 ```rust Rust
-client.get_voice_profile(profile_id: String, project_id: String).await -> Result<ResponseValue<types::VoiceProfile>, Error<GetVoiceProfileError>>
+client.get_voice_profile(path: GetVoiceProfilePath).await -> Result<ResponseValue<types::VoiceProfile>, Error<GetVoiceProfileError>>
 ```
 `GET /v1/projects/{projectId}/platforms/voice/profiles/{profileId}`
 
@@ -1001,14 +1099,14 @@ client.get_whatsapp_business_account(project_id: String).await -> Result<Respons
 **[Get WhatsApp Business verification code](/api-client/sdk/projects/platforms/get-whatsapp-business-verification-code)**
 
 ```rust Rust
-client.get_whatsapp_business_verification_code(project_id: String, resource_id: String, received_after: DateTime).await -> Result<ResponseValue<types::GetWhatsappBusinessVerificationCodeResponse>, Error<GetWhatsappBusinessVerificationCodeError>>
+client.get_whatsapp_business_verification_code(path: GetWhatsappBusinessVerificationCodePath, received_after: DateTime).await -> Result<ResponseValue<types::GetWhatsappBusinessVerificationCodeResponse>, Error<GetWhatsappBusinessVerificationCodeError>>
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code`
 
 **[Get WhatsApp shared line assignment](/api-client/sdk/projects/platforms/get-whatsapp-shared-line-assignment)**
 
 ```rust Rust
-client.get_whatsapp_shared_line_assignment(assignment_id: String, project_id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<GetWhatsappSharedLineAssignmentError>>
+client.get_whatsapp_shared_line_assignment(path: GetWhatsappSharedLineAssignmentPath).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<GetWhatsappSharedLineAssignmentError>>
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}`
 
@@ -1022,14 +1120,14 @@ client.batch_update_voice_line_profile_assignments(project_id: String, body: &ty
 **[Cancel operation](/api-client/sdk/projects/platforms/cancel-operation)**
 
 ```rust Rust
-client.cancel_operation(operation_id: String, project_id: String).await -> Result<ResponseValue<types::Operation>, Error<CancelOperationError>>
+client.cancel_operation(path: CancelOperationPath).await -> Result<ResponseValue<types::Operation>, Error<CancelOperationError>>
 ```
 `POST /v1/projects/{projectId}/platforms/operations/{operationId}/cancel`
 
 **[Configure Voice outbound credential](/api-client/sdk/projects/platforms/configure-voice-profile-outbound)**
 
 ```rust Rust
-client.configure_voice_profile_outbound(profile_id: String, project_id: String, params: Option<ConfigureVoiceProfileOutboundParams>, body: &types::ConfigureVoiceProfileOutboundRequest).await -> Result<ResponseValue<ConfigureVoiceProfileOutboundResponse>, Error<ConfigureVoiceProfileOutboundError>>
+client.configure_voice_profile_outbound(path: ConfigureVoiceProfileOutboundPath, params: Option<ConfigureVoiceProfileOutboundParams>, body: &types::ConfigureVoiceProfileOutboundRequest).await -> Result<ResponseValue<ConfigureVoiceProfileOutboundResponse>, Error<ConfigureVoiceProfileOutboundError>>
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
 
@@ -1046,6 +1144,20 @@ client.connect_email_domain(project_id: String, params: Option<ConnectEmailDomai
 client.connect_telegram_bot(project_id: String, params: Option<ConnectTelegramBotParams>, body: &types::ConnectTelegramBotRequest).await -> Result<ResponseValue<types::Operation>, Error<ConnectTelegramBotError>>
 ```
 `POST /v1/projects/{projectId}/platforms/telegram/bots`
+
+**[Create default Voice profile](/api-client/sdk/projects/platforms/create-default-voice-profile)**
+
+```rust Rust
+client.create_default_voice_profile(project_id: String, params: Option<CreateDefaultVoiceProfileParams>, body: &types::CreateDefaultVoiceProfileRequest).await -> Result<ResponseValue<CreateDefaultVoiceProfileResponse>, Error<CreateDefaultVoiceProfileError>>
+```
+`POST /v1/projects/{projectId}/platforms/voice/profiles/default`
+
+**[Create email Inbox](/api-client/sdk/projects/platforms/create-email-inbox)**
+
+```rust Rust
+client.create_email_inbox(project_id: String, params: Option<CreateEmailInboxParams>, body: &types::CreateEmailInboxRequest).await -> Result<ResponseValue<CreateEmailInboxResponse>, Error<CreateEmailInboxError>>
+```
+`POST /v1/projects/{projectId}/platforms/email/inboxes`
 
 **[Create Voice profile](/api-client/sdk/projects/platforms/create-voice-profile)**
 
@@ -1092,37 +1204,23 @@ client.purchase_sms_number(project_id: String, params: Option<PurchaseSmsNumberP
 **[Rotate Voice outbound credential](/api-client/sdk/projects/platforms/rotate-voice-profile-outbound-credential)**
 
 ```rust Rust
-client.rotate_voice_profile_outbound_credential(profile_id: String, project_id: String, params: Option<RotateVoiceProfileOutboundCredentialParams>, body: &types::RotateVoiceProfileOutboundCredentialRequest).await -> Result<ResponseValue<types::RotateVoiceProfileOutboundCredentialResponse>, Error<RotateVoiceProfileOutboundCredentialError>>
+client.rotate_voice_profile_outbound_credential(path: RotateVoiceProfileOutboundCredentialPath, params: Option<RotateVoiceProfileOutboundCredentialParams>, body: &types::RotateVoiceProfileOutboundCredentialRequest).await -> Result<ResponseValue<types::RotateVoiceProfileOutboundCredentialResponse>, Error<RotateVoiceProfileOutboundCredentialError>>
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate`
 
 **[Assign or replace SMS line campaign](/api-client/sdk/projects/platforms/assign-sms-line-campaign)**
 
 ```rust Rust
-client.assign_sms_line_campaign(project_id: String, resource_id: String, body: &types::AssignSmsLineCampaignRequest).await -> Result<ResponseValue<AssignSmsLineCampaignResponse>, Error<AssignSmsLineCampaignError>>
+client.assign_sms_line_campaign(path: AssignSmsLineCampaignPath, body: &types::AssignSmsLineCampaignRequest).await -> Result<ResponseValue<AssignSmsLineCampaignResponse>, Error<AssignSmsLineCampaignError>>
 ```
 `PUT /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
 **[Assign Voice line profile](/api-client/sdk/projects/platforms/assign-voice-line-profile)**
 
 ```rust Rust
-client.assign_voice_line_profile(project_id: String, resource_id: String, body: &types::AssignVoiceLineProfileRequest).await -> Result<ResponseValue<types::VoiceLineProfileAssignment>, Error<AssignVoiceLineProfileError>>
+client.assign_voice_line_profile(path: AssignVoiceLineProfilePath, body: &types::AssignVoiceLineProfileRequest).await -> Result<ResponseValue<types::VoiceLineProfileAssignment>, Error<AssignVoiceLineProfileError>>
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
-
-**[Create default Voice profile](/api-client/sdk/projects/platforms/create-default-voice-profile)**
-
-```rust Rust
-client.create_default_voice_profile(project_id: String, body: &types::CreateDefaultVoiceProfileRequest).await -> Result<ResponseValue<CreateDefaultVoiceProfileResponse>, Error<CreateDefaultVoiceProfileError>>
-```
-`PUT /v1/projects/{projectId}/platforms/voice/profiles/default`
-
-**[Replace Voice inbound configuration](/api-client/sdk/projects/platforms/replace-voice-profile-inbound)**
-
-```rust Rust
-client.replace_voice_profile_inbound(profile_id: String, project_id: String, body: &types::ReplaceVoiceProfileInboundRequest).await -> Result<ResponseValue<ReplaceVoiceProfileInboundResponse>, Error<ReplaceVoiceProfileInboundError>>
-```
-`PUT /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
 
 **[Set iMessage profile sharing](/api-client/sdk/projects/platforms/set-imessage-profile-sharing)**
 
@@ -1141,42 +1239,49 @@ client.update_default_voice_profile(project_id: String, body: &types::UpdateDefa
 **[Update Voice profile](/api-client/sdk/projects/platforms/update-voice-profile)**
 
 ```rust Rust
-client.update_voice_profile(profile_id: String, project_id: String, body: &types::UpdateVoiceProfileRequest).await -> Result<ResponseValue<types::VoiceProfile>, Error<UpdateVoiceProfileError>>
+client.update_voice_profile(path: UpdateVoiceProfilePath, body: &types::UpdateVoiceProfileRequest).await -> Result<ResponseValue<types::VoiceProfile>, Error<UpdateVoiceProfileError>>
 ```
 `PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}`
 
 **[Update Voice inbound configuration](/api-client/sdk/projects/platforms/update-voice-profile-inbound)**
 
 ```rust Rust
-client.update_voice_profile_inbound(profile_id: String, project_id: String, body: &types::UpdateVoiceProfileInboundRequest).await -> Result<ResponseValue<types::VoiceProfileInboundConfiguration>, Error<UpdateVoiceProfileInboundError>>
+client.update_voice_profile_inbound(path: UpdateVoiceProfileInboundPath, body: &types::UpdateVoiceProfileInboundRequest).await -> Result<ResponseValue<types::VoiceProfileInboundConfiguration>, Error<UpdateVoiceProfileInboundError>>
 ```
 `PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
 
 **[Update Voice outbound authentication](/api-client/sdk/projects/platforms/update-voice-profile-outbound-authentication)**
 
 ```rust Rust
-client.update_voice_profile_outbound_authentication(profile_id: String, project_id: String, body: &types::UpdateVoiceProfileOutboundAuthenticationRequest).await -> Result<ResponseValue<types::UpdateVoiceProfileOutboundAuthenticationResponse>, Error<UpdateVoiceProfileOutboundAuthenticationError>>
+client.update_voice_profile_outbound_authentication(path: UpdateVoiceProfileOutboundAuthenticationPath, body: &types::UpdateVoiceProfileOutboundAuthenticationRequest).await -> Result<ResponseValue<types::UpdateVoiceProfileOutboundAuthenticationResponse>, Error<UpdateVoiceProfileOutboundAuthenticationError>>
 ```
 `PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
+
+**[Delete email Inbox](/api-client/sdk/projects/platforms/delete-email-inbox)**
+
+```rust Rust
+client.delete_email_inbox(path: DeleteEmailInboxPath).await -> Result<ResponseValue<types::EmailInboxOperation>, Error<DeleteEmailInboxError>>
+```
+`DELETE /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}`
 
 **[Delete Voice profile](/api-client/sdk/projects/platforms/delete-voice-profile)**
 
 ```rust Rust
-client.delete_voice_profile(profile_id: String, project_id: String, expected_version: i64, params: Option<DeleteVoiceProfileParams>).await -> Result<ResponseValue<()>, Error<DeleteVoiceProfileError>>
+client.delete_voice_profile(path: DeleteVoiceProfilePath, expected_version: i64, params: Option<DeleteVoiceProfileParams>).await -> Result<ResponseValue<()>, Error<DeleteVoiceProfileError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/voice/profiles/{profileId}`
 
 **[Delete Voice inbound configuration](/api-client/sdk/projects/platforms/delete-voice-profile-inbound)**
 
 ```rust Rust
-client.delete_voice_profile_inbound(profile_id: String, project_id: String, expected_version: i64).await -> Result<ResponseValue<types::VoiceProfileInboundConfiguration>, Error<DeleteVoiceProfileInboundError>>
+client.delete_voice_profile_inbound(path: DeleteVoiceProfileInboundPath, expected_version: i64).await -> Result<ResponseValue<types::VoiceProfileInboundConfiguration>, Error<DeleteVoiceProfileInboundError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
 
 **[Revoke Voice outbound credential](/api-client/sdk/projects/platforms/delete-voice-profile-outbound)**
 
 ```rust Rust
-client.delete_voice_profile_outbound(profile_id: String, project_id: String, expected_version: i64).await -> Result<ResponseValue<types::DeleteVoiceProfileOutboundResponse>, Error<DeleteVoiceProfileOutboundError>>
+client.delete_voice_profile_outbound(path: DeleteVoiceProfileOutboundPath, expected_version: i64).await -> Result<ResponseValue<types::DeleteVoiceProfileOutboundResponse>, Error<DeleteVoiceProfileOutboundError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
 
@@ -1190,42 +1295,42 @@ client.disconnect_whatsapp_business_account(project_id: String).await -> Result<
 **[Release dedicated iMessage line](/api-client/sdk/projects/platforms/release-imessage-dedicated-line)**
 
 ```rust Rust
-client.release_imessage_dedicated_line(project_id: String, resource_id: String).await -> Result<ResponseValue<ReleaseImessageDedicatedLineResponse>, Error<ReleaseImessageDedicatedLineError>>
+client.release_imessage_dedicated_line(path: ReleaseImessageDedicatedLinePath).await -> Result<ResponseValue<ReleaseImessageDedicatedLineResponse>, Error<ReleaseImessageDedicatedLineError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/imessage/dedicated/{resourceId}`
 
 **[Release resource](/api-client/sdk/projects/platforms/release-resource)**
 
 ```rust Rust
-client.release_resource(project_id: String, resource_id: String).await -> Result<ResponseValue<ReleaseResourceResponse>, Error<ReleaseResourceError>>
+client.release_resource(path: ReleaseResourcePath).await -> Result<ResponseValue<ReleaseResourceResponse>, Error<ReleaseResourceError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/resources/{resourceId}`
 
 **[Release dedicated WhatsApp line](/api-client/sdk/projects/platforms/release-whatsapp-dedicated-line)**
 
 ```rust Rust
-client.release_whatsapp_dedicated_line(project_id: String, resource_id: String).await -> Result<ResponseValue<ReleaseWhatsappDedicatedLineResponse>, Error<ReleaseWhatsappDedicatedLineError>>
+client.release_whatsapp_dedicated_line(path: ReleaseWhatsappDedicatedLinePath).await -> Result<ResponseValue<ReleaseWhatsappDedicatedLineResponse>, Error<ReleaseWhatsappDedicatedLineError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/whatsapp/dedicated/{resourceId}`
 
 **[Release WhatsApp shared line assignment](/api-client/sdk/projects/platforms/release-whatsapp-shared-line-assignment)**
 
 ```rust Rust
-client.release_whatsapp_shared_line_assignment(assignment_id: String, project_id: String).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<ReleaseWhatsappSharedLineAssignmentError>>
+client.release_whatsapp_shared_line_assignment(path: ReleaseWhatsappSharedLineAssignmentPath).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<ReleaseWhatsappSharedLineAssignmentError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}`
 
 **[Unassign SMS line campaign](/api-client/sdk/projects/platforms/unassign-sms-line-campaign)**
 
 ```rust Rust
-client.unassign_sms_line_campaign(project_id: String, resource_id: String, expected_version: f64).await -> Result<ResponseValue<UnassignSmsLineCampaignResponse>, Error<UnassignSmsLineCampaignError>>
+client.unassign_sms_line_campaign(path: UnassignSmsLineCampaignPath, expected_version: f64).await -> Result<ResponseValue<UnassignSmsLineCampaignResponse>, Error<UnassignSmsLineCampaignError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/sms/lines/{resourceId}/campaign`
 
 **[Unassign Voice line profile](/api-client/sdk/projects/platforms/unassign-voice-line-profile)**
 
 ```rust Rust
-client.unassign_voice_line_profile(project_id: String, resource_id: String, expected_version: i64).await -> Result<ResponseValue<()>, Error<UnassignVoiceLineProfileError>>
+client.unassign_voice_line_profile(path: UnassignVoiceLineProfilePath, expected_version: i64).await -> Result<ResponseValue<()>, Error<UnassignVoiceLineProfileError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
@@ -1336,6 +1441,27 @@ client.Projects.Platforms.GetEmailDeliveryMetrics(ctx context.Context, params *G
 ```
 `GET /v1/projects/{projectId}/platforms/email/metrics`
 
+**[Get email Inbox](/api-client/sdk/projects/platforms/get-email-inbox)**
+
+```go Go
+client.Projects.Platforms.GetEmailInbox(ctx context.Context, params *GetEmailInboxParams, opts ...RequestOption) (*Resource, error)
+```
+`GET /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}`
+
+**[Get email Inbox operation](/api-client/sdk/projects/platforms/get-email-inbox-operation)**
+
+```go Go
+client.Projects.Platforms.GetEmailInboxOperation(ctx context.Context, params *GetEmailInboxOperationParams, opts ...RequestOption) (*EmailInboxOperation, error)
+```
+`GET /v1/projects/{projectId}/platforms/email/operations/{operationId}`
+
+**[Get email reputation](/api-client/sdk/projects/platforms/get-email-reputation)**
+
+```go Go
+client.Projects.Platforms.GetEmailReputation(ctx context.Context, params *GetEmailReputationParams, opts ...RequestOption) (*EmailReputation, error)
+```
+`GET /v1/projects/{projectId}/platforms/email/reputation`
+
 **[Get email sending policies](/api-client/sdk/projects/platforms/get-email-sending-policies)**
 
 ```go Go
@@ -1363,6 +1489,13 @@ client.Projects.Platforms.GetImessageProfileSharing(ctx context.Context, params 
 client.Projects.Platforms.GetOperation(ctx context.Context, params *GetOperationParams, opts ...RequestOption) (*GetOperationResponse, error)
 ```
 `GET /v1/projects/{projectId}/platforms/operations/{operationId}`
+
+**[Get project Email platform](/api-client/sdk/projects/platforms/get-project-email-platform)**
+
+```go Go
+client.Projects.Platforms.GetProjectEmailPlatform(ctx context.Context, params *GetProjectEmailPlatformParams, opts ...RequestOption) (*EmailPlatform, error)
+```
+`GET /v1/projects/{projectId}/platforms/email`
 
 **[Get project WhatsApp platform](/api-client/sdk/projects/platforms/get-project-whatsapp-platform)**
 
@@ -1455,6 +1588,20 @@ client.Projects.Platforms.ConnectTelegramBot(ctx context.Context, params *Connec
 ```
 `POST /v1/projects/{projectId}/platforms/telegram/bots`
 
+**[Create default Voice profile](/api-client/sdk/projects/platforms/create-default-voice-profile)**
+
+```go Go
+client.Projects.Platforms.CreateDefaultVoiceProfile(ctx context.Context, params *CreateDefaultVoiceProfileParams, opts ...RequestOption) (*VoiceProfile, error)
+```
+`POST /v1/projects/{projectId}/platforms/voice/profiles/default`
+
+**[Create email Inbox](/api-client/sdk/projects/platforms/create-email-inbox)**
+
+```go Go
+client.Projects.Platforms.CreateEmailInbox(ctx context.Context, params *CreateEmailInboxParams, opts ...RequestOption) (*EmailInboxOperation, error)
+```
+`POST /v1/projects/{projectId}/platforms/email/inboxes`
+
 **[Create Voice profile](/api-client/sdk/projects/platforms/create-voice-profile)**
 
 ```go Go
@@ -1518,20 +1665,6 @@ client.Projects.Platforms.AssignVoiceLineProfile(ctx context.Context, params *As
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
-**[Create default Voice profile](/api-client/sdk/projects/platforms/create-default-voice-profile)**
-
-```go Go
-client.Projects.Platforms.CreateDefaultVoiceProfile(ctx context.Context, params *CreateDefaultVoiceProfileParams, opts ...RequestOption) (*VoiceProfile, error)
-```
-`PUT /v1/projects/{projectId}/platforms/voice/profiles/default`
-
-**[Replace Voice inbound configuration](/api-client/sdk/projects/platforms/replace-voice-profile-inbound)**
-
-```go Go
-client.Projects.Platforms.ReplaceVoiceProfileInbound(ctx context.Context, params *ReplaceVoiceProfileInboundParams, opts ...RequestOption) (*VoiceProfileInboundConfiguration, error)
-```
-`PUT /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/inbound`
-
 **[Set iMessage profile sharing](/api-client/sdk/projects/platforms/set-imessage-profile-sharing)**
 
 ```go Go
@@ -1566,6 +1699,13 @@ client.Projects.Platforms.UpdateVoiceProfileInbound(ctx context.Context, params 
 client.Projects.Platforms.UpdateVoiceProfileOutboundAuthentication(ctx context.Context, params *UpdateVoiceProfileOutboundAuthenticationParams, opts ...RequestOption) (*UpdateVoiceProfileOutboundAuthenticationResponse, error)
 ```
 `PATCH /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound`
+
+**[Delete email Inbox](/api-client/sdk/projects/platforms/delete-email-inbox)**
+
+```go Go
+client.Projects.Platforms.DeleteEmailInbox(ctx context.Context, params *DeleteEmailInboxParams, opts ...RequestOption) (*EmailInboxOperation, error)
+```
+`DELETE /v1/projects/{projectId}/platforms/email/inboxes/{inboxId}`
 
 **[Delete Voice profile](/api-client/sdk/projects/platforms/delete-voice-profile)**
 
@@ -1895,6 +2035,225 @@ Pass it as `pageToken` to get the next page. Omitted on the last page.
 </ResponseField>
 
 
+### Resource
+
+
+
+<ResponseField name="abilities" type={"array of string"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="detail" type={"object"} required>
+Per-type public detail. email_inbox contains address (string). To send from the Inbox, create or get the email User for its address and use that User ID as senderId. Only voip_line includes activationState: activating or active. Every voip_line includes it; without an owner-matched saved record it defaults to active. This includes imported, legacy and unallocated numbers. This is not provider-confirmed readiness; elapsed time alone never changes saved activation. A retired number retains its saved activation state.
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="retiredAt" type={"string (date-time)"}>
+
+</ResponseField>
+
+<ResponseField name="state" type={"ResourceState"} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+
+### EmailInboxOperation
+
+
+
+**One of: EmailInboxOperationPending**
+
+<ResponseField name="completedAt" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"EmailInboxOperationPendingStatus"} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**One of: EmailInboxOperationSucceeded**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"EmailInboxOperationResult | null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"succeeded\""} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**One of: EmailInboxOperationFailed**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"EmailInboxOperationError"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"failed\""} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+**One of: EmailInboxOperationCancelled**
+
+<ResponseField name="completedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="createdAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="error" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="id" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="response" type={"null"} required>
+
+</ResponseField>
+
+<ResponseField name="status" type={"\"cancelled\""} required>
+
+</ResponseField>
+
+<ResponseField name="type" type={"EmailInboxOperationType"} required>
+
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+
+### EmailReputation
+
+
+
+<ResponseField name="availability" type={"EmailReputationAvailability"} required>
+`no_data` when the Project has no Email sending set up yet; then `windows`, `thresholds` and `findings` are empty, `evaluation` is `none` and `pause` is null.
+</ResponseField>
+
+<ResponseField name="evaluation" type={"EmailReputationEvaluation"} required>
+The reputation rules' verdict on the current windows. A verdict is not an action: whether sending is paused is `pause`.
+</ResponseField>
+
+<ResponseField name="findings" type={"array of EmailReputationFinding"} required>
+The rules behind `evaluation`. Empty for `none`.
+</ResponseField>
+
+<ResponseField name="pause" type={"EmailReputationPause | null"} required>
+The Project's reputation pause, or null when the reputation policy has not paused it. Other pauses (an operator, the Organization, billing) are in the sending policies.
+</ResponseField>
+
+<ResponseField name="projectId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="readAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="thresholds" type={"array of EmailReputationThreshold"} required>
+The window thresholds that apply to this Project. The `complaint_rate` pause applies only after the Project completes sending review.
+</ResponseField>
+
+<ResponseField name="windows" type={"array of EmailReputationWindow"} required>
+The `day` window, then the `week` window. Empty for `no_data`.
+</ResponseField>
+
+
 ### EmailSendingPolicies
 
 
@@ -1959,44 +2318,12 @@ Whether the project's dedicated lines share their iMessage contact profile autom
 </ResponseField>
 
 
-### Resource
+### EmailPlatform
 
 
 
-<ResponseField name="abilities" type={"array of string"} required>
-
-</ResponseField>
-
-<ResponseField name="createdAt" type={"string (date-time)"} required>
-
-</ResponseField>
-
-<ResponseField name="detail" type={"object"} required>
-Per-type public detail. Only voip_line includes activationState: activating or active. Every voip_line includes it; without an owner-matched saved record it defaults to active. This includes imported, legacy and unallocated numbers. This is not provider-confirmed readiness; elapsed time alone never changes saved activation. A retired number retains its saved activation state.
-</ResponseField>
-
-<ResponseField name="id" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="projectId" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="retiredAt" type={"string (date-time)"}>
-
-</ResponseField>
-
-<ResponseField name="state" type={"ResourceState"} required>
-
-</ResponseField>
-
-<ResponseField name="type" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="updatedAt" type={"string (date-time)"} required>
-
+<ResponseField name="inboxDomains" type={"array of string"} required>
+The hosted domains this project can create Inboxes on: the values POST .../platforms/email/inboxes accepts as domain. Empty when Inboxes are not offered here.
 </ResponseField>
 
 

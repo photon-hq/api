@@ -7,6 +7,7 @@ import {
   pythonSample,
   rustSample,
   rustSignatures,
+  rustStructs,
   typescriptSample,
   withCodeSamples,
 } from "./code-samples.js";
@@ -411,4 +412,105 @@ test("Go samples omit optional Idempotency-Key even though the struct field is a
   };
   const go = goSample(optionalContract, optionalCreate, goMethods(goClient).get("projects.Create")!);
   assert.doesNotMatch(go, /IdempotencyKey:/);
+});
+
+test("a Rust sample names two or more path parameters in the method's path struct", () => {
+  const nested: JsonObject = {
+    openapi: "3.1.0",
+    info: { version: "2026-07-01" },
+    paths: {
+      "/v1/groups/{groupId}/widgets/{widgetId}": {
+        get: {
+          operationId: "getWidget",
+          security: [],
+          parameters: [
+            { name: "widgetId", in: "path", required: true, schema: { type: "string", examples: ["widget-1"] } },
+            { name: "groupId", in: "path", required: true, schema: { type: "string", examples: ["group-1"] } },
+          ],
+        },
+      },
+    },
+  };
+  const getWidget: ManifestOperation = {
+    operationId: "getWidget", rpcMethod: "get", namespace: ["widgets"], httpMethod: "GET",
+    path: "/v1/groups/{groupId}/widgets/{widgetId}", safe: true, idempotencyKeyRequired: false,
+    parameters: [
+      { name: "widgetId", wireName: "widgetId", location: "path", required: true, schema: { type: "string", examples: ["widget-1"] } },
+      { name: "groupId", wireName: "groupId", location: "path", required: true, schema: { type: "string", examples: ["group-1"] } },
+    ],
+    responses: { "200": { "application/json": "#/components/schemas/Widget" } },
+  };
+  const client = `pub mod types {
+    pub struct Widget {
+        pub name: String,
+    }
+}
+///The path parameters of \`get_widget\`, by name.
+#[derive(Debug, Clone)]
+pub struct GetWidgetPath {
+    ///The \`groupId\` path parameter.
+    pub group_id: String,
+    ///The \`widgetId\` path parameter.
+    pub widget_id: String,
+}
+impl Client {
+    pub async fn get_widget(&self, path: GetWidgetPath) -> Result<ResponseValue<types::Widget>, Error<GetWidgetError>> {
+    }
+}
+`;
+  const structs = rustStructs(client);
+  assert.deepEqual(structs.get("GetWidgetPath"), [{ name: "group_id", type: "String" }, { name: "widget_id", type: "String" }]);
+  assert.equal(structs.has("Widget"), false);
+  const rust = rustSample(nested, getWidget, rustSignatures(client).get("get_widget")!, structs);
+  assert.match(rust, /^use photon_ai_api::v2026_07_01::\{GetWidgetPath, PhotonClientBuilder\};$/m);
+  assert.match(rust, /\.get_widget\(\n        GetWidgetPath \{\n            group_id: "group-1"\.to_owned\(\),\n            widget_id: "widget-1"\.to_owned\(\),\n        \},\n    \)/);
+});
+
+test("a Rust path struct takes its fields from path parameters only", () => {
+  const path = "/v1/groups/{groupId}/widgets/{widgetId}/bodies/{body}";
+  const pathParameter = (name: string, example: string) => ({ name, in: "path", required: true, schema: { type: "string", examples: [example] } });
+  const nested: JsonObject = {
+    openapi: "3.1.0",
+    info: { version: "2026-07-01" },
+    paths: {
+      [path]: {
+        get: {
+          operationId: "getWidgetBody",
+          security: [],
+          parameters: [
+            { name: "widgetId", in: "query", required: false, schema: { type: "string", examples: ["query-widget"] } },
+            pathParameter("widgetId", "widget-1"),
+            pathParameter("groupId", "group-1"),
+            pathParameter("body", "body-1"),
+          ],
+        },
+      },
+    },
+  };
+  const manifestParameter = (name: string, location: "path" | "query", required: boolean, example: string) => ({
+    name, wireName: name, location, required, schema: { type: "string", examples: [example] },
+  });
+  const getWidgetBody: ManifestOperation = {
+    operationId: "getWidgetBody", rpcMethod: "getBody", namespace: ["widgets"], httpMethod: "GET",
+    path, safe: true, idempotencyKeyRequired: false,
+    parameters: [
+      manifestParameter("widgetId", "query", false, "query-widget"),
+      manifestParameter("widgetId", "path", true, "widget-1"),
+      manifestParameter("groupId", "path", true, "group-1"),
+      manifestParameter("body", "path", true, "body-1"),
+    ],
+    responses: { "200": { "application/json": "#/components/schemas/Widget" } },
+  };
+  const client = `pub struct GetWidgetBodyPath {
+    pub group_id: String,
+    pub widget_id: String,
+    pub body: String,
+}
+impl Client {
+    pub async fn get_widget_body(&self, path: GetWidgetBodyPath, params: Option<GetWidgetBodyParams>) -> Result<ResponseValue<types::Widget>, Error<GetWidgetBodyError>> {
+    }
+}
+`;
+  const rust = rustSample(nested, getWidgetBody, rustSignatures(client).get("get_widget_body")!, rustStructs(client));
+  assert.match(rust, /GetWidgetBodyPath \{\n {12}group_id: "group-1"\.to_owned\(\),\n {12}widget_id: "widget-1"\.to_owned\(\),\n {12}body: "body-1"\.to_owned\(\),\n {8}\},\n {8}None,/);
 });

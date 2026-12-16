@@ -14,6 +14,27 @@ export function openEnum<const T extends readonly [string, ...string[]]>(values:
 }
 
 /**
+ * An object with the members the contract declares. A response may gain
+ * members (clients ignore them, ADS-0013), so the value keeps the ones this
+ * SDK does not know, as `z.looseObject` does, but the type lists only the
+ * declared ones: reading a member that a newer API date renamed or removed
+ * fails to compile instead of reading `undefined`.
+ */
+export function knownObject<T extends z.core.$ZodLooseShape>(shape: T): z.ZodObject<z.core.util.Writeable<T>, z.core.$strip> {
+  return z.looseObject(shape) as unknown as z.ZodObject<z.core.util.Writeable<T>, z.core.$strip>;
+}
+
+/**
+ * An object the contract declares without members (`properties: {}`), such as
+ * a platform's details that carry nothing yet. As with `knownObject`, the
+ * value keeps members this SDK does not know, but the type is `object`:
+ * reading a member that a newer API date removed fails to compile.
+ */
+export function emptyObject(): z.ZodType<object, object> {
+  return z.looseObject({}) as unknown as z.ZodType<object, object>;
+}
+
+/**
  * A member the contract says is absent (`{ not: {} }`), such as `remediation`
  * on a problem that has none today. The type is `never`, but a response value
  * is not checked: a service that adds the member later must not break this
@@ -31,7 +52,12 @@ export function openNumberEnum<const T extends readonly [number, ...number[]]>(v
 
 interface ItemSchema { safeParse(value: unknown): { success: boolean } }
 
-/** JSON Schema `prefixItems` without `items: false`: each present item matches its position. */
+/**
+ * JSON Schema `prefixItems` without `items: false`: each present item matches
+ * its position. Generated Zod schemas call it only for a contract with an
+ * open prefix, so it stays exported when the current contract has none.
+ * @public
+ */
 export function prefixItems(schemas: readonly ItemSchema[]): (value: readonly unknown[]) => boolean {
   return (value) => schemas.every((schema, index) => index >= value.length || schema.safeParse(value[index]).success);
 }
