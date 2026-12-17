@@ -153,6 +153,48 @@ func TestSyntheticRoundTrip(t *testing.T) {
         self.assertIn("func (u Narrowed) AsOther() (Other, error)", source)
         self.assertNotIn("type Narrowed struct {\n", source)
 
+    def test_allof_wrapping_one_ref_is_the_referenced_type(self):
+        # An allOf whose one member is a $ref, with only annotations beside it,
+        # is that $ref: the field takes the referenced struct or enum, and a
+        # component whose body is one aliases it. A sibling shape keyword keeps
+        # the merged struct.
+        def wrap(target: str, **beside) -> dict:
+            return {"allOf": [{"$ref": f"#/components/schemas/{target}"}], **beside}
+
+        schemas = {
+            **SCHEMAS,
+            "Options": obj(
+                {
+                    "app": wrap("Base", description="The app card.", **{"x-photon-platforms": ["imessage"]}),
+                    "sendEffect": wrap("Status", description="The effect.", **{"x-photon-platforms": ["imessage"]}),
+                    "narrowed": wrap("Base", required=["id"]),
+                }
+            ),
+            "WrappedBase": wrap("Base", description="A component of its own."),
+            "EitherBase": {"anyOf": [{"$ref": "#/components/schemas/Base"}, wrap("Base"), {"$ref": "#/components/schemas/Other"}]},
+        }
+        mapper = Mapper(schemas)
+        source = mapper.emit_model("Options") + mapper.drain()
+        types = structs(source)
+        self.assertEqual(
+            types["Options"],
+            [
+                "// The app card.",
+                'App *Base `json:"app,omitempty"`',
+                "// The effect.",
+                'SendEffect *Status `json:"sendEffect,omitempty"`',
+                'Narrowed *OptionsNarrowed `json:"narrowed,omitempty"`',
+            ],
+        )
+        self.assertNotIn("OptionsApp", source)
+        self.assertNotIn("OptionsSendEffect", source)
+        self.assertEqual(types["OptionsNarrowed"], ['ID string `json:"id"`'])
+        self.assertEqual(mapper.emit_model("WrappedBase"), "// A component of its own.\ntype WrappedBase = Base\n\n")
+        # A union member that wraps a type another member names gets no second decoder.
+        either = mapper.emit_model("EitherBase")
+        self.assertEqual(either.count("func (u EitherBase) AsBase() (Base, error)"), 1)
+        self.assertIn("func (u EitherBase) AsOther() (Other, error)", either)
+
     def test_inline_allof_over_a_union_hoists_its_constrained_payload(self):
         mapper = Mapper(SCHEMAS)
         envelope = mapper.emit_struct("Event", {

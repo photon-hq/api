@@ -233,7 +233,16 @@ jobs:
           node tools/public-content/check.mjs --tree "$RUNNER_TEMP/extracted"
           python -m venv "$RUNNER_TEMP/consumer"
           "$RUNNER_TEMP/consumer/bin/python" -m pip install "$RUNNER_TEMP"/package/*.whl
-          "$RUNNER_TEMP/consumer/bin/python" -c "import photon_api as root; from photon_api.v2026_07_01 import AsyncPhoton, Photon; assert Photon and AsyncPhoton and not hasattr(root, 'Photon')"
+          "$RUNNER_TEMP/consumer/bin/python" - <<'PY'
+          from photon_api.v2026_07_01 import AsyncPhoton, Photon
+          assert Photon and AsyncPhoton
+          try:
+              from photon_api import Photon
+          except ImportError as error:
+              assert "from photon_api.v2026_07_01 import Photon" in str(error)
+          else:
+              raise AssertionError("Unexpected root Photon export")
+          PY
       - name: Audit dependencies
         run: python -m pip_audit
 

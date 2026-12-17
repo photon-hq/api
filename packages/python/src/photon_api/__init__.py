@@ -25,6 +25,12 @@ if TYPE_CHECKING:
 else:
 
     def __getattr__(name: str) -> type[UploadFile]:
+        if name in ("Photon", "AsyncPhoton"):
+            from ._entry_point_generated import CLIENT_MODULE
+
+            raise ImportError(
+                f"Use a dated entry point: from {__name__}.{CLIENT_MODULE} import {name}"
+            )
         if name == "UploadFile":
             from .uploads import UploadFile
 

@@ -40,15 +40,29 @@ import sys
 import photon_api
 from photon_api import ApiError, RawResponse, RequestOptions, SDK_VERSION, verify_webhook
 
-assert not any(hasattr(photon_api, name) for name in (
-    "Photon", "AsyncPhoton", "DEFAULT_API_VERSION", "SOURCE_SHA256",
-))
+assert not {"Photon", "AsyncPhoton"} & vars(photon_api).keys()
+assert not any(hasattr(photon_api, name) for name in ("DEFAULT_API_VERSION", "SOURCE_SHA256"))
 assert not any(name.startswith("photon_api.v") for name in sys.modules)
 assert not {"httpx", "pydantic"} & sys.modules.keys()
 """,
         ],
         check=True,
     )
+
+
+@pytest.mark.parametrize("name", ["Photon", "AsyncPhoton"])
+def test_root_client_import_suggests_a_generated_entry_point(name: str) -> None:
+    result = subprocess.run(
+        [sys.executable, "-B", "-c", f"from photon_api import {name}"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    hint = re.search(
+        rf"ImportError: .*from photon_api\.(v\d{{4}}_\d{{2}}_\d{{2}}) import {name}", result.stderr
+    )
+    assert hint, result.stderr
+    assert files("photon_api").joinpath(hint[1], "__init__.py").is_file()
 
 
 @pytest.mark.parametrize("asynchronous", [False, True])
@@ -206,6 +220,7 @@ def test_transport_error_reports_the_latest_response_echo(
     assert failure.value.photon_version == expected
 
 
+@pytest.mark.parametrize("supported", [None, ["2027-01-15", "2027-06-01"]])
 @pytest.mark.parametrize(
     ("status", "code", "error_type", "echo"),
     [
@@ -220,16 +235,20 @@ def test_version_problems_use_common_errors_and_only_expose_the_response_version
     code: str,
     error_type: type[ApiError | ApiVersionError],
     echo: str | None,
+    supported: list[str] | None,
 ) -> None:
     headers = {"Content-Type": "application/problem+json"}
     if echo is not None:
         headers["Photon-Version"] = echo
-    problem = {
+    problem: dict[str, Any] = {
         "type": "https://isolated.example/problem",
         "title": "Fixture problem",
         "status": status,
         "code": code,
     }
+    if supported is not None:
+        problem["detail"] = "The version must match a catalog entry exactly."
+        problem["supportedVersions"] = supported
     transport = httpx.MockTransport(lambda _: httpx.Response(status, headers=headers, json=problem))
     with (
         httpx.Client(transport=transport) as client,
@@ -240,7 +259,14 @@ def test_version_problems_use_common_errors_and_only_expose_the_response_version
     assert type(failure.value) is error_type
     error = failure.value
     if isinstance(error, ApiVersionError):
+        reason = "not supported" if status == 400 else "retired"
+        dates = " Supported: 2027-01-15, 2027-06-01." if supported else ""
+        assert str(error) == (
+            f"Photon rejected API version {dated_sdk.API_VERSION} ({reason}).{dates}"
+            " Import the client from a supported dated entry point."
+        )
         assert error.requested == dated_sdk.API_VERSION
+        assert error.supported_versions == tuple(supported or ())
         assert error.origin.kind == "http"
         http_error = error.origin.error
         assert error.__cause__ is http_error
@@ -248,6 +274,7 @@ def test_version_problems_use_common_errors_and_only_expose_the_response_version
     else:
         http_error = error
     assert http_error.status == status
+    assert str(http_error) == problem.get("detail", f"Photon API returned HTTP {status}")
     assert http_error.body == problem
     assert http_error.headers["content-type"] == "application/problem+json"
     assert http_error.photon_version == error.photon_version == echo

@@ -2977,6 +2977,20 @@ export type GetWhatsappBusinessVerificationCodeResponseZodInput = z.input<typeof
 
 export type GetWhatsappBusinessVerificationCodeResponseZodOutput = z.output<typeof zGetWhatsappBusinessVerificationCodeResponse>;
 
+/**
+ * The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+ */
+export const zImessageAppExtension = knownObject({
+    appStoreId: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
+    bundleId: z.string(),
+    name: z.string(),
+    teamId: z.string()
+});
+
+export type ImessageAppExtensionZodInput = z.input<typeof zImessageAppExtension>;
+
+export type ImessageAppExtensionZodOutput = z.output<typeof zImessageAppExtension>;
+
 export const zImessageAppOptions = knownObject({
     appStoreId: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
     bundleId: z.string(),
@@ -3020,6 +3034,29 @@ export const zImessageProfileSharing = /* @__PURE__ */ (() => knownObject({
 export type ImessageProfileSharingZodInput = z.input<typeof zImessageProfileSharing>;
 
 export type ImessageProfileSharingZodOutput = z.output<typeof zImessageProfileSharing>;
+
+/**
+ * Bubble or full-screen iMessage send effect. Accepted with text, attachment, or group content; for a group, the effect applies to the whole message.
+ */
+export const zImessageSendEffect = /* @__PURE__ */ (() => openEnum([
+    'balloons',
+    'celebration',
+    'confetti',
+    'echo',
+    'fireworks',
+    'gentle',
+    'invisibleInk',
+    'lasers',
+    'loud',
+    'love',
+    'shootingStar',
+    'slam',
+    'spotlight'
+]))();
+
+export type ImessageSendEffectZodInput = z.input<typeof zImessageSendEffect>;
+
+export type ImessageSendEffectZodOutput = z.output<typeof zImessageSendEffect>;
 
 export const zImessageSendEffectMetadata = /* @__PURE__ */ (() => knownObject({
     sendEffect: z.string().optional()
@@ -13214,6 +13251,15 @@ export type SendEmailOptionsZodInput = z.input<typeof zSendEmailOptions>;
 
 export type SendEmailOptionsZodOutput = z.output<typeof zSendEmailOptions>;
 
+export const zSendImessageOptions = knownObject({
+    app: zImessageAppExtension.optional(),
+    sendEffect: zImessageSendEffect.optional()
+});
+
+export type SendImessageOptionsZodInput = z.input<typeof zSendImessageOptions>;
+
+export type SendImessageOptionsZodOutput = z.output<typeof zSendImessageOptions>;
+
 export const zSendLocationRequestContent = /* @__PURE__ */ (() => knownObject({
     text: z.string().optional(),
     type: z.literal('location.request')
@@ -15502,14 +15548,15 @@ export type SendTelegramOptionsZodInput = z.input<typeof zSendTelegramOptions>;
 
 export type SendTelegramOptionsZodOutput = z.output<typeof zSendTelegramOptions>;
 
-export const zSendMessageRequest = /* @__PURE__ */ (() => knownObject({
+export const zSendMessageRequest = knownObject({
     content: zSendContent,
     email: zSendEmailOptions.optional(),
+    imessage: zSendImessageOptions.optional(),
     parentMessageId: z.string().optional(),
     senderId: z.string(),
     spaceId: z.string(),
     telegram: zSendTelegramOptions.optional()
-}))();
+});
 
 export type SendMessageRequestZodInput = z.input<typeof zSendMessageRequest>;
 

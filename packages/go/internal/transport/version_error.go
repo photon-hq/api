@@ -3,6 +3,7 @@ package transport
 import (
 	"errors"
 	"fmt"
+	"strings"
 )
 
 type APIVersionErrorCode string
@@ -39,10 +40,28 @@ type APIVersionError struct {
 }
 
 func (e *APIVersionError) Error() string {
-	if httpError := e.Unwrap(); httpError != nil {
+	httpError, ok := e.Unwrap().(*APIError)
+	if !ok {
+		return fmt.Sprintf("photonapi: %s", e.Code)
+	}
+	var reason string
+	switch e.Code {
+	case InvalidAPIVersionCode:
+		reason = "not supported"
+	case RetiredAPIVersionCode:
+		reason = "retired"
+	default:
 		return httpError.Error()
 	}
-	return fmt.Sprintf("photonapi: %s", e.Code)
+	message := "Photon rejected API version"
+	if e.Requested != "" {
+		message += " " + e.Requested
+	}
+	message += " (" + reason + ")."
+	if supported := strings.Join(e.SupportedVersions, ", "); supported != "" {
+		message += " Supported: " + supported + "."
+	}
+	return httpError.withRequestContext(message + " Import the client from a supported dated entry point.")
 }
 
 func (e *APIVersionError) Unwrap() error {

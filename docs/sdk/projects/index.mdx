@@ -1757,7 +1757,7 @@ Opaque token for the next page: send it as pageToken. Left out on the last page.
 
 
 <ResponseField name="items" type={"array of PlatformMessage"} required>
-Unsupported platforms and records with unsupported data are omitted.
+Messages on unsupported platforms and Messages their platform keeps out of lists are omitted. A page holding a stored Message this API cannot read fails with INTERNAL_ERROR.
 </ResponseField>
 
 <ResponseField name="nextPageToken" type={"string"}>
@@ -2713,7 +2713,7 @@ When Photon last persisted a change to this resource's public state.
 <Accordion title="ReceivedImessageMessage">
 
 <ResponseField name="content" type={"ImessageMessageContent"} required>
-Inbound stickers are discarded, not delivered as sticker Messages.
+
 </ResponseField>
 
 <ResponseField name="metadata" type={"ResourceMetadata"} required>

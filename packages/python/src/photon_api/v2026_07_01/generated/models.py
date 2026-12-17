@@ -2418,6 +2418,20 @@ class GetWhatsappBusinessVerificationCodeResponse(BaseModel):
     receivedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
 
 
+class ImessageAppExtension(BaseModel):
+    """
+    The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    appStoreId: int | MISSING = MISSING
+    bundleId: str
+    name: str
+    teamId: str
+
+
 class ImessageAppOptions(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -2439,6 +2453,49 @@ class ImessageProfileSharing(BaseModel):
     automatic: bool
     """
     Whether the project's dedicated lines share their iMessage contact profile automatically. Lines in `none` mode and shared lines never share.
+    """
+
+
+class ImessageSendEffect(
+    RootModel[
+        Literal[
+            "balloons",
+            "celebration",
+            "confetti",
+            "echo",
+            "fireworks",
+            "gentle",
+            "invisibleInk",
+            "lasers",
+            "loud",
+            "love",
+            "shootingStar",
+            "slam",
+            "spotlight",
+        ]
+        | str
+    ]
+):
+    root: (
+        Literal[
+            "balloons",
+            "celebration",
+            "confetti",
+            "echo",
+            "fireworks",
+            "gentle",
+            "invisibleInk",
+            "lasers",
+            "loud",
+            "love",
+            "shootingStar",
+            "slam",
+            "spotlight",
+        ]
+        | str
+    )
+    """
+    Bubble or full-screen iMessage send effect. Accepted with text, attachment, or group content; for a group, the effect applies to the whole message.
     """
 
 
@@ -4744,6 +4801,35 @@ class SendEmailOptions(BaseModel):
     replyTo: list[SendEmailMailbox] | MISSING = MISSING
     subject: str | MISSING = MISSING
     to: list[SendEmailMailbox] | MISSING = MISSING
+
+
+class SendImessageOptions(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    app: ImessageAppExtension | MISSING = MISSING
+    sendEffect: (
+        Literal[
+            "balloons",
+            "celebration",
+            "confetti",
+            "echo",
+            "fireworks",
+            "gentle",
+            "invisibleInk",
+            "lasers",
+            "loud",
+            "love",
+            "shootingStar",
+            "slam",
+            "spotlight",
+        ]
+        | str
+        | MISSING
+    ) = MISSING
+    """
+    Bubble or full-screen iMessage send effect. Accepted with text, attachment, or group content; for a group, the effect applies to the whole message.
+    """
 
 
 class SendLocationRequestContent(BaseModel):
@@ -26047,6 +26133,10 @@ class SendMessageRequest(BaseModel):
     """
     Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
     """
+    imessage: SendImessageOptions | MISSING = MISSING
+    """
+    Options for Spaces whose platform is imessage. A send to any other Space with this field returns INVALID_REQUEST.
+    """
     parentMessageId: str | MISSING = MISSING
     """
     An earlier Message in this Space. Required for a reaction or an individual read receipt. Only supported platforms accept a parent for an ordinary reply.
@@ -28122,9 +28212,6 @@ class ReceivedImessageMessage(BaseModel):
         | ProfileContent
         | ImessageGroupContent
     )
-    """
-    Inbound stickers are discarded, not delivered as sticker Messages.
-    """
     createdAt: str
     """
     When Photon first persisted this resource.
@@ -29073,7 +29160,7 @@ class MessagePage(BaseModel):
     )
     items: list[PlatformMessage]
     """
-    Unsupported platforms and records with unsupported data are omitted.
+    Messages on unsupported platforms and Messages their platform keeps out of lists are omitted. A page holding a stored Message this API cannot read fails with INTERNAL_ERROR.
     """
     nextPageToken: str | MISSING = MISSING
     """

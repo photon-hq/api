@@ -6389,6 +6389,16 @@ export type ImessageAppContentMetadata = {
     } | EmailMetadata | ImessageAppMetadata | VoiceMetadata | undefined;
 };
 
+/**
+ * The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+ */
+export type ImessageAppExtension = {
+    appStoreId?: number;
+    bundleId: string;
+    name: string;
+    teamId: string;
+};
+
 export type ImessageAppMetadata = {
     app?: ImessageAppOptions;
 };
@@ -6456,6 +6466,11 @@ export type ImessageProfileSharing = {
      */
     automatic: boolean;
 };
+
+/**
+ * Bubble or full-screen iMessage send effect. Accepted with text, attachment, or group content; for a group, the effect applies to the whole message.
+ */
+export type ImessageSendEffect = 'balloons' | 'celebration' | 'confetti' | 'echo' | 'fireworks' | 'gentle' | 'invisibleInk' | 'lasers' | 'loud' | 'love' | 'shootingStar' | 'slam' | 'spotlight' | (string & {});
 
 export type ImessageSendEffectMetadata = {
     sendEffect?: string;
@@ -7891,7 +7906,7 @@ export type MessageNotNotifiableProblem = {
 
 export type MessagePage = {
     /**
-     * Unsupported platforms and records with unsupported data are omitted.
+     * Messages on unsupported platforms and Messages their platform keeps out of lists are omitted. A page holding a stored Message this API cannot read fails with INTERNAL_ERROR.
      */
     items: Array<PlatformMessage>;
     /**
@@ -9574,9 +9589,6 @@ export type ReceivedEmailMessage = {
 export type ReceivedImessageMessage = {
     acceptance?: never;
     addressedTo?: UserSnapshot;
-    /**
-     * Inbound stickers are discarded, not delivered as sticker Messages.
-     */
     content: ImessageMessageContent;
     /**
      * When Photon first persisted this resource.
@@ -10467,6 +10479,11 @@ export type SendGroupContent = {
     type: 'group';
 };
 
+export type SendImessageOptions = {
+    app?: ImessageAppExtension;
+    sendEffect?: ImessageSendEffect;
+};
+
 export type SendLocationRequestContent = {
     text?: string;
     type: 'location.request';
@@ -10503,6 +10520,10 @@ export type SendMessageRequest = {
      * Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
      */
     email?: SendEmailOptions;
+    /**
+     * Options for Spaces whose platform is imessage. A send to any other Space with this field returns INVALID_REQUEST.
+     */
+    imessage?: SendImessageOptions;
     /**
      * An earlier Message in this Space. Required for a reaction or an individual read receipt. Only supported platforms accept a parent for an ordinary reply.
      */
@@ -25528,7 +25549,7 @@ export type ListMessagesErrors = {
      */
     422: ValidationFailedProblem;
     /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context; INTERNAL_ERROR: Internal Server Error
      *
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -25815,7 +25836,7 @@ export type DeleteMessageErrors = {
      */
     422: DeleteMessageUnprocessableEntityProblem;
     /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context; INTERNAL_ERROR: Internal Server Error
      *
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -25899,7 +25920,7 @@ export type GetMessageErrors = {
      */
     422: ValidationFailedProblem;
     /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context; INTERNAL_ERROR: Internal Server Error
      *
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -25987,7 +26008,7 @@ export type UpdateMessageErrors = {
      */
     422: UpdateMessageUnprocessableEntityProblem;
     /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context; INTERNAL_ERROR: Internal Server Error
      *
      * INTERNAL_ERROR: Internal Server Error
      */
@@ -26071,7 +26092,7 @@ export type NotifyMessageErrors = {
      */
     422: NotifyMessageUnprocessableEntityProblem;
     /**
-     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context; INTERNAL_ERROR: Internal Server Error
      *
      * INTERNAL_ERROR: Internal Server Error
      */
