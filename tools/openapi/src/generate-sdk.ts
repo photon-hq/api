@@ -13,7 +13,7 @@ import { generateRuntime } from "./generate-runtime.js";
 import { HELD_BACK_RECORD, prepareOptionsFor, prepareSdk, readHeldBack } from "./prepare-sdk.js";
 import { loadSdkConfig, validateSchemaTarget } from "./sdk-config.js";
 import { noticeText, publicSdkInventory, readSdkInventory, sdkInventory } from "./sdk-inventory.js";
-import { sdkDirectory, sdkLayout, type Language } from "./sdk-paths.js";
+import { sdkDirectory, sdkLayout, sdkModule, type Language } from "./sdk-paths.js";
 import { assert, PUBLIC_CONTRACT_PATH, readJson, repositoryRoot, sdkPackages, stableJson, writeAtomic } from "./shared.js";
 import { loadSource, sourceMetadataSha256 } from "./source-metadata.js";
 
@@ -130,6 +130,11 @@ for (const language of languages) {
     assert(!values.check, `Unexpected retired version directory: ${parent}/${entry.name}`);
     await rm(resolve(repositoryRoot, parent, entry.name), { recursive: true });
   }
+}
+
+if (languages.includes("python")) {
+  await writeAtomic(resolve(repositoryRoot, sdkLayout.python.parent, "_entry_point_generated.py"),
+    `CLIENT_MODULE = "${sdkModule("python", documentVersion)}"\n`);
 }
 
 if (languages.includes("typescript")) {

@@ -43,7 +43,21 @@ def doc(text: str | None, indent: str = "") -> str:
     return "".join(f"{indent}// {line}\n" if line else f"{indent}//\n" for line in lines)
 
 
+ANNOTATIONS = {"$comment", "default", "deprecated", "description", "example", "examples", "readOnly", "title", "writeOnly"}
+
+
+def annotations_only(schema: dict, keyword: str) -> bool:
+    """`keyword` with nothing beside it but annotations and extensions."""
+    return keyword in schema and all(k == keyword or k in ANNOTATIONS or k.startswith("x-") for k in schema)
+
+
 def ref_name(schema: dict) -> str | None:
+    """The component a schema refers to: its `$ref`, or the one `$ref` an `allOf` only wraps
+    beside annotations, which is the referenced type rather than an intersection (ADS-0015)."""
+    members = schema.get("allOf")
+    if isinstance(members, list) and len(members) == 1 and isinstance(members[0], dict):
+        if annotations_only(schema, "allOf") and annotations_only(members[0], "$ref"):
+            schema = members[0]
     ref = schema.get("$ref")
     return ref[len(PREFIX):] if ref and ref.startswith(PREFIX) else None
 
@@ -340,10 +354,8 @@ class Mapper:
                     continue
                 taken_methods.add(accessor)
                 out += f'// {accessor} returns the "{pname}" member, or "" when absent.\nfunc (u {go}) {accessor}() string {{ return u.Discriminator("{pname}") }}\n\n'
-            for m in members:
-                if not ref_name(m):
-                    continue
-                mn = type_name(ref_name(m))
+            # One decoder per referenced type, even when two members refer to the same one.
+            for mn in dict.fromkeys(type_name(ref_name(m)) for m in members if ref_name(m)):
                 out += f"// As{mn} decodes the value as {mn}.\nfunc (u {go}) As{mn}() ({mn}, error) {{ return photonapi.UnionAs[{mn}](u.Union) }}\n\n"
             return out
         if kind == "any":

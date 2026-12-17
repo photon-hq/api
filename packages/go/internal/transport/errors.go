@@ -94,7 +94,7 @@ func newAPIError(operationID string, resp *http.Response, body []byte, idempoten
 }
 
 func (e *APIError) Error() string {
-	msg := fmt.Sprintf("photonapi: %s: HTTP %d", e.OperationID, e.StatusCode)
+	msg := fmt.Sprintf("HTTP %d", e.StatusCode)
 	if p := e.Problem; p != nil {
 		if p.Code != "" {
 			msg += " " + p.Code
@@ -105,6 +105,11 @@ func (e *APIError) Error() string {
 			msg += ": " + p.Title
 		}
 	}
+	return e.withRequestContext(msg)
+}
+
+func (e *APIError) withRequestContext(msg string) string {
+	msg = "photonapi: " + e.OperationID + ": " + msg
 	if e.RequestID != "" {
 		msg += " (request " + e.RequestID + ")"
 	}

@@ -242,8 +242,14 @@ export class RpcInvoker {
           const supportedVersions = Array.isArray(versions)
             ? versions.filter((date): date is string => typeof date === "string")
             : [];
-          const ErrorType = code === "INVALID_API_VERSION" ? InvalidApiVersionError : ApiVersionRetiredError;
-          throw new ErrorType(detail, {
+          const invalid = code === "INVALID_API_VERSION";
+          const ErrorType = invalid ? InvalidApiVersionError : ApiVersionRetiredError;
+          const requested = this.#apiVersion ? ` ${this.#apiVersion}` : "";
+          const supported = supportedVersions.join(", ");
+          const message = `Photon rejected API version${requested} (${invalid ? "not supported" : "retired"}).` +
+            (supported ? ` Supported: ${supported}.` : "") +
+            " Import the client from a supported dated entry point.";
+          throw new ErrorType(message, {
             requested: this.#apiVersion,
             supportedVersions,
             origin: { kind: "http", error: httpError },

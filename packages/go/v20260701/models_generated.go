@@ -4144,6 +4144,14 @@ type ImessageAppContentMetadata struct {
 	Voice    *VoiceMetadata       `json:"voice,omitempty"`
 }
 
+// The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+type ImessageAppExtension struct {
+	AppStoreID *int64 `json:"appStoreId,omitempty"`
+	BundleID   string `json:"bundleId"`
+	Name       string `json:"name"`
+	TeamID     string `json:"teamId"`
+}
+
 type ImessageAppMetadata struct {
 	App *ImessageAppOptions `json:"app,omitempty"`
 }
@@ -4377,6 +4385,25 @@ type ImessageProfileSharing struct {
 	// Whether the project's dedicated lines share their iMessage contact profile automatically. Lines in `none` mode and shared lines never share.
 	Automatic bool `json:"automatic"`
 }
+
+// Bubble or full-screen iMessage send effect. Accepted with text, attachment, or group content; for a group, the effect applies to the whole message.
+type ImessageSendEffect string
+
+const (
+	ImessageSendEffectBalloons     ImessageSendEffect = "balloons"
+	ImessageSendEffectCelebration  ImessageSendEffect = "celebration"
+	ImessageSendEffectConfetti     ImessageSendEffect = "confetti"
+	ImessageSendEffectEcho         ImessageSendEffect = "echo"
+	ImessageSendEffectFireworks    ImessageSendEffect = "fireworks"
+	ImessageSendEffectGentle       ImessageSendEffect = "gentle"
+	ImessageSendEffectInvisibleInk ImessageSendEffect = "invisibleInk"
+	ImessageSendEffectLasers       ImessageSendEffect = "lasers"
+	ImessageSendEffectLoud         ImessageSendEffect = "loud"
+	ImessageSendEffectLove         ImessageSendEffect = "love"
+	ImessageSendEffectShootingStar ImessageSendEffect = "shootingStar"
+	ImessageSendEffectSlam         ImessageSendEffect = "slam"
+	ImessageSendEffectSpotlight    ImessageSendEffect = "spotlight"
+)
 
 type ImessageSendEffectMetadata struct {
 	SendEffect *string `json:"sendEffect,omitempty"`
@@ -5154,7 +5181,7 @@ func (u MessageFailure) AsMessageFailedFailure() (MessageFailedFailure, error) {
 type MessageId string
 
 type MessagePage struct {
-	// Unsupported platforms and records with unsupported data are omitted.
+	// Messages on unsupported platforms and Messages their platform keeps out of lists are omitted. A page holding a stored Message this API cannot read fails with INTERNAL_ERROR.
 	Items []PlatformMessage `json:"items"`
 	// Continue with this token, even if items is empty. Omitted when no more pages remain.
 	NextPageToken *string `json:"nextPageToken,omitempty"`
@@ -6513,9 +6540,8 @@ type ReceivedEmailMessage struct {
 }
 
 type ReceivedImessageMessage struct {
-	AddressedTo *UserSnapshot `json:"addressedTo,omitempty"`
-	// Inbound stickers are discarded, not delivered as sticker Messages.
-	Content ImessageMessageContent `json:"content"`
+	AddressedTo *UserSnapshot          `json:"addressedTo,omitempty"`
+	Content     ImessageMessageContent `json:"content"`
 	// When Photon first persisted this resource.
 	CreatedAt       photonapi.Timestamp       `json:"createdAt"`
 	DeletedAt       *photonapi.Timestamp      `json:"deletedAt"`
@@ -7129,6 +7155,11 @@ type SendGroupContent struct {
 	Type  string            `json:"type"`
 }
 
+type SendImessageOptions struct {
+	App        *ImessageAppExtension `json:"app,omitempty"`
+	SendEffect *ImessageSendEffect   `json:"sendEffect,omitempty"`
+}
+
 type SendLocationRequestContent struct {
 	Text *string `json:"text,omitempty"`
 	Type string  `json:"type"`
@@ -7149,6 +7180,8 @@ type SendMessageRequest struct {
 	Content SendContent `json:"content"`
 	// Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
 	Email *SendEmailOptions `json:"email,omitempty"`
+	// Options for Spaces whose platform is imessage. A send to any other Space with this field returns INVALID_REQUEST.
+	Imessage *SendImessageOptions `json:"imessage,omitempty"`
 	// An earlier Message in this Space. Required for a reaction or an individual read receipt. Only supported platforms accept a parent for an ordinary reply.
 	ParentMessageID *string `json:"parentMessageId,omitempty"`
 	// User that sends the Message: one of the Project's Agents, and a participant in the Space.

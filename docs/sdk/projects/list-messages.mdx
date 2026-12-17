@@ -228,7 +228,7 @@ Inclusive lower bound on updatedAt, RFC 3339. Cannot combine with createdAt boun
 Headers: `Cache-Control`, `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="items" type={"array of PlatformMessage"} required>
-Unsupported platforms and records with unsupported data are omitted.
+Messages on unsupported platforms and Messages their platform keeps out of lists are omitted. A page holding a stored Message this API cannot read fails with INTERNAL_ERROR.
 </ResponseField>
 
 <ResponseField name="nextPageToken" type={"string"}>

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.15.0 (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* 2026-07-01 (preview): incompatible SDK surface changes
+
+### Features
+
+* update the public API from production
+
+
+### Bug Fixes
+
+* **sdk:** generate the referenced type for an allOf that only wraps one $ref
+* **sdk:** name the requested and supported API versions in API version errors
+
 ## 0.14.0 (2026-12-16)
 
 

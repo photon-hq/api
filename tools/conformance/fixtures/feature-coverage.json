@@ -4587,6 +4587,36 @@
           "theme": {
             "$ref": "#/components/schemas/Theme"
           },
+          "accentColor": {
+            "description": "An allOf that only wraps a $ref, beside annotations, is the referenced enum (no new type).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Color"
+              }
+            ],
+            "x-photon-platforms": {
+              "sms": [
+                {
+                  "contentType": "text"
+                }
+              ]
+            }
+          },
+          "notifications": {
+            "description": "An allOf that only wraps a $ref, beside annotations, is the referenced object (no new type).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionNotifications"
+              }
+            ],
+            "x-photon-platforms": {
+              "sms": [
+                {
+                  "contentType": "text"
+                }
+              ]
+            }
+          },
           "labels": {
             "$ref": "#/components/schemas/LabelMap"
           },

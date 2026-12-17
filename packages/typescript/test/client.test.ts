@@ -5,7 +5,8 @@ import test from "node:test";
 import { API_VERSION, Photon, TEST_API_VERSION, type PhotonNamespaces } from "./entry.generated.js";
 
 import { createPhotonFetch as versionedFetch, IDEMPOTENT_OPERATION_HEADER, idempotencyKeySent } from "../src/transport.js";
-import { TransportError } from "../src/errors.js";
+import { RpcInvoker } from "../src/client.js";
+import { ApiVersionRetiredError, InvalidApiVersionError, TransportError } from "../src/errors.js";
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const createPhotonFetch = versionedFetch.bind(undefined, TEST_API_VERSION);
@@ -14,6 +15,33 @@ test("the dated entry point exports its API date as a string literal", () => {
   const version: typeof TEST_API_VERSION = API_VERSION;
   assert.equal(version, TEST_API_VERSION);
 });
+
+for (const [status, code, ErrorType, reason] of [
+  [400, "INVALID_API_VERSION", InvalidApiVersionError, "not supported"],
+  [410, "RETIRED_API_VERSION", ApiVersionRetiredError, "retired"],
+] as const) {
+  test(`HTTP ${status} names the requested and supported API versions (${reason})`, async () => {
+    const invoker = new RpcInvoker({}, {}, {}, { apiVersion: "2099-01-01" });
+    for (const supportedVersions of [["2026-07-01", "2027-01-15"], undefined]) {
+      const problem = { code, detail: "The version must match a catalog entry exactly.", supportedVersions };
+      const response = Response.json(problem, { status, headers: { "Photon-Version": "2026-07-01" } });
+      const call = invoker.data("fixture", () => ({ error: problem, response }), {}, undefined, undefined);
+      await assert.rejects(call, (error: unknown) => {
+        assert.ok(error instanceof ErrorType);
+        assert.equal(error.message, `Photon rejected API version 2099-01-01 (${reason}).` +
+          (supportedVersions ? " Supported: 2026-07-01, 2027-01-15." : "") +
+          " Import the client from a supported dated entry point.");
+        assert.equal(error.requested, "2099-01-01");
+        assert.deepEqual(error.supportedVersions, supportedVersions ?? []);
+        assert.ok(error.origin.kind === "http");
+        assert.equal(error.origin.error.status, status);
+        assert.equal(error.origin.error.body, problem);
+        assert.equal(error.origin.error.message, problem.detail);
+        return true;
+      });
+    }
+  });
+}
 
 test("the public client exposes every generated namespace in data and raw modes", () => {
   const photon = new Photon();

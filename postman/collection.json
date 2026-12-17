@@ -267669,7 +267669,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "name": "INVALID_AUTH_CONTEXT: Invalid Authentication Context\n\nINTERNAL_ERROR: Internal Server Error",
+              "name": "INVALID_AUTH_CONTEXT: Invalid Authentication Context; INTERNAL_ERROR: Internal Server Error\n\nINTERNAL_ERROR: Internal Server Error",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -268797,7 +268797,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+              "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -268865,7 +268865,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -269052,7 +269052,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -269203,7 +269203,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -269336,7 +269336,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -269487,7 +269487,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -269638,7 +269638,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -269789,7 +269789,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -269940,7 +269940,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -270091,7 +270091,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -270242,7 +270242,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -270331,7 +270331,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"recipients\": [\n    {\n      \"address\": \"string\",\n      \"index\": 762276546084863,\n      \"role\": \"cc\"\n    }\n  ],\n  \"code\": \"EMAIL_RECIPIENT_SUPPRESSED\",\n  \"status\": 422,\n  \"title\": \"Email Recipient Suppressed\",\n  \"type\": \"https://photon.codes/docs/problems/email-recipient-suppressed\",\n  \"detail\": \"string\",\n  \"instance\": \"string\",\n  \"requestId\": \"string\"\n}",
+              "body": "{\n  \"recipients\": [\n    {\n      \"address\": \"string\",\n      \"index\": 216759900569599,\n      \"role\": \"to\"\n    }\n  ],\n  \"code\": \"EMAIL_RECIPIENT_SUPPRESSED\",\n  \"status\": 422,\n  \"title\": \"Email Recipient Suppressed\",\n  \"type\": \"https://photon.codes/docs/problems/email-recipient-suppressed\",\n  \"detail\": \"s\",\n  \"instance\": \"string\",\n  \"requestId\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -270393,7 +270393,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -270544,7 +270544,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -270695,7 +270695,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -270846,7 +270846,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_4we542cd23hjgqvcxnqamgtyr4\",\n  \"spaceId\": \"pho_spc_3nnw0jwcqx9f708t6evh2mjaxr\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"stri\"\n      }\n    ]\n  },\n  \"parentMessageId\": \"pho_msg_4ba6ar3pba97zvj8en2r3b3rqc\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  },\n  \"senderId\": \"pho_usr_5e542cd23hjgqvcxnqamgtyr4g\",\n  \"spaceId\": \"pho_spc_0nw0jwcqx9f708t6evh2mjaxrq\",\n  \"email\": {\n    \"bcc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"cc\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"replyTo\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ],\n    \"subject\": \"string\",\n    \"to\": [\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      },\n      {\n        \"address\": \"string\",\n        \"name\": \"string\"\n      }\n    ]\n  },\n  \"imessage\": {\n    \"app\": {\n      \"bundleId\": \"string\",\n      \"name\": \"string\",\n      \"teamId\": \"string\",\n      \"appStoreId\": 6054836577501183\n    },\n    \"sendEffect\": \"shootingStar\"\n  },\n  \"parentMessageId\": \"pho_msg_2rqcnk6gm8d3p093sgbbxfjhf1\",\n  \"telegram\": {\n    \"richMessage\": false,\n    \"sendAs\": \"file\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -271377,7 +271377,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"count\": 5608827632222207,\n  \"groups\": [\n    {\n      \"count\": 965320032387071,\n      \"status\": \"delivered\"\n    },\n    {\n      \"count\": 3496059238088703,\n      \"status\": \"accepted\"\n    }\n  ]\n}",
+              "body": "{\n  \"count\": 8192349710581759,\n  \"groups\": [\n    {\n      \"count\": 5030995575177215,\n      \"status\": \"delivered\"\n    },\n    {\n      \"count\": 8453116592652287,\n      \"status\": \"delivered\"\n    }\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -273891,7 +273891,7 @@
                 },
                 {
                   "type": "any",
-                  "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                  "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                   "key": "messageId",
                   "disabled": false,
                   "description": {
@@ -273943,7 +273943,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -274083,7 +274083,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -274223,7 +274223,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -274363,7 +274363,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -274485,7 +274485,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -274625,7 +274625,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -274765,7 +274765,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -274905,7 +274905,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -275045,7 +275045,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -275163,7 +275163,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "name": "INVALID_AUTH_CONTEXT: Invalid Authentication Context\n\nINTERNAL_ERROR: Internal Server Error",
+              "name": "INVALID_AUTH_CONTEXT: Invalid Authentication Context; INTERNAL_ERROR: Internal Server Error\n\nINTERNAL_ERROR: Internal Server Error",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -275185,7 +275185,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -275325,7 +275325,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -275465,7 +275465,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -275605,7 +275605,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -275761,7 +275761,7 @@
                 },
                 {
                   "type": "any",
-                  "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                  "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                   "key": "messageId",
                   "disabled": false,
                   "description": {
@@ -275822,7 +275822,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -275998,7 +275998,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -276165,7 +276165,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -276314,7 +276314,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -276445,7 +276445,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -276594,7 +276594,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -276743,7 +276743,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -276892,7 +276892,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -277019,7 +277019,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "name": "INVALID_AUTH_CONTEXT: Invalid Authentication Context\n\nINTERNAL_ERROR: Internal Server Error",
+              "name": "INVALID_AUTH_CONTEXT: Invalid Authentication Context; INTERNAL_ERROR: Internal Server Error\n\nINTERNAL_ERROR: Internal Server Error",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -277041,7 +277041,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -277190,7 +277190,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -277339,7 +277339,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -277488,7 +277488,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -277653,7 +277653,7 @@
                 },
                 {
                   "type": "any",
-                  "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                  "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                   "key": "messageId",
                   "disabled": false,
                   "description": {
@@ -277694,7 +277694,7 @@
             "method": "PATCH",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+              "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -277727,7 +277727,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -277769,7 +277769,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -277898,7 +277898,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -277944,7 +277944,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -278060,7 +278060,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -278106,7 +278106,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -278204,7 +278204,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -278250,7 +278250,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -278366,7 +278366,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -278412,7 +278412,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -278528,7 +278528,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -278574,7 +278574,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -278690,7 +278690,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -278736,7 +278736,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -278852,7 +278852,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -278898,7 +278898,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -279014,7 +279014,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -279060,7 +279060,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -279154,7 +279154,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "name": "INVALID_AUTH_CONTEXT: Invalid Authentication Context\n\nINTERNAL_ERROR: Internal Server Error",
+              "name": "INVALID_AUTH_CONTEXT: Invalid Authentication Context; INTERNAL_ERROR: Internal Server Error\n\nINTERNAL_ERROR: Internal Server Error",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -279176,7 +279176,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -279222,7 +279222,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -279338,7 +279338,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -279384,7 +279384,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -279500,7 +279500,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -279546,7 +279546,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -279662,7 +279662,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -279708,7 +279708,7 @@
                 "method": "PATCH",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"strin\",\n    \"text\": \"string\"\n  }\n}",
+                  "raw": "{\n  \"content\": {\n    \"type\": \"text\",\n    \"format\": \"string\",\n    \"text\": \"string\"\n  }\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -279841,7 +279841,7 @@
                 },
                 {
                   "type": "any",
-                  "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                  "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                   "key": "messageId",
                   "disabled": false,
                   "description": {
@@ -279903,7 +279903,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -280062,7 +280062,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -280212,7 +280212,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -280344,7 +280344,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -280494,7 +280494,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -280644,7 +280644,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -280794,7 +280794,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -280944,7 +280944,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -281071,7 +281071,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "name": "INVALID_AUTH_CONTEXT: Invalid Authentication Context\n\nINTERNAL_ERROR: Internal Server Error",
+              "name": "INVALID_AUTH_CONTEXT: Invalid Authentication Context; INTERNAL_ERROR: Internal Server Error\n\nINTERNAL_ERROR: Internal Server Error",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -281094,7 +281094,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -281244,7 +281244,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -281394,7 +281394,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -281544,7 +281544,7 @@
                         "type": "text/plain"
                       },
                       "type": "any",
-                      "value": "pho_msg_57fddgxts60hrqjs8yzphmwqw0",
+                      "value": "pho_msg_5qw0pc7bxm6w90gn8c80bbhcz4",
                       "key": "messageId"
                     },
                     {
@@ -284806,7 +284806,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"dedicatedLineAvailableNow\": false,\n  \"maxUserAssignments\": 8258085747425279,\n  \"mode\": \"shared\"\n}",
+              "body": "{\n  \"dedicatedLineAvailableNow\": false,\n  \"maxUserAssignments\": 2923064572510207,\n  \"mode\": \"shared\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -286433,7 +286433,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"dedicatedLineAvailableNow\": false,\n  \"maxUserAssignments\": 8258085747425279,\n  \"mode\": \"shared\"\n}",
+              "body": "{\n  \"dedicatedLineAvailableNow\": false,\n  \"maxUserAssignments\": 2923064572510207,\n  \"mode\": \"shared\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -288121,7 +288121,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -290173,7 +290173,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+              "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -290243,7 +290243,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -290423,7 +290423,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -290603,7 +290603,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -290756,7 +290756,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -290891,7 +290891,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -291044,7 +291044,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -291197,7 +291197,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -291350,7 +291350,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -291503,7 +291503,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -291656,7 +291656,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -291809,7 +291809,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -291962,7 +291962,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -292115,7 +292115,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -292268,7 +292268,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -292421,7 +292421,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"domain\": \"f.sybx1e.0.bots.moe\",\n  \"localPart\": \"f6_rmu2qroz1l-tixi_8zo-7dmlwpaklx2.pj9k708z7x_donjhjycu-d4p073n\"\n}",
+                  "raw": "{\n  \"domain\": \"r.zfkui.x.8.8c-8dm.bots.love\",\n  \"localPart\": \"aklx2_j9k70_7x11donj-ycu-d4p073n\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -322096,7 +322096,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -324144,7 +324144,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -324304,7 +324304,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -333639,7 +333639,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -337784,7 +337784,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -337943,7 +337943,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -341795,7 +341795,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -341975,7 +341975,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -345864,7 +345864,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -346047,7 +346047,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -348168,7 +348168,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -353707,7 +353707,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -392778,7 +392778,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -392927,7 +392927,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -398566,7 +398566,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -410513,7 +410513,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -412561,7 +412561,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -412721,7 +412721,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"cancellable\": false,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"succeeded\",\n  \"type\": \"resource.release\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": true\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"project_deleted\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "body": "{\n  \"cancellable\": true,\n  \"createdAt\": \"2026-01-01T00:00:00.000Z\",\n  \"operationId\": \"string\",\n  \"projectId\": \"string\",\n  \"resourceType\": \"string\",\n  \"state\": \"running\",\n  \"type\": \"resource.provision\",\n  \"updatedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"detail\": {\n    \"key_0\": 7381,\n    \"key_1\": 3092\n  },\n  \"endedAt\": \"2026-01-01T00:00:00.000Z\",\n  \"error\": {\n    \"code\": \"CHARGE_REFUSED\",\n    \"remediation\": {\n      \"action\": \"Check the payment method in Billing, then request the purchase again.\"\n    },\n    \"status\": 402,\n    \"title\": \"Charge Refused\",\n    \"type\": \"https://photon.codes/docs/problems/charge-refused\"\n  },\n  \"reason\": \"charge_refused\",\n  \"resourceId\": \"string\",\n  \"startedAt\": \"2026-01-01T00:00:00.000Z\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },

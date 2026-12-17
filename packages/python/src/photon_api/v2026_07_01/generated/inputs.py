@@ -3353,6 +3353,35 @@ class SendEmailOptionsTypedDict(TypedDict, closed=True):
     to: NotRequired[list[SendEmailMailboxTypedDict]]
 
 
+class ImessageAppExtensionTypedDict(TypedDict, closed=True):
+    appStoreId: NotRequired[int]
+    bundleId: str
+    name: str
+    teamId: str
+
+
+class SendImessageOptionsTypedDict(TypedDict, closed=True):
+    app: NotRequired[ImessageAppExtensionTypedDict]
+    sendEffect: NotRequired[
+        Literal[
+            "balloons",
+            "celebration",
+            "confetti",
+            "echo",
+            "fireworks",
+            "gentle",
+            "invisibleInk",
+            "lasers",
+            "loud",
+            "love",
+            "shootingStar",
+            "slam",
+            "spotlight",
+        ]
+        | str
+    ]
+
+
 class SendTelegramOptionsTypedDict(TypedDict, closed=True):
     richMessage: NotRequired[bool]
     sendAs: NotRequired[Literal["file"]]
@@ -3376,6 +3405,7 @@ class SendMessageRequestTypedDict(TypedDict, closed=True):
         | SendGroupContentTypedDict
     )
     email: NotRequired[SendEmailOptionsTypedDict]
+    imessage: NotRequired[SendImessageOptionsTypedDict]
     parentMessageId: NotRequired[str]
     senderId: str
     spaceId: str

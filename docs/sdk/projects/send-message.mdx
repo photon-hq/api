@@ -215,6 +215,10 @@ What to send. The Space's platform determines which types and combinations it ac
 Options for Spaces whose platform is email. A send to any other Space with this field returns INVALID_REQUEST.
 </ParamField>
 
+<ParamField body="imessage" type={"SendImessageOptions"}>
+Options for Spaces whose platform is imessage. A send to any other Space with this field returns INVALID_REQUEST.
+</ParamField>
+
 <ParamField body="parentMessageId" type={"string"}>
 An earlier Message in this Space. Required for a reaction or an individual read receipt. Only supported platforms accept a parent for an ordinary reply.
 </ParamField>

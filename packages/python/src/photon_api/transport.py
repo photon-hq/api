@@ -198,11 +198,16 @@ def _response_data(
                 if isinstance(versions, list)
                 else ()
             )
-            version_error = (
-                InvalidApiVersionError if code == "INVALID_API_VERSION" else ApiVersionRetiredError
-            )
+            if code == "INVALID_API_VERSION":
+                version_error, reason = InvalidApiVersionError, "not supported"
+            else:
+                version_error, reason = ApiVersionRetiredError, "retired"
+            requested = f" {requested_version}" if requested_version else ""
+            message = f"Photon rejected API version{requested} ({reason})."
+            if supported := ", ".join(supported_versions):
+                message += f" Supported: {supported}."
             raise version_error(
-                message,
+                f"{message} Import the client from a supported dated entry point.",
                 origin=HttpApiVersionErrorOrigin(error=http_error),
                 requested=requested_version,
                 supported_versions=supported_versions,

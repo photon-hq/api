@@ -80,6 +80,15 @@ pub(crate) fn split_runtime(source: &str) -> Result<(String, String)> {
             1,
         );
     }
+    for variant in [
+        "    Status400(Box<types::InvalidApiVersionProblem>),",
+        "    Status410(Box<types::RetiredApiVersionProblem>),",
+    ] {
+        dated = dated.replace(
+            variant,
+            &format!("    /// Unreachable: the client returns [`crate::Error::ApiVersion`] first.\n{variant}"),
+        );
+    }
     let runtime = patch_runtime(source[start..end].to_owned())?;
     Ok((dated, runtime))
 }
