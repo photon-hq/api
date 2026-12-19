@@ -23931,7 +23931,7 @@
       },
       "ImessageAppExtension": {
         "additionalProperties": false,
-        "description": "The iMessage app extension that renders an app card. Required with app content, and accepted only with it.",
+        "description": "The iMessage app extension that renders an app card. Accepted only with app content; defaults to Spectrum's.",
         "properties": {
           "appStoreId": {
             "maximum": 9007199254740991,
@@ -36916,7 +36916,8 @@
             "x-photon-platforms": {
               "imessage": [
                 {
-                  "contentType": "text"
+                  "contentType": "text",
+                  "note": "format says how to read text: \"plain\" when it has no formatting, \"markdown\" for bold, italic and strikethrough, and \"xml\" for underline, text effects or mentions. There is no separate plain-text copy; read the text by its format. The text can be sent back as it is, except one that mentions the sending line itself or nests one effect in another, which a send refuses."
                 },
                 {
                   "contentType": "attachment"
@@ -37635,7 +37636,6 @@
             },
             {
               "lineType": "dedicated",
-              "note": "Receive only.",
               "spaceKind": "group"
             }
           ]
@@ -40771,11 +40771,11 @@
               "email": [
                 {
                   "format": "plain",
-                  "note": "The serialized content JSON, including attachment references, can be up to 32 KiB in UTF-8. The entire MIME-encoded email, including attachments, can be up to 10 MiB."
+                  "note": "The serialized content JSON, including attachment references, can be up to 32 KiB (32,768 bytes) in UTF-8, or 32,767 bytes with an xml body. The entire MIME-encoded email, including attachments, can be up to 10 MiB."
                 },
                 {
-                  "format": "html",
-                  "note": "The serialized content JSON, including attachment references, can be up to 32 KiB in UTF-8. The entire MIME-encoded email, including attachments, can be up to 10 MiB."
+                  "format": "xml",
+                  "note": "An HTML body. The serialized content JSON, including attachment references, can be up to 32 KiB (32,768 bytes) in UTF-8, or 32,767 bytes with an xml body. The entire MIME-encoded email, including attachments, can be up to 10 MiB."
                 }
               ],
               "imessage": [
@@ -40783,7 +40783,12 @@
                   "format": "plain"
                 },
                 {
-                  "format": "markdown"
+                  "format": "markdown",
+                  "note": "Ordinary formatting. Text effects need xml. A [Name](mention:…) link still mentions until 2027-01-03; write new mentions in xml."
+                },
+                {
+                  "format": "xml",
+                  "note": "<b>, <i>, <u>, <s>, <effect name=\"…\"> (big, bloom, explode, jitter, nod, ripple, shake, small), <mention handle=\"…\"> or <mention user=\"…\">, and <emoji id> for up to 10 still PNG images of at most 10 MB and 1,024 px a side."
                 }
               ],
               "sms": [
@@ -40803,7 +40808,8 @@
                   "format": "markdown"
                 },
                 {
-                  "format": "html"
+                  "format": "xml",
+                  "note": "Telegram's HTML tags, such as <b>, <a href>, and <tg-spoiler>."
                 }
               ],
               "whatsapp": [
@@ -40828,7 +40834,7 @@
           {
             "$ref": "#/components/schemas/SendAttachmentContent",
             "x-photon-platforms": {
-              "email": "Use an uploaded attachment. For a body plus files use group. The serialized content JSON, including attachment references, can be up to 32 KiB in UTF-8. The entire MIME-encoded email, including attachments, can be up to 10 MiB.",
+              "email": "Use an uploaded attachment. For a body plus files use group. The serialized content JSON, including attachment references, can be up to 32 KiB (32,768 bytes) in UTF-8, or 32,767 bytes with an xml body. The entire MIME-encoded email, including attachments, can be up to 10 MiB.",
               "imessage": "Up to 100,000,000 bytes.",
               "sms": "Eligible files via MMS.",
               "telegram": "Optional caption and file presentation."
@@ -40875,7 +40881,7 @@
           {
             "$ref": "#/components/schemas/SendMessageReadContent",
             "x-photon-platforms": {
-              "whatsapp": "Send a read receipt for one incoming Message. Requires parentMessageId."
+              "whatsapp": "Send a read receipt for one incoming Message in a direct Space. Requires parentMessageId."
             }
           },
           {
@@ -40916,7 +40922,7 @@
           {
             "$ref": "#/components/schemas/SendGroupContent",
             "x-photon-platforms": {
-              "email": "At most one plain and one HTML body, up to ten files. The serialized content JSON, including attachment references, can be up to 32 KiB in UTF-8. The entire MIME-encoded email, including attachments, can be up to 10 MiB.",
+              "email": "At most one plain and one xml body, up to ten files. The serialized content JSON, including attachment references, can be up to 32 KiB (32,768 bytes) in UTF-8, or 32,767 bytes with an xml body. The entire MIME-encoded email, including attachments, can be up to 10 MiB.",
               "imessage": "2–10 attachments, no text.",
               "sms": "Optional leading text, then 1–10 media items.",
               "telegram": "2–10 media attachments. Do not mix audio or documents with other album types."
@@ -40934,7 +40940,7 @@
                   "format": "plain"
                 },
                 {
-                  "format": "html"
+                  "format": "xml"
                 }
               ],
               "sms": [
@@ -48404,7 +48410,11 @@
           {
             "$ref": "#/components/schemas/SendTextContent",
             "x-photon-platforms": {
-              "imessage": true,
+              "imessage": [
+                {
+                  "targetContentType": "text"
+                }
+              ],
               "telegram": true
             }
           },
@@ -48415,7 +48425,12 @@
           {
             "$ref": "#/components/schemas/UpdatePollContent",
             "x-photon-platforms": {
-              "imessage": "Adds choices. Existing choices keep their IDs, order and text."
+              "imessage": [
+                {
+                  "note": "Adds choices. Existing choices keep their IDs, order and text.",
+                  "targetContentType": "poll"
+                }
+              ]
             }
           },
           {
@@ -148188,6 +148203,11 @@
               "lineType": "dedicated",
               "note": "Can start a conversation. Your project must own the line.",
               "spaceKind": "direct"
+            },
+            {
+              "lineType": "dedicated",
+              "note": "Text only, to a group Space that lists the line; WhatsApp refuses a group the line has left. Your project must own the line.",
+              "spaceKind": "group"
             }
           ],
           "whatsapp_business": [

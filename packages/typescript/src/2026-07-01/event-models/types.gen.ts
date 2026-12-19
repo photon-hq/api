@@ -340,19 +340,29 @@ export type LocationRequestContent = {
 
 export type ReactionContent = {
     action?: never;
-    kind?: ReactionKind;
+    /**
+     * emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
+     */
+    kind?: 'emoji' | 'native' | (string & {});
     metadata?: ContentMetadata;
     /**
      * The emoji, or the platform's name for a native reaction.
      */
     reaction: string;
     type: 'reaction';
+} | {
+    action?: never;
+    /**
+     * The image of the reaction, by its canonical API-owned pho_att ID.
+     */
+    attachmentId: AttachmentId;
+    /**
+     * An image used as the reaction, such as an iMessage image Tapback.
+     */
+    kind: 'image';
+    metadata?: ContentMetadata;
+    type: 'reaction';
 };
-
-/**
- * emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
- */
-export type ReactionKind = 'emoji' | 'native' | (string & {});
 
 export type MessageReadContent = {
     metadata?: ContentMetadata;

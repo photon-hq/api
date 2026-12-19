@@ -4638,6 +4638,10 @@
               "$ref": "#/components/schemas/SettingValue"
             }
           },
+          "preferences": {
+            "description": "A self-referencing union (any JSON value) reached from a request body.",
+            "$ref": "#/components/schemas/JsonValue"
+          },
           "overrideCode": {
             "$ref": "#/components/schemas/OverrideCode"
           }

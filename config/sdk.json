@@ -1,6 +1,6 @@
 {
   "environment": "production",
-  "contractsVersion": "0.41.0",
+  "contractsVersion": "0.45.0",
   "defaultBaseUrl": "https://api.photon.codes",
   "authEndpoints": {
     "oauth2": {

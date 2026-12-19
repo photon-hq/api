@@ -6390,7 +6390,7 @@ export type ImessageAppContentMetadata = {
 };
 
 /**
- * The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+ * The iMessage app extension that renders an app card. Accepted only with app content; defaults to Spectrum's.
  */
 export type ImessageAppExtension = {
     appStoreId?: number;

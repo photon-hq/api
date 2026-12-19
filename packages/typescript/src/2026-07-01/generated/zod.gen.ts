@@ -2978,7 +2978,7 @@ export type GetWhatsappBusinessVerificationCodeResponseZodInput = z.input<typeof
 export type GetWhatsappBusinessVerificationCodeResponseZodOutput = z.output<typeof zGetWhatsappBusinessVerificationCodeResponse>;
 
 /**
- * The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+ * The iMessage app extension that renders an app card. Accepted only with app content; defaults to Spectrum's.
  */
 export const zImessageAppExtension = knownObject({
     appStoreId: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),

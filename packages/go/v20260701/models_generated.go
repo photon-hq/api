@@ -4144,7 +4144,7 @@ type ImessageAppContentMetadata struct {
 	Voice    *VoiceMetadata       `json:"voice,omitempty"`
 }
 
-// The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+// The iMessage app extension that renders an app card. Accepted only with app content; defaults to Spectrum's.
 type ImessageAppExtension struct {
 	AppStoreID *int64 `json:"appStoreId,omitempty"`
 	BundleID   string `json:"bundleId"`
