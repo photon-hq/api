@@ -1,0 +1,132 @@
+---
+title: "Remove WhatsApp line profile picture"
+icon: x
+description: "Remove WhatsApp line profile picture: removeWhatsappLineProfilePicture in the TypeScript, Python, Rust and Go clients."
+---
+
+`DELETE /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
+
+Removes the custom picture and keeps the name, and answers once the line applied it, within about 20 seconds, with the same failures as setting the profile. If-Match compares the picture's entity-tag; a line with no picture has none, so a removal with If-Match then answers 412, even while another change to the line is pending. Without If-Match a removal succeeds at once when there is no picture, unless another change to the line is pending (409). Requires platforms:write bound to the path project.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.platforms.removeWhatsappLineProfilePicture(input: RemoveWhatsappLineProfilePictureInput, options?: RequestOptions): Promise<RemoveWhatsappLineProfilePictureOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.platforms.remove_whatsapp_line_profile_picture(input: RemoveWhatsappLineProfilePictureInput | RemoveWhatsappLineProfilePictureInputTypedDict, *, options: RequestOptions | None = None) -> None
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.remove_whatsapp_line_profile_picture(path: RemoveWhatsappLineProfilePicturePath, params: Option<RemoveWhatsappLineProfilePictureParams>).await -> Result<ResponseValue<()>, Error<RemoveWhatsappLineProfilePictureError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Platforms.RemoveWhatsappLineProfilePicture(ctx context.Context, params *RemoveWhatsappLineProfilePictureParams, opts ...RequestOption) error
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+await photon.projects.platforms.removeWhatsappLineProfilePicture({
+  path: {
+    projectId: "projectId",
+    resourceId: "resourceId",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import RemoveWhatsappLineProfilePictureInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+photon.projects.platforms.remove_whatsapp_line_profile_picture(
+    RemoveWhatsappLineProfilePictureInput.model_validate({
+        "path": {
+            "projectId": "projectId",
+            "resourceId": "resourceId",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::{PhotonClientBuilder, RemoveWhatsappLineProfilePicturePath};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+client
+    .remove_whatsapp_line_profile_picture(
+        RemoveWhatsappLineProfilePicturePath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
+        None,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?;
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+err := client.Projects.Platforms.RemoveWhatsappLineProfilePicture(ctx, &photonapi.RemoveWhatsappLineProfilePictureParams{
+	ProjectID: "projectId",
+	ResourceID: "resourceId",
+})
+if err != nil {
+	return err
+}
+```
+
+</RequestExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
+</ParamField>
+
+<ParamField path="resourceId" type={"string"} required>
+The resource's ID, `pho_res_…`, as `GET /v1/projects/&#123;projectId&#125;/platforms/resources` lists it.
+</ParamField>
+
+<ParamField header="If-Match" type={"string"}>
+Optional entity-tag from an earlier ETag, sent exactly as received. It is compared strongly, so a weak tag never matches. When it no longer matches, the write is refused with 412 and nothing changes. A repeat of the picture commit that made the current picture is not compared: it answers that picture, or 409 when another change to the line is pending. Some failures that don't depend on the tag are answered before the comparison, such as 409 when the line is not in custom mode and 503 when the agent profile can't be read.
+</ParamField>
+
+
+## Returns
+
+**`204`** The picture is removed and the line shows none. No body.
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+

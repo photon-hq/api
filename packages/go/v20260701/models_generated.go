@@ -1446,6 +1446,11 @@ type CommitOrganizationAvatarResponse struct {
 	Version               string                             `json:"version"`
 }
 
+type CommitWhatsappLineProfilePictureRequest struct {
+	// The `uploadId` the upload request returned, `pho_upl_…`, after the file was sent to its `uploadUrl`.
+	UploadID string `json:"uploadId"`
+}
+
 type ConfigureVoiceProfileOutboundRequest struct {
 	// The SIP Digest algorithm Photon challenges your outbound calls with: `sha-256`, which is recommended, or `md5`, a weaker legacy option.
 	Authentication SipOutboundAuthenticationPolicy `json:"authentication"`
@@ -1989,6 +1994,10 @@ func (u CreateWebhookDestinationResponse) AsEnabledWebhookDestinationWithSecret(
 // AsDisabledWebhookDestinationWithSecret decodes the value as DisabledWebhookDestinationWithSecret.
 func (u CreateWebhookDestinationResponse) AsDisabledWebhookDestinationWithSecret() (DisabledWebhookDestinationWithSecret, error) {
 	return photonapi.UnionAs[DisabledWebhookDestinationWithSecret](u.Union)
+}
+
+type CreateWhatsappLineProfilePictureUploadRequest struct {
+	ContentType WhatsappLineProfilePictureContentType `json:"contentType"`
 }
 
 type CreateWhatsappSharedLineAssignmentRequest struct {
@@ -7012,7 +7021,7 @@ type SendAppContent struct {
 	URL          *string          `json:"url,omitempty"`
 }
 
-// Text shown with the attachment. Accepted on: telegram.
+// Text shown with the attachment. Accepted on: whatsapp, telegram.
 type SendAttachmentCaption struct {
 	Format string `json:"format"`
 	Text   string `json:"text"`
@@ -7409,6 +7418,43 @@ type SetImessageFallbackMessageRequest struct {
 type SetOrganizationBillingContactRequest struct {
 	// Ordered list of billing email recipients (up to 3). An empty list restores the default, the organization's Owner.
 	Recipients []BillingContactRecipientInput `json:"recipients"`
+}
+
+// Shows the line's own name. Entering custom mode starts without a picture; staying in custom mode keeps it.
+type SetWhatsappLineProfileCustomRequest struct {
+	// Shows the line's own name and picture.
+	Mode string `json:"mode"`
+	// The name people see for the line: 1 to 25 characters after trimming, the limit WhatsApp gives for a profile name, without control or format characters.
+	Name string `json:"name"`
+}
+
+// The line shows nothing of the project: its own phone number as its name, and no photo.
+type SetWhatsappLineProfileNoneRequest struct {
+	// Shows the line's phone number and no photo.
+	Mode string `json:"mode"`
+}
+
+// The line shows the project's agent profile: its name and avatar.
+type SetWhatsappLineProfileProjectRequest struct {
+	// Shows the project's agent profile.
+	Mode string `json:"mode"`
+}
+
+type SetWhatsappLineProfileRequest struct{ photonapi.Union }
+
+// AsSetWhatsappLineProfileProjectRequest decodes the value as SetWhatsappLineProfileProjectRequest.
+func (u SetWhatsappLineProfileRequest) AsSetWhatsappLineProfileProjectRequest() (SetWhatsappLineProfileProjectRequest, error) {
+	return photonapi.UnionAs[SetWhatsappLineProfileProjectRequest](u.Union)
+}
+
+// AsSetWhatsappLineProfileNoneRequest decodes the value as SetWhatsappLineProfileNoneRequest.
+func (u SetWhatsappLineProfileRequest) AsSetWhatsappLineProfileNoneRequest() (SetWhatsappLineProfileNoneRequest, error) {
+	return photonapi.UnionAs[SetWhatsappLineProfileNoneRequest](u.Union)
+}
+
+// AsSetWhatsappLineProfileCustomRequest decodes the value as SetWhatsappLineProfileCustomRequest.
+func (u SetWhatsappLineProfileRequest) AsSetWhatsappLineProfileCustomRequest() (SetWhatsappLineProfileCustomRequest, error) {
+	return photonapi.UnionAs[SetWhatsappLineProfileCustomRequest](u.Union)
 }
 
 type SharedLineAssignment struct {
@@ -10135,6 +10181,87 @@ func (u WhatsappGroupContentPart) AsTypingContent() (TypingContent, error) {
 // AsProfileContent decodes the value as ProfileContent.
 func (u WhatsappGroupContentPart) AsProfileContent() (ProfileContent, error) {
 	return photonapi.UnionAs[ProfileContent](u.Union)
+}
+
+// The name and picture none mode gives the line: its own phone number, and no picture.
+type WhatsappLineNoneResolvedProfile struct {
+	// The line's own phone number in E.164 format, which it shows as its name.
+	Name string `json:"name"`
+	// Always null: the line shows no picture.
+	PictureURL any `json:"pictureUrl"`
+}
+
+// What a dedicated WhatsApp line shows people as its profile: the setting the line last confirmed.
+type WhatsappLineProfile struct{ photonapi.Union }
+
+// AsWhatsappLineProfileProject decodes the value as WhatsappLineProfileProject.
+func (u WhatsappLineProfile) AsWhatsappLineProfileProject() (WhatsappLineProfileProject, error) {
+	return photonapi.UnionAs[WhatsappLineProfileProject](u.Union)
+}
+
+// AsWhatsappLineProfileNone decodes the value as WhatsappLineProfileNone.
+func (u WhatsappLineProfile) AsWhatsappLineProfileNone() (WhatsappLineProfileNone, error) {
+	return photonapi.UnionAs[WhatsappLineProfileNone](u.Union)
+}
+
+// AsWhatsappLineProfileCustom decodes the value as WhatsappLineProfileCustom.
+func (u WhatsappLineProfile) AsWhatsappLineProfileCustom() (WhatsappLineProfileCustom, error) {
+	return photonapi.UnionAs[WhatsappLineProfileCustom](u.Union)
+}
+
+// The line shows its own name, and the picture at its profile-picture path if one is set.
+type WhatsappLineProfileCustom struct {
+	// Shows the line's own name and picture.
+	Mode string `json:"mode"`
+	// The name people see for the line: 1 to 25 characters after trimming, the limit WhatsApp gives for a profile name, without control or format characters.
+	Name            string                      `json:"name"`
+	ResolvedProfile WhatsappLineResolvedProfile `json:"resolvedProfile"`
+}
+
+// The line shows nothing of the project: its own phone number as its name, and no photo.
+type WhatsappLineProfileNone struct {
+	// Shows the line's phone number and no photo.
+	Mode            string                          `json:"mode"`
+	ResolvedProfile WhatsappLineNoneResolvedProfile `json:"resolvedProfile"`
+}
+
+// The custom picture a line in custom mode shows.
+type WhatsappLineProfilePicture struct {
+	// Where the picture can be read. Immutable: a different picture has a different URL.
+	URL string `json:"url"`
+}
+
+// The media type of the picture you will upload.
+type WhatsappLineProfilePictureContentType string
+
+const (
+	WhatsappLineProfilePictureContentTypeImageJpeg WhatsappLineProfilePictureContentType = "image/jpeg"
+	WhatsappLineProfilePictureContentTypeImagePng  WhatsappLineProfilePictureContentType = "image/png"
+	WhatsappLineProfilePictureContentTypeImageWebp WhatsappLineProfilePictureContentType = "image/webp"
+)
+
+type WhatsappLineProfilePictureUpload struct {
+	ExpiresAt  photonapi.Timestamp                        `json:"expiresAt"`
+	FormFields WhatsappLineProfilePictureUploadFormFields `json:"formFields"`
+	UploadID   string                                     `json:"uploadId"`
+	UploadURL  string                                     `json:"uploadUrl"`
+}
+
+// Form fields to send with the file, unchanged.
+type WhatsappLineProfilePictureUploadFormFields map[string]string
+
+// The line shows the project's agent profile: its name and avatar.
+type WhatsappLineProfileProject struct {
+	// Shows the project's agent profile.
+	Mode            string                      `json:"mode"`
+	ResolvedProfile WhatsappLineResolvedProfile `json:"resolvedProfile"`
+}
+
+// The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.
+type WhatsappLineResolvedProfile struct {
+	// The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it; in custom mode the line's own name.
+	Name       string  `json:"name"`
+	PictureURL *string `json:"pictureUrl"`
 }
 
 type WhatsappMessage struct{ photonapi.Union }

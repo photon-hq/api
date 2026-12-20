@@ -54,6 +54,9 @@ from .generated.inputs import (
     CommitOrganizationAvatarInputTypedDict as CommitOrganizationAvatarInputTypedDict,
 )
 from .generated.inputs import (
+    CommitWhatsappLineProfilePictureInputTypedDict as CommitWhatsappLineProfilePictureInputTypedDict,
+)
+from .generated.inputs import (
     ConfigureVoiceProfileOutboundInputTypedDict as ConfigureVoiceProfileOutboundInputTypedDict,
 )
 from .generated.inputs import (
@@ -154,6 +157,9 @@ from .generated.inputs import (
 )
 from .generated.inputs import (
     CreateWebhookDestinationInputTypedDict as CreateWebhookDestinationInputTypedDict,
+)
+from .generated.inputs import (
+    CreateWhatsappLineProfilePictureUploadInputTypedDict as CreateWhatsappLineProfilePictureUploadInputTypedDict,
 )
 from .generated.inputs import (
     CreateWhatsappSharedLineAssignmentInputTypedDict as CreateWhatsappSharedLineAssignmentInputTypedDict,
@@ -405,6 +411,12 @@ from .generated.inputs import (
     GetWhatsappBusinessVerificationCodeInputTypedDict as GetWhatsappBusinessVerificationCodeInputTypedDict,
 )
 from .generated.inputs import (
+    GetWhatsappLineProfileInputTypedDict as GetWhatsappLineProfileInputTypedDict,
+)
+from .generated.inputs import (
+    GetWhatsappLineProfilePictureInputTypedDict as GetWhatsappLineProfilePictureInputTypedDict,
+)
+from .generated.inputs import (
     GetWhatsappSharedLineAssignmentInputTypedDict as GetWhatsappSharedLineAssignmentInputTypedDict,
 )
 from .generated.inputs import (
@@ -609,6 +621,9 @@ from .generated.inputs import (
     RemoveSpaceParticipantInputTypedDict as RemoveSpaceParticipantInputTypedDict,
 )
 from .generated.inputs import (
+    RemoveWhatsappLineProfilePictureInputTypedDict as RemoveWhatsappLineProfilePictureInputTypedDict,
+)
+from .generated.inputs import (
     ResendOrganizationInvitationInputTypedDict as ResendOrganizationInvitationInputTypedDict,
 )
 from .generated.inputs import (
@@ -667,6 +682,9 @@ from .generated.inputs import (
 )
 from .generated.inputs import (
     SetOrganizationBillingContactInputTypedDict as SetOrganizationBillingContactInputTypedDict,
+)
+from .generated.inputs import (
+    SetWhatsappLineProfileInputTypedDict as SetWhatsappLineProfileInputTypedDict,
 )
 from .generated.inputs import (
     SubscribeSsoInputTypedDict as SubscribeSsoInputTypedDict,
@@ -973,6 +991,27 @@ class CommitOrganizationAvatarInput(BaseModel):
     body: models.CommitOrganizationAvatarRequest
     path: CommitOrganizationAvatarPath
     headers: CommitOrganizationAvatarHeader | None = None
+
+
+class CommitWhatsappLineProfilePicturePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+    resource_id: str = Field(alias="resourceId")
+
+
+class CommitWhatsappLineProfilePictureHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    if_match: str | MISSING = Field(default=MISSING, alias="If-Match")
+
+
+class CommitWhatsappLineProfilePictureInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.CommitWhatsappLineProfilePictureRequest
+    path: CommitWhatsappLineProfilePicturePath
+    headers: CommitWhatsappLineProfilePictureHeader | None = None
 
 
 class ConfigureVoiceProfileOutboundPath(BaseModel):
@@ -1646,6 +1685,20 @@ class CreateWebhookDestinationInput(BaseModel):
     body: models.CreateWebhookDestinationRequest
     path: CreateWebhookDestinationPath
     headers: CreateWebhookDestinationHeader | None = None
+
+
+class CreateWhatsappLineProfilePictureUploadPath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+    resource_id: str = Field(alias="resourceId")
+
+
+class CreateWhatsappLineProfilePictureUploadInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.CreateWhatsappLineProfilePictureUploadRequest
+    path: CreateWhatsappLineProfilePictureUploadPath
 
 
 class CreateWhatsappSharedLineAssignmentPath(BaseModel):
@@ -2795,6 +2848,32 @@ class GetWhatsappBusinessVerificationCodeInput(BaseModel):
 
     path: GetWhatsappBusinessVerificationCodePath
     query: GetWhatsappBusinessVerificationCodeQuery
+
+
+class GetWhatsappLineProfilePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+    resource_id: str = Field(alias="resourceId")
+
+
+class GetWhatsappLineProfileInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetWhatsappLineProfilePath
+
+
+class GetWhatsappLineProfilePicturePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+    resource_id: str = Field(alias="resourceId")
+
+
+class GetWhatsappLineProfilePictureInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetWhatsappLineProfilePicturePath
 
 
 class GetWhatsappSharedLineAssignmentPath(BaseModel):
@@ -4008,6 +4087,26 @@ class RemoveSpaceParticipantInput(BaseModel):
     query: RemoveSpaceParticipantQuery | None = None
 
 
+class RemoveWhatsappLineProfilePicturePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+    resource_id: str = Field(alias="resourceId")
+
+
+class RemoveWhatsappLineProfilePictureHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    if_match: str | MISSING = Field(default=MISSING, alias="If-Match")
+
+
+class RemoveWhatsappLineProfilePictureInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: RemoveWhatsappLineProfilePicturePath
+    headers: RemoveWhatsappLineProfilePictureHeader | None = None
+
+
 class ResendOrganizationInvitationPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -4334,6 +4433,27 @@ class SetOrganizationBillingContactInput(BaseModel):
 
     body: models.SetOrganizationBillingContactRequest
     path: SetOrganizationBillingContactPath
+
+
+class SetWhatsappLineProfilePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+    resource_id: str = Field(alias="resourceId")
+
+
+class SetWhatsappLineProfileHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    if_match: str | MISSING = Field(default=MISSING, alias="If-Match")
+
+
+class SetWhatsappLineProfileInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.SetWhatsappLineProfileRequest
+    path: SetWhatsappLineProfilePath
+    headers: SetWhatsappLineProfileHeader | None = None
 
 
 class SubscribeSsoPath(BaseModel):
@@ -5041,6 +5161,22 @@ _OP_COMMIT_ORGANIZATION_AVATAR = OperationSpec(
     },
 )
 
+_OP_COMMIT_WHATSAPP_LINE_PROFILE_PICTURE = OperationSpec(
+    operation_id="commitWhatsappLineProfilePicture",
+    method="PUT",
+    path="/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture",
+    safe=False,
+    idempotency_key_required=False,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.WhatsappLineProfilePicture),
+    },
+)
+
 _OP_CONFIGURE_VOICE_PROFILE_OUTBOUND = OperationSpec(
     operation_id="configureVoiceProfileOutbound",
     method="POST",
@@ -5607,6 +5743,22 @@ _OP_CREATE_WEBHOOK_DESTINATION = OperationSpec(
     ),
     success_responses={
         "201": TypeAdapter(models.CreateWebhookDestinationResponse),
+    },
+)
+
+_OP_CREATE_WHATSAPP_LINE_PROFILE_PICTURE_UPLOAD = OperationSpec(
+    operation_id="createWhatsappLineProfilePictureUpload",
+    method="POST",
+    path="/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture/uploads",
+    safe=False,
+    idempotency_key_required=False,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "201": TypeAdapter(models.WhatsappLineProfilePictureUpload),
     },
 )
 
@@ -6847,6 +6999,36 @@ _OP_GET_WHATSAPP_BUSINESS_VERIFICATION_CODE = OperationSpec(
     },
 )
 
+_OP_GET_WHATSAPP_LINE_PROFILE = OperationSpec(
+    operation_id="getWhatsappLineProfile",
+    method="GET",
+    path="/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.WhatsappLineProfile),
+    },
+)
+
+_OP_GET_WHATSAPP_LINE_PROFILE_PICTURE = OperationSpec(
+    operation_id="getWhatsappLineProfilePicture",
+    method="GET",
+    path="/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.WhatsappLineProfilePicture),
+    },
+)
+
 _OP_GET_WHATSAPP_SHARED_LINE_ASSIGNMENT = OperationSpec(
     operation_id="getWhatsappSharedLineAssignment",
     method="GET",
@@ -7880,6 +8062,18 @@ _OP_REMOVE_SPACE_PARTICIPANT = OperationSpec(
     },
 )
 
+_OP_REMOVE_WHATSAPP_LINE_PROFILE_PICTURE = OperationSpec(
+    operation_id="removeWhatsappLineProfilePicture",
+    method="DELETE",
+    path="/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture",
+    safe=False,
+    idempotency_key_required=False,
+    accept_media_types=("application/problem+json",),
+    success_responses={
+        "204": None,
+    },
+)
+
 _OP_RESEND_ORGANIZATION_INVITATION = OperationSpec(
     operation_id="resendOrganizationInvitation",
     method="POST",
@@ -8192,6 +8386,22 @@ _OP_SET_ORGANIZATION_BILLING_CONTACT = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.BillingContact),
+    },
+)
+
+_OP_SET_WHATSAPP_LINE_PROFILE = OperationSpec(
+    operation_id="setWhatsappLineProfile",
+    method="PUT",
+    path="/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile",
+    safe=False,
+    idempotency_key_required=False,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.WhatsappLineProfile),
     },
 )
 
@@ -9708,6 +9918,18 @@ class SyncRawProjectsPlatformsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CANCEL_OPERATION, payload, options)
 
+    def commit_whatsapp_line_profile_picture(
+        self,
+        input: CommitWhatsappLineProfilePictureInput
+        | CommitWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.WhatsappLineProfilePicture]:
+        "Commit WhatsApp line profile picture\n\nValidates an uploaded picture and makes it the custom picture of a line in custom mode. 409 when the line is not in custom mode, before If-Match is compared. If-Match compares the picture's entity-tag; a line with no picture has none, so a first commit with If-Match answers 412. Answers once the line applied it, within about 20 seconds, with the same failures as setting the profile; 502 with reason picture_not_applied when the picture was refused: the line is unchanged, the line's change may be used, and the upload can be committed again. Repeating the commit that made the current picture answers it at once without comparing If-Match, unless another change to the line is pending (409); repeating a commit that is still being applied joins it after the same If-Match comparison, so on a line with no picture a repeat with If-Match answers 412. Requires platforms:write bound to the path project."
+        input = operation_input(CommitWhatsappLineProfilePictureInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_COMMIT_WHATSAPP_LINE_PROFILE_PICTURE, payload, options)
+
     def configure_voice_profile_outbound(
         self,
         input: ConfigureVoiceProfileOutboundInput | ConfigureVoiceProfileOutboundInputTypedDict,
@@ -9798,6 +10020,20 @@ class SyncRawProjectsPlatformsResource:
         input = operation_input(CreateVoiceProfileInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_VOICE_PROFILE, payload, options)
+
+    def create_whatsapp_line_profile_picture_upload(
+        self,
+        input: CreateWhatsappLineProfilePictureUploadInput
+        | CreateWhatsappLineProfilePictureUploadInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.WhatsappLineProfilePictureUpload]:
+        "Create WhatsApp line profile picture upload\n\nCreates a 10-minute presigned upload for a JPEG, PNG, or WebP picture of at most 5 MiB and 4096 pixels per side. Changes nothing. Send the file as multipart/form-data to uploadUrl with every form field, without Photon credentials, then commit it with commitWhatsappLineProfilePicture. Requires platforms:write bound to the path project."
+        input = operation_input(CreateWhatsappLineProfilePictureUploadInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(
+            _OP_CREATE_WHATSAPP_LINE_PROFILE_PICTURE_UPLOAD, payload, options
+        )
 
     def create_whatsapp_shared_line_assignment(
         self,
@@ -10079,6 +10315,28 @@ class SyncRawProjectsPlatformsResource:
             _OP_GET_WHATSAPP_BUSINESS_VERIFICATION_CODE, payload, options
         )
 
+    def get_whatsapp_line_profile(
+        self,
+        input: GetWhatsappLineProfileInput | GetWhatsappLineProfileInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.WhatsappLineProfile]:
+        "Get WhatsApp line profile\n\nReads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project."
+        input = operation_input(GetWhatsappLineProfileInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_WHATSAPP_LINE_PROFILE, payload, options)
+
+    def get_whatsapp_line_profile_picture(
+        self,
+        input: GetWhatsappLineProfilePictureInput | GetWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.WhatsappLineProfilePicture]:
+        "Get WhatsApp line profile picture\n\nReads the custom picture of a line in custom mode. 404 when the line has none. Requires platforms:read bound to the path project."
+        input = operation_input(GetWhatsappLineProfilePictureInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_WHATSAPP_LINE_PROFILE_PICTURE, payload, options)
+
     def get_whatsapp_shared_line_assignment(
         self,
         input: GetWhatsappSharedLineAssignmentInput | GetWhatsappSharedLineAssignmentInputTypedDict,
@@ -10295,6 +10553,18 @@ class SyncRawProjectsPlatformsResource:
             _OP_RELEASE_WHATSAPP_SHARED_LINE_ASSIGNMENT, payload, options
         )
 
+    def remove_whatsapp_line_profile_picture(
+        self,
+        input: RemoveWhatsappLineProfilePictureInput
+        | RemoveWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[None]:
+        "Remove WhatsApp line profile picture\n\nRemoves the custom picture and keeps the name, and answers once the line applied it, within about 20 seconds, with the same failures as setting the profile. If-Match compares the picture's entity-tag; a line with no picture has none, so a removal with If-Match then answers 412, even while another change to the line is pending. Without If-Match a removal succeeds at once when there is no picture, unless another change to the line is pending (409). Requires platforms:write bound to the path project."
+        input = operation_input(RemoveWhatsappLineProfilePictureInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_REMOVE_WHATSAPP_LINE_PROFILE_PICTURE, payload, options)
+
     def rotate_voice_profile_outbound_credential(
         self,
         input: RotateVoiceProfileOutboundCredentialInput
@@ -10330,6 +10600,17 @@ class SyncRawProjectsPlatformsResource:
         input = operation_input(SetImessageProfileSharingInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_SET_IMESSAGE_PROFILE_SHARING, payload, options)
+
+    def set_whatsapp_line_profile(
+        self,
+        input: SetWhatsappLineProfileInput | SetWhatsappLineProfileInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.WhatsappLineProfile]:
+        "Set WhatsApp line profile\n\nSets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project."
+        input = operation_input(SetWhatsappLineProfileInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_SET_WHATSAPP_LINE_PROFILE, payload, options)
 
     def unassign_sms_line_campaign(
         self,
@@ -12412,6 +12693,18 @@ class SyncProjectsPlatformsResource:
         "Cancel operation\n\nWithdraws a provision that has not been fulfilled yet. This is an operations action rather than a DELETE, because there is nothing to delete: no resource exists until the work commits. Whether it is accepted depends on the resource type — a dedicated iMessage line may sit waiting on inventory for hours and withdrawing costs nothing, while an SMS number is cancellable during inventory waiting and answers 409 once the workflow commits to its first provider order. Campaign assignment and detachment operations cannot be cancelled in any state. Wait for completion before requesting another change; that new change is not a guaranteed rollback. The output-only `cancellable` field is a snapshot; the cancellation transaction always checks the current phase under a row lock. A cancel that loses the race against the work finishing also answers 409: the resource exists and is billed for, so what you want then is to release it. Nothing is charged for a cancelled provision — billing runs after the work, so there is never anything to refund. Requires the platforms:write permission bound to the project resource in the path."
         return (self._raw_resource.cancel_operation(input, options=options)).data
 
+    def commit_whatsapp_line_profile_picture(
+        self,
+        input: CommitWhatsappLineProfilePictureInput
+        | CommitWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.WhatsappLineProfilePicture:
+        "Commit WhatsApp line profile picture\n\nValidates an uploaded picture and makes it the custom picture of a line in custom mode. 409 when the line is not in custom mode, before If-Match is compared. If-Match compares the picture's entity-tag; a line with no picture has none, so a first commit with If-Match answers 412. Answers once the line applied it, within about 20 seconds, with the same failures as setting the profile; 502 with reason picture_not_applied when the picture was refused: the line is unchanged, the line's change may be used, and the upload can be committed again. Repeating the commit that made the current picture answers it at once without comparing If-Match, unless another change to the line is pending (409); repeating a commit that is still being applied joins it after the same If-Match comparison, so on a line with no picture a repeat with If-Match answers 412. Requires platforms:write bound to the path project."
+        return (
+            self._raw_resource.commit_whatsapp_line_profile_picture(input, options=options)
+        ).data
+
     def configure_voice_profile_outbound(
         self,
         input: ConfigureVoiceProfileOutboundInput | ConfigureVoiceProfileOutboundInputTypedDict,
@@ -12486,6 +12779,18 @@ class SyncProjectsPlatformsResource:
     ) -> models.VoiceProfile:
         "Create Voice profile\n\nCreates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project."
         return (self._raw_resource.create_voice_profile(input, options=options)).data
+
+    def create_whatsapp_line_profile_picture_upload(
+        self,
+        input: CreateWhatsappLineProfilePictureUploadInput
+        | CreateWhatsappLineProfilePictureUploadInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.WhatsappLineProfilePictureUpload:
+        "Create WhatsApp line profile picture upload\n\nCreates a 10-minute presigned upload for a JPEG, PNG, or WebP picture of at most 5 MiB and 4096 pixels per side. Changes nothing. Send the file as multipart/form-data to uploadUrl with every form field, without Photon credentials, then commit it with commitWhatsappLineProfilePicture. Requires platforms:write bound to the path project."
+        return (
+            self._raw_resource.create_whatsapp_line_profile_picture_upload(input, options=options)
+        ).data
 
     def create_whatsapp_shared_line_assignment(
         self,
@@ -12721,6 +13026,24 @@ class SyncProjectsPlatformsResource:
             self._raw_resource.get_whatsapp_business_verification_code(input, options=options)
         ).data
 
+    def get_whatsapp_line_profile(
+        self,
+        input: GetWhatsappLineProfileInput | GetWhatsappLineProfileInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.WhatsappLineProfile:
+        "Get WhatsApp line profile\n\nReads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project."
+        return (self._raw_resource.get_whatsapp_line_profile(input, options=options)).data
+
+    def get_whatsapp_line_profile_picture(
+        self,
+        input: GetWhatsappLineProfilePictureInput | GetWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.WhatsappLineProfilePicture:
+        "Get WhatsApp line profile picture\n\nReads the custom picture of a line in custom mode. 404 when the line has none. Requires platforms:read bound to the path project."
+        return (self._raw_resource.get_whatsapp_line_profile_picture(input, options=options)).data
+
     def get_whatsapp_shared_line_assignment(
         self,
         input: GetWhatsappSharedLineAssignmentInput | GetWhatsappSharedLineAssignmentInputTypedDict,
@@ -12901,6 +13224,18 @@ class SyncProjectsPlatformsResource:
             self._raw_resource.release_whatsapp_shared_line_assignment(input, options=options)
         ).data
 
+    def remove_whatsapp_line_profile_picture(
+        self,
+        input: RemoveWhatsappLineProfilePictureInput
+        | RemoveWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> None:
+        "Remove WhatsApp line profile picture\n\nRemoves the custom picture and keeps the name, and answers once the line applied it, within about 20 seconds, with the same failures as setting the profile. If-Match compares the picture's entity-tag; a line with no picture has none, so a removal with If-Match then answers 412, even while another change to the line is pending. Without If-Match a removal succeeds at once when there is no picture, unless another change to the line is pending (409). Requires platforms:write bound to the path project."
+        return (
+            self._raw_resource.remove_whatsapp_line_profile_picture(input, options=options)
+        ).data
+
     def rotate_voice_profile_outbound_credential(
         self,
         input: RotateVoiceProfileOutboundCredentialInput
@@ -12930,6 +13265,15 @@ class SyncProjectsPlatformsResource:
     ) -> models.ImessageProfileSharing:
         "Set iMessage profile sharing\n\nTurns automatic sharing of the iMessage contact profile on or off for the project's dedicated lines. Lines in none mode and shared lines never share. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The setting does not change any line's resourceVersion. Requires platforms:write bound to the path project."
         return (self._raw_resource.set_imessage_profile_sharing(input, options=options)).data
+
+    def set_whatsapp_line_profile(
+        self,
+        input: SetWhatsappLineProfileInput | SetWhatsappLineProfileInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.WhatsappLineProfile:
+        "Set WhatsApp line profile\n\nSets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project."
+        return (self._raw_resource.set_whatsapp_line_profile(input, options=options)).data
 
     def unassign_sms_line_campaign(
         self,
@@ -14999,6 +15343,20 @@ class AsyncRawProjectsPlatformsResource:
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CANCEL_OPERATION, payload, options)
 
+    async def commit_whatsapp_line_profile_picture(
+        self,
+        input: CommitWhatsappLineProfilePictureInput
+        | CommitWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.WhatsappLineProfilePicture]:
+        "Commit WhatsApp line profile picture\n\nValidates an uploaded picture and makes it the custom picture of a line in custom mode. 409 when the line is not in custom mode, before If-Match is compared. If-Match compares the picture's entity-tag; a line with no picture has none, so a first commit with If-Match answers 412. Answers once the line applied it, within about 20 seconds, with the same failures as setting the profile; 502 with reason picture_not_applied when the picture was refused: the line is unchanged, the line's change may be used, and the upload can be committed again. Repeating the commit that made the current picture answers it at once without comparing If-Match, unless another change to the line is pending (409); repeating a commit that is still being applied joins it after the same If-Match comparison, so on a line with no picture a repeat with If-Match answers 412. Requires platforms:write bound to the path project."
+        input = operation_input(CommitWhatsappLineProfilePictureInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_COMMIT_WHATSAPP_LINE_PROFILE_PICTURE, payload, options
+        )
+
     async def configure_voice_profile_outbound(
         self,
         input: ConfigureVoiceProfileOutboundInput | ConfigureVoiceProfileOutboundInputTypedDict,
@@ -15091,6 +15449,20 @@ class AsyncRawProjectsPlatformsResource:
         input = operation_input(CreateVoiceProfileInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_VOICE_PROFILE, payload, options)
+
+    async def create_whatsapp_line_profile_picture_upload(
+        self,
+        input: CreateWhatsappLineProfilePictureUploadInput
+        | CreateWhatsappLineProfilePictureUploadInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.WhatsappLineProfilePictureUpload]:
+        "Create WhatsApp line profile picture upload\n\nCreates a 10-minute presigned upload for a JPEG, PNG, or WebP picture of at most 5 MiB and 4096 pixels per side. Changes nothing. Send the file as multipart/form-data to uploadUrl with every form field, without Photon credentials, then commit it with commitWhatsappLineProfilePicture. Requires platforms:write bound to the path project."
+        input = operation_input(CreateWhatsappLineProfilePictureUploadInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_CREATE_WHATSAPP_LINE_PROFILE_PICTURE_UPLOAD, payload, options
+        )
 
     async def create_whatsapp_shared_line_assignment(
         self,
@@ -15378,6 +15750,30 @@ class AsyncRawProjectsPlatformsResource:
             _OP_GET_WHATSAPP_BUSINESS_VERIFICATION_CODE, payload, options
         )
 
+    async def get_whatsapp_line_profile(
+        self,
+        input: GetWhatsappLineProfileInput | GetWhatsappLineProfileInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.WhatsappLineProfile]:
+        "Get WhatsApp line profile\n\nReads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project."
+        input = operation_input(GetWhatsappLineProfileInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_WHATSAPP_LINE_PROFILE, payload, options)
+
+    async def get_whatsapp_line_profile_picture(
+        self,
+        input: GetWhatsappLineProfilePictureInput | GetWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.WhatsappLineProfilePicture]:
+        "Get WhatsApp line profile picture\n\nReads the custom picture of a line in custom mode. 404 when the line has none. Requires platforms:read bound to the path project."
+        input = operation_input(GetWhatsappLineProfilePictureInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_GET_WHATSAPP_LINE_PROFILE_PICTURE, payload, options
+        )
+
     async def get_whatsapp_shared_line_assignment(
         self,
         input: GetWhatsappSharedLineAssignmentInput | GetWhatsappSharedLineAssignmentInputTypedDict,
@@ -15604,6 +16000,20 @@ class AsyncRawProjectsPlatformsResource:
             _OP_RELEASE_WHATSAPP_SHARED_LINE_ASSIGNMENT, payload, options
         )
 
+    async def remove_whatsapp_line_profile_picture(
+        self,
+        input: RemoveWhatsappLineProfilePictureInput
+        | RemoveWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[None]:
+        "Remove WhatsApp line profile picture\n\nRemoves the custom picture and keeps the name, and answers once the line applied it, within about 20 seconds, with the same failures as setting the profile. If-Match compares the picture's entity-tag; a line with no picture has none, so a removal with If-Match then answers 412, even while another change to the line is pending. Without If-Match a removal succeeds at once when there is no picture, unless another change to the line is pending (409). Requires platforms:write bound to the path project."
+        input = operation_input(RemoveWhatsappLineProfilePictureInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(
+            _OP_REMOVE_WHATSAPP_LINE_PROFILE_PICTURE, payload, options
+        )
+
     async def rotate_voice_profile_outbound_credential(
         self,
         input: RotateVoiceProfileOutboundCredentialInput
@@ -15639,6 +16049,17 @@ class AsyncRawProjectsPlatformsResource:
         input = operation_input(SetImessageProfileSharingInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_SET_IMESSAGE_PROFILE_SHARING, payload, options)
+
+    async def set_whatsapp_line_profile(
+        self,
+        input: SetWhatsappLineProfileInput | SetWhatsappLineProfileInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.WhatsappLineProfile]:
+        "Set WhatsApp line profile\n\nSets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project."
+        input = operation_input(SetWhatsappLineProfileInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_SET_WHATSAPP_LINE_PROFILE, payload, options)
 
     async def unassign_sms_line_campaign(
         self,
@@ -17805,6 +18226,18 @@ class AsyncProjectsPlatformsResource:
         "Cancel operation\n\nWithdraws a provision that has not been fulfilled yet. This is an operations action rather than a DELETE, because there is nothing to delete: no resource exists until the work commits. Whether it is accepted depends on the resource type — a dedicated iMessage line may sit waiting on inventory for hours and withdrawing costs nothing, while an SMS number is cancellable during inventory waiting and answers 409 once the workflow commits to its first provider order. Campaign assignment and detachment operations cannot be cancelled in any state. Wait for completion before requesting another change; that new change is not a guaranteed rollback. The output-only `cancellable` field is a snapshot; the cancellation transaction always checks the current phase under a row lock. A cancel that loses the race against the work finishing also answers 409: the resource exists and is billed for, so what you want then is to release it. Nothing is charged for a cancelled provision — billing runs after the work, so there is never anything to refund. Requires the platforms:write permission bound to the project resource in the path."
         return (await self._raw_resource.cancel_operation(input, options=options)).data
 
+    async def commit_whatsapp_line_profile_picture(
+        self,
+        input: CommitWhatsappLineProfilePictureInput
+        | CommitWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.WhatsappLineProfilePicture:
+        "Commit WhatsApp line profile picture\n\nValidates an uploaded picture and makes it the custom picture of a line in custom mode. 409 when the line is not in custom mode, before If-Match is compared. If-Match compares the picture's entity-tag; a line with no picture has none, so a first commit with If-Match answers 412. Answers once the line applied it, within about 20 seconds, with the same failures as setting the profile; 502 with reason picture_not_applied when the picture was refused: the line is unchanged, the line's change may be used, and the upload can be committed again. Repeating the commit that made the current picture answers it at once without comparing If-Match, unless another change to the line is pending (409); repeating a commit that is still being applied joins it after the same If-Match comparison, so on a line with no picture a repeat with If-Match answers 412. Requires platforms:write bound to the path project."
+        return (
+            await self._raw_resource.commit_whatsapp_line_profile_picture(input, options=options)
+        ).data
+
     async def configure_voice_profile_outbound(
         self,
         input: ConfigureVoiceProfileOutboundInput | ConfigureVoiceProfileOutboundInputTypedDict,
@@ -17885,6 +18318,20 @@ class AsyncProjectsPlatformsResource:
     ) -> models.VoiceProfile:
         "Create Voice profile\n\nCreates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project."
         return (await self._raw_resource.create_voice_profile(input, options=options)).data
+
+    async def create_whatsapp_line_profile_picture_upload(
+        self,
+        input: CreateWhatsappLineProfilePictureUploadInput
+        | CreateWhatsappLineProfilePictureUploadInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.WhatsappLineProfilePictureUpload:
+        "Create WhatsApp line profile picture upload\n\nCreates a 10-minute presigned upload for a JPEG, PNG, or WebP picture of at most 5 MiB and 4096 pixels per side. Changes nothing. Send the file as multipart/form-data to uploadUrl with every form field, without Photon credentials, then commit it with commitWhatsappLineProfilePicture. Requires platforms:write bound to the path project."
+        return (
+            await self._raw_resource.create_whatsapp_line_profile_picture_upload(
+                input, options=options
+            )
+        ).data
 
     async def create_whatsapp_shared_line_assignment(
         self,
@@ -18124,6 +18571,26 @@ class AsyncProjectsPlatformsResource:
             await self._raw_resource.get_whatsapp_business_verification_code(input, options=options)
         ).data
 
+    async def get_whatsapp_line_profile(
+        self,
+        input: GetWhatsappLineProfileInput | GetWhatsappLineProfileInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.WhatsappLineProfile:
+        "Get WhatsApp line profile\n\nReads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project."
+        return (await self._raw_resource.get_whatsapp_line_profile(input, options=options)).data
+
+    async def get_whatsapp_line_profile_picture(
+        self,
+        input: GetWhatsappLineProfilePictureInput | GetWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.WhatsappLineProfilePicture:
+        "Get WhatsApp line profile picture\n\nReads the custom picture of a line in custom mode. 404 when the line has none. Requires platforms:read bound to the path project."
+        return (
+            await self._raw_resource.get_whatsapp_line_profile_picture(input, options=options)
+        ).data
+
     async def get_whatsapp_shared_line_assignment(
         self,
         input: GetWhatsappSharedLineAssignmentInput | GetWhatsappSharedLineAssignmentInputTypedDict,
@@ -18320,6 +18787,18 @@ class AsyncProjectsPlatformsResource:
             await self._raw_resource.release_whatsapp_shared_line_assignment(input, options=options)
         ).data
 
+    async def remove_whatsapp_line_profile_picture(
+        self,
+        input: RemoveWhatsappLineProfilePictureInput
+        | RemoveWhatsappLineProfilePictureInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> None:
+        "Remove WhatsApp line profile picture\n\nRemoves the custom picture and keeps the name, and answers once the line applied it, within about 20 seconds, with the same failures as setting the profile. If-Match compares the picture's entity-tag; a line with no picture has none, so a removal with If-Match then answers 412, even while another change to the line is pending. Without If-Match a removal succeeds at once when there is no picture, unless another change to the line is pending (409). Requires platforms:write bound to the path project."
+        return (
+            await self._raw_resource.remove_whatsapp_line_profile_picture(input, options=options)
+        ).data
+
     async def rotate_voice_profile_outbound_credential(
         self,
         input: RotateVoiceProfileOutboundCredentialInput
@@ -18351,6 +18830,15 @@ class AsyncProjectsPlatformsResource:
     ) -> models.ImessageProfileSharing:
         "Set iMessage profile sharing\n\nTurns automatic sharing of the iMessage contact profile on or off for the project's dedicated lines. Lines in none mode and shared lines never share. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The setting does not change any line's resourceVersion. Requires platforms:write bound to the path project."
         return (await self._raw_resource.set_imessage_profile_sharing(input, options=options)).data
+
+    async def set_whatsapp_line_profile(
+        self,
+        input: SetWhatsappLineProfileInput | SetWhatsappLineProfileInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.WhatsappLineProfile:
+        "Set WhatsApp line profile\n\nSets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project."
+        return (await self._raw_resource.set_whatsapp_line_profile(input, options=options)).data
 
     async def unassign_sms_line_campaign(
         self,

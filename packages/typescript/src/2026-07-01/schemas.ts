@@ -240,6 +240,27 @@ export const CommitOrganizationAvatarOutputSchemas: OutputSchemas<CommitOrganiza
     "200": GeneratedZod.zCommitOrganizationAvatarResponse,
 }))();
 
+export const CommitWhatsappLineProfilePictureInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zCommitWhatsappLineProfilePictureBody,
+    path: GeneratedZod.zCommitWhatsappLineProfilePicturePath.strict(),
+    headers: z.strictObject({
+        "If-Match": GeneratedZod.zCommitWhatsappLineProfilePictureHeaders.shape["If-Match"],
+    }).optional(),
+}))();
+export type CommitWhatsappLineProfilePictureInput = {
+    body: WireTypes.CommitWhatsappLineProfilePictureData["body"];
+    path: NonNullable<WireTypes.CommitWhatsappLineProfilePictureData["path"]>;
+    headers?: {
+        "If-Match"?: NonNullable<WireTypes.CommitWhatsappLineProfilePictureData["headers"]>["If-Match"];
+    };
+};
+
+export const CommitWhatsappLineProfilePictureOutputSchema = GeneratedZod.zWhatsappLineProfilePicture;
+export type CommitWhatsappLineProfilePictureOutput = z.output<typeof CommitWhatsappLineProfilePictureOutputSchema>;
+export const CommitWhatsappLineProfilePictureOutputSchemas: OutputSchemas<CommitWhatsappLineProfilePictureOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zWhatsappLineProfilePicture,
+}))();
+
 export const ConfigureVoiceProfileOutboundInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zConfigureVoiceProfileOutboundBody,
     path: GeneratedZod.zConfigureVoiceProfileOutboundPath.strict(),
@@ -884,6 +905,21 @@ export const CreateWebhookDestinationOutputSchema = GeneratedZod.zCreateWebhookD
 export type CreateWebhookDestinationOutput = z.output<typeof CreateWebhookDestinationOutputSchema>;
 export const CreateWebhookDestinationOutputSchemas: OutputSchemas<CreateWebhookDestinationOutput> = /* @__PURE__ */ (() => ({
     "201": GeneratedZod.zCreateWebhookDestinationResponse,
+}))();
+
+export const CreateWhatsappLineProfilePictureUploadInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zCreateWhatsappLineProfilePictureUploadBody,
+    path: GeneratedZod.zCreateWhatsappLineProfilePictureUploadPath.strict(),
+}))();
+export type CreateWhatsappLineProfilePictureUploadInput = {
+    body: WireTypes.CreateWhatsappLineProfilePictureUploadData["body"];
+    path: NonNullable<WireTypes.CreateWhatsappLineProfilePictureUploadData["path"]>;
+};
+
+export const CreateWhatsappLineProfilePictureUploadOutputSchema = GeneratedZod.zWhatsappLineProfilePictureUpload;
+export type CreateWhatsappLineProfilePictureUploadOutput = z.output<typeof CreateWhatsappLineProfilePictureUploadOutputSchema>;
+export const CreateWhatsappLineProfilePictureUploadOutputSchemas: OutputSchemas<CreateWhatsappLineProfilePictureUploadOutput> = /* @__PURE__ */ (() => ({
+    "201": GeneratedZod.zWhatsappLineProfilePictureUpload,
 }))();
 
 export const CreateWhatsappSharedLineAssignmentInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -2045,6 +2081,32 @@ export const GetWhatsappBusinessVerificationCodeOutputSchemas: OutputSchemas<Get
     "200": GeneratedZod.zGetWhatsappBusinessVerificationCodeResponse,
 }))();
 
+export const GetWhatsappLineProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetWhatsappLineProfilePath.strict(),
+}))();
+export type GetWhatsappLineProfileInput = {
+    path: NonNullable<WireTypes.GetWhatsappLineProfileData["path"]>;
+};
+
+export const GetWhatsappLineProfileOutputSchema = GeneratedZod.zWhatsappLineProfile;
+export type GetWhatsappLineProfileOutput = z.output<typeof GetWhatsappLineProfileOutputSchema>;
+export const GetWhatsappLineProfileOutputSchemas: OutputSchemas<GetWhatsappLineProfileOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zWhatsappLineProfile,
+}))();
+
+export const GetWhatsappLineProfilePictureInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetWhatsappLineProfilePicturePath.strict(),
+}))();
+export type GetWhatsappLineProfilePictureInput = {
+    path: NonNullable<WireTypes.GetWhatsappLineProfilePictureData["path"]>;
+};
+
+export const GetWhatsappLineProfilePictureOutputSchema = GeneratedZod.zWhatsappLineProfilePicture;
+export type GetWhatsappLineProfilePictureOutput = z.output<typeof GetWhatsappLineProfilePictureOutputSchema>;
+export const GetWhatsappLineProfilePictureOutputSchemas: OutputSchemas<GetWhatsappLineProfilePictureOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zWhatsappLineProfilePicture,
+}))();
+
 export const GetWhatsappSharedLineAssignmentInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zGetWhatsappSharedLineAssignmentPath.strict(),
 }))();
@@ -3048,6 +3110,25 @@ export const RemoveSpaceParticipantOutputSchemas: OutputSchemas<RemoveSpaceParti
     "204": z.undefined(),
 }))();
 
+export const RemoveWhatsappLineProfilePictureInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zRemoveWhatsappLineProfilePicturePath.strict(),
+    headers: z.strictObject({
+        "If-Match": GeneratedZod.zRemoveWhatsappLineProfilePictureHeaders.shape["If-Match"],
+    }).optional(),
+}))();
+export type RemoveWhatsappLineProfilePictureInput = {
+    path: NonNullable<WireTypes.RemoveWhatsappLineProfilePictureData["path"]>;
+    headers?: {
+        "If-Match"?: NonNullable<WireTypes.RemoveWhatsappLineProfilePictureData["headers"]>["If-Match"];
+    };
+};
+
+export const RemoveWhatsappLineProfilePictureOutputSchema = z.undefined();
+export type RemoveWhatsappLineProfilePictureOutput = z.output<typeof RemoveWhatsappLineProfilePictureOutputSchema>;
+export const RemoveWhatsappLineProfilePictureOutputSchemas: OutputSchemas<RemoveWhatsappLineProfilePictureOutput> = /* @__PURE__ */ (() => ({
+    "204": z.undefined(),
+}))();
+
 export const ResendOrganizationInvitationInputSchema = /* @__PURE__ */ (() => z.strictObject({
     path: GeneratedZod.zResendOrganizationInvitationPath.strict(),
     headers: z.strictObject({
@@ -3390,6 +3471,27 @@ export const SetOrganizationBillingContactOutputSchema = GeneratedZod.zBillingCo
 export type SetOrganizationBillingContactOutput = z.output<typeof SetOrganizationBillingContactOutputSchema>;
 export const SetOrganizationBillingContactOutputSchemas: OutputSchemas<SetOrganizationBillingContactOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zBillingContact,
+}))();
+
+export const SetWhatsappLineProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zSetWhatsappLineProfileBody,
+    path: GeneratedZod.zSetWhatsappLineProfilePath.strict(),
+    headers: z.strictObject({
+        "If-Match": GeneratedZod.zSetWhatsappLineProfileHeaders.shape["If-Match"],
+    }).optional(),
+}))();
+export type SetWhatsappLineProfileInput = {
+    body: WireTypes.SetWhatsappLineProfileData["body"];
+    path: NonNullable<WireTypes.SetWhatsappLineProfileData["path"]>;
+    headers?: {
+        "If-Match"?: NonNullable<WireTypes.SetWhatsappLineProfileData["headers"]>["If-Match"];
+    };
+};
+
+export const SetWhatsappLineProfileOutputSchema = GeneratedZod.zWhatsappLineProfile;
+export type SetWhatsappLineProfileOutput = z.output<typeof SetWhatsappLineProfileOutputSchema>;
+export const SetWhatsappLineProfileOutputSchemas: OutputSchemas<SetWhatsappLineProfileOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zWhatsappLineProfile,
 }))();
 
 export const SubscribeSsoInputSchema = /* @__PURE__ */ (() => z.strictObject({

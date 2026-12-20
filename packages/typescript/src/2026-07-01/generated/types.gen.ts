@@ -2328,6 +2328,25 @@ export type CommitOrganizationAvatarServiceUnavailableProblem = IdempotencyUnava
 
 export type CommitOrganizationAvatarUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
+export type CommitWhatsappLineProfilePictureBadGatewayProblem = UpstreamFailureProblem | WhatsappLineProfileNotAppliedProblem;
+
+export type CommitWhatsappLineProfilePictureConflictProblem = ProjectClosingProblem | WhatsappLineProfileChangeInProgressProblem | WhatsappLineProfileNotCustomProblem;
+
+export type CommitWhatsappLineProfilePictureForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type CommitWhatsappLineProfilePictureGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type CommitWhatsappLineProfilePictureInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type CommitWhatsappLineProfilePictureRequest = {
+    /**
+     * The `uploadId` the upload request returned, `pho_upl_…`, after the file was sent to its `uploadUrl`.
+     */
+    uploadId: string;
+};
+
+export type CommitWhatsappLineProfilePictureUnprocessableEntityProblem = ValidationFailedProblem | WhatsappLineProfilePictureInvalidProblem;
+
 export type ConfigureVoiceProfileOutboundBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
 export type ConfigureVoiceProfileOutboundConflictProblem = ProjectClosingProblem | ProjectInitializingProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem | VoiceOutboundConfiguredProblem | IdempotencyRequestInProgressProblem;
@@ -3379,6 +3398,16 @@ export type CreateWebhookDestinationResponse = ({
 export type CreateWebhookDestinationServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
 
 export type CreateWebhookDestinationUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
+
+export type CreateWhatsappLineProfilePictureUploadForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type CreateWhatsappLineProfilePictureUploadGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type CreateWhatsappLineProfilePictureUploadInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type CreateWhatsappLineProfilePictureUploadRequest = {
+    contentType: WhatsappLineProfilePictureContentType;
+};
 
 export type CreateWhatsappSharedLineAssignmentBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
@@ -6309,6 +6338,18 @@ export type GetWhatsappBusinessVerificationCodeResponse = {
 };
 
 export type GetWhatsappBusinessVerificationCodeUnprocessableEntityProblem = ValidationFailedProblem | WhatsappVerificationWindowExpiredProblem;
+
+export type GetWhatsappLineProfileForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetWhatsappLineProfileGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetWhatsappLineProfileInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type GetWhatsappLineProfilePictureForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type GetWhatsappLineProfilePictureGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetWhatsappLineProfilePictureInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type GetWhatsappSharedLineAssignmentForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -9990,6 +10031,16 @@ export type RemoveSpaceParticipantNotFoundProblem = SpaceNotFoundProblem | UserN
 
 export type RemoveSpaceParticipantUnprocessableEntityProblem = SpaceParticipantLimitProblem | SharedLineGroupUnsupportedProblem | ValidationFailedProblem | OperationUnavailableProblem;
 
+export type RemoveWhatsappLineProfilePictureBadGatewayProblem = UpstreamFailureProblem | WhatsappLineProfileNotAppliedProblem;
+
+export type RemoveWhatsappLineProfilePictureConflictProblem = ProjectClosingProblem | WhatsappLineProfileChangeInProgressProblem;
+
+export type RemoveWhatsappLineProfilePictureForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type RemoveWhatsappLineProfilePictureGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type RemoveWhatsappLineProfilePictureInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
 export type RequestTimeoutProblem = {
     code: 'REQUEST_TIMEOUT';
     detail?: string;
@@ -10502,7 +10553,7 @@ export type SendAppContent = {
 };
 
 /**
- * Text shown with the attachment. Accepted on: telegram.
+ * Text shown with the attachment. Accepted on: whatsapp, telegram.
  */
 export type SendAttachmentCaption = {
     format: string;
@@ -10915,6 +10966,52 @@ export type SetOrganizationBillingContactRequest = {
      */
     recipients: Array<BillingContactRecipientInput>;
 };
+
+export type SetWhatsappLineProfileBadGatewayProblem = UpstreamFailureProblem | WhatsappLineProfileNotAppliedProblem;
+
+export type SetWhatsappLineProfileConflictProblem = ProjectClosingProblem | WhatsappLineProfileChangeInProgressProblem;
+
+/**
+ * Shows the line's own name. Entering custom mode starts without a picture; staying in custom mode keeps it.
+ */
+export type SetWhatsappLineProfileCustomRequest = {
+    /**
+     * Shows the line's own name and picture.
+     */
+    mode: 'custom';
+    /**
+     * The name people see for the line: 1 to 25 characters after trimming, the limit WhatsApp gives for a profile name, without control or format characters.
+     */
+    name: string;
+};
+
+export type SetWhatsappLineProfileForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
+
+export type SetWhatsappLineProfileGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type SetWhatsappLineProfileInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+/**
+ * The line shows nothing of the project: its own phone number as its name, and no photo.
+ */
+export type SetWhatsappLineProfileNoneRequest = {
+    /**
+     * Shows the line's phone number and no photo.
+     */
+    mode: 'none';
+};
+
+/**
+ * The line shows the project's agent profile: its name and avatar.
+ */
+export type SetWhatsappLineProfileProjectRequest = {
+    /**
+     * Shows the project's agent profile.
+     */
+    mode: 'project';
+};
+
+export type SetWhatsappLineProfileRequest = SetWhatsappLineProfileProjectRequest | SetWhatsappLineProfileNoneRequest | SetWhatsappLineProfileCustomRequest;
 
 export type SharedLineAssignment = {
     assignedPhoneNumber: string;
@@ -14086,6 +14183,165 @@ export type WhatsappGroupContent = {
 };
 
 export type WhatsappGroupContentPart = TextContent | AttachmentContent | VoiceContent | StickerContent | AppContent | LocationRequestContent | ReactionContent | MessageReadContent | MessageDeleteContent | SpaceTypingUpdateContent | SpaceBackgroundUpdateContent | SpaceProfileShareContent | PollContent | PollVoteContent | TypingContent | ProfileContent;
+
+/**
+ * The name and picture none mode gives the line: its own phone number, and no picture.
+ */
+export type WhatsappLineNoneResolvedProfile = {
+    /**
+     * The line's own phone number in E.164 format, which it shows as its name.
+     */
+    name: string;
+    /**
+     * Always null: the line shows no picture.
+     */
+    pictureUrl: null;
+};
+
+/**
+ * What a dedicated WhatsApp line shows people as its profile: the setting the line last confirmed.
+ */
+export type WhatsappLineProfile = WhatsappLineProfileProject | WhatsappLineProfileNone | WhatsappLineProfileCustom;
+
+export type WhatsappLineProfileChangeInProgressProblem = {
+    code: 'WHATSAPP_LINE_PROFILE_CHANGE_IN_PROGRESS';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'WhatsApp Line Profile Change In Progress';
+    type: 'https://photon.codes/docs/problems/whatsapp-line-profile-change-in-progress';
+    [key: string]: JsonValue | 'WHATSAPP_LINE_PROFILE_CHANGE_IN_PROGRESS' | string | never | 409 | 'WhatsApp Line Profile Change In Progress' | 'https://photon.codes/docs/problems/whatsapp-line-profile-change-in-progress' | undefined;
+};
+
+/**
+ * The line shows its own name, and the picture at its profile-picture path if one is set.
+ */
+export type WhatsappLineProfileCustom = {
+    /**
+     * Shows the line's own name and picture.
+     */
+    mode: 'custom';
+    /**
+     * The name people see for the line: 1 to 25 characters after trimming, the limit WhatsApp gives for a profile name, without control or format characters.
+     */
+    name: string;
+    resolvedProfile: WhatsappLineResolvedProfile;
+};
+
+/**
+ * The line shows nothing of the project: its own phone number as its name, and no photo.
+ */
+export type WhatsappLineProfileNone = {
+    /**
+     * Shows the line's phone number and no photo.
+     */
+    mode: 'none';
+    resolvedProfile: WhatsappLineNoneResolvedProfile;
+};
+
+export type WhatsappLineProfileNotAppliedProblem = {
+    code: 'WHATSAPP_LINE_PROFILE_NOT_APPLIED';
+    detail?: string;
+    instance?: string;
+    reason: WhatsappLineProfileNotAppliedReason;
+    remediation?: never;
+    requestId?: string;
+    status: 502;
+    title: 'WhatsApp Line Profile Not Applied';
+    type: 'https://photon.codes/docs/problems/whatsapp-line-profile-not-applied';
+    [key: string]: JsonValue | 'WHATSAPP_LINE_PROFILE_NOT_APPLIED' | string | WhatsappLineProfileNotAppliedReason | never | 502 | 'WhatsApp Line Profile Not Applied' | 'https://photon.codes/docs/problems/whatsapp-line-profile-not-applied' | undefined;
+};
+
+/**
+ * What the line refused: picture_not_applied (upload another picture, or in project mode give the agent profile another avatar). The line is unchanged, and the line's change may be used, so the next write can answer 429. More values may be added: treat one you do not know like the code alone.
+ */
+export type WhatsappLineProfileNotAppliedReason = 'picture_not_applied';
+
+export type WhatsappLineProfileNotCustomProblem = {
+    code: 'WHATSAPP_LINE_PROFILE_NOT_CUSTOM';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'WhatsApp Line Profile Not Custom';
+    type: 'https://photon.codes/docs/problems/whatsapp-line-profile-not-custom';
+    [key: string]: JsonValue | 'WHATSAPP_LINE_PROFILE_NOT_CUSTOM' | string | never | 409 | 'WhatsApp Line Profile Not Custom' | 'https://photon.codes/docs/problems/whatsapp-line-profile-not-custom' | undefined;
+};
+
+/**
+ * The custom picture a line in custom mode shows.
+ */
+export type WhatsappLineProfilePicture = {
+    /**
+     * Where the picture can be read. Immutable: a different picture has a different URL.
+     */
+    url: string;
+};
+
+/**
+ * The media type of the picture you will upload.
+ */
+export type WhatsappLineProfilePictureContentType = 'image/jpeg' | 'image/png' | 'image/webp' | (string & {});
+
+export type WhatsappLineProfilePictureInvalidProblem = {
+    code: 'WHATSAPP_LINE_PROFILE_PICTURE_INVALID';
+    detail?: string;
+    instance?: string;
+    reason: WhatsappLineProfilePictureInvalidReason;
+    remediation?: never;
+    requestId?: string;
+    status: 422;
+    title: 'WhatsApp Line Profile Picture Invalid';
+    type: 'https://photon.codes/docs/problems/whatsapp-line-profile-picture-invalid';
+    [key: string]: JsonValue | 'WHATSAPP_LINE_PROFILE_PICTURE_INVALID' | string | WhatsappLineProfilePictureInvalidReason | never | 422 | 'WhatsApp Line Profile Picture Invalid' | 'https://photon.codes/docs/problems/whatsapp-line-profile-picture-invalid' | undefined;
+};
+
+/**
+ * Why the upload cannot become the picture: unsupported_type (send JPEG, PNG or WebP), too_large (at most 5 MiB), dimensions_too_large (at most 4096 px a side), upload_not_found (the upload is missing, expired or already used: create a new upload). More values may be added: treat one you do not know like the code alone.
+ */
+export type WhatsappLineProfilePictureInvalidReason = 'unsupported_type' | 'too_large' | 'dimensions_too_large' | 'upload_not_found' | (string & {});
+
+export type WhatsappLineProfilePictureUpload = {
+    expiresAt: string;
+    formFields: WhatsappLineProfilePictureUploadFormFields;
+    uploadId: string;
+    uploadUrl: string;
+};
+
+/**
+ * Form fields to send with the file, unchanged.
+ */
+export type WhatsappLineProfilePictureUploadFormFields = {
+    [key: string]: string;
+};
+
+/**
+ * The line shows the project's agent profile: its name and avatar.
+ */
+export type WhatsappLineProfileProject = {
+    /**
+     * Shows the project's agent profile.
+     */
+    mode: 'project';
+    resolvedProfile: WhatsappLineResolvedProfile;
+};
+
+/**
+ * The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.
+ */
+export type WhatsappLineResolvedProfile = {
+    /**
+     * The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it; in custom mode the line's own name.
+     */
+    name: string;
+    /**
+     * The picture the line shows people, or null when it shows none.
+     */
+    pictureUrl: string | null;
+};
 
 export type WhatsappMessage = ReceivedWhatsappMessage | DispatchedWhatsappMessage | AcceptedWhatsappMessage | DeliveredWhatsappMessage | FailedWhatsappMessage;
 
@@ -31884,6 +32140,520 @@ export type ReleaseWhatsappDedicatedLineResponses = {
 };
 
 export type ReleaseWhatsappDedicatedLineResult = ReleaseWhatsappDedicatedLineResponses[keyof ReleaseWhatsappDedicatedLineResponses];
+
+export type GetWhatsappLineProfileData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile';
+};
+
+export type GetWhatsappLineProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetWhatsappLineProfileForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetWhatsappLineProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetWhatsappLineProfileGatewayTimeoutProblem;
+};
+
+export type GetWhatsappLineProfileError = GetWhatsappLineProfileErrors[keyof GetWhatsappLineProfileErrors];
+
+export type GetWhatsappLineProfileResponses = {
+    /**
+     * The line profile.
+     */
+    200: WhatsappLineProfile;
+};
+
+export type GetWhatsappLineProfileResult = GetWhatsappLineProfileResponses[keyof GetWhatsappLineProfileResponses];
+
+export type SetWhatsappLineProfileData = {
+    body: SetWhatsappLineProfileRequest;
+    headers?: {
+        /**
+         * Optional entity-tag from an earlier ETag, sent exactly as received. It is compared strongly, so a weak tag never matches. When it no longer matches, the write is refused with 412 and nothing changes. A repeat of the picture commit that made the current picture is not compared: it answers that picture, or 409 when another change to the line is pending. Some failures that don't depend on the tag are answered before the comparison, such as 409 when the line is not in custom mode and 503 when the agent profile can't be read.
+         */
+        'If-Match'?: string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile';
+};
+
+export type SetWhatsappLineProfileErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: SetWhatsappLineProfileForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; WHATSAPP_LINE_PROFILE_CHANGE_IN_PROGRESS: WhatsApp Line Profile Change In Progress
+     */
+    409: SetWhatsappLineProfileConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PRECONDITION_FAILED: Precondition Failed
+     */
+    412: PreconditionFailedProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: SetWhatsappLineProfileInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure; WHATSAPP_LINE_PROFILE_NOT_APPLIED: WhatsApp Line Profile Not Applied
+     */
+    502: SetWhatsappLineProfileBadGatewayProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: SetWhatsappLineProfileGatewayTimeoutProblem;
+};
+
+export type SetWhatsappLineProfileError = SetWhatsappLineProfileErrors[keyof SetWhatsappLineProfileErrors];
+
+export type SetWhatsappLineProfileResponses = {
+    /**
+     * The line profile, which the line shows.
+     */
+    200: WhatsappLineProfile;
+};
+
+export type SetWhatsappLineProfileResult = SetWhatsappLineProfileResponses[keyof SetWhatsappLineProfileResponses];
+
+export type RemoveWhatsappLineProfilePictureData = {
+    body?: never;
+    headers?: {
+        /**
+         * Optional entity-tag from an earlier ETag, sent exactly as received. It is compared strongly, so a weak tag never matches. When it no longer matches, the write is refused with 412 and nothing changes. A repeat of the picture commit that made the current picture is not compared: it answers that picture, or 409 when another change to the line is pending. Some failures that don't depend on the tag are answered before the comparison, such as 409 when the line is not in custom mode and 503 when the agent profile can't be read.
+         */
+        'If-Match'?: string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture';
+};
+
+export type RemoveWhatsappLineProfilePictureErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: RemoveWhatsappLineProfilePictureForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; WHATSAPP_LINE_PROFILE_CHANGE_IN_PROGRESS: WhatsApp Line Profile Change In Progress
+     */
+    409: RemoveWhatsappLineProfilePictureConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PRECONDITION_FAILED: Precondition Failed
+     */
+    412: PreconditionFailedProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: RemoveWhatsappLineProfilePictureInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure; WHATSAPP_LINE_PROFILE_NOT_APPLIED: WhatsApp Line Profile Not Applied
+     */
+    502: RemoveWhatsappLineProfilePictureBadGatewayProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: RemoveWhatsappLineProfilePictureGatewayTimeoutProblem;
+};
+
+export type RemoveWhatsappLineProfilePictureError = RemoveWhatsappLineProfilePictureErrors[keyof RemoveWhatsappLineProfilePictureErrors];
+
+export type RemoveWhatsappLineProfilePictureResponses = {
+    /**
+     * The picture is removed and the line shows none.
+     */
+    204: void;
+};
+
+export type RemoveWhatsappLineProfilePictureResult = RemoveWhatsappLineProfilePictureResponses[keyof RemoveWhatsappLineProfilePictureResponses];
+
+export type GetWhatsappLineProfilePictureData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture';
+};
+
+export type GetWhatsappLineProfilePictureErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetWhatsappLineProfilePictureForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetWhatsappLineProfilePictureInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetWhatsappLineProfilePictureGatewayTimeoutProblem;
+};
+
+export type GetWhatsappLineProfilePictureError = GetWhatsappLineProfilePictureErrors[keyof GetWhatsappLineProfilePictureErrors];
+
+export type GetWhatsappLineProfilePictureResponses = {
+    /**
+     * The custom picture.
+     */
+    200: WhatsappLineProfilePicture;
+};
+
+export type GetWhatsappLineProfilePictureResult = GetWhatsappLineProfilePictureResponses[keyof GetWhatsappLineProfilePictureResponses];
+
+export type CommitWhatsappLineProfilePictureData = {
+    body: CommitWhatsappLineProfilePictureRequest;
+    headers?: {
+        /**
+         * Optional entity-tag from an earlier ETag, sent exactly as received. It is compared strongly, so a weak tag never matches. When it no longer matches, the write is refused with 412 and nothing changes. A repeat of the picture commit that made the current picture is not compared: it answers that picture, or 409 when another change to the line is pending. Some failures that don't depend on the tag are answered before the comparison, such as 409 when the line is not in custom mode and 503 when the agent profile can't be read.
+         */
+        'If-Match'?: string;
+    };
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture';
+};
+
+export type CommitWhatsappLineProfilePictureErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CommitWhatsappLineProfilePictureForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; WHATSAPP_LINE_PROFILE_CHANGE_IN_PROGRESS: WhatsApp Line Profile Change In Progress; WHATSAPP_LINE_PROFILE_NOT_CUSTOM: WhatsApp Line Profile Not Custom
+     */
+    409: CommitWhatsappLineProfilePictureConflictProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * PRECONDITION_FAILED: Precondition Failed
+     */
+    412: PreconditionFailedProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed; WHATSAPP_LINE_PROFILE_PICTURE_INVALID: WhatsApp Line Profile Picture Invalid
+     */
+    422: CommitWhatsappLineProfilePictureUnprocessableEntityProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CommitWhatsappLineProfilePictureInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure; WHATSAPP_LINE_PROFILE_NOT_APPLIED: WhatsApp Line Profile Not Applied
+     */
+    502: CommitWhatsappLineProfilePictureBadGatewayProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CommitWhatsappLineProfilePictureGatewayTimeoutProblem;
+};
+
+export type CommitWhatsappLineProfilePictureError = CommitWhatsappLineProfilePictureErrors[keyof CommitWhatsappLineProfilePictureErrors];
+
+export type CommitWhatsappLineProfilePictureResponses = {
+    /**
+     * The custom picture, which the line shows.
+     */
+    200: WhatsappLineProfilePicture;
+};
+
+export type CommitWhatsappLineProfilePictureResult = CommitWhatsappLineProfilePictureResponses[keyof CommitWhatsappLineProfilePictureResponses];
+
+export type CreateWhatsappLineProfilePictureUploadData = {
+    body: CreateWhatsappLineProfilePictureUploadRequest;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+        /**
+         * The resource's ID, `pho_res_…`, as `GET /v1/projects/{projectId}/platforms/resources` lists it.
+         */
+        resourceId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture/uploads';
+};
+
+export type CreateWhatsappLineProfilePictureUploadErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; RESOURCE_MISMATCH: Resource Mismatch
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: CreateWhatsappLineProfilePictureUploadForbiddenProblem;
+    /**
+     * RESOURCE_NOT_FOUND: Resource Not Found
+     */
+    404: ResourceNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing
+     */
+    409: ProjectClosingProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: CreateWhatsappLineProfilePictureUploadInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: CreateWhatsappLineProfilePictureUploadGatewayTimeoutProblem;
+};
+
+export type CreateWhatsappLineProfilePictureUploadError = CreateWhatsappLineProfilePictureUploadErrors[keyof CreateWhatsappLineProfilePictureUploadErrors];
+
+export type CreateWhatsappLineProfilePictureUploadResponses = {
+    /**
+     * The presigned upload.
+     */
+    201: WhatsappLineProfilePictureUpload;
+};
+
+export type CreateWhatsappLineProfilePictureUploadResult = CreateWhatsappLineProfilePictureUploadResponses[keyof CreateWhatsappLineProfilePictureUploadResponses];
 
 export type ListSpacesData = {
     body?: never;
