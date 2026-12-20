@@ -1307,6 +1307,16 @@ class CommitOrganizationAvatarRequest(BaseModel):
     """
 
 
+class CommitWhatsappLineProfilePictureRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    uploadId: str
+    """
+    The `uploadId` the upload request returned, `pho_upl_…`, after the file was sent to its `uploadUrl`.
+    """
+
+
 class ConnectEmailDomainRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -4785,7 +4795,7 @@ class SelectedOAuthGrantProjectScope(BaseModel):
 
 class SendAttachmentCaption(BaseModel):
     """
-    Text shown with the attachment. Accepted on: telegram.
+    Text shown with the attachment. Accepted on: whatsapp, telegram.
     """
 
     model_config = ConfigDict(
@@ -5217,6 +5227,66 @@ class SetOrganizationBillingContactRequest(BaseModel):
     """
     Ordered list of billing email recipients (up to 3). An empty list restores the default, the organization's Owner.
     """
+
+
+class SetWhatsappLineProfileCustomRequest(BaseModel):
+    """
+    Shows the line's own name. Entering custom mode starts without a picture; staying in custom mode keeps it.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    mode: Literal["custom"]
+    """
+    Shows the line's own name and picture.
+    """
+    name: str
+    """
+    The name people see for the line: 1 to 25 characters after trimming, the limit WhatsApp gives for a profile name, without control or format characters.
+    """
+
+
+class SetWhatsappLineProfileNoneRequest(BaseModel):
+    """
+    The line shows nothing of the project: its own phone number as its name, and no photo.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    mode: Literal["none"]
+    """
+    Shows the line's phone number and no photo.
+    """
+
+
+class SetWhatsappLineProfileProjectRequest(BaseModel):
+    """
+    The line shows the project's agent profile: its name and avatar.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    mode: Literal["project"]
+    """
+    Shows the project's agent profile.
+    """
+
+
+class SetWhatsappLineProfileRequest(
+    RootModel[
+        SetWhatsappLineProfileProjectRequest
+        | SetWhatsappLineProfileNoneRequest
+        | SetWhatsappLineProfileCustomRequest
+    ]
+):
+    root: (
+        SetWhatsappLineProfileProjectRequest
+        | SetWhatsappLineProfileNoneRequest
+        | SetWhatsappLineProfileCustomRequest
+    )
 
 
 class SharedLineAssignmentOptInState(RootModel[Literal["pending", "received"] | str]):
@@ -8139,6 +8209,138 @@ class WhatsappEmbeddedSignupWabaNotAuthorizedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/whatsapp-embedded-signup-waba-not-authorized"]
 
 
+class WhatsappLineNoneResolvedProfile(BaseModel):
+    """
+    The name and picture none mode gives the line: its own phone number, and no picture.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    name: str
+    """
+    The line's own phone number in E.164 format, which it shows as its name.
+    """
+    pictureUrl: None
+    """
+    Always null: the line shows no picture.
+    """
+
+
+class WhatsappLineProfileChangeInProgressProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["WHATSAPP_LINE_PROFILE_CHANGE_IN_PROGRESS"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["WhatsApp Line Profile Change In Progress"]
+    type: Literal["https://photon.codes/docs/problems/whatsapp-line-profile-change-in-progress"]
+
+
+class WhatsappLineProfileNone(BaseModel):
+    """
+    The line shows nothing of the project: its own phone number as its name, and no photo.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    mode: Literal["none"]
+    """
+    Shows the line's phone number and no photo.
+    """
+    resolvedProfile: WhatsappLineNoneResolvedProfile
+
+
+class WhatsappLineProfileNotAppliedReason(RootModel[Literal["picture_not_applied"]]):
+    root: Literal["picture_not_applied"]
+    """
+    What the line refused: picture_not_applied (upload another picture, or in project mode give the agent profile another avatar). The line is unchanged, and the line's change may be used, so the next write can answer 429. More values may be added: treat one you do not know like the code alone.
+    """
+
+
+class WhatsappLineProfileNotCustomProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["WHATSAPP_LINE_PROFILE_NOT_CUSTOM"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["WhatsApp Line Profile Not Custom"]
+    type: Literal["https://photon.codes/docs/problems/whatsapp-line-profile-not-custom"]
+
+
+class WhatsappLineProfilePicture(BaseModel):
+    """
+    The custom picture a line in custom mode shows.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    url: str
+    """
+    Where the picture can be read. Immutable: a different picture has a different URL.
+    """
+
+
+class WhatsappLineProfilePictureContentType(
+    RootModel[Literal["image/jpeg", "image/png", "image/webp"] | str]
+):
+    root: Literal["image/jpeg", "image/png", "image/webp"] | str
+    """
+    The media type of the picture you will upload.
+    """
+
+
+class WhatsappLineProfilePictureInvalidReason(
+    RootModel[
+        Literal["unsupported_type", "too_large", "dimensions_too_large", "upload_not_found"] | str
+    ]
+):
+    root: Literal["unsupported_type", "too_large", "dimensions_too_large", "upload_not_found"] | str
+    """
+    Why the upload cannot become the picture: unsupported_type (send JPEG, PNG or WebP), too_large (at most 5 MiB), dimensions_too_large (at most 4096 px a side), upload_not_found (the upload is missing, expired or already used: create a new upload). More values may be added: treat one you do not know like the code alone.
+    """
+
+
+class WhatsappLineProfilePictureUploadFormFields(RootModel[dict[str, str]]):
+    """
+    Form fields to send with the file, unchanged.
+    """
+
+    root: dict[str, str]
+
+
+class WhatsappLineResolvedProfile(BaseModel):
+    """
+    The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    name: str
+    """
+    The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it; in custom mode the line's own name.
+    """
+    pictureUrl: str | None
+    """
+    The picture the line shows people, or null when it shows none.
+    """
+
+
 class WhatsappModeDedicatedProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -9876,6 +10078,26 @@ class CommitOrganizationAvatarResponse(BaseModel):
     version: str
 
 
+class CommitWhatsappLineProfilePictureConflictProblem(
+    RootModel[
+        ProjectClosingProblem
+        | WhatsappLineProfileChangeInProgressProblem
+        | WhatsappLineProfileNotCustomProblem
+    ]
+):
+    root: (
+        ProjectClosingProblem
+        | WhatsappLineProfileChangeInProgressProblem
+        | WhatsappLineProfileNotCustomProblem
+    )
+
+
+class CommitWhatsappLineProfilePictureGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
 class ConfigureVoiceProfileOutboundGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
@@ -10704,6 +10926,22 @@ class CreateWebhookDestinationGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class CreateWhatsappLineProfilePictureUploadGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class CreateWhatsappLineProfilePictureUploadRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    contentType: Literal["image/jpeg", "image/png", "image/webp"] | str
+    """
+    The media type of the picture you will upload.
+    """
 
 
 class CreateWhatsappSharedLineAssignmentGatewayTimeoutProblem(
@@ -12687,6 +12925,18 @@ class GetWhatsappBusinessVerificationCodeNotFoundProblem(
     RootModel[ResourceNotFoundProblem | WhatsappVerificationCodeNotFoundProblem]
 ):
     root: ResourceNotFoundProblem | WhatsappVerificationCodeNotFoundProblem
+
+
+class GetWhatsappLineProfileGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class GetWhatsappLineProfilePictureGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
 class GetWhatsappSharedLineAssignmentGatewayTimeoutProblem(
@@ -16559,6 +16809,40 @@ class RemoveSpaceParticipantNotFoundProblem(
     root: SpaceNotFoundProblem | UserNotFoundProblem | SenderNotFoundProblem
 
 
+class RemoveWhatsappLineProfilePictureConflictProblem(
+    RootModel[ProjectClosingProblem | WhatsappLineProfileChangeInProgressProblem]
+):
+    root: ProjectClosingProblem | WhatsappLineProfileChangeInProgressProblem
+
+
+class RemoveWhatsappLineProfilePictureForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class RemoveWhatsappLineProfilePictureGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class RemoveWhatsappLineProfilePictureInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class RequiresActionBillingOperation(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -17607,6 +17891,40 @@ class SetOrganizationBillingContactGatewayTimeoutProblem(
 
 
 class SetOrganizationBillingContactInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class SetWhatsappLineProfileConflictProblem(
+    RootModel[ProjectClosingProblem | WhatsappLineProfileChangeInProgressProblem]
+):
+    root: ProjectClosingProblem | WhatsappLineProfileChangeInProgressProblem
+
+
+class SetWhatsappLineProfileForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class SetWhatsappLineProfileGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class SetWhatsappLineProfileInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
@@ -19921,6 +20239,92 @@ class WhatsappBusinessUserSnapshot(BaseModel):
     projectId: str
 
 
+class WhatsappLineProfileCustom(BaseModel):
+    """
+    The line shows its own name, and the picture at its profile-picture path if one is set.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    mode: Literal["custom"]
+    """
+    Shows the line's own name and picture.
+    """
+    name: str
+    """
+    The name people see for the line: 1 to 25 characters after trimming, the limit WhatsApp gives for a profile name, without control or format characters.
+    """
+    resolvedProfile: WhatsappLineResolvedProfile
+
+
+class WhatsappLineProfileNotAppliedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["WHATSAPP_LINE_PROFILE_NOT_APPLIED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    reason: Literal["picture_not_applied"]
+    """
+    What the line refused: picture_not_applied (upload another picture, or in project mode give the agent profile another avatar). The line is unchanged, and the line's change may be used, so the next write can answer 429. More values may be added: treat one you do not know like the code alone.
+    """
+    requestId: str | MISSING = MISSING
+    status: Literal[502]
+    title: Literal["WhatsApp Line Profile Not Applied"]
+    type: Literal["https://photon.codes/docs/problems/whatsapp-line-profile-not-applied"]
+
+
+class WhatsappLineProfilePictureInvalidProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["WHATSAPP_LINE_PROFILE_PICTURE_INVALID"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    reason: (
+        Literal["unsupported_type", "too_large", "dimensions_too_large", "upload_not_found"] | str
+    )
+    """
+    Why the upload cannot become the picture: unsupported_type (send JPEG, PNG or WebP), too_large (at most 5 MiB), dimensions_too_large (at most 4096 px a side), upload_not_found (the upload is missing, expired or already used: create a new upload). More values may be added: treat one you do not know like the code alone.
+    """
+    requestId: str | MISSING = MISSING
+    status: Literal[422]
+    title: Literal["WhatsApp Line Profile Picture Invalid"]
+    type: Literal["https://photon.codes/docs/problems/whatsapp-line-profile-picture-invalid"]
+
+
+class WhatsappLineProfilePictureUpload(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    expiresAt: str = Field(..., examples=["2030-01-01T00:10:00.000Z"])
+    formFields: dict[str, str]
+    uploadId: str
+    uploadUrl: str
+
+
+class WhatsappLineProfileProject(BaseModel):
+    """
+    The line shows the project's agent profile: its name and avatar.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    mode: Literal["project"]
+    """
+    Shows the project's agent profile.
+    """
+    resolvedProfile: WhatsappLineResolvedProfile
+
+
 class WhatsappSpace(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -20618,6 +21022,34 @@ class CommitOrganizationAvatarServiceUnavailableProblem(
     RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
 ):
     root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class CommitWhatsappLineProfilePictureBadGatewayProblem(
+    RootModel[UpstreamFailureProblem | WhatsappLineProfileNotAppliedProblem]
+):
+    root: UpstreamFailureProblem | WhatsappLineProfileNotAppliedProblem
+
+
+class CommitWhatsappLineProfilePictureForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class CommitWhatsappLineProfilePictureInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
 
 
 class ConfigureVoiceProfileOutboundBadRequestProblem(
@@ -22024,6 +22456,28 @@ class CreateWebhookDestinationServiceUnavailableProblem(
     RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
 ):
     root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
+
+
+class CreateWhatsappLineProfilePictureUploadForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class CreateWhatsappLineProfilePictureUploadInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
 
 
 class CreateWhatsappSharedLineAssignmentBadRequestProblem(
@@ -24391,6 +24845,50 @@ class GetWhatsappBusinessVerificationCodeInternalServerErrorProblem(
     root: InternalErrorProblem | InvalidAuthContextProblem
 
 
+class GetWhatsappLineProfileForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetWhatsappLineProfileInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class GetWhatsappLineProfilePictureForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+        | ResourceMismatchProblem
+    )
+
+
+class GetWhatsappLineProfilePictureInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class GetWhatsappSharedLineAssignmentForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -24861,6 +25359,12 @@ class PollContent(BaseModel):
     votes: list[PollVotes] | MISSING = MISSING
 
 
+class RemoveWhatsappLineProfilePictureBadGatewayProblem(
+    RootModel[UpstreamFailureProblem | WhatsappLineProfileNotAppliedProblem]
+):
+    root: UpstreamFailureProblem | WhatsappLineProfileNotAppliedProblem
+
+
 class ResubmitTenDlcCampaignResponse(RootModel[TenDlcCampaignPending | TenDlcCampaign]):
     root: TenDlcCampaignPending | TenDlcCampaign
 
@@ -24951,6 +25455,12 @@ class SendGroupContent(BaseModel):
         | SendImageReactionContent
     ]
     type: Literal["group"]
+
+
+class SetWhatsappLineProfileBadGatewayProblem(
+    RootModel[UpstreamFailureProblem | WhatsappLineProfileNotAppliedProblem]
+):
+    root: UpstreamFailureProblem | WhatsappLineProfileNotAppliedProblem
 
 
 class SharedLineAssignment(BaseModel):
@@ -25419,6 +25929,15 @@ class WhatsappGroupContentPart(
     )
 
 
+class WhatsappLineProfile(
+    RootModel[WhatsappLineProfileProject | WhatsappLineProfileNone | WhatsappLineProfileCustom]
+):
+    root: WhatsappLineProfileProject | WhatsappLineProfileNone | WhatsappLineProfileCustom
+    """
+    What a dedicated WhatsApp line shows people as its profile: the setting the line last confirmed.
+    """
+
+
 class AcceptOrganizationInvitationUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
@@ -25480,6 +25999,12 @@ class CommitOrganizationAvatarUnprocessableEntityProblem(
     RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
 ):
     root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
+class CommitWhatsappLineProfilePictureUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | WhatsappLineProfilePictureInvalidProblem]
+):
+    root: ValidationFailedProblem | WhatsappLineProfilePictureInvalidProblem
 
 
 class ConfigureVoiceProfileOutboundResponse(BaseModel):

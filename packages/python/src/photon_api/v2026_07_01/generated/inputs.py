@@ -233,6 +233,30 @@ class CommitOrganizationAvatarInputTypedDict(TypedDict, closed=True):
     headers: NotRequired[CommitOrganizationAvatarHeaderTypedDict | None]
 
 
+class CommitWhatsappLineProfilePictureRequestTypedDict(TypedDict, closed=True):
+    uploadId: str
+
+
+class CommitWhatsappLineProfilePicturePathTypedDict(TypedDict, closed=True):
+    projectId: str
+    resourceId: str
+
+
+CommitWhatsappLineProfilePictureHeaderTypedDict = TypedDict(
+    "CommitWhatsappLineProfilePictureHeaderTypedDict",
+    {
+        "If-Match": NotRequired[str],
+    },
+    closed=True,
+)
+
+
+class CommitWhatsappLineProfilePictureInputTypedDict(TypedDict, closed=True):
+    body: CommitWhatsappLineProfilePictureRequestTypedDict
+    path: CommitWhatsappLineProfilePicturePathTypedDict
+    headers: NotRequired[CommitWhatsappLineProfilePictureHeaderTypedDict | None]
+
+
 class SipOutboundAuthenticationPolicyTypedDict(TypedDict, closed=True):
     algorithm: Literal["sha-256", "md5"] | str
 
@@ -1104,6 +1128,20 @@ class CreateWebhookDestinationInputTypedDict(TypedDict, closed=True):
     headers: NotRequired[CreateWebhookDestinationHeaderTypedDict | None]
 
 
+class CreateWhatsappLineProfilePictureUploadRequestTypedDict(TypedDict, closed=True):
+    contentType: Literal["image/jpeg", "image/png", "image/webp"] | str
+
+
+class CreateWhatsappLineProfilePictureUploadPathTypedDict(TypedDict, closed=True):
+    projectId: str
+    resourceId: str
+
+
+class CreateWhatsappLineProfilePictureUploadInputTypedDict(TypedDict, closed=True):
+    body: CreateWhatsappLineProfilePictureUploadRequestTypedDict
+    path: CreateWhatsappLineProfilePictureUploadPathTypedDict
+
+
 class CreateWhatsappSharedLineAssignmentRequestTypedDict(TypedDict, closed=True):
     email: NotRequired[str]
     firstName: NotRequired[str]
@@ -1967,6 +2005,24 @@ class GetWhatsappBusinessVerificationCodeQueryTypedDict(TypedDict, closed=True):
 class GetWhatsappBusinessVerificationCodeInputTypedDict(TypedDict, closed=True):
     path: GetWhatsappBusinessVerificationCodePathTypedDict
     query: GetWhatsappBusinessVerificationCodeQueryTypedDict
+
+
+class GetWhatsappLineProfilePathTypedDict(TypedDict, closed=True):
+    projectId: str
+    resourceId: str
+
+
+class GetWhatsappLineProfileInputTypedDict(TypedDict, closed=True):
+    path: GetWhatsappLineProfilePathTypedDict
+
+
+class GetWhatsappLineProfilePicturePathTypedDict(TypedDict, closed=True):
+    projectId: str
+    resourceId: str
+
+
+class GetWhatsappLineProfilePictureInputTypedDict(TypedDict, closed=True):
+    path: GetWhatsappLineProfilePicturePathTypedDict
 
 
 class GetWhatsappSharedLineAssignmentPathTypedDict(TypedDict, closed=True):
@@ -2984,6 +3040,25 @@ class RemoveSpaceParticipantInputTypedDict(TypedDict, closed=True):
     query: NotRequired[RemoveSpaceParticipantQueryTypedDict | None]
 
 
+class RemoveWhatsappLineProfilePicturePathTypedDict(TypedDict, closed=True):
+    projectId: str
+    resourceId: str
+
+
+RemoveWhatsappLineProfilePictureHeaderTypedDict = TypedDict(
+    "RemoveWhatsappLineProfilePictureHeaderTypedDict",
+    {
+        "If-Match": NotRequired[str],
+    },
+    closed=True,
+)
+
+
+class RemoveWhatsappLineProfilePictureInputTypedDict(TypedDict, closed=True):
+    path: RemoveWhatsappLineProfilePicturePathTypedDict
+    headers: NotRequired[RemoveWhatsappLineProfilePictureHeaderTypedDict | None]
+
+
 class ResendOrganizationInvitationPathTypedDict(TypedDict, closed=True):
     organizationId: str
     invitationId: str
@@ -3507,6 +3582,43 @@ class SetOrganizationBillingContactPathTypedDict(TypedDict, closed=True):
 class SetOrganizationBillingContactInputTypedDict(TypedDict, closed=True):
     body: SetOrganizationBillingContactRequestTypedDict
     path: SetOrganizationBillingContactPathTypedDict
+
+
+class SetWhatsappLineProfileProjectRequestTypedDict(TypedDict, closed=True):
+    mode: Literal["project"]
+
+
+class SetWhatsappLineProfileNoneRequestTypedDict(TypedDict, closed=True):
+    mode: Literal["none"]
+
+
+class SetWhatsappLineProfileCustomRequestTypedDict(TypedDict, closed=True):
+    mode: Literal["custom"]
+    name: str
+
+
+class SetWhatsappLineProfilePathTypedDict(TypedDict, closed=True):
+    projectId: str
+    resourceId: str
+
+
+SetWhatsappLineProfileHeaderTypedDict = TypedDict(
+    "SetWhatsappLineProfileHeaderTypedDict",
+    {
+        "If-Match": NotRequired[str],
+    },
+    closed=True,
+)
+
+
+class SetWhatsappLineProfileInputTypedDict(TypedDict, closed=True):
+    body: (
+        SetWhatsappLineProfileProjectRequestTypedDict
+        | SetWhatsappLineProfileNoneRequestTypedDict
+        | SetWhatsappLineProfileCustomRequestTypedDict
+    )
+    path: SetWhatsappLineProfilePathTypedDict
+    headers: NotRequired[SetWhatsappLineProfileHeaderTypedDict | None]
 
 
 class SubscribeSsoRequestTypedDict(TypedDict, closed=True):

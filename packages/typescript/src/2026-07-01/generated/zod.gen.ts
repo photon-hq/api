@@ -1450,6 +1450,14 @@ export type CommitOrganizationAvatarRequestZodInput = z.input<typeof zCommitOrga
 
 export type CommitOrganizationAvatarRequestZodOutput = z.output<typeof zCommitOrganizationAvatarRequest>;
 
+export const zCommitWhatsappLineProfilePictureRequest = /* @__PURE__ */ (() => knownObject({
+    uploadId: z.string()
+}))();
+
+export type CommitWhatsappLineProfilePictureRequestZodInput = z.input<typeof zCommitWhatsappLineProfilePictureRequest>;
+
+export type CommitWhatsappLineProfilePictureRequestZodOutput = z.output<typeof zCommitWhatsappLineProfilePictureRequest>;
+
 export const zConnectEmailDomainRequest = /* @__PURE__ */ (() => knownObject({
     domain: z.string()
 }))();
@@ -4789,6 +4797,15 @@ export type CommitAccountProfilePictureInternalServerErrorProblemZodInput = z.in
 
 export type CommitAccountProfilePictureInternalServerErrorProblemZodOutput = z.output<typeof zCommitAccountProfilePictureInternalServerErrorProblem>;
 
+export const zCommitWhatsappLineProfilePictureInternalServerErrorProblem: z.ZodType<PhotonWireTypes.CommitWhatsappLineProfilePictureInternalServerErrorProblem, PhotonWireTypes.CommitWhatsappLineProfilePictureInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type CommitWhatsappLineProfilePictureInternalServerErrorProblemZodInput = z.input<typeof zCommitWhatsappLineProfilePictureInternalServerErrorProblem>;
+
+export type CommitWhatsappLineProfilePictureInternalServerErrorProblemZodOutput = z.output<typeof zCommitWhatsappLineProfilePictureInternalServerErrorProblem>;
+
 export const zConfigureVoiceProfileOutboundInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ConfigureVoiceProfileOutboundInternalServerErrorProblem, PhotonWireTypes.ConfigureVoiceProfileOutboundInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
     zInvalidAuthContextProblem
@@ -4995,6 +5012,15 @@ export const zCreateVoiceProfileInternalServerErrorProblem: z.ZodType<PhotonWire
 export type CreateVoiceProfileInternalServerErrorProblemZodInput = z.input<typeof zCreateVoiceProfileInternalServerErrorProblem>;
 
 export type CreateVoiceProfileInternalServerErrorProblemZodOutput = z.output<typeof zCreateVoiceProfileInternalServerErrorProblem>;
+
+export const zCreateWhatsappLineProfilePictureUploadInternalServerErrorProblem: z.ZodType<PhotonWireTypes.CreateWhatsappLineProfilePictureUploadInternalServerErrorProblem, PhotonWireTypes.CreateWhatsappLineProfilePictureUploadInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type CreateWhatsappLineProfilePictureUploadInternalServerErrorProblemZodInput = z.input<typeof zCreateWhatsappLineProfilePictureUploadInternalServerErrorProblem>;
+
+export type CreateWhatsappLineProfilePictureUploadInternalServerErrorProblemZodOutput = z.output<typeof zCreateWhatsappLineProfilePictureUploadInternalServerErrorProblem>;
 
 export const zCreateWhatsappSharedLineAssignmentInternalServerErrorProblem: z.ZodType<PhotonWireTypes.CreateWhatsappSharedLineAssignmentInternalServerErrorProblem, PhotonWireTypes.CreateWhatsappSharedLineAssignmentInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -5571,6 +5597,24 @@ export const zGetWhatsappBusinessVerificationCodeInternalServerErrorProblem: z.Z
 export type GetWhatsappBusinessVerificationCodeInternalServerErrorProblemZodInput = z.input<typeof zGetWhatsappBusinessVerificationCodeInternalServerErrorProblem>;
 
 export type GetWhatsappBusinessVerificationCodeInternalServerErrorProblemZodOutput = z.output<typeof zGetWhatsappBusinessVerificationCodeInternalServerErrorProblem>;
+
+export const zGetWhatsappLineProfileInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetWhatsappLineProfileInternalServerErrorProblem, PhotonWireTypes.GetWhatsappLineProfileInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type GetWhatsappLineProfileInternalServerErrorProblemZodInput = z.input<typeof zGetWhatsappLineProfileInternalServerErrorProblem>;
+
+export type GetWhatsappLineProfileInternalServerErrorProblemZodOutput = z.output<typeof zGetWhatsappLineProfileInternalServerErrorProblem>;
+
+export const zGetWhatsappLineProfilePictureInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetWhatsappLineProfilePictureInternalServerErrorProblem, PhotonWireTypes.GetWhatsappLineProfilePictureInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type GetWhatsappLineProfilePictureInternalServerErrorProblemZodInput = z.input<typeof zGetWhatsappLineProfilePictureInternalServerErrorProblem>;
+
+export type GetWhatsappLineProfilePictureInternalServerErrorProblemZodOutput = z.output<typeof zGetWhatsappLineProfilePictureInternalServerErrorProblem>;
 
 export const zGetWhatsappSharedLineAssignmentInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetWhatsappSharedLineAssignmentInternalServerErrorProblem, PhotonWireTypes.GetWhatsappSharedLineAssignmentInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -10298,6 +10342,15 @@ export type RemoveSpaceParticipantInternalServerErrorProblemZodInput = z.input<t
 
 export type RemoveSpaceParticipantInternalServerErrorProblemZodOutput = z.output<typeof zRemoveSpaceParticipantInternalServerErrorProblem>;
 
+export const zRemoveWhatsappLineProfilePictureInternalServerErrorProblem: z.ZodType<PhotonWireTypes.RemoveWhatsappLineProfilePictureInternalServerErrorProblem, PhotonWireTypes.RemoveWhatsappLineProfilePictureInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type RemoveWhatsappLineProfilePictureInternalServerErrorProblemZodInput = z.input<typeof zRemoveWhatsappLineProfilePictureInternalServerErrorProblem>;
+
+export type RemoveWhatsappLineProfilePictureInternalServerErrorProblemZodOutput = z.output<typeof zRemoveWhatsappLineProfilePictureInternalServerErrorProblem>;
+
 export const zRequestTimeoutProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('REQUEST_TIMEOUT'),
     detail: z.string().optional(),
@@ -10571,6 +10624,17 @@ export const zCommitOrganizationAvatarForbiddenProblem: z.ZodType<PhotonWireType
 export type CommitOrganizationAvatarForbiddenProblemZodInput = z.input<typeof zCommitOrganizationAvatarForbiddenProblem>;
 
 export type CommitOrganizationAvatarForbiddenProblemZodOutput = z.output<typeof zCommitOrganizationAvatarForbiddenProblem>;
+
+export const zCommitWhatsappLineProfilePictureForbiddenProblem: z.ZodType<PhotonWireTypes.CommitWhatsappLineProfilePictureForbiddenProblem, PhotonWireTypes.CommitWhatsappLineProfilePictureForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type CommitWhatsappLineProfilePictureForbiddenProblemZodInput = z.input<typeof zCommitWhatsappLineProfilePictureForbiddenProblem>;
+
+export type CommitWhatsappLineProfilePictureForbiddenProblemZodOutput = z.output<typeof zCommitWhatsappLineProfilePictureForbiddenProblem>;
 
 export const zConfigureVoiceProfileOutboundForbiddenProblem: z.ZodType<PhotonWireTypes.ConfigureVoiceProfileOutboundForbiddenProblem, PhotonWireTypes.ConfigureVoiceProfileOutboundForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -10936,6 +11000,17 @@ export const zCreateWebhookDestinationForbiddenProblem: z.ZodType<PhotonWireType
 export type CreateWebhookDestinationForbiddenProblemZodInput = z.input<typeof zCreateWebhookDestinationForbiddenProblem>;
 
 export type CreateWebhookDestinationForbiddenProblemZodOutput = z.output<typeof zCreateWebhookDestinationForbiddenProblem>;
+
+export const zCreateWhatsappLineProfilePictureUploadForbiddenProblem: z.ZodType<PhotonWireTypes.CreateWhatsappLineProfilePictureUploadForbiddenProblem, PhotonWireTypes.CreateWhatsappLineProfilePictureUploadForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type CreateWhatsappLineProfilePictureUploadForbiddenProblemZodInput = z.input<typeof zCreateWhatsappLineProfilePictureUploadForbiddenProblem>;
+
+export type CreateWhatsappLineProfilePictureUploadForbiddenProblemZodOutput = z.output<typeof zCreateWhatsappLineProfilePictureUploadForbiddenProblem>;
 
 export const zCreateWhatsappVoipSenderForbiddenProblem: z.ZodType<PhotonWireTypes.CreateWhatsappVoipSenderForbiddenProblem, PhotonWireTypes.CreateWhatsappVoipSenderForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -11718,6 +11793,28 @@ export type GetWhatsappBusinessVerificationCodeForbiddenProblemZodInput = z.inpu
 
 export type GetWhatsappBusinessVerificationCodeForbiddenProblemZodOutput = z.output<typeof zGetWhatsappBusinessVerificationCodeForbiddenProblem>;
 
+export const zGetWhatsappLineProfileForbiddenProblem: z.ZodType<PhotonWireTypes.GetWhatsappLineProfileForbiddenProblem, PhotonWireTypes.GetWhatsappLineProfileForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type GetWhatsappLineProfileForbiddenProblemZodInput = z.input<typeof zGetWhatsappLineProfileForbiddenProblem>;
+
+export type GetWhatsappLineProfileForbiddenProblemZodOutput = z.output<typeof zGetWhatsappLineProfileForbiddenProblem>;
+
+export const zGetWhatsappLineProfilePictureForbiddenProblem: z.ZodType<PhotonWireTypes.GetWhatsappLineProfilePictureForbiddenProblem, PhotonWireTypes.GetWhatsappLineProfilePictureForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type GetWhatsappLineProfilePictureForbiddenProblemZodInput = z.input<typeof zGetWhatsappLineProfilePictureForbiddenProblem>;
+
+export type GetWhatsappLineProfilePictureForbiddenProblemZodOutput = z.output<typeof zGetWhatsappLineProfilePictureForbiddenProblem>;
+
 export const zGetWhatsappSharedLineAssignmentForbiddenProblem: z.ZodType<PhotonWireTypes.GetWhatsappSharedLineAssignmentForbiddenProblem, PhotonWireTypes.GetWhatsappSharedLineAssignmentForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -12403,6 +12500,17 @@ export const zRemoveSpaceParticipantForbiddenProblem: z.ZodType<PhotonWireTypes.
 export type RemoveSpaceParticipantForbiddenProblemZodInput = z.input<typeof zRemoveSpaceParticipantForbiddenProblem>;
 
 export type RemoveSpaceParticipantForbiddenProblemZodOutput = z.output<typeof zRemoveSpaceParticipantForbiddenProblem>;
+
+export const zRemoveWhatsappLineProfilePictureForbiddenProblem: z.ZodType<PhotonWireTypes.RemoveWhatsappLineProfilePictureForbiddenProblem, PhotonWireTypes.RemoveWhatsappLineProfilePictureForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type RemoveWhatsappLineProfilePictureForbiddenProblemZodInput = z.input<typeof zRemoveWhatsappLineProfilePictureForbiddenProblem>;
+
+export type RemoveWhatsappLineProfilePictureForbiddenProblemZodOutput = z.output<typeof zRemoveWhatsappLineProfilePictureForbiddenProblem>;
 
 export const zResendOrganizationInvitationForbiddenProblem: z.ZodType<PhotonWireTypes.ResendOrganizationInvitationForbiddenProblem, PhotonWireTypes.ResendOrganizationInvitationForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -13254,7 +13362,7 @@ export type SendAppContentZodInput = z.input<typeof zSendAppContent>;
 export type SendAppContentZodOutput = z.output<typeof zSendAppContent>;
 
 /**
- * Text shown with the attachment. Accepted on: telegram.
+ * Text shown with the attachment. Accepted on: whatsapp, telegram.
  */
 export const zSendAttachmentCaption = /* @__PURE__ */ (() => knownObject({
     format: z.string(),
@@ -14344,6 +14452,70 @@ export const zSetOrganizationBillingContactRequest = /* @__PURE__ */ (() => know
 export type SetOrganizationBillingContactRequestZodInput = z.input<typeof zSetOrganizationBillingContactRequest>;
 
 export type SetOrganizationBillingContactRequestZodOutput = z.output<typeof zSetOrganizationBillingContactRequest>;
+
+/**
+ * Shows the line's own name. Entering custom mode starts without a picture; staying in custom mode keeps it.
+ */
+export const zSetWhatsappLineProfileCustomRequest = /* @__PURE__ */ (() => knownObject({
+    mode: z.literal('custom'),
+    name: z.string()
+}))();
+
+export type SetWhatsappLineProfileCustomRequestZodInput = z.input<typeof zSetWhatsappLineProfileCustomRequest>;
+
+export type SetWhatsappLineProfileCustomRequestZodOutput = z.output<typeof zSetWhatsappLineProfileCustomRequest>;
+
+export const zSetWhatsappLineProfileForbiddenProblem: z.ZodType<PhotonWireTypes.SetWhatsappLineProfileForbiddenProblem, PhotonWireTypes.SetWhatsappLineProfileForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem,
+    zResourceMismatchProblem
+]))();
+
+export type SetWhatsappLineProfileForbiddenProblemZodInput = z.input<typeof zSetWhatsappLineProfileForbiddenProblem>;
+
+export type SetWhatsappLineProfileForbiddenProblemZodOutput = z.output<typeof zSetWhatsappLineProfileForbiddenProblem>;
+
+export const zSetWhatsappLineProfileInternalServerErrorProblem: z.ZodType<PhotonWireTypes.SetWhatsappLineProfileInternalServerErrorProblem, PhotonWireTypes.SetWhatsappLineProfileInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type SetWhatsappLineProfileInternalServerErrorProblemZodInput = z.input<typeof zSetWhatsappLineProfileInternalServerErrorProblem>;
+
+export type SetWhatsappLineProfileInternalServerErrorProblemZodOutput = z.output<typeof zSetWhatsappLineProfileInternalServerErrorProblem>;
+
+/**
+ * The line shows nothing of the project: its own phone number as its name, and no photo.
+ */
+export const zSetWhatsappLineProfileNoneRequest = /* @__PURE__ */ (() => knownObject({
+    mode: z.literal('none')
+}))();
+
+export type SetWhatsappLineProfileNoneRequestZodInput = z.input<typeof zSetWhatsappLineProfileNoneRequest>;
+
+export type SetWhatsappLineProfileNoneRequestZodOutput = z.output<typeof zSetWhatsappLineProfileNoneRequest>;
+
+/**
+ * The line shows the project's agent profile: its name and avatar.
+ */
+export const zSetWhatsappLineProfileProjectRequest = /* @__PURE__ */ (() => knownObject({
+    mode: z.literal('project')
+}))();
+
+export type SetWhatsappLineProfileProjectRequestZodInput = z.input<typeof zSetWhatsappLineProfileProjectRequest>;
+
+export type SetWhatsappLineProfileProjectRequestZodOutput = z.output<typeof zSetWhatsappLineProfileProjectRequest>;
+
+export const zSetWhatsappLineProfileRequest: z.ZodType<PhotonWireTypes.SetWhatsappLineProfileRequest, PhotonWireTypes.SetWhatsappLineProfileRequest> = /* @__PURE__ */ (() => z.union([
+    zSetWhatsappLineProfileProjectRequest,
+    zSetWhatsappLineProfileNoneRequest,
+    zSetWhatsappLineProfileCustomRequest
+]))();
+
+export type SetWhatsappLineProfileRequestZodInput = z.input<typeof zSetWhatsappLineProfileRequest>;
+
+export type SetWhatsappLineProfileRequestZodOutput = z.output<typeof zSetWhatsappLineProfileRequest>;
 
 /**
  * pending until the end user texts the assigned line from their handle after the assignment was created, then received. Treat a value you do not recognize as not opted in.
@@ -18096,6 +18268,15 @@ export type CommitOrganizationAvatarGatewayTimeoutProblemZodInput = z.input<type
 
 export type CommitOrganizationAvatarGatewayTimeoutProblemZodOutput = z.output<typeof zCommitOrganizationAvatarGatewayTimeoutProblem>;
 
+export const zCommitWhatsappLineProfilePictureGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.CommitWhatsappLineProfilePictureGatewayTimeoutProblem, PhotonWireTypes.CommitWhatsappLineProfilePictureGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zUpstreamTimeoutProblem
+]))();
+
+export type CommitWhatsappLineProfilePictureGatewayTimeoutProblemZodInput = z.input<typeof zCommitWhatsappLineProfilePictureGatewayTimeoutProblem>;
+
+export type CommitWhatsappLineProfilePictureGatewayTimeoutProblemZodOutput = z.output<typeof zCommitWhatsappLineProfilePictureGatewayTimeoutProblem>;
+
 export const zConfigureVoiceProfileOutboundGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ConfigureVoiceProfileOutboundGatewayTimeoutProblem, PhotonWireTypes.ConfigureVoiceProfileOutboundGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
     zUpstreamTimeoutProblem
@@ -18365,6 +18546,15 @@ export const zCreateWebhookDestinationGatewayTimeoutProblem: z.ZodType<PhotonWir
 export type CreateWebhookDestinationGatewayTimeoutProblemZodInput = z.input<typeof zCreateWebhookDestinationGatewayTimeoutProblem>;
 
 export type CreateWebhookDestinationGatewayTimeoutProblemZodOutput = z.output<typeof zCreateWebhookDestinationGatewayTimeoutProblem>;
+
+export const zCreateWhatsappLineProfilePictureUploadGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.CreateWhatsappLineProfilePictureUploadGatewayTimeoutProblem, PhotonWireTypes.CreateWhatsappLineProfilePictureUploadGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zUpstreamTimeoutProblem
+]))();
+
+export type CreateWhatsappLineProfilePictureUploadGatewayTimeoutProblemZodInput = z.input<typeof zCreateWhatsappLineProfilePictureUploadGatewayTimeoutProblem>;
+
+export type CreateWhatsappLineProfilePictureUploadGatewayTimeoutProblemZodOutput = z.output<typeof zCreateWhatsappLineProfilePictureUploadGatewayTimeoutProblem>;
 
 export const zCreateWhatsappSharedLineAssignmentGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.CreateWhatsappSharedLineAssignmentGatewayTimeoutProblem, PhotonWireTypes.CreateWhatsappSharedLineAssignmentGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
@@ -18998,6 +19188,24 @@ export type GetWhatsappBusinessVerificationCodeGatewayTimeoutProblemZodInput = z
 
 export type GetWhatsappBusinessVerificationCodeGatewayTimeoutProblemZodOutput = z.output<typeof zGetWhatsappBusinessVerificationCodeGatewayTimeoutProblem>;
 
+export const zGetWhatsappLineProfileGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetWhatsappLineProfileGatewayTimeoutProblem, PhotonWireTypes.GetWhatsappLineProfileGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zUpstreamTimeoutProblem
+]))();
+
+export type GetWhatsappLineProfileGatewayTimeoutProblemZodInput = z.input<typeof zGetWhatsappLineProfileGatewayTimeoutProblem>;
+
+export type GetWhatsappLineProfileGatewayTimeoutProblemZodOutput = z.output<typeof zGetWhatsappLineProfileGatewayTimeoutProblem>;
+
+export const zGetWhatsappLineProfilePictureGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetWhatsappLineProfilePictureGatewayTimeoutProblem, PhotonWireTypes.GetWhatsappLineProfilePictureGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zUpstreamTimeoutProblem
+]))();
+
+export type GetWhatsappLineProfilePictureGatewayTimeoutProblemZodInput = z.input<typeof zGetWhatsappLineProfilePictureGatewayTimeoutProblem>;
+
+export type GetWhatsappLineProfilePictureGatewayTimeoutProblemZodOutput = z.output<typeof zGetWhatsappLineProfilePictureGatewayTimeoutProblem>;
+
 export const zGetWhatsappSharedLineAssignmentGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetWhatsappSharedLineAssignmentGatewayTimeoutProblem, PhotonWireTypes.GetWhatsappSharedLineAssignmentGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
     zUpstreamTimeoutProblem
@@ -19523,6 +19731,15 @@ export type RemoveSpaceParticipantGatewayTimeoutProblemZodInput = z.input<typeof
 
 export type RemoveSpaceParticipantGatewayTimeoutProblemZodOutput = z.output<typeof zRemoveSpaceParticipantGatewayTimeoutProblem>;
 
+export const zRemoveWhatsappLineProfilePictureGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.RemoveWhatsappLineProfilePictureGatewayTimeoutProblem, PhotonWireTypes.RemoveWhatsappLineProfilePictureGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zUpstreamTimeoutProblem
+]))();
+
+export type RemoveWhatsappLineProfilePictureGatewayTimeoutProblemZodInput = z.input<typeof zRemoveWhatsappLineProfilePictureGatewayTimeoutProblem>;
+
+export type RemoveWhatsappLineProfilePictureGatewayTimeoutProblemZodOutput = z.output<typeof zRemoveWhatsappLineProfilePictureGatewayTimeoutProblem>;
+
 export const zResendOrganizationInvitationGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.ResendOrganizationInvitationGatewayTimeoutProblem, PhotonWireTypes.ResendOrganizationInvitationGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zUpstreamTimeoutProblem,
     zRequestTimeoutProblem
@@ -19675,6 +19892,15 @@ export const zSetOrganizationBillingContactGatewayTimeoutProblem: z.ZodType<Phot
 export type SetOrganizationBillingContactGatewayTimeoutProblemZodInput = z.input<typeof zSetOrganizationBillingContactGatewayTimeoutProblem>;
 
 export type SetOrganizationBillingContactGatewayTimeoutProblemZodOutput = z.output<typeof zSetOrganizationBillingContactGatewayTimeoutProblem>;
+
+export const zSetWhatsappLineProfileGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.SetWhatsappLineProfileGatewayTimeoutProblem, PhotonWireTypes.SetWhatsappLineProfileGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zUpstreamTimeoutProblem
+]))();
+
+export type SetWhatsappLineProfileGatewayTimeoutProblemZodInput = z.input<typeof zSetWhatsappLineProfileGatewayTimeoutProblem>;
+
+export type SetWhatsappLineProfileGatewayTimeoutProblemZodOutput = z.output<typeof zSetWhatsappLineProfileGatewayTimeoutProblem>;
 
 export const zSubscribeSsoGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.SubscribeSsoGatewayTimeoutProblem, PhotonWireTypes.SubscribeSsoGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zUpstreamTimeoutProblem,
@@ -24205,6 +24431,281 @@ export const zWhatsappGroupContent = knownObject({
 export type WhatsappGroupContentZodInput = z.input<typeof zWhatsappGroupContent>;
 
 export type WhatsappGroupContentZodOutput = z.output<typeof zWhatsappGroupContent>;
+
+/**
+ * The name and picture none mode gives the line: its own phone number, and no picture.
+ */
+export const zWhatsappLineNoneResolvedProfile = /* @__PURE__ */ (() => knownObject({
+    name: z.string(),
+    pictureUrl: z.null()
+}).readonly())();
+
+export type WhatsappLineNoneResolvedProfileZodInput = z.input<typeof zWhatsappLineNoneResolvedProfile>;
+
+export type WhatsappLineNoneResolvedProfileZodOutput = z.output<typeof zWhatsappLineNoneResolvedProfile>;
+
+export const zWhatsappLineProfileChangeInProgressProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('WHATSAPP_LINE_PROFILE_CHANGE_IN_PROGRESS'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(409),
+    title: z.literal('WhatsApp Line Profile Change In Progress'),
+    type: z.literal('https://photon.codes/docs/problems/whatsapp-line-profile-change-in-progress')
+}).catchall(zJsonValue))();
+
+export type WhatsappLineProfileChangeInProgressProblemZodInput = z.input<typeof zWhatsappLineProfileChangeInProgressProblem>;
+
+export type WhatsappLineProfileChangeInProgressProblemZodOutput = z.output<typeof zWhatsappLineProfileChangeInProgressProblem>;
+
+export const zRemoveWhatsappLineProfilePictureConflictProblem: z.ZodType<PhotonWireTypes.RemoveWhatsappLineProfilePictureConflictProblem, PhotonWireTypes.RemoveWhatsappLineProfilePictureConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zProjectClosingProblem,
+    zWhatsappLineProfileChangeInProgressProblem
+]))();
+
+export type RemoveWhatsappLineProfilePictureConflictProblemZodInput = z.input<typeof zRemoveWhatsappLineProfilePictureConflictProblem>;
+
+export type RemoveWhatsappLineProfilePictureConflictProblemZodOutput = z.output<typeof zRemoveWhatsappLineProfilePictureConflictProblem>;
+
+export const zSetWhatsappLineProfileConflictProblem: z.ZodType<PhotonWireTypes.SetWhatsappLineProfileConflictProblem, PhotonWireTypes.SetWhatsappLineProfileConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zProjectClosingProblem,
+    zWhatsappLineProfileChangeInProgressProblem
+]))();
+
+export type SetWhatsappLineProfileConflictProblemZodInput = z.input<typeof zSetWhatsappLineProfileConflictProblem>;
+
+export type SetWhatsappLineProfileConflictProblemZodOutput = z.output<typeof zSetWhatsappLineProfileConflictProblem>;
+
+/**
+ * The line shows nothing of the project: its own phone number as its name, and no photo.
+ */
+export const zWhatsappLineProfileNone = /* @__PURE__ */ (() => knownObject({
+    mode: z.literal('none'),
+    resolvedProfile: zWhatsappLineNoneResolvedProfile
+}))();
+
+export type WhatsappLineProfileNoneZodInput = z.input<typeof zWhatsappLineProfileNone>;
+
+export type WhatsappLineProfileNoneZodOutput = z.output<typeof zWhatsappLineProfileNone>;
+
+/**
+ * What the line refused: picture_not_applied (upload another picture, or in project mode give the agent profile another avatar). The line is unchanged, and the line's change may be used, so the next write can answer 429. More values may be added: treat one you do not know like the code alone.
+ */
+export const zWhatsappLineProfileNotAppliedReason = /* @__PURE__ */ (() => z.enum(['picture_not_applied']))();
+
+export type WhatsappLineProfileNotAppliedReasonZodInput = z.input<typeof zWhatsappLineProfileNotAppliedReason>;
+
+export type WhatsappLineProfileNotAppliedReasonZodOutput = z.output<typeof zWhatsappLineProfileNotAppliedReason>;
+
+export const zWhatsappLineProfileNotAppliedProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('WHATSAPP_LINE_PROFILE_NOT_APPLIED'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    reason: zWhatsappLineProfileNotAppliedReason,
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(502),
+    title: z.literal('WhatsApp Line Profile Not Applied'),
+    type: z.literal('https://photon.codes/docs/problems/whatsapp-line-profile-not-applied')
+}).catchall(zJsonValue))();
+
+export type WhatsappLineProfileNotAppliedProblemZodInput = z.input<typeof zWhatsappLineProfileNotAppliedProblem>;
+
+export type WhatsappLineProfileNotAppliedProblemZodOutput = z.output<typeof zWhatsappLineProfileNotAppliedProblem>;
+
+export const zCommitWhatsappLineProfilePictureBadGatewayProblem: z.ZodType<PhotonWireTypes.CommitWhatsappLineProfilePictureBadGatewayProblem, PhotonWireTypes.CommitWhatsappLineProfilePictureBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamFailureProblem,
+    zWhatsappLineProfileNotAppliedProblem
+]))();
+
+export type CommitWhatsappLineProfilePictureBadGatewayProblemZodInput = z.input<typeof zCommitWhatsappLineProfilePictureBadGatewayProblem>;
+
+export type CommitWhatsappLineProfilePictureBadGatewayProblemZodOutput = z.output<typeof zCommitWhatsappLineProfilePictureBadGatewayProblem>;
+
+export const zRemoveWhatsappLineProfilePictureBadGatewayProblem: z.ZodType<PhotonWireTypes.RemoveWhatsappLineProfilePictureBadGatewayProblem, PhotonWireTypes.RemoveWhatsappLineProfilePictureBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamFailureProblem,
+    zWhatsappLineProfileNotAppliedProblem
+]))();
+
+export type RemoveWhatsappLineProfilePictureBadGatewayProblemZodInput = z.input<typeof zRemoveWhatsappLineProfilePictureBadGatewayProblem>;
+
+export type RemoveWhatsappLineProfilePictureBadGatewayProblemZodOutput = z.output<typeof zRemoveWhatsappLineProfilePictureBadGatewayProblem>;
+
+export const zSetWhatsappLineProfileBadGatewayProblem: z.ZodType<PhotonWireTypes.SetWhatsappLineProfileBadGatewayProblem, PhotonWireTypes.SetWhatsappLineProfileBadGatewayProblem> = /* @__PURE__ */ (() => z.union([
+    zUpstreamFailureProblem,
+    zWhatsappLineProfileNotAppliedProblem
+]))();
+
+export type SetWhatsappLineProfileBadGatewayProblemZodInput = z.input<typeof zSetWhatsappLineProfileBadGatewayProblem>;
+
+export type SetWhatsappLineProfileBadGatewayProblemZodOutput = z.output<typeof zSetWhatsappLineProfileBadGatewayProblem>;
+
+export const zWhatsappLineProfileNotCustomProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('WHATSAPP_LINE_PROFILE_NOT_CUSTOM'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(409),
+    title: z.literal('WhatsApp Line Profile Not Custom'),
+    type: z.literal('https://photon.codes/docs/problems/whatsapp-line-profile-not-custom')
+}).catchall(zJsonValue))();
+
+export type WhatsappLineProfileNotCustomProblemZodInput = z.input<typeof zWhatsappLineProfileNotCustomProblem>;
+
+export type WhatsappLineProfileNotCustomProblemZodOutput = z.output<typeof zWhatsappLineProfileNotCustomProblem>;
+
+export const zCommitWhatsappLineProfilePictureConflictProblem: z.ZodType<PhotonWireTypes.CommitWhatsappLineProfilePictureConflictProblem, PhotonWireTypes.CommitWhatsappLineProfilePictureConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zProjectClosingProblem,
+    zWhatsappLineProfileChangeInProgressProblem,
+    zWhatsappLineProfileNotCustomProblem
+]))();
+
+export type CommitWhatsappLineProfilePictureConflictProblemZodInput = z.input<typeof zCommitWhatsappLineProfilePictureConflictProblem>;
+
+export type CommitWhatsappLineProfilePictureConflictProblemZodOutput = z.output<typeof zCommitWhatsappLineProfilePictureConflictProblem>;
+
+/**
+ * The custom picture a line in custom mode shows.
+ */
+export const zWhatsappLineProfilePicture = /* @__PURE__ */ (() => knownObject({
+    url: z.string()
+}))();
+
+export type WhatsappLineProfilePictureZodInput = z.input<typeof zWhatsappLineProfilePicture>;
+
+export type WhatsappLineProfilePictureZodOutput = z.output<typeof zWhatsappLineProfilePicture>;
+
+/**
+ * The media type of the picture you will upload.
+ */
+export const zWhatsappLineProfilePictureContentType = /* @__PURE__ */ (() => openEnum([
+    'image/jpeg',
+    'image/png',
+    'image/webp'
+]))();
+
+export type WhatsappLineProfilePictureContentTypeZodInput = z.input<typeof zWhatsappLineProfilePictureContentType>;
+
+export type WhatsappLineProfilePictureContentTypeZodOutput = z.output<typeof zWhatsappLineProfilePictureContentType>;
+
+export const zCreateWhatsappLineProfilePictureUploadRequest = /* @__PURE__ */ (() => knownObject({
+    contentType: zWhatsappLineProfilePictureContentType
+}))();
+
+export type CreateWhatsappLineProfilePictureUploadRequestZodInput = z.input<typeof zCreateWhatsappLineProfilePictureUploadRequest>;
+
+export type CreateWhatsappLineProfilePictureUploadRequestZodOutput = z.output<typeof zCreateWhatsappLineProfilePictureUploadRequest>;
+
+/**
+ * Why the upload cannot become the picture: unsupported_type (send JPEG, PNG or WebP), too_large (at most 5 MiB), dimensions_too_large (at most 4096 px a side), upload_not_found (the upload is missing, expired or already used: create a new upload). More values may be added: treat one you do not know like the code alone.
+ */
+export const zWhatsappLineProfilePictureInvalidReason = /* @__PURE__ */ (() => openEnum([
+    'unsupported_type',
+    'too_large',
+    'dimensions_too_large',
+    'upload_not_found'
+]))();
+
+export type WhatsappLineProfilePictureInvalidReasonZodInput = z.input<typeof zWhatsappLineProfilePictureInvalidReason>;
+
+export type WhatsappLineProfilePictureInvalidReasonZodOutput = z.output<typeof zWhatsappLineProfilePictureInvalidReason>;
+
+export const zWhatsappLineProfilePictureInvalidProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('WHATSAPP_LINE_PROFILE_PICTURE_INVALID'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    reason: zWhatsappLineProfilePictureInvalidReason,
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(422),
+    title: z.literal('WhatsApp Line Profile Picture Invalid'),
+    type: z.literal('https://photon.codes/docs/problems/whatsapp-line-profile-picture-invalid')
+}).catchall(zJsonValue))();
+
+export type WhatsappLineProfilePictureInvalidProblemZodInput = z.input<typeof zWhatsappLineProfilePictureInvalidProblem>;
+
+export type WhatsappLineProfilePictureInvalidProblemZodOutput = z.output<typeof zWhatsappLineProfilePictureInvalidProblem>;
+
+export const zCommitWhatsappLineProfilePictureUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CommitWhatsappLineProfilePictureUnprocessableEntityProblem, PhotonWireTypes.CommitWhatsappLineProfilePictureUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zValidationFailedProblem,
+    zWhatsappLineProfilePictureInvalidProblem
+]))();
+
+export type CommitWhatsappLineProfilePictureUnprocessableEntityProblemZodInput = z.input<typeof zCommitWhatsappLineProfilePictureUnprocessableEntityProblem>;
+
+export type CommitWhatsappLineProfilePictureUnprocessableEntityProblemZodOutput = z.output<typeof zCommitWhatsappLineProfilePictureUnprocessableEntityProblem>;
+
+/**
+ * Form fields to send with the file, unchanged.
+ */
+export const zWhatsappLineProfilePictureUploadFormFields = /* @__PURE__ */ (() => z.object({}).catchall(z.string()))();
+
+export type WhatsappLineProfilePictureUploadFormFieldsZodInput = z.input<typeof zWhatsappLineProfilePictureUploadFormFields>;
+
+export type WhatsappLineProfilePictureUploadFormFieldsZodOutput = z.output<typeof zWhatsappLineProfilePictureUploadFormFields>;
+
+export const zWhatsappLineProfilePictureUpload = /* @__PURE__ */ (() => knownObject({
+    expiresAt: z.string(),
+    formFields: zWhatsappLineProfilePictureUploadFormFields,
+    uploadId: z.string(),
+    uploadUrl: z.string()
+}))();
+
+export type WhatsappLineProfilePictureUploadZodInput = z.input<typeof zWhatsappLineProfilePictureUpload>;
+
+export type WhatsappLineProfilePictureUploadZodOutput = z.output<typeof zWhatsappLineProfilePictureUpload>;
+
+/**
+ * The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.
+ */
+export const zWhatsappLineResolvedProfile = /* @__PURE__ */ (() => knownObject({
+    name: z.string(),
+    pictureUrl: z.string().nullable()
+}).readonly())();
+
+export type WhatsappLineResolvedProfileZodInput = z.input<typeof zWhatsappLineResolvedProfile>;
+
+export type WhatsappLineResolvedProfileZodOutput = z.output<typeof zWhatsappLineResolvedProfile>;
+
+/**
+ * The line shows its own name, and the picture at its profile-picture path if one is set.
+ */
+export const zWhatsappLineProfileCustom = /* @__PURE__ */ (() => knownObject({
+    mode: z.literal('custom'),
+    name: z.string(),
+    resolvedProfile: zWhatsappLineResolvedProfile
+}))();
+
+export type WhatsappLineProfileCustomZodInput = z.input<typeof zWhatsappLineProfileCustom>;
+
+export type WhatsappLineProfileCustomZodOutput = z.output<typeof zWhatsappLineProfileCustom>;
+
+/**
+ * The line shows the project's agent profile: its name and avatar.
+ */
+export const zWhatsappLineProfileProject = /* @__PURE__ */ (() => knownObject({
+    mode: z.literal('project'),
+    resolvedProfile: zWhatsappLineResolvedProfile
+}))();
+
+export type WhatsappLineProfileProjectZodInput = z.input<typeof zWhatsappLineProfileProject>;
+
+export type WhatsappLineProfileProjectZodOutput = z.output<typeof zWhatsappLineProfileProject>;
+
+/**
+ * What a dedicated WhatsApp line shows people as its profile: the setting the line last confirmed.
+ */
+export const zWhatsappLineProfile = /* @__PURE__ */ (() => z.union([
+    zWhatsappLineProfileProject,
+    zWhatsappLineProfileNone,
+    zWhatsappLineProfileCustom
+]))();
+
+export type WhatsappLineProfileZodInput = z.input<typeof zWhatsappLineProfile>;
+
+export type WhatsappLineProfileZodOutput = z.output<typeof zWhatsappLineProfile>;
 
 export const zWhatsappMessageContent: z.ZodType<PhotonWireTypes.WhatsappMessageContent, PhotonWireTypes.WhatsappMessageContent> = /* @__PURE__ */ (() => z.union([
     zTextContent,
@@ -29223,6 +29724,96 @@ export const zReleaseWhatsappDedicatedLinePath = /* @__PURE__ */ (() => knownObj
 export const zReleaseWhatsappDedicatedLineResult = zOperation;
 
 export type releaseWhatsappDedicatedLineResultZodOutput = z.output<typeof zReleaseWhatsappDedicatedLineResult>;
+
+export const zGetWhatsappLineProfilePath = /* @__PURE__ */ (() => knownObject({
+    projectId: z.string(),
+    resourceId: z.string()
+}))();
+
+/**
+ * The line profile.
+ */
+export const zGetWhatsappLineProfileResult = zWhatsappLineProfile;
+
+export type getWhatsappLineProfileResultZodOutput = z.output<typeof zGetWhatsappLineProfileResult>;
+
+export const zSetWhatsappLineProfileBody = zSetWhatsappLineProfileRequest;
+
+export const zSetWhatsappLineProfileHeaders = /* @__PURE__ */ (() => knownObject({
+    'If-Match': z.string().optional()
+}))();
+
+export const zSetWhatsappLineProfilePath = /* @__PURE__ */ (() => knownObject({
+    projectId: z.string(),
+    resourceId: z.string()
+}))();
+
+/**
+ * The line profile, which the line shows.
+ */
+export const zSetWhatsappLineProfileResult = zWhatsappLineProfile;
+
+export type setWhatsappLineProfileResultZodOutput = z.output<typeof zSetWhatsappLineProfileResult>;
+
+export const zRemoveWhatsappLineProfilePictureHeaders = /* @__PURE__ */ (() => knownObject({
+    'If-Match': z.string().optional()
+}))();
+
+export const zRemoveWhatsappLineProfilePicturePath = /* @__PURE__ */ (() => knownObject({
+    projectId: z.string(),
+    resourceId: z.string()
+}))();
+
+/**
+ * The picture is removed and the line shows none.
+ */
+export const zRemoveWhatsappLineProfilePictureResult = /* @__PURE__ */ (() => z.void())();
+
+export type removeWhatsappLineProfilePictureResultZodOutput = z.output<typeof zRemoveWhatsappLineProfilePictureResult>;
+
+export const zGetWhatsappLineProfilePicturePath = /* @__PURE__ */ (() => knownObject({
+    projectId: z.string(),
+    resourceId: z.string()
+}))();
+
+/**
+ * The custom picture.
+ */
+export const zGetWhatsappLineProfilePictureResult = zWhatsappLineProfilePicture;
+
+export type getWhatsappLineProfilePictureResultZodOutput = z.output<typeof zGetWhatsappLineProfilePictureResult>;
+
+export const zCommitWhatsappLineProfilePictureBody = zCommitWhatsappLineProfilePictureRequest;
+
+export const zCommitWhatsappLineProfilePictureHeaders = /* @__PURE__ */ (() => knownObject({
+    'If-Match': z.string().optional()
+}))();
+
+export const zCommitWhatsappLineProfilePicturePath = /* @__PURE__ */ (() => knownObject({
+    projectId: z.string(),
+    resourceId: z.string()
+}))();
+
+/**
+ * The custom picture, which the line shows.
+ */
+export const zCommitWhatsappLineProfilePictureResult = zWhatsappLineProfilePicture;
+
+export type commitWhatsappLineProfilePictureResultZodOutput = z.output<typeof zCommitWhatsappLineProfilePictureResult>;
+
+export const zCreateWhatsappLineProfilePictureUploadBody = zCreateWhatsappLineProfilePictureUploadRequest;
+
+export const zCreateWhatsappLineProfilePictureUploadPath = /* @__PURE__ */ (() => knownObject({
+    projectId: z.string(),
+    resourceId: z.string()
+}))();
+
+/**
+ * The presigned upload.
+ */
+export const zCreateWhatsappLineProfilePictureUploadResult = zWhatsappLineProfilePictureUpload;
+
+export type createWhatsappLineProfilePictureUploadResultZodOutput = z.output<typeof zCreateWhatsappLineProfilePictureUploadResult>;
 
 export const zListSpacesPath = /* @__PURE__ */ (() => knownObject({
     projectId: z.string()

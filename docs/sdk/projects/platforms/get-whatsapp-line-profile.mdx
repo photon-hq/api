@@ -1,0 +1,176 @@
+---
+title: "Get WhatsApp line profile"
+icon: arrow-down-left
+description: "Get WhatsApp line profile: getWhatsappLineProfile in the TypeScript, Python, Rust and Go clients."
+---
+
+`GET /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile`
+
+Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.platforms.getWhatsappLineProfile(input: GetWhatsappLineProfileInput, options?: RequestOptions): Promise<GetWhatsappLineProfileOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.platforms.get_whatsapp_line_profile(input: GetWhatsappLineProfileInput | GetWhatsappLineProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.WhatsappLineProfile
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.get_whatsapp_line_profile(path: GetWhatsappLineProfilePath).await -> Result<ResponseValue<types::WhatsappLineProfile>, Error<GetWhatsappLineProfileError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Platforms.GetWhatsappLineProfile(ctx context.Context, params *GetWhatsappLineProfileParams, opts ...RequestOption) (*WhatsappLineProfile, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.platforms.getWhatsappLineProfile({
+  path: {
+    projectId: "projectId",
+    resourceId: "resourceId",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import GetWhatsappLineProfileInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.platforms.get_whatsapp_line_profile(
+    GetWhatsappLineProfileInput.model_validate({
+        "path": {
+            "projectId": "projectId",
+            "resourceId": "resourceId",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::{GetWhatsappLineProfilePath, PhotonClientBuilder};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .get_whatsapp_line_profile(
+        GetWhatsappLineProfilePath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+result, err := client.Projects.Platforms.GetWhatsappLineProfile(ctx, &photonapi.GetWhatsappLineProfileParams{
+	ProjectID: "projectId",
+	ResourceID: "resourceId",
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "mode": "project",
+  "resolvedProfile": {
+    "name": "string",
+    "pictureUrl": null
+  }
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
+</ParamField>
+
+<ParamField path="resourceId" type={"string"} required>
+The resource's ID, `pho_res_…`, as `GET /v1/projects/&#123;projectId&#125;/platforms/resources` lists it.
+</ParamField>
+
+
+## Returns
+
+**`200`** The line profile. WhatsappLineProfile
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+**One of: WhatsappLineProfileProject**
+
+<ResponseField name="mode" type={"\"project\""} required>
+Shows the project's agent profile.
+</ResponseField>
+
+<ResponseField name="resolvedProfile" type={"WhatsappLineResolvedProfile"} required>
+The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.
+</ResponseField>
+
+**One of: WhatsappLineProfileNone**
+
+<ResponseField name="mode" type={"\"none\""} required>
+Shows the line's phone number and no photo.
+</ResponseField>
+
+<ResponseField name="resolvedProfile" type={"WhatsappLineNoneResolvedProfile"} required>
+The name and picture none mode gives the line: its own phone number, and no picture.
+</ResponseField>
+
+**One of: WhatsappLineProfileCustom**
+
+<ResponseField name="mode" type={"\"custom\""} required>
+Shows the line's own name and picture.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+The name people see for the line: 1 to 25 characters after trimming, the limit WhatsApp gives for a profile name, without control or format characters.
+</ResponseField>
+
+<ResponseField name="resolvedProfile" type={"WhatsappLineResolvedProfile"} required>
+The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.
+</ResponseField>
+

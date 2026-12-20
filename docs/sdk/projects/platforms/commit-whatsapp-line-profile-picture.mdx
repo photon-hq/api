@@ -1,0 +1,171 @@
+---
+title: "Commit WhatsApp line profile picture"
+icon: pencil
+description: "Commit WhatsApp line profile picture: commitWhatsappLineProfilePicture in the TypeScript, Python, Rust and Go clients."
+---
+
+`PUT /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
+
+Validates an uploaded picture and makes it the custom picture of a line in custom mode. 409 when the line is not in custom mode, before If-Match is compared. If-Match compares the picture's entity-tag; a line with no picture has none, so a first commit with If-Match answers 412. Answers once the line applied it, within about 20 seconds, with the same failures as setting the profile; 502 with reason picture_not_applied when the picture was refused: the line is unchanged, the line's change may be used, and the upload can be committed again. Repeating the commit that made the current picture answers it at once without comparing If-Match, unless another change to the line is pending (409); repeating a commit that is still being applied joins it after the same If-Match comparison, so on a line with no picture a repeat with If-Match answers 412. Requires platforms:write bound to the path project.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.platforms.commitWhatsappLineProfilePicture(input: CommitWhatsappLineProfilePictureInput, options?: RequestOptions): Promise<CommitWhatsappLineProfilePictureOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.platforms.commit_whatsapp_line_profile_picture(input: CommitWhatsappLineProfilePictureInput | CommitWhatsappLineProfilePictureInputTypedDict, *, options: RequestOptions | None = None) -> models.WhatsappLineProfilePicture
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.commit_whatsapp_line_profile_picture(path: CommitWhatsappLineProfilePicturePath, params: Option<CommitWhatsappLineProfilePictureParams>, body: &types::CommitWhatsappLineProfilePictureRequest).await -> Result<ResponseValue<types::WhatsappLineProfilePicture>, Error<CommitWhatsappLineProfilePictureError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Platforms.CommitWhatsappLineProfilePicture(ctx context.Context, params *CommitWhatsappLineProfilePictureParams, opts ...RequestOption) (*WhatsappLineProfilePicture, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.platforms.commitWhatsappLineProfilePicture({
+  path: {
+    projectId: "projectId",
+    resourceId: "resourceId",
+  },
+  body: {
+    uploadId: "uploadId",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import CommitWhatsappLineProfilePictureInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.platforms.commit_whatsapp_line_profile_picture(
+    CommitWhatsappLineProfilePictureInput.model_validate({
+        "path": {
+            "projectId": "projectId",
+            "resourceId": "resourceId",
+        },
+        "body": {
+            "uploadId": "uploadId",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::{CommitWhatsappLineProfilePicturePath, PhotonClientBuilder};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .commit_whatsapp_line_profile_picture(
+        CommitWhatsappLineProfilePicturePath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
+        None,
+        &serde_json::from_value(serde_json::json!({
+            "uploadId": "uploadId",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.CommitWhatsappLineProfilePictureRequest
+if err := json.Unmarshal([]byte(`{
+	"uploadId": "uploadId"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Projects.Platforms.CommitWhatsappLineProfilePicture(ctx, &photonapi.CommitWhatsappLineProfilePictureParams{
+	ProjectID: "projectId",
+	ResourceID: "resourceId",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "url": "https://example.com"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
+</ParamField>
+
+<ParamField path="resourceId" type={"string"} required>
+The resource's ID, `pho_res_…`, as `GET /v1/projects/&#123;projectId&#125;/platforms/resources` lists it.
+</ParamField>
+
+<ParamField header="If-Match" type={"string"}>
+Optional entity-tag from an earlier ETag, sent exactly as received. It is compared strongly, so a weak tag never matches. When it no longer matches, the write is refused with 412 and nothing changes. A repeat of the picture commit that made the current picture is not compared: it answers that picture, or 409 when another change to the line is pending. Some failures that don't depend on the tag are answered before the comparison, such as 409 when the line is not in custom mode and 503 when the agent profile can't be read.
+</ParamField>
+
+
+## Body
+
+<ParamField body="uploadId" type={"string"} required>
+The `uploadId` the upload request returned, `pho_upl_…`, after the file was sent to its `uploadUrl`.
+</ParamField>
+
+
+## Returns
+
+**`200`** The custom picture, which the line shows. WhatsappLineProfilePicture
+
+Headers: `ETag`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="url" type={"string (uri)"} required>
+Where the picture can be read. Immutable: a different picture has a different URL.
+</ResponseField>
+

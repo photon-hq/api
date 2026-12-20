@@ -1,6 +1,6 @@
 {
-  "sourceSha256": "d34dc584e912fd72a933243577bc39256157d466e7e879b80e9956f91c567a9c",
-  "operationCount": 248,
+  "sourceSha256": "c8824741d3c96c4639cab1040e9071f53dcd3beae06f86312c7629725ae480b4",
+  "operationCount": 254,
   "operations": [
     {
       "operationId": "acceptOrganizationInvitation",
@@ -1068,6 +1068,99 @@
         "required": true,
         "content": {
           "application/json": "#/components/schemas/CommitOrganizationAvatarRequest"
+        }
+      }
+    },
+    {
+      "operationId": "commitWhatsappLineProfilePicture",
+      "rpcMethod": "commitWhatsappLineProfilePicture",
+      "namespace": [
+        "projects",
+        "platforms"
+      ],
+      "httpMethod": "PUT",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "projectId",
+          "wireName": "projectId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "resourceId",
+          "wireName": "resourceId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "If-Match",
+          "wireName": "If-Match",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/WhatsappLineProfilePicture"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/CommitWhatsappLineProfilePictureForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/ResourceNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/CommitWhatsappLineProfilePictureConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "412": {
+          "application/problem+json": "#/components/schemas/PreconditionFailedProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/CommitWhatsappLineProfilePictureUnprocessableEntityProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/CommitWhatsappLineProfilePictureInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/CommitWhatsappLineProfilePictureBadGatewayProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/CommitWhatsappLineProfilePictureGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Commit WhatsApp line profile picture",
+      "description": "Validates an uploaded picture and makes it the custom picture of a line in custom mode. 409 when the line is not in custom mode, before If-Match is compared. If-Match compares the picture's entity-tag; a line with no picture has none, so a first commit with If-Match answers 412. Answers once the line applied it, within about 20 seconds, with the same failures as setting the profile; 502 with reason picture_not_applied when the picture was refused: the line is unchanged, the line's change may be used, and the upload can be committed again. Repeating the commit that made the current picture answers it at once without comparing If-Match, unless another change to the line is pending (409); repeating a commit that is still being applied joins it after the same If-Match comparison, so on a line with no picture a repeat with If-Match answers 412. Requires platforms:write bound to the path project.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": "#/components/schemas/CommitWhatsappLineProfilePictureRequest"
         }
       }
     },
@@ -4195,6 +4288,87 @@
         "required": true,
         "content": {
           "application/json": "#/components/schemas/CreateWebhookDestinationRequest"
+        }
+      }
+    },
+    {
+      "operationId": "createWhatsappLineProfilePictureUpload",
+      "rpcMethod": "createWhatsappLineProfilePictureUpload",
+      "namespace": [
+        "projects",
+        "platforms"
+      ],
+      "httpMethod": "POST",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture/uploads",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "projectId",
+          "wireName": "projectId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "resourceId",
+          "wireName": "resourceId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "application/json": "#/components/schemas/WhatsappLineProfilePictureUpload"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/CreateWhatsappLineProfilePictureUploadForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/ResourceNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/ProjectClosingProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/CreateWhatsappLineProfilePictureUploadInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/CreateWhatsappLineProfilePictureUploadGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Create WhatsApp line profile picture upload",
+      "description": "Creates a 10-minute presigned upload for a JPEG, PNG, or WebP picture of at most 5 MiB and 4096 pixels per side. Changes nothing. Send the file as multipart/form-data to uploadUrl with every form field, without Photon credentials, then commit it with commitWhatsappLineProfilePicture. Requires platforms:write bound to the path project.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": "#/components/schemas/CreateWhatsappLineProfilePictureUploadRequest"
         }
       }
     },
@@ -9904,6 +10078,150 @@
       },
       "summary": "Get WhatsApp Business verification code",
       "description": "Returns the latest six-digit WhatsApp Business ownership code received by SMS for an active Photon VOIP number, but only when its provider timestamp is strictly newer than the required receivedAfter boundary. receivedAfter must be an RFC 3339 timestamp between this request's arrival time and two minutes before it; once it expires, restart Meta's verification flow with a new boundary. A missing newer code is a retryable 404 with Retry-After: 2. Poll after 2, 4, 8, then 10 seconds, applying ±20% jitter and capping later intervals at 10 seconds. Stop when the original boundary is two minutes old. Responses are never cached. Requires the platforms:write permission bound to the project resource in the path."
+    },
+    {
+      "operationId": "getWhatsappLineProfile",
+      "rpcMethod": "getWhatsappLineProfile",
+      "namespace": [
+        "projects",
+        "platforms"
+      ],
+      "httpMethod": "GET",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile",
+      "safe": true,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "projectId",
+          "wireName": "projectId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "resourceId",
+          "wireName": "resourceId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/WhatsappLineProfile"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/GetWhatsappLineProfileForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/ResourceNotFoundProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/GetWhatsappLineProfileInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/GetWhatsappLineProfileGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Get WhatsApp line profile",
+      "description": "Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project."
+    },
+    {
+      "operationId": "getWhatsappLineProfilePicture",
+      "rpcMethod": "getWhatsappLineProfilePicture",
+      "namespace": [
+        "projects",
+        "platforms"
+      ],
+      "httpMethod": "GET",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture",
+      "safe": true,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "projectId",
+          "wireName": "projectId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "resourceId",
+          "wireName": "resourceId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/WhatsappLineProfilePicture"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/GetWhatsappLineProfilePictureForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/ResourceNotFoundProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/GetWhatsappLineProfilePictureInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/GetWhatsappLineProfilePictureGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Get WhatsApp line profile picture",
+      "description": "Reads the custom picture of a line in custom mode. 404 when the line has none. Requires platforms:read bound to the path project."
     },
     {
       "operationId": "getWhatsappSharedLineAssignment",
@@ -15824,6 +16142,91 @@
       "description": "Removes a participant User from a Space that supports participant management, or leaves the group when userId is the Agent line itself. Returns 204 when the User is already absent, or an empty 202 when accepted."
     },
     {
+      "operationId": "removeWhatsappLineProfilePicture",
+      "rpcMethod": "removeWhatsappLineProfilePicture",
+      "namespace": [
+        "projects",
+        "platforms"
+      ],
+      "httpMethod": "DELETE",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "projectId",
+          "wireName": "projectId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "resourceId",
+          "wireName": "resourceId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "If-Match",
+          "wireName": "If-Match",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "204": {},
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/RemoveWhatsappLineProfilePictureForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/ResourceNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/RemoveWhatsappLineProfilePictureConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "412": {
+          "application/problem+json": "#/components/schemas/PreconditionFailedProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/RemoveWhatsappLineProfilePictureInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/RemoveWhatsappLineProfilePictureBadGatewayProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/RemoveWhatsappLineProfilePictureGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Remove WhatsApp line profile picture",
+      "description": "Removes the custom picture and keeps the name, and answers once the line applied it, within about 20 seconds, with the same failures as setting the profile. If-Match compares the picture's entity-tag; a line with no picture has none, so a removal with If-Match then answers 412, even while another change to the line is pending. Without If-Match a removal succeeds at once when there is no picture, unless another change to the line is pending (409). Requires platforms:write bound to the path project."
+    },
+    {
       "operationId": "resendOrganizationInvitation",
       "rpcMethod": "resendOrganizationInvitation",
       "namespace": [
@@ -17429,6 +17832,99 @@
         "required": true,
         "content": {
           "application/json": "#/components/schemas/SetOrganizationBillingContactRequest"
+        }
+      }
+    },
+    {
+      "operationId": "setWhatsappLineProfile",
+      "rpcMethod": "setWhatsappLineProfile",
+      "namespace": [
+        "projects",
+        "platforms"
+      ],
+      "httpMethod": "PUT",
+      "path": "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "projectId",
+          "wireName": "projectId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "resourceId",
+          "wireName": "resourceId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "If-Match",
+          "wireName": "If-Match",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/WhatsappLineProfile"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/SetWhatsappLineProfileForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/ResourceNotFoundProblem"
+        },
+        "409": {
+          "application/problem+json": "#/components/schemas/SetWhatsappLineProfileConflictProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "412": {
+          "application/problem+json": "#/components/schemas/PreconditionFailedProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/SetWhatsappLineProfileInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/SetWhatsappLineProfileBadGatewayProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/SetWhatsappLineProfileGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Set WhatsApp line profile",
+      "description": "Sets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": "#/components/schemas/SetWhatsappLineProfileRequest"
         }
       }
     },
@@ -19816,5 +20312,5 @@
       }
     }
   ],
-  "sourceMetadataSha256": "4e89a76a0754646c25e3f3fb135394a94682816f32855e80dc900177f45f8ec5"
+  "sourceMetadataSha256": "b11fa29bdfe44f17105816ec4aa00ffb39edd8972884a456167df4f38cc13b46"
 }

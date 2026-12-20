@@ -1,0 +1,181 @@
+---
+title: "Create WhatsApp line profile picture upload"
+icon: arrow-up-right
+description: "Create WhatsApp line profile picture upload: createWhatsappLineProfilePictureUpload in the TypeScript, Python, Rust and Go clients."
+---
+
+`POST /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture/uploads`
+
+Creates a 10-minute presigned upload for a JPEG, PNG, or WebP picture of at most 5 MiB and 4096 pixels per side. Changes nothing. Send the file as multipart/form-data to uploadUrl with every form field, without Photon credentials, then commit it with commitWhatsappLineProfilePicture. Requires platforms:write bound to the path project.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.platforms.createWhatsappLineProfilePictureUpload(input: CreateWhatsappLineProfilePictureUploadInput, options?: RequestOptions): Promise<CreateWhatsappLineProfilePictureUploadOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.platforms.create_whatsapp_line_profile_picture_upload(input: CreateWhatsappLineProfilePictureUploadInput | CreateWhatsappLineProfilePictureUploadInputTypedDict, *, options: RequestOptions | None = None) -> models.WhatsappLineProfilePictureUpload
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.create_whatsapp_line_profile_picture_upload(path: CreateWhatsappLineProfilePictureUploadPath, body: &types::CreateWhatsappLineProfilePictureUploadRequest).await -> Result<ResponseValue<types::WhatsappLineProfilePictureUpload>, Error<CreateWhatsappLineProfilePictureUploadError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Platforms.CreateWhatsappLineProfilePictureUpload(ctx context.Context, params *CreateWhatsappLineProfilePictureUploadParams, opts ...RequestOption) (*WhatsappLineProfilePictureUpload, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.platforms.createWhatsappLineProfilePictureUpload({
+  path: {
+    projectId: "projectId",
+    resourceId: "resourceId",
+  },
+  body: {
+    contentType: "image/jpeg",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import CreateWhatsappLineProfilePictureUploadInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.platforms.create_whatsapp_line_profile_picture_upload(
+    CreateWhatsappLineProfilePictureUploadInput.model_validate({
+        "path": {
+            "projectId": "projectId",
+            "resourceId": "resourceId",
+        },
+        "body": {
+            "contentType": "image/jpeg",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::{CreateWhatsappLineProfilePictureUploadPath, PhotonClientBuilder};
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .create_whatsapp_line_profile_picture_upload(
+        CreateWhatsappLineProfilePictureUploadPath {
+            project_id: "projectId".to_owned(),
+            resource_id: "resourceId".to_owned(),
+        },
+        &serde_json::from_value(serde_json::json!({
+            "contentType": "image/jpeg",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.CreateWhatsappLineProfilePictureUploadRequest
+if err := json.Unmarshal([]byte(`{
+	"contentType": "image/jpeg"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Projects.Platforms.CreateWhatsappLineProfilePictureUpload(ctx, &photonapi.CreateWhatsappLineProfilePictureUploadParams{
+	ProjectID: "projectId",
+	ResourceID: "resourceId",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 201
+{
+  "expiresAt": "2030-01-01T00:10:00.000Z",
+  "formFields": {},
+  "uploadId": "string",
+  "uploadUrl": "https://example.com"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
+</ParamField>
+
+<ParamField path="resourceId" type={"string"} required>
+The resource's ID, `pho_res_…`, as `GET /v1/projects/&#123;projectId&#125;/platforms/resources` lists it.
+</ParamField>
+
+
+## Body
+
+<ParamField body="contentType" type={"WhatsappLineProfilePictureContentType"} required>
+The media type of the picture you will upload.
+</ParamField>
+
+
+## Returns
+
+**`201`** The presigned upload. WhatsappLineProfilePictureUpload
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="expiresAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="formFields" type={"WhatsappLineProfilePictureUploadFormFields"} required>
+Form fields to send with the file, unchanged.
+</ResponseField>
+
+<ResponseField name="uploadId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="uploadUrl" type={"string (uri)"} required>
+
+</ResponseField>
+

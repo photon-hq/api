@@ -224,6 +224,20 @@ photon.projects.platforms.getWhatsappBusinessVerificationCode(input: GetWhatsapp
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code`
 
+**[Get WhatsApp line profile](/api-client/sdk/projects/platforms/get-whatsapp-line-profile)**
+
+```typescript TypeScript
+photon.projects.platforms.getWhatsappLineProfile(input: GetWhatsappLineProfileInput, options?: RequestOptions): Promise<GetWhatsappLineProfileOutput>
+```
+`GET /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile`
+
+**[Get WhatsApp line profile picture](/api-client/sdk/projects/platforms/get-whatsapp-line-profile-picture)**
+
+```typescript TypeScript
+photon.projects.platforms.getWhatsappLineProfilePicture(input: GetWhatsappLineProfilePictureInput, options?: RequestOptions): Promise<GetWhatsappLineProfilePictureOutput>
+```
+`GET /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
+
 **[Get WhatsApp shared line assignment](/api-client/sdk/projects/platforms/get-whatsapp-shared-line-assignment)**
 
 ```typescript TypeScript
@@ -287,6 +301,13 @@ photon.projects.platforms.createVoiceProfile(input: CreateVoiceProfileInput, opt
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles`
 
+**[Create WhatsApp line profile picture upload](/api-client/sdk/projects/platforms/create-whatsapp-line-profile-picture-upload)**
+
+```typescript TypeScript
+photon.projects.platforms.createWhatsappLineProfilePictureUpload(input: CreateWhatsappLineProfilePictureUploadInput, options?: RequestOptions): Promise<CreateWhatsappLineProfilePictureUploadOutput>
+```
+`POST /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture/uploads`
+
 **[Create WhatsApp shared line assignment](/api-client/sdk/projects/platforms/create-whatsapp-shared-line-assignment)**
 
 ```typescript TypeScript
@@ -343,6 +364,13 @@ photon.projects.platforms.assignVoiceLineProfile(input: AssignVoiceLineProfileIn
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
+**[Commit WhatsApp line profile picture](/api-client/sdk/projects/platforms/commit-whatsapp-line-profile-picture)**
+
+```typescript TypeScript
+photon.projects.platforms.commitWhatsappLineProfilePicture(input: CommitWhatsappLineProfilePictureInput, options?: RequestOptions): Promise<CommitWhatsappLineProfilePictureOutput>
+```
+`PUT /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
+
 **[Set iMessage fallback message](/api-client/sdk/projects/platforms/set-imessage-fallback-message)**
 
 ```typescript TypeScript
@@ -356,6 +384,13 @@ photon.projects.platforms.setImessageFallbackMessage(input: SetImessageFallbackM
 photon.projects.platforms.setImessageProfileSharing(input: SetImessageProfileSharingInput, options?: RequestOptions): Promise<SetImessageProfileSharingOutput>
 ```
 `PUT /v1/projects/{projectId}/platforms/imessage/profile-sharing`
+
+**[Set WhatsApp line profile](/api-client/sdk/projects/platforms/set-whatsapp-line-profile)**
+
+```typescript TypeScript
+photon.projects.platforms.setWhatsappLineProfile(input: SetWhatsappLineProfileInput, options?: RequestOptions): Promise<SetWhatsappLineProfileOutput>
+```
+`PUT /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile`
 
 **[Update default Voice profile](/api-client/sdk/projects/platforms/update-default-voice-profile)**
 
@@ -447,6 +482,13 @@ photon.projects.platforms.releaseWhatsappDedicatedLine(input: ReleaseWhatsappDed
 photon.projects.platforms.releaseWhatsappSharedLineAssignment(input: ReleaseWhatsappSharedLineAssignmentInput, options?: RequestOptions): Promise<ReleaseWhatsappSharedLineAssignmentOutput>
 ```
 `DELETE /v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}`
+
+**[Remove WhatsApp line profile picture](/api-client/sdk/projects/platforms/remove-whatsapp-line-profile-picture)**
+
+```typescript TypeScript
+photon.projects.platforms.removeWhatsappLineProfilePicture(input: RemoveWhatsappLineProfilePictureInput, options?: RequestOptions): Promise<RemoveWhatsappLineProfilePictureOutput>
+```
+`DELETE /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
 
 **[Unassign SMS line campaign](/api-client/sdk/projects/platforms/unassign-sms-line-campaign)**
 
@@ -681,6 +723,20 @@ photon.projects.platforms.get_whatsapp_business_verification_code(input: GetWhat
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code`
 
+**[Get WhatsApp line profile](/api-client/sdk/projects/platforms/get-whatsapp-line-profile)**
+
+```python Python
+photon.projects.platforms.get_whatsapp_line_profile(input: GetWhatsappLineProfileInput | GetWhatsappLineProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.WhatsappLineProfile
+```
+`GET /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile`
+
+**[Get WhatsApp line profile picture](/api-client/sdk/projects/platforms/get-whatsapp-line-profile-picture)**
+
+```python Python
+photon.projects.platforms.get_whatsapp_line_profile_picture(input: GetWhatsappLineProfilePictureInput | GetWhatsappLineProfilePictureInputTypedDict, *, options: RequestOptions | None = None) -> models.WhatsappLineProfilePicture
+```
+`GET /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
+
 **[Get WhatsApp shared line assignment](/api-client/sdk/projects/platforms/get-whatsapp-shared-line-assignment)**
 
 ```python Python
@@ -744,6 +800,13 @@ photon.projects.platforms.create_voice_profile(input: CreateVoiceProfileInput | 
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles`
 
+**[Create WhatsApp line profile picture upload](/api-client/sdk/projects/platforms/create-whatsapp-line-profile-picture-upload)**
+
+```python Python
+photon.projects.platforms.create_whatsapp_line_profile_picture_upload(input: CreateWhatsappLineProfilePictureUploadInput | CreateWhatsappLineProfilePictureUploadInputTypedDict, *, options: RequestOptions | None = None) -> models.WhatsappLineProfilePictureUpload
+```
+`POST /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture/uploads`
+
 **[Create WhatsApp shared line assignment](/api-client/sdk/projects/platforms/create-whatsapp-shared-line-assignment)**
 
 ```python Python
@@ -800,6 +863,13 @@ photon.projects.platforms.assign_voice_line_profile(input: AssignVoiceLineProfil
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
+**[Commit WhatsApp line profile picture](/api-client/sdk/projects/platforms/commit-whatsapp-line-profile-picture)**
+
+```python Python
+photon.projects.platforms.commit_whatsapp_line_profile_picture(input: CommitWhatsappLineProfilePictureInput | CommitWhatsappLineProfilePictureInputTypedDict, *, options: RequestOptions | None = None) -> models.WhatsappLineProfilePicture
+```
+`PUT /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
+
 **[Set iMessage fallback message](/api-client/sdk/projects/platforms/set-imessage-fallback-message)**
 
 ```python Python
@@ -813,6 +883,13 @@ photon.projects.platforms.set_imessage_fallback_message(input: SetImessageFallba
 photon.projects.platforms.set_imessage_profile_sharing(input: SetImessageProfileSharingInput | SetImessageProfileSharingInputTypedDict, *, options: RequestOptions | None = None) -> models.ImessageProfileSharing
 ```
 `PUT /v1/projects/{projectId}/platforms/imessage/profile-sharing`
+
+**[Set WhatsApp line profile](/api-client/sdk/projects/platforms/set-whatsapp-line-profile)**
+
+```python Python
+photon.projects.platforms.set_whatsapp_line_profile(input: SetWhatsappLineProfileInput | SetWhatsappLineProfileInputTypedDict, *, options: RequestOptions | None = None) -> models.WhatsappLineProfile
+```
+`PUT /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile`
 
 **[Update default Voice profile](/api-client/sdk/projects/platforms/update-default-voice-profile)**
 
@@ -904,6 +981,13 @@ photon.projects.platforms.release_whatsapp_dedicated_line(input: ReleaseWhatsapp
 photon.projects.platforms.release_whatsapp_shared_line_assignment(input: ReleaseWhatsappSharedLineAssignmentInput | ReleaseWhatsappSharedLineAssignmentInputTypedDict, *, options: RequestOptions | None = None) -> models.SharedLineAssignment
 ```
 `DELETE /v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}`
+
+**[Remove WhatsApp line profile picture](/api-client/sdk/projects/platforms/remove-whatsapp-line-profile-picture)**
+
+```python Python
+photon.projects.platforms.remove_whatsapp_line_profile_picture(input: RemoveWhatsappLineProfilePictureInput | RemoveWhatsappLineProfilePictureInputTypedDict, *, options: RequestOptions | None = None) -> None
+```
+`DELETE /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
 
 **[Unassign SMS line campaign](/api-client/sdk/projects/platforms/unassign-sms-line-campaign)**
 
@@ -1138,6 +1222,20 @@ client.get_whatsapp_business_verification_code(path: GetWhatsappBusinessVerifica
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code`
 
+**[Get WhatsApp line profile](/api-client/sdk/projects/platforms/get-whatsapp-line-profile)**
+
+```rust Rust
+client.get_whatsapp_line_profile(path: GetWhatsappLineProfilePath).await -> Result<ResponseValue<types::WhatsappLineProfile>, Error<GetWhatsappLineProfileError>>
+```
+`GET /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile`
+
+**[Get WhatsApp line profile picture](/api-client/sdk/projects/platforms/get-whatsapp-line-profile-picture)**
+
+```rust Rust
+client.get_whatsapp_line_profile_picture(path: GetWhatsappLineProfilePicturePath).await -> Result<ResponseValue<types::WhatsappLineProfilePicture>, Error<GetWhatsappLineProfilePictureError>>
+```
+`GET /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
+
 **[Get WhatsApp shared line assignment](/api-client/sdk/projects/platforms/get-whatsapp-shared-line-assignment)**
 
 ```rust Rust
@@ -1201,6 +1299,13 @@ client.create_voice_profile(project_id: String, params: Option<CreateVoiceProfil
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles`
 
+**[Create WhatsApp line profile picture upload](/api-client/sdk/projects/platforms/create-whatsapp-line-profile-picture-upload)**
+
+```rust Rust
+client.create_whatsapp_line_profile_picture_upload(path: CreateWhatsappLineProfilePictureUploadPath, body: &types::CreateWhatsappLineProfilePictureUploadRequest).await -> Result<ResponseValue<types::WhatsappLineProfilePictureUpload>, Error<CreateWhatsappLineProfilePictureUploadError>>
+```
+`POST /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture/uploads`
+
 **[Create WhatsApp shared line assignment](/api-client/sdk/projects/platforms/create-whatsapp-shared-line-assignment)**
 
 ```rust Rust
@@ -1257,6 +1362,13 @@ client.assign_voice_line_profile(path: AssignVoiceLineProfilePath, body: &types:
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
+**[Commit WhatsApp line profile picture](/api-client/sdk/projects/platforms/commit-whatsapp-line-profile-picture)**
+
+```rust Rust
+client.commit_whatsapp_line_profile_picture(path: CommitWhatsappLineProfilePicturePath, params: Option<CommitWhatsappLineProfilePictureParams>, body: &types::CommitWhatsappLineProfilePictureRequest).await -> Result<ResponseValue<types::WhatsappLineProfilePicture>, Error<CommitWhatsappLineProfilePictureError>>
+```
+`PUT /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
+
 **[Set iMessage fallback message](/api-client/sdk/projects/platforms/set-imessage-fallback-message)**
 
 ```rust Rust
@@ -1270,6 +1382,13 @@ client.set_imessage_fallback_message(project_id: String, body: &types::SetImessa
 client.set_imessage_profile_sharing(project_id: String, body: &types::ImessageProfileSharing).await -> Result<ResponseValue<types::ImessageProfileSharing>, Error<SetImessageProfileSharingError>>
 ```
 `PUT /v1/projects/{projectId}/platforms/imessage/profile-sharing`
+
+**[Set WhatsApp line profile](/api-client/sdk/projects/platforms/set-whatsapp-line-profile)**
+
+```rust Rust
+client.set_whatsapp_line_profile(path: SetWhatsappLineProfilePath, params: Option<SetWhatsappLineProfileParams>, body: &types::SetWhatsappLineProfileRequest).await -> Result<ResponseValue<types::WhatsappLineProfile>, Error<SetWhatsappLineProfileError>>
+```
+`PUT /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile`
 
 **[Update default Voice profile](/api-client/sdk/projects/platforms/update-default-voice-profile)**
 
@@ -1361,6 +1480,13 @@ client.release_whatsapp_dedicated_line(path: ReleaseWhatsappDedicatedLinePath).a
 client.release_whatsapp_shared_line_assignment(path: ReleaseWhatsappSharedLineAssignmentPath).await -> Result<ResponseValue<types::SharedLineAssignment>, Error<ReleaseWhatsappSharedLineAssignmentError>>
 ```
 `DELETE /v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}`
+
+**[Remove WhatsApp line profile picture](/api-client/sdk/projects/platforms/remove-whatsapp-line-profile-picture)**
+
+```rust Rust
+client.remove_whatsapp_line_profile_picture(path: RemoveWhatsappLineProfilePicturePath, params: Option<RemoveWhatsappLineProfilePictureParams>).await -> Result<ResponseValue<()>, Error<RemoveWhatsappLineProfilePictureError>>
+```
+`DELETE /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
 
 **[Unassign SMS line campaign](/api-client/sdk/projects/platforms/unassign-sms-line-campaign)**
 
@@ -1595,6 +1721,20 @@ client.Projects.Platforms.GetWhatsappBusinessVerificationCode(ctx context.Contex
 ```
 `GET /v1/projects/{projectId}/platforms/whatsapp-business/numbers/{resourceId}/verification-code`
 
+**[Get WhatsApp line profile](/api-client/sdk/projects/platforms/get-whatsapp-line-profile)**
+
+```go Go
+client.Projects.Platforms.GetWhatsappLineProfile(ctx context.Context, params *GetWhatsappLineProfileParams, opts ...RequestOption) (*WhatsappLineProfile, error)
+```
+`GET /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile`
+
+**[Get WhatsApp line profile picture](/api-client/sdk/projects/platforms/get-whatsapp-line-profile-picture)**
+
+```go Go
+client.Projects.Platforms.GetWhatsappLineProfilePicture(ctx context.Context, params *GetWhatsappLineProfilePictureParams, opts ...RequestOption) (*WhatsappLineProfilePicture, error)
+```
+`GET /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
+
 **[Get WhatsApp shared line assignment](/api-client/sdk/projects/platforms/get-whatsapp-shared-line-assignment)**
 
 ```go Go
@@ -1658,6 +1798,13 @@ client.Projects.Platforms.CreateVoiceProfile(ctx context.Context, params *Create
 ```
 `POST /v1/projects/{projectId}/platforms/voice/profiles`
 
+**[Create WhatsApp line profile picture upload](/api-client/sdk/projects/platforms/create-whatsapp-line-profile-picture-upload)**
+
+```go Go
+client.Projects.Platforms.CreateWhatsappLineProfilePictureUpload(ctx context.Context, params *CreateWhatsappLineProfilePictureUploadParams, opts ...RequestOption) (*WhatsappLineProfilePictureUpload, error)
+```
+`POST /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture/uploads`
+
 **[Create WhatsApp shared line assignment](/api-client/sdk/projects/platforms/create-whatsapp-shared-line-assignment)**
 
 ```go Go
@@ -1714,6 +1861,13 @@ client.Projects.Platforms.AssignVoiceLineProfile(ctx context.Context, params *As
 ```
 `PUT /v1/projects/{projectId}/platforms/voice/lines/{resourceId}/profile`
 
+**[Commit WhatsApp line profile picture](/api-client/sdk/projects/platforms/commit-whatsapp-line-profile-picture)**
+
+```go Go
+client.Projects.Platforms.CommitWhatsappLineProfilePicture(ctx context.Context, params *CommitWhatsappLineProfilePictureParams, opts ...RequestOption) (*WhatsappLineProfilePicture, error)
+```
+`PUT /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
+
 **[Set iMessage fallback message](/api-client/sdk/projects/platforms/set-imessage-fallback-message)**
 
 ```go Go
@@ -1727,6 +1881,13 @@ client.Projects.Platforms.SetImessageFallbackMessage(ctx context.Context, params
 client.Projects.Platforms.SetImessageProfileSharing(ctx context.Context, params *SetImessageProfileSharingParams, opts ...RequestOption) (*ImessageProfileSharing, error)
 ```
 `PUT /v1/projects/{projectId}/platforms/imessage/profile-sharing`
+
+**[Set WhatsApp line profile](/api-client/sdk/projects/platforms/set-whatsapp-line-profile)**
+
+```go Go
+client.Projects.Platforms.SetWhatsappLineProfile(ctx context.Context, params *SetWhatsappLineProfileParams, opts ...RequestOption) (*WhatsappLineProfile, error)
+```
+`PUT /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile`
 
 **[Update default Voice profile](/api-client/sdk/projects/platforms/update-default-voice-profile)**
 
@@ -1818,6 +1979,13 @@ client.Projects.Platforms.ReleaseWhatsappDedicatedLine(ctx context.Context, para
 client.Projects.Platforms.ReleaseWhatsappSharedLineAssignment(ctx context.Context, params *ReleaseWhatsappSharedLineAssignmentParams, opts ...RequestOption) (*SharedLineAssignment, error)
 ```
 `DELETE /v1/projects/{projectId}/platforms/whatsapp/assignments/{assignmentId}`
+
+**[Remove WhatsApp line profile picture](/api-client/sdk/projects/platforms/remove-whatsapp-line-profile-picture)**
+
+```go Go
+client.Projects.Platforms.RemoveWhatsappLineProfilePicture(ctx context.Context, params *RemoveWhatsappLineProfilePictureParams, opts ...RequestOption) error
+```
+`DELETE /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture`
 
 **[Unassign SMS line campaign](/api-client/sdk/projects/platforms/unassign-sms-line-campaign)**
 
@@ -2520,6 +2688,54 @@ The hosted domains this project can create Inboxes on: the values POST .../platf
 </ResponseField>
 
 
+### WhatsappLineProfile
+
+What a dedicated WhatsApp line shows people as its profile: the setting the line last confirmed.
+
+**One of: WhatsappLineProfileProject**
+
+<ResponseField name="mode" type={"\"project\""} required>
+Shows the project's agent profile.
+</ResponseField>
+
+<ResponseField name="resolvedProfile" type={"WhatsappLineResolvedProfile"} required>
+The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.
+</ResponseField>
+
+**One of: WhatsappLineProfileNone**
+
+<ResponseField name="mode" type={"\"none\""} required>
+Shows the line's phone number and no photo.
+</ResponseField>
+
+<ResponseField name="resolvedProfile" type={"WhatsappLineNoneResolvedProfile"} required>
+The name and picture none mode gives the line: its own phone number, and no picture.
+</ResponseField>
+
+**One of: WhatsappLineProfileCustom**
+
+<ResponseField name="mode" type={"\"custom\""} required>
+Shows the line's own name and picture.
+</ResponseField>
+
+<ResponseField name="name" type={"string"} required>
+The name people see for the line: 1 to 25 characters after trimming, the limit WhatsApp gives for a profile name, without control or format characters.
+</ResponseField>
+
+<ResponseField name="resolvedProfile" type={"WhatsappLineResolvedProfile"} required>
+The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.
+</ResponseField>
+
+
+### WhatsappLineProfilePicture
+
+The custom picture a line in custom mode shows.
+
+<ResponseField name="url" type={"string (uri)"} required>
+Where the picture can be read. Immutable: a different picture has a different URL.
+</ResponseField>
+
+
 ### SharedLineAssignment
 
 
@@ -2656,6 +2872,27 @@ Why the operation failed: the problem of its `code`, the same object the endpoin
 </ResponseField>
 
 <ResponseField name="profileVersion" type={"integer"} required>
+
+</ResponseField>
+
+
+### WhatsappLineProfilePictureUpload
+
+
+
+<ResponseField name="expiresAt" type={"string (date-time)"} required>
+
+</ResponseField>
+
+<ResponseField name="formFields" type={"WhatsappLineProfilePictureUploadFormFields"} required>
+Form fields to send with the file, unchanged.
+</ResponseField>
+
+<ResponseField name="uploadId" type={"string"} required>
+
+</ResponseField>
+
+<ResponseField name="uploadUrl" type={"string (uri)"} required>
 
 </ResponseField>
 

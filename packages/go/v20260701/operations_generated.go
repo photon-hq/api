@@ -1622,6 +1622,18 @@ type CancelOperationParams struct {
 	ProjectID string
 }
 
+// CommitWhatsappLineProfilePictureParams holds the parameters of CommitWhatsappLineProfilePicture.
+type CommitWhatsappLineProfilePictureParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// ResourceID is the path parameter resourceId.
+	ResourceID string
+	// IfMatch is the header parameter If-Match.
+	IfMatch *string
+	// Body is the request body.
+	Body CommitWhatsappLineProfilePictureRequest
+}
+
 // ConfigureVoiceProfileOutboundParams holds the parameters of ConfigureVoiceProfileOutbound.
 type ConfigureVoiceProfileOutboundParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
@@ -1708,6 +1720,16 @@ type CreateVoiceProfileParams struct {
 	ProjectID string
 	// Body is the request body.
 	Body CreateVoiceProfileRequest
+}
+
+// CreateWhatsappLineProfilePictureUploadParams holds the parameters of CreateWhatsappLineProfilePictureUpload.
+type CreateWhatsappLineProfilePictureUploadParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// ResourceID is the path parameter resourceId.
+	ResourceID string
+	// Body is the request body.
+	Body CreateWhatsappLineProfilePictureUploadRequest
 }
 
 // CreateWhatsappSharedLineAssignmentParams holds the parameters of CreateWhatsappSharedLineAssignment.
@@ -1902,6 +1924,22 @@ type GetWhatsappBusinessVerificationCodeParams struct {
 	ResourceID string
 	// ReceivedAfter is the query parameter receivedAfter.
 	ReceivedAfter string
+}
+
+// GetWhatsappLineProfileParams holds the parameters of GetWhatsappLineProfile.
+type GetWhatsappLineProfileParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// ResourceID is the path parameter resourceId.
+	ResourceID string
+}
+
+// GetWhatsappLineProfilePictureParams holds the parameters of GetWhatsappLineProfilePicture.
+type GetWhatsappLineProfilePictureParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// ResourceID is the path parameter resourceId.
+	ResourceID string
 }
 
 // GetWhatsappSharedLineAssignmentParams holds the parameters of GetWhatsappSharedLineAssignment.
@@ -2106,6 +2144,16 @@ type ReleaseWhatsappSharedLineAssignmentParams struct {
 	ProjectID string
 }
 
+// RemoveWhatsappLineProfilePictureParams holds the parameters of RemoveWhatsappLineProfilePicture.
+type RemoveWhatsappLineProfilePictureParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// ResourceID is the path parameter resourceId.
+	ResourceID string
+	// IfMatch is the header parameter If-Match.
+	IfMatch *string
+}
+
 // RotateVoiceProfileOutboundCredentialParams holds the parameters of RotateVoiceProfileOutboundCredential.
 type RotateVoiceProfileOutboundCredentialParams struct {
 	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
@@ -2132,6 +2180,18 @@ type SetImessageProfileSharingParams struct {
 	ProjectID string
 	// Body is the request body.
 	Body ImessageProfileSharing
+}
+
+// SetWhatsappLineProfileParams holds the parameters of SetWhatsappLineProfile.
+type SetWhatsappLineProfileParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// ResourceID is the path parameter resourceId.
+	ResourceID string
+	// IfMatch is the header parameter If-Match.
+	IfMatch *string
+	// Body is the request body.
+	Body SetWhatsappLineProfileRequest
 }
 
 // UnassignSmsLineCampaignParams holds the parameters of UnassignSmsLineCampaign.
@@ -5258,6 +5318,25 @@ func (s *ProjectsPlatformsService) CancelOperation(ctx context.Context, params *
 	return &out, nil
 }
 
+// Commit WhatsApp line profile picture
+//
+// Validates an uploaded picture and makes it the custom picture of a line in custom mode. 409 when the line is not in custom mode, before If-Match is compared. If-Match compares the picture's entity-tag; a line with no picture has none, so a first commit with If-Match answers 412. Answers once the line applied it, within about 20 seconds, with the same failures as setting the profile; 502 with reason picture_not_applied when the picture was refused: the line is unchanged, the line's change may be used, and the upload can be committed again. Repeating the commit that made the current picture answers it at once without comparing If-Match, unless another change to the line is pending (409); repeating a commit that is still being applied joins it after the same If-Match comparison, so on a line with no picture a repeat with If-Match answers 412. Requires platforms:write bound to the path project.
+func (s *ProjectsPlatformsService) CommitWhatsappLineProfilePicture(ctx context.Context, params *CommitWhatsappLineProfilePictureParams, opts ...photonapi.RequestOption) (*WhatsappLineProfilePicture, error) {
+	if params == nil {
+		params = &CommitWhatsappLineProfilePictureParams{}
+	}
+	spec := transport.NewRequestSpec("commitWhatsappLineProfilePicture", "PUT", "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture")
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("resourceId", params.ResourceID)
+	spec.SetHeader("If-Match", params.IfMatch)
+	spec.SetJSON(params.Body)
+	var out WhatsappLineProfilePicture
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Configure Voice outbound credential
 //
 // Configures a SIP credential for outbound calls from a profile when the shared profile version matches. Outbound calls are paid usage, so the organization needs a payment method and no invoices overdue 7 days or more; otherwise this returns 402 ENTITLEMENT_REQUIRED with a reason. authentication.algorithm is required: SHA-256 is recommended, while MD5 is a weaker legacy option supported over UDP, TCP, and TLS; TLS is strongly recommended because UDP and TCP do not encrypt SIP signaling. The profileId may identify the default or an additional profile. The new password is returned once and is never recoverable: an idempotent replay returns null for authentication.password, so if the initial response is lost the client must call POST /v1/projects/{projectId}/platforms/voice/profiles/{profileId}/outbound/rotate to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project.
@@ -5408,6 +5487,24 @@ func (s *ProjectsPlatformsService) CreateVoiceProfile(ctx context.Context, param
 	spec.SetPath("projectId", params.ProjectID)
 	spec.SetJSON(params.Body)
 	var out VoiceProfile
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create WhatsApp line profile picture upload
+//
+// Creates a 10-minute presigned upload for a JPEG, PNG, or WebP picture of at most 5 MiB and 4096 pixels per side. Changes nothing. Send the file as multipart/form-data to uploadUrl with every form field, without Photon credentials, then commit it with commitWhatsappLineProfilePicture. Requires platforms:write bound to the path project.
+func (s *ProjectsPlatformsService) CreateWhatsappLineProfilePictureUpload(ctx context.Context, params *CreateWhatsappLineProfilePictureUploadParams, opts ...photonapi.RequestOption) (*WhatsappLineProfilePictureUpload, error) {
+	if params == nil {
+		params = &CreateWhatsappLineProfilePictureUploadParams{}
+	}
+	spec := transport.NewRequestSpec("createWhatsappLineProfilePictureUpload", "POST", "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture/uploads")
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("resourceId", params.ResourceID)
+	spec.SetJSON(params.Body)
+	var out WhatsappLineProfilePictureUpload
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -5852,6 +5949,42 @@ func (s *ProjectsPlatformsService) GetWhatsappBusinessVerificationCode(ctx conte
 	return &out, nil
 }
 
+// Get WhatsApp line profile
+//
+// Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project.
+func (s *ProjectsPlatformsService) GetWhatsappLineProfile(ctx context.Context, params *GetWhatsappLineProfileParams, opts ...photonapi.RequestOption) (*WhatsappLineProfile, error) {
+	if params == nil {
+		params = &GetWhatsappLineProfileParams{}
+	}
+	spec := transport.NewRequestSpec("getWhatsappLineProfile", "GET", "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile")
+	spec.Safe = true
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("resourceId", params.ResourceID)
+	var out WhatsappLineProfile
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get WhatsApp line profile picture
+//
+// Reads the custom picture of a line in custom mode. 404 when the line has none. Requires platforms:read bound to the path project.
+func (s *ProjectsPlatformsService) GetWhatsappLineProfilePicture(ctx context.Context, params *GetWhatsappLineProfilePictureParams, opts ...photonapi.RequestOption) (*WhatsappLineProfilePicture, error) {
+	if params == nil {
+		params = &GetWhatsappLineProfilePictureParams{}
+	}
+	spec := transport.NewRequestSpec("getWhatsappLineProfilePicture", "GET", "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture")
+	spec.Safe = true
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("resourceId", params.ResourceID)
+	var out WhatsappLineProfilePicture
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Get WhatsApp shared line assignment
 //
 // Reads one WhatsApp shared line assignment. Requires the platforms:read permission bound to the project resource in the path.
@@ -6215,6 +6348,20 @@ func (s *ProjectsPlatformsService) ReleaseWhatsappSharedLineAssignment(ctx conte
 	return &out, nil
 }
 
+// Remove WhatsApp line profile picture
+//
+// Removes the custom picture and keeps the name, and answers once the line applied it, within about 20 seconds, with the same failures as setting the profile. If-Match compares the picture's entity-tag; a line with no picture has none, so a removal with If-Match then answers 412, even while another change to the line is pending. Without If-Match a removal succeeds at once when there is no picture, unless another change to the line is pending (409). Requires platforms:write bound to the path project.
+func (s *ProjectsPlatformsService) RemoveWhatsappLineProfilePicture(ctx context.Context, params *RemoveWhatsappLineProfilePictureParams, opts ...photonapi.RequestOption) error {
+	if params == nil {
+		params = &RemoveWhatsappLineProfilePictureParams{}
+	}
+	spec := transport.NewRequestSpec("removeWhatsappLineProfilePicture", "DELETE", "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile/profile-picture")
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("resourceId", params.ResourceID)
+	spec.SetHeader("If-Match", params.IfMatch)
+	return s.c.Do(ctx, spec, nil, opts)
+}
+
 // Rotate Voice outbound credential
 //
 // Rotates a SIP profile's outbound credential when expectedVersion matches. The profileId may identify the default or an additional profile. Normal rotation gives the previous credential one hour of grace; emergency rotation gives none. The new password is returned once and is never recoverable: an idempotent replay returns null for password, so if the initial response is lost the client must call this endpoint again with a new Idempotency-Key and the current expectedVersion to mint a new password. Idempotency-Key is optional and retained permanently per project and operation (exceeding the 24-hour non-sliding minimum). Requires platforms:write bound to the path project.
@@ -6263,6 +6410,25 @@ func (s *ProjectsPlatformsService) SetImessageProfileSharing(ctx context.Context
 	spec.SetPath("projectId", params.ProjectID)
 	spec.SetJSON(params.Body)
 	var out ImessageProfileSharing
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Set WhatsApp line profile
+//
+// Sets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project.
+func (s *ProjectsPlatformsService) SetWhatsappLineProfile(ctx context.Context, params *SetWhatsappLineProfileParams, opts ...photonapi.RequestOption) (*WhatsappLineProfile, error) {
+	if params == nil {
+		params = &SetWhatsappLineProfileParams{}
+	}
+	spec := transport.NewRequestSpec("setWhatsappLineProfile", "PUT", "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile")
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetPath("resourceId", params.ResourceID)
+	spec.SetHeader("If-Match", params.IfMatch)
+	spec.SetJSON(params.Body)
+	var out WhatsappLineProfile
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
