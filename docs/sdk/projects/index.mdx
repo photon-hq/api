@@ -810,7 +810,7 @@ photon.projects.update_webhook_destination(input: UpdateWebhookDestinationInput 
 **[Delete project](/api-client/sdk/projects/delete)**
 
 ```python Python
-photon.projects.delete(input: DeleteProjectInput | DeleteProjectInputTypedDict, *, options: RequestOptions | None = None) -> models.Project
+photon.projects.delete(input: DeleteProjectInput | DeleteProjectInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 `DELETE /v1/projects/{projectId}`
 
@@ -1232,7 +1232,7 @@ client.update_webhook_destination(path: UpdateWebhookDestinationPath, body: &typ
 **[Delete project](/api-client/sdk/projects/delete)**
 
 ```rust Rust
-client.delete_project(project_id: String).await -> Result<ResponseValue<types::Project>, Error<DeleteProjectError>>
+client.delete_project(project_id: String).await -> Result<ResponseValue<()>, Error<DeleteProjectError>>
 ```
 `DELETE /v1/projects/{projectId}`
 
@@ -1654,7 +1654,7 @@ client.Projects.UpdateWebhookDestination(ctx context.Context, params *UpdateWebh
 **[Delete project](/api-client/sdk/projects/delete)**
 
 ```go Go
-client.Projects.Delete(ctx context.Context, params *DeleteProjectParams, opts ...RequestOption) (*Project, error)
+client.Projects.Delete(ctx context.Context, params *DeleteProjectParams, opts ...RequestOption) error
 ```
 `DELETE /v1/projects/{projectId}`
 
@@ -1977,10 +1977,6 @@ Lifecycle of this date's webhook payload contract. `preview`: selectable, but th
 </ResponseField>
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
-
-</ResponseField>
-
-<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
 
 </ResponseField>
 

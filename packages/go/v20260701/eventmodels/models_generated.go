@@ -2958,21 +2958,7 @@ type RateLimitedOperationError struct {
 	Type        string              `json:"type"`
 }
 
-type ReactionContent struct {
-	Kind     *ReactionKind    `json:"kind,omitempty"`
-	Metadata *ContentMetadata `json:"metadata,omitempty"`
-	// The emoji, or the platform's name for a native reaction.
-	Reaction string `json:"reaction"`
-	Type     string `json:"type"`
-}
-
-// emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
-type ReactionKind string
-
-const (
-	ReactionKindEmoji  ReactionKind = "emoji"
-	ReactionKindNative ReactionKind = "native"
-)
+type ReactionContent struct{ photonapi.Union }
 
 type ReceivedEmailMessage struct {
 	AddressedTo UserSnapshot        `json:"addressedTo,omitempty"`

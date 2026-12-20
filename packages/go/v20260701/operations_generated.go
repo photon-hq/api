@@ -1702,6 +1702,8 @@ type CreateEmailInboxParams struct {
 
 // CreateVoiceProfileParams holds the parameters of CreateVoiceProfile.
 type CreateVoiceProfileParams struct {
+	// IdempotencyKey is the header parameter Idempotency-Key. Generated when empty.
+	IdempotencyKey string
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 	// Body is the request body.
@@ -1812,6 +1814,12 @@ type GetEmailReputationParams struct {
 
 // GetEmailSendingPoliciesParams holds the parameters of GetEmailSendingPolicies.
 type GetEmailSendingPoliciesParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+}
+
+// GetImessageFallbackMessageParams holds the parameters of GetImessageFallbackMessage.
+type GetImessageFallbackMessageParams struct {
 	// ProjectID is the path parameter projectId.
 	ProjectID string
 }
@@ -2108,6 +2116,14 @@ type RotateVoiceProfileOutboundCredentialParams struct {
 	ProjectID string
 	// Body is the request body.
 	Body RotateVoiceProfileOutboundCredentialRequest
+}
+
+// SetImessageFallbackMessageParams holds the parameters of SetImessageFallbackMessage.
+type SetImessageFallbackMessageParams struct {
+	// ProjectID is the path parameter projectId.
+	ProjectID string
+	// Body is the request body.
+	Body SetImessageFallbackMessageRequest
 }
 
 // SetImessageProfileSharingParams holds the parameters of SetImessageProfileSharing.
@@ -4220,18 +4236,14 @@ func (s *ProjectsService) DeleteMessage(ctx context.Context, params *DeleteMessa
 
 // Delete project
 //
-// Starts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation.
-func (s *ProjectsService) Delete(ctx context.Context, params *DeleteProjectParams, opts ...photonapi.RequestOption) (*Project, error) {
+// Deletes the identified project using a credential authorized for project management, and returns no body. The project is unavailable as soon as this succeeds, and deleting it again also succeeds. Cleanup of what the project used continues afterwards; use getProjectClosureStatus with the organization and project identifiers to read its progress. A project API key is not an accepted credential for this operation.
+func (s *ProjectsService) Delete(ctx context.Context, params *DeleteProjectParams, opts ...photonapi.RequestOption) error {
 	if params == nil {
 		params = &DeleteProjectParams{}
 	}
 	spec := transport.NewRequestSpec("deleteProject", "DELETE", "/v1/projects/{projectId}")
 	spec.SetPath("projectId", params.ProjectID)
-	var out Project
-	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
+	return s.c.Do(ctx, spec, nil, opts)
 }
 
 // Delete webhook destination
@@ -5385,12 +5397,14 @@ func (s *ProjectsPlatformsService) CreateEmailInbox(ctx context.Context, params 
 
 // Create Voice profile
 //
-// Creates a direction-neutral additional Voice profile. The project default must already exist. Requires platforms:write bound to the path project.
+// Creates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project.
 func (s *ProjectsPlatformsService) CreateVoiceProfile(ctx context.Context, params *CreateVoiceProfileParams, opts ...photonapi.RequestOption) (*VoiceProfile, error) {
 	if params == nil {
 		params = &CreateVoiceProfileParams{}
 	}
 	spec := transport.NewRequestSpec("createVoiceProfile", "POST", "/v1/projects/{projectId}/platforms/voice/profiles")
+	spec.Idempotent = true
+	spec.SetHeader("Idempotency-Key", params.IdempotencyKey)
 	spec.SetPath("projectId", params.ProjectID)
 	spec.SetJSON(params.Body)
 	var out VoiceProfile
@@ -5621,6 +5635,23 @@ func (s *ProjectsPlatformsService) GetEmailSendingPolicies(ctx context.Context, 
 	spec.Safe = true
 	spec.SetPath("projectId", params.ProjectID)
 	var out EmailSendingPolicies
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Get iMessage fallback message
+//
+// Reads the project's fallback message: what its dedicated lines reply to people who text them by SMS while the number cannot use iMessage, such as during a number migration, and whether they do. Whatever the setting, a line replies only while its `detail.imessageHealth.imessageOnPhoneNumber.status` is `unavailable`. Shared lines have none. Off with no message until set. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:read bound to the path project.
+func (s *ProjectsPlatformsService) GetImessageFallbackMessage(ctx context.Context, params *GetImessageFallbackMessageParams, opts ...photonapi.RequestOption) (*ImessageFallbackMessage, error) {
+	if params == nil {
+		params = &GetImessageFallbackMessageParams{}
+	}
+	spec := transport.NewRequestSpec("getImessageFallbackMessage", "GET", "/v1/projects/{projectId}/platforms/imessage/fallback-message")
+	spec.Safe = true
+	spec.SetPath("projectId", params.ProjectID)
+	var out ImessageFallbackMessage
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}
@@ -6198,6 +6229,23 @@ func (s *ProjectsPlatformsService) RotateVoiceProfileOutboundCredential(ctx cont
 	spec.SetPath("projectId", params.ProjectID)
 	spec.SetJSON(params.Body)
 	var out RotateVoiceProfileOutboundCredentialResponse
+	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Set iMessage fallback message
+//
+// Replaces the project's fallback message, which every dedicated line of the project uses. Turning it on needs a message; turning it off keeps the message you send, and `null` removes it. Each line picks up its setting on its own schedule, so a change takes effect within minutes rather than at once. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:write bound to the path project.
+func (s *ProjectsPlatformsService) SetImessageFallbackMessage(ctx context.Context, params *SetImessageFallbackMessageParams, opts ...photonapi.RequestOption) (*ImessageFallbackMessage, error) {
+	if params == nil {
+		params = &SetImessageFallbackMessageParams{}
+	}
+	spec := transport.NewRequestSpec("setImessageFallbackMessage", "PUT", "/v1/projects/{projectId}/platforms/imessage/fallback-message")
+	spec.SetPath("projectId", params.ProjectID)
+	spec.SetJSON(params.Body)
+	var out ImessageFallbackMessage
 	if err := s.c.Do(ctx, spec, &out, opts); err != nil {
 		return nil, err
 	}

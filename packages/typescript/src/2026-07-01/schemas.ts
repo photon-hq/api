@@ -847,10 +847,16 @@ export const CreateTenDlcCampaignOutputSchemas: OutputSchemas<CreateTenDlcCampai
 export const CreateVoiceProfileInputSchema = /* @__PURE__ */ (() => z.strictObject({
     body: GeneratedZod.zCreateVoiceProfileBody,
     path: GeneratedZod.zCreateVoiceProfilePath.strict(),
+    headers: z.strictObject({
+        idempotencyKey: GeneratedZod.zCreateVoiceProfileHeaders.shape["Idempotency-Key"],
+    }).optional(),
 }))();
 export type CreateVoiceProfileInput = {
     body: WireTypes.CreateVoiceProfileData["body"];
     path: NonNullable<WireTypes.CreateVoiceProfileData["path"]>;
+    headers?: {
+        idempotencyKey?: NonNullable<WireTypes.CreateVoiceProfileData["headers"]>["Idempotency-Key"];
+    };
 };
 
 export const CreateVoiceProfileOutputSchema = GeneratedZod.zVoiceProfile;
@@ -999,10 +1005,10 @@ export type DeleteProjectInput = {
     path: NonNullable<WireTypes.DeleteProjectData["path"]>;
 };
 
-export const DeleteProjectOutputSchema = GeneratedZod.zProject;
+export const DeleteProjectOutputSchema = z.undefined();
 export type DeleteProjectOutput = z.output<typeof DeleteProjectOutputSchema>;
 export const DeleteProjectOutputSchemas: OutputSchemas<DeleteProjectOutput> = /* @__PURE__ */ (() => ({
-    "200": GeneratedZod.zProject,
+    "204": z.undefined(),
 }))();
 
 export const DeleteServiceIdentityCredentialInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -1373,6 +1379,19 @@ export const GetEventTypeSchemaOutputSchema = GeneratedZod.zWebhookEventDefiniti
 export type GetEventTypeSchemaOutput = z.output<typeof GetEventTypeSchemaOutputSchema>;
 export const GetEventTypeSchemaOutputSchemas: OutputSchemas<GetEventTypeSchemaOutput> = /* @__PURE__ */ (() => ({
     "200": GeneratedZod.zWebhookEventDefinition,
+}))();
+
+export const GetImessageFallbackMessageInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    path: GeneratedZod.zGetImessageFallbackMessagePath.strict(),
+}))();
+export type GetImessageFallbackMessageInput = {
+    path: NonNullable<WireTypes.GetImessageFallbackMessageData["path"]>;
+};
+
+export const GetImessageFallbackMessageOutputSchema = GeneratedZod.zImessageFallbackMessage;
+export type GetImessageFallbackMessageOutput = z.output<typeof GetImessageFallbackMessageOutputSchema>;
+export const GetImessageFallbackMessageOutputSchemas: OutputSchemas<GetImessageFallbackMessageOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zImessageFallbackMessage,
 }))();
 
 export const GetImessageProfileSharingInputSchema = /* @__PURE__ */ (() => z.strictObject({
@@ -3326,6 +3345,21 @@ export const SendMessageOutputSchema = GeneratedZod.zSentMessage;
 export type SendMessageOutput = z.output<typeof SendMessageOutputSchema>;
 export const SendMessageOutputSchemas: OutputSchemas<SendMessageOutput> = /* @__PURE__ */ (() => ({
     "202": GeneratedZod.zSentMessage,
+}))();
+
+export const SetImessageFallbackMessageInputSchema = /* @__PURE__ */ (() => z.strictObject({
+    body: GeneratedZod.zSetImessageFallbackMessageBody,
+    path: GeneratedZod.zSetImessageFallbackMessagePath.strict(),
+}))();
+export type SetImessageFallbackMessageInput = {
+    body: WireTypes.SetImessageFallbackMessageData["body"];
+    path: NonNullable<WireTypes.SetImessageFallbackMessageData["path"]>;
+};
+
+export const SetImessageFallbackMessageOutputSchema = GeneratedZod.zImessageFallbackMessage;
+export type SetImessageFallbackMessageOutput = z.output<typeof SetImessageFallbackMessageOutputSchema>;
+export const SetImessageFallbackMessageOutputSchemas: OutputSchemas<SetImessageFallbackMessageOutput> = /* @__PURE__ */ (() => ({
+    "200": GeneratedZod.zImessageFallbackMessage,
 }))();
 
 export const SetImessageProfileSharingInputSchema = /* @__PURE__ */ (() => z.strictObject({

@@ -128,7 +128,6 @@ _ = result
   },
   "billingInitialization": "pending",
   "createdAt": "2026-01-01T00:00:00.000Z",
-  "deletedAt": null,
   "managedBy": null,
   "name": "string",
   "organizationId": "string",
@@ -147,7 +146,6 @@ _ = result
   },
   "billingInitialization": "pending",
   "createdAt": "2026-01-01T00:00:00.000Z",
-  "deletedAt": null,
   "managedBy": null,
   "name": "string",
   "organizationId": "string",
@@ -203,10 +201,6 @@ Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these
 
 </ResponseField>
 
-<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
-
-</ResponseField>
-
 <ResponseField name="managedBy" type={"string | null"} required>
 Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
 </ResponseField>
@@ -244,10 +238,6 @@ Headers: `Idempotent-Replayed`, `Location`, `Photon-Version`. The raw response c
 </ResponseField>
 
 <ResponseField name="createdAt" type={"string (date-time)"} required>
-
-</ResponseField>
-
-<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
 
 </ResponseField>
 

@@ -1061,9 +1061,19 @@ class CreateVoiceProfilePathTypedDict(TypedDict, closed=True):
     projectId: str
 
 
+CreateVoiceProfileHeaderTypedDict = TypedDict(
+    "CreateVoiceProfileHeaderTypedDict",
+    {
+        "Idempotency-Key": NotRequired[str],
+    },
+    closed=True,
+)
+
+
 class CreateVoiceProfileInputTypedDict(TypedDict, closed=True):
     body: CreateVoiceProfileRequestTypedDict
     path: CreateVoiceProfilePathTypedDict
+    headers: NotRequired[CreateVoiceProfileHeaderTypedDict | None]
 
 
 class CreateWebhookDestinationRequestTypedDict(TypedDict, closed=True):
@@ -1475,6 +1485,14 @@ class GetEventTypeSchemaQueryTypedDict(TypedDict, closed=True):
 class GetEventTypeSchemaInputTypedDict(TypedDict, closed=True):
     path: GetEventTypeSchemaPathTypedDict
     query: GetEventTypeSchemaQueryTypedDict
+
+
+class GetImessageFallbackMessagePathTypedDict(TypedDict, closed=True):
+    projectId: str
+
+
+class GetImessageFallbackMessageInputTypedDict(TypedDict, closed=True):
+    path: GetImessageFallbackMessagePathTypedDict
 
 
 class GetImessageProfileSharingPathTypedDict(TypedDict, closed=True):
@@ -3280,12 +3298,6 @@ class SendLocationRequestContentTypedDict(TypedDict, closed=True):
     type: Literal["location.request"]
 
 
-class SendReactionContentTypedDict(TypedDict, closed=True):
-    kind: NotRequired[Literal["emoji", "native"] | str]
-    reaction: str
-    type: Literal["reaction"]
-
-
 class SendMessageReadContentTypedDict(TypedDict, closed=True):
     type: Literal["message.read"]
 
@@ -3321,6 +3333,18 @@ class SendProfileContentTypedDict(TypedDict, closed=True):
     type: Literal["profile"]
 
 
+class SendNamedReactionContentTypedDict(TypedDict, closed=True):
+    kind: NotRequired[Literal["emoji", "native"] | str]
+    reaction: str
+    type: Literal["reaction"]
+
+
+class SendImageReactionContentTypedDict(TypedDict, closed=True):
+    attachmentId: str
+    kind: Literal["image"]
+    type: Literal["reaction"]
+
+
 class SendGroupContentTypedDict(TypedDict, closed=True):
     parts: list[
         SendTextContentTypedDict
@@ -3329,13 +3353,14 @@ class SendGroupContentTypedDict(TypedDict, closed=True):
         | SendStickerContentTypedDict
         | SendAppContentTypedDict
         | SendLocationRequestContentTypedDict
-        | SendReactionContentTypedDict
         | SendMessageReadContentTypedDict
         | SendMessageDeleteContentTypedDict
         | SendPollContentTypedDict
         | SendPollVoteContentTypedDict
         | SendTypingContentTypedDict
         | SendProfileContentTypedDict
+        | SendNamedReactionContentTypedDict
+        | SendImageReactionContentTypedDict
     ]
     type: Literal["group"]
 
@@ -3395,7 +3420,6 @@ class SendMessageRequestTypedDict(TypedDict, closed=True):
         | SendStickerContentTypedDict
         | SendAppContentTypedDict
         | SendLocationRequestContentTypedDict
-        | SendReactionContentTypedDict
         | SendMessageReadContentTypedDict
         | SendMessageDeleteContentTypedDict
         | SendPollContentTypedDict
@@ -3403,6 +3427,8 @@ class SendMessageRequestTypedDict(TypedDict, closed=True):
         | SendTypingContentTypedDict
         | SendProfileContentTypedDict
         | SendGroupContentTypedDict
+        | SendNamedReactionContentTypedDict
+        | SendImageReactionContentTypedDict
     )
     email: NotRequired[SendEmailOptionsTypedDict]
     imessage: NotRequired[SendImessageOptionsTypedDict]
@@ -3429,6 +3455,20 @@ class SendMessageInputTypedDict(TypedDict, closed=True):
     body: SendMessageRequestTypedDict
     path: SendMessagePathTypedDict
     headers: NotRequired[SendMessageHeaderTypedDict | None]
+
+
+class SetImessageFallbackMessageRequestTypedDict(TypedDict, closed=True):
+    enabled: bool
+    message: str | None
+
+
+class SetImessageFallbackMessagePathTypedDict(TypedDict, closed=True):
+    projectId: str
+
+
+class SetImessageFallbackMessageInputTypedDict(TypedDict, closed=True):
+    body: SetImessageFallbackMessageRequestTypedDict
+    path: SetImessageFallbackMessagePathTypedDict
 
 
 class ImessageProfileSharingTypedDict(TypedDict, closed=True):
@@ -3640,6 +3680,37 @@ class UpdateDeveloperOtelExportDestinationInputTypedDict(TypedDict, closed=True)
     headers: NotRequired[UpdateDeveloperOtelExportDestinationHeaderTypedDict | None]
 
 
+class UpdateTextContentTypedDict(TypedDict, closed=True):
+    format: NotRequired[str]
+    text: str
+    type: Literal["text"]
+
+
+class UpdateCaptionTypedDict(TypedDict, closed=True):
+    format: str
+    text: str
+
+
+class UpdateAttachmentContentMetadataTypedDict(TypedDict, closed=True):
+    caption: NotRequired[UpdateCaptionTypedDict]
+
+
+class UpdateAttachmentContentTypedDict(TypedDict, closed=True):
+    attachmentId: str
+    metadata: NotRequired[UpdateAttachmentContentMetadataTypedDict]
+    type: Literal["attachment"]
+
+
+class UpdateVoiceContentMetadataTypedDict(TypedDict, closed=True):
+    caption: NotRequired[UpdateCaptionTypedDict]
+
+
+class UpdateVoiceContentTypedDict(TypedDict, closed=True):
+    attachmentId: str
+    metadata: NotRequired[UpdateVoiceContentMetadataTypedDict]
+    type: Literal["voice"]
+
+
 class PollOptionTypedDict(TypedDict, closed=True):
     id: NotRequired[str]
     text: str
@@ -3654,7 +3725,9 @@ class UpdatePollContentTypedDict(TypedDict, closed=True):
 
 class UpdateMessageRequestTypedDict(TypedDict, closed=True):
     content: NotRequired[
-        SendTextContentTypedDict
+        UpdateTextContentTypedDict
+        | UpdateAttachmentContentTypedDict
+        | UpdateVoiceContentTypedDict
         | SendAppContentTypedDict
         | UpdatePollContentTypedDict
         | SendPollVoteContentTypedDict

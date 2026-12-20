@@ -6,7 +6,7 @@ description: "Create Voice profile: createVoiceProfile in the TypeScript, Python
 
 `POST /v1/projects/{projectId}/platforms/voice/profiles`
 
-Creates a direction-neutral additional Voice profile. The project default must already exist. Requires platforms:write bound to the path project.
+Creates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -21,7 +21,7 @@ photon.projects.platforms.create_voice_profile(input: CreateVoiceProfileInput | 
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.create_voice_profile(project_id: String, body: &types::CreateVoiceProfileRequest).await -> Result<ResponseValue<types::VoiceProfile>, Error<CreateVoiceProfileError>>
+client.create_voice_profile(project_id: String, params: Option<CreateVoiceProfileParams>, body: &types::CreateVoiceProfileRequest).await -> Result<ResponseValue<types::VoiceProfile>, Error<CreateVoiceProfileError>>
 ```
 </Tab>
 <Tab title="Go">
@@ -80,6 +80,7 @@ let client = PhotonClientBuilder::new()
 let result = client
     .create_voice_profile(
         "projectId".to_owned(),
+        None,
         &serde_json::from_value(serde_json::json!({
             "name": "name",
             "protocol": "sip",
@@ -149,6 +150,10 @@ _ = result
 Selects the API contract date. Without it, the request is served as 2026-07-01.
 </ParamField>
 
+<ParamField header="Idempotency-Key" type={"string"}>
+Identifies one logical mutation across retries.
+</ParamField>
+
 <ParamField path="projectId" type={"string"} required>
 The project's ID, `pho_prj_…`.
 </ParamField>
@@ -173,7 +178,7 @@ The signaling protocol. Only `sip` is supported.
 
 **`201`** The created Voice profile. VoiceProfile
 
-Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
 
 <ResponseField name="configuration" type={"VoiceProfileConfiguration"} required>
 

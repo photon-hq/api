@@ -271,18 +271,22 @@ export const zLocationRequestContent = knownObject({
     type: z.literal('location.request')
 });
 
-/**
- * emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
- */
-export const zReactionKind = /* @__PURE__ */ (() => openEnum(['emoji', 'native']))();
-
-export const zReactionContent = knownObject({
-    action: absent().optional(),
-    kind: zReactionKind.optional(),
-    metadata: zContentMetadata.optional(),
-    reaction: z.string(),
-    type: z.literal('reaction')
-});
+export const zReactionContent: z.ZodType<PhotonWireTypes.ReactionContent, PhotonWireTypes.ReactionContent> = z.union([
+    knownObject({
+        action: absent().optional(),
+        kind: openEnum(['emoji', 'native']).optional(),
+        metadata: zContentMetadata.optional(),
+        reaction: z.string(),
+        type: z.literal('reaction')
+    }),
+    knownObject({
+        action: absent().optional(),
+        attachmentId: zAttachmentId,
+        kind: z.literal('image'),
+        metadata: zContentMetadata.optional(),
+        type: z.literal('reaction')
+    })
+]);
 
 export const zMessageReadContent = knownObject({
     metadata: zContentMetadata.optional(),
