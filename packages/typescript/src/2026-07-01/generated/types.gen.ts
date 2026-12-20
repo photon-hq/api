@@ -3142,7 +3142,7 @@ export type CreateServiceIdentityUnprocessableEntityProblem = ValidationFailedPr
 
 export type CreateSharedLineAssignmentBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateSharedLineAssignmentConflictProblem = ProjectInitializingProblem | ProjectClosingProblem | ImessageModeDedicatedProblem | SharedLineCapExceededProblem | AssignmentExistsProblem | IdempotencyRequestInProgressProblem;
+export type CreateSharedLineAssignmentConflictProblem = ProjectInitializingProblem | ProjectClosingProblem | ImessageModeDedicatedProblem | SharedLineCapExceededProblem | SharedLineHandleLimitReachedProblem | AssignmentExistsProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateSharedLineAssignmentForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -3304,7 +3304,9 @@ export type CreateTenDlcCampaignServiceUnavailableProblem = IdempotencyUnavailab
 
 export type CreateTenDlcCampaignUnprocessableEntityProblem = ValidationFailedProblem | CampaignValidationFailedProblem | IdempotencyKeyReusedProblem;
 
-export type CreateVoiceProfileConflictProblem = ProjectClosingProblem | VoiceDefaultProfileRequiredProblem;
+export type CreateVoiceProfileBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
+
+export type CreateVoiceProfileConflictProblem = ProjectClosingProblem | VoiceDefaultProfileRequiredProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateVoiceProfileForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -3326,6 +3328,10 @@ export type CreateVoiceProfileRequest = {
      */
     protocol: 'sip';
 };
+
+export type CreateVoiceProfileServiceUnavailableProblem = IdempotencyUnavailableProblem | UpstreamUnavailableProblem;
+
+export type CreateVoiceProfileUnprocessableEntityProblem = ValidationFailedProblem | IdempotencyKeyReusedProblem;
 
 export type CreateWebhookDestinationBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
@@ -3376,7 +3382,7 @@ export type CreateWebhookDestinationUnprocessableEntityProblem = ValidationFaile
 
 export type CreateWhatsappSharedLineAssignmentBadRequestProblem = InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateWhatsappSharedLineAssignmentConflictProblem = ProjectInitializingProblem | ProjectClosingProblem | WhatsappModeDedicatedProblem | SharedLineCapExceededProblem | AssignmentExistsProblem | IdempotencyRequestInProgressProblem;
+export type CreateWhatsappSharedLineAssignmentConflictProblem = ProjectInitializingProblem | ProjectClosingProblem | WhatsappModeDedicatedProblem | SharedLineCapExceededProblem | SharedLineHandleLimitReachedProblem | AssignmentExistsProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateWhatsappSharedLineAssignmentForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem | WhatsappPersonalNotAvailableProblem;
 
@@ -5750,6 +5756,12 @@ export type GetEventQuerySchemaResponse = {
 
 export type GetEventTypeSchemaBadRequestProblem = WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem;
 
+export type GetImessageFallbackMessageForbiddenProblem = ForbiddenProblem | ImessageFallbackMessageNotAvailableProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
+
+export type GetImessageFallbackMessageGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type GetImessageFallbackMessageInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
 export type GetImessageProfileSharingForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type GetImessageProfileSharingGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
@@ -6372,6 +6384,23 @@ export type IdempotencyUnavailableProblem = {
     [key: string]: JsonValue | 'IDEMPOTENCY_UNAVAILABLE' | string | never | 503 | 'Idempotency Unavailable' | 'https://photon.codes/docs/problems/idempotency-unavailable' | undefined;
 };
 
+/**
+ * Image reaction
+ */
+export type ImageReactionContent = {
+    action?: never;
+    /**
+     * The image of the reaction, by its canonical API-owned pho_att ID.
+     */
+    attachmentId: AttachmentId;
+    /**
+     * An image used as the reaction, such as an iMessage image Tapback.
+     */
+    kind: 'image';
+    metadata?: ContentMetadata;
+    type: 'reaction';
+};
+
 export type ImessageAppContent = {
     fallbackText?: string;
     layout: AppContentLayout;
@@ -6390,7 +6419,7 @@ export type ImessageAppContentMetadata = {
 };
 
 /**
- * The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+ * The iMessage app extension that renders an app card. Accepted only with app content; defaults to Spectrum's.
  */
 export type ImessageAppExtension = {
     appStoreId?: number;
@@ -6423,6 +6452,33 @@ export type ImessageAttachmentContentMetadata = {
     [key: string]: {
         [key: string]: JsonValue;
     } | EmailMetadata | ImessageSendEffectMetadata | VoiceMetadata | undefined;
+};
+
+export type ImessageFallbackMessage = {
+    /**
+     * Whether the project's dedicated lines reply to people who text them by SMS while the number cannot use iMessage. Off until set.
+     */
+    enabled: boolean;
+    /**
+     * The reply text, or `null` when none is stored.
+     */
+    message: string | null;
+    /**
+     * When the setting last changed, or `null` if it never has.
+     */
+    updatedAt: string | null;
+};
+
+export type ImessageFallbackMessageNotAvailableProblem = {
+    code: 'IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 403;
+    title: 'iMessage Fallback Message Not Available';
+    type: 'https://photon.codes/docs/problems/imessage-fallback-message-not-available';
+    [key: string]: JsonValue | 'IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE' | string | never | 403 | 'iMessage Fallback Message Not Available' | 'https://photon.codes/docs/problems/imessage-fallback-message-not-available' | undefined;
 };
 
 export type ImessageGroupContent = {
@@ -8033,6 +8089,20 @@ export type MessagingUnavailableFailure = {
     type: 'https://photon.codes/docs/problems/messaging-unavailable';
 };
 
+/**
+ * Emoji or native reaction
+ */
+export type NamedReactionContent = {
+    action?: never;
+    kind?: ReactionKind;
+    metadata?: ContentMetadata;
+    /**
+     * The emoji, or the platform's name for a native reaction.
+     */
+    reaction: string;
+    type: 'reaction';
+};
+
 export type NotAuthenticatedProblem = {
     code: 'NOT_AUTHENTICATED';
     detail?: string;
@@ -9283,7 +9353,6 @@ export type Project = {
     agentProfile: AgentProfile;
     readonly billingInitialization?: ProjectBillingInitialization;
     readonly createdAt: string;
-    readonly deletedAt: string | null;
     /**
      * Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
      */
@@ -9543,14 +9612,7 @@ export type RateLimitedProblem = {
     [key: string]: JsonValue | 'RATE_LIMITED' | string | ProblemRemediation | 429 | 'Too Many Requests' | 'https://photon.codes/docs/problems/rate-limited' | undefined;
 };
 
-export type ReactionContent = {
-    action?: never;
-    kind?: ReactionKind;
-    metadata?: ContentMetadata;
-    /**
-     * The emoji, or the platform's name for a native reaction.
-     */
-    reaction: string;
+export type ReactionContent = (NamedReactionContent | ImageReactionContent) & {
     type: 'reaction';
 };
 
@@ -10479,6 +10541,22 @@ export type SendGroupContent = {
     type: 'group';
 };
 
+/**
+ * Image reaction
+ */
+export type SendImageReactionContent = {
+    action?: never;
+    /**
+     * The image of the reaction, by its canonical API-owned pho_att ID.
+     */
+    attachmentId: AttachmentId;
+    /**
+     * An image used as the reaction, such as an iMessage image Tapback.
+     */
+    kind: 'image';
+    type: 'reaction';
+};
+
 export type SendImessageOptions = {
     app?: ImessageAppExtension;
     sendEffect?: ImessageSendEffect;
@@ -10546,6 +10624,19 @@ export type SendMessageServiceUnavailableProblem = IdempotencyUnavailableProblem
 
 export type SendMessageUnprocessableEntityProblem = EmailRecipientSuppressedProblem | OperationUnavailableProblem | SharedLineGroupUnsupportedProblem | ValidationFailedProblem | InvalidContentProblem | UnsupportedContentProblem | MessageTooLongProblem | IdempotencyKeyReusedProblem;
 
+/**
+ * Emoji or native reaction
+ */
+export type SendNamedReactionContent = {
+    action?: never;
+    kind?: ReactionKind;
+    /**
+     * The emoji, or the platform's name for a native reaction.
+     */
+    reaction: string;
+    type: 'reaction';
+};
+
 export type SendPollContent = {
     options: Array<SendPollOption>;
     question?: string;
@@ -10566,13 +10657,7 @@ export type SendProfileContent = {
     type: 'profile';
 };
 
-export type SendReactionContent = {
-    action?: never;
-    kind?: ReactionKind;
-    /**
-     * The emoji, or the platform's name for a native reaction.
-     */
-    reaction: string;
+export type SendReactionContent = (SendNamedReactionContent | SendImageReactionContent) & {
     type: 'reaction';
 };
 
@@ -10791,6 +10876,23 @@ export type ServiceUnavailableProblem = {
     [key: string]: JsonValue | 'SERVICE_UNAVAILABLE' | string | never | 503 | 'Service Temporarily Unavailable' | 'https://photon.codes/docs/problems/service-unavailable' | undefined;
 };
 
+export type SetImessageFallbackMessageForbiddenProblem = ForbiddenProblem | ImessageFallbackMessageNotAvailableProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem;
+
+export type SetImessageFallbackMessageGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
+
+export type SetImessageFallbackMessageInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
+
+export type SetImessageFallbackMessageRequest = {
+    /**
+     * Whether the project's dedicated lines reply to people who text them by SMS while the number cannot use iMessage.
+     */
+    enabled: boolean;
+    /**
+     * What the lines reply over SMS, 1 to 320 characters after trimming. Kept while the reply is off, so send the current message to keep it; `null` removes it. Required to turn the reply on.
+     */
+    message: string | null;
+};
+
 export type SetImessageProfileSharingForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
 export type SetImessageProfileSharingGatewayTimeoutProblem = RequestTimeoutProblem | UpstreamTimeoutProblem;
@@ -10877,6 +10979,18 @@ export type SharedLineGroupUnsupportedProblem = {
     title: 'Shared Line Group Unsupported';
     type: 'https://photon.codes/docs/problems/shared-line-group-unsupported';
     [key: string]: JsonValue | 'SHARED_LINE_GROUP_UNSUPPORTED' | string | never | 422 | 'Shared Line Group Unsupported' | 'https://photon.codes/docs/problems/shared-line-group-unsupported' | undefined;
+};
+
+export type SharedLineHandleLimitReachedProblem = {
+    code: 'SHARED_LINE_HANDLE_LIMIT_REACHED';
+    detail?: string;
+    instance?: string;
+    remediation: ProblemRemediation;
+    requestId?: string;
+    status: 409;
+    title: 'Shared Line Limit Reached for Handle';
+    type: 'https://photon.codes/docs/problems/shared-line-handle-limit-reached';
+    [key: string]: JsonValue | 'SHARED_LINE_HANDLE_LIMIT_REACHED' | string | ProblemRemediation | 409 | 'Shared Line Limit Reached for Handle' | 'https://photon.codes/docs/problems/shared-line-handle-limit-reached' | undefined;
 };
 
 export type SharedLineInboundRequiredProblem = {
@@ -12303,7 +12417,25 @@ export type UpdateAgentProfileRequest = {
     lastName?: string | null;
 };
 
-export type UpdateContent = SendTextContent | SendAppContent | UpdatePollContent | SendPollVoteContent;
+export type UpdateAttachmentContent = {
+    attachmentId: AttachmentId;
+    metadata?: UpdateAttachmentContentMetadata;
+    type: 'attachment';
+};
+
+export type UpdateAttachmentContentMetadata = {
+    caption?: UpdateCaption;
+};
+
+/**
+ * The new caption. Leave it out to remove the caption; the file is never replaced.
+ */
+export type UpdateCaption = {
+    format: string;
+    text: string;
+};
+
+export type UpdateContent = UpdateTextContent | UpdateAttachmentContent | UpdateVoiceContent | SendAppContent | UpdatePollContent | SendPollVoteContent;
 
 export type UpdateDefaultVoiceProfileConflictProblem = ProjectClosingProblem | VoiceProfileDirectionConfiguredProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem;
 
@@ -12921,6 +13053,22 @@ export type UpdateTenDlcCampaignRequest = {
 export type UpdateTenDlcCampaignServiceUnavailableProblem = IdempotencyUnavailableProblem | ServiceUnavailableProblem | UpstreamUnavailableProblem;
 
 export type UpdateTenDlcCampaignUnprocessableEntityProblem = ValidationFailedProblem | CampaignValidationFailedProblem | IdempotencyKeyReusedProblem;
+
+export type UpdateTextContent = {
+    format?: string;
+    text: string;
+    type: 'text';
+};
+
+export type UpdateVoiceContent = {
+    attachmentId: AttachmentId;
+    metadata?: UpdateVoiceContentMetadata;
+    type: 'voice';
+};
+
+export type UpdateVoiceContentMetadata = {
+    caption?: UpdateCaption;
+};
 
 export type UpdateVoiceProfileConflictProblem = ProjectClosingProblem | VoiceProfileDirectionConfiguredProblem | VoiceProfileVersionConflictProblem | VoiceOutboundOperationPendingProblem | VoiceDefaultProfileMetadataForbiddenProblem;
 
@@ -22687,9 +22835,9 @@ export type DeleteProjectError = DeleteProjectErrors[keyof DeleteProjectErrors];
 
 export type DeleteProjectResponses = {
     /**
-     * The deleted project tombstone.
+     * The project is deleted.
      */
-    200: Project;
+    204: void;
 };
 
 export type DeleteProjectResult = DeleteProjectResponses[keyof DeleteProjectResponses];
@@ -27329,7 +27477,7 @@ export type CreateSharedLineAssignmentErrors = {
      */
     403: CreateSharedLineAssignmentForbiddenProblem;
     /**
-     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; IMESSAGE_MODE_DEDICATED: iMessage Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; ASSIGNMENT_EXISTS: Assignment Exists; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; IMESSAGE_MODE_DEDICATED: iMessage Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; SHARED_LINE_HANDLE_LIMIT_REACHED: Shared Line Limit Reached for Handle; ASSIGNMENT_EXISTS: Assignment Exists; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateSharedLineAssignmentConflictProblem;
     /**
@@ -27700,6 +27848,146 @@ export type ReleaseImessageDedicatedLineResponses = {
 };
 
 export type ReleaseImessageDedicatedLineResult = ReleaseImessageDedicatedLineResponses[keyof ReleaseImessageDedicatedLineResponses];
+
+export type GetImessageFallbackMessageData = {
+    body?: never;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/imessage/fallback-message';
+};
+
+export type GetImessageFallbackMessageErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE: iMessage Fallback Message Not Available
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: GetImessageFallbackMessageForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: GetImessageFallbackMessageInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: GetImessageFallbackMessageGatewayTimeoutProblem;
+};
+
+export type GetImessageFallbackMessageError = GetImessageFallbackMessageErrors[keyof GetImessageFallbackMessageErrors];
+
+export type GetImessageFallbackMessageResponses = {
+    /**
+     * The project's fallback message.
+     */
+    200: ImessageFallbackMessage;
+};
+
+export type GetImessageFallbackMessageResult = GetImessageFallbackMessageResponses[keyof GetImessageFallbackMessageResponses];
+
+export type SetImessageFallbackMessageData = {
+    body: SetImessageFallbackMessageRequest;
+    path: {
+        /**
+         * The project's ID, `pho_prj_…`.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/v1/projects/{projectId}/platforms/imessage/fallback-message';
+};
+
+export type SetImessageFallbackMessageErrors = {
+    /**
+     * INVALID_API_VERSION: Invalid API Version
+     */
+    400: InvalidApiVersionProblem;
+    /**
+     * NOT_AUTHENTICATED: Not Authenticated
+     */
+    401: NotAuthenticatedProblem;
+    /**
+     * FORBIDDEN: Forbidden; IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE: iMessage Fallback Message Not Available
+     *
+     * FORBIDDEN: Forbidden; INSUFFICIENT_SCOPE: Insufficient Scope; ORGANIZATION_SSO_REQUIRED: Organization SSO Required
+     */
+    403: SetImessageFallbackMessageForbiddenProblem;
+    /**
+     * RETIRED_API_VERSION: Retired API Version
+     */
+    410: RetiredApiVersionProblem;
+    /**
+     * VALIDATION_FAILED: Request Validation Failed
+     */
+    422: ValidationFailedProblem;
+    /**
+     * RATE_LIMITED: Too Many Requests
+     */
+    429: RateLimitedProblem;
+    /**
+     * INVALID_AUTH_CONTEXT: Invalid Authentication Context
+     *
+     * INTERNAL_ERROR: Internal Server Error
+     */
+    500: SetImessageFallbackMessageInternalServerErrorProblem;
+    /**
+     * UPSTREAM_FAILURE: Upstream Service Failure
+     */
+    502: UpstreamFailureProblem;
+    /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
+     */
+    503: UpstreamUnavailableProblem;
+    /**
+     * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
+     */
+    504: SetImessageFallbackMessageGatewayTimeoutProblem;
+};
+
+export type SetImessageFallbackMessageError = SetImessageFallbackMessageErrors[keyof SetImessageFallbackMessageErrors];
+
+export type SetImessageFallbackMessageResponses = {
+    /**
+     * The project's fallback message.
+     */
+    200: ImessageFallbackMessage;
+};
+
+export type SetImessageFallbackMessageResult = SetImessageFallbackMessageResponses[keyof SetImessageFallbackMessageResponses];
 
 export type GetImessageProfileSharingData = {
     body?: never;
@@ -29521,6 +29809,12 @@ export type ListVoiceProfilesResult = ListVoiceProfilesResponses[keyof ListVoice
 
 export type CreateVoiceProfileData = {
     body: CreateVoiceProfileRequest;
+    headers?: {
+        /**
+         * Identifies one logical mutation across retries.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         /**
          * The project's ID, `pho_prj_…`.
@@ -29533,9 +29827,9 @@ export type CreateVoiceProfileData = {
 
 export type CreateVoiceProfileErrors = {
     /**
-     * INVALID_API_VERSION: Invalid API Version
+     * INVALID_API_VERSION: Invalid API Version; IDEMPOTENCY_KEY_INVALID: Idempotency Key Invalid
      */
-    400: InvalidApiVersionProblem;
+    400: CreateVoiceProfileBadRequestProblem;
     /**
      * NOT_AUTHENTICATED: Not Authenticated
      */
@@ -29547,7 +29841,11 @@ export type CreateVoiceProfileErrors = {
      */
     403: CreateVoiceProfileForbiddenProblem;
     /**
-     * PROJECT_CLOSING: Project Is Closing; VOICE_DEFAULT_PROFILE_REQUIRED: Voice Default Profile Required
+     * VOICE_PROFILE_NOT_FOUND: Voice Profile Not Found
+     */
+    404: VoiceProfileNotFoundProblem;
+    /**
+     * PROJECT_CLOSING: Project Is Closing; VOICE_DEFAULT_PROFILE_REQUIRED: Voice Default Profile Required; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateVoiceProfileConflictProblem;
     /**
@@ -29555,9 +29853,9 @@ export type CreateVoiceProfileErrors = {
      */
     410: RetiredApiVersionProblem;
     /**
-     * VALIDATION_FAILED: Request Validation Failed
+     * VALIDATION_FAILED: Request Validation Failed; IDEMPOTENCY_KEY_REUSED: Idempotency Key Reused
      */
-    422: ValidationFailedProblem;
+    422: CreateVoiceProfileUnprocessableEntityProblem;
     /**
      * RATE_LIMITED: Too Many Requests
      */
@@ -29573,9 +29871,11 @@ export type CreateVoiceProfileErrors = {
      */
     502: UpstreamFailureProblem;
     /**
+     * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable; IDEMPOTENCY_UNAVAILABLE: Idempotency Unavailable
+     *
      * UPSTREAM_UNAVAILABLE: Upstream Service Unavailable
      */
-    503: UpstreamUnavailableProblem;
+    503: CreateVoiceProfileServiceUnavailableProblem;
     /**
      * REQUEST_TIMEOUT: Request Timeout; UPSTREAM_TIMEOUT: Upstream Service Timeout
      */
@@ -31213,7 +31513,7 @@ export type CreateWhatsappSharedLineAssignmentErrors = {
      */
     403: CreateWhatsappSharedLineAssignmentForbiddenProblem;
     /**
-     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; WHATSAPP_MODE_DEDICATED: WhatsApp Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; ASSIGNMENT_EXISTS: Assignment Exists; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     * PROJECT_INITIALIZING: Project Initializing; PROJECT_CLOSING: Project Is Closing; WHATSAPP_MODE_DEDICATED: WhatsApp Mode Is Dedicated; SHARED_LINE_CAP_EXCEEDED: Shared Line Cap Exceeded; SHARED_LINE_HANDLE_LIMIT_REACHED: Shared Line Limit Reached for Handle; ASSIGNMENT_EXISTS: Assignment Exists; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateWhatsappSharedLineAssignmentConflictProblem;
     /**

@@ -6,7 +6,7 @@ description: "Delete project: deleteProject in the TypeScript, Python, Rust and 
 
 `DELETE /v1/projects/{projectId}`
 
-Starts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation.
+Deletes the identified project using a credential authorized for project management, and returns no body. The project is unavailable as soon as this succeeds, and deleting it again also succeeds. Cleanup of what the project used continues afterwards; use getProjectClosureStatus with the organization and project identifiers to read its progress. A project API key is not an accepted credential for this operation.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -16,17 +16,17 @@ photon.projects.delete(input: DeleteProjectInput, options?: RequestOptions): Pro
 </Tab>
 <Tab title="Python">
 ```python Python
-photon.projects.delete(input: DeleteProjectInput | DeleteProjectInputTypedDict, *, options: RequestOptions | None = None) -> models.Project
+photon.projects.delete(input: DeleteProjectInput | DeleteProjectInputTypedDict, *, options: RequestOptions | None = None) -> None
 ```
 </Tab>
 <Tab title="Rust">
 ```rust Rust
-client.delete_project(project_id: String).await -> Result<ResponseValue<types::Project>, Error<DeleteProjectError>>
+client.delete_project(project_id: String).await -> Result<ResponseValue<()>, Error<DeleteProjectError>>
 ```
 </Tab>
 <Tab title="Go">
 ```go Go
-client.Projects.Delete(ctx context.Context, params *DeleteProjectParams, opts ...RequestOption) (*Project, error)
+client.Projects.Delete(ctx context.Context, params *DeleteProjectParams, opts ...RequestOption) error
 ```
 </Tab>
 </Tabs>
@@ -38,7 +38,7 @@ import { Photon } from "@photon-ai/api/2026-07-01";
 const photon = new Photon({
   headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
 });
-const result = await photon.projects.delete({
+await photon.projects.delete({
   path: {
     projectId: "projectId",
   },
@@ -52,7 +52,7 @@ from photon_api.v2026_07_01 import Photon
 from photon_api.v2026_07_01.rpc_generated import DeleteProjectInput
 
 photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
-result = photon.projects.delete(
+photon.projects.delete(
     DeleteProjectInput.model_validate({
         "path": {
             "projectId": "projectId",
@@ -69,11 +69,10 @@ let token = std::env::var("PHOTON_API_TOKEN")?;
 let client = PhotonClientBuilder::new()
     .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
     .build()?;
-let result = client
+client
     .delete_project("projectId".to_owned())
     .await
-    .map_err(|error| format!("{error:?}"))?
-    .into_inner();
+    .map_err(|error| format!("{error:?}"))?;
 ```
 
 ```go Go
@@ -87,38 +86,15 @@ import (
 
 ctx := context.Background()
 client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
-result, err := client.Projects.Delete(ctx, &photonapi.DeleteProjectParams{
+err := client.Projects.Delete(ctx, &photonapi.DeleteProjectParams{
 	ProjectID: "projectId",
 })
 if err != nil {
 	return err
 }
-_ = result
 ```
 
 </RequestExample>
-
-<ResponseExample>
-```json 200
-{
-  "agentProfile": {
-    "avatarUrl": "https://example.com",
-    "firstName": "string",
-    "lastName": null
-  },
-  "billingInitialization": "pending",
-  "createdAt": "2026-01-01T00:00:00.000Z",
-  "deletedAt": null,
-  "managedBy": null,
-  "name": "string",
-  "organizationId": "string",
-  "projectId": "string",
-  "slug": "string",
-  "updatedAt": "2026-01-01T00:00:00.000Z"
-}
-```
-
-</ResponseExample>
 
 ## Parameters
 
@@ -133,47 +109,7 @@ Project ID, prefixed with pho_prj_.
 
 ## Returns
 
-**`200`** The deleted project tombstone. Project
+**`204`** The project is deleted. No body.
 
 Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
-
-<ResponseField name="agentProfile" type={"AgentProfile"} required>
-
-</ResponseField>
-
-<ResponseField name="billingInitialization" type={"ProjectBillingInitialization"}>
-
-</ResponseField>
-
-<ResponseField name="createdAt" type={"string (date-time)"} required>
-
-</ResponseField>
-
-<ResponseField name="deletedAt" type={"string (date-time) | null"} required>
-
-</ResponseField>
-
-<ResponseField name="managedBy" type={"string | null"} required>
-Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
-</ResponseField>
-
-<ResponseField name="name" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="organizationId" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="projectId" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="slug" type={"string"} required>
-
-</ResponseField>
-
-<ResponseField name="updatedAt" type={"string (date-time)"} required>
-
-</ResponseField>
 

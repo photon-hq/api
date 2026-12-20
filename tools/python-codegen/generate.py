@@ -20,6 +20,7 @@ import intersections
 import prefix_items
 import ref_defaults
 import sdk_types
+import union_siblings
 from collapse import install
 from datamodel_code_generator.__main__ import main
 from datamodel_code_generator.parser import base
@@ -87,9 +88,9 @@ def check_arguments(values: list[str]) -> None:
 
 @dataclass
 class Preparation:
-    """Input rewrites (sdk_types, ref_defaults, intersections, prefix_items,
-    absent_properties), the allOf validators they need (intersections) and the
-    platform unions read in order (fallback_unions)."""
+    """Input rewrites (sdk_types, ref_defaults, union_siblings, intersections,
+    prefix_items, absent_properties), the allOf validators they need
+    (intersections) and the platform unions read in order (fallback_unions)."""
 
     constraints: dict[str, list[str]] = field(default_factory=dict)
     prefix_arrays: list[str] = field(default_factory=list)
@@ -169,6 +170,8 @@ def prepared(values: list[str]) -> Iterator[tuple[list[str], Preparation]]:
     # First: the rewrites below see types only.
     sdk_types.rewrite(document)
     ref_defaults.rewrite(document)
+    # Before intersections: a union without its implied siblings is a union there.
+    union_siblings.rewrite(document)
     preparation = Preparation(
         intersections.rewrite(document),
         prefix_items.rewrite(document),

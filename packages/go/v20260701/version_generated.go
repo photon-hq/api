@@ -6,4 +6,4 @@ package v20260701
 const APIVersion = "2026-07-01"
 
 // SourceSHA256 is the canonical hash of the source contract.
-const SourceSHA256 = "df63ef971e9f159ddce473a52bf50b5ad6811ea704625d626664e3f0508b2c84"
+const SourceSHA256 = "d34dc584e912fd72a933243577bc39256157d466e7e879b80e9956f91c567a9c"

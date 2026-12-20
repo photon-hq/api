@@ -2978,7 +2978,7 @@ export type GetWhatsappBusinessVerificationCodeResponseZodInput = z.input<typeof
 export type GetWhatsappBusinessVerificationCodeResponseZodOutput = z.output<typeof zGetWhatsappBusinessVerificationCodeResponse>;
 
 /**
- * The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+ * The iMessage app extension that renders an app card. Accepted only with app content; defaults to Spectrum's.
  */
 export const zImessageAppExtension = knownObject({
     appStoreId: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
@@ -3009,6 +3009,16 @@ export const zImessageAppMetadata = knownObject({
 export type ImessageAppMetadataZodInput = z.input<typeof zImessageAppMetadata>;
 
 export type ImessageAppMetadataZodOutput = z.output<typeof zImessageAppMetadata>;
+
+export const zImessageFallbackMessage = /* @__PURE__ */ (() => knownObject({
+    enabled: z.boolean(),
+    message: z.string().nullable(),
+    updatedAt: z.string().nullable()
+}))();
+
+export type ImessageFallbackMessageZodInput = z.input<typeof zImessageFallbackMessage>;
+
+export type ImessageFallbackMessageZodOutput = z.output<typeof zImessageFallbackMessage>;
 
 export const zImessageHandle = /* @__PURE__ */ (() => z.string())();
 
@@ -4018,6 +4028,21 @@ export type IdempotencyUnavailableProblemZodInput = z.input<typeof zIdempotencyU
 
 export type IdempotencyUnavailableProblemZodOutput = z.output<typeof zIdempotencyUnavailableProblem>;
 
+export const zImessageFallbackMessageNotAvailableProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(403),
+    title: z.literal('iMessage Fallback Message Not Available'),
+    type: z.literal('https://photon.codes/docs/problems/imessage-fallback-message-not-available')
+}).catchall(zJsonValue))();
+
+export type ImessageFallbackMessageNotAvailableProblemZodInput = z.input<typeof zImessageFallbackMessageNotAvailableProblem>;
+
+export type ImessageFallbackMessageNotAvailableProblemZodOutput = z.output<typeof zImessageFallbackMessageNotAvailableProblem>;
+
 export const zImessageModeDedicatedProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('IMESSAGE_MODE_DEDICATED'),
     detail: z.string().optional(),
@@ -4169,6 +4194,15 @@ export const zCreateTenDlcCampaignBadRequestProblem: z.ZodType<PhotonWireTypes.C
 export type CreateTenDlcCampaignBadRequestProblemZodInput = z.input<typeof zCreateTenDlcCampaignBadRequestProblem>;
 
 export type CreateTenDlcCampaignBadRequestProblemZodOutput = z.output<typeof zCreateTenDlcCampaignBadRequestProblem>;
+
+export const zCreateVoiceProfileBadRequestProblem: z.ZodType<PhotonWireTypes.CreateVoiceProfileBadRequestProblem, PhotonWireTypes.CreateVoiceProfileBadRequestProblem> = /* @__PURE__ */ (() => z.union([
+    zInvalidApiVersionProblem,
+    zIdempotencyKeyInvalidProblem
+]))();
+
+export type CreateVoiceProfileBadRequestProblemZodInput = z.input<typeof zCreateVoiceProfileBadRequestProblem>;
+
+export type CreateVoiceProfileBadRequestProblemZodOutput = z.output<typeof zCreateVoiceProfileBadRequestProblem>;
 
 export const zCreateWhatsappSharedLineAssignmentBadRequestProblem: z.ZodType<PhotonWireTypes.CreateWhatsappSharedLineAssignmentBadRequestProblem, PhotonWireTypes.CreateWhatsappSharedLineAssignmentBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidApiVersionProblem,
@@ -5186,6 +5220,15 @@ export const zGetEmailSendingPoliciesInternalServerErrorProblem: z.ZodType<Photo
 export type GetEmailSendingPoliciesInternalServerErrorProblemZodInput = z.input<typeof zGetEmailSendingPoliciesInternalServerErrorProblem>;
 
 export type GetEmailSendingPoliciesInternalServerErrorProblemZodOutput = z.output<typeof zGetEmailSendingPoliciesInternalServerErrorProblem>;
+
+export const zGetImessageFallbackMessageInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetImessageFallbackMessageInternalServerErrorProblem, PhotonWireTypes.GetImessageFallbackMessageInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type GetImessageFallbackMessageInternalServerErrorProblemZodInput = z.input<typeof zGetImessageFallbackMessageInternalServerErrorProblem>;
+
+export type GetImessageFallbackMessageInternalServerErrorProblemZodOutput = z.output<typeof zGetImessageFallbackMessageInternalServerErrorProblem>;
 
 export const zGetImessageProfileSharingInternalServerErrorProblem: z.ZodType<PhotonWireTypes.GetImessageProfileSharingInternalServerErrorProblem, PhotonWireTypes.GetImessageProfileSharingInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -8223,6 +8266,17 @@ export type DisableOrganizationSsoForbiddenProblemZodInput = z.input<typeof zDis
 
 export type DisableOrganizationSsoForbiddenProblemZodOutput = z.output<typeof zDisableOrganizationSsoForbiddenProblem>;
 
+export const zGetImessageFallbackMessageForbiddenProblem: z.ZodType<PhotonWireTypes.GetImessageFallbackMessageForbiddenProblem, PhotonWireTypes.GetImessageFallbackMessageForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zImessageFallbackMessageNotAvailableProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem
+]))();
+
+export type GetImessageFallbackMessageForbiddenProblemZodInput = z.input<typeof zGetImessageFallbackMessageForbiddenProblem>;
+
+export type GetImessageFallbackMessageForbiddenProblemZodOutput = z.output<typeof zGetImessageFallbackMessageForbiddenProblem>;
+
 export const zGetOAuthGrantForbiddenProblem: z.ZodType<PhotonWireTypes.GetOAuthGrantForbiddenProblem, PhotonWireTypes.GetOAuthGrantForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -9441,7 +9495,6 @@ export const zProject = /* @__PURE__ */ (() => knownObject({
     agentProfile: zAgentProfile,
     billingInitialization: zProjectBillingInitialization.readonly().optional(),
     createdAt: z.string().readonly(),
-    deletedAt: z.string().nullable(),
     managedBy: z.string().nullable(),
     name: z.string(),
     organizationId: z.string().readonly(),
@@ -13251,6 +13304,20 @@ export type SendEmailOptionsZodInput = z.input<typeof zSendEmailOptions>;
 
 export type SendEmailOptionsZodOutput = z.output<typeof zSendEmailOptions>;
 
+/**
+ * Image reaction
+ */
+export const zSendImageReactionContent = /* @__PURE__ */ (() => knownObject({
+    action: absent().optional(),
+    attachmentId: zAttachmentId,
+    kind: z.literal('image'),
+    type: z.literal('reaction')
+}))();
+
+export type SendImageReactionContentZodInput = z.input<typeof zSendImageReactionContent>;
+
+export type SendImageReactionContentZodOutput = z.output<typeof zSendImageReactionContent>;
+
 export const zSendImessageOptions = knownObject({
     app: zImessageAppExtension.optional(),
     sendEffect: zImessageSendEffect.optional()
@@ -13306,6 +13373,20 @@ export type SendMessageReadContentZodInput = z.input<typeof zSendMessageReadCont
 
 export type SendMessageReadContentZodOutput = z.output<typeof zSendMessageReadContent>;
 
+/**
+ * Emoji or native reaction
+ */
+export const zSendNamedReactionContent = /* @__PURE__ */ (() => knownObject({
+    action: absent().optional(),
+    kind: zReactionKind.optional(),
+    reaction: z.string(),
+    type: z.literal('reaction')
+}))();
+
+export type SendNamedReactionContentZodInput = z.input<typeof zSendNamedReactionContent>;
+
+export type SendNamedReactionContentZodOutput = z.output<typeof zSendNamedReactionContent>;
+
 export const zSendPollOption = /* @__PURE__ */ (() => knownObject({
     text: z.string()
 }))();
@@ -13342,12 +13423,12 @@ export type SendProfileContentZodInput = z.input<typeof zSendProfileContent>;
 
 export type SendProfileContentZodOutput = z.output<typeof zSendProfileContent>;
 
-export const zSendReactionContent = /* @__PURE__ */ (() => knownObject({
-    action: absent().optional(),
-    kind: zReactionKind.optional(),
-    reaction: z.string(),
+export const zSendReactionContent = z.intersection(z.union([
+    zSendNamedReactionContent,
+    zSendImageReactionContent
+]), knownObject({
     type: z.literal('reaction')
-}))();
+}));
 
 export type SendReactionContentZodInput = z.input<typeof zSendReactionContent>;
 
@@ -14169,6 +14250,35 @@ export type ServiceUnavailableProblemZodInput = z.input<typeof zServiceUnavailab
 
 export type ServiceUnavailableProblemZodOutput = z.output<typeof zServiceUnavailableProblem>;
 
+export const zSetImessageFallbackMessageForbiddenProblem: z.ZodType<PhotonWireTypes.SetImessageFallbackMessageForbiddenProblem, PhotonWireTypes.SetImessageFallbackMessageForbiddenProblem> = /* @__PURE__ */ (() => z.union([
+    zForbiddenProblem,
+    zImessageFallbackMessageNotAvailableProblem,
+    zInsufficientScopeProblem,
+    zOrganizationSsoRequiredProblem
+]))();
+
+export type SetImessageFallbackMessageForbiddenProblemZodInput = z.input<typeof zSetImessageFallbackMessageForbiddenProblem>;
+
+export type SetImessageFallbackMessageForbiddenProblemZodOutput = z.output<typeof zSetImessageFallbackMessageForbiddenProblem>;
+
+export const zSetImessageFallbackMessageInternalServerErrorProblem: z.ZodType<PhotonWireTypes.SetImessageFallbackMessageInternalServerErrorProblem, PhotonWireTypes.SetImessageFallbackMessageInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
+    zInternalErrorProblem,
+    zInvalidAuthContextProblem
+]))();
+
+export type SetImessageFallbackMessageInternalServerErrorProblemZodInput = z.input<typeof zSetImessageFallbackMessageInternalServerErrorProblem>;
+
+export type SetImessageFallbackMessageInternalServerErrorProblemZodOutput = z.output<typeof zSetImessageFallbackMessageInternalServerErrorProblem>;
+
+export const zSetImessageFallbackMessageRequest = /* @__PURE__ */ (() => knownObject({
+    enabled: z.boolean(),
+    message: z.string().nullable()
+}))();
+
+export type SetImessageFallbackMessageRequestZodInput = z.input<typeof zSetImessageFallbackMessageRequest>;
+
+export type SetImessageFallbackMessageRequestZodOutput = z.output<typeof zSetImessageFallbackMessageRequest>;
+
 export const zSetImessageProfileSharingForbiddenProblem: z.ZodType<PhotonWireTypes.SetImessageProfileSharingForbiddenProblem, PhotonWireTypes.SetImessageProfileSharingForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -14305,19 +14415,6 @@ export type SharedLineCapExceededProblemZodInput = z.input<typeof zSharedLineCap
 
 export type SharedLineCapExceededProblemZodOutput = z.output<typeof zSharedLineCapExceededProblem>;
 
-export const zCreateSharedLineAssignmentConflictProblem: z.ZodType<PhotonWireTypes.CreateSharedLineAssignmentConflictProblem, PhotonWireTypes.CreateSharedLineAssignmentConflictProblem> = /* @__PURE__ */ (() => z.union([
-    zProjectInitializingProblem,
-    zProjectClosingProblem,
-    zImessageModeDedicatedProblem,
-    zSharedLineCapExceededProblem,
-    zAssignmentExistsProblem,
-    zIdempotencyRequestInProgressProblem
-]))();
-
-export type CreateSharedLineAssignmentConflictProblemZodInput = z.input<typeof zCreateSharedLineAssignmentConflictProblem>;
-
-export type CreateSharedLineAssignmentConflictProblemZodOutput = z.output<typeof zCreateSharedLineAssignmentConflictProblem>;
-
 export const zSharedLineGroupUnsupportedProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('SHARED_LINE_GROUP_UNSUPPORTED'),
     detail: z.string().optional(),
@@ -14332,6 +14429,35 @@ export const zSharedLineGroupUnsupportedProblem = /* @__PURE__ */ (() => z.objec
 export type SharedLineGroupUnsupportedProblemZodInput = z.input<typeof zSharedLineGroupUnsupportedProblem>;
 
 export type SharedLineGroupUnsupportedProblemZodOutput = z.output<typeof zSharedLineGroupUnsupportedProblem>;
+
+export const zSharedLineHandleLimitReachedProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('SHARED_LINE_HANDLE_LIMIT_REACHED'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: zProblemRemediation,
+    requestId: z.string().optional(),
+    status: z.literal(409),
+    title: z.literal('Shared Line Limit Reached for Handle'),
+    type: z.literal('https://photon.codes/docs/problems/shared-line-handle-limit-reached')
+}).catchall(zJsonValue))();
+
+export type SharedLineHandleLimitReachedProblemZodInput = z.input<typeof zSharedLineHandleLimitReachedProblem>;
+
+export type SharedLineHandleLimitReachedProblemZodOutput = z.output<typeof zSharedLineHandleLimitReachedProblem>;
+
+export const zCreateSharedLineAssignmentConflictProblem: z.ZodType<PhotonWireTypes.CreateSharedLineAssignmentConflictProblem, PhotonWireTypes.CreateSharedLineAssignmentConflictProblem> = /* @__PURE__ */ (() => z.union([
+    zProjectInitializingProblem,
+    zProjectClosingProblem,
+    zImessageModeDedicatedProblem,
+    zSharedLineCapExceededProblem,
+    zSharedLineHandleLimitReachedProblem,
+    zAssignmentExistsProblem,
+    zIdempotencyRequestInProgressProblem
+]))();
+
+export type CreateSharedLineAssignmentConflictProblemZodInput = z.input<typeof zCreateSharedLineAssignmentConflictProblem>;
+
+export type CreateSharedLineAssignmentConflictProblemZodOutput = z.output<typeof zCreateSharedLineAssignmentConflictProblem>;
 
 export const zSharedLineInboundRequiredProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('SHARED_LINE_INBOUND_REQUIRED'),
@@ -16511,6 +16637,36 @@ export type UpdateAgentProfileRequestZodInput = z.input<typeof zUpdateAgentProfi
 
 export type UpdateAgentProfileRequestZodOutput = z.output<typeof zUpdateAgentProfileRequest>;
 
+/**
+ * The new caption. Leave it out to remove the caption; the file is never replaced.
+ */
+export const zUpdateCaption = /* @__PURE__ */ (() => knownObject({
+    format: z.string(),
+    text: z.string()
+}))();
+
+export type UpdateCaptionZodInput = z.input<typeof zUpdateCaption>;
+
+export type UpdateCaptionZodOutput = z.output<typeof zUpdateCaption>;
+
+export const zUpdateAttachmentContentMetadata = /* @__PURE__ */ (() => knownObject({
+    caption: zUpdateCaption.optional()
+}))();
+
+export type UpdateAttachmentContentMetadataZodInput = z.input<typeof zUpdateAttachmentContentMetadata>;
+
+export type UpdateAttachmentContentMetadataZodOutput = z.output<typeof zUpdateAttachmentContentMetadata>;
+
+export const zUpdateAttachmentContent = /* @__PURE__ */ (() => knownObject({
+    attachmentId: zAttachmentId,
+    metadata: zUpdateAttachmentContentMetadata.optional(),
+    type: z.literal('attachment')
+}))();
+
+export type UpdateAttachmentContentZodInput = z.input<typeof zUpdateAttachmentContent>;
+
+export type UpdateAttachmentContentZodOutput = z.output<typeof zUpdateAttachmentContent>;
+
 export const zUpdateDefaultVoiceProfileForbiddenProblem: z.ZodType<PhotonWireTypes.UpdateDefaultVoiceProfileForbiddenProblem, PhotonWireTypes.UpdateDefaultVoiceProfileForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
     zInsufficientScopeProblem,
@@ -16973,25 +17129,6 @@ export type UpdatePollContentZodInput = z.input<typeof zUpdatePollContent>;
 
 export type UpdatePollContentZodOutput = z.output<typeof zUpdatePollContent>;
 
-export const zUpdateContent: z.ZodType<PhotonWireTypes.UpdateContent, PhotonWireTypes.UpdateContent> = /* @__PURE__ */ (() => z.union([
-    zSendTextContent,
-    zSendAppContent,
-    zUpdatePollContent,
-    zSendPollVoteContent
-]))();
-
-export type UpdateContentZodInput = z.input<typeof zUpdateContent>;
-
-export type UpdateContentZodOutput = z.output<typeof zUpdateContent>;
-
-export const zUpdateMessageRequest = /* @__PURE__ */ (() => knownObject({
-    content: zUpdateContent.optional()
-}))();
-
-export type UpdateMessageRequestZodInput = z.input<typeof zUpdateMessageRequest>;
-
-export type UpdateMessageRequestZodOutput = z.output<typeof zUpdateMessageRequest>;
-
 export const zUpdateProjectApiKeyBadRequestProblem: z.ZodType<PhotonWireTypes.UpdateProjectApiKeyBadRequestProblem, PhotonWireTypes.UpdateProjectApiKeyBadRequestProblem> = /* @__PURE__ */ (() => z.union([
     zInvalidArgumentProblem,
     zInvalidApiVersionProblem
@@ -17416,6 +17553,55 @@ export const zUpdateTenDlcCampaignRequest = /* @__PURE__ */ (() => knownObject({
 export type UpdateTenDlcCampaignRequestZodInput = z.input<typeof zUpdateTenDlcCampaignRequest>;
 
 export type UpdateTenDlcCampaignRequestZodOutput = z.output<typeof zUpdateTenDlcCampaignRequest>;
+
+export const zUpdateTextContent = /* @__PURE__ */ (() => knownObject({
+    format: z.string().optional(),
+    text: z.string(),
+    type: z.literal('text')
+}))();
+
+export type UpdateTextContentZodInput = z.input<typeof zUpdateTextContent>;
+
+export type UpdateTextContentZodOutput = z.output<typeof zUpdateTextContent>;
+
+export const zUpdateVoiceContentMetadata = /* @__PURE__ */ (() => knownObject({
+    caption: zUpdateCaption.optional()
+}))();
+
+export type UpdateVoiceContentMetadataZodInput = z.input<typeof zUpdateVoiceContentMetadata>;
+
+export type UpdateVoiceContentMetadataZodOutput = z.output<typeof zUpdateVoiceContentMetadata>;
+
+export const zUpdateVoiceContent = /* @__PURE__ */ (() => knownObject({
+    attachmentId: zAttachmentId,
+    metadata: zUpdateVoiceContentMetadata.optional(),
+    type: z.literal('voice')
+}))();
+
+export type UpdateVoiceContentZodInput = z.input<typeof zUpdateVoiceContent>;
+
+export type UpdateVoiceContentZodOutput = z.output<typeof zUpdateVoiceContent>;
+
+export const zUpdateContent: z.ZodType<PhotonWireTypes.UpdateContent, PhotonWireTypes.UpdateContent> = /* @__PURE__ */ (() => z.union([
+    zUpdateTextContent,
+    zUpdateAttachmentContent,
+    zUpdateVoiceContent,
+    zSendAppContent,
+    zUpdatePollContent,
+    zSendPollVoteContent
+]))();
+
+export type UpdateContentZodInput = z.input<typeof zUpdateContent>;
+
+export type UpdateContentZodOutput = z.output<typeof zUpdateContent>;
+
+export const zUpdateMessageRequest = /* @__PURE__ */ (() => knownObject({
+    content: zUpdateContent.optional()
+}))();
+
+export type UpdateMessageRequestZodInput = z.input<typeof zUpdateMessageRequest>;
+
+export type UpdateMessageRequestZodOutput = z.output<typeof zUpdateMessageRequest>;
 
 export const zUpdateVoiceProfileForbiddenProblem: z.ZodType<PhotonWireTypes.UpdateVoiceProfileForbiddenProblem, PhotonWireTypes.UpdateVoiceProfileForbiddenProblem> = /* @__PURE__ */ (() => z.union([
     zForbiddenProblem,
@@ -18433,6 +18619,15 @@ export const zGetEmailSendingPoliciesGatewayTimeoutProblem: z.ZodType<PhotonWire
 export type GetEmailSendingPoliciesGatewayTimeoutProblemZodInput = z.input<typeof zGetEmailSendingPoliciesGatewayTimeoutProblem>;
 
 export type GetEmailSendingPoliciesGatewayTimeoutProblemZodOutput = z.output<typeof zGetEmailSendingPoliciesGatewayTimeoutProblem>;
+
+export const zGetImessageFallbackMessageGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetImessageFallbackMessageGatewayTimeoutProblem, PhotonWireTypes.GetImessageFallbackMessageGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zUpstreamTimeoutProblem
+]))();
+
+export type GetImessageFallbackMessageGatewayTimeoutProblemZodInput = z.input<typeof zGetImessageFallbackMessageGatewayTimeoutProblem>;
+
+export type GetImessageFallbackMessageGatewayTimeoutProblemZodOutput = z.output<typeof zGetImessageFallbackMessageGatewayTimeoutProblem>;
 
 export const zGetImessageProfileSharingGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.GetImessageProfileSharingGatewayTimeoutProblem, PhotonWireTypes.GetImessageProfileSharingGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
@@ -19454,6 +19649,15 @@ export type SendMessageGatewayTimeoutProblemZodInput = z.input<typeof zSendMessa
 
 export type SendMessageGatewayTimeoutProblemZodOutput = z.output<typeof zSendMessageGatewayTimeoutProblem>;
 
+export const zSetImessageFallbackMessageGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.SetImessageFallbackMessageGatewayTimeoutProblem, PhotonWireTypes.SetImessageFallbackMessageGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
+    zRequestTimeoutProblem,
+    zUpstreamTimeoutProblem
+]))();
+
+export type SetImessageFallbackMessageGatewayTimeoutProblemZodInput = z.input<typeof zSetImessageFallbackMessageGatewayTimeoutProblem>;
+
+export type SetImessageFallbackMessageGatewayTimeoutProblemZodOutput = z.output<typeof zSetImessageFallbackMessageGatewayTimeoutProblem>;
+
 export const zSetImessageProfileSharingGatewayTimeoutProblem: z.ZodType<PhotonWireTypes.SetImessageProfileSharingGatewayTimeoutProblem, PhotonWireTypes.SetImessageProfileSharingGatewayTimeoutProblem> = /* @__PURE__ */ (() => z.union([
     zRequestTimeoutProblem,
     zUpstreamTimeoutProblem
@@ -19929,6 +20133,15 @@ export const zCreateTenDlcCampaignServiceUnavailableProblem: z.ZodType<PhotonWir
 export type CreateTenDlcCampaignServiceUnavailableProblemZodInput = z.input<typeof zCreateTenDlcCampaignServiceUnavailableProblem>;
 
 export type CreateTenDlcCampaignServiceUnavailableProblemZodOutput = z.output<typeof zCreateTenDlcCampaignServiceUnavailableProblem>;
+
+export const zCreateVoiceProfileServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateVoiceProfileServiceUnavailableProblem, PhotonWireTypes.CreateVoiceProfileServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
+    zIdempotencyUnavailableProblem,
+    zUpstreamUnavailableProblem
+]))();
+
+export type CreateVoiceProfileServiceUnavailableProblemZodInput = z.input<typeof zCreateVoiceProfileServiceUnavailableProblem>;
+
+export type CreateVoiceProfileServiceUnavailableProblemZodOutput = z.output<typeof zCreateVoiceProfileServiceUnavailableProblem>;
 
 export const zCreateWebhookDestinationServiceUnavailableProblem: z.ZodType<PhotonWireTypes.CreateWebhookDestinationServiceUnavailableProblem, PhotonWireTypes.CreateWebhookDestinationServiceUnavailableProblem> = /* @__PURE__ */ (() => z.union([
     zIdempotencyUnavailableProblem,
@@ -21337,6 +21550,15 @@ export type CreateTenDlcCampaignUnprocessableEntityProblemZodInput = z.input<typ
 
 export type CreateTenDlcCampaignUnprocessableEntityProblemZodOutput = z.output<typeof zCreateTenDlcCampaignUnprocessableEntityProblem>;
 
+export const zCreateVoiceProfileUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CreateVoiceProfileUnprocessableEntityProblem, PhotonWireTypes.CreateVoiceProfileUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
+    zValidationFailedProblem,
+    zIdempotencyKeyReusedProblem
+]))();
+
+export type CreateVoiceProfileUnprocessableEntityProblemZodInput = z.input<typeof zCreateVoiceProfileUnprocessableEntityProblem>;
+
+export type CreateVoiceProfileUnprocessableEntityProblemZodOutput = z.output<typeof zCreateVoiceProfileUnprocessableEntityProblem>;
+
 export const zCreateWebhookDestinationUnprocessableEntityProblem: z.ZodType<PhotonWireTypes.CreateWebhookDestinationUnprocessableEntityProblem, PhotonWireTypes.CreateWebhookDestinationUnprocessableEntityProblem> = /* @__PURE__ */ (() => z.union([
     zValidationFailedProblem,
     zIdempotencyKeyReusedProblem
@@ -21920,7 +22142,8 @@ export type VoiceDefaultProfileRequiredProblemZodOutput = z.output<typeof zVoice
 
 export const zCreateVoiceProfileConflictProblem: z.ZodType<PhotonWireTypes.CreateVoiceProfileConflictProblem, PhotonWireTypes.CreateVoiceProfileConflictProblem> = /* @__PURE__ */ (() => z.union([
     zProjectClosingProblem,
-    zVoiceDefaultProfileRequiredProblem
+    zVoiceDefaultProfileRequiredProblem,
+    zIdempotencyRequestInProgressProblem
 ]))();
 
 export type CreateVoiceProfileConflictProblemZodInput = z.input<typeof zCreateVoiceProfileConflictProblem>;
@@ -22007,6 +22230,21 @@ export const zAttachmentContent = knownObject({
 export type AttachmentContentZodInput = z.input<typeof zAttachmentContent>;
 
 export type AttachmentContentZodOutput = z.output<typeof zAttachmentContent>;
+
+/**
+ * Image reaction
+ */
+export const zImageReactionContent = knownObject({
+    action: absent().optional(),
+    attachmentId: zAttachmentId,
+    kind: z.literal('image'),
+    metadata: zContentMetadata.optional(),
+    type: z.literal('reaction')
+});
+
+export type ImageReactionContentZodInput = z.input<typeof zImageReactionContent>;
+
+export type ImageReactionContentZodOutput = z.output<typeof zImageReactionContent>;
 
 export const zImessageAppContentMetadata = z.object({
     email: zEmailMetadata.optional(),
@@ -22131,6 +22369,21 @@ export type MessageReadContentZodInput = z.input<typeof zMessageReadContent>;
 
 export type MessageReadContentZodOutput = z.output<typeof zMessageReadContent>;
 
+/**
+ * Emoji or native reaction
+ */
+export const zNamedReactionContent = knownObject({
+    action: absent().optional(),
+    kind: zReactionKind.optional(),
+    metadata: zContentMetadata.optional(),
+    reaction: z.string(),
+    type: z.literal('reaction')
+});
+
+export type NamedReactionContentZodInput = z.input<typeof zNamedReactionContent>;
+
+export type NamedReactionContentZodOutput = z.output<typeof zNamedReactionContent>;
+
 export const zPollContent = knownObject({
     metadata: zContentMetadata.optional(),
     options: z.array(zPollOption),
@@ -22163,13 +22416,12 @@ export type ProfileContentZodInput = z.input<typeof zProfileContent>;
 
 export type ProfileContentZodOutput = z.output<typeof zProfileContent>;
 
-export const zReactionContent = knownObject({
-    action: absent().optional(),
-    kind: zReactionKind.optional(),
-    metadata: zContentMetadata.optional(),
-    reaction: z.string(),
+export const zReactionContent = z.intersection(z.union([
+    zNamedReactionContent,
+    zImageReactionContent
+]), knownObject({
     type: z.literal('reaction')
-});
+}));
 
 export type ReactionContentZodInput = z.input<typeof zReactionContent>;
 
@@ -23999,6 +24251,7 @@ export const zCreateWhatsappSharedLineAssignmentConflictProblem: z.ZodType<Photo
     zProjectClosingProblem,
     zWhatsappModeDedicatedProblem,
     zSharedLineCapExceededProblem,
+    zSharedLineHandleLimitReachedProblem,
     zAssignmentExistsProblem,
     zIdempotencyRequestInProgressProblem
 ]))();
@@ -27427,9 +27680,9 @@ export const zDeleteProjectPath = /* @__PURE__ */ (() => knownObject({
 }))();
 
 /**
- * The deleted project tombstone.
+ * The project is deleted.
  */
-export const zDeleteProjectResult = zProject;
+export const zDeleteProjectResult = /* @__PURE__ */ (() => z.void())();
 
 export type deleteProjectResultZodOutput = z.output<typeof zDeleteProjectResult>;
 
@@ -28258,6 +28511,30 @@ export const zReleaseImessageDedicatedLineResult = zOperation;
 
 export type releaseImessageDedicatedLineResultZodOutput = z.output<typeof zReleaseImessageDedicatedLineResult>;
 
+export const zGetImessageFallbackMessagePath = /* @__PURE__ */ (() => knownObject({
+    projectId: z.string()
+}))();
+
+/**
+ * The project's fallback message.
+ */
+export const zGetImessageFallbackMessageResult = zImessageFallbackMessage;
+
+export type getImessageFallbackMessageResultZodOutput = z.output<typeof zGetImessageFallbackMessageResult>;
+
+export const zSetImessageFallbackMessageBody = zSetImessageFallbackMessageRequest;
+
+export const zSetImessageFallbackMessagePath = /* @__PURE__ */ (() => knownObject({
+    projectId: z.string()
+}))();
+
+/**
+ * The project's fallback message.
+ */
+export const zSetImessageFallbackMessageResult = zImessageFallbackMessage;
+
+export type setImessageFallbackMessageResultZodOutput = z.output<typeof zSetImessageFallbackMessageResult>;
+
 export const zGetImessageProfileSharingPath = /* @__PURE__ */ (() => knownObject({
     projectId: z.string()
 }))();
@@ -28582,6 +28859,10 @@ export const zListVoiceProfilesResult = zVoiceProfilePage;
 export type listVoiceProfilesResultZodOutput = z.output<typeof zListVoiceProfilesResult>;
 
 export const zCreateVoiceProfileBody = zCreateVoiceProfileRequest;
+
+export const zCreateVoiceProfileHeaders = /* @__PURE__ */ (() => knownObject({
+    'Idempotency-Key': z.string().optional()
+}))();
 
 export const zCreateVoiceProfilePath = /* @__PURE__ */ (() => knownObject({
     projectId: z.string()

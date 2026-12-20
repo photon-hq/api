@@ -9,6 +9,7 @@ import { createClient } from '@hey-api/openapi-ts';
 
 process.env.PHOTON_SDK_DATE = '2026-07-01';
 const config = await (await import('./openapi-ts.config.ts')).default;
+const { prepareInput } = await import('./zod-resolvers.ts');
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
@@ -37,6 +38,15 @@ const schemas = {
   UnknownKind: { type: 'object', additionalProperties: true, properties: { kind: name }, required: ['kind'] },
   OpenKind: { anyOf: [{ anyOf: [ref('KindA')] },
     { allOf: [ref('UnknownKind'), { type: 'object', properties: { kind: { not: { enum: ['a'] } } }, required: ['kind'] }] }] },
+  // The same union with every part named: the reserved values are a `$ref` to an enum.
+  KnownKind: { anyOf: [ref('KindA')] },
+  ReservedKind: { enum: ['a'] },
+  KindWithUnknownKindConstraint: { type: 'object', properties: { kind: { not: ref('ReservedKind') } }, required: ['kind'] },
+  KindWithUnknownKind: { allOf: [ref('UnknownKind'), ref('KindWithUnknownKindConstraint')] },
+  NamedOpenKind: { anyOf: [ref('KnownKind'), ref('KindWithUnknownKind')] },
+  // A typed member that also excludes named values is a member, not a fallback's exclusion.
+  ReservedId: { enum: ['admin'] },
+  Account: { type: 'object', properties: { id: { type: 'string', not: ref('ReservedId') } }, required: ['id'] },
   Defaults: { type: 'object', additionalProperties: false, properties: {
     label: { type: 'string', default: 'ready' },
     required: { type: 'string' },
@@ -446,7 +456,10 @@ closedOutput.removed;
 // @ts-expect-error a member that no variant declares
 kind.renamed;
 // The fallback is not narrowed away, so a known variant's member is \`unknown\` after the check.
-export const read: unknown[] = [kind.kind === 'a' ? kind.text : undefined, kindOutput.kind === 'a' ? kindOutput.text : undefined];`;
+type Exact<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+const text = kind.kind === 'a' ? kind.text : undefined;
+const textOutput = kindOutput.kind === 'a' ? kindOutput.text : undefined;
+export const read: [Exact<typeof text, unknown>, Exact<typeof textOutput, unknown>] = [true, true];`;
   await writeFile(join(directory, 'record-consumer.ts'), consumer);
   execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'),
     '--ignoreConfig', '--strict', '--skipLibCheck', '--noEmit', '--target', 'ES2022',
@@ -456,6 +469,64 @@ export const read: unknown[] = [kind.kind === 'a' ? kind.text : undefined, kindO
   check('EmptyRecord', { extra: 1 }, true);
   check('OpenKind', { kind: 'a', text: 'x' }, true);
   check('OpenKind', { kind: 'later', other: 1 }, true);
+});
+
+test('an open union whose parts are named keeps its known members readable', async () => {
+  const consumer = `import type { z } from 'zod';
+import type { NamedOpenKind } from './entry/generated/types.gen.js';
+import { zNamedOpenKind } from './entry/generated/zod.gen.js';
+declare const kind: NamedOpenKind;
+declare const kindOutput: z.output<typeof zNamedOpenKind>;
+// @ts-expect-error a member that no variant declares
+kind.renamed;
+// The fallback is not narrowed away, so a known variant's member is \`unknown\` after the check.
+type Exact<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+const text = kind.kind === 'a' ? kind.text : undefined;
+const textOutput = kindOutput.kind === 'a' ? kindOutput.text : undefined;
+export const read: [Exact<typeof text, unknown>, Exact<typeof textOutput, unknown>] = [true, true];`;
+  await writeFile(join(directory, 'named-union-consumer.ts'), consumer);
+  execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'),
+    '--ignoreConfig', '--strict', '--skipLibCheck', '--noEmit', '--target', 'ES2022',
+    '--module', 'NodeNext', '--moduleResolution', 'NodeNext', join(directory, 'named-union-consumer.ts')], { stdio: 'pipe' });
+  check('NamedOpenKind', { kind: 'a', text: 'x' }, true);
+  check('NamedOpenKind', { kind: 'later', other: 1 }, true);
+});
+
+test('a fallback exclusion is found through a chain of references, and a reference cycle ends the search', () => {
+  const exclusion = (kind) => ({ type: 'object', properties: { kind }, required: ['kind'] });
+  const document = { components: { schemas: {
+    ReservedKind: { enum: ['a'] },
+    ReservedKindAlias: ref('ReservedKind'),
+    KindTag: { not: ref('ReservedKindAlias') },
+    Chained: exclusion({ not: ref('ReservedKindAlias') }),
+    ChainedMember: exclusion(ref('KindTag')),
+    LoopA: ref('LoopB'),
+    LoopB: ref('LoopA'),
+    Looped: exclusion({ not: ref('LoopA') }),
+    // A `$ref` applies beside the keywords next to it, so it is not the named values alone.
+    Beside: exclusion({ not: { ...ref('ReservedKind'), enum: ['b'] } }),
+    // Only an object is an exclusion: a nullable one keeps its member and its null.
+    Nullable: { ...exclusion(ref('KindTag')), type: ['object', 'null'] },
+    // A keyword the preparation removes does not decide the match, whichever component it prepares first.
+    Patterned: exclusion({ not: ref('PatternedReservedKind') }),
+    PatternedReservedKind: { ...ref('ReservedKind'), pattern: '^a' },
+  } } };
+  prepareInput(document);
+  const open = { type: 'object', additionalProperties: true };
+  assert.deepEqual(document.components.schemas.Chained, open);
+  assert.deepEqual(document.components.schemas.ChainedMember, open);
+  assert.deepEqual(document.components.schemas.Looped, exclusion({ not: ref('LoopA') }));
+  assert.deepEqual(document.components.schemas.Beside, exclusion({ not: { ...ref('ReservedKind'), enum: ['b'] } }));
+  assert.deepEqual(document.components.schemas.Nullable, { ...exclusion(ref('KindTag')), type: ['object', 'null'] });
+  assert.deepEqual(document.components.schemas.Patterned, open);
+});
+
+test('a typed member that excludes named values keeps its type', async () => {
+  const types = await readFile(join(directory, 'entry/generated/types.gen.ts'), 'utf8');
+  assert.match(types, /export type Account = \{[^}]*\bid: string;/);
+  check('Account', { id: 'x' }, true);
+  check('Account', {}, false);
+  check('Account', { id: 42 }, false);
 });
 
 test('a default stays documented on the generated type', async () => {

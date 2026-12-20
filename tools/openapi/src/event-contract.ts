@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { datedContractPaths } from "./contract-paths.js";
-import { assert, readJson, type JsonObject, type JsonValue } from "./shared.js";
+import { assert, openUnion, readJson, type JsonObject, type JsonValue } from "./shared.js";
 
 export interface EventVariant {
   source: string | { ref: string };
@@ -8,22 +8,48 @@ export interface EventVariant {
   dataRef: string;
 }
 
+/**
+ * The open union a contract declares on an event's definition: the property
+ * that tells its members apart and the schema for values no member knows
+ * (ADS-0011). The reader profile compiles the declaration into the union's
+ * shape and drops it, so the snapshot keeps it from the contract.
+ */
+export interface DeclaredUnion {
+  discriminator: string;
+  unknown: string;
+}
+
 export interface EventContract {
   apiVersion: string;
   contractsVersion: string;
   schemaRevision: string;
   envelope: string;
-  events: { type: string; ref: string; variants: EventVariant[] }[];
+  events: { type: string; ref: string; union?: DeclaredUnion; variants: EventVariant[] }[];
   $schema: string;
   $defs: Record<string, JsonObject>;
 }
 
+/** The open union declared on a contract definition, read the way the HTTP codegen reads it (`openUnion`). */
+export function declaredUnion(definition: JsonObject): DeclaredUnion | undefined {
+  const union = openUnion(definition);
+  if (!union) return undefined;
+  const { discriminator, unknown } = union;
+  assert(typeof discriminator === "string" && typeof unknown === "string", "Invalid open-union declaration");
+  return { discriminator, unknown };
+}
+
+const LOCAL_DEFINITION = /^#\/\$defs\/[A-Za-z0-9_]+$/;
+
 export function eventBindings(contract: EventContract) {
-  return contract.events.map(({ type, ref, variants }) => {
-    const reader = contract.$defs[ref.split("/").at(-1)!];
-    assert(reader, `Missing reader for ${type}`);
-    const openSource = Array.isArray(reader.anyOf) && reader.anyOf.some((branch) =>
-      branch !== null && typeof branch === "object" && !Array.isArray(branch) && Array.isArray(branch.allOf));
+  return contract.events.map(({ type, ref, union, variants }) => {
+    assert(contract.$defs[ref.split("/").at(-1)!], `Missing reader for ${type}`);
+    if (union) {
+      assert(LOCAL_DEFINITION.test(union.unknown) && contract.$defs[union.unknown.slice("#/$defs/".length)],
+        `Missing definition for ${union.unknown}`);
+    }
+    // Open to unknown sources when the contract declares the event a union
+    // on `source` with a schema for unknown values.
+    const openSource = union?.discriminator === "source";
     const bindings = variants.map(({ source, ref }) => ({
       model: ref.split("/").at(-1)!,
       source: typeof source === "string" ? source : null,
@@ -50,7 +76,7 @@ export async function readEventContract(
 export function eventModelSpec(contract: EventContract): JsonObject {
   const defs: Record<string, JsonObject> = Object.create(null);
   function visit(ref: string): string {
-    assert(/^#\/\$defs\/[A-Za-z0-9_]+$/.test(ref), `Event schema ref must be local: ${ref}`);
+    assert(LOCAL_DEFINITION.test(ref), `Event schema ref must be local: ${ref}`);
     const name = ref.slice("#/$defs/".length);
     if (!Object.hasOwn(defs, name)) {
       const schema = contract.$defs[name];

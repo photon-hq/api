@@ -1,6 +1,6 @@
 {
-  "sourceSha256": "df63ef971e9f159ddce473a52bf50b5ad6811ea704625d626664e3f0508b2c84",
-  "operationCount": 246,
+  "sourceSha256": "d34dc584e912fd72a933243577bc39256157d466e7e879b80e9956f91c567a9c",
+  "operationCount": 248,
   "operations": [
     {
       "operationId": "acceptOrganizationInvitation",
@@ -4046,6 +4046,18 @@
       "idempotencyKeyRequired": false,
       "parameters": [
         {
+          "name": "idempotencyKey",
+          "wireName": "Idempotency-Key",
+          "location": "header",
+          "required": false,
+          "schema": {
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[\\x21-\\x7e]{1,255}$",
+            "type": "string"
+          }
+        },
+        {
           "name": "projectId",
           "wireName": "projectId",
           "location": "path",
@@ -4060,13 +4072,16 @@
           "application/json": "#/components/schemas/VoiceProfile"
         },
         "400": {
-          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+          "application/problem+json": "#/components/schemas/CreateVoiceProfileBadRequestProblem"
         },
         "401": {
           "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
         },
         "403": {
           "application/problem+json": "#/components/schemas/CreateVoiceProfileForbiddenProblem"
+        },
+        "404": {
+          "application/problem+json": "#/components/schemas/VoiceProfileNotFoundProblem"
         },
         "409": {
           "application/problem+json": "#/components/schemas/CreateVoiceProfileConflictProblem"
@@ -4075,7 +4090,7 @@
           "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
         },
         "422": {
-          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+          "application/problem+json": "#/components/schemas/CreateVoiceProfileUnprocessableEntityProblem"
         },
         "429": {
           "application/problem+json": "#/components/schemas/RateLimitedProblem"
@@ -4087,14 +4102,14 @@
           "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
         },
         "503": {
-          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+          "application/problem+json": "#/components/schemas/CreateVoiceProfileServiceUnavailableProblem"
         },
         "504": {
           "application/problem+json": "#/components/schemas/CreateVoiceProfileGatewayTimeoutProblem"
         }
       },
       "summary": "Create Voice profile",
-      "description": "Creates a direction-neutral additional Voice profile. The project default must already exist. Requires platforms:write bound to the path project.",
+      "description": "Creates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project.",
       "requestBody": {
         "required": true,
         "content": {
@@ -4721,9 +4736,7 @@
         }
       ],
       "responses": {
-        "200": {
-          "application/json": "#/components/schemas/Project"
-        },
+        "204": {},
         "400": {
           "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
         },
@@ -4756,7 +4769,7 @@
         }
       },
       "summary": "Delete project",
-      "description": "Starts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation."
+      "description": "Deletes the identified project using a credential authorized for project management, and returns no body. The project is unavailable as soon as this succeeds, and deleting it again also succeeds. Cleanup of what the project used continues afterwards; use getProjectClosureStatus with the organization and project identifiers to read its progress. A project API key is not an accepted credential for this operation."
     },
     {
       "operationId": "deleteServiceIdentityCredential",
@@ -6539,6 +6552,66 @@
       },
       "summary": "Get an event type's reader schema",
       "description": "Returns the reader JSON Schema for an event in the selected webhook API version. The required apiVersion query parameter selects the webhook API version. A missing, malformed or unknown version returns 400 WEBHOOK_API_VERSION_UNSUPPORTED with supportedVersions. Photon-Version selects the HTTP contract independently. A matching If-None-Match returns 304 without a body."
+    },
+    {
+      "operationId": "getImessageFallbackMessage",
+      "rpcMethod": "getImessageFallbackMessage",
+      "namespace": [
+        "projects",
+        "platforms"
+      ],
+      "httpMethod": "GET",
+      "path": "/v1/projects/{projectId}/platforms/imessage/fallback-message",
+      "safe": true,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "projectId",
+          "wireName": "projectId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/ImessageFallbackMessage"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/GetImessageFallbackMessageForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/GetImessageFallbackMessageInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/GetImessageFallbackMessageGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Get iMessage fallback message",
+      "description": "Reads the project's fallback message: what its dedicated lines reply to people who text them by SMS while the number cannot use iMessage, such as during a number migration, and whether they do. Whatever the setting, a line replies only while its `detail.imessageHealth.imessageOnPhoneNumber.status` is `unavailable`. Shared lines have none. Off with no message until set. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:read bound to the path project."
     },
     {
       "operationId": "getImessageProfileSharing",
@@ -17158,6 +17231,72 @@
       }
     },
     {
+      "operationId": "setImessageFallbackMessage",
+      "rpcMethod": "setImessageFallbackMessage",
+      "namespace": [
+        "projects",
+        "platforms"
+      ],
+      "httpMethod": "PUT",
+      "path": "/v1/projects/{projectId}/platforms/imessage/fallback-message",
+      "safe": false,
+      "idempotencyKeyRequired": false,
+      "parameters": [
+        {
+          "name": "projectId",
+          "wireName": "projectId",
+          "location": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "application/json": "#/components/schemas/ImessageFallbackMessage"
+        },
+        "400": {
+          "application/problem+json": "#/components/schemas/InvalidApiVersionProblem"
+        },
+        "401": {
+          "application/problem+json": "#/components/schemas/NotAuthenticatedProblem"
+        },
+        "403": {
+          "application/problem+json": "#/components/schemas/SetImessageFallbackMessageForbiddenProblem"
+        },
+        "410": {
+          "application/problem+json": "#/components/schemas/RetiredApiVersionProblem"
+        },
+        "422": {
+          "application/problem+json": "#/components/schemas/ValidationFailedProblem"
+        },
+        "429": {
+          "application/problem+json": "#/components/schemas/RateLimitedProblem"
+        },
+        "500": {
+          "application/problem+json": "#/components/schemas/SetImessageFallbackMessageInternalServerErrorProblem"
+        },
+        "502": {
+          "application/problem+json": "#/components/schemas/UpstreamFailureProblem"
+        },
+        "503": {
+          "application/problem+json": "#/components/schemas/UpstreamUnavailableProblem"
+        },
+        "504": {
+          "application/problem+json": "#/components/schemas/SetImessageFallbackMessageGatewayTimeoutProblem"
+        }
+      },
+      "summary": "Set iMessage fallback message",
+      "description": "Replaces the project's fallback message, which every dedicated line of the project uses. Turning it on needs a message; turning it off keeps the message you send, and `null` removes it. Each line picks up its setting on its own schedule, so a change takes effect within minutes rather than at once. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:write bound to the path project.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": "#/components/schemas/SetImessageFallbackMessageRequest"
+        }
+      }
+    },
+    {
       "operationId": "setImessageProfileSharing",
       "rpcMethod": "setImessageProfileSharing",
       "namespace": [
@@ -19677,5 +19816,5 @@
       }
     }
   ],
-  "sourceMetadataSha256": "37d8f3194c1c744d7edcdefda18a5bc08d8cbb251434cd4e524f3f27f8c33c5c"
+  "sourceMetadataSha256": "4e89a76a0754646c25e3f3fb135394a94682816f32855e80dc900177f45f8ec5"
 }

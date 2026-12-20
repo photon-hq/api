@@ -1,4 +1,8 @@
-"""Derive dictionary inputs from the generated fields and the schema's additionalProperties."""
+"""Derive dictionary inputs from the generated fields and the schema's additionalProperties.
+
+A RootModel alias is inlined, unless it refers to itself: then it becomes a named
+alias (PEP 613), written as a string, so every annotation that names it is quoted too.
+"""
 
 import ast
 from collections.abc import Iterator
@@ -42,6 +46,7 @@ class InputTypes:
         self.closed_components = closed_components
         self.definitions: dict[str, str] = {}
         self.pending: set[str] = set()
+        self.recursive: set[str] = set()
 
     def annotation(self, node: ast.expr, *, component: bool) -> str:
         def nested(child: ast.expr) -> str:
@@ -69,13 +74,32 @@ class InputTypes:
                 return nested(args[0])
             if kind == "PrefixItems":
                 return "list[object]"
+            if kind == "Optional":
+                return f"{nested(args[0])} | None"
+            if kind == "Union":
+                return " | ".join(map(nested, args))
             return f"{kind}[{', '.join(map(nested, args))}]"
         return ast.unparse(node)
 
+    def alias(self, model: ast.ClassDef) -> str:
+        name = f"{model.name}TypeAlias"
+        if name in self.definitions:
+            return name
+        if name in self.pending:
+            self.recursive.add(name)
+            return name
+        root = next(field for field in _fields(model) if ast.unparse(field.target) == "root")
+        self.pending.add(name)
+        value = self.annotation(root.annotation, component=True)
+        self.pending.remove(name)
+        if name not in self.recursive:
+            return value
+        self.definitions[name] = f"{name}: TypeAlias = {value!r}"
+        return name
+
     def reference(self, model: ast.ClassDef, *, component: bool) -> str:
         if any(isinstance(base, ast.Subscript) for base in model.bases):
-            root = next(field for field in _fields(model) if ast.unparse(field.target) == "root")
-            return self.annotation(root.annotation, component=True)
+            return self.alias(model)
 
         name = f"{model.name}TypedDict"
         if component and model.name in self.operations:
@@ -87,7 +111,7 @@ class InputTypes:
         for field in _fields(model):
             key, optional = _key(field)
             value = self.annotation(field.annotation, component=component)
-            if any(ref in value for ref in self.pending):
+            if any(ref in value for ref in self.pending | self.recursive):
                 value = repr(value)
             if optional:
                 value = f"NotRequired[{value}]"
@@ -108,7 +132,7 @@ def render(rpc: str, models: str, closed_components: set[str]) -> str:
     return "\n\n".join(
         [
             "# Generated from the Python operation and body models. Do not edit.\n"
-            "from typing import Any, Literal, Optional, Union\n"
+            "from typing import Any, Literal, Optional, TypeAlias, Union\n"
             "from typing_extensions import NotRequired, TypedDict\n"
             "from photon_api import UploadFile",
             *types.definitions.values(),

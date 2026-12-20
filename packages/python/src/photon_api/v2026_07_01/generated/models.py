@@ -2420,7 +2420,7 @@ class GetWhatsappBusinessVerificationCodeResponse(BaseModel):
 
 class ImessageAppExtension(BaseModel):
     """
-    The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+    The iMessage app extension that renders an app card. Accepted only with app content; defaults to Spectrum's.
     """
 
     model_config = ConfigDict(
@@ -2440,6 +2440,24 @@ class ImessageAppOptions(BaseModel):
     bundleId: str
     name: str | MISSING = MISSING
     teamId: str | MISSING = MISSING
+
+
+class ImessageFallbackMessage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    enabled: bool
+    """
+    Whether the project's dedicated lines reply to people who text them by SMS while the number cannot use iMessage. Off until set.
+    """
+    message: str | None
+    """
+    The reply text, or `null` when none is stored.
+    """
+    updatedAt: str | None = Field(..., examples=["2030-01-01T00:00:00.000Z"])
+    """
+    When the setting last changed, or `null` if it never has.
+    """
 
 
 class ImessageHandle(RootModel[str]):
@@ -4803,6 +4821,21 @@ class SendEmailOptions(BaseModel):
     to: list[SendEmailMailbox] | MISSING = MISSING
 
 
+class SendImageReactionContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attachmentId: str
+    """
+    The image of the reaction, by its canonical API-owned pho_att ID.
+    """
+    kind: Literal["image"]
+    """
+    An image used as the reaction, such as an iMessage image Tapback.
+    """
+    type: Literal["reaction"]
+
+
 class SendImessageOptions(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -4856,6 +4889,21 @@ class SendMessageReadContent(BaseModel):
     type: Literal["message.read"]
 
 
+class SendNamedReactionContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    kind: Literal["emoji", "native"] | str | MISSING = MISSING
+    """
+    emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
+    """
+    reaction: str
+    """
+    The emoji, or the platform's name for a native reaction.
+    """
+    type: Literal["reaction"]
+
+
 class SendPollOption(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -4878,19 +4926,8 @@ class SendProfileContent(BaseModel):
     type: Literal["profile"]
 
 
-class SendReactionContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    kind: Literal["emoji", "native"] | str | MISSING = MISSING
-    """
-    emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
-    """
-    reaction: str
-    """
-    The emoji, or the platform's name for a native reaction.
-    """
-    type: Literal["reaction"]
+class SendReactionContent(RootModel[SendNamedReactionContent | SendImageReactionContent]):
+    root: SendNamedReactionContent | SendImageReactionContent
 
 
 class SendStickerContent(BaseModel):
@@ -5153,6 +5190,20 @@ class ServiceUnavailableProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/service-unavailable"]
 
 
+class SetImessageFallbackMessageRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    enabled: bool
+    """
+    Whether the project's dedicated lines reply to people who text them by SMS while the number cannot use iMessage.
+    """
+    message: str | None
+    """
+    What the lines reply over SMS, 1 to 320 characters after trimming. Kept while the reply is off, so send the current message to keep it; `null` removes it. Required to turn the reply on.
+    """
+
+
 class SetOrganizationBillingContactRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -5209,6 +5260,23 @@ class SharedLineGroupUnsupportedProblem(BaseModel):
     status: Literal[422]
     title: Literal["Shared Line Group Unsupported"]
     type: Literal["https://photon.codes/docs/problems/shared-line-group-unsupported"]
+
+
+class SharedLineHandleLimitReachedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["SHARED_LINE_HANDLE_LIMIT_REACHED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    remediation: ProblemRemediation
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Shared Line Limit Reached for Handle"]
+    type: Literal["https://photon.codes/docs/problems/shared-line-handle-limit-reached"]
 
 
 class SharedLineInboundRequiredProblem(BaseModel):
@@ -6607,6 +6675,18 @@ class UpdateAgentProfileRequest(BaseModel):
     """
 
 
+class UpdateCaption(BaseModel):
+    """
+    The new caption. Leave it out to remove the caption; the file is never replaced.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    format: str
+    text: str
+
+
 class UpdateDeveloperOtelExportDestinationRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -7178,6 +7258,22 @@ class UpdateTenDlcCampaignRequest(BaseModel):
     """
     Public HTTPS URL of the terms and conditions for the campaign's messages.
     """
+
+
+class UpdateTextContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    format: str | MISSING = MISSING
+    text: str
+    type: Literal["text"]
+
+
+class UpdateVoiceContentMetadata(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    caption: UpdateCaption | MISSING = MISSING
 
 
 class UpdateVoiceProfileInboundRequest(BaseModel):
@@ -10580,12 +10676,6 @@ class CreateTenDlcCampaignRequest(BaseModel):
     """
 
 
-class CreateVoiceProfileConflictProblem(
-    RootModel[ProjectClosingProblem | VoiceDefaultProfileRequiredProblem]
-):
-    root: ProjectClosingProblem | VoiceDefaultProfileRequiredProblem
-
-
 class CreateVoiceProfileGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
@@ -11894,6 +11984,12 @@ class GetEmailSendingPoliciesGatewayTimeoutProblem(
     root: RequestTimeoutProblem | UpstreamTimeoutProblem
 
 
+class GetImessageFallbackMessageGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
 class GetImessageProfileSharingGatewayTimeoutProblem(
     RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
 ):
@@ -12679,6 +12775,22 @@ class IdempotencyUnavailableProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/idempotency-unavailable"]
 
 
+class ImageReactionContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attachmentId: str
+    """
+    The image of the reaction, by its canonical API-owned pho_att ID.
+    """
+    kind: Literal["image"]
+    """
+    An image used as the reaction, such as an iMessage image Tapback.
+    """
+    metadata: ContentMetadata | MISSING = MISSING
+    type: Literal["reaction"]
+
+
 class ImessageAppMetadata(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -12696,6 +12808,22 @@ class ImessageAttachmentContentMetadata(BaseModel):
     email: EmailMetadata | MISSING = MISSING
     imessage: ImessageSendEffectMetadata | MISSING = MISSING
     voice: VoiceMetadata | MISSING = MISSING
+
+
+class ImessageFallbackMessageNotAvailableProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[403]
+    title: Literal["iMessage Fallback Message Not Available"]
+    type: Literal["https://photon.codes/docs/problems/imessage-fallback-message-not-available"]
 
 
 class ImessageGroupContentMetadata(BaseModel):
@@ -15146,6 +15274,22 @@ class MessageReadContent(BaseModel):
     type: Literal["message.read"]
 
 
+class NamedReactionContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    kind: Literal["emoji", "native"] | str | MISSING = MISSING
+    """
+    emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
+    """
+    metadata: ContentMetadata | MISSING = MISSING
+    reaction: str
+    """
+    The emoji, or the platform's name for a native reaction.
+    """
+    type: Literal["reaction"]
+
+
 class NotifyMessageBadRequestProblem(
     RootModel[InvalidRequestProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
 ):
@@ -15793,7 +15937,6 @@ class Project(BaseModel):
         Literal["pending", "retry_required", "completed", "unknown"] | str | MISSING
     ) = MISSING
     createdAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
-    deletedAt: str | None
     managedBy: str | None
     """
     Label of the trusted service that manages this project, or null. While it is set, that service alone changes the project's plan and its managed API key, and those changes made here return 409.
@@ -16102,20 +16245,8 @@ class QueryEventsGatewayTimeoutProblem(RootModel[UpstreamTimeoutProblem | Reques
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class ReactionContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    kind: Literal["emoji", "native"] | str | MISSING = MISSING
-    """
-    emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
-    """
-    metadata: ContentMetadata | MISSING = MISSING
-    reaction: str
-    """
-    The emoji, or the platform's name for a native reaction.
-    """
-    type: Literal["reaction"]
+class ReactionContent(RootModel[NamedReactionContent | ImageReactionContent]):
+    root: NamedReactionContent | ImageReactionContent
 
 
 class RefreshOrganizationSsoConnectionBadRequestProblem(
@@ -17385,6 +17516,34 @@ class SentMessageConstraint(BaseModel):
     status: Literal["dispatched", "accepted", "delivered", "failed"] | str
 
 
+class SetImessageFallbackMessageForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | ImessageFallbackMessageNotAvailableProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | ImessageFallbackMessageNotAvailableProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+    )
+
+
+class SetImessageFallbackMessageGatewayTimeoutProblem(
+    RootModel[RequestTimeoutProblem | UpstreamTimeoutProblem]
+):
+    root: RequestTimeoutProblem | UpstreamTimeoutProblem
+
+
+class SetImessageFallbackMessageInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
+
+
 class SetImessageProfileSharingForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -18472,10 +18631,11 @@ class UpdateAgentProfileGatewayTimeoutProblem(
     root: UpstreamTimeoutProblem | RequestTimeoutProblem
 
 
-class UpdateContent(
-    RootModel[SendTextContent | SendAppContent | UpdatePollContent | SendPollVoteContent]
-):
-    root: SendTextContent | SendAppContent | UpdatePollContent | SendPollVoteContent
+class UpdateAttachmentContentMetadata(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    caption: UpdateCaption | MISSING = MISSING
 
 
 class UpdateDefaultVoiceProfileConflictProblem(
@@ -18640,18 +18800,6 @@ class UpdateMessageNotFoundProblem(
         | AttachmentNotFoundProblem
         | SenderNotFoundProblem
     )
-
-
-class UpdateMessageRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    content: (
-        SendTextContent | SendAppContent | UpdatePollContent | SendPollVoteContent | MISSING
-    ) = MISSING
-    """
-    Updated content for an eligible outbound Message, or for a received collaborative Message (such as a poll) on platforms that support it. Required at runtime.
-    """
 
 
 class UpdateMessageServiceUnavailableProblem(
@@ -19225,6 +19373,15 @@ class UpdateTenDlcCampaignServiceUnavailableProblem(
     ]
 ):
     root: IdempotencyUnavailableProblem | ServiceUnavailableProblem | UpstreamUnavailableProblem
+
+
+class UpdateVoiceContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attachmentId: str
+    metadata: UpdateVoiceContentMetadata | MISSING = MISSING
+    type: Literal["voice"]
 
 
 class UpdateVoiceProfileConflictProblem(
@@ -21603,6 +21760,7 @@ class CreateSharedLineAssignmentConflictProblem(
         | ProjectClosingProblem
         | ImessageModeDedicatedProblem
         | SharedLineCapExceededProblem
+        | SharedLineHandleLimitReachedProblem
         | AssignmentExistsProblem
         | IdempotencyRequestInProgressProblem
     ]
@@ -21612,6 +21770,7 @@ class CreateSharedLineAssignmentConflictProblem(
         | ProjectClosingProblem
         | ImessageModeDedicatedProblem
         | SharedLineCapExceededProblem
+        | SharedLineHandleLimitReachedProblem
         | AssignmentExistsProblem
         | IdempotencyRequestInProgressProblem
     )
@@ -21785,6 +21944,26 @@ class CreateTenDlcCampaignServiceUnavailableProblem(
     root: IdempotencyUnavailableProblem | ServiceUnavailableProblem | UpstreamUnavailableProblem
 
 
+class CreateVoiceProfileBadRequestProblem(
+    RootModel[InvalidApiVersionProblem | IdempotencyKeyInvalidProblem]
+):
+    root: InvalidApiVersionProblem | IdempotencyKeyInvalidProblem
+
+
+class CreateVoiceProfileConflictProblem(
+    RootModel[
+        ProjectClosingProblem
+        | VoiceDefaultProfileRequiredProblem
+        | IdempotencyRequestInProgressProblem
+    ]
+):
+    root: (
+        ProjectClosingProblem
+        | VoiceDefaultProfileRequiredProblem
+        | IdempotencyRequestInProgressProblem
+    )
+
+
 class CreateVoiceProfileForbiddenProblem(
     RootModel[
         ForbiddenProblem
@@ -21805,6 +21984,12 @@ class CreateVoiceProfileInternalServerErrorProblem(
     RootModel[InternalErrorProblem | InvalidAuthContextProblem]
 ):
     root: InternalErrorProblem | InvalidAuthContextProblem
+
+
+class CreateVoiceProfileServiceUnavailableProblem(
+    RootModel[IdempotencyUnavailableProblem | UpstreamUnavailableProblem]
+):
+    root: IdempotencyUnavailableProblem | UpstreamUnavailableProblem
 
 
 class CreateWebhookDestinationBadRequestProblem(
@@ -21853,6 +22038,7 @@ class CreateWhatsappSharedLineAssignmentConflictProblem(
         | ProjectClosingProblem
         | WhatsappModeDedicatedProblem
         | SharedLineCapExceededProblem
+        | SharedLineHandleLimitReachedProblem
         | AssignmentExistsProblem
         | IdempotencyRequestInProgressProblem
     ]
@@ -21862,6 +22048,7 @@ class CreateWhatsappSharedLineAssignmentConflictProblem(
         | ProjectClosingProblem
         | WhatsappModeDedicatedProblem
         | SharedLineCapExceededProblem
+        | SharedLineHandleLimitReachedProblem
         | AssignmentExistsProblem
         | IdempotencyRequestInProgressProblem
     )
@@ -23034,6 +23221,28 @@ class GetEventTypeSchemaBadRequestProblem(
     RootModel[WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem]
 ):
     root: WebhookApiVersionUnsupportedProblem | InvalidApiVersionProblem
+
+
+class GetImessageFallbackMessageForbiddenProblem(
+    RootModel[
+        ForbiddenProblem
+        | ImessageFallbackMessageNotAvailableProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+    ]
+):
+    root: (
+        ForbiddenProblem
+        | ImessageFallbackMessageNotAvailableProblem
+        | InsufficientScopeProblem
+        | OrganizationSsoRequiredProblem
+    )
+
+
+class GetImessageFallbackMessageInternalServerErrorProblem(
+    RootModel[InternalErrorProblem | InvalidAuthContextProblem]
+):
+    root: InternalErrorProblem | InvalidAuthContextProblem
 
 
 class GetImessageProfileSharingForbiddenProblem(
@@ -24693,13 +24902,14 @@ class SendContentPart(
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendReactionContent
         | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
         | SendPollVoteContent
         | SendTypingContent
         | SendProfileContent
+        | SendNamedReactionContent
+        | SendImageReactionContent
     ]
 ):
     root: (
@@ -24709,13 +24919,14 @@ class SendContentPart(
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendReactionContent
         | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
         | SendPollVoteContent
         | SendTypingContent
         | SendProfileContent
+        | SendNamedReactionContent
+        | SendImageReactionContent
     )
 
 
@@ -24730,13 +24941,14 @@ class SendGroupContent(BaseModel):
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendReactionContent
         | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
         | SendPollVoteContent
         | SendTypingContent
         | SendProfileContent
+        | SendNamedReactionContent
+        | SendImageReactionContent
     ]
     type: Literal["group"]
 
@@ -24786,7 +24998,6 @@ class SmsGroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -24796,6 +25007,8 @@ class SmsGroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -24805,7 +25018,6 @@ class SmsGroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -24815,6 +25027,8 @@ class SmsGroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -24932,6 +25146,53 @@ class TenDlcBrandSummary(BaseModel):
         | str
     )
     updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+
+
+class UpdateAttachmentContent(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    attachmentId: str
+    metadata: UpdateAttachmentContentMetadata | MISSING = MISSING
+    type: Literal["attachment"]
+
+
+class UpdateContent(
+    RootModel[
+        UpdateTextContent
+        | UpdateAttachmentContent
+        | UpdateVoiceContent
+        | SendAppContent
+        | UpdatePollContent
+        | SendPollVoteContent
+    ]
+):
+    root: (
+        UpdateTextContent
+        | UpdateAttachmentContent
+        | UpdateVoiceContent
+        | SendAppContent
+        | UpdatePollContent
+        | SendPollVoteContent
+    )
+
+
+class UpdateMessageRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    content: (
+        UpdateTextContent
+        | UpdateAttachmentContent
+        | UpdateVoiceContent
+        | SendAppContent
+        | UpdatePollContent
+        | SendPollVoteContent
+        | MISSING
+    ) = MISSING
+    """
+    Updated content for an eligible outbound Message, or for a received collaborative Message (such as a poll) on platforms that support it. Required at runtime.
+    """
 
 
 class UpdateTenDlcBrandRequest(BaseModel):
@@ -25082,7 +25343,6 @@ class WhatsappBusinessGroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -25092,6 +25352,8 @@ class WhatsappBusinessGroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -25101,7 +25363,6 @@ class WhatsappBusinessGroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -25111,6 +25372,8 @@ class WhatsappBusinessGroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -25122,7 +25385,6 @@ class WhatsappGroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -25132,6 +25394,8 @@ class WhatsappGroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -25141,7 +25405,6 @@ class WhatsappGroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -25151,6 +25414,8 @@ class WhatsappGroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -25388,6 +25653,12 @@ class CreateTenDlcCampaignUnprocessableEntityProblem(
     root: ValidationFailedProblem | CampaignValidationFailedProblem | IdempotencyKeyReusedProblem
 
 
+class CreateVoiceProfileUnprocessableEntityProblem(
+    RootModel[ValidationFailedProblem | IdempotencyKeyReusedProblem]
+):
+    root: ValidationFailedProblem | IdempotencyKeyReusedProblem
+
+
 class CreateWebhookDestinationRequest(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -25507,7 +25778,6 @@ class EmailGroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -25517,6 +25787,8 @@ class EmailGroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -25526,7 +25798,6 @@ class EmailGroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -25536,6 +25807,8 @@ class EmailGroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -25671,7 +25944,6 @@ class GroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -25681,6 +25953,8 @@ class GroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -25690,7 +25964,6 @@ class GroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -25700,6 +25973,8 @@ class GroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -25722,7 +25997,6 @@ class ImessageGroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
@@ -25731,6 +26005,8 @@ class ImessageGroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -25740,7 +26016,6 @@ class ImessageGroupContentPart(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
@@ -25749,6 +26024,8 @@ class ImessageGroupContentPart(
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -26078,7 +26355,6 @@ class SendContent(
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendReactionContent
         | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
@@ -26086,6 +26362,8 @@ class SendContent(
         | SendTypingContent
         | SendProfileContent
         | SendGroupContent
+        | SendNamedReactionContent
+        | SendImageReactionContent
     ]
 ):
     root: (
@@ -26095,7 +26373,6 @@ class SendContent(
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendReactionContent
         | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
@@ -26103,6 +26380,8 @@ class SendContent(
         | SendTypingContent
         | SendProfileContent
         | SendGroupContent
+        | SendNamedReactionContent
+        | SendImageReactionContent
     )
 
 
@@ -26117,7 +26396,6 @@ class SendMessageRequest(BaseModel):
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendReactionContent
         | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
@@ -26125,6 +26403,8 @@ class SendMessageRequest(BaseModel):
         | SendTypingContent
         | SendProfileContent
         | SendGroupContent
+        | SendNamedReactionContent
+        | SendImageReactionContent
     )
     """
     What to send. The Space's platform determines which types and combinations it accepts.
@@ -26191,7 +26471,6 @@ class SmsGroupContent(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26201,6 +26480,8 @@ class SmsGroupContent(BaseModel):
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
     type: Literal["group"]
 
@@ -26499,7 +26780,6 @@ class WhatsappBusinessGroupContent(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26509,6 +26789,8 @@ class WhatsappBusinessGroupContent(BaseModel):
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
     type: Literal["group"]
 
@@ -26525,7 +26807,6 @@ class WhatsappGroupContent(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26535,6 +26816,8 @@ class WhatsappGroupContent(BaseModel):
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
     type: Literal["group"]
 
@@ -26689,7 +26972,6 @@ class EmailGroupContent(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26699,6 +26981,8 @@ class EmailGroupContent(BaseModel):
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
     type: Literal["group"]
 
@@ -26723,7 +27007,6 @@ class GroupContent(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26733,6 +27016,8 @@ class GroupContent(BaseModel):
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
     type: Literal["group"]
 
@@ -26749,7 +27034,6 @@ class ImessageGroupContent(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
@@ -26758,6 +27042,8 @@ class ImessageGroupContent(BaseModel):
         | PollVoteContent
         | TypingContent
         | ProfileContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
     type: Literal["group"]
 
@@ -26829,7 +27115,6 @@ class SmsMessageContent(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26841,6 +27126,8 @@ class SmsMessageContent(
         | ProfileContent
         | SmsGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -26850,7 +27137,6 @@ class SmsMessageContent(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26862,6 +27148,8 @@ class SmsMessageContent(
         | ProfileContent
         | SmsGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -26911,7 +27199,6 @@ class WhatsappBusinessMessageContent(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26923,6 +27210,8 @@ class WhatsappBusinessMessageContent(
         | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -26932,7 +27221,6 @@ class WhatsappBusinessMessageContent(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26944,6 +27232,8 @@ class WhatsappBusinessMessageContent(
         | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -26955,7 +27245,6 @@ class WhatsappMessageContent(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26967,6 +27256,8 @@ class WhatsappMessageContent(
         | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -26976,7 +27267,6 @@ class WhatsappMessageContent(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -26988,6 +27278,8 @@ class WhatsappMessageContent(
         | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -27009,7 +27301,6 @@ class AcceptedSmsMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27021,6 +27312,8 @@ class AcceptedSmsMessage(BaseModel):
         | ProfileContent
         | SmsGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27103,7 +27396,6 @@ class AcceptedWhatsappBusinessMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27115,6 +27407,8 @@ class AcceptedWhatsappBusinessMessage(BaseModel):
         | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27155,7 +27449,6 @@ class AcceptedWhatsappMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27167,6 +27460,8 @@ class AcceptedWhatsappMessage(BaseModel):
         | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27197,7 +27492,6 @@ class Content(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27209,6 +27503,8 @@ class Content(
         | ProfileContent
         | GroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -27218,7 +27514,6 @@ class Content(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27230,6 +27525,8 @@ class Content(
         | ProfileContent
         | GroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -27245,7 +27542,6 @@ class DeliveredSmsMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27257,6 +27553,8 @@ class DeliveredSmsMessage(BaseModel):
         | ProfileContent
         | SmsGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27327,7 +27625,6 @@ class DeliveredUnknownMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27339,6 +27636,8 @@ class DeliveredUnknownMessage(BaseModel):
         | ProfileContent
         | GroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27373,7 +27672,6 @@ class DeliveredWhatsappBusinessMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27385,6 +27683,8 @@ class DeliveredWhatsappBusinessMessage(BaseModel):
         | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27419,7 +27719,6 @@ class DeliveredWhatsappMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27431,6 +27730,8 @@ class DeliveredWhatsappMessage(BaseModel):
         | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27465,7 +27766,6 @@ class DispatchedSmsMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27477,6 +27777,8 @@ class DispatchedSmsMessage(BaseModel):
         | ProfileContent
         | SmsGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27547,7 +27849,6 @@ class DispatchedUnknownMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27559,6 +27860,8 @@ class DispatchedUnknownMessage(BaseModel):
         | ProfileContent
         | GroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27593,7 +27896,6 @@ class DispatchedWhatsappBusinessMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27605,6 +27907,8 @@ class DispatchedWhatsappBusinessMessage(BaseModel):
         | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27639,7 +27943,6 @@ class DispatchedWhatsappMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27651,6 +27954,8 @@ class DispatchedWhatsappMessage(BaseModel):
         | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27681,7 +27986,6 @@ class EmailMessageContent(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27693,6 +27997,8 @@ class EmailMessageContent(
         | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -27702,7 +28008,6 @@ class EmailMessageContent(
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27714,6 +28019,8 @@ class EmailMessageContent(
         | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -27729,7 +28036,6 @@ class FailedEmailMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27741,6 +28047,8 @@ class FailedEmailMessage(BaseModel):
         | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27795,7 +28103,6 @@ class FailedSmsMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27807,6 +28114,8 @@ class FailedSmsMessage(BaseModel):
         | ProfileContent
         | SmsGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27917,7 +28226,6 @@ class FailedUnknownMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27929,6 +28237,8 @@ class FailedUnknownMessage(BaseModel):
         | ProfileContent
         | GroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -27983,7 +28293,6 @@ class FailedWhatsappBusinessMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -27995,6 +28304,8 @@ class FailedWhatsappBusinessMessage(BaseModel):
         | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28049,7 +28360,6 @@ class FailedWhatsappMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -28061,6 +28371,8 @@ class FailedWhatsappMessage(BaseModel):
         | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28111,7 +28423,6 @@ class ImessageMessageContent(
         | ImessageStickerContent
         | ImessageAppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
@@ -28121,6 +28432,8 @@ class ImessageMessageContent(
         | TypingContent
         | ProfileContent
         | ImessageGroupContent
+        | NamedReactionContent
+        | ImageReactionContent
     ]
 ):
     root: (
@@ -28130,7 +28443,6 @@ class ImessageMessageContent(
         | ImessageStickerContent
         | ImessageAppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
@@ -28140,6 +28452,8 @@ class ImessageMessageContent(
         | TypingContent
         | ProfileContent
         | ImessageGroupContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
 
 
@@ -28155,7 +28469,6 @@ class ReceivedEmailMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -28167,6 +28480,8 @@ class ReceivedEmailMessage(BaseModel):
         | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28201,7 +28516,6 @@ class ReceivedImessageMessage(BaseModel):
         | ImessageStickerContent
         | ImessageAppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
@@ -28211,6 +28525,8 @@ class ReceivedImessageMessage(BaseModel):
         | TypingContent
         | ProfileContent
         | ImessageGroupContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28245,7 +28561,6 @@ class ReceivedSmsMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -28257,6 +28572,8 @@ class ReceivedSmsMessage(BaseModel):
         | ProfileContent
         | SmsGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28327,7 +28644,6 @@ class ReceivedUnknownMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -28339,6 +28655,8 @@ class ReceivedUnknownMessage(BaseModel):
         | ProfileContent
         | GroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28373,7 +28691,6 @@ class ReceivedWhatsappBusinessMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -28385,6 +28702,8 @@ class ReceivedWhatsappBusinessMessage(BaseModel):
         | ProfileContent
         | WhatsappBusinessGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28419,7 +28738,6 @@ class ReceivedWhatsappMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -28431,6 +28749,8 @@ class ReceivedWhatsappMessage(BaseModel):
         | ProfileContent
         | WhatsappGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28543,7 +28863,6 @@ class AcceptedEmailMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -28555,6 +28874,8 @@ class AcceptedEmailMessage(BaseModel):
         | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28595,7 +28916,6 @@ class AcceptedImessageMessage(BaseModel):
         | ImessageStickerContent
         | ImessageAppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
@@ -28605,6 +28925,8 @@ class AcceptedImessageMessage(BaseModel):
         | TypingContent
         | ProfileContent
         | ImessageGroupContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28645,7 +28967,6 @@ class AcceptedUnknownMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -28657,6 +28978,8 @@ class AcceptedUnknownMessage(BaseModel):
         | ProfileContent
         | GroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28691,7 +29014,6 @@ class DeliveredEmailMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -28703,6 +29025,8 @@ class DeliveredEmailMessage(BaseModel):
         | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28737,7 +29061,6 @@ class DeliveredImessageMessage(BaseModel):
         | ImessageStickerContent
         | ImessageAppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
@@ -28747,6 +29070,8 @@ class DeliveredImessageMessage(BaseModel):
         | TypingContent
         | ProfileContent
         | ImessageGroupContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28781,7 +29106,6 @@ class DispatchedEmailMessage(BaseModel):
         | StickerContent
         | AppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | MessageDeleteContent
         | SpaceTypingUpdateContent
@@ -28793,6 +29117,8 @@ class DispatchedEmailMessage(BaseModel):
         | ProfileContent
         | EmailGroupContent
         | MessageUpdateContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28827,7 +29153,6 @@ class DispatchedImessageMessage(BaseModel):
         | ImessageStickerContent
         | ImessageAppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
@@ -28837,6 +29162,8 @@ class DispatchedImessageMessage(BaseModel):
         | TypingContent
         | ProfileContent
         | ImessageGroupContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """
@@ -28889,7 +29216,6 @@ class FailedImessageMessage(BaseModel):
         | ImessageStickerContent
         | ImessageAppContent
         | LocationRequestContent
-        | ReactionContent
         | MessageReadContent
         | SpaceTypingUpdateContent
         | SpaceBackgroundUpdateContent
@@ -28899,6 +29225,8 @@ class FailedImessageMessage(BaseModel):
         | TypingContent
         | ProfileContent
         | ImessageGroupContent
+        | NamedReactionContent
+        | ImageReactionContent
     )
     createdAt: str
     """

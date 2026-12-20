@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.16.0 (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* GET /v1/organizations/{organizationId}/projects: 2026-07-01 (preview): removed the required property `projects/items/deletedAt` from the response with the `200` status; POST /v1/organizations/{organizationId}/projects: 2026-07-01 (preview): removed the required property `deletedAt` from the response with the `201` status; POST /v1/organizations/{organizationId}/projects: 2026-07-01 (preview): removed the required property `deletedAt` from the response with the `202` status; DELETE /v1/projects/{projectId}: 2026-07-01 (preview): removed the success response with the status `200`; GET /v1/projects/{projectId}: 2026-07-01 (preview): removed the required property `deletedAt` from the response with the `200` status; and 314 more incompatible 2026-07-01 (preview) changes
+* **sdk:** 2026-07-01 (preview): Reaction content in the webhook and WebSocket event models is a union of a named reaction (`kind` `emoji` or `native`, with `reaction`) and an image reaction (`kind: "image"`, with `attachmentId` and no `reaction`), so check which one you received before reading `reaction`. The event model `ReactionKind` is removed. Python: `ReactionContent` is a root model over `ReactionContent1` (named) and `ReactionContent2` (image). Rust: `ReactionContent` is an enum of `ReactionContentVariant0` (named) and `ReactionContentVariant1` (image), and the named reaction's kind is `ReactionContentVariant0kind`. Go: `ReactionContent` is a union; read `Discriminator("kind")` and decode with `photonapi.UnionAs`.
+* DELETE /v1/projects/{projectId}: 2026-07-01 (preview): removed the success response with the status `204`
+* GET /v1/organizations/{organizationId}/projects: 2026-07-01 (preview): removed the required property `projects/items/deletedAt` from the response with the `200` status; POST /v1/organizations/{organizationId}/projects: 2026-07-01 (preview): removed the required property `deletedAt` from the response with the `201` status; POST /v1/organizations/{organizationId}/projects: 2026-07-01 (preview): removed the required property `deletedAt` from the response with the `202` status; DELETE /v1/projects/{projectId}: 2026-07-01 (preview): removed the success response with the status `200`; GET /v1/projects/{projectId}: 2026-07-01 (preview): removed the required property `deletedAt` from the response with the `200` status; PATCH /v1/projects/{projectId}: 2026-07-01 (preview): removed the required property `deletedAt` from the response with the `200` status
+
+### Features
+
+* **sdk:** add image reactions to the webhook and WebSocket event models
+* update the public API from production
+* update the public API from production
+* update the public API from production
+
+
+### Bug Fixes
+
+* **python:** keep recursive input aliases lint-clean
+* **python:** name self-referencing aliases in operation input types
+* **sdk:** generate Python unions that repeat their members' tag under contract names
+* **sdk:** read open event unions from the contract's declaration in event codegen
+* update the public API from production
+* update the public API from production
+* update the public API from production
+* update the public API from production
+
 ## 0.15.0 (2026-12-17)
 
 

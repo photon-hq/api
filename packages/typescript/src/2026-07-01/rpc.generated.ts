@@ -624,6 +624,7 @@ export const operationMediaTypes: OperationMedia = {
   },
   "createVoiceProfile": {
     "request": "application/json",
+    "idempotent": true,
     "responses": [
       "application/json"
     ],
@@ -730,15 +731,12 @@ export const operationMediaTypes: OperationMedia = {
     }
   },
   "deleteProject": {
-    "responses": [
-      "application/json"
-    ],
+    "responses": [],
     "accept": [
-      "application/json",
       "application/problem+json"
     ],
     "responseKinds": {
-      "200": "json"
+      "204": "empty"
     }
   },
   "deleteServiceIdentityCredential": {
@@ -1054,6 +1052,18 @@ export const operationMediaTypes: OperationMedia = {
     ],
     "accept": [
       "application/schema+json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
+    }
+  },
+  "getImessageFallbackMessage": {
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
       "application/problem+json"
     ],
     "responseKinds": {
@@ -2671,6 +2681,19 @@ export const operationMediaTypes: OperationMedia = {
     ],
     "responseKinds": {
       "202": "json"
+    }
+  },
+  "setImessageFallbackMessage": {
+    "request": "application/json",
+    "responses": [
+      "application/json"
+    ],
+    "accept": [
+      "application/json",
+      "application/problem+json"
+    ],
+    "responseKinds": {
+      "200": "json"
     }
   },
   "setImessageProfileSharing": {
@@ -4708,7 +4731,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Create Voice profile
              *
-             * Creates a direction-neutral additional Voice profile. The project default must already exist. Requires platforms:write bound to the path project.
+             * Creates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project.
              */
             createVoiceProfile: (input: Schemas.CreateVoiceProfileInput, options?: RequestOptions) => invokers.data<Schemas.CreateVoiceProfileInput, Schemas.CreateVoiceProfileOutput>(
                 "createVoiceProfile",
@@ -4882,6 +4905,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
                 "getProjectImessagePlatform",
                 Sdk.getProjectImessagePlatform,
                 Schemas.GetProjectImessagePlatformOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get iMessage fallback message
+             *
+             * Reads the project's fallback message: what its dedicated lines reply to people who text them by SMS while the number cannot use iMessage, such as during a number migration, and whether they do. Whatever the setting, a line replies only while its `detail.imessageHealth.imessageOnPhoneNumber.status` is `unavailable`. Shared lines have none. Off with no message until set. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:read bound to the path project.
+             */
+            getImessageFallbackMessage: (input: Schemas.GetImessageFallbackMessageInput, options?: RequestOptions) => invokers.data<Schemas.GetImessageFallbackMessageInput, Schemas.GetImessageFallbackMessageOutput>(
+                "getImessageFallbackMessage",
+                Sdk.getImessageFallbackMessage,
+                Schemas.GetImessageFallbackMessageOutputSchemas,
                 input,
                 options,
             ),
@@ -5246,6 +5281,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
                 options,
             ),
             /**
+             * Set iMessage fallback message
+             *
+             * Replaces the project's fallback message, which every dedicated line of the project uses. Turning it on needs a message; turning it off keeps the message you send, and `null` removes it. Each line picks up its setting on its own schedule, so a change takes effect within minutes rather than at once. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:write bound to the path project.
+             */
+            setImessageFallbackMessage: (input: Schemas.SetImessageFallbackMessageInput, options?: RequestOptions) => invokers.data<Schemas.SetImessageFallbackMessageInput, Schemas.SetImessageFallbackMessageOutput>(
+                "setImessageFallbackMessage",
+                Sdk.setImessageFallbackMessage,
+                Schemas.SetImessageFallbackMessageOutputSchemas,
+                input,
+                options,
+            ),
+            /**
              * Set iMessage profile sharing
              *
              * Turns automatic sharing of the iMessage contact profile on or off for the project's dedicated lines. Lines in none mode and shared lines never share. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The setting does not change any line's resourceVersion. Requires platforms:write bound to the path project.
@@ -5441,7 +5488,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Delete project
          *
-         * Starts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation.
+         * Deletes the identified project using a credential authorized for project management, and returns no body. The project is unavailable as soon as this succeeds, and deleting it again also succeeds. Cleanup of what the project used continues afterwards; use getProjectClosureStatus with the organization and project identifiers to read its progress. A project API key is not an accepted credential for this operation.
          */
         delete: (input: Schemas.DeleteProjectInput, options?: RequestOptions) => invokers.data<Schemas.DeleteProjectInput, Schemas.DeleteProjectOutput>(
             "deleteProject",
@@ -7692,7 +7739,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
             /**
              * Create Voice profile
              *
-             * Creates a direction-neutral additional Voice profile. The project default must already exist. Requires platforms:write bound to the path project.
+             * Creates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project.
              */
             createVoiceProfile: (input: Schemas.CreateVoiceProfileInput, options?: RequestOptions) => invokers.raw<Schemas.CreateVoiceProfileInput, Schemas.CreateVoiceProfileOutput>(
                 "createVoiceProfile",
@@ -7866,6 +7913,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
                 "getProjectImessagePlatform",
                 Sdk.getProjectImessagePlatform,
                 Schemas.GetProjectImessagePlatformOutputSchemas,
+                input,
+                options,
+            ),
+            /**
+             * Get iMessage fallback message
+             *
+             * Reads the project's fallback message: what its dedicated lines reply to people who text them by SMS while the number cannot use iMessage, such as during a number migration, and whether they do. Whatever the setting, a line replies only while its `detail.imessageHealth.imessageOnPhoneNumber.status` is `unavailable`. Shared lines have none. Off with no message until set. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:read bound to the path project.
+             */
+            getImessageFallbackMessage: (input: Schemas.GetImessageFallbackMessageInput, options?: RequestOptions) => invokers.raw<Schemas.GetImessageFallbackMessageInput, Schemas.GetImessageFallbackMessageOutput>(
+                "getImessageFallbackMessage",
+                Sdk.getImessageFallbackMessage,
+                Schemas.GetImessageFallbackMessageOutputSchemas,
                 input,
                 options,
             ),
@@ -8230,6 +8289,18 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
                 options,
             ),
             /**
+             * Set iMessage fallback message
+             *
+             * Replaces the project's fallback message, which every dedicated line of the project uses. Turning it on needs a message; turning it off keeps the message you send, and `null` removes it. Each line picks up its setting on its own schedule, so a change takes effect within minutes rather than at once. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:write bound to the path project.
+             */
+            setImessageFallbackMessage: (input: Schemas.SetImessageFallbackMessageInput, options?: RequestOptions) => invokers.raw<Schemas.SetImessageFallbackMessageInput, Schemas.SetImessageFallbackMessageOutput>(
+                "setImessageFallbackMessage",
+                Sdk.setImessageFallbackMessage,
+                Schemas.SetImessageFallbackMessageOutputSchemas,
+                input,
+                options,
+            ),
+            /**
              * Set iMessage profile sharing
              *
              * Turns automatic sharing of the iMessage contact profile on or off for the project's dedicated lines. Lines in none mode and shared lines never share. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The setting does not change any line's resourceVersion. Requires platforms:write bound to the path project.
@@ -8425,7 +8496,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Delete project
          *
-         * Starts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation.
+         * Deletes the identified project using a credential authorized for project management, and returns no body. The project is unavailable as soon as this succeeds, and deleting it again also succeeds. Cleanup of what the project used continues afterwards; use getProjectClosureStatus with the organization and project identifiers to read its progress. A project API key is not an accepted credential for this operation.
          */
         delete: (input: Schemas.DeleteProjectInput, options?: RequestOptions) => invokers.raw<Schemas.DeleteProjectInput, Schemas.DeleteProjectOutput>(
             "deleteProject",

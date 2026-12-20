@@ -261,6 +261,9 @@ from .generated.inputs import (
     GetEventTypeSchemaInputTypedDict as GetEventTypeSchemaInputTypedDict,
 )
 from .generated.inputs import (
+    GetImessageFallbackMessageInputTypedDict as GetImessageFallbackMessageInputTypedDict,
+)
+from .generated.inputs import (
     GetImessageProfileSharingInputTypedDict as GetImessageProfileSharingInputTypedDict,
 )
 from .generated.inputs import (
@@ -655,6 +658,9 @@ from .generated.inputs import (
 )
 from .generated.inputs import (
     SendMessageInputTypedDict as SendMessageInputTypedDict,
+)
+from .generated.inputs import (
+    SetImessageFallbackMessageInputTypedDict as SetImessageFallbackMessageInputTypedDict,
 )
 from .generated.inputs import (
     SetImessageProfileSharingInputTypedDict as SetImessageProfileSharingInputTypedDict,
@@ -1608,11 +1614,18 @@ class CreateVoiceProfilePath(BaseModel):
     project_id: str = Field(alias="projectId")
 
 
+class CreateVoiceProfileHeader(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    idempotency_key: str | MISSING = Field(default=MISSING, alias="Idempotency-Key")
+
+
 class CreateVoiceProfileInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     body: models.CreateVoiceProfileRequest
     path: CreateVoiceProfilePath
+    headers: CreateVoiceProfileHeader | None = None
 
 
 class CreateWebhookDestinationPath(BaseModel):
@@ -2108,6 +2121,18 @@ class GetEventTypeSchemaInput(BaseModel):
 
     path: GetEventTypeSchemaPath
     query: GetEventTypeSchemaQuery
+
+
+class GetImessageFallbackMessagePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+
+
+class GetImessageFallbackMessageInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    path: GetImessageFallbackMessagePath
 
 
 class GetImessageProfileSharingPath(BaseModel):
@@ -4272,6 +4297,19 @@ class SendMessageInput(BaseModel):
     headers: SendMessageHeader | None = None
 
 
+class SetImessageFallbackMessagePath(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    project_id: str = Field(alias="projectId")
+
+
+class SetImessageFallbackMessageInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    body: models.SetImessageFallbackMessageRequest
+    path: SetImessageFallbackMessagePath
+
+
 class SetImessageProfileSharingPath(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -5544,6 +5582,7 @@ _OP_CREATE_VOICE_PROFILE = OperationSpec(
     path="/v1/projects/{projectId}/platforms/voice/profiles",
     safe=False,
     idempotency_key_required=False,
+    idempotent=True,
     request_media_type="application/json",
     accept_media_types=(
         "application/json",
@@ -5678,12 +5717,9 @@ _OP_DELETE_PROJECT = OperationSpec(
     path="/v1/projects/{projectId}",
     safe=False,
     idempotency_key_required=False,
-    accept_media_types=(
-        "application/json",
-        "application/problem+json",
-    ),
+    accept_media_types=("application/problem+json",),
     success_responses={
-        "200": TypeAdapter(models.Project),
+        "204": None,
     },
 )
 
@@ -6084,6 +6120,21 @@ _OP_GET_EVENT_TYPE_SCHEMA = OperationSpec(
     ),
     success_responses={
         "200": TypeAdapter(models.WebhookEventDefinition),
+    },
+)
+
+_OP_GET_IMESSAGE_FALLBACK_MESSAGE = OperationSpec(
+    operation_id="getImessageFallbackMessage",
+    method="GET",
+    path="/v1/projects/{projectId}/platforms/imessage/fallback-message",
+    safe=True,
+    idempotency_key_required=False,
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ImessageFallbackMessage),
     },
 )
 
@@ -8096,6 +8147,22 @@ _OP_SEND_MESSAGE = OperationSpec(
     },
 )
 
+_OP_SET_IMESSAGE_FALLBACK_MESSAGE = OperationSpec(
+    operation_id="setImessageFallbackMessage",
+    method="PUT",
+    path="/v1/projects/{projectId}/platforms/imessage/fallback-message",
+    safe=False,
+    idempotency_key_required=False,
+    request_media_type="application/json",
+    accept_media_types=(
+        "application/json",
+        "application/problem+json",
+    ),
+    success_responses={
+        "200": TypeAdapter(models.ImessageFallbackMessage),
+    },
+)
+
 _OP_SET_IMESSAGE_PROFILE_SHARING = OperationSpec(
     operation_id="setImessageProfileSharing",
     method="PUT",
@@ -9727,7 +9794,7 @@ class SyncRawProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.VoiceProfile]:
-        "Create Voice profile\n\nCreates a direction-neutral additional Voice profile. The project default must already exist. Requires platforms:write bound to the path project."
+        "Create Voice profile\n\nCreates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project."
         input = operation_input(CreateVoiceProfileInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_CREATE_VOICE_PROFILE, payload, options)
@@ -9887,6 +9954,17 @@ class SyncRawProjectsPlatformsResource:
         input = operation_input(GetProjectImessagePlatformInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_PROJECT_IMESSAGE_PLATFORM, payload, options)
+
+    def get_imessage_fallback_message(
+        self,
+        input: GetImessageFallbackMessageInput | GetImessageFallbackMessageInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.ImessageFallbackMessage]:
+        "Get iMessage fallback message\n\nReads the project's fallback message: what its dedicated lines reply to people who text them by SMS while the number cannot use iMessage, such as during a number migration, and whether they do. Whatever the setting, a line replies only while its `detail.imessageHealth.imessageOnPhoneNumber.status` is `unavailable`. Shared lines have none. Off with no message until set. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:read bound to the path project."
+        input = operation_input(GetImessageFallbackMessageInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_GET_IMESSAGE_FALLBACK_MESSAGE, payload, options)
 
     def get_imessage_profile_sharing(
         self,
@@ -10230,6 +10308,17 @@ class SyncRawProjectsPlatformsResource:
         return self._transport.request(
             _OP_ROTATE_VOICE_PROFILE_OUTBOUND_CREDENTIAL, payload, options
         )
+
+    def set_imessage_fallback_message(
+        self,
+        input: SetImessageFallbackMessageInput | SetImessageFallbackMessageInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.ImessageFallbackMessage]:
+        "Set iMessage fallback message\n\nReplaces the project's fallback message, which every dedicated line of the project uses. Turning it on needs a message; turning it off keeps the message you send, and `null` removes it. Each line picks up its setting on its own schedule, so a change takes effect within minutes rather than at once. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:write bound to the path project."
+        input = operation_input(SetImessageFallbackMessageInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return self._transport.request(_OP_SET_IMESSAGE_FALLBACK_MESSAGE, payload, options)
 
     def set_imessage_profile_sharing(
         self,
@@ -10579,8 +10668,8 @@ class SyncRawProjectsResource:
         input: DeleteProjectInput | DeleteProjectInputTypedDict,
         *,
         options: RequestOptions | None = None,
-    ) -> RawResponse[models.Project]:
-        "Delete project\n\nStarts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation."
+    ) -> RawResponse[None]:
+        "Delete project\n\nDeletes the identified project using a credential authorized for project management, and returns no body. The project is unavailable as soon as this succeeds, and deleting it again also succeeds. Cleanup of what the project used continues afterwards; use getProjectClosureStatus with the organization and project identifiers to read its progress. A project API key is not an accepted credential for this operation."
         input = operation_input(DeleteProjectInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_DELETE_PROJECT, payload, options)
@@ -12395,7 +12484,7 @@ class SyncProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.VoiceProfile:
-        "Create Voice profile\n\nCreates a direction-neutral additional Voice profile. The project default must already exist. Requires platforms:write bound to the path project."
+        "Create Voice profile\n\nCreates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project."
         return (self._raw_resource.create_voice_profile(input, options=options)).data
 
     def create_whatsapp_shared_line_assignment(
@@ -12529,6 +12618,15 @@ class SyncProjectsPlatformsResource:
     ) -> models.ProjectPlatformSettings:
         "Get project iMessage platform\n\nReports whether the project is on shared or dedicated iMessage lines, derived from its billing entitlements. Shared mode carries the seat cap. Both say whether a dedicated line requested now would be assigned without waiting. Requires the platforms:read permission bound to the project resource in the path."
         return (self._raw_resource.get_imessage(input, options=options)).data
+
+    def get_imessage_fallback_message(
+        self,
+        input: GetImessageFallbackMessageInput | GetImessageFallbackMessageInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.ImessageFallbackMessage:
+        "Get iMessage fallback message\n\nReads the project's fallback message: what its dedicated lines reply to people who text them by SMS while the number cannot use iMessage, such as during a number migration, and whether they do. Whatever the setting, a line replies only while its `detail.imessageHealth.imessageOnPhoneNumber.status` is `unavailable`. Shared lines have none. Off with no message until set. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:read bound to the path project."
+        return (self._raw_resource.get_imessage_fallback_message(input, options=options)).data
 
     def get_imessage_profile_sharing(
         self,
@@ -12814,6 +12912,15 @@ class SyncProjectsPlatformsResource:
         return (
             self._raw_resource.rotate_voice_profile_outbound_credential(input, options=options)
         ).data
+
+    def set_imessage_fallback_message(
+        self,
+        input: SetImessageFallbackMessageInput | SetImessageFallbackMessageInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.ImessageFallbackMessage:
+        "Set iMessage fallback message\n\nReplaces the project's fallback message, which every dedicated line of the project uses. Turning it on needs a message; turning it off keeps the message you send, and `null` removes it. Each line picks up its setting on its own schedule, so a change takes effect within minutes rather than at once. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:write bound to the path project."
+        return (self._raw_resource.set_imessage_fallback_message(input, options=options)).data
 
     def set_imessage_profile_sharing(
         self,
@@ -13105,8 +13212,8 @@ class SyncProjectsResource:
         input: DeleteProjectInput | DeleteProjectInputTypedDict,
         *,
         options: RequestOptions | None = None,
-    ) -> models.Project:
-        "Delete project\n\nStarts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation."
+    ) -> None:
+        "Delete project\n\nDeletes the identified project using a credential authorized for project management, and returns no body. The project is unavailable as soon as this succeeds, and deleting it again also succeeds. Cleanup of what the project used continues afterwards; use getProjectClosureStatus with the organization and project identifiers to read its progress. A project API key is not an accepted credential for this operation."
         return (self._raw_resource.delete(input, options=options)).data
 
     def delete_developer_otel_export_destination(
@@ -14980,7 +15087,7 @@ class AsyncRawProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.VoiceProfile]:
-        "Create Voice profile\n\nCreates a direction-neutral additional Voice profile. The project default must already exist. Requires platforms:write bound to the path project."
+        "Create Voice profile\n\nCreates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project."
         input = operation_input(CreateVoiceProfileInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_CREATE_VOICE_PROFILE, payload, options)
@@ -15144,6 +15251,17 @@ class AsyncRawProjectsPlatformsResource:
         input = operation_input(GetProjectImessagePlatformInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_PROJECT_IMESSAGE_PLATFORM, payload, options)
+
+    async def get_imessage_fallback_message(
+        self,
+        input: GetImessageFallbackMessageInput | GetImessageFallbackMessageInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.ImessageFallbackMessage]:
+        "Get iMessage fallback message\n\nReads the project's fallback message: what its dedicated lines reply to people who text them by SMS while the number cannot use iMessage, such as during a number migration, and whether they do. Whatever the setting, a line replies only while its `detail.imessageHealth.imessageOnPhoneNumber.status` is `unavailable`. Shared lines have none. Off with no message until set. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:read bound to the path project."
+        input = operation_input(GetImessageFallbackMessageInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_GET_IMESSAGE_FALLBACK_MESSAGE, payload, options)
 
     async def get_imessage_profile_sharing(
         self,
@@ -15500,6 +15618,17 @@ class AsyncRawProjectsPlatformsResource:
             _OP_ROTATE_VOICE_PROFILE_OUTBOUND_CREDENTIAL, payload, options
         )
 
+    async def set_imessage_fallback_message(
+        self,
+        input: SetImessageFallbackMessageInput | SetImessageFallbackMessageInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> RawResponse[models.ImessageFallbackMessage]:
+        "Set iMessage fallback message\n\nReplaces the project's fallback message, which every dedicated line of the project uses. Turning it on needs a message; turning it off keeps the message you send, and `null` removes it. Each line picks up its setting on its own schedule, so a change takes effect within minutes rather than at once. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:write bound to the path project."
+        input = operation_input(SetImessageFallbackMessageInput, input)
+        payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
+        return await self._transport.request(_OP_SET_IMESSAGE_FALLBACK_MESSAGE, payload, options)
+
     async def set_imessage_profile_sharing(
         self,
         input: SetImessageProfileSharingInput | SetImessageProfileSharingInputTypedDict,
@@ -15850,8 +15979,8 @@ class AsyncRawProjectsResource:
         input: DeleteProjectInput | DeleteProjectInputTypedDict,
         *,
         options: RequestOptions | None = None,
-    ) -> RawResponse[models.Project]:
-        "Delete project\n\nStarts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation."
+    ) -> RawResponse[None]:
+        "Delete project\n\nDeletes the identified project using a credential authorized for project management, and returns no body. The project is unavailable as soon as this succeeds, and deleting it again also succeeds. Cleanup of what the project used continues afterwards; use getProjectClosureStatus with the organization and project identifiers to read its progress. A project API key is not an accepted credential for this operation."
         input = operation_input(DeleteProjectInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_DELETE_PROJECT, payload, options)
@@ -17754,7 +17883,7 @@ class AsyncProjectsPlatformsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.VoiceProfile:
-        "Create Voice profile\n\nCreates a direction-neutral additional Voice profile. The project default must already exist. Requires platforms:write bound to the path project."
+        "Create Voice profile\n\nCreates a direction-neutral additional Voice profile. The project default must already exist. Idempotency-Key is optional and retained for 24 hours from completion: a retry with the same key and body returns the profile it created without creating another (404 VOICE_PROFILE_NOT_FOUND once that profile is deleted), and the same key with a different body answers 422 IDEMPOTENCY_KEY_REUSED. Requires platforms:write bound to the path project."
         return (await self._raw_resource.create_voice_profile(input, options=options)).data
 
     async def create_whatsapp_shared_line_assignment(
@@ -17888,6 +18017,15 @@ class AsyncProjectsPlatformsResource:
     ) -> models.ProjectPlatformSettings:
         "Get project iMessage platform\n\nReports whether the project is on shared or dedicated iMessage lines, derived from its billing entitlements. Shared mode carries the seat cap. Both say whether a dedicated line requested now would be assigned without waiting. Requires the platforms:read permission bound to the project resource in the path."
         return (await self._raw_resource.get_imessage(input, options=options)).data
+
+    async def get_imessage_fallback_message(
+        self,
+        input: GetImessageFallbackMessageInput | GetImessageFallbackMessageInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.ImessageFallbackMessage:
+        "Get iMessage fallback message\n\nReads the project's fallback message: what its dedicated lines reply to people who text them by SMS while the number cannot use iMessage, such as during a number migration, and whether they do. Whatever the setting, a line replies only while its `detail.imessageHealth.imessageOnPhoneNumber.status` is `unavailable`. Shared lines have none. Off with no message until set. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:read bound to the path project."
+        return (await self._raw_resource.get_imessage_fallback_message(input, options=options)).data
 
     async def get_imessage_profile_sharing(
         self,
@@ -18196,6 +18334,15 @@ class AsyncProjectsPlatformsResource:
             )
         ).data
 
+    async def set_imessage_fallback_message(
+        self,
+        input: SetImessageFallbackMessageInput | SetImessageFallbackMessageInputTypedDict,
+        *,
+        options: RequestOptions | None = None,
+    ) -> models.ImessageFallbackMessage:
+        "Set iMessage fallback message\n\nReplaces the project's fallback message, which every dedicated line of the project uses. Turning it on needs a message; turning it off keeps the message you send, and `null` removes it. Each line picks up its setting on its own schedule, so a change takes effect within minutes rather than at once. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:write bound to the path project."
+        return (await self._raw_resource.set_imessage_fallback_message(input, options=options)).data
+
     async def set_imessage_profile_sharing(
         self,
         input: SetImessageProfileSharingInput | SetImessageProfileSharingInputTypedDict,
@@ -18494,8 +18641,8 @@ class AsyncProjectsResource:
         input: DeleteProjectInput | DeleteProjectInputTypedDict,
         *,
         options: RequestOptions | None = None,
-    ) -> models.Project:
-        "Delete project\n\nStarts deletion of the identified project using a credential authorized for project management. Inspect the documented response and use getProjectClosureStatus with the organization and project identifiers to read closure progress. A project API key is not an accepted credential for this operation."
+    ) -> None:
+        "Delete project\n\nDeletes the identified project using a credential authorized for project management, and returns no body. The project is unavailable as soon as this succeeds, and deleting it again also succeeds. Cleanup of what the project used continues afterwards; use getProjectClosureStatus with the organization and project identifiers to read its progress. A project API key is not an accepted credential for this operation."
         return (await self._raw_resource.delete(input, options=options)).data
 
     async def delete_developer_otel_export_destination(

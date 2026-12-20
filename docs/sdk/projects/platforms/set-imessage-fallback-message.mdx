@@ -1,0 +1,174 @@
+---
+title: "Set iMessage fallback message"
+icon: pencil
+description: "Set iMessage fallback message: setImessageFallbackMessage in the TypeScript, Python, Rust and Go clients."
+---
+
+`PUT /v1/projects/{projectId}/platforms/imessage/fallback-message`
+
+Replaces the project's fallback message, which every dedicated line of the project uses. Turning it on needs a message; turning it off keeps the message you send, and `null` removes it. Each line picks up its setting on its own schedule, so a change takes effect within minutes rather than at once. Writing the current value changes nothing, so a repeated request needs no Idempotency-Key. The fallback message is offered only to organizations Photon has enabled for it; for any other organization this answers 403 IMESSAGE_FALLBACK_MESSAGE_NOT_AVAILABLE. Requires platforms:write bound to the path project.
+
+<Tabs>
+<Tab title="TypeScript">
+```typescript TypeScript
+photon.projects.platforms.setImessageFallbackMessage(input: SetImessageFallbackMessageInput, options?: RequestOptions): Promise<SetImessageFallbackMessageOutput>
+```
+</Tab>
+<Tab title="Python">
+```python Python
+photon.projects.platforms.set_imessage_fallback_message(input: SetImessageFallbackMessageInput | SetImessageFallbackMessageInputTypedDict, *, options: RequestOptions | None = None) -> models.ImessageFallbackMessage
+```
+</Tab>
+<Tab title="Rust">
+```rust Rust
+client.set_imessage_fallback_message(project_id: String, body: &types::SetImessageFallbackMessageRequest).await -> Result<ResponseValue<types::ImessageFallbackMessage>, Error<SetImessageFallbackMessageError>>
+```
+</Tab>
+<Tab title="Go">
+```go Go
+client.Projects.Platforms.SetImessageFallbackMessage(ctx context.Context, params *SetImessageFallbackMessageParams, opts ...RequestOption) (*ImessageFallbackMessage, error)
+```
+</Tab>
+</Tabs>
+
+<RequestExample>
+```typescript TypeScript
+import { Photon } from "@photon-ai/api/2026-07-01";
+
+const photon = new Photon({
+  headers: { Authorization: `Bearer ${process.env.PHOTON_API_TOKEN}` },
+});
+const result = await photon.projects.platforms.setImessageFallbackMessage({
+  path: {
+    projectId: "projectId",
+  },
+  body: {
+    enabled: true,
+    message: "message",
+  },
+});
+```
+
+```python Python
+import os
+
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import SetImessageFallbackMessageInput
+
+photon = Photon(headers={"Authorization": f"Bearer {os.environ['PHOTON_API_TOKEN']}"})
+result = photon.projects.platforms.set_imessage_fallback_message(
+    SetImessageFallbackMessageInput.model_validate({
+        "path": {
+            "projectId": "projectId",
+        },
+        "body": {
+            "enabled": True,
+            "message": "message",
+        },
+    })
+)
+```
+
+```rust Rust
+use photon_ai_api::{Credential, SecretString};
+use photon_ai_api::v2026_07_01::PhotonClientBuilder;
+
+let token = std::env::var("PHOTON_API_TOKEN")?;
+let client = PhotonClientBuilder::new()
+    .credential("accountServiceKey", Credential::Bearer(SecretString::from(token)))
+    .build()?;
+let result = client
+    .set_imessage_fallback_message(
+        "projectId".to_owned(),
+        &serde_json::from_value(serde_json::json!({
+            "enabled": true,
+            "message": "message",
+        }))?,
+    )
+    .await
+    .map_err(|error| format!("{error:?}"))?
+    .into_inner();
+```
+
+```go Go
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	photon "github.com/photon-hq/api/packages/go"
+	photonapi "github.com/photon-hq/api/packages/go/v20260701"
+)
+
+ctx := context.Background()
+client := photonapi.NewClient(photon.WithAPIKey(os.Getenv("PHOTON_API_TOKEN")))
+var body photonapi.SetImessageFallbackMessageRequest
+if err := json.Unmarshal([]byte(`{
+	"enabled": true,
+	"message": "message"
+}`), &body); err != nil {
+	return err
+}
+result, err := client.Projects.Platforms.SetImessageFallbackMessage(ctx, &photonapi.SetImessageFallbackMessageParams{
+	ProjectID: "projectId",
+	Body: body,
+})
+if err != nil {
+	return err
+}
+_ = result
+```
+
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "enabled": true,
+  "message": null,
+  "updatedAt": "2030-01-01T00:00:00.000Z"
+}
+```
+
+</ResponseExample>
+
+## Parameters
+
+<ParamField header="Photon-Version" type={"PhotonVersion"}>
+Selects the API contract date. Without it, the request is served as 2026-07-01.
+</ParamField>
+
+<ParamField path="projectId" type={"string"} required>
+The project's ID, `pho_prj_…`.
+</ParamField>
+
+
+## Body
+
+<ParamField body="enabled" type={"boolean"} required>
+Whether the project's dedicated lines reply to people who text them by SMS while the number cannot use iMessage.
+</ParamField>
+
+<ParamField body="message" type={"string | null"} required>
+What the lines reply over SMS, 1 to 320 characters after trimming. Kept while the reply is off, so send the current message to keep it; `null` removes it. Required to turn the reply on.
+</ParamField>
+
+
+## Returns
+
+**`200`** The project's fallback message. ImessageFallbackMessage
+
+Headers: `Photon-Version`. The raw response carries these headers; see [Raw responses](/api-client/raw-responses).
+
+<ResponseField name="enabled" type={"boolean"} required>
+Whether the project's dedicated lines reply to people who text them by SMS while the number cannot use iMessage. Off until set.
+</ResponseField>
+
+<ResponseField name="message" type={"string | null"} required>
+The reply text, or `null` when none is stored.
+</ResponseField>
+
+<ResponseField name="updatedAt" type={"string (date-time) | null"} required>
+When the setting last changed, or `null` if it never has.
+</ResponseField>
+

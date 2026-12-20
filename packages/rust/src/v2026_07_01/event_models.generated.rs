@@ -1896,36 +1896,162 @@ pub mod event_models {
         #[serde(flatten)]
         pub additional: BTreeMap<String, serde_json::Value>,
     }
-    #[derive(Debug, Clone, Serialize, Deserialize)]
-    pub struct ReactionContent {
-        #[serde(
-            rename = "action",
-            default,
-            skip_serializing_if = "Option::is_none",
-            deserialize_with = "deserialize_request_field",
-        )]
-        pub action: Option<serde_json::Value>,
-        #[serde(rename = "kind", default, skip_serializing_if = "Option::is_none")]
-        pub kind: Option<ReactionKind>,
-        #[serde(rename = "metadata", default, skip_serializing_if = "Option::is_none")]
-        pub metadata: Option<ContentMetadata>,
-        ///The emoji, or the platform's name for a native reaction.
-        #[serde(rename = "reaction")]
-        pub reaction: String,
-        #[serde(
-            rename = "type",
-            deserialize_with = "constant_de::<_, _, 130>",
-            serialize_with = "constant_ser::<_, _, 130>",
-        )]
-        pub r#type: String,
-        /// Members the schema does not declare, kept as received.
-        #[serde(flatten)]
-        pub additional: BTreeMap<String, serde_json::Value>,
+    #[derive(Debug, Clone)]
+    pub enum ReactionContent {
+        ReactionContentVariant0(Box<ReactionContentVariant0>),
+        ReactionContentVariant1(Box<ReactionContentVariant1>),
+    }
+    impl<'de> serde::Deserialize<'de> for ReactionContent {
+        fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            let value = serde_json::Value::deserialize(deserializer)?;
+            type Selected = Option<((usize, u32), ReactionContent)>;
+            let pass = |strict: bool, keyed: bool| -> (usize, Selected) {
+                let mut match_count = 0_usize;
+                let mut selected: Selected = None;
+                if let Some(inner) = (!keyed
+                    || value.get("type").and_then(serde_json::Value::as_str)
+                        == Some("reaction"))
+                    .then(|| (|| -> Option<Box<ReactionContentVariant0>> {
+                        let candidate = value.clone();
+                        if strict {
+                            super::support::strictly(|| serde_json::from_value::<
+                                    Box<ReactionContentVariant0>,
+                                >(candidate))
+                                .ok()
+                        } else {
+                            serde_json::from_value::<
+                                Box<ReactionContentVariant0>,
+                            >(candidate)
+                                .ok()
+                        }
+                    })())
+                    .flatten()
+                {
+                    match_count += 1;
+                    let retained = if strict {
+                        0
+                    } else {
+                        super::support::retained_members(&value, &inner)
+                    };
+                    let rank = (retained, 1045u32);
+                    let replace = match &selected {
+                        Some((selected_rank, _)) => rank > *selected_rank,
+                        None => true,
+                    };
+                    if replace {
+                        selected = Some((
+                            rank,
+                            ReactionContent::ReactionContentVariant0(inner),
+                        ));
+                    }
+                }
+                if let Some(inner) = (!keyed
+                    || value.get("kind").and_then(serde_json::Value::as_str)
+                        == Some("image")
+                        && value.get("type").and_then(serde_json::Value::as_str)
+                            == Some("reaction"))
+                    .then(|| (|| -> Option<Box<ReactionContentVariant1>> {
+                        let candidate = value.clone();
+                        if strict {
+                            super::support::strictly(|| serde_json::from_value::<
+                                    Box<ReactionContentVariant1>,
+                                >(candidate))
+                                .ok()
+                        } else {
+                            serde_json::from_value::<
+                                Box<ReactionContentVariant1>,
+                            >(candidate)
+                                .ok()
+                        }
+                    })())
+                    .flatten()
+                {
+                    match_count += 1;
+                    let retained = if strict {
+                        0
+                    } else {
+                        super::support::retained_members(&value, &inner)
+                    };
+                    let rank = (retained, 1065u32);
+                    let replace = match &selected {
+                        Some((selected_rank, _)) => rank > *selected_rank,
+                        None => true,
+                    };
+                    if replace {
+                        selected = Some((
+                            rank,
+                            ReactionContent::ReactionContentVariant1(inner),
+                        ));
+                    }
+                }
+                (match_count, selected)
+            };
+            let select = |keyed: bool| -> (usize, Selected) {
+                let (mut match_count, mut selected) = pass(true, keyed);
+                if match_count == 0 && !super::support::is_strict() {
+                    let (count, lenient) = pass(false, keyed);
+                    match_count = count.min(1);
+                    selected = lenient;
+                }
+                (match_count, selected)
+            };
+            let (mut match_count, mut selected) = (0_usize, None);
+            if value.get("type").and_then(serde_json::Value::as_str) == Some("reaction")
+                || value.get("kind").and_then(serde_json::Value::as_str) == Some("image")
+                    && value.get("type").and_then(serde_json::Value::as_str)
+                        == Some("reaction")
+            {
+                (match_count, selected) = select(true);
+            }
+            if match_count == 0 {
+                (match_count, selected) = select(false);
+            }
+            if match_count >= 1 {
+                selected
+                    .map(|(_, value)| value)
+                    .ok_or_else(|| serde::de::Error::custom(
+                        "data must match at least one typed variant of union ReactionContent",
+                    ))
+            } else {
+                Err(
+                    serde::de::Error::custom(
+                        "data must match at least one typed variant of union ReactionContent",
+                    ),
+                )
+            }
+        }
+    }
+    impl serde::Serialize for ReactionContent {
+        fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+        where
+            S: serde::Serializer,
+        {
+            let value = match self {
+                ReactionContent::ReactionContentVariant0(inner) => {
+                    serde_json::to_value(inner).map_err(serde::ser::Error::custom)?
+                }
+                ReactionContent::ReactionContentVariant1(inner) => {
+                    serde_json::to_value(inner).map_err(serde::ser::Error::custom)?
+                }
+            };
+            if <Self as serde::Deserialize>::deserialize(value.clone()).is_ok() {
+                value.serialize(serializer)
+            } else {
+                Err(
+                    serde::ser::Error::custom(
+                        "serialized value must match at least one typed variant of union ReactionContent",
+                    ),
+                )
+            }
+        }
     }
     ///emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
     #[derive(Debug, Clone, PartialEq, Eq)]
     #[non_exhaustive]
-    pub enum ReactionKind {
+    pub enum ReactionContentVariant0kind {
         ///`emoji`
         Emoji,
         ///`native`
@@ -1933,7 +2059,7 @@ pub mod event_models {
         /// A value this version of the client does not know, kept as received.
         Unknown(String),
     }
-    impl ReactionKind {
+    impl ReactionContentVariant0kind {
         /// The value as it appears on the wire.
         pub fn as_str(&self) -> &str {
             match self {
@@ -1943,12 +2069,12 @@ pub mod event_models {
             }
         }
     }
-    impl std::fmt::Display for ReactionKind {
+    impl std::fmt::Display for ReactionContentVariant0kind {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             f.write_str(self.as_str())
         }
     }
-    impl serde::Serialize for ReactionKind {
+    impl serde::Serialize for ReactionContentVariant0kind {
         fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
         where
             S: serde::Serializer,
@@ -1956,7 +2082,7 @@ pub mod event_models {
             serializer.serialize_str(self.as_str())
         }
     }
-    impl<'de> serde::Deserialize<'de> for ReactionKind {
+    impl<'de> serde::Deserialize<'de> for ReactionContentVariant0kind {
         fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
         where
             D: serde::Deserializer<'de>,
@@ -1976,6 +2102,63 @@ pub mod event_models {
                 _ => Ok(Self::Unknown(value)),
             }
         }
+    }
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct ReactionContentVariant0 {
+        #[serde(
+            rename = "action",
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "deserialize_request_field",
+        )]
+        pub action: Option<serde_json::Value>,
+        #[serde(rename = "kind", default, skip_serializing_if = "Option::is_none")]
+        pub kind: Option<ReactionContentVariant0kind>,
+        #[serde(rename = "metadata", default, skip_serializing_if = "Option::is_none")]
+        pub metadata: Option<ContentMetadata>,
+        ///The emoji, or the platform's name for a native reaction.
+        #[serde(rename = "reaction")]
+        pub reaction: String,
+        #[serde(
+            rename = "type",
+            deserialize_with = "constant_de::<_, _, 130>",
+            serialize_with = "constant_ser::<_, _, 130>",
+        )]
+        pub r#type: String,
+        /// Members the schema does not declare, kept as received.
+        #[serde(flatten)]
+        pub additional: BTreeMap<String, serde_json::Value>,
+    }
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct ReactionContentVariant1 {
+        #[serde(
+            rename = "action",
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "deserialize_request_field",
+        )]
+        pub action: Option<serde_json::Value>,
+        ///The image of the reaction, by its canonical API-owned pho_att ID.
+        #[serde(rename = "attachmentId")]
+        pub attachment_id: AttachmentId,
+        ///An image used as the reaction, such as an iMessage image Tapback.
+        #[serde(
+            rename = "kind",
+            deserialize_with = "constant_de::<_, _, 103>",
+            serialize_with = "constant_ser::<_, _, 103>",
+        )]
+        pub kind: String,
+        #[serde(rename = "metadata", default, skip_serializing_if = "Option::is_none")]
+        pub metadata: Option<ContentMetadata>,
+        #[serde(
+            rename = "type",
+            deserialize_with = "constant_de::<_, _, 130>",
+            serialize_with = "constant_ser::<_, _, 130>",
+        )]
+        pub r#type: String,
+        /// Members the schema does not declare, kept as received.
+        #[serde(flatten)]
+        pub additional: BTreeMap<String, serde_json::Value>,
     }
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct MessageReadContent {

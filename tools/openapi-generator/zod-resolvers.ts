@@ -63,14 +63,54 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** `{ properties: { <discriminator>: { not: { enum: [...] } } } }` and nothing else that shapes a value. */
-function isFallbackExclusion(node: Record<string, unknown>): boolean {
-  if (!isRecord(node.properties)) return false;
+type Components = Record<string, unknown>;
+
+/**
+ * A keyword that `prepareSchema` removes or turns into documentation, so it
+ * never shapes the prepared schema, whether or not that schema was prepared
+ * yet.
+ */
+function isUnshaping(key: string, value: unknown): boolean {
+  return ANNOTATIONS.has(key) || VALIDATION_KEYWORDS.includes(key) || key === "default" || (key === "format" && value !== "binary");
+}
+
+/**
+ * The schema a chain of component `$ref`s ends at: a `$ref` applies the
+ * schema it references (JSON Schema 2020-12, 8.2.3.1), however many follow
+ * each other. A `$ref` beside a keyword that shapes a value, one outside the
+ * document's components, and a cycle resolve to nothing.
+ */
+function resolveLocal(schema: unknown, schemas: Components): Record<string, unknown> | undefined {
+  const seen = new Set<string>();
+  let current = schema;
+  while (isRecord(current) && typeof current.$ref === "string") {
+    const ref = current.$ref;
+    if (!ref.startsWith(COMPONENT_REF) || seen.has(ref)
+      || Object.entries(current).some(([key, value]) => key !== "$ref" && !isUnshaping(key, value))) return undefined;
+    seen.add(ref);
+    current = schemas[ref.slice(COMPONENT_REF.length)];
+  }
+  return isRecord(current) ? current : undefined;
+}
+
+/**
+ * `{ type: "object", properties: { <discriminator>: { not: <reserved values> } } }`
+ * and nothing else that shapes a value, the discriminator included. The
+ * discriminator's schema and the reserved values (an `enum`) are inline or
+ * named components.
+ */
+function isFallbackExclusion(node: Record<string, unknown>, schemas: Components): boolean {
+  if (!isRecord(node.properties) || (node.type !== undefined && node.type !== "object")) return false;
   const members = Object.values(node.properties);
   const shaping = Object.keys(node).filter((key) => !ANNOTATIONS.has(key) && !["type", "properties", "required"].includes(key));
-  return members.length === 1 && shaping.length === 0
-    && isRecord(members[0]) && isRecord(members[0].not) && Array.isArray(members[0].not.enum);
+  const member = resolveLocal(members[0], schemas);
+  if (members.length !== 1 || shaping.length !== 0 || !member || !isRecord(member.not)
+    || Object.entries(member).some(([key, value]) => key !== "not" && !isUnshaping(key, value))) return false;
+  const reserved = resolveLocal(member.not, schemas);
+  return reserved !== undefined && Array.isArray(reserved.enum);
 }
+
+const COMPONENT_REF = "#/components/schemas/";
 
 /** Keywords that only restrict values; the SDK leaves them to the service. */
 const VALIDATION_KEYWORDS = [
@@ -82,7 +122,7 @@ const SCHEMA_MAPS = ["properties", "patternProperties", "$defs", "dependentSchem
 const SCHEMA_LISTS = ["allOf", "anyOf", "oneOf", "prefixItems"];
 const SCHEMA_VALUES = ["items", "additionalProperties", "not", "if", "then", "else", "unevaluatedItems", "unevaluatedProperties"];
 
-function prepareSchema(schema: unknown): void {
+function prepareSchema(schema: unknown, schemas: Components): void {
   if (typeof schema !== "object" || schema === null || Array.isArray(schema)) return;
   const node = schema as Record<string, unknown>;
   // `default` is the value the server assumes when a member is absent, not a
@@ -114,25 +154,26 @@ function prepareSchema(schema: unknown): void {
   }
   // The part of an open union's fallback member that excludes the known
   // discriminator values (`allOf: [<fallback>, { properties: { type: { not:
-  // { enum: [...] } } } }]`, as the event contracts write it). 0.99.0 drops
+  // { enum: [...] } } } }]`, as the event contracts write it, inline or as
+  // named components that `$ref` the reserved values). 0.99.0 drops
   // `not`, so the part would only add a closed object. It is an open one
   // instead: the fallback's discriminator is any other string, so checking a
   // known value does not narrow the fallback away, and the known variant's
   // members must stay readable after the check (`unknown` through the
   // fallback). A member that none of the variants declares still fails.
-  if (isFallbackExclusion(node)) {
+  if (isFallbackExclusion(node, schemas)) {
     for (const key of Object.keys(node)) if (!ANNOTATIONS.has(key)) delete node[key];
     Object.assign(node, { type: "object", additionalProperties: true });
   }
   for (const key of SCHEMA_MAPS) {
     const map = node[key];
-    if (typeof map === "object" && map !== null) Object.values(map).forEach(prepareSchema);
+    if (typeof map === "object" && map !== null) Object.values(map).forEach((value) => prepareSchema(value, schemas));
   }
   for (const key of SCHEMA_LISTS) {
     const list = node[key];
-    if (Array.isArray(list)) list.forEach(prepareSchema);
+    if (Array.isArray(list)) list.forEach((value) => prepareSchema(value, schemas));
   }
-  for (const key of SCHEMA_VALUES) prepareSchema(node[key]);
+  for (const key of SCHEMA_VALUES) prepareSchema(node[key], schemas);
 }
 
 /**
@@ -144,15 +185,16 @@ const validationModule = process.env.PHOTON_SDK_DATE ? "../../validation.js" : "
 
 export function prepareInput(spec: object): void {
   const document = spec as Record<string, any>;
+  const components = document.components ?? {};
+  const schemas: Components = components.schemas ?? {};
   const visit = (holder: unknown): void => {
     if (typeof holder !== "object" || holder === null) return;
     const object = holder as Record<string, any>;
-    prepareSchema(object.schema);
-    for (const content of Object.values(object.content ?? {})) prepareSchema((content as any)?.schema);
+    prepareSchema(object.schema, schemas);
+    for (const content of Object.values(object.content ?? {})) prepareSchema((content as any)?.schema, schemas);
     for (const header of Object.values(object.headers ?? {})) visit(header);
   };
-  const components = document.components ?? {};
-  Object.values(components.schemas ?? {}).forEach(prepareSchema);
+  Object.values(schemas).forEach((schema) => prepareSchema(schema, schemas));
   for (const key of ["parameters", "requestBodies", "responses", "headers"]) {
     Object.values(components[key] ?? {}).forEach(visit);
   }

@@ -46,7 +46,6 @@ await photon.projects.updateMessage({
   body: {
     content: {
       type: "text",
-      format: "format",
       text: "text",
     },
   },
@@ -69,7 +68,6 @@ photon.projects.update_message(
         "body": {
             "content": {
                 "type": "text",
-                "format": "format",
                 "text": "text",
             },
         },
@@ -95,7 +93,6 @@ client
         &serde_json::from_value(serde_json::json!({
             "content": {
                 "type": "text",
-                "format": "format",
                 "text": "text",
             },
         }))?,
@@ -120,7 +117,6 @@ var body photonapi.UpdateMessageRequest
 if err := json.Unmarshal([]byte(`{
 	"content": {
 		"type": "text",
-		"format": "format",
 		"text": "text"
 	}
 }`), &body); err != nil {

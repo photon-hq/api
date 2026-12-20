@@ -4130,6 +4130,16 @@ func (u GroupContentPart) AsProfileContent() (ProfileContent, error) {
 	return photonapi.UnionAs[ProfileContent](u.Union)
 }
 
+// Image reaction
+type ImageReactionContent struct {
+	// The image of the reaction, by its canonical API-owned pho_att ID.
+	AttachmentID AttachmentId `json:"attachmentId"`
+	// An image used as the reaction, such as an iMessage image Tapback.
+	Kind     string           `json:"kind"`
+	Metadata *ContentMetadata `json:"metadata,omitempty"`
+	Type     string           `json:"type"`
+}
+
 type ImessageAppContent struct {
 	FallbackText *string                     `json:"fallbackText,omitempty"`
 	Layout       AppContentLayout            `json:"layout"`
@@ -4144,7 +4154,7 @@ type ImessageAppContentMetadata struct {
 	Voice    *VoiceMetadata       `json:"voice,omitempty"`
 }
 
-// The iMessage app extension that renders an app card. Required with app content, and accepted only with it.
+// The iMessage app extension that renders an app card. Accepted only with app content; defaults to Spectrum's.
 type ImessageAppExtension struct {
 	AppStoreID *int64 `json:"appStoreId,omitempty"`
 	BundleID   string `json:"bundleId"`
@@ -4173,6 +4183,14 @@ type ImessageAttachmentContentMetadata struct {
 	Email    *EmailMetadata              `json:"email,omitempty"`
 	Imessage *ImessageSendEffectMetadata `json:"imessage,omitempty"`
 	Voice    *VoiceMetadata              `json:"voice,omitempty"`
+}
+
+type ImessageFallbackMessage struct {
+	// Whether the project's dedicated lines reply to people who text them by SMS while the number cannot use iMessage. Off until set.
+	Enabled bool `json:"enabled"`
+	// The reply text, or `null` when none is stored.
+	Message   *string              `json:"message"`
+	UpdatedAt *photonapi.Timestamp `json:"updatedAt"`
 }
 
 type ImessageGroupContent struct {
@@ -5302,6 +5320,15 @@ type MessagingUnavailableFailure struct {
 	Type        string                      `json:"type"`
 }
 
+// Emoji or native reaction
+type NamedReactionContent struct {
+	Kind     *ReactionKind    `json:"kind,omitempty"`
+	Metadata *ContentMetadata `json:"metadata,omitempty"`
+	// The emoji, or the platform's name for a native reaction.
+	Reaction string `json:"reaction"`
+	Type     string `json:"type"`
+}
+
 type NumberCountry struct {
 	CallingCode string `json:"callingCode"`
 	CountryCode string `json:"countryCode"`
@@ -6403,7 +6430,6 @@ type Project struct {
 	AgentProfile          AgentProfile                  `json:"agentProfile"`
 	BillingInitialization *ProjectBillingInitialization `json:"billingInitialization,omitempty"`
 	CreatedAt             photonapi.Timestamp           `json:"createdAt"`
-	DeletedAt             *photonapi.Timestamp          `json:"deletedAt"`
 	ManagedBy             *string                       `json:"managedBy"`
 	Name                  string                        `json:"name"`
 	OrganizationID        string                        `json:"organizationId"`
@@ -6503,12 +6529,16 @@ type QueryEventsResponse struct {
 	Statistics EventQueryStatistics `json:"statistics"`
 }
 
-type ReactionContent struct {
-	Kind     *ReactionKind    `json:"kind,omitempty"`
-	Metadata *ContentMetadata `json:"metadata,omitempty"`
-	// The emoji, or the platform's name for a native reaction.
-	Reaction string `json:"reaction"`
-	Type     string `json:"type"`
+type ReactionContent struct{ photonapi.Union }
+
+// AsNamedReactionContent decodes the value as NamedReactionContent.
+func (u ReactionContent) AsNamedReactionContent() (NamedReactionContent, error) {
+	return photonapi.UnionAs[NamedReactionContent](u.Union)
+}
+
+// AsImageReactionContent decodes the value as ImageReactionContent.
+func (u ReactionContent) AsImageReactionContent() (ImageReactionContent, error) {
+	return photonapi.UnionAs[ImageReactionContent](u.Union)
 }
 
 // emoji is a standard emoji; native is a reaction the platform defines, such as an iMessage Tapback. Absent means emoji.
@@ -7155,6 +7185,15 @@ type SendGroupContent struct {
 	Type  string            `json:"type"`
 }
 
+// Image reaction
+type SendImageReactionContent struct {
+	// The image of the reaction, by its canonical API-owned pho_att ID.
+	AttachmentID AttachmentId `json:"attachmentId"`
+	// An image used as the reaction, such as an iMessage image Tapback.
+	Kind string `json:"kind"`
+	Type string `json:"type"`
+}
+
 type SendImessageOptions struct {
 	App        *ImessageAppExtension `json:"app,omitempty"`
 	SendEffect *ImessageSendEffect   `json:"sendEffect,omitempty"`
@@ -7192,6 +7231,14 @@ type SendMessageRequest struct {
 	Telegram *SendTelegramOptions `json:"telegram,omitempty"`
 }
 
+// Emoji or native reaction
+type SendNamedReactionContent struct {
+	Kind *ReactionKind `json:"kind,omitempty"`
+	// The emoji, or the platform's name for a native reaction.
+	Reaction string `json:"reaction"`
+	Type     string `json:"type"`
+}
+
 type SendPollContent struct {
 	Options       []SendPollOption   `json:"options"`
 	Question      *string            `json:"question,omitempty"`
@@ -7212,11 +7259,16 @@ type SendProfileContent struct {
 	Type string `json:"type"`
 }
 
-type SendReactionContent struct {
-	Kind *ReactionKind `json:"kind,omitempty"`
-	// The emoji, or the platform's name for a native reaction.
-	Reaction string `json:"reaction"`
-	Type     string `json:"type"`
+type SendReactionContent struct{ photonapi.Union }
+
+// AsSendNamedReactionContent decodes the value as SendNamedReactionContent.
+func (u SendReactionContent) AsSendNamedReactionContent() (SendNamedReactionContent, error) {
+	return photonapi.UnionAs[SendNamedReactionContent](u.Union)
+}
+
+// AsSendImageReactionContent decodes the value as SendImageReactionContent.
+func (u SendReactionContent) AsSendImageReactionContent() (SendImageReactionContent, error) {
+	return photonapi.UnionAs[SendImageReactionContent](u.Union)
 }
 
 type SendStickerContent struct {
@@ -7346,6 +7398,13 @@ const (
 	ServiceIdentityStatusActive   ServiceIdentityStatus = "active"
 	ServiceIdentityStatusDisabled ServiceIdentityStatus = "disabled"
 )
+
+type SetImessageFallbackMessageRequest struct {
+	// Whether the project's dedicated lines reply to people who text them by SMS while the number cannot use iMessage.
+	Enabled bool `json:"enabled"`
+	// What the lines reply over SMS, 1 to 320 characters after trimming. Kept while the reply is off, so send the current message to keep it; `null` removes it. Required to turn the reply on.
+	Message *string `json:"message"`
+}
 
 type SetOrganizationBillingContactRequest struct {
 	// Ordered list of billing email recipients (up to 3). An empty list restores the default, the organization's Owner.
@@ -8809,11 +8868,37 @@ type UpdateAgentProfileRequest struct {
 	LastName  photonapi.Nullable[string] `json:"lastName,omitzero"`
 }
 
+type UpdateAttachmentContent struct {
+	AttachmentID AttachmentId                     `json:"attachmentId"`
+	Metadata     *UpdateAttachmentContentMetadata `json:"metadata,omitempty"`
+	Type         string                           `json:"type"`
+}
+
+type UpdateAttachmentContentMetadata struct {
+	Caption *UpdateCaption `json:"caption,omitempty"`
+}
+
+// The new caption. Leave it out to remove the caption; the file is never replaced.
+type UpdateCaption struct {
+	Format string `json:"format"`
+	Text   string `json:"text"`
+}
+
 type UpdateContent struct{ photonapi.Union }
 
-// AsSendTextContent decodes the value as SendTextContent.
-func (u UpdateContent) AsSendTextContent() (SendTextContent, error) {
-	return photonapi.UnionAs[SendTextContent](u.Union)
+// AsUpdateTextContent decodes the value as UpdateTextContent.
+func (u UpdateContent) AsUpdateTextContent() (UpdateTextContent, error) {
+	return photonapi.UnionAs[UpdateTextContent](u.Union)
+}
+
+// AsUpdateAttachmentContent decodes the value as UpdateAttachmentContent.
+func (u UpdateContent) AsUpdateAttachmentContent() (UpdateAttachmentContent, error) {
+	return photonapi.UnionAs[UpdateAttachmentContent](u.Union)
+}
+
+// AsUpdateVoiceContent decodes the value as UpdateVoiceContent.
+func (u UpdateContent) AsUpdateVoiceContent() (UpdateVoiceContent, error) {
+	return photonapi.UnionAs[UpdateVoiceContent](u.Union)
 }
 
 // AsSendAppContent decodes the value as SendAppContent.
@@ -9108,6 +9193,22 @@ type UpdateTenDlcCampaignRequest struct {
 	SampleMessages []string `json:"sampleMessages,omitempty"`
 	// Public HTTPS URL of the terms and conditions for the campaign's messages.
 	TermsAndConditionsURL *string `json:"termsAndConditionsUrl,omitempty"`
+}
+
+type UpdateTextContent struct {
+	Format *string `json:"format,omitempty"`
+	Text   string  `json:"text"`
+	Type   string  `json:"type"`
+}
+
+type UpdateVoiceContent struct {
+	AttachmentID AttachmentId                `json:"attachmentId"`
+	Metadata     *UpdateVoiceContentMetadata `json:"metadata,omitempty"`
+	Type         string                      `json:"type"`
+}
+
+type UpdateVoiceContentMetadata struct {
+	Caption *UpdateCaption `json:"caption,omitempty"`
 }
 
 type UpdateVoiceProfileInboundRequest struct {
