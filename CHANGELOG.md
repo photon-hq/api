@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.18.0 (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* 2026-07-01 (preview): Rust: `types::SubscribeSsoRequest` has a new field, `promotion_code: Option<String>`, so a struct literal of it must set the field: add `promotion_code: None` to subscribe without a promotion code. `types::GetSsoSubscriptionResponse` has a new field, `failure_detail: Option<String>`; this matters only to code that builds the response as a struct literal, such as a test fixture, which adds `failure_detail: None`.
+* GET /v1/organizations/{organizationId}/billing/account: 2026-07-01 (preview): added the new `payment_method_not_accepted` enum value to the `purchaseEligibility/reason/anyOf[#/components/schemas/BillingPurchaseIneligibilityReason]/` response property for the response status `200`; GET /v1/organizations/{organizationId}/billing/operations/{operationId}: 2026-07-01 (preview): added the new `payment_method_not_accepted` enum value to the `oneOf[#/components/schemas/FailedBillingOperation]/error/reason/anyOf[#/components/schemas/BillingOperationFailureReason]/` response property for the response status `200`; GET /v1/projects/{projectId}/billing/operations/{operationId}: 2026-07-01 (preview): added the new `payment_method_not_accepted` enum value to the `oneOf[#/components/schemas/FailedBillingOperation]/error/reason/anyOf[#/components/schemas/BillingOperationFailureReason]/` response property for the response status `200`; POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan: 2026-07-01 (preview): added the new `payment_method_not_accepted` enum value to the `oneOf[#/components/schemas/FailedBillingOperation]/error/reason/anyOf[#/components/schemas/BillingOperationFailureReason]/` response property for the response status `202`
+
+### Features
+
+* update the public API from production
+* update the public API from production
+
 ## 0.17.0 (2026-12-20)
 
 

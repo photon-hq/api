@@ -1243,7 +1243,7 @@ export type BillingOperationError = {
  */
 export type BillingOperationFailureCode = 'PAYMENT_METHOD_REQUIRED' | 'PAYMENT_FAILED' | 'NOT_PROVISIONED' | 'INVALID_TARGET' | 'PROMOTION_CODE_REJECTED' | 'BILLING_RESTRICTED' | 'INTERNAL_ERROR' | (string & {});
 
-export type BillingOperationFailureReason = 'cancellation_scheduled' | 'feature_not_found' | 'feature_not_sold_by_plan' | 'insufficient_funds' | 'payment_declined' | 'payment_method_expired' | 'payment_method_invalid' | 'payment_timeout' | 'plan_activation_timeout' | 'plan_not_found' | 'promotion_code_already_applied' | 'promotion_code_already_redeemed' | 'promotion_code_change_not_eligible' | 'promotion_code_exhausted' | 'promotion_code_expired' | 'promotion_code_inactive' | 'promotion_code_limit_reached' | 'promotion_code_new_customer_only' | 'promotion_code_not_found' | 'promotion_code_plan_not_eligible' | 'promotion_code_purchase_not_eligible' | 'quantity_out_of_range' | 'reconciliation_required' | 'release_required' | 'target_rejected' | (string & {});
+export type BillingOperationFailureReason = 'cancellation_scheduled' | 'feature_not_found' | 'feature_not_sold_by_plan' | 'insufficient_funds' | 'payment_declined' | 'payment_method_expired' | 'payment_method_invalid' | 'payment_method_not_accepted' | 'payment_timeout' | 'plan_activation_timeout' | 'plan_not_found' | 'promotion_code_already_applied' | 'promotion_code_already_redeemed' | 'promotion_code_change_not_eligible' | 'promotion_code_exhausted' | 'promotion_code_expired' | 'promotion_code_inactive' | 'promotion_code_limit_reached' | 'promotion_code_new_customer_only' | 'promotion_code_not_found' | 'promotion_code_plan_not_eligible' | 'promotion_code_purchase_not_eligible' | 'quantity_out_of_range' | 'reconciliation_required' | 'release_required' | 'target_rejected' | (string & {});
 
 /**
  * What the operation acts on. subject is the project or organization it belongs to: the one whose route started it and polls it.
@@ -1691,7 +1691,7 @@ export type BillingPurchaseEligibility = {
     reason: BillingPurchaseIneligibilityReason | null;
 };
 
-export type BillingPurchaseIneligibilityReason = 'payment_method_required' | 'billing_not_ready' | 'billing_restricted' | (string & {});
+export type BillingPurchaseIneligibilityReason = 'payment_method_required' | 'payment_method_not_accepted' | 'billing_not_ready' | 'billing_restricted' | (string & {});
 
 export type BillingRecipientSource = 'billing_contact' | 'organization_owner' | 'organization_admins' | (string & {});
 
@@ -6198,6 +6198,7 @@ export type GetSsoSubscriptionResponse = {
     currency: string;
     currentPeriodEnd: string;
     failureCode: string | null;
+    failureDetail: string | null;
     firstChargeAt: string | null;
     interval: 'monthly';
     nextRenewalAt: string;
@@ -11749,6 +11750,10 @@ export type SubscribeSsoRequest = {
      * The currentPeriodEnd getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
      */
     expectedCurrentPeriodEnd: string;
+    /**
+     * A promotion code to redeem with this purchase. A code that is refused ends the purchase with failureCode promotion_code_rejected and the reason in failureDetail; retry without it, or with another code, under a new idempotency key.
+     */
+    promotionCode?: string;
 };
 
 export type SubscribeSsoResponse = {

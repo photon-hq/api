@@ -664,6 +664,7 @@ class BillingOperationFailureReason(
             "payment_declined",
             "payment_method_expired",
             "payment_method_invalid",
+            "payment_method_not_accepted",
             "payment_timeout",
             "plan_activation_timeout",
             "plan_not_found",
@@ -695,6 +696,7 @@ class BillingOperationFailureReason(
             "payment_declined",
             "payment_method_expired",
             "payment_method_invalid",
+            "payment_method_not_accepted",
             "payment_timeout",
             "plan_activation_timeout",
             "plan_not_found",
@@ -1046,9 +1048,25 @@ class BillingProjectSubject(BaseModel):
 
 
 class BillingPurchaseIneligibilityReason(
-    RootModel[Literal["payment_method_required", "billing_not_ready", "billing_restricted"] | str]
+    RootModel[
+        Literal[
+            "payment_method_required",
+            "payment_method_not_accepted",
+            "billing_not_ready",
+            "billing_restricted",
+        ]
+        | str
+    ]
 ):
-    root: Literal["payment_method_required", "billing_not_ready", "billing_restricted"] | str
+    root: (
+        Literal[
+            "payment_method_required",
+            "payment_method_not_accepted",
+            "billing_not_ready",
+            "billing_restricted",
+        ]
+        | str
+    )
 
 
 class BillingRecipientSource(
@@ -6077,6 +6095,10 @@ class SubscribeSsoRequest(BaseModel):
     """
     The currentPeriodEnd getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
     """
+    promotionCode: str | MISSING = MISSING
+    """
+    A promotion code to redeem with this purchase. A code that is refused ends the purchase with failureCode promotion_code_rejected and the reason in failureDetail; retry without it, or with another code, under a new idempotency key.
+    """
 
 
 class SubscribeSsoResponse(BaseModel):
@@ -9439,6 +9461,7 @@ class BillingOperationError(BaseModel):
             "payment_declined",
             "payment_method_expired",
             "payment_method_invalid",
+            "payment_method_not_accepted",
             "payment_timeout",
             "plan_activation_timeout",
             "plan_not_found",
@@ -9639,7 +9662,14 @@ class BillingPurchaseEligibility(BaseModel):
     Whether the organization can currently submit paid purchases.
     """
     reason: (
-        Literal["payment_method_required", "billing_not_ready", "billing_restricted"] | str | None
+        Literal[
+            "payment_method_required",
+            "payment_method_not_accepted",
+            "billing_not_ready",
+            "billing_restricted",
+        ]
+        | str
+        | None
     )
     """
     Why paid purchases are currently refused, or null when eligible.
@@ -12750,6 +12780,7 @@ class GetSsoSubscriptionResponse(BaseModel):
     currency: str
     currentPeriodEnd: str
     failureCode: str | None
+    failureDetail: str | None
     firstChargeAt: str | None
     interval: Literal["monthly"]
     nextRenewalAt: str

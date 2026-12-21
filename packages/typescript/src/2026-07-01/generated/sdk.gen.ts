@@ -1572,7 +1572,7 @@ export const uploadAttachment = <ThrowOnError extends boolean = false>(options: 
 /**
  * Get attachment
  *
- * Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
+ * Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
  */
 export const getAttachment = <ThrowOnError extends boolean = false>(options: Options<GetAttachmentData, ThrowOnError>): RequestResult<GetAttachmentResponses, GetAttachmentErrors, ThrowOnError> => options.client.get<GetAttachmentResponses, GetAttachmentErrors, ThrowOnError>({
     responseValidator: async (data) => await zGetAttachmentResult.parseAsync(data),
@@ -1583,7 +1583,7 @@ export const getAttachment = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Download attachment
  *
- * Downloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
+ * Downloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
  */
 export const downloadAttachment = <ThrowOnError extends boolean = false>(options: Options<DownloadAttachmentData, ThrowOnError>): RequestResult<DownloadAttachmentResponses, DownloadAttachmentErrors, ThrowOnError> => options.client.get<DownloadAttachmentResponses, DownloadAttachmentErrors, ThrowOnError>({
     responseValidator: async (data) => await zDownloadAttachmentResult.parseAsync(data),

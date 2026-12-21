@@ -606,6 +606,7 @@ export const zBillingOperationFailureReason = /* @__PURE__ */ (() => openEnum([
     'payment_declined',
     'payment_method_expired',
     'payment_method_invalid',
+    'payment_method_not_accepted',
     'payment_timeout',
     'plan_activation_timeout',
     'plan_not_found',
@@ -924,6 +925,7 @@ export type BillingProjectSubjectZodOutput = z.output<typeof zBillingProjectSubj
 
 export const zBillingPurchaseIneligibilityReason = /* @__PURE__ */ (() => openEnum([
     'payment_method_required',
+    'payment_method_not_accepted',
     'billing_not_ready',
     'billing_restricted'
 ]))();
@@ -2964,6 +2966,7 @@ export const zGetSsoSubscriptionResponse = /* @__PURE__ */ (() => knownObject({
     currency: z.string(),
     currentPeriodEnd: z.string(),
     failureCode: z.string().nullable(),
+    failureDetail: z.string().nullable(),
     firstChargeAt: z.string().nullable(),
     interval: z.literal('monthly'),
     nextRenewalAt: z.string(),
@@ -15595,7 +15598,8 @@ export type SubscribeSsoForbiddenProblemZodOutput = z.output<typeof zSubscribeSs
 export const zSubscribeSsoRequest = /* @__PURE__ */ (() => knownObject({
     expectedAmount: z.string(),
     expectedCurrency: z.string(),
-    expectedCurrentPeriodEnd: z.string()
+    expectedCurrentPeriodEnd: z.string(),
+    promotionCode: z.string().optional()
 }))();
 
 export type SubscribeSsoRequestZodInput = z.input<typeof zSubscribeSsoRequest>;
