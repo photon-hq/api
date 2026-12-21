@@ -10997,7 +10997,7 @@ class SyncRawProjectsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[bytes]:
-        "Download attachment\n\nDownloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
+        "Download attachment\n\nDownloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         input = operation_input(DownloadAttachmentInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_DOWNLOAD_ATTACHMENT, payload, options)
@@ -11019,7 +11019,7 @@ class SyncRawProjectsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.Attachment]:
-        "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
+        "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         input = operation_input(GetAttachmentInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return self._transport.request(_OP_GET_ATTACHMENT, payload, options)
@@ -13596,7 +13596,7 @@ class SyncProjectsResource:
         *,
         options: RequestOptions | None = None,
     ) -> bytes:
-        "Download attachment\n\nDownloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
+        "Download attachment\n\nDownloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         return (self._raw_resource.download_attachment(input, options=options)).data
 
     def get(
@@ -13614,7 +13614,7 @@ class SyncProjectsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.Attachment:
-        "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
+        "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         return (self._raw_resource.get_attachment(input, options=options)).data
 
     def get_developer_otel_export_destination(
@@ -16448,7 +16448,7 @@ class AsyncRawProjectsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[bytes]:
-        "Download attachment\n\nDownloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
+        "Download attachment\n\nDownloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         input = operation_input(DownloadAttachmentInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_DOWNLOAD_ATTACHMENT, payload, options)
@@ -16470,7 +16470,7 @@ class AsyncRawProjectsResource:
         *,
         options: RequestOptions | None = None,
     ) -> RawResponse[models.Attachment]:
-        "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
+        "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         input = operation_input(GetAttachmentInput, input)
         payload = input.model_dump(mode="json", by_alias=True, exclude_unset=True)
         return await self._transport.request(_OP_GET_ATTACHMENT, payload, options)
@@ -19171,7 +19171,7 @@ class AsyncProjectsResource:
         *,
         options: RequestOptions | None = None,
     ) -> bytes:
-        "Download attachment\n\nDownloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
+        "Download attachment\n\nDownloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         return (await self._raw_resource.download_attachment(input, options=options)).data
 
     async def get(
@@ -19189,7 +19189,7 @@ class AsyncProjectsResource:
         *,
         options: RequestOptions | None = None,
     ) -> models.Attachment:
-        "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
+        "Get attachment\n\nReturns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
         return (await self._raw_resource.get_attachment(input, options=options)).data
 
     async def get_developer_otel_export_destination(

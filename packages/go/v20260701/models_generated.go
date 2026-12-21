@@ -783,6 +783,7 @@ const (
 	BillingOperationFailureReasonPaymentDeclined                  BillingOperationFailureReason = "payment_declined"
 	BillingOperationFailureReasonPaymentMethodExpired             BillingOperationFailureReason = "payment_method_expired"
 	BillingOperationFailureReasonPaymentMethodInvalid             BillingOperationFailureReason = "payment_method_invalid"
+	BillingOperationFailureReasonPaymentMethodNotAccepted         BillingOperationFailureReason = "payment_method_not_accepted"
 	BillingOperationFailureReasonPaymentTimeout                   BillingOperationFailureReason = "payment_timeout"
 	BillingOperationFailureReasonPlanActivationTimeout            BillingOperationFailureReason = "plan_activation_timeout"
 	BillingOperationFailureReasonPlanNotFound                     BillingOperationFailureReason = "plan_not_found"
@@ -1125,9 +1126,10 @@ type BillingPurchaseEligibility struct {
 type BillingPurchaseIneligibilityReason string
 
 const (
-	BillingPurchaseIneligibilityReasonPaymentMethodRequired BillingPurchaseIneligibilityReason = "payment_method_required"
-	BillingPurchaseIneligibilityReasonBillingNotReady       BillingPurchaseIneligibilityReason = "billing_not_ready"
-	BillingPurchaseIneligibilityReasonBillingRestricted     BillingPurchaseIneligibilityReason = "billing_restricted"
+	BillingPurchaseIneligibilityReasonPaymentMethodRequired    BillingPurchaseIneligibilityReason = "payment_method_required"
+	BillingPurchaseIneligibilityReasonPaymentMethodNotAccepted BillingPurchaseIneligibilityReason = "payment_method_not_accepted"
+	BillingPurchaseIneligibilityReasonBillingNotReady          BillingPurchaseIneligibilityReason = "billing_not_ready"
+	BillingPurchaseIneligibilityReasonBillingRestricted        BillingPurchaseIneligibilityReason = "billing_restricted"
 )
 
 type BillingRecipientSource string
@@ -4015,6 +4017,7 @@ type GetSsoSubscriptionResponse struct {
 	Currency              string                          `json:"currency"`
 	CurrentPeriodEnd      photonapi.Timestamp             `json:"currentPeriodEnd"`
 	FailureCode           *string                         `json:"failureCode"`
+	FailureDetail         *string                         `json:"failureDetail"`
 	FirstChargeAt         *photonapi.Timestamp            `json:"firstChargeAt"`
 	Interval              string                          `json:"interval"`
 	NextRenewalAt         photonapi.Timestamp             `json:"nextRenewalAt"`
@@ -8189,6 +8192,8 @@ type SubscribeSsoRequest struct {
 	ExpectedCurrency string `json:"expectedCurrency"`
 	// The currentPeriodEnd getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
 	ExpectedCurrentPeriodEnd photonapi.Timestamp `json:"expectedCurrentPeriodEnd"`
+	// A promotion code to redeem with this purchase. A code that is refused ends the purchase with failureCode promotion_code_rejected and the reason in failureDetail; retry without it, or with another code, under a new idempotency key.
+	PromotionCode *string `json:"promotionCode,omitempty"`
 }
 
 type SubscribeSsoResponse struct {

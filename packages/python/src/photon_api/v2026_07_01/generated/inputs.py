@@ -3625,6 +3625,7 @@ class SubscribeSsoRequestTypedDict(TypedDict, closed=True):
     expectedAmount: str
     expectedCurrency: str
     expectedCurrentPeriodEnd: str
+    promotionCode: NotRequired[str]
 
 
 class SubscribeSsoPathTypedDict(TypedDict, closed=True):

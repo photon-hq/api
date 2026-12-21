@@ -5680,7 +5680,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Download attachment
          *
-         * Downloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
+         * Downloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
          */
         downloadAttachment: (input: Schemas.DownloadAttachmentInput, options?: RequestOptions) => invokers.data<Schemas.DownloadAttachmentInput, Schemas.DownloadAttachmentOutput>(
             "downloadAttachment",
@@ -5704,7 +5704,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Get attachment
          *
-         * Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
+         * Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
          */
         getAttachment: (input: Schemas.GetAttachmentInput, options?: RequestOptions) => invokers.data<Schemas.GetAttachmentInput, Schemas.GetAttachmentOutput>(
             "getAttachment",
@@ -8760,7 +8760,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Download attachment
          *
-         * Downloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
+         * Downloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
          */
         downloadAttachment: (input: Schemas.DownloadAttachmentInput, options?: RequestOptions) => invokers.raw<Schemas.DownloadAttachmentInput, Schemas.DownloadAttachmentOutput>(
             "downloadAttachment",
@@ -8784,7 +8784,7 @@ export function createRpcNamespaces(invokers: RpcInvoker) {
         /**
          * Get attachment
          *
-         * Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
+         * Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
          */
         getAttachment: (input: Schemas.GetAttachmentInput, options?: RequestOptions) => invokers.raw<Schemas.GetAttachmentInput, Schemas.GetAttachmentOutput>(
             "getAttachment",

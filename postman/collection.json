@@ -57634,7 +57634,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"amount\": \"string\",\n  \"canConfigure\": true,\n  \"cancelsAt\": \"2000-01-01T00:00:00Z\",\n  \"currency\": \"string\",\n  \"currentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"failureCode\": \"string\",\n  \"firstChargeAt\": \"2000-01-01T00:00:00Z\",\n  \"interval\": \"monthly\",\n  \"nextRenewalAt\": \"2000-01-01T00:00:00Z\",\n  \"operationId\": \"string\",\n  \"paymentMethodRequired\": true,\n  \"state\": \"needs_attention\"\n}",
+              "body": "{\n  \"amount\": \"string\",\n  \"canConfigure\": true,\n  \"cancelsAt\": \"2000-01-01T00:00:00Z\",\n  \"currency\": \"string\",\n  \"currentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"failureCode\": \"string\",\n  \"failureDetail\": null,\n  \"firstChargeAt\": \"2000-01-01T00:00:00Z\",\n  \"interval\": \"monthly\",\n  \"nextRenewalAt\": \"2000-01-01T00:00:00Z\",\n  \"operationId\": null,\n  \"paymentMethodRequired\": true,\n  \"state\": \"needs_attention\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -59102,7 +59102,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+              "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -59171,7 +59171,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -59257,7 +59257,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -59287,7 +59287,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"accepted\": true\n}",
+              "body": "{\n  \"accepted\": false\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -59350,7 +59350,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -59502,7 +59502,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -59636,7 +59636,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -59788,7 +59788,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -59940,7 +59940,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -60092,7 +60092,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -60244,7 +60244,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -60369,7 +60369,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -60521,7 +60521,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -60673,7 +60673,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\"\n}",
+                  "raw": "{\n  \"expectedAmount\": \"string\",\n  \"expectedCurrency\": \"str\",\n  \"expectedCurrentPeriodEnd\": \"2000-01-01T00:00:00Z\",\n  \"promotionCode\": \"string\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -60967,7 +60967,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -60997,7 +60997,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"accepted\": true\n}",
+              "body": "{\n  \"accepted\": false\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -62584,7 +62584,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"allProjects\": true,\n  \"organizationId\": \"string\",\n  \"organizationName\": \"string\",\n  \"role\": \"member\",\n  \"status\": \"accepted\"\n}",
+              "body": "{\n  \"allProjects\": true,\n  \"organizationId\": \"string\",\n  \"organizationName\": \"string\",\n  \"role\": \"member\",\n  \"status\": \"role_managed\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -64418,7 +64418,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"allProjects\": true,\n  \"emailMatches\": true,\n  \"expiresAt\": \"2000-01-01T00:00:00Z\",\n  \"inviter\": {\n    \"accountId\": \"string\",\n    \"avatarUrl\": \"string\",\n    \"maskedEmail\": \"string\",\n    \"name\": \"string\"\n  },\n  \"maskedEmail\": \"string\",\n  \"memberCount\": 7927401533145087,\n  \"organizationAvatarUrl\": \"string\",\n  \"organizationId\": \"string\",\n  \"organizationName\": \"string\",\n  \"role\": \"viewer\",\n  \"ssoRequired\": true,\n  \"status\": \"accepted\"\n}",
+              "body": "{\n  \"allProjects\": true,\n  \"emailMatches\": true,\n  \"expiresAt\": \"2000-01-01T00:00:00Z\",\n  \"inviter\": {\n    \"accountId\": \"string\",\n    \"avatarUrl\": \"string\",\n    \"maskedEmail\": \"string\",\n    \"name\": null\n  },\n  \"maskedEmail\": \"string\",\n  \"memberCount\": 136411516764159,\n  \"organizationAvatarUrl\": \"string\",\n  \"organizationId\": \"string\",\n  \"organizationName\": \"string\",\n  \"role\": \"viewer\",\n  \"ssoRequired\": true,\n  \"status\": \"accepted\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -66187,7 +66187,7 @@
                   "value": "efe281d0a4aa3b417ba34f0d5c3f43ab"
                 }
               ],
-              "body": "{\n  \"invitations\": [\n    {\n      \"acceptedAt\": \"2000-01-01T00:00:00Z\",\n      \"acceptedByAccountId\": \"string\",\n      \"allProjects\": true,\n      \"createdAt\": \"2000-01-01T00:00:00Z\",\n      \"email\": \"string\",\n      \"expiresAt\": \"2000-01-01T00:00:00Z\",\n      \"invitationId\": \"string\",\n      \"invitedByAccountId\": \"string\",\n      \"organizationId\": \"string\",\n      \"role\": \"viewer\",\n      \"status\": \"revoked\",\n      \"updatedAt\": \"2000-01-01T00:00:00Z\"\n    },\n    {\n      \"acceptedAt\": \"2000-01-01T00:00:00Z\",\n      \"acceptedByAccountId\": null,\n      \"allProjects\": true,\n      \"createdAt\": \"2000-01-01T00:00:00Z\",\n      \"email\": \"string\",\n      \"expiresAt\": \"2000-01-01T00:00:00Z\",\n      \"invitationId\": \"string\",\n      \"invitedByAccountId\": \"string\",\n      \"organizationId\": \"string\",\n      \"role\": \"member\",\n      \"status\": \"accepted\",\n      \"updatedAt\": \"2000-01-01T00:00:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"string\"\n}",
+              "body": "{\n  \"invitations\": [\n    {\n      \"acceptedAt\": \"2000-01-01T00:00:00Z\",\n      \"acceptedByAccountId\": null,\n      \"allProjects\": true,\n      \"createdAt\": \"2000-01-01T00:00:00Z\",\n      \"email\": \"string\",\n      \"expiresAt\": \"2000-01-01T00:00:00Z\",\n      \"invitationId\": \"string\",\n      \"invitedByAccountId\": \"string\",\n      \"organizationId\": \"string\",\n      \"role\": \"viewer\",\n      \"status\": \"revoked\",\n      \"updatedAt\": \"2000-01-01T00:00:00Z\"\n    },\n    {\n      \"acceptedAt\": \"2000-01-01T00:00:00Z\",\n      \"acceptedByAccountId\": null,\n      \"allProjects\": true,\n      \"createdAt\": \"2000-01-01T00:00:00Z\",\n      \"email\": \"string\",\n      \"expiresAt\": \"2000-01-01T00:00:00Z\",\n      \"invitationId\": \"string\",\n      \"invitedByAccountId\": \"string\",\n      \"organizationId\": \"string\",\n      \"role\": \"member\",\n      \"status\": \"accepted\",\n      \"updatedAt\": \"2000-01-01T00:00:00Z\"\n    }\n  ],\n  \"nextPageToken\": \"string\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
@@ -130747,7 +130747,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -169592,7 +169592,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -176100,7 +176100,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -178499,7 +178499,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -186897,7 +186897,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -189941,7 +189941,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -198827,7 +198827,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -224708,7 +224708,7 @@
           "request": {
             "name": "Get attachment",
             "description": {
-              "content": "Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.",
+              "content": "Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.",
               "type": "text/plain"
             },
             "url": {
@@ -226605,7 +226605,7 @@
           "request": {
             "name": "Download attachment",
             "description": {
-              "content": "Downloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.",
+              "content": "Downloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.",
               "type": "text/plain"
             },
             "url": {
@@ -288082,7 +288082,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -290500,7 +290500,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -292701,7 +292701,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -296400,7 +296400,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -322057,7 +322057,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -324105,7 +324105,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -324265,7 +324265,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -334974,7 +334974,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -341032,7 +341032,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -341191,7 +341191,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -345223,7 +345223,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -349295,7 +349295,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -351416,7 +351416,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -356955,7 +356955,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -396454,7 +396454,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -402093,7 +402093,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -414040,7 +414040,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -416088,7 +416088,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,
@@ -416248,7 +416248,7 @@
                     "type": "text/plain"
                   },
                   "key": "Retry-After",
-                  "value": "4997"
+                  "value": "2249"
                 },
                 {
                   "disabled": true,

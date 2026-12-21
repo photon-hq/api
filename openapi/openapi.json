@@ -4278,6 +4278,7 @@
           "payment_declined",
           "payment_method_expired",
           "payment_method_invalid",
+          "payment_method_not_accepted",
           "payment_timeout",
           "plan_activation_timeout",
           "plan_not_found",
@@ -4306,6 +4307,7 @@
           "payment_declined": "The payment was declined and Photon cannot disclose further details.",
           "payment_method_expired": "The payment method on file has expired.",
           "payment_method_invalid": "The issuer rejected the payment method details, or it cannot be used for this charge.",
+          "payment_method_not_accepted": "The card on file can't pay for purchases: it failed its security code check. Add another card.",
           "payment_timeout": "The payment did not complete in time.",
           "plan_activation_timeout": "The paid plan did not activate in time.",
           "plan_not_found": "No plan has this code.",
@@ -5552,6 +5554,7 @@
       "BillingPurchaseIneligibilityReason": {
         "enum": [
           "payment_method_required",
+          "payment_method_not_accepted",
           "billing_not_ready",
           "billing_restricted"
         ],
@@ -5559,6 +5562,7 @@
         "x-enumDescriptions": {
           "billing_not_ready": "Organization billing is still initializing; retry shortly.",
           "billing_restricted": "Paid purchases are paused while the organization has overdue or disputed charges.",
+          "payment_method_not_accepted": "The card on file can't pay for purchases: it failed its security code check. Add another card.",
           "payment_method_required": "A card must be added on file before purchasing."
         }
       },
@@ -22961,6 +22965,12 @@
               "null"
             ]
           },
+          "failureDetail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "firstChargeAt": {
             "anyOf": [
               {
@@ -23002,6 +23012,7 @@
           "currency",
           "currentPeriodEnd",
           "failureCode",
+          "failureDetail",
           "firstChargeAt",
           "interval",
           "nextRenewalAt",
@@ -46168,6 +46179,11 @@
             "description": "The currentPeriodEnd getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "promotionCode": {
+            "description": "A promotion code to redeem with this purchase. A code that is refused ends the purchase with failureCode promotion_code_rejected and the reason in failureDetail; retry without it, or with another code, under a new idempotency key.",
+            "minLength": 1,
             "type": "string"
           }
         },
@@ -131764,7 +131780,7 @@
     },
     "/v1/projects/{projectId}/attachments/{attachmentId}": {
       "get": {
-        "description": "Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.",
+        "description": "Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.",
         "operationId": "getAttachment",
         "parameters": [
           {
@@ -132408,7 +132424,7 @@
     },
     "/v1/projects/{projectId}/attachments/{attachmentId}/content": {
       "get": {
-        "description": "Downloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.",
+        "description": "Downloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.",
         "operationId": "downloadAttachment",
         "parameters": [
           {

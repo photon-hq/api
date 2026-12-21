@@ -4325,7 +4325,7 @@ func (s *ProjectsService) DeleteWebhookDestination(ctx context.Context, params *
 
 // Download attachment
 //
-// Downloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
+// Downloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
 func (s *ProjectsService) DownloadAttachment(ctx context.Context, params *DownloadAttachmentParams, opts ...photonapi.RequestOption) (*photonapi.BinaryResponse, error) {
 	if params == nil {
 		params = &DownloadAttachmentParams{}
@@ -4344,7 +4344,7 @@ func (s *ProjectsService) DownloadAttachment(ctx context.Context, params *Downlo
 
 // Get attachment
 //
-// Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
+// Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5.
 func (s *ProjectsService) GetAttachment(ctx context.Context, params *GetAttachmentParams, opts ...photonapi.RequestOption) (*Attachment, error) {
 	if params == nil {
 		params = &GetAttachmentParams{}

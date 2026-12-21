@@ -1,5 +1,5 @@
 {
-  "sourceSha256": "c8824741d3c96c4639cab1040e9071f53dcd3beae06f86312c7629725ae480b4",
+  "sourceSha256": "1749ecdf384b0c7c15567ebd31c614bc4f3329b856303f5701b8bb9d52014bb5",
   "operationCount": 254,
   "operations": [
     {
@@ -5726,7 +5726,7 @@
         }
       },
       "summary": "Download attachment",
-      "description": "Downloads an Attachment's bytes. If unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
+      "description": "Downloads an Attachment's bytes. If unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
     },
     {
       "operationId": "getAccount",
@@ -5905,7 +5905,7 @@
         }
       },
       "summary": "Get attachment",
-      "description": "Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after ten seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
+      "description": "Returns an Attachment's metadata. Use the content endpoint to download its bytes. If its metadata is unavailable after fifteen seconds, returns ATTACHMENT_NOT_READY with Retry-After: 5."
     },
     {
       "operationId": "getBillingPlan",
@@ -20312,5 +20312,5 @@
       }
     }
   ],
-  "sourceMetadataSha256": "b11fa29bdfe44f17105816ec4aa00ffb39edd8972884a456167df4f38cc13b46"
+  "sourceMetadataSha256": "16bc0c3dd2e58b7f9536aff646793c237cdf16bc853815feacfe3255b3d49b8c"
 }

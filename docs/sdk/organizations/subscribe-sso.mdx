@@ -164,6 +164,10 @@ The currency getSsoSubscription quoted, exactly as it returned it. A quote that 
 The currentPeriodEnd getSsoSubscription quoted, exactly as it returned it. A quote that changed since returns 409.
 </ParamField>
 
+<ParamField body="promotionCode" type={"string"}>
+A promotion code to redeem with this purchase. A code that is refused ends the purchase with failureCode promotion_code_rejected and the reason in failureDetail; retry without it, or with another code, under a new idempotency key.
+</ParamField>
+
 
 ## Returns
 
