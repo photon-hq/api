@@ -6,7 +6,7 @@ description: "Get WhatsApp line profile: getWhatsappLineProfile in the TypeScrip
 
 `GET /v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile`
 
-Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project.
+Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line is in project mode until another mode is set, including a line the project just got. A write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project.
 
 <Tabs>
 <Tab title="TypeScript">

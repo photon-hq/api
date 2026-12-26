@@ -5141,7 +5141,7 @@ export type EnterprisePlanRequiredProblem = {
     [key: string]: JsonValue | 'ENTERPRISE_PLAN_REQUIRED' | string | ProblemRemediation | 402 | 'Enterprise Plan Required' | 'https://photon.codes/docs/problems/enterprise-plan-required' | undefined;
 };
 
-export type EntitlementRejectionReason = 'billing_restricted' | 'business_plan_required' | 'card_required' | 'email_required' | 'plan_change_scheduled' | 'subscription_not_billable' | (string & {});
+export type EntitlementRejectionReason = 'billing_restricted' | 'business_plan_required' | 'card_not_accepted' | 'card_required' | 'email_required' | 'plan_change_scheduled' | 'subscription_not_billable' | (string & {});
 
 export type EntitlementRequiredProblem = {
     code: 'ENTITLEMENT_REQUIRED';
@@ -10571,9 +10571,9 @@ export type SendAttachmentMetadata = {
     caption?: SendAttachmentCaption;
 };
 
-export type SendContent = SendTextContent | SendAttachmentContent | SendVoiceContent | SendStickerContent | SendAppContent | SendLocationRequestContent | SendReactionContent | SendMessageReadContent | SendMessageDeleteContent | SendPollContent | SendPollVoteContent | SendTypingContent | SendProfileContent | SendGroupContent;
+export type SendContent = SendTextContent | SendAttachmentContent | SendVoiceContent | SendStickerContent | SendAppContent | SendLocationRequestContent | SendReactionContent | SendMessageDeleteContent | SendPollContent | SendPollVoteContent | SendTypingContent | SendProfileContent | SendGroupContent;
 
-export type SendContentPart = SendTextContent | SendAttachmentContent | SendVoiceContent | SendStickerContent | SendAppContent | SendLocationRequestContent | SendReactionContent | SendMessageReadContent | SendMessageDeleteContent | SendPollContent | SendPollVoteContent | SendTypingContent | SendProfileContent;
+export type SendContentPart = SendTextContent | SendAttachmentContent | SendVoiceContent | SendStickerContent | SendAppContent | SendLocationRequestContent | SendReactionContent | SendMessageDeleteContent | SendPollContent | SendPollVoteContent | SendTypingContent | SendProfileContent;
 
 export type SendEmailMailbox = {
     address: string;
@@ -10636,10 +10636,6 @@ export type SendMessageGatewayTimeoutProblem = UpstreamTimeoutProblem | RequestT
 export type SendMessageInternalServerErrorProblem = InternalErrorProblem | InvalidAuthContextProblem;
 
 export type SendMessageNotFoundProblem = SpaceNotFoundProblem | MessageNotFoundProblem | AttachmentNotFoundProblem | SenderNotFoundProblem;
-
-export type SendMessageReadContent = {
-    type: 'message.read';
-};
 
 export type SendMessageRequest = {
     /**
@@ -14339,7 +14335,7 @@ export type WhatsappLineProfileProject = {
  */
 export type WhatsappLineResolvedProfile = {
     /**
-     * The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it; in custom mode the line's own name.
+     * The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it, or the line's own phone number in E.164 format, with no picture, when the name's first character alone is longer than that or the name has no visible character; in custom mode the line's own name.
      */
     name: string;
     /**

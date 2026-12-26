@@ -1,5 +1,5 @@
 {
-  "sourceSha256": "1749ecdf384b0c7c15567ebd31c614bc4f3329b856303f5701b8bb9d52014bb5",
+  "sourceSha256": "2c480b3fc303fc6f331f401711dd2fcb207de3d47298590add9cda156af16cb2",
   "operationCount": 254,
   "operations": [
     {
@@ -10149,7 +10149,7 @@
         }
       },
       "summary": "Get WhatsApp line profile",
-      "description": "Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project."
+      "description": "Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line is in project mode until another mode is set, including a line the project just got. A write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project."
     },
     {
       "operationId": "getWhatsappLineProfilePicture",
@@ -17920,7 +17920,7 @@
         }
       },
       "summary": "Set WhatsApp line profile",
-      "description": "Sets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project.",
+      "description": "Sets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting, such as project to a line that is still in project mode, changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project.",
       "requestBody": {
         "required": true,
         "content": {
@@ -20312,5 +20312,5 @@
       }
     }
   ],
-  "sourceMetadataSha256": "16bc0c3dd2e58b7f9536aff646793c237cdf16bc853815feacfe3255b3d49b8c"
+  "sourceMetadataSha256": "7ae35283c63769ab6d4c1462530a5ef846a985622e325545d47a29bb36a8f22c"
 }

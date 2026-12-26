@@ -1068,7 +1068,7 @@ dependencies = [
 
 [[package]]
 name = "photonhq-api"
-version = "0.18.0"
+version = "0.19.0"
 dependencies = [
  "bytes",
  "futures-util",

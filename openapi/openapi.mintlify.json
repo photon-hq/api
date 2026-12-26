@@ -18169,6 +18169,7 @@
         "enum": [
           "billing_restricted",
           "business_plan_required",
+          "card_not_accepted",
           "card_required",
           "email_required",
           "plan_change_scheduled",
@@ -37626,10 +37627,6 @@
                 },
                 {
                   "contentType": "group"
-                },
-                {
-                  "contentType": "message.update",
-                  "note": "Inbound edit linked to the original Message."
                 }
               ]
             }
@@ -41363,12 +41360,6 @@
             }
           },
           {
-            "$ref": "#/components/schemas/SendMessageReadContent",
-            "x-photon-platforms": {
-              "whatsapp": "Send a read receipt for one incoming Message in a direct Space. Requires parentMessageId."
-            }
-          },
-          {
             "$ref": "#/components/schemas/SendMessageDeleteContent",
             "x-photon-platforms": {}
           },
@@ -41468,10 +41459,6 @@
           },
           {
             "$ref": "#/components/schemas/SendReactionContent",
-            "x-photon-platforms": {}
-          },
-          {
-            "$ref": "#/components/schemas/SendMessageReadContent",
             "x-photon-platforms": {}
           },
           {
@@ -41774,19 +41761,6 @@
           }
         ]
       },
-      "SendMessageReadContent": {
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "const": "message.read",
-            "type": "string"
-          }
-        },
-        "required": [
-          "type"
-        ],
-        "type": "object"
-      },
       "SendMessageRequest": {
         "additionalProperties": false,
         "properties": {
@@ -41852,12 +41826,6 @@
                 },
                 {
                   "contentType": "group"
-                }
-              ],
-              "whatsapp": [
-                {
-                  "contentType": "message.read",
-                  "note": "Required. Target an incoming Message received by this agent in this Space."
                 }
               ],
               "whatsapp_business": "Choose a received Message in this Space. For a Message you sent, wait until it is delivered; dispatched alone doesn't guarantee you can reply."
@@ -49202,7 +49170,11 @@
           "caption": {
             "$ref": "#/components/schemas/UpdateCaption",
             "x-photon-platforms": {
-              "telegram": true
+              "telegram": [
+                {
+                  "targetContentType": "attachment"
+                }
+              ]
             }
           }
         },
@@ -49237,19 +49209,31 @@
                   "targetContentType": "text"
                 }
               ],
-              "telegram": true
+              "telegram": [
+                {
+                  "targetContentType": "text"
+                }
+              ]
             }
           },
           {
             "$ref": "#/components/schemas/UpdateAttachmentContent",
             "x-photon-platforms": {
-              "telegram": true
+              "telegram": [
+                {
+                  "targetContentType": "attachment"
+                }
+              ]
             }
           },
           {
             "$ref": "#/components/schemas/UpdateVoiceContent",
             "x-photon-platforms": {
-              "telegram": true
+              "telegram": [
+                {
+                  "targetContentType": "voice"
+                }
+              ]
             }
           },
           {
@@ -51440,7 +51424,11 @@
           "caption": {
             "$ref": "#/components/schemas/UpdateCaption",
             "x-photon-platforms": {
-              "telegram": true
+              "telegram": [
+                {
+                  "targetContentType": "voice"
+                }
+              ]
             }
           }
         },
@@ -56144,7 +56132,7 @@
         "description": "The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.",
         "properties": {
           "name": {
-            "description": "The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it; in custom mode the line's own name.",
+            "description": "The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it, or the line's own phone number in E.164 format, with no picture, when the name's first character alone is longer than that or the name has no visible character; in custom mode the line's own name.",
             "type": "string"
           },
           "pictureUrl": {
@@ -198299,7 +198287,7 @@
     },
     "/v1/projects/{projectId}/platforms/whatsapp/lines/{resourceId}/profile": {
       "get": {
-        "description": "Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project.",
+        "description": "Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line is in project mode until another mode is set, including a line the project just got. A write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project.",
         "operationId": "getWhatsappLineProfile",
         "parameters": [
           {
@@ -198921,7 +198909,7 @@
         ]
       },
       "put": {
-        "description": "Sets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project.",
+        "description": "Sets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting, such as project to a line that is still in project mode, changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project.",
         "operationId": "setWhatsappLineProfile",
         "parameters": [
           {
@@ -209389,6 +209377,18 @@
             },
             {
               "lineType": "dedicated",
+              "spaceKind": "direct"
+            }
+          ],
+          "whatsapp": [
+            {
+              "lineType": "shared",
+              "note": "Only the conversation with the person assigned to this line. Sends one read receipt for the newest Message the line received and the unread ones before it, up to 100.",
+              "spaceKind": "direct"
+            },
+            {
+              "lineType": "dedicated",
+              "note": "Sends one read receipt for the newest Message the line received and the unread ones before it, up to 100.",
               "spaceKind": "direct"
             }
           ]

@@ -3373,10 +3373,6 @@ class SendLocationRequestContentTypedDict(TypedDict, closed=True):
     type: Literal["location.request"]
 
 
-class SendMessageReadContentTypedDict(TypedDict, closed=True):
-    type: Literal["message.read"]
-
-
 class SendMessageDeleteContentTypedDict(TypedDict, closed=True):
     reason: NotRequired[str]
     scope: NotRequired[str]
@@ -3428,7 +3424,6 @@ class SendGroupContentTypedDict(TypedDict, closed=True):
         | SendStickerContentTypedDict
         | SendAppContentTypedDict
         | SendLocationRequestContentTypedDict
-        | SendMessageReadContentTypedDict
         | SendMessageDeleteContentTypedDict
         | SendPollContentTypedDict
         | SendPollVoteContentTypedDict
@@ -3495,7 +3490,6 @@ class SendMessageRequestTypedDict(TypedDict, closed=True):
         | SendStickerContentTypedDict
         | SendAppContentTypedDict
         | SendLocationRequestContentTypedDict
-        | SendMessageReadContentTypedDict
         | SendMessageDeleteContentTypedDict
         | SendPollContentTypedDict
         | SendPollVoteContentTypedDict

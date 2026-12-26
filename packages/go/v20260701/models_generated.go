@@ -3521,6 +3521,7 @@ type EntitlementRejectionReason string
 const (
 	EntitlementRejectionReasonBillingRestricted       EntitlementRejectionReason = "billing_restricted"
 	EntitlementRejectionReasonBusinessPlanRequired    EntitlementRejectionReason = "business_plan_required"
+	EntitlementRejectionReasonCardNotAccepted         EntitlementRejectionReason = "card_not_accepted"
 	EntitlementRejectionReasonCardRequired            EntitlementRejectionReason = "card_required"
 	EntitlementRejectionReasonEmailRequired           EntitlementRejectionReason = "email_required"
 	EntitlementRejectionReasonPlanChangeScheduled     EntitlementRejectionReason = "plan_change_scheduled"
@@ -7077,11 +7078,6 @@ func (u SendContent) AsSendReactionContent() (SendReactionContent, error) {
 	return photonapi.UnionAs[SendReactionContent](u.Union)
 }
 
-// AsSendMessageReadContent decodes the value as SendMessageReadContent.
-func (u SendContent) AsSendMessageReadContent() (SendMessageReadContent, error) {
-	return photonapi.UnionAs[SendMessageReadContent](u.Union)
-}
-
 // AsSendMessageDeleteContent decodes the value as SendMessageDeleteContent.
 func (u SendContent) AsSendMessageDeleteContent() (SendMessageDeleteContent, error) {
 	return photonapi.UnionAs[SendMessageDeleteContent](u.Union)
@@ -7147,11 +7143,6 @@ func (u SendContentPart) AsSendLocationRequestContent() (SendLocationRequestCont
 // AsSendReactionContent decodes the value as SendReactionContent.
 func (u SendContentPart) AsSendReactionContent() (SendReactionContent, error) {
 	return photonapi.UnionAs[SendReactionContent](u.Union)
-}
-
-// AsSendMessageReadContent decodes the value as SendMessageReadContent.
-func (u SendContentPart) AsSendMessageReadContent() (SendMessageReadContent, error) {
-	return photonapi.UnionAs[SendMessageReadContent](u.Union)
 }
 
 // AsSendMessageDeleteContent decodes the value as SendMessageDeleteContent.
@@ -7220,10 +7211,6 @@ type SendMessageDeleteContent struct {
 	Reason *string `json:"reason,omitempty"`
 	Scope  *string `json:"scope,omitempty"`
 	Type   string  `json:"type"`
-}
-
-type SendMessageReadContent struct {
-	Type string `json:"type"`
 }
 
 type SendMessageRequest struct {
@@ -10264,7 +10251,7 @@ type WhatsappLineProfileProject struct {
 
 // The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.
 type WhatsappLineResolvedProfile struct {
-	// The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it; in custom mode the line's own name.
+	// The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it, or the line's own phone number in E.164 format, with no picture, when the name's first character alone is longer than that or the name has no visible character; in custom mode the line's own name.
 	Name       string  `json:"name"`
 	PictureURL *string `json:"pictureUrl"`
 }

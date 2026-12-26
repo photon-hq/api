@@ -2607,6 +2607,7 @@ export type EmailRecommendationsZodOutput = z.output<typeof zEmailRecommendation
 export const zEntitlementRejectionReason = /* @__PURE__ */ (() => openEnum([
     'billing_restricted',
     'business_plan_required',
+    'card_not_accepted',
     'card_required',
     'email_required',
     'plan_change_scheduled',
@@ -13476,14 +13477,6 @@ export type SendMessageInternalServerErrorProblemZodInput = z.input<typeof zSend
 
 export type SendMessageInternalServerErrorProblemZodOutput = z.output<typeof zSendMessageInternalServerErrorProblem>;
 
-export const zSendMessageReadContent = /* @__PURE__ */ (() => knownObject({
-    type: z.literal('message.read')
-}))();
-
-export type SendMessageReadContentZodInput = z.input<typeof zSendMessageReadContent>;
-
-export type SendMessageReadContentZodOutput = z.output<typeof zSendMessageReadContent>;
-
 /**
  * Emoji or native reaction
  */
@@ -13590,7 +13583,6 @@ export const zSendContentPart: z.ZodType<PhotonWireTypes.SendContentPart, Photon
     zSendAppContent,
     zSendLocationRequestContent,
     zSendReactionContent,
-    zSendMessageReadContent,
     zSendMessageDeleteContent,
     zSendPollContent,
     zSendPollVoteContent,
@@ -13619,7 +13611,6 @@ export const zSendContent: z.ZodType<PhotonWireTypes.SendContent, PhotonWireType
     zSendAppContent,
     zSendLocationRequestContent,
     zSendReactionContent,
-    zSendMessageReadContent,
     zSendMessageDeleteContent,
     zSendPollContent,
     zSendPollVoteContent,

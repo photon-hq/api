@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.19.0 (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* POST /v1/projects/{projectId}/messages: 2026-07-01 (preview): removed `#/components/schemas/SendMessageReadContent` from the `content` request property `anyOf` list; POST /v1/projects/{projectId}/messages: 2026-07-01 (preview): removed `#/components/schemas/SendMessageReadContent` from the `content/anyOf[#/components/schemas/SendGroupContent]/parts/items/` request property `anyOf` list
+* POST /v1/organizations/{organizationId}/ten-dlc/brands: 2026-07-01 (preview): added the new `card_not_accepted` enum value to the `reason` response property for the response status `402`; POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/campaigns: 2026-07-01 (preview): added the new `card_not_accepted` enum value to the `oneOf[#/components/schemas/EntitlementRequiredProblem]/reason` response property for the response status `402`; POST /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/resubmit: 2026-07-01 (preview): added the new `card_not_accepted` enum value to the `oneOf[#/components/schemas/EntitlementRequiredProblem]/reason` response property for the response status `402`; POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan: 2026-07-01 (preview): added the new `card_not_accepted` enum value to the `reason` response property for the response status `402`; POST /v1/projects/{projectId}/platforms/email/domains: 2026-07-01 (preview): added the new `card_not_accepted` enum value to the `error/anyOf[#/components/schemas/EntitlementRequiredProblem]/reason` response property for the response status `202`; and 27 more incompatible 2026-07-01 (preview) changes
+
+### Features
+
+* update the public API from production
+* update the public API from production
+
+
+### Bug Fixes
+
+* update the public API from production
+* update the public API from production
+
+
+### Documentation
+
+* update the public API documentation from production
+
 ## 0.18.0 (2026-12-21)
 
 
