@@ -582,6 +582,10 @@ class BillingHostedSession(BaseModel):
     """
 
 
+class BillingInvoiceDispute(RootModel[Literal["open", "lost", "settled"] | str]):
+    root: Literal["open", "lost", "settled"] | str
+
+
 class BillingInvoiceKind(RootModel[Literal["subscription", "one_off", "credit"] | str]):
     root: Literal["subscription", "one_off", "credit"] | str
     """
@@ -632,6 +636,7 @@ class BillingOperationFailureCode(
             "INVALID_TARGET",
             "PROMOTION_CODE_REJECTED",
             "BILLING_RESTRICTED",
+            "BILLING_PARTNER_MANAGED",
             "INTERNAL_ERROR",
         ]
         | str
@@ -645,12 +650,13 @@ class BillingOperationFailureCode(
             "INVALID_TARGET",
             "PROMOTION_CODE_REJECTED",
             "BILLING_RESTRICTED",
+            "BILLING_PARTNER_MANAGED",
             "INTERNAL_ERROR",
         ]
         | str
     )
     """
-    Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying.
+    Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying. BILLING_PARTNER_MANAGED means the organization can't make this purchase in Photon because a partner manages its billing; adding a card does not change this.
     """
 
 
@@ -1054,6 +1060,7 @@ class BillingPurchaseIneligibilityReason(
             "payment_method_not_accepted",
             "billing_not_ready",
             "billing_restricted",
+            "partner_managed",
         ]
         | str
     ]
@@ -1064,6 +1071,7 @@ class BillingPurchaseIneligibilityReason(
             "payment_method_not_accepted",
             "billing_not_ready",
             "billing_restricted",
+            "partner_managed",
         ]
         | str
     )
@@ -1884,6 +1892,15 @@ class DownloadAttachmentResponse(RootModel[Any]):
     root: Any
 
 
+class EmailAdmissionEndedReason(
+    RootModel[Literal["admission_expired", "admission_rejected", "admission_context_changed"] | str]
+):
+    root: Literal["admission_expired", "admission_rejected", "admission_context_changed"] | str
+    """
+    Why the request ended without acceptance, and how to recover. admission_expired: its preparation ran out of time; submit a new request if the email is still needed. admission_rejected: Photon's sending checks rejected it before acceptance, before it reached the email provider; resolve the condition the problem's detail reports, then submit again. admission_context_changed: the project's payer, ownership or sender route changed while it was prepared; recheck them, then submit again. In every case the original Idempotency-Key stays bound to this final result and returns it again, so use a new key for a new attempt. More values may be added: treat one you do not know like the code alone.
+    """
+
+
 class EmailComplaintType(
     RootModel[
         Literal["abuse", "auth_failure", "fraud", "not_spam", "virus", "other", "unknown"] | str
@@ -2225,6 +2242,7 @@ class EntitlementRejectionReason(
         Literal[
             "billing_restricted",
             "business_plan_required",
+            "card_not_accepted",
             "card_required",
             "email_required",
             "plan_change_scheduled",
@@ -2237,6 +2255,7 @@ class EntitlementRejectionReason(
         Literal[
             "billing_restricted",
             "business_plan_required",
+            "card_not_accepted",
             "card_required",
             "email_required",
             "plan_change_scheduled",
@@ -2632,6 +2651,10 @@ class ListNumberAreaCodesResponse(BaseModel):
     )
     areaCodes: list[str]
     countryCode: Literal["US"]
+
+
+class ListOrganizationInvoicesDispute(RootModel[Literal["open", "lost", "settled"] | str]):
+    root: Literal["open", "lost", "settled"] | str
 
 
 class ListOrganizationMembersResponseMembersItemAccount(BaseModel):
@@ -4910,13 +4933,6 @@ class SendMessageDeleteContent(BaseModel):
     type: Literal["message.delete"]
 
 
-class SendMessageReadContent(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    type: Literal["message.read"]
-
-
 class SendNamedReactionContent(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -5367,6 +5383,33 @@ class SharedLineHandleLimitReachedProblem(BaseModel):
     type: Literal["https://photon.codes/docs/problems/shared-line-handle-limit-reached"]
 
 
+class SharedLineHealthCause(
+    RootModel[Literal["account", "imessageOnPhoneNumber", "photonSystemComponents"] | str]
+):
+    root: Literal["account", "imessageOnPhoneNumber", "photonSystemComponents"] | str
+    """
+    The item that took another one down.
+    """
+
+
+class SharedLineHealthItemStatus(
+    RootModel[Literal["available", "limited", "unavailable", "unknown"] | str]
+):
+    root: Literal["available", "limited", "unavailable", "unknown"] | str
+    """
+    limited is only ever the account's: some iMessages to the line may not arrive. Treat a value you do not recognize as unknown.
+    """
+
+
+class SharedLineHealthStatus(
+    RootModel[Literal["available", "degraded", "unavailable", "unknown"] | str]
+):
+    root: Literal["available", "degraded", "unavailable", "unknown"] | str
+    """
+    available: everything works. degraded: messages still go through, but something is limited or down. unavailable: the line can't send or receive messages. unknown: Photon can't check the line right now, and it may still work. Treat a value you do not recognize as unknown.
+    """
+
+
 class SharedLineInboundRequiredProblem(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -5413,6 +5456,20 @@ class SharedLinePoolExhaustedProblem(BaseModel):
     status: Literal[503]
     title: Literal["Shared Line Pool Exhausted"]
     type: Literal["https://photon.codes/docs/problems/shared-line-pool-exhausted"]
+
+
+class SharedLineWhatsappHealth(BaseModel):
+    """
+    Whether WhatsApp works on the assigned line now. Present on a WhatsApp assignment until it is released. It follows the line within about a minute, and a change to it doesn't move updatedAt. When overallStatus is unavailable, releasing the assignment and creating it again assigns another line, if one is free.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    overallStatus: Literal["available", "degraded", "unavailable", "unknown"] | str
+    """
+    available: everything works. degraded: messages still go through, but something is limited or down. unavailable: the line can't send or receive messages. unknown: Photon can't check the line right now, and it may still work. Treat a value you do not recognize as unknown.
+    """
 
 
 class SharedProjectPlatformSettings(BaseModel):
@@ -6291,7 +6348,7 @@ class TenDlcBrandCapabilities(BaseModel):
     """
     editableFields: list[str]
     """
-    The brand fields a PATCH may change for this profile type, as paths such as profile.address. Empty unless canResubmit.
+    The fields a resubmission may change now, as paths such as profile.address. A personal brand's profile.phone is included only before the registry creates a record. Empty unless canResubmit.
     """
 
 
@@ -7236,7 +7293,7 @@ class UpdateTenDlcBrandRequestProfileSoleProprietorInput(BaseModel):
     """
     phone: str | MISSING = MISSING
     """
-    The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+    Only supply a replacement mobile number if capabilities.editableFields lists profile.phone. Once the registry has a record for this personal brand, omit phone even when correcting a rejected registration.
     """
     supportEmail: str | MISSING = MISSING
     """
@@ -8355,7 +8412,7 @@ class WhatsappLineResolvedProfile(BaseModel):
     )
     name: str
     """
-    The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it; in custom mode the line's own name.
+    The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it, or the line's own phone number in E.164 format, with no picture, when the name's first character alone is longer than that or the name has no visible character; in custom mode the line's own name.
     """
     pictureUrl: str | None
     """
@@ -9361,6 +9418,10 @@ class BillingInvoice(BaseModel):
     """
     ISO 4217 uppercase currency code, e.g. USD.
     """
+    dispute: Literal["open", "lost", "settled"] | str | None
+    """
+    The card holder's dispute (chargeback) of this invoice's payment, or null without one or once one is won. Independent of status: a disputed invoice stays paid.
+    """
     dueAt: str | None
     """
     When payment is due, or null.
@@ -9396,6 +9457,10 @@ class BillingInvoice(BaseModel):
     pdfUrl: str | None
     """
     Authenticated URL to download the invoice PDF once generated, or null.
+    """
+    repaymentAmountCents: int | None
+    """
+    Amount payable now for a lost dispute in cents, after refunds. Null when repayment is unavailable.
     """
     status: Literal["draft", "not_due", "overdue", "processing", "paid", "voided"] | str
     """
@@ -9441,12 +9506,13 @@ class BillingOperationError(BaseModel):
             "INVALID_TARGET",
             "PROMOTION_CODE_REJECTED",
             "BILLING_RESTRICTED",
+            "BILLING_PARTNER_MANAGED",
             "INTERNAL_ERROR",
         ]
         | str
     )
     """
-    Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying.
+    Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying. BILLING_PARTNER_MANAGED means the organization can't make this purchase in Photon because a partner manages its billing; adding a card does not change this.
     """
     detail: str
     """
@@ -9539,6 +9605,22 @@ class BillingOperationResult(
         | BillingCreateOneOffInvoiceOperationResult
         | BillingChargeOneOffFeesOperationResult
     ) = Field(..., discriminator="type")
+
+
+class BillingPartnerManagedProblem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    __annotations__ = {
+        "__pydantic_extra__": dict[str, JsonValue | None],
+    }
+    code: Literal["BILLING_PARTNER_MANAGED"]
+    detail: str | MISSING = MISSING
+    instance: str | MISSING = MISSING
+    requestId: str | MISSING = MISSING
+    status: Literal[409]
+    title: Literal["Billing Partner Managed"]
+    type: Literal["https://photon.codes/docs/problems/billing-partner-managed"]
 
 
 class BillingPaymentActionOperation(BaseModel):
@@ -9667,6 +9749,7 @@ class BillingPurchaseEligibility(BaseModel):
             "payment_method_not_accepted",
             "billing_not_ready",
             "billing_restricted",
+            "partner_managed",
         ]
         | str
         | None
@@ -11240,7 +11323,10 @@ class EmailAdmissionEndedProblem(BaseModel):
     code: Literal["EMAIL_ADMISSION_ENDED"]
     detail: str | MISSING = MISSING
     instance: str | MISSING = MISSING
-    reason: str
+    reason: Literal["admission_expired", "admission_rejected", "admission_context_changed"] | str
+    """
+    Why the request ended without acceptance, and how to recover. admission_expired: its preparation ran out of time; submit a new request if the email is still needed. admission_rejected: Photon's sending checks rejected it before acceptance, before it reached the email provider; resolve the condition the problem's detail reports, then submit again. admission_context_changed: the project's payer, ownership or sender route changed while it was prepared; recheck them, then submit again. In every case the original Idempotency-Key stays bound to this final result and returns it again, so use a new key for a new attempt. More values may be added: treat one you do not know like the code alone.
+    """
     recipients: list[SuppressedEmailRecipient] | MISSING = MISSING
     requestId: str | MISSING = MISSING
     status: Literal[409]
@@ -11853,6 +11939,7 @@ class EntitlementRequiredProblem(BaseModel):
         Literal[
             "billing_restricted",
             "business_plan_required",
+            "card_not_accepted",
             "card_required",
             "email_required",
             "plan_change_scheduled",
@@ -17979,6 +18066,39 @@ class SharedLineAssignmentOptIn(BaseModel):
     """
 
 
+class SharedLineHealthItem(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    cause: Literal["account", "imessageOnPhoneNumber", "photonSystemComponents"] | str | None
+    """
+    The item that took this one down, or null when nothing else did.
+    """
+    status: Literal["available", "limited", "unavailable", "unknown"] | str
+    """
+    limited is only ever the account's: some iMessages to the line may not arrive. Treat a value you do not recognize as unknown.
+    """
+
+
+class SharedLineImessageHealth(BaseModel):
+    """
+    Whether the assigned line works now. Present on an iMessage assignment until it is released. It follows the line within about a minute, and a change to it doesn't move updatedAt. account is the Apple account the line uses, and is unavailable when Apple restricted it. photonSystemComponents is the Photon services that run the line. imessageOnPhoneNumber is whether iMessage is active on the line's number. When any of the three is unavailable, nothing on the line works. sms covers SMS and RCS; sms and mms can be down on their own while iMessage works. When overallStatus is unavailable, releasing the assignment and creating it again assigns another line, if one is free.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    account: SharedLineHealthItem
+    imessageOnPhoneNumber: SharedLineHealthItem
+    mms: SharedLineHealthItem
+    overallStatus: Literal["available", "degraded", "unavailable", "unknown"] | str
+    """
+    available: everything works. degraded: messages still go through, but something is limited or down. unavailable: the line can't send or receive messages. unknown: Photon can't check the line right now, and it may still work. Treat a value you do not recognize as unknown.
+    """
+    photonSystemComponents: SharedLineHealthItem
+    sms: SharedLineHealthItem
+
+
 class SipEndpoint(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -18061,7 +18181,7 @@ class SoleProprietorProfileInput(BaseModel):
     """
     phone: str
     """
-    The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+    The individual's US mobile number in E.164 format, such as +12025551234. It must receive verification texts and cannot be changed once the registry has a record for the brand.
     """
     supportEmail: str
     """
@@ -20829,6 +20949,7 @@ class ChangeProjectSubscriptionPlanConflictProblem(
         | OrganizationInitializingProblem
         | ProjectInitializingProblem
         | ProjectManagedProblem
+        | BillingPartnerManagedProblem
         | IdempotencyRequestInProgressProblem
     ]
 ):
@@ -20837,6 +20958,7 @@ class ChangeProjectSubscriptionPlanConflictProblem(
         | OrganizationInitializingProblem
         | ProjectInitializingProblem
         | ProjectManagedProblem
+        | BillingPartnerManagedProblem
         | IdempotencyRequestInProgressProblem
     )
 
@@ -21940,12 +22062,14 @@ class CreateOrganizationPaymentMethodSessionBadRequestProblem(
 class CreateOrganizationPaymentMethodSessionConflictProblem(
     RootModel[
         FailedPreconditionProblem
+        | BillingPartnerManagedProblem
         | OrganizationInitializingProblem
         | IdempotencyRequestInProgressProblem
     ]
 ):
     root: (
         FailedPreconditionProblem
+        | BillingPartnerManagedProblem
         | OrganizationInitializingProblem
         | IdempotencyRequestInProgressProblem
     )
@@ -25437,7 +25561,6 @@ class SendContentPart(
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
         | SendPollVoteContent
@@ -25454,7 +25577,6 @@ class SendContentPart(
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
         | SendPollVoteContent
@@ -25476,7 +25598,6 @@ class SendGroupContent(BaseModel):
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
         | SendPollVoteContent
@@ -25504,12 +25625,14 @@ class SharedLineAssignment(BaseModel):
     firstName: str | MISSING = MISSING
     handle: str
     id: str
+    imessageHealth: SharedLineImessageHealth | MISSING = MISSING
     lastName: str | MISSING = MISSING
     optIn: SharedLineAssignmentOptIn
     platform: Literal["imessage", "whatsapp"] | str
     projectId: str
     releasedAt: str | MISSING = Field(MISSING, examples=["2026-01-01T00:00:00.000Z"])
     updatedAt: str = Field(..., examples=["2026-01-01T00:00:00.000Z"])
+    whatsappHealth: SharedLineWhatsappHealth | MISSING = MISSING
 
 
 class SharedLineAssignmentPage(BaseModel):
@@ -26911,7 +27034,6 @@ class SendContent(
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
         | SendPollVoteContent
@@ -26929,7 +27051,6 @@ class SendContent(
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
         | SendPollVoteContent
@@ -26952,7 +27073,6 @@ class SendMessageRequest(BaseModel):
         | SendStickerContent
         | SendAppContent
         | SendLocationRequestContent
-        | SendMessageReadContent
         | SendMessageDeleteContent
         | SendPollContent
         | SendPollVoteContent
@@ -26975,7 +27095,7 @@ class SendMessageRequest(BaseModel):
     """
     parentMessageId: str | MISSING = MISSING
     """
-    An earlier Message in this Space. Required for a reaction or an individual read receipt. Only supported platforms accept a parent for an ordinary reply.
+    An earlier Message in this Space. Required for a reaction. Only supported platforms accept a parent for an ordinary reply.
     """
     senderId: str
     """

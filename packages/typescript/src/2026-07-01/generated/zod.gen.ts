@@ -534,6 +534,16 @@ export type BillingHostedSessionZodInput = z.input<typeof zBillingHostedSession>
 
 export type BillingHostedSessionZodOutput = z.output<typeof zBillingHostedSession>;
 
+export const zBillingInvoiceDispute = /* @__PURE__ */ (() => openEnum([
+    'open',
+    'lost',
+    'settled'
+]))();
+
+export type BillingInvoiceDisputeZodInput = z.input<typeof zBillingInvoiceDispute>;
+
+export type BillingInvoiceDisputeZodOutput = z.output<typeof zBillingInvoiceDispute>;
+
 /**
  * What produced the invoice.
  */
@@ -582,7 +592,7 @@ export type BillingNextChargeZodInput = z.input<typeof zBillingNextCharge>;
 export type BillingNextChargeZodOutput = z.output<typeof zBillingNextCharge>;
 
 /**
- * Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying.
+ * Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying. BILLING_PARTNER_MANAGED means the organization can't make this purchase in Photon because a partner manages its billing; adding a card does not change this.
  */
 export const zBillingOperationFailureCode = /* @__PURE__ */ (() => openEnum([
     'PAYMENT_METHOD_REQUIRED',
@@ -591,6 +601,7 @@ export const zBillingOperationFailureCode = /* @__PURE__ */ (() => openEnum([
     'INVALID_TARGET',
     'PROMOTION_CODE_REJECTED',
     'BILLING_RESTRICTED',
+    'BILLING_PARTNER_MANAGED',
     'INTERNAL_ERROR'
 ]))();
 
@@ -927,7 +938,8 @@ export const zBillingPurchaseIneligibilityReason = /* @__PURE__ */ (() => openEn
     'payment_method_required',
     'payment_method_not_accepted',
     'billing_not_ready',
-    'billing_restricted'
+    'billing_restricted',
+    'partner_managed'
 ]))();
 
 export type BillingPurchaseIneligibilityReasonZodInput = z.input<typeof zBillingPurchaseIneligibilityReason>;
@@ -1063,6 +1075,7 @@ export type BillingCreditTransactionZodOutput = z.output<typeof zBillingCreditTr
 export const zBillingInvoice = knownObject({
     amountDueCents: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).readonly(),
     currency: z.string().readonly(),
+    dispute: zBillingInvoiceDispute.nullable(),
     dueAt: z.string().nullable(),
     id: z.string().readonly(),
     issuedAt: z.string().nullable(),
@@ -1072,6 +1085,7 @@ export const zBillingInvoice = knownObject({
     paymentActionRequired: z.boolean().readonly(),
     paymentFailed: z.boolean().readonly(),
     pdfUrl: z.string().nullable(),
+    repaymentAmountCents: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).nullable(),
     status: zBillingInvoiceStatus.readonly(),
     subjects: z.array(zBillingSubject).readonly(),
     totalCents: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).readonly()
@@ -1959,6 +1973,19 @@ export type DownloadAttachmentResponseZodInput = z.input<typeof zDownloadAttachm
 export type DownloadAttachmentResponseZodOutput = z.output<typeof zDownloadAttachmentResponse>;
 
 /**
+ * Why the request ended without acceptance, and how to recover. admission_expired: its preparation ran out of time; submit a new request if the email is still needed. admission_rejected: Photon's sending checks rejected it before acceptance, before it reached the email provider; resolve the condition the problem's detail reports, then submit again. admission_context_changed: the project's payer, ownership or sender route changed while it was prepared; recheck them, then submit again. In every case the original Idempotency-Key stays bound to this final result and returns it again, so use a new key for a new attempt. More values may be added: treat one you do not know like the code alone.
+ */
+export const zEmailAdmissionEndedReason = /* @__PURE__ */ (() => openEnum([
+    'admission_expired',
+    'admission_rejected',
+    'admission_context_changed'
+]))();
+
+export type EmailAdmissionEndedReasonZodInput = z.input<typeof zEmailAdmissionEndedReason>;
+
+export type EmailAdmissionEndedReasonZodOutput = z.output<typeof zEmailAdmissionEndedReason>;
+
+/**
  * Normalized feedback type of a recipient's complaint report: abuse (spam), auth_failure (failed sender authentication), fraud, not_spam (reserved, not currently emitted), virus, other, or unknown when the report states no type (a complaint sent without a feedback report) or a type Photon does not recognize.
  */
 export const zEmailComplaintType = /* @__PURE__ */ (() => openEnum([
@@ -2607,6 +2634,7 @@ export type EmailRecommendationsZodOutput = z.output<typeof zEmailRecommendation
 export const zEntitlementRejectionReason = /* @__PURE__ */ (() => openEnum([
     'billing_restricted',
     'business_plan_required',
+    'card_not_accepted',
     'card_required',
     'email_required',
     'plan_change_scheduled',
@@ -3416,6 +3444,21 @@ export const zBillingNotProvisionedProblem = /* @__PURE__ */ (() => z.object({
 export type BillingNotProvisionedProblemZodInput = z.input<typeof zBillingNotProvisionedProblem>;
 
 export type BillingNotProvisionedProblemZodOutput = z.output<typeof zBillingNotProvisionedProblem>;
+
+export const zBillingPartnerManagedProblem = /* @__PURE__ */ (() => z.object({
+    code: z.literal('BILLING_PARTNER_MANAGED'),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    remediation: absent().optional(),
+    requestId: z.string().optional(),
+    status: z.literal(409),
+    title: z.literal('Billing Partner Managed'),
+    type: z.literal('https://photon.codes/docs/problems/billing-partner-managed')
+}).catchall(zJsonValue))();
+
+export type BillingPartnerManagedProblemZodInput = z.input<typeof zBillingPartnerManagedProblem>;
+
+export type BillingPartnerManagedProblemZodOutput = z.output<typeof zBillingPartnerManagedProblem>;
 
 export const zBillingPeriodNotFoundProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('BILLING_PERIOD_NOT_FOUND'),
@@ -6316,6 +6359,16 @@ export const zListOrganizationInvoicesBadRequestProblem: z.ZodType<PhotonWireTyp
 export type ListOrganizationInvoicesBadRequestProblemZodInput = z.input<typeof zListOrganizationInvoicesBadRequestProblem>;
 
 export type ListOrganizationInvoicesBadRequestProblemZodOutput = z.output<typeof zListOrganizationInvoicesBadRequestProblem>;
+
+export const zListOrganizationInvoicesDispute = /* @__PURE__ */ (() => openEnum([
+    'open',
+    'lost',
+    'settled'
+]))();
+
+export type ListOrganizationInvoicesDisputeZodInput = z.input<typeof zListOrganizationInvoicesDispute>;
+
+export type ListOrganizationInvoicesDisputeZodOutput = z.output<typeof zListOrganizationInvoicesDispute>;
 
 export const zListOrganizationInvoicesInternalServerErrorProblem: z.ZodType<PhotonWireTypes.ListOrganizationInvoicesInternalServerErrorProblem, PhotonWireTypes.ListOrganizationInvoicesInternalServerErrorProblem> = /* @__PURE__ */ (() => z.union([
     zInternalErrorProblem,
@@ -9370,6 +9423,7 @@ export type CreateOrganizationInvoicePaymentSessionConflictProblemZodOutput = z.
 
 export const zCreateOrganizationPaymentMethodSessionConflictProblem: z.ZodType<PhotonWireTypes.CreateOrganizationPaymentMethodSessionConflictProblem, PhotonWireTypes.CreateOrganizationPaymentMethodSessionConflictProblem> = /* @__PURE__ */ (() => z.union([
     zFailedPreconditionProblem,
+    zBillingPartnerManagedProblem,
     zOrganizationInitializingProblem,
     zIdempotencyRequestInProgressProblem
 ]))();
@@ -9731,6 +9785,7 @@ export const zChangeProjectSubscriptionPlanConflictProblem: z.ZodType<PhotonWire
     zOrganizationInitializingProblem,
     zProjectInitializingProblem,
     zProjectManagedProblem,
+    zBillingPartnerManagedProblem,
     zIdempotencyRequestInProgressProblem
 ]))();
 
@@ -13476,14 +13531,6 @@ export type SendMessageInternalServerErrorProblemZodInput = z.input<typeof zSend
 
 export type SendMessageInternalServerErrorProblemZodOutput = z.output<typeof zSendMessageInternalServerErrorProblem>;
 
-export const zSendMessageReadContent = /* @__PURE__ */ (() => knownObject({
-    type: z.literal('message.read')
-}))();
-
-export type SendMessageReadContentZodInput = z.input<typeof zSendMessageReadContent>;
-
-export type SendMessageReadContentZodOutput = z.output<typeof zSendMessageReadContent>;
-
 /**
  * Emoji or native reaction
  */
@@ -13590,7 +13637,6 @@ export const zSendContentPart: z.ZodType<PhotonWireTypes.SendContentPart, Photon
     zSendAppContent,
     zSendLocationRequestContent,
     zSendReactionContent,
-    zSendMessageReadContent,
     zSendMessageDeleteContent,
     zSendPollContent,
     zSendPollVoteContent,
@@ -13619,7 +13665,6 @@ export const zSendContent: z.ZodType<PhotonWireTypes.SendContent, PhotonWireType
     zSendAppContent,
     zSendLocationRequestContent,
     zSendReactionContent,
-    zSendMessageReadContent,
     zSendMessageDeleteContent,
     zSendPollContent,
     zSendPollVoteContent,
@@ -14547,34 +14592,6 @@ export type SharedLineAssignmentPlatformZodInput = z.input<typeof zSharedLineAss
 
 export type SharedLineAssignmentPlatformZodOutput = z.output<typeof zSharedLineAssignmentPlatform>;
 
-export const zSharedLineAssignment = /* @__PURE__ */ (() => knownObject({
-    assignedPhoneNumber: z.string(),
-    createdAt: z.string(),
-    email: z.string().optional(),
-    firstName: z.string().optional(),
-    handle: z.string(),
-    id: z.string(),
-    lastName: z.string().optional(),
-    optIn: zSharedLineAssignmentOptIn,
-    platform: zSharedLineAssignmentPlatform,
-    projectId: z.string(),
-    releasedAt: z.string().optional(),
-    updatedAt: z.string()
-}))();
-
-export type SharedLineAssignmentZodInput = z.input<typeof zSharedLineAssignment>;
-
-export type SharedLineAssignmentZodOutput = z.output<typeof zSharedLineAssignment>;
-
-export const zSharedLineAssignmentPage = /* @__PURE__ */ (() => knownObject({
-    assignments: z.array(zSharedLineAssignment),
-    nextPageToken: z.string().optional()
-}))();
-
-export type SharedLineAssignmentPageZodInput = z.input<typeof zSharedLineAssignmentPage>;
-
-export type SharedLineAssignmentPageZodOutput = z.output<typeof zSharedLineAssignmentPage>;
-
 export const zSharedLineCapExceededProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('SHARED_LINE_CAP_EXCEEDED'),
     detail: z.string().optional(),
@@ -14634,6 +14651,72 @@ export type CreateSharedLineAssignmentConflictProblemZodInput = z.input<typeof z
 
 export type CreateSharedLineAssignmentConflictProblemZodOutput = z.output<typeof zCreateSharedLineAssignmentConflictProblem>;
 
+/**
+ * The item that took another one down.
+ */
+export const zSharedLineHealthCause = /* @__PURE__ */ (() => openEnum([
+    'account',
+    'imessageOnPhoneNumber',
+    'photonSystemComponents'
+]))();
+
+export type SharedLineHealthCauseZodInput = z.input<typeof zSharedLineHealthCause>;
+
+export type SharedLineHealthCauseZodOutput = z.output<typeof zSharedLineHealthCause>;
+
+/**
+ * limited is only ever the account's: some iMessages to the line may not arrive. Treat a value you do not recognize as unknown.
+ */
+export const zSharedLineHealthItemStatus = /* @__PURE__ */ (() => openEnum([
+    'available',
+    'limited',
+    'unavailable',
+    'unknown'
+]))();
+
+export type SharedLineHealthItemStatusZodInput = z.input<typeof zSharedLineHealthItemStatus>;
+
+export type SharedLineHealthItemStatusZodOutput = z.output<typeof zSharedLineHealthItemStatus>;
+
+export const zSharedLineHealthItem = /* @__PURE__ */ (() => knownObject({
+    cause: zSharedLineHealthCause.nullable(),
+    status: zSharedLineHealthItemStatus
+}))();
+
+export type SharedLineHealthItemZodInput = z.input<typeof zSharedLineHealthItem>;
+
+export type SharedLineHealthItemZodOutput = z.output<typeof zSharedLineHealthItem>;
+
+/**
+ * available: everything works. degraded: messages still go through, but something is limited or down. unavailable: the line can't send or receive messages. unknown: Photon can't check the line right now, and it may still work. Treat a value you do not recognize as unknown.
+ */
+export const zSharedLineHealthStatus = /* @__PURE__ */ (() => openEnum([
+    'available',
+    'degraded',
+    'unavailable',
+    'unknown'
+]))();
+
+export type SharedLineHealthStatusZodInput = z.input<typeof zSharedLineHealthStatus>;
+
+export type SharedLineHealthStatusZodOutput = z.output<typeof zSharedLineHealthStatus>;
+
+/**
+ * Whether the assigned line works now. Present on an iMessage assignment until it is released. It follows the line within about a minute, and a change to it doesn't move updatedAt. account is the Apple account the line uses, and is unavailable when Apple restricted it. photonSystemComponents is the Photon services that run the line. imessageOnPhoneNumber is whether iMessage is active on the line's number. When any of the three is unavailable, nothing on the line works. sms covers SMS and RCS; sms and mms can be down on their own while iMessage works. When overallStatus is unavailable, releasing the assignment and creating it again assigns another line, if one is free.
+ */
+export const zSharedLineImessageHealth = /* @__PURE__ */ (() => knownObject({
+    account: zSharedLineHealthItem,
+    imessageOnPhoneNumber: zSharedLineHealthItem,
+    mms: zSharedLineHealthItem,
+    overallStatus: zSharedLineHealthStatus,
+    photonSystemComponents: zSharedLineHealthItem,
+    sms: zSharedLineHealthItem
+}))();
+
+export type SharedLineImessageHealthZodInput = z.input<typeof zSharedLineImessageHealth>;
+
+export type SharedLineImessageHealthZodOutput = z.output<typeof zSharedLineImessageHealth>;
+
 export const zSharedLineInboundRequiredProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('SHARED_LINE_INBOUND_REQUIRED'),
     detail: z.string().optional(),
@@ -14691,6 +14774,47 @@ export const zSharedLinePoolExhaustedProblem = /* @__PURE__ */ (() => z.object({
 export type SharedLinePoolExhaustedProblemZodInput = z.input<typeof zSharedLinePoolExhaustedProblem>;
 
 export type SharedLinePoolExhaustedProblemZodOutput = z.output<typeof zSharedLinePoolExhaustedProblem>;
+
+/**
+ * Whether WhatsApp works on the assigned line now. Present on a WhatsApp assignment until it is released. It follows the line within about a minute, and a change to it doesn't move updatedAt. When overallStatus is unavailable, releasing the assignment and creating it again assigns another line, if one is free.
+ */
+export const zSharedLineWhatsappHealth = /* @__PURE__ */ (() => knownObject({
+    overallStatus: zSharedLineHealthStatus
+}))();
+
+export type SharedLineWhatsappHealthZodInput = z.input<typeof zSharedLineWhatsappHealth>;
+
+export type SharedLineWhatsappHealthZodOutput = z.output<typeof zSharedLineWhatsappHealth>;
+
+export const zSharedLineAssignment = /* @__PURE__ */ (() => knownObject({
+    assignedPhoneNumber: z.string(),
+    createdAt: z.string(),
+    email: z.string().optional(),
+    firstName: z.string().optional(),
+    handle: z.string(),
+    id: z.string(),
+    imessageHealth: zSharedLineImessageHealth.optional(),
+    lastName: z.string().optional(),
+    optIn: zSharedLineAssignmentOptIn,
+    platform: zSharedLineAssignmentPlatform,
+    projectId: z.string(),
+    releasedAt: z.string().optional(),
+    updatedAt: z.string(),
+    whatsappHealth: zSharedLineWhatsappHealth.optional()
+}))();
+
+export type SharedLineAssignmentZodInput = z.input<typeof zSharedLineAssignment>;
+
+export type SharedLineAssignmentZodOutput = z.output<typeof zSharedLineAssignment>;
+
+export const zSharedLineAssignmentPage = /* @__PURE__ */ (() => knownObject({
+    assignments: z.array(zSharedLineAssignment),
+    nextPageToken: z.string().optional()
+}))();
+
+export type SharedLineAssignmentPageZodInput = z.input<typeof zSharedLineAssignmentPage>;
+
+export type SharedLineAssignmentPageZodOutput = z.output<typeof zSharedLineAssignmentPage>;
 
 export const zSharedProjectPlatformSettings = knownObject({
     dedicatedLineAvailableNow: z.boolean(),
@@ -15700,7 +15824,7 @@ export const zEmailAdmissionEndedProblem = /* @__PURE__ */ (() => z.object({
     code: z.literal('EMAIL_ADMISSION_ENDED'),
     detail: z.string().optional(),
     instance: z.string().optional(),
-    reason: z.string(),
+    reason: zEmailAdmissionEndedReason,
     recipients: z.array(zSuppressedEmailRecipient).optional(),
     remediation: absent().optional(),
     requestId: z.string().optional(),
@@ -27241,6 +27365,7 @@ export const zListOrganizationInvoicesPath = /* @__PURE__ */ (() => knownObject(
 }))();
 
 export const zListOrganizationInvoicesQuery = knownObject({
+    dispute: zListOrganizationInvoicesDispute.optional(),
     pageSize: z.number().refine(Number.isInteger, { message: 'Expected an integer' }).optional(),
     pageToken: z.string().optional(),
     subject: zListInvoicesSubjectParam.optional()

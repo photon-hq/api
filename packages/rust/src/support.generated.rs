@@ -147,7 +147,7 @@ mod support {
             /// Build a core with a default `reqwest::Client` and the given base URL. Returns a
             /// request-construction error if the base URL is invalid.
             pub fn new(base_url: &str, api_version: &'static str) -> Result<Self, Error<Infallible>> {
-                Self::with_client(photon_sdk_core::__sdk::build_default_client(reqwest::Client::builder()).map_err(photon_sdk_core::Error::request_construction)?, base_url, api_version)
+                Self::with_client(photon_sdk_core::__sdk::build_default_client(reqwest::Client::builder()).map_err(photon_sdk_core::Error::request_construction)?, base_url, api_version).map(photon_sdk_core::__sdk::SdkDefaultClient::with_sdk_user_agent)
             }
             /// Build a core with a caller-supplied `reqwest::Client` — the injection point for TLS backend,
             /// proxies, and timeouts. The client both builds requests and, wrapped in the default

@@ -22,6 +22,12 @@ impl support::AssembleClient for Client {
     }
 }
 
+impl support::SdkDefaultClient for Client {
+    fn sdk_core_mut(&mut self) -> &mut support::ClientCore {
+        &mut self.core
+    }
+}
+
 #[allow(clippy::result_large_err)]
 async fn send_idempotent(
     core: &support::ClientCore,

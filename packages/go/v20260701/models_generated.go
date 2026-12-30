@@ -663,7 +663,8 @@ type BillingInvoice struct {
 	// Amount remaining to pay in cents after partial payments and credit.
 	AmountDueCents int64 `json:"amountDueCents"`
 	// ISO 4217 uppercase currency code, e.g. USD.
-	Currency string `json:"currency"`
+	Currency string                 `json:"currency"`
+	Dispute  *BillingInvoiceDispute `json:"dispute"`
 	// RFC 3339 date-time timestamp.
 	DueAt *photonapi.Timestamp `json:"dueAt"`
 	// Stable Photon invoice identifier.
@@ -677,14 +678,23 @@ type BillingInvoice struct {
 	// Whether payment awaits customer authentication (3DS). Create a payment session to complete it.
 	PaymentActionRequired bool `json:"paymentActionRequired"`
 	// Whether the latest attempt to collect payment failed. Independent of status: a failed invoice is not_due until its due date passes, then overdue.
-	PaymentFailed bool                 `json:"paymentFailed"`
-	PdfURL        *string              `json:"pdfUrl"`
-	Status        BillingInvoiceStatus `json:"status"`
+	PaymentFailed        bool                 `json:"paymentFailed"`
+	PdfURL               *string              `json:"pdfUrl"`
+	RepaymentAmountCents *int64               `json:"repaymentAmountCents"`
+	Status               BillingInvoiceStatus `json:"status"`
 	// Deduplicated billing subjects (organization and/or projects) appearing on this invoice.
 	Subjects []BillingSubject `json:"subjects"`
 	// Invoice total in cents.
 	TotalCents int64 `json:"totalCents"`
 }
+
+type BillingInvoiceDispute string
+
+const (
+	BillingInvoiceDisputeOpen    BillingInvoiceDispute = "open"
+	BillingInvoiceDisputeLost    BillingInvoiceDispute = "lost"
+	BillingInvoiceDisputeSettled BillingInvoiceDispute = "settled"
+)
 
 // What produced the invoice.
 type BillingInvoiceKind string
@@ -760,7 +770,7 @@ type BillingOperationError struct {
 	UnsoldFixedCharges []BillingHeldFixedCharge `json:"unsoldFixedCharges"`
 }
 
-// Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying.
+// Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying. BILLING_PARTNER_MANAGED means the organization can't make this purchase in Photon because a partner manages its billing; adding a card does not change this.
 type BillingOperationFailureCode string
 
 const (
@@ -770,6 +780,7 @@ const (
 	BillingOperationFailureCodeINVALIDTARGET         BillingOperationFailureCode = "INVALID_TARGET"
 	BillingOperationFailureCodePROMOTIONCODEREJECTED BillingOperationFailureCode = "PROMOTION_CODE_REJECTED"
 	BillingOperationFailureCodeBILLINGRESTRICTED     BillingOperationFailureCode = "BILLING_RESTRICTED"
+	BillingOperationFailureCodeBILLINGPARTNERMANAGED BillingOperationFailureCode = "BILLING_PARTNER_MANAGED"
 	BillingOperationFailureCodeINTERNALERROR         BillingOperationFailureCode = "INTERNAL_ERROR"
 )
 
@@ -1130,6 +1141,7 @@ const (
 	BillingPurchaseIneligibilityReasonPaymentMethodNotAccepted BillingPurchaseIneligibilityReason = "payment_method_not_accepted"
 	BillingPurchaseIneligibilityReasonBillingNotReady          BillingPurchaseIneligibilityReason = "billing_not_ready"
 	BillingPurchaseIneligibilityReasonBillingRestricted        BillingPurchaseIneligibilityReason = "billing_restricted"
+	BillingPurchaseIneligibilityReasonPartnerManaged           BillingPurchaseIneligibilityReason = "partner_managed"
 )
 
 type BillingRecipientSource string
@@ -3521,6 +3533,7 @@ type EntitlementRejectionReason string
 const (
 	EntitlementRejectionReasonBillingRestricted       EntitlementRejectionReason = "billing_restricted"
 	EntitlementRejectionReasonBusinessPlanRequired    EntitlementRejectionReason = "business_plan_required"
+	EntitlementRejectionReasonCardNotAccepted         EntitlementRejectionReason = "card_not_accepted"
 	EntitlementRejectionReasonCardRequired            EntitlementRejectionReason = "card_required"
 	EntitlementRejectionReasonEmailRequired           EntitlementRejectionReason = "email_required"
 	EntitlementRejectionReasonPlanChangeScheduled     EntitlementRejectionReason = "plan_change_scheduled"
@@ -4696,6 +4709,14 @@ type ListOrganizationInvitationsResponseInvitationsItem struct {
 	Status              OrganizationInvitationStatus `json:"status"`
 	UpdatedAt           photonapi.Timestamp          `json:"updatedAt"`
 }
+
+type ListOrganizationInvoicesDispute string
+
+const (
+	ListOrganizationInvoicesDisputeOpen    ListOrganizationInvoicesDispute = "open"
+	ListOrganizationInvoicesDisputeLost    ListOrganizationInvoicesDispute = "lost"
+	ListOrganizationInvoicesDisputeSettled ListOrganizationInvoicesDispute = "settled"
+)
 
 type ListOrganizationInvoicesResponse struct {
 	Invoices []BillingInvoice `json:"invoices"`
@@ -6039,9 +6060,9 @@ type OtlpDouble = any
 type OtlpDoubleNonFinite string
 
 const (
-	OtlpDoubleNonFiniteNaN       OtlpDoubleNonFinite = "NaN"
-	OtlpDoubleNonFiniteInfinity  OtlpDoubleNonFinite = "Infinity"
-	OtlpDoubleNonFiniteInfinity_ OtlpDoubleNonFinite = "-Infinity"
+	OtlpDoubleNonFiniteNaN           OtlpDoubleNonFinite = "NaN"
+	OtlpDoubleNonFiniteInfinity      OtlpDoubleNonFinite = "Infinity"
+	OtlpDoubleNonFiniteMinusInfinity OtlpDoubleNonFinite = "-Infinity"
 )
 
 type OtlpEntityRef struct {
@@ -7077,11 +7098,6 @@ func (u SendContent) AsSendReactionContent() (SendReactionContent, error) {
 	return photonapi.UnionAs[SendReactionContent](u.Union)
 }
 
-// AsSendMessageReadContent decodes the value as SendMessageReadContent.
-func (u SendContent) AsSendMessageReadContent() (SendMessageReadContent, error) {
-	return photonapi.UnionAs[SendMessageReadContent](u.Union)
-}
-
 // AsSendMessageDeleteContent decodes the value as SendMessageDeleteContent.
 func (u SendContent) AsSendMessageDeleteContent() (SendMessageDeleteContent, error) {
 	return photonapi.UnionAs[SendMessageDeleteContent](u.Union)
@@ -7147,11 +7163,6 @@ func (u SendContentPart) AsSendLocationRequestContent() (SendLocationRequestCont
 // AsSendReactionContent decodes the value as SendReactionContent.
 func (u SendContentPart) AsSendReactionContent() (SendReactionContent, error) {
 	return photonapi.UnionAs[SendReactionContent](u.Union)
-}
-
-// AsSendMessageReadContent decodes the value as SendMessageReadContent.
-func (u SendContentPart) AsSendMessageReadContent() (SendMessageReadContent, error) {
-	return photonapi.UnionAs[SendMessageReadContent](u.Union)
 }
 
 // AsSendMessageDeleteContent decodes the value as SendMessageDeleteContent.
@@ -7222,10 +7233,6 @@ type SendMessageDeleteContent struct {
 	Type   string  `json:"type"`
 }
 
-type SendMessageReadContent struct {
-	Type string `json:"type"`
-}
-
 type SendMessageRequest struct {
 	// What to send. The Space's platform determines which types and combinations it accepts.
 	Content SendContent `json:"content"`
@@ -7233,7 +7240,7 @@ type SendMessageRequest struct {
 	Email *SendEmailOptions `json:"email,omitempty"`
 	// Options for Spaces whose platform is imessage. A send to any other Space with this field returns INVALID_REQUEST.
 	Imessage *SendImessageOptions `json:"imessage,omitempty"`
-	// An earlier Message in this Space. Required for a reaction or an individual read receipt. Only supported platforms accept a parent for an ordinary reply.
+	// An earlier Message in this Space. Required for a reaction. Only supported platforms accept a parent for an ordinary reply.
 	ParentMessageID *string `json:"parentMessageId,omitempty"`
 	// User that sends the Message: one of the Project's Agents, and a participant in the Space.
 	SenderID string `json:"senderId"`
@@ -7467,12 +7474,14 @@ type SharedLineAssignment struct {
 	FirstName           *string                      `json:"firstName,omitempty"`
 	Handle              string                       `json:"handle"`
 	ID                  string                       `json:"id"`
+	ImessageHealth      *SharedLineImessageHealth    `json:"imessageHealth,omitempty"`
 	LastName            *string                      `json:"lastName,omitempty"`
 	OptIn               SharedLineAssignmentOptIn    `json:"optIn"`
 	Platform            SharedLineAssignmentPlatform `json:"platform"`
 	ProjectID           string                       `json:"projectId"`
 	ReleasedAt          *photonapi.Timestamp         `json:"releasedAt,omitempty"`
 	UpdatedAt           photonapi.Timestamp          `json:"updatedAt"`
+	WhatsappHealth      *SharedLineWhatsappHealth    `json:"whatsappHealth,omitempty"`
 }
 
 // Whether the end user has texted the assigned line from their handle since this assignment was created. Until they have, sends to them on this line are refused; once they have, the project can message them while the assignment is unreleased. A released assignment keeps its opt-in, and a re-created assignment starts pending. This records only that Photon allows replies; it is not a consent record for SMS compliance.
@@ -7502,6 +7511,55 @@ const (
 	SharedLineAssignmentPlatformImessage SharedLineAssignmentPlatform = "imessage"
 	SharedLineAssignmentPlatformWhatsapp SharedLineAssignmentPlatform = "whatsapp"
 )
+
+// The item that took another one down.
+type SharedLineHealthCause string
+
+const (
+	SharedLineHealthCauseAccount                SharedLineHealthCause = "account"
+	SharedLineHealthCauseImessageOnPhoneNumber  SharedLineHealthCause = "imessageOnPhoneNumber"
+	SharedLineHealthCausePhotonSystemComponents SharedLineHealthCause = "photonSystemComponents"
+)
+
+type SharedLineHealthItem struct {
+	Cause  *SharedLineHealthCause     `json:"cause"`
+	Status SharedLineHealthItemStatus `json:"status"`
+}
+
+// limited is only ever the account's: some iMessages to the line may not arrive. Treat a value you do not recognize as unknown.
+type SharedLineHealthItemStatus string
+
+const (
+	SharedLineHealthItemStatusAvailable   SharedLineHealthItemStatus = "available"
+	SharedLineHealthItemStatusLimited     SharedLineHealthItemStatus = "limited"
+	SharedLineHealthItemStatusUnavailable SharedLineHealthItemStatus = "unavailable"
+	SharedLineHealthItemStatusUnknown     SharedLineHealthItemStatus = "unknown"
+)
+
+// available: everything works. degraded: messages still go through, but something is limited or down. unavailable: the line can't send or receive messages. unknown: Photon can't check the line right now, and it may still work. Treat a value you do not recognize as unknown.
+type SharedLineHealthStatus string
+
+const (
+	SharedLineHealthStatusAvailable   SharedLineHealthStatus = "available"
+	SharedLineHealthStatusDegraded    SharedLineHealthStatus = "degraded"
+	SharedLineHealthStatusUnavailable SharedLineHealthStatus = "unavailable"
+	SharedLineHealthStatusUnknown     SharedLineHealthStatus = "unknown"
+)
+
+// Whether the assigned line works now. Present on an iMessage assignment until it is released. It follows the line within about a minute, and a change to it doesn't move updatedAt. account is the Apple account the line uses, and is unavailable when Apple restricted it. photonSystemComponents is the Photon services that run the line. imessageOnPhoneNumber is whether iMessage is active on the line's number. When any of the three is unavailable, nothing on the line works. sms covers SMS and RCS; sms and mms can be down on their own while iMessage works. When overallStatus is unavailable, releasing the assignment and creating it again assigns another line, if one is free.
+type SharedLineImessageHealth struct {
+	Account                SharedLineHealthItem   `json:"account"`
+	ImessageOnPhoneNumber  SharedLineHealthItem   `json:"imessageOnPhoneNumber"`
+	Mms                    SharedLineHealthItem   `json:"mms"`
+	OverallStatus          SharedLineHealthStatus `json:"overallStatus"`
+	PhotonSystemComponents SharedLineHealthItem   `json:"photonSystemComponents"`
+	SMS                    SharedLineHealthItem   `json:"sms"`
+}
+
+// Whether WhatsApp works on the assigned line now. Present on a WhatsApp assignment until it is released. It follows the line within about a minute, and a change to it doesn't move updatedAt. When overallStatus is unavailable, releasing the assignment and creating it again assigns another line, if one is free.
+type SharedLineWhatsappHealth struct {
+	OverallStatus SharedLineHealthStatus `json:"overallStatus"`
+}
 
 type SharedProjectPlatformSettings struct {
 	DedicatedLineAvailableNow bool   `json:"dedicatedLineAvailableNow"`
@@ -7900,7 +7958,7 @@ type SoleProprietorProfileInput struct {
 	FirstName string `json:"firstName"`
 	// Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
 	LastName string `json:"lastName"`
-	// The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+	// The individual's US mobile number in E.164 format, such as +12025551234. It must receive verification texts and cannot be changed once the registry has a record for the brand.
 	Phone string `json:"phone"`
 	// Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
 	SupportEmail string `json:"supportEmail"`
@@ -8472,7 +8530,7 @@ type TenDlcBrandAddress struct {
 type TenDlcBrandCapabilities struct {
 	// Whether a PATCH would now be accepted to fix and resubmit a registration that was not accepted.
 	CanResubmit bool `json:"canResubmit"`
-	// The brand fields a PATCH may change for this profile type, as paths such as profile.address. Empty unless canResubmit.
+	// The fields a resubmission may change now, as paths such as profile.address. A personal brand's profile.phone is included only before the registry creates a record. Empty unless canResubmit.
 	EditableFields []string `json:"editableFields"`
 }
 
@@ -9205,7 +9263,7 @@ type UpdateTenDlcBrandRequestProfileSoleProprietorInput struct {
 	FirstName *string `json:"firstName,omitempty"`
 	// Last name of the brand's contact person: for a sole proprietor, the individual's legal last name.
 	LastName *string `json:"lastName,omitempty"`
-	// The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+	// Only supply a replacement mobile number if capabilities.editableFields lists profile.phone. Once the registry has a record for this personal brand, omit phone even when correcting a rejected registration.
 	Phone *string `json:"phone,omitempty"`
 	// Email address recipients can write to for help. Photon puts it in the default HELP reply of the brand's campaigns. It is not sent to the registry.
 	SupportEmail *string `json:"supportEmail,omitempty"`
@@ -10264,7 +10322,7 @@ type WhatsappLineProfileProject struct {
 
 // The name and picture this setting gives the line. In project mode it is the project's agent profile as it is now, so a change to the agent profile shows here on the next read.
 type WhatsappLineResolvedProfile struct {
-	// The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it; in custom mode the line's own name.
+	// The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it, or the line's own phone number in E.164 format, with no picture, when the name's first character alone is longer than that or the name has no visible character; in custom mode the line's own name.
 	Name       string  `json:"name"`
 	PictureURL *string `json:"pictureUrl"`
 }

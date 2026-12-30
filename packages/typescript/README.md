@@ -282,6 +282,9 @@ const photon = new Photon({ userAgent: "myapp/1.2.3" });
 
 An empty value adds nothing. A `User-Agent` in `headers` (or in a call's
 headers) replaces the whole value, and so does one a custom `fetch` sets.
+In Deno, the event WebSocket is the exception: Deno always sends its own
+`User-Agent: Deno/<version>` there, so the client leaves the header out, even
+when you set `userAgent` or a `User-Agent` header.
 Nothing else is sent: no host name, user, path or environment value.
 
 ## Dated events

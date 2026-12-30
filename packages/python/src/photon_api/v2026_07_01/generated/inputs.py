@@ -2315,6 +2315,7 @@ class ListOrganizationInvoicesPathTypedDict(TypedDict, closed=True):
 
 
 class ListOrganizationInvoicesQueryTypedDict(TypedDict, closed=True):
+    dispute: NotRequired[Literal["open", "lost", "settled"] | str]
     pageSize: NotRequired[int]
     pageToken: NotRequired[str]
     subject: NotRequired[str]
@@ -3373,10 +3374,6 @@ class SendLocationRequestContentTypedDict(TypedDict, closed=True):
     type: Literal["location.request"]
 
 
-class SendMessageReadContentTypedDict(TypedDict, closed=True):
-    type: Literal["message.read"]
-
-
 class SendMessageDeleteContentTypedDict(TypedDict, closed=True):
     reason: NotRequired[str]
     scope: NotRequired[str]
@@ -3428,7 +3425,6 @@ class SendGroupContentTypedDict(TypedDict, closed=True):
         | SendStickerContentTypedDict
         | SendAppContentTypedDict
         | SendLocationRequestContentTypedDict
-        | SendMessageReadContentTypedDict
         | SendMessageDeleteContentTypedDict
         | SendPollContentTypedDict
         | SendPollVoteContentTypedDict
@@ -3495,7 +3491,6 @@ class SendMessageRequestTypedDict(TypedDict, closed=True):
         | SendStickerContentTypedDict
         | SendAppContentTypedDict
         | SendLocationRequestContentTypedDict
-        | SendMessageReadContentTypedDict
         | SendMessageDeleteContentTypedDict
         | SendPollContentTypedDict
         | SendPollVoteContentTypedDict

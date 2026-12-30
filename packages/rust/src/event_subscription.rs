@@ -387,6 +387,12 @@ async fn run<T>(
 }
 
 async fn event_headers(client: &ClientCore) -> Result<HeaderMap, EventStreamError> {
+    // The `User-Agent`, like every header here, is what the backend reports.
+    // `PhotonClientBuilder`, `Client::new` and `ClientCore::new` report the
+    // SDK value. A client from `with_client` or `with_backend` reports none
+    // unless its backend does, so it sends no SDK value here, as on its HTTP
+    // requests; a `reqwest::Client`'s default headers never reach the
+    // handshake.
     let mut headers = client.backend().event_headers().await;
     let schemes = [
         "projectApiKey",
@@ -438,6 +444,7 @@ async fn event_headers(client: &ClientCore) -> Result<HeaderMap, EventStreamErro
 mod tests {
     use super::*;
     use crate::__sdk::checked_event_json;
+    use reqwest::header::{HeaderValue, USER_AGENT};
 
     const VERSION: &str = "2026-07-01";
 
@@ -473,6 +480,95 @@ mod tests {
             ));
             assert!(matches!(phase, Phase::AwaitingAck(_)));
         }
+    }
+
+    fn sdk_user_agent() -> HeaderValue {
+        crate::client::default_user_agent().unwrap()
+    }
+
+    #[derive(Debug)]
+    struct OwnUserAgent;
+
+    impl crate::HttpBackend for OwnUserAgent {
+        fn event_headers(&self) -> crate::client::EventHeadersFuture<'_> {
+            Box::pin(async {
+                let mut headers = HeaderMap::new();
+                headers.insert(USER_AGENT, HeaderValue::from_static("own-backend/1.0"));
+                headers
+            })
+        }
+
+        fn execute(&self, _request: reqwest::Request) -> crate::ExecuteFuture<'_> {
+            unreachable!("the handshake headers send no request")
+        }
+    }
+
+    #[tokio::test]
+    async fn the_sdk_built_client_sends_the_sdk_user_agent() {
+        let client = ClientCore::new("https://api.example.com", VERSION).unwrap();
+        let headers = event_headers(&client).await.unwrap();
+        assert_eq!(headers.get(USER_AGENT), Some(&sdk_user_agent()));
+        assert!(
+            headers[USER_AGENT]
+                .to_str()
+                .unwrap()
+                .starts_with("photon-api-rust/")
+        );
+    }
+
+    #[cfg(feature = "v2026_07_01")]
+    #[tokio::test]
+    async fn the_dated_client_new_sends_the_sdk_user_agent() {
+        let client = crate::v2026_07_01::Client::new("https://api.example.com").unwrap();
+        let headers = event_headers(client.core()).await.unwrap();
+        assert_eq!(headers.get(USER_AGENT), Some(&sdk_user_agent()));
+    }
+
+    #[tokio::test]
+    async fn a_caller_reqwest_client_sends_no_sdk_user_agent() {
+        let own_default = reqwest::Client::builder()
+            .user_agent("own/1.0")
+            .build()
+            .unwrap();
+        for http in [reqwest::Client::new(), own_default] {
+            let client = ClientCore::with_client(http, "https://api.example.com", VERSION).unwrap();
+            let headers = event_headers(&client).await.unwrap();
+            assert_eq!(headers.get(USER_AGENT), None);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_caller_backend_sends_only_its_own_user_agent() {
+        let silent = std::sync::Arc::new(crate::ReqwestBackend::new(reqwest::Client::new()));
+        let client = ClientCore::with_backend(silent, "https://api.example.com", VERSION).unwrap();
+        assert_eq!(event_headers(&client).await.unwrap().get(USER_AGENT), None);
+
+        let client = ClientCore::with_backend(
+            std::sync::Arc::new(OwnUserAgent),
+            "https://api.example.com",
+            VERSION,
+        )
+        .unwrap();
+        assert_eq!(
+            event_headers(&client).await.unwrap()[USER_AGENT],
+            "own-backend/1.0"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_user_agent_the_backend_reports_wins_over_the_sdk_value() {
+        use crate::client::SdkDefaultClient;
+
+        let client = ClientCore::with_backend(
+            std::sync::Arc::new(OwnUserAgent),
+            "https://api.example.com",
+            VERSION,
+        )
+        .unwrap()
+        .with_sdk_user_agent();
+        let headers = event_headers(&client).await.unwrap();
+        assert_eq!(headers[USER_AGENT], "own-backend/1.0");
+        assert_eq!(headers.get_all(USER_AGENT).iter().count(), 1);
     }
 
     #[test]

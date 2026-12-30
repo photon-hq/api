@@ -4,9 +4,11 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import aclosing, asynccontextmanager
 from types import ModuleType, SimpleNamespace
 
+import httpx
 import pytest
 
 from photon_api import Delivery, EventStreamError, EventStreamItem, Started, Undecodable
+from photon_api.transport import user_agent_header
 
 Frame = tuple[str, tuple[object, ...]]
 Handler = Callable[..., None]
@@ -17,6 +19,7 @@ class ScriptedSocket:
         self.frames = frames
         self.handlers: dict[str, Handler] = {}
         self.disconnects = 0
+        self.headers: dict[str, str] = {}
 
     def on(self, name: str) -> Callable[[Handler], Handler]:
         def register(handler: Handler) -> Handler:
@@ -25,8 +28,8 @@ class ScriptedSocket:
 
         return register
 
-    async def connect(self, _url: str, **_kwargs: object) -> None:
-        pass
+    async def connect(self, _url: str, *, headers: dict[str, str], **_kwargs: object) -> None:
+        self.headers = headers
 
     async def emit(self, name: str, _body: object, *, callback: Handler) -> None:
         assert name == "subscribe"
@@ -127,3 +130,39 @@ def test_undecodable_uses_delivery_capacity(subscribe, dated_sdk: ModuleType) ->
             assert raised.value.kind == "queueFull"
 
     asyncio.run(check())
+
+
+@pytest.mark.parametrize(
+    ("options", "client_headers", "expected"),
+    [
+        ({}, None, user_agent_header()),
+        ({"user_agent": "myapp/1.2.3"}, None, user_agent_header("myapp/1.2.3")),
+        ({"headers": {"User-Agent": "custom/9.9"}}, None, "custom/9.9"),
+        ({}, {"User-Agent": "custom/9.9"}, "custom/9.9"),
+    ],
+)
+def test_the_handshake_carries_the_same_user_agent_as_requests(
+    dated_sdk: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    options: dict,
+    client_headers: dict[str, str] | None,
+    expected: str,
+) -> None:
+    socket = ScriptedSocket((ack(dated_sdk, startSeq=0),))
+    monkeypatch.setitem(sys.modules, "socketio", SimpleNamespace(AsyncClient=lambda **_: socket))
+
+    async def check() -> None:
+        async with (
+            httpx.AsyncClient(headers=client_headers) as client,
+            dated_sdk.AsyncPhoton(
+                base_url="https://fixture.invalid", client=client, **options
+            ) as photon,
+            aclosing(
+                photon.events.subscribe(dated_sdk.SubscribeOptions(project_id="fixture"))
+            ) as items,
+        ):
+            await anext(items)
+
+    asyncio.run(check())
+    sent = [value for name, value in socket.headers.items() if name.lower() == "user-agent"]
+    assert sent == [expected]

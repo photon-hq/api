@@ -5,6 +5,8 @@ gate requires a `$ref` for every object), so the generator is tested on
 synthetic schemas here.
 """
 
+import itertools
+import json
 import re
 import shutil
 import subprocess
@@ -320,6 +322,37 @@ func TestSyntheticRoundTrip(t *testing.T) {
             mapper.hoist("ParentOwner", obj({"b": {"type": "string"}}))
         with self.assertRaises(SystemExit):
             mapper.go_type(obj({"a": {"type": "string"}}))
+
+    def test_enum_constants_are_named_by_value_not_order(self):
+        def constants(*values: str) -> dict[str, str]:
+            def emit(ordered: list) -> dict[str, str]:
+                source = Mapper({"Key": {"type": "string", "enum": ordered}}).emit_model("Key")
+                return {json.loads(value): name for name, value in re.findall(r'^\tKey(\w+) Key = (".*")$', source, re.M)}
+
+            names = emit(list(values))
+            for ordered in itertools.permutations(values):
+                self.assertEqual(emit(list(ordered)), names)
+            return names
+
+        self.assertEqual(constants("0", "*", "#"), {"0": "X0", "*": "Asterisk", "#": "Hash"})
+        self.assertEqual(constants("*"), {"*": "Asterisk"})
+        self.assertEqual(constants("<=", "\u2764", "\t"), {"<=": "LessThanEquals", "\u2764": "U2764", "\t": "U0009"})
+        self.assertEqual(
+            constants("NaN", "Infinity", "-Infinity"),
+            {"NaN": "NaN", "Infinity": "Infinity", "-Infinity": "MinusInfinity"},
+        )
+        self.assertEqual(constants("created_at", "-created_at"), {"created_at": "CreatedAt", "-created_at": "MinusCreatedAt"})
+        # Inside a value a symbol only separates words, unless two values would then share a name.
+        self.assertEqual(constants("in-progress", "a.b"), {"in-progress": "InProgress", "a.b": "AB"})
+        self.assertEqual(constants("a-b", "a_b", "c"), {"a-b": "AMinusB", "a_b": "AUnderscoreB", "c": "C"})
+        self.assertEqual(constants("c", "c++", "c#"), {"c": "C", "c++": "CPlusPlus", "c#": "CHash"})
+        self.assertEqual(
+            constants("c", "c++", "c-plus-plus"),
+            {"c": "C", "c++": "CPlusPlus", "c-plus-plus": "CMinusPlusMinusPlus"},
+        )
+        for same in (["fooBar", "FooBar"], ["*", "asterisk"]):
+            with self.assertRaisesRegex(SystemExit, "are both named Key"):
+                constants(*same)
 
     def test_file_uploads_take_an_upload_file(self):
         # A multipart/related body is a file upload: Body is the file and the

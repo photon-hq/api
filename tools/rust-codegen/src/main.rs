@@ -242,7 +242,7 @@ fn generate(spec: &std::path::Path) -> Result<(Report, String, String)> {
     );
     let source = source.replace(
         native_constructor,
-        "Self::with_client(photon_sdk_core::__sdk::build_default_client(reqwest::Client::builder()).map_err(photon_sdk_core::Error::request_construction)?, base_url)",
+        "Self::with_client(photon_sdk_core::__sdk::build_default_client(reqwest::Client::builder()).map_err(photon_sdk_core::Error::request_construction)?, base_url).map(photon_sdk_core::__sdk::SdkDefaultClient::with_sdk_user_agent)",
     );
     let source = file_upload::rewrite(&source, &input.uploads)?;
     let source = idempotency::rewrite(&source, &input.idempotent_ops)?;

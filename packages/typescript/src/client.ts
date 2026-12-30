@@ -26,8 +26,8 @@ export interface PhotonOptions {
   /**
    * Your application's product tokens, such as `myapp/1.2.3`, sent in front
    * of the SDK's own in the User-Agent header. Browsers keep their own
-   * User-Agent, so it is not sent there. A `User-Agent` in `headers`
-   * replaces the whole value.
+   * User-Agent, so it is not sent there, and Deno keeps its own on the event
+   * WebSocket. A `User-Agent` in `headers` replaces the whole value.
    */
   userAgent?: string;
   /**

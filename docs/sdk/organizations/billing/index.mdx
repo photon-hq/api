@@ -863,6 +863,10 @@ Amount remaining to pay in cents after partial payments and credit.
 ISO 4217 uppercase currency code, e.g. USD.
 </ResponseField>
 
+<ResponseField name="dispute" type={"BillingInvoiceDispute | null"} required>
+The card holder's dispute (chargeback) of this invoice's payment, or null without one or once one is won. Independent of status: a disputed invoice stays paid.
+</ResponseField>
+
 <ResponseField name="dueAt" type={"string (date-time) | null"} required>
 When payment is due, or null.
 </ResponseField>
@@ -897,6 +901,10 @@ Whether the latest attempt to collect payment failed. Independent of status: a f
 
 <ResponseField name="pdfUrl" type={"string (uri) | null"} required>
 Authenticated URL to download the invoice PDF once generated, or null.
+</ResponseField>
+
+<ResponseField name="repaymentAmountCents" type={"integer | null"} required>
+Amount payable now for a lost dispute in cents, after refunds. Null when repayment is unavailable.
 </ResponseField>
 
 <ResponseField name="status" type={"BillingInvoiceStatus"} required>
