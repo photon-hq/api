@@ -1,10 +1,15 @@
 // The User-Agent header, tested on the transport so no operation of the contract is involved.
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { readFileSync } from "node:fs";
+import { createServer, type IncomingMessage } from "node:http";
+import type { AddressInfo } from "node:net";
 import test from "node:test";
+import { EventStreamError } from "../src/event-errors.js";
 import { createPhotonFetch, type TransportOptions } from "../src/transport.js";
 import { userAgentHeader } from "../src/user-agent.js";
 import { VERSION } from "../src/version.generated.js";
+import { Photon, type PhotonOptions } from "./entry.generated.js";
 
 const { version } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as {
   version: string;
@@ -103,4 +108,62 @@ test("a client created in a browser sends no User-Agent", async () => {
   } finally {
     delete scope.window;
   }
+});
+
+async function handshakeUserAgents(options: PhotonOptions): Promise<string[]> {
+  const server = createServer();
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const handshakes: IncomingMessage[] = [];
+  server.on("upgrade", (request, socket) => {
+    handshakes.push(request);
+    socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+  });
+  try {
+    const { port } = server.address() as AddressInfo;
+    const photon = new Photon({ ...options, baseUrl: `http://127.0.0.1:${port}` });
+    await assert.rejects(async () => {
+      for await (const _ of photon.events.subscribe({ projectId: "fixture" }));
+    }, (error) => error instanceof EventStreamError && error.kind === "connectFailed");
+  } finally {
+    server.close();
+  }
+  assert.equal(handshakes.length, 1);
+  const { rawHeaders } = handshakes[0]!;
+  return rawHeaders.filter((_, index) => index % 2 === 1 && rawHeaders[index - 1]!.toLowerCase() === "user-agent");
+}
+
+test("the event WebSocket handshake carries the same User-Agent as requests", async () => {
+  assert.deepEqual(await handshakeUserAgents({}), [NODE]);
+  assert.deepEqual(await handshakeUserAgents({ userAgent: "myapp/1.2.3" }), [`myapp/1.2.3 ${NODE}`]);
+  assert.deepEqual(
+    await handshakeUserAgents({ userAgent: "myapp/1.2.3", headers: { "User-Agent": "custom/9.9" } }),
+    ["custom/9.9"],
+  );
+});
+
+test("in Deno the event WebSocket handshake keeps only the runtime's User-Agent", async (t) => {
+  const runtime = await handshakeUserAgents({});
+  assert.deepEqual(runtime, [NODE]);
+  Object.defineProperty(process.versions, "deno", { value: "2.9.9", configurable: true });
+  t.after(() => { delete (process.versions as Record<string, string | undefined>).deno; });
+  assert.deepEqual(await handshakeUserAgents({}), ["node"]);
+  assert.deepEqual(await handshakeUserAgents({ headers: { "User-Agent": "custom/9.9" } }), ["node"]);
+});
+
+test("a subscription without process says it needs the Node.js WebSocket", async () => {
+  const photon = new Photon({ baseUrl: "http://127.0.0.1:9" });
+  const process = Object.getOwnPropertyDescriptor(globalThis, "process")!;
+  delete (globalThis as { process?: unknown }).process;
+  let failure: unknown;
+  try {
+    for await (const _ of photon.events.subscribe({ projectId: "fixture" }));
+  } catch (error) {
+    failure = error;
+  } finally {
+    Object.defineProperty(globalThis, "process", process);
+  }
+  assert.ok(failure instanceof EventStreamError);
+  assert.equal(failure.kind, "connectFailed");
+  assert.match(String(failure.cause), /require the Node\.js WebSocket/);
 });

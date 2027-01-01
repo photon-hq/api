@@ -1109,6 +1109,10 @@ export type BillingInvoice = {
      */
     readonly currency: string;
     /**
+     * The card holder's dispute (chargeback) of this invoice's payment, or null without one or once one is won. Independent of status: a disputed invoice stays paid.
+     */
+    readonly dispute: BillingInvoiceDispute | null;
+    /**
      * When payment is due, or null.
      */
     readonly dueAt: string | null;
@@ -1141,6 +1145,10 @@ export type BillingInvoice = {
      * Authenticated URL to download the invoice PDF once generated, or null.
      */
     readonly pdfUrl: string | null;
+    /**
+     * Amount payable now for a lost dispute in cents, after refunds. Null when repayment is unavailable.
+     */
+    readonly repaymentAmountCents: number | null;
     readonly status: BillingInvoiceStatus;
     /**
      * Deduplicated billing subjects (organization and/or projects) appearing on this invoice.
@@ -1151,6 +1159,8 @@ export type BillingInvoice = {
      */
     readonly totalCents: number;
 };
+
+export type BillingInvoiceDispute = 'open' | 'lost' | 'settled' | (string & {});
 
 /**
  * What produced the invoice.
@@ -1239,9 +1249,9 @@ export type BillingOperationError = {
 };
 
 /**
- * Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying.
+ * Stable provider-neutral failure code. BILLING_RESTRICTED means the payer is behind on payment and must settle overdue invoices before retrying. BILLING_PARTNER_MANAGED means the organization can't make this purchase in Photon because a partner manages its billing; adding a card does not change this.
  */
-export type BillingOperationFailureCode = 'PAYMENT_METHOD_REQUIRED' | 'PAYMENT_FAILED' | 'NOT_PROVISIONED' | 'INVALID_TARGET' | 'PROMOTION_CODE_REJECTED' | 'BILLING_RESTRICTED' | 'INTERNAL_ERROR' | (string & {});
+export type BillingOperationFailureCode = 'PAYMENT_METHOD_REQUIRED' | 'PAYMENT_FAILED' | 'NOT_PROVISIONED' | 'INVALID_TARGET' | 'PROMOTION_CODE_REJECTED' | 'BILLING_RESTRICTED' | 'BILLING_PARTNER_MANAGED' | 'INTERNAL_ERROR' | (string & {});
 
 export type BillingOperationFailureReason = 'cancellation_scheduled' | 'feature_not_found' | 'feature_not_sold_by_plan' | 'insufficient_funds' | 'payment_declined' | 'payment_method_expired' | 'payment_method_invalid' | 'payment_method_not_accepted' | 'payment_timeout' | 'plan_activation_timeout' | 'plan_not_found' | 'promotion_code_already_applied' | 'promotion_code_already_redeemed' | 'promotion_code_change_not_eligible' | 'promotion_code_exhausted' | 'promotion_code_expired' | 'promotion_code_inactive' | 'promotion_code_limit_reached' | 'promotion_code_new_customer_only' | 'promotion_code_not_found' | 'promotion_code_plan_not_eligible' | 'promotion_code_purchase_not_eligible' | 'quantity_out_of_range' | 'reconciliation_required' | 'release_required' | 'target_rejected' | (string & {});
 
@@ -1319,6 +1329,18 @@ export type BillingPackageUsageChargePricing = {
      * Price per package in cents.
      */
     unitAmountCentsDecimal: string;
+};
+
+export type BillingPartnerManagedProblem = {
+    code: 'BILLING_PARTNER_MANAGED';
+    detail?: string;
+    instance?: string;
+    remediation?: never;
+    requestId?: string;
+    status: 409;
+    title: 'Billing Partner Managed';
+    type: 'https://photon.codes/docs/problems/billing-partner-managed';
+    [key: string]: JsonValue | 'BILLING_PARTNER_MANAGED' | string | never | 409 | 'Billing Partner Managed' | 'https://photon.codes/docs/problems/billing-partner-managed' | undefined;
 };
 
 /**
@@ -1691,7 +1713,7 @@ export type BillingPurchaseEligibility = {
     reason: BillingPurchaseIneligibilityReason | null;
 };
 
-export type BillingPurchaseIneligibilityReason = 'payment_method_required' | 'payment_method_not_accepted' | 'billing_not_ready' | 'billing_restricted' | (string & {});
+export type BillingPurchaseIneligibilityReason = 'payment_method_required' | 'payment_method_not_accepted' | 'billing_not_ready' | 'billing_restricted' | 'partner_managed' | (string & {});
 
 export type BillingRecipientSource = 'billing_contact' | 'organization_owner' | 'organization_admins' | (string & {});
 
@@ -2154,7 +2176,7 @@ export type CancelSsoSubscriptionUnprocessableEntityProblem = ValidationFailedPr
 
 export type ChangeProjectSubscriptionPlanBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type ChangeProjectSubscriptionPlanConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem | ProjectManagedProblem | IdempotencyRequestInProgressProblem;
+export type ChangeProjectSubscriptionPlanConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | ProjectInitializingProblem | ProjectManagedProblem | BillingPartnerManagedProblem | IdempotencyRequestInProgressProblem;
 
 export type ChangeProjectSubscriptionPlanForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -2843,7 +2865,7 @@ export type CreateOrganizationOauthClientUnprocessableEntityProblem = Validation
 
 export type CreateOrganizationPaymentMethodSessionBadRequestProblem = InvalidArgumentProblem | InvalidApiVersionProblem | IdempotencyKeyInvalidProblem;
 
-export type CreateOrganizationPaymentMethodSessionConflictProblem = FailedPreconditionProblem | OrganizationInitializingProblem | IdempotencyRequestInProgressProblem;
+export type CreateOrganizationPaymentMethodSessionConflictProblem = FailedPreconditionProblem | BillingPartnerManagedProblem | OrganizationInitializingProblem | IdempotencyRequestInProgressProblem;
 
 export type CreateOrganizationPaymentMethodSessionForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -4344,15 +4366,20 @@ export type EmailAdmissionEndedProblem = {
     code: 'EMAIL_ADMISSION_ENDED';
     detail?: string;
     instance?: string;
-    reason: string;
+    reason: EmailAdmissionEndedReason;
     recipients?: Array<SuppressedEmailRecipient>;
     remediation?: never;
     requestId?: string;
     status: 409;
     title: 'Email Admission Ended';
     type: 'https://photon.codes/docs/problems/email-admission-ended';
-    [key: string]: JsonValue | 'EMAIL_ADMISSION_ENDED' | string | Array<SuppressedEmailRecipient> | never | 409 | 'Email Admission Ended' | 'https://photon.codes/docs/problems/email-admission-ended' | undefined;
+    [key: string]: JsonValue | 'EMAIL_ADMISSION_ENDED' | string | EmailAdmissionEndedReason | Array<SuppressedEmailRecipient> | never | 409 | 'Email Admission Ended' | 'https://photon.codes/docs/problems/email-admission-ended' | undefined;
 };
+
+/**
+ * Why the request ended without acceptance, and how to recover. admission_expired: its preparation ran out of time; submit a new request if the email is still needed. admission_rejected: Photon's sending checks rejected it before acceptance, before it reached the email provider; resolve the condition the problem's detail reports, then submit again. admission_context_changed: the project's payer, ownership or sender route changed while it was prepared; recheck them, then submit again. In every case the original Idempotency-Key stays bound to this final result and returns it again, so use a new key for a new attempt. More values may be added: treat one you do not know like the code alone.
+ */
+export type EmailAdmissionEndedReason = 'admission_expired' | 'admission_rejected' | 'admission_context_changed' | (string & {});
 
 /**
  * Normalized feedback type of a recipient's complaint report: abuse (spam), auth_failure (failed sender authentication), fraud, not_spam (reserved, not currently emitted), virus, other, or unknown when the report states no type (a complaint sent without a feedback report) or a type Photon does not recognize.
@@ -5141,7 +5168,7 @@ export type EnterprisePlanRequiredProblem = {
     [key: string]: JsonValue | 'ENTERPRISE_PLAN_REQUIRED' | string | ProblemRemediation | 402 | 'Enterprise Plan Required' | 'https://photon.codes/docs/problems/enterprise-plan-required' | undefined;
 };
 
-export type EntitlementRejectionReason = 'billing_restricted' | 'business_plan_required' | 'card_required' | 'email_required' | 'plan_change_scheduled' | 'subscription_not_billable' | (string & {});
+export type EntitlementRejectionReason = 'billing_restricted' | 'business_plan_required' | 'card_not_accepted' | 'card_required' | 'email_required' | 'plan_change_scheduled' | 'subscription_not_billable' | (string & {});
 
 export type EntitlementRequiredProblem = {
     code: 'ENTITLEMENT_REQUIRED';
@@ -7289,6 +7316,8 @@ export type ListOrganizationInvitationsResponseInvitationsItem = {
 };
 
 export type ListOrganizationInvoicesBadRequestProblem = InvalidArgumentProblem | InvalidPageTokenProblem | InvalidApiVersionProblem;
+
+export type ListOrganizationInvoicesDispute = 'open' | 'lost' | 'settled' | (string & {});
 
 export type ListOrganizationInvoicesForbiddenProblem = ForbiddenProblem | InsufficientScopeProblem | OrganizationSsoRequiredProblem | ResourceMismatchProblem;
 
@@ -10571,9 +10600,9 @@ export type SendAttachmentMetadata = {
     caption?: SendAttachmentCaption;
 };
 
-export type SendContent = SendTextContent | SendAttachmentContent | SendVoiceContent | SendStickerContent | SendAppContent | SendLocationRequestContent | SendReactionContent | SendMessageReadContent | SendMessageDeleteContent | SendPollContent | SendPollVoteContent | SendTypingContent | SendProfileContent | SendGroupContent;
+export type SendContent = SendTextContent | SendAttachmentContent | SendVoiceContent | SendStickerContent | SendAppContent | SendLocationRequestContent | SendReactionContent | SendMessageDeleteContent | SendPollContent | SendPollVoteContent | SendTypingContent | SendProfileContent | SendGroupContent;
 
-export type SendContentPart = SendTextContent | SendAttachmentContent | SendVoiceContent | SendStickerContent | SendAppContent | SendLocationRequestContent | SendReactionContent | SendMessageReadContent | SendMessageDeleteContent | SendPollContent | SendPollVoteContent | SendTypingContent | SendProfileContent;
+export type SendContentPart = SendTextContent | SendAttachmentContent | SendVoiceContent | SendStickerContent | SendAppContent | SendLocationRequestContent | SendReactionContent | SendMessageDeleteContent | SendPollContent | SendPollVoteContent | SendTypingContent | SendProfileContent;
 
 export type SendEmailMailbox = {
     address: string;
@@ -10637,10 +10666,6 @@ export type SendMessageInternalServerErrorProblem = InternalErrorProblem | Inval
 
 export type SendMessageNotFoundProblem = SpaceNotFoundProblem | MessageNotFoundProblem | AttachmentNotFoundProblem | SenderNotFoundProblem;
 
-export type SendMessageReadContent = {
-    type: 'message.read';
-};
-
 export type SendMessageRequest = {
     /**
      * What to send. The Space's platform determines which types and combinations it accepts.
@@ -10655,7 +10680,7 @@ export type SendMessageRequest = {
      */
     imessage?: SendImessageOptions;
     /**
-     * An earlier Message in this Space. Required for a reaction or an individual read receipt. Only supported platforms accept a parent for an ordinary reply.
+     * An earlier Message in this Space. Required for a reaction. Only supported platforms accept a parent for an ordinary reply.
      */
     parentMessageId?: string;
     /**
@@ -11021,12 +11046,14 @@ export type SharedLineAssignment = {
     firstName?: string;
     handle: string;
     id: string;
+    imessageHealth?: SharedLineImessageHealth;
     lastName?: string;
     optIn: SharedLineAssignmentOptIn;
     platform: SharedLineAssignmentPlatform;
     projectId: string;
     releasedAt?: string;
     updatedAt: string;
+    whatsappHealth?: SharedLineWhatsappHealth;
 };
 
 /**
@@ -11091,6 +11118,41 @@ export type SharedLineHandleLimitReachedProblem = {
     [key: string]: JsonValue | 'SHARED_LINE_HANDLE_LIMIT_REACHED' | string | ProblemRemediation | 409 | 'Shared Line Limit Reached for Handle' | 'https://photon.codes/docs/problems/shared-line-handle-limit-reached' | undefined;
 };
 
+/**
+ * The item that took another one down.
+ */
+export type SharedLineHealthCause = 'account' | 'imessageOnPhoneNumber' | 'photonSystemComponents' | (string & {});
+
+export type SharedLineHealthItem = {
+    /**
+     * The item that took this one down, or null when nothing else did.
+     */
+    cause: SharedLineHealthCause | null;
+    status: SharedLineHealthItemStatus;
+};
+
+/**
+ * limited is only ever the account's: some iMessages to the line may not arrive. Treat a value you do not recognize as unknown.
+ */
+export type SharedLineHealthItemStatus = 'available' | 'limited' | 'unavailable' | 'unknown' | (string & {});
+
+/**
+ * available: everything works. degraded: messages still go through, but something is limited or down. unavailable: the line can't send or receive messages. unknown: Photon can't check the line right now, and it may still work. Treat a value you do not recognize as unknown.
+ */
+export type SharedLineHealthStatus = 'available' | 'degraded' | 'unavailable' | 'unknown' | (string & {});
+
+/**
+ * Whether the assigned line works now. Present on an iMessage assignment until it is released. It follows the line within about a minute, and a change to it doesn't move updatedAt. account is the Apple account the line uses, and is unavailable when Apple restricted it. photonSystemComponents is the Photon services that run the line. imessageOnPhoneNumber is whether iMessage is active on the line's number. When any of the three is unavailable, nothing on the line works. sms covers SMS and RCS; sms and mms can be down on their own while iMessage works. When overallStatus is unavailable, releasing the assignment and creating it again assigns another line, if one is free.
+ */
+export type SharedLineImessageHealth = {
+    account: SharedLineHealthItem;
+    imessageOnPhoneNumber: SharedLineHealthItem;
+    mms: SharedLineHealthItem;
+    overallStatus: SharedLineHealthStatus;
+    photonSystemComponents: SharedLineHealthItem;
+    sms: SharedLineHealthItem;
+};
+
 export type SharedLineInboundRequiredProblem = {
     code: 'SHARED_LINE_INBOUND_REQUIRED';
     detail?: string;
@@ -11125,6 +11187,13 @@ export type SharedLinePoolExhaustedProblem = {
     title: 'Shared Line Pool Exhausted';
     type: 'https://photon.codes/docs/problems/shared-line-pool-exhausted';
     [key: string]: JsonValue | 'SHARED_LINE_POOL_EXHAUSTED' | string | never | 503 | 'Shared Line Pool Exhausted' | 'https://photon.codes/docs/problems/shared-line-pool-exhausted' | undefined;
+};
+
+/**
+ * Whether WhatsApp works on the assigned line now. Present on a WhatsApp assignment until it is released. It follows the line within about a minute, and a change to it doesn't move updatedAt. When overallStatus is unavailable, releasing the assignment and creating it again assigns another line, if one is free.
+ */
+export type SharedLineWhatsappHealth = {
+    overallStatus: SharedLineHealthStatus;
 };
 
 export type SharedProjectPlatformSettings = {
@@ -11485,7 +11554,7 @@ export type SoleProprietorProfileInput = {
      */
     lastName: string;
     /**
-     * The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+     * The individual's US mobile number in E.164 format, such as +12025551234. It must receive verification texts and cannot be changed once the registry has a record for the brand.
      */
     phone: string;
     /**
@@ -12018,7 +12087,7 @@ export type TenDlcBrandCapabilities = {
      */
     canResubmit: boolean;
     /**
-     * The brand fields a PATCH may change for this profile type, as paths such as profile.address. Empty unless canResubmit.
+     * The fields a resubmission may change now, as paths such as profile.address. A personal brand's profile.phone is included only before the registry creates a record. Empty unless canResubmit.
      */
     editableFields: Array<string>;
 };
@@ -13055,7 +13124,7 @@ export type UpdateTenDlcBrandRequestProfileSoleProprietorInput = {
      */
     lastName?: string;
     /**
-     * The individual's US mobile number in E.164 format, such as +12025551234. Photon texts the verification code to it, so it must receive text messages.
+     * Only supply a replacement mobile number if capabilities.editableFields lists profile.phone. Once the registry has a record for this personal brand, omit phone even when correcting a rejected registration.
      */
     phone?: string;
     /**
@@ -14339,7 +14408,7 @@ export type WhatsappLineProfileProject = {
  */
 export type WhatsappLineResolvedProfile = {
     /**
-     * The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it; in custom mode the line's own name.
+     * The name the line shows people: in project mode the agent profile's first and last name, cut to at most 25 characters without splitting an emoji or an accented letter, as WhatsApp shows it, or the line's own phone number in E.164 format, with no picture, when the name's first character alone is longer than that or the name has no visible character; in custom mode the line's own name.
      */
     name: string;
     /**
@@ -17869,6 +17938,10 @@ export type ListOrganizationInvoicesData = {
     };
     query?: {
         /**
+         * Only the invoices whose payment dispute is open, lost or settled.
+         */
+        dispute?: ListOrganizationInvoicesDispute;
+        /**
          * Maximum invoices to return (1 to 100). Defaults to 20.
          */
         pageSize?: number;
@@ -18367,7 +18440,7 @@ export type CreateOrganizationPaymentMethodSessionErrors = {
      */
     403: CreateOrganizationPaymentMethodSessionForbiddenProblem;
     /**
-     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     * FAILED_PRECONDITION: Failed Precondition; BILLING_PARTNER_MANAGED: Billing Partner Managed; ORGANIZATION_INITIALIZING: Organization Initializing; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: CreateOrganizationPaymentMethodSessionConflictProblem;
     /**
@@ -24664,7 +24737,7 @@ export type ChangeProjectSubscriptionPlanErrors = {
      */
     404: SubscriptionNotFoundProblem;
     /**
-     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; PROJECT_INITIALIZING: Project Initializing; PROJECT_MANAGED: Project Managed; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
+     * FAILED_PRECONDITION: Failed Precondition; ORGANIZATION_INITIALIZING: Organization Initializing; PROJECT_INITIALIZING: Project Initializing; PROJECT_MANAGED: Project Managed; BILLING_PARTNER_MANAGED: Billing Partner Managed; IDEMPOTENCY_REQUEST_IN_PROGRESS: Idempotency Request In Progress
      */
     409: ChangeProjectSubscriptionPlanConflictProblem;
     /**

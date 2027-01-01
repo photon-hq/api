@@ -127,6 +127,29 @@ _ = result
   "firstName": "string",
   "handle": "string",
   "id": "string",
+  "imessageHealth": {
+    "account": {
+      "cause": null,
+      "status": "available"
+    },
+    "imessageOnPhoneNumber": {
+      "cause": null,
+      "status": "available"
+    },
+    "mms": {
+      "cause": null,
+      "status": "available"
+    },
+    "overallStatus": "available",
+    "photonSystemComponents": {
+      "cause": null,
+      "status": "available"
+    },
+    "sms": {
+      "cause": null,
+      "status": "available"
+    }
+  },
   "lastName": "string",
   "optIn": {
     "receivedAt": "2026-01-01T00:00:00.000Z",
@@ -135,7 +158,10 @@ _ = result
   "platform": "imessage",
   "projectId": "string",
   "releasedAt": "2026-01-01T00:00:00.000Z",
-  "updatedAt": "2026-01-01T00:00:00.000Z"
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "whatsappHealth": {
+    "overallStatus": "available"
+  }
 }
 ```
 
@@ -205,6 +231,10 @@ Headers: `Idempotent-Replayed`, `Photon-Version`. The raw response carries these
 
 </ResponseField>
 
+<ResponseField name="imessageHealth" type={"SharedLineImessageHealth"}>
+Whether the assigned line works now. Present on an iMessage assignment until it is released. It follows the line within about a minute, and a change to it doesn't move updatedAt. account is the Apple account the line uses, and is unavailable when Apple restricted it. photonSystemComponents is the Photon services that run the line. imessageOnPhoneNumber is whether iMessage is active on the line's number. When any of the three is unavailable, nothing on the line works. sms covers SMS and RCS; sms and mms can be down on their own while iMessage works. When overallStatus is unavailable, releasing the assignment and creating it again assigns another line, if one is free.
+</ResponseField>
+
 <ResponseField name="lastName" type={"string"}>
 
 </ResponseField>
@@ -227,5 +257,9 @@ Whether the end user has texted the assigned line from their handle since this a
 
 <ResponseField name="updatedAt" type={"string (date-time)"} required>
 
+</ResponseField>
+
+<ResponseField name="whatsappHealth" type={"SharedLineWhatsappHealth"}>
+Whether WhatsApp works on the assigned line now. Present on a WhatsApp assignment until it is released. It follows the line within about a minute, and a change to it doesn't move updatedAt. When overallStatus is unavailable, releasing the assignment and creating it again assigns another line, if one is free.
 </ResponseField>
 

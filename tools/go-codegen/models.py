@@ -7,6 +7,16 @@ import sys
 PREFIX = "#/components/schemas/"
 INITIALISMS = {"id": "ID", "url": "URL", "uri": "URI", "uuid": "UUID", "ip": "IP", "http": "HTTP", "api": "API", "sso": "SSO", "sms": "SMS"}
 RESERVED = {"APIVersion", "Client", "DefaultBaseURL", "NewClient", "SourceSHA256"}
+# The words the Rust client uses for these symbols. Any other character goes by its code point, not its Unicode
+# name, which depends on the Python version.
+SYMBOLS = {
+    "!": "exclamation", '"': "quote", "#": "hash", "$": "dollar", "%": "percent", "&": "ampersand",
+    "'": "apostrophe", "(": "left paren", ")": "right paren", "*": "asterisk", "+": "plus", ",": "comma",
+    "-": "minus", ".": "dot", "/": "slash", ":": "colon", ";": "semicolon", "<": "less than", "=": "equals",
+    ">": "greater than", "?": "question", "@": "at", "[": "left bracket", "\\": "backslash",
+    "]": "right bracket", "^": "caret", "_": "underscore", "`": "backtick", "{": "left brace", "|": "pipe",
+    "}": "right brace", "~": "tilde",
+}
 
 
 def words(name: str) -> list[str]:
@@ -23,6 +33,36 @@ def ident(name: str) -> str:
     if not result or result[0].isdigit():
         return "X" + result
     return result
+
+
+def spelled(value: str) -> str:
+    """`value` with every character but ASCII letters and digits replaced by its name, as words."""
+    return "".join(c if c.isascii() and c.isalnum() else f" {SYMBOLS.get(c, f'U{ord(c):04X}')} " for c in value)
+
+
+def const_name(value: str) -> str:
+    """Constant suffix of an enum value. A leading sign, and the symbols of a value that has no
+    words, are spelled out; any other symbol only separates words."""
+    if not words(value):
+        return ident(spelled(value))
+    return ident(spelled(value[0]) + value if value[0] in "+-" else value)
+
+
+def enum_constants(go: str, values: list) -> dict[str, str]:
+    """Go constant -> value for the enum type `go`. A name depends on the values alone, never
+    on their order: values that would share one have all their symbols spelled out instead."""
+    names = [const_name(str(value)) for value in values]
+    full = [ident(spelled(str(value))) for value in values]
+    previous: list[str] = []
+    while names != previous:  # a name spelled out may be the one another value already has
+        previous, names = names, [f if names.count(n) > 1 else n for n, f in zip(names, full)]
+    out: dict[str, str] = {}
+    for value, name in zip(values, names):
+        const = go + name
+        if const in out:
+            sys.exit(f"enum values {json.dumps(out[const])} and {json.dumps(value)} are both named {const}")
+        out[const] = value
+    return out
 
 
 def type_name(name: str) -> str:
@@ -362,12 +402,7 @@ class Mapper:
             return d + f"type {go} = any\n\n"
         if "enum" in inner and inner.get("type") in (None, "string"):
             out = d + f"type {go} string\n\nconst (\n"
-            seen: set[str] = set()
-            for value in inner["enum"]:
-                const = go + ident(str(value))
-                while const in seen:
-                    const += "_"
-                seen.add(const)
+            for const, value in enum_constants(go, inner["enum"]).items():
                 out += f"\t{const} {go} = {json.dumps(value, ensure_ascii=False)}\n"
             return out + ")\n\n"
         typ, _ = self.go_type(inner, hint=go)

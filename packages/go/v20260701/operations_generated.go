@@ -800,6 +800,8 @@ type ListOrganizationCreditTransactionsParams struct {
 type ListOrganizationInvoicesParams struct {
 	// OrganizationID is the path parameter organizationId.
 	OrganizationID string
+	// Dispute is the query parameter dispute.
+	Dispute *ListOrganizationInvoicesDispute
 	// PageSize is the query parameter pageSize.
 	PageSize *int64
 	// PageToken is the query parameter pageToken.
@@ -3576,7 +3578,7 @@ func (s *OrganizationsService) UpdateServiceIdentity(ctx context.Context, params
 
 // Correct a brand
 //
-// Updates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.
+// Updates a brand with a JSON Merge Patch of its profile: the fields the body names change, address merges field by field, and the rest keep their values. A PATCH containing only supportEmail commits synchronously. Registry-facing and mixed changes use a durable correction: the complete revised profile becomes active atomically once the registry applies it, and if registration then fails the brand reports action_required with that profile and its failureReasons. On a brand whose registration was not accepted, the same PATCH fixes and resubmits it; resubmitting unchanged details returns REGISTRATION_DETAILS_UNCHANGED. A brand's profile type is immutable. For a personal brand, omit profile.phone unless capabilities.editableFields lists it. Once the registry has created a record, submitting a phone number returns INVALID_LIFECYCLE_STATE (409), even if registration failed. Idempotency-Key is optional: a retry with the same key and request within at least 24 hours of completion repeats nothing and answers the outcome of the first, and retries do not extend that window.
 func (s *OrganizationsService) UpdateTenDlcBrand(ctx context.Context, params *UpdateTenDlcBrandParams, opts ...photonapi.RequestOption) (*TenDlcBrand, error) {
 	if params == nil {
 		params = &UpdateTenDlcBrandParams{}
@@ -3754,7 +3756,7 @@ func newOrganizationsBillingService(c *transport.Client) *OrganizationsBillingSe
 
 // Create an invoice payment session
 //
-// Creates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). Pass {} to use the default return URL, or { returnUrl } to override it. Direct the customer to the returned url to complete payment.
+// Creates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). For an invoice whose payment dispute the organization lost, the session pays the lost amount back, which settles the dispute. Pass {} to use the default return URL, or { returnUrl } to override it. Direct the customer to the returned url to complete payment.
 func (s *OrganizationsBillingService) CreateOrganizationInvoicePaymentSession(ctx context.Context, params *CreateOrganizationInvoicePaymentSessionParams, opts ...photonapi.RequestOption) (*BillingHostedSession, error) {
 	if params == nil {
 		params = &CreateOrganizationInvoicePaymentSessionParams{}
@@ -3966,7 +3968,7 @@ func (s *OrganizationsBillingService) ListOrganizationCreditTransactions(ctx con
 
 // List organization invoices
 //
-// Lists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, and nextPageToken as pageToken to paginate. Does not make a payment.
+// Lists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, dispute to filter by how a payment dispute stands, and nextPageToken as pageToken to paginate. Does not make a payment.
 func (s *OrganizationsBillingService) ListOrganizationInvoices(ctx context.Context, params *ListOrganizationInvoicesParams, opts ...photonapi.RequestOption) (*ListOrganizationInvoicesResponse, error) {
 	if params == nil {
 		params = &ListOrganizationInvoicesParams{}
@@ -3974,6 +3976,7 @@ func (s *OrganizationsBillingService) ListOrganizationInvoices(ctx context.Conte
 	spec := transport.NewRequestSpec("listOrganizationInvoices", "GET", "/v1/organizations/{organizationId}/billing/invoices")
 	spec.Safe = true
 	spec.SetPath("organizationId", params.OrganizationID)
+	spec.AddQuery("dispute", params.Dispute)
 	spec.AddQuery("pageSize", params.PageSize)
 	spec.AddQuery("pageToken", params.PageToken)
 	spec.AddQuery("subject", params.Subject)
@@ -5951,7 +5954,7 @@ func (s *ProjectsPlatformsService) GetWhatsappBusinessVerificationCode(ctx conte
 
 // Get WhatsApp line profile
 //
-// Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line with no setting shows nothing of the project. This is the setting the line last confirmed: a write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project.
+// Reads what the dedicated WhatsApp line is set to show people: the project's agent profile, its own name, or nothing of the project, and in resolvedProfile the name and picture that gives it. A line is in project mode until another mode is set, including a line the project just got. A write is stored only once the line applied it. In project mode resolvedProfile is the agent profile as it is now, which the line takes on in the background, usually within minutes and up to 24 hours when the line has used its changes; when the agent profile can't be read, the request answers 503. Requires platforms:read bound to the path project.
 func (s *ProjectsPlatformsService) GetWhatsappLineProfile(ctx context.Context, params *GetWhatsappLineProfileParams, opts ...photonapi.RequestOption) (*WhatsappLineProfile, error) {
 	if params == nil {
 		params = &GetWhatsappLineProfileParams{}
@@ -6418,7 +6421,7 @@ func (s *ProjectsPlatformsService) SetImessageProfileSharing(ctx context.Context
 
 // Set WhatsApp line profile
 //
-// Sets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project.
+// Sets what the dedicated WhatsApp line shows people, and answers once the line applied it, within about 20 seconds. Project and none remove the custom name and picture. Writing the current setting, such as project to a line that is still in project mode, changes nothing and answers at once, unless another change to the line is pending (409). The line takes at most one change an hour and three in 24 hours, counting changes Photon makes itself, such as an agent profile change reaching a line in project mode: without one left the request answers 429 with Retry-After. 502 when the line refused the change or confirmed only part of it: after a refusal the line is unchanged and the line's change may be used, and after a partial change Photon checks what the line shows and puts it right; either way a repeat starts a new change and can answer 429. 503 when Photon couldn't put the change on the line right now; the line is unchanged. 409 with Retry-After while another change to the line is being applied, even to a write that would change nothing. 504 when the line did not confirm the change in time: nothing is stored until it does, and repeating the request joins the change while it is still being applied; once the change has ended, Photon checks what the line shows and puts it right, and a repeat starts a new change. A write that sets project, or one with If-Match to a line in project mode, reads the agent profile before it compares If-Match; when it can't be read, the request answers 503 and changes nothing. Requires platforms:write bound to the path project.
 func (s *ProjectsPlatformsService) SetWhatsappLineProfile(ctx context.Context, params *SetWhatsappLineProfileParams, opts ...photonapi.RequestOption) (*WhatsappLineProfile, error) {
 	if params == nil {
 		params = &SetWhatsappLineProfileParams{}
@@ -6646,7 +6649,7 @@ func newProjectsBillingService(c *transport.Client) *ProjectsBillingService {
 
 // Change a project subscription's plan
 //
-// Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. A project another service manages answers 409 PROJECT_MANAGED: change its plan through that service.
+// Changes the plan one of the project's subscriptions holds, redeeming promotionCode when given. Moving to a higher tier upgrades immediately; moving to a lower tier schedules a downgrade at period end. To leave a paid plan, change to the category's default plan (isDefault: true in listBillingPlans); to cancel a scheduledPlanChange, change to the plan currently held. Returns 202 Accepted with an ADS-0004 operation and a Location header to poll until succeeded or failed; replaying the request returns the same operation. Requires project:manage_billing. An Idempotency-Key header is optional; completed idempotency records are retained for at least 24 hours without sliding on retry. A project another service manages answers 409 PROJECT_MANAGED: change its plan through that service. A plan change refused because a partner manages the organization's billing answers 409 BILLING_PARTNER_MANAGED.
 func (s *ProjectsBillingService) ChangeProjectSubscriptionPlan(ctx context.Context, params *ChangeProjectSubscriptionPlanParams, opts ...photonapi.RequestOption) (*BillingOperation, error) {
 	if params == nil {
 		params = &ChangeProjectSubscriptionPlanParams{}

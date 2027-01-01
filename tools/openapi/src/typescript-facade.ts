@@ -253,7 +253,7 @@ ${events ? "  readonly events: EventSubscriptions<Event>;\n" : ""}
     Object.assign(this, namespaces.data);
     this.raw = namespaces.raw;
 ${events ? `    this.events = { subscribe: (subscription) => subscribe(
-      { baseUrl, headers: options.headers, version: API_VERSION }, subscription, parseWebhookEnvelope,
+      { baseUrl, headers: options.headers, userAgent: options.userAgent, version: API_VERSION }, subscription, parseWebhookEnvelope,
     ) };
 ` : ""}  }
 }

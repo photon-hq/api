@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.19.0 (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* POST /v1/projects/{projectId}/messages: 2026-07-01 (preview): added the new `admission_context_changed` enum value to the `oneOf[#/components/schemas/EmailAdmissionEndedProblem]/reason` response property for the response status `409`; POST /v1/projects/{projectId}/messages: 2026-07-01 (preview): added the new `admission_expired` enum value to the `oneOf[#/components/schemas/EmailAdmissionEndedProblem]/reason` response property for the response status `409`; POST /v1/projects/{projectId}/messages: 2026-07-01 (preview): added the new `admission_rejected` enum value to the `oneOf[#/components/schemas/EmailAdmissionEndedProblem]/reason` response property for the response status `409`
+* GET /v1/organizations/{organizationId}/billing/account: 2026-07-01 (preview): added the new `partner_managed` enum value to the `purchaseEligibility/reason/anyOf[#/components/schemas/BillingPurchaseIneligibilityReason]/` response property for the response status `200`; GET /v1/organizations/{organizationId}/billing/operations/{operationId}: 2026-07-01 (preview): added the new `BILLING_PARTNER_MANAGED` enum value to the `oneOf[#/components/schemas/FailedBillingOperation]/error/code` response property for the response status `200`; POST /v1/organizations/{organizationId}/billing/payment-method/sessions: 2026-07-01 (preview): added `#/components/schemas/BillingPartnerManagedProblem` to the response body `oneOf` list for the response status `409`; GET /v1/projects/{projectId}/billing/operations/{operationId}: 2026-07-01 (preview): added the new `BILLING_PARTNER_MANAGED` enum value to the `oneOf[#/components/schemas/FailedBillingOperation]/error/code` response property for the response status `200`; POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan: 2026-07-01 (preview): added `#/components/schemas/BillingPartnerManagedProblem` to the response body `oneOf` list for the response status `409`; and 1 more incompatible 2026-07-01 (preview) changes
+* **go:** 2026-07-01 (preview): Go: three enum constants are renamed so that each name says which value it holds. In `v20260701/eventmodels`, `CallDtmfDigitX` (`"*"`) is now `CallDtmfDigitAsterisk`, and `CallDtmfDigitX_` (`"#"`) is now `CallDtmfDigitHash`. In `v20260701`, `OtlpDoubleNonFiniteInfinity_` (`"-Infinity"`) is now `OtlpDoubleNonFiniteMinusInfinity`, and `OtlpDoubleNonFiniteInfinity` keeps its name. Code that uses an old name must switch to the new one. The types and the values have not changed, so code that compares with the value itself, such as `"#"`, needs no change.
+* 2026-07-01 (preview): Rust: `types::BillingInvoice` has two new fields, `dispute: Option<BillingInvoiceDispute>` and `repayment_amount_cents: Option<i64>`. The SDK only returns this type, so code that reads its fields needs no change. A struct literal that lists every field, such as in a test fixture, must add `dispute: None` and `repayment_amount_cents: None`. `ListOrganizationInvoicesParams`, which callers build to list invoices, has one new field, `dispute: Option<types::ListOrganizationInvoicesDispute>`. Code that uses its setter methods or ends the struct literal with `..Default::default()` needs no change. A struct literal that lists every field must add `dispute: None`, which applies no dispute filter. For both types, a pattern without `..` must add the new fields or `..`.
+* 2026-07-01 (preview): Rust: `types::SharedLineAssignment` has two new fields, `imessage_health: Option<SharedLineImessageHealth>` and `whatsapp_health: Option<SharedLineWhatsappHealth>`. The SDK only returns this type, so code that reads its fields needs no change. Code that builds it as a struct literal, such as a test fixture, must add `imessage_health: None` and `whatsapp_health: None`, and a pattern that matches it without `..` must add `..`.
+* POST /v1/projects/{projectId}/messages: 2026-07-01 (preview): removed `#/components/schemas/SendMessageReadContent` from the `content` request property `anyOf` list; POST /v1/projects/{projectId}/messages: 2026-07-01 (preview): removed `#/components/schemas/SendMessageReadContent` from the `content/anyOf[#/components/schemas/SendGroupContent]/parts/items/` request property `anyOf` list
+* POST /v1/organizations/{organizationId}/ten-dlc/brands: 2026-07-01 (preview): added the new `card_not_accepted` enum value to the `reason` response property for the response status `402`; POST /v1/organizations/{organizationId}/ten-dlc/brands/{brandId}/campaigns: 2026-07-01 (preview): added the new `card_not_accepted` enum value to the `oneOf[#/components/schemas/EntitlementRequiredProblem]/reason` response property for the response status `402`; POST /v1/organizations/{organizationId}/ten-dlc/campaigns/{campaignId}/resubmit: 2026-07-01 (preview): added the new `card_not_accepted` enum value to the `oneOf[#/components/schemas/EntitlementRequiredProblem]/reason` response property for the response status `402`; POST /v1/projects/{projectId}/billing/subscriptions/{subscriptionId}/change-plan: 2026-07-01 (preview): added the new `card_not_accepted` enum value to the `reason` response property for the response status `402`; POST /v1/projects/{projectId}/platforms/email/domains: 2026-07-01 (preview): added the new `card_not_accepted` enum value to the `error/anyOf[#/components/schemas/EntitlementRequiredProblem]/reason` response property for the response status `202`; and 27 more incompatible 2026-07-01 (preview) changes
+
+### Features
+
+* update the public API from production
+* update the public API from production
+* update the public API from production
+* update the public API from production
+* update the public API from production
+* update the public API from production
+
+
+### Bug Fixes
+
+* **go:** name enum constants for symbols and signs by their value
+* **sdk:** send the SDK User-Agent on the event WebSocket handshake
+* update the public API from production
+* update the public API from production
+* update the public API from production
+
+
+### Documentation
+
+* update the public API documentation from production
+* update the public API documentation from production
+* update the public API documentation from production
+* update the public API documentation from production
+
 ## 0.18.0 (2026-12-21)
 
 

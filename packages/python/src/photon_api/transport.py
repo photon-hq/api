@@ -544,6 +544,9 @@ class AsyncTransport:
 
     async def event_target(self) -> tuple[str, dict[str, str]]:
         headers = self._client.headers.copy()
+        user_agent = _default_user_agent(self._client, self._user_agent)
+        if user_agent is not None:
+            headers["User-Agent"] = user_agent
         headers.update(await self._configured_headers())
         for name in tuple(headers):
             if name in (

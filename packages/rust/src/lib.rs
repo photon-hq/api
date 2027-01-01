@@ -34,7 +34,7 @@ pub use webhooks::{InvalidWebhookSecret, WebhookSecret, WebhookVerificationError
 #[doc(hidden)]
 pub mod __sdk {
     pub use crate::client::{
-        build_default_client,
+        SdkDefaultClient, build_default_client,
         builder::{AssembleClient, PhotonClientBuilder},
         mark_idempotent_operation,
     };

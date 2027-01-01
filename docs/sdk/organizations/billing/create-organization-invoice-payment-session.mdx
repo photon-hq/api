@@ -6,7 +6,7 @@ description: "Create an invoice payment session: createOrganizationInvoicePaymen
 
 `POST /v1/organizations/{organizationId}/billing/invoices/{invoiceId}/payment-sessions`
 
-Creates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). Pass &#123;&#125; to use the default return URL, or &#123; returnUrl &#125; to override it. Direct the customer to the returned url to complete payment.
+Creates a hosted payment session URL for an unpaid invoice (or an authentication URL when a payment awaits customer 3DS confirmation). For an invoice whose payment dispute the organization lost, the session pays the lost amount back, which settles the dispute. Pass &#123;&#125; to use the default return URL, or &#123; returnUrl &#125; to override it. Direct the customer to the returned url to complete payment.
 
 <Tabs>
 <Tab title="TypeScript">

@@ -11,6 +11,72 @@ use crate::{ExecuteFuture, HttpBackend, SentIdempotencyKey, TransportError};
 
 pub(crate) mod builder;
 
+/// The SDK `User-Agent` with no caller product tokens, as
+/// [`build_default_client`] sets it.
+#[cfg(feature = "events")]
+pub(crate) fn default_user_agent() -> Option<HeaderValue> {
+    HeaderValue::from_str(&user_agent_header(None)).ok()
+}
+
+/// A client whose `new` builds its `reqwest::Client` with
+/// [`build_default_client`]: `ClientCore::new` and each dated `Client::new`.
+#[doc(hidden)]
+pub trait SdkDefaultClient: Sized {
+    fn sdk_core_mut(&mut self) -> &mut crate::support::ClientCore;
+
+    /// Report the SDK `User-Agent` for the event WebSocket handshake, which
+    /// does not go through the `reqwest::Client` and so never sees its
+    /// default header. Only the constructors that built that client call
+    /// this; a client or backend the caller supplies sends no SDK value on
+    /// the handshake, as on its HTTP requests.
+    fn with_sdk_user_agent(mut self) -> Self {
+        let core = self.sdk_core_mut();
+        let inner = core.backend().clone();
+        core.set_backend(Arc::new(SdkUserAgentBackend { inner }));
+        self
+    }
+}
+
+impl SdkDefaultClient for crate::support::ClientCore {
+    fn sdk_core_mut(&mut self) -> &mut crate::support::ClientCore {
+        self
+    }
+}
+
+/// Executes through the backend it wraps; on the event handshake it adds the
+/// SDK `User-Agent` unless that backend reports one.
+struct SdkUserAgentBackend {
+    inner: Arc<dyn HttpBackend>,
+}
+
+impl fmt::Debug for SdkUserAgentBackend {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("SdkUserAgentBackend")
+            .field("inner", &self.inner)
+            .finish()
+    }
+}
+
+impl HttpBackend for SdkUserAgentBackend {
+    #[cfg(feature = "events")]
+    fn event_headers(&self) -> EventHeadersFuture<'_> {
+        Box::pin(async {
+            let mut headers = self.inner.event_headers().await;
+            if !headers.contains_key(USER_AGENT)
+                && let Some(user_agent) = default_user_agent()
+            {
+                headers.insert(USER_AGENT, user_agent);
+            }
+            headers
+        })
+    }
+
+    fn execute(&self, request: Request) -> ExecuteFuture<'_> {
+        self.inner.execute(request)
+    }
+}
+
 pub fn build_default_client(
     builder: reqwest::ClientBuilder,
 ) -> Result<reqwest::Client, reqwest::Error> {

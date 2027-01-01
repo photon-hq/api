@@ -6,7 +6,7 @@ description: "List organization invoices: listOrganizationInvoices in the TypeSc
 
 `GET /v1/organizations/{organizationId}/billing/invoices`
 
-Lists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, and nextPageToken as pageToken to paginate. Does not make a payment.
+Lists the organization's invoices, newest first, leaving out those that charge nothing. One not yet issued has status draft. Pass subject to filter to the organization or a single project, dispute to filter by how a payment dispute stands, and nextPageToken as pageToken to paginate. Does not make a payment.
 
 <Tabs>
 <Tab title="TypeScript">
@@ -105,6 +105,7 @@ _ = result
     {
       "amountDueCents": 0,
       "currency": "string",
+      "dispute": null,
       "dueAt": null,
       "id": "string",
       "issuedAt": null,
@@ -114,6 +115,7 @@ _ = result
       "paymentActionRequired": true,
       "paymentFailed": true,
       "pdfUrl": null,
+      "repaymentAmountCents": null,
       "status": "draft",
       "subjects": [
         {
@@ -138,6 +140,10 @@ Selects the API contract date. Without it, the request is served as 2026-07-01.
 
 <ParamField path="organizationId" type={"string"} required>
 The organization being billed.
+</ParamField>
+
+<ParamField query="dispute" type={"ListOrganizationInvoicesDispute"}>
+Only the invoices whose payment dispute is open, lost or settled.
 </ParamField>
 
 <ParamField query="pageSize" type={"integer"}>

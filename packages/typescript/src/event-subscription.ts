@@ -2,6 +2,7 @@ import { readEventEnvelope, type EventEnvelope } from "./event-envelope.js";
 import { EventDecodeError, EventStreamError } from "./event-errors.js";
 import { ApiVersionRetiredError, InvalidApiVersionError, PhotonError } from "./errors.js";
 import { resolveHeaders, type HeaderProvider } from "./transport.js";
+import { userAgentHeader } from "./user-agent.js";
 
 const setupTimeoutMs = 10_000;
 const maxHeartbeatPartMs = 600_000;
@@ -34,6 +35,7 @@ export interface EventSubscriptions<T> {
 interface ClientTarget {
   baseUrl: string;
   headers?: HeaderProvider;
+  userAgent?: string;
   version: string;
 }
 
@@ -191,12 +193,16 @@ function eventUrl(baseUrl: string, projectId: string): URL {
   return url;
 }
 
-async function eventHeaders(provider: HeaderProvider | undefined): Promise<Headers> {
-  const headers = await resolveHeaders(provider);
+async function eventHeaders(client: ClientTarget): Promise<Headers> {
+  const headers = await resolveHeaders(client.headers);
+  const userAgent = userAgentHeader(client.userAgent);
+  if (userAgent !== undefined && !headers.has("user-agent")) headers.set("user-agent", userAgent);
   for (const name of [...headers.keys()]) {
     if (["host", "connection", "upgrade", "content-length", "transfer-encoding"].includes(name) ||
         name.startsWith("sec-websocket-")) headers.delete(name);
   }
+  // Deno's WebSocket always sends its own User-Agent and would add ours as a second line.
+  if (typeof process !== "undefined" && process.versions?.deno !== undefined) headers.delete("user-agent");
   return headers;
 }
 
@@ -318,7 +324,7 @@ export async function* subscribe<T>(
       const url = eventUrl(client.baseUrl, projectId);
       const headers = await Promise.race([
         new Promise<undefined>((resolve) => { notify = () => resolve(undefined); }),
-        eventHeaders(client.headers),
+        eventHeaders(client),
       ]);
       notify = undefined;
       if (headers && session.state.phase === "connecting") {

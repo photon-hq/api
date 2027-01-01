@@ -258,7 +258,13 @@ The SDK's value replaces one set as a default header on a `reqwest::Client` you
 pass with `reqwest_client`, because reqwest lets request headers override a
 client's defaults: set yours with `user_agent` or `static_headers` instead.
 Requests through a `reqwest::Client` you pass to `Client::with_client` carry
-its own headers and no SDK `User-Agent`.
+its own headers and no SDK `User-Agent`; requests through a backend you pass to
+`Client::with_backend` carry what that backend sends. The event WebSocket
+handshake does not go through either: it carries the `User-Agent` above for a
+client that `PhotonClientBuilder` or `Client::new` builds, and none for one
+from `with_client` or `with_backend`, even when its `reqwest::Client` has a
+default `User-Agent`. A `User-Agent` set with `with_request_options` is sent
+there too.
 Nothing else is sent: no host name, user, path or environment value.
 
 ## Dated events

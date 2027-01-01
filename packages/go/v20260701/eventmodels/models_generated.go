@@ -309,18 +309,18 @@ const (
 type CallDtmfDigit string
 
 const (
-	CallDtmfDigitX0 CallDtmfDigit = "0"
-	CallDtmfDigitX1 CallDtmfDigit = "1"
-	CallDtmfDigitX2 CallDtmfDigit = "2"
-	CallDtmfDigitX3 CallDtmfDigit = "3"
-	CallDtmfDigitX4 CallDtmfDigit = "4"
-	CallDtmfDigitX5 CallDtmfDigit = "5"
-	CallDtmfDigitX6 CallDtmfDigit = "6"
-	CallDtmfDigitX7 CallDtmfDigit = "7"
-	CallDtmfDigitX8 CallDtmfDigit = "8"
-	CallDtmfDigitX9 CallDtmfDigit = "9"
-	CallDtmfDigitX  CallDtmfDigit = "*"
-	CallDtmfDigitX_ CallDtmfDigit = "#"
+	CallDtmfDigitX0       CallDtmfDigit = "0"
+	CallDtmfDigitX1       CallDtmfDigit = "1"
+	CallDtmfDigitX2       CallDtmfDigit = "2"
+	CallDtmfDigitX3       CallDtmfDigit = "3"
+	CallDtmfDigitX4       CallDtmfDigit = "4"
+	CallDtmfDigitX5       CallDtmfDigit = "5"
+	CallDtmfDigitX6       CallDtmfDigit = "6"
+	CallDtmfDigitX7       CallDtmfDigit = "7"
+	CallDtmfDigitX8       CallDtmfDigit = "8"
+	CallDtmfDigitX9       CallDtmfDigit = "9"
+	CallDtmfDigitAsterisk CallDtmfDigit = "*"
+	CallDtmfDigitHash     CallDtmfDigit = "#"
 )
 
 type CallDtmfInput struct {
